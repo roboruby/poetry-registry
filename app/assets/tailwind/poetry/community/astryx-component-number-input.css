@@ -25,6 +25,13 @@
     position: relative;
     min-width: 0;
   }
+  /* In a row narrower than the text input's own width (two axis fields
+     side by side), the field's control column gives that width up, so
+     the box shrinks to the row as the original's does instead of
+     running past it. */
+  [data-slot="astryx-component-field-control"]:has(> .astryx-component-number-input) {
+    min-width: 0;
+  }
   .astryx-component-number-input[data-slot="astryx-component-number-input"][data-size="sm"] {
     --astryx-component-number-input-height: calc(var(--spacing) * 7);
   }
@@ -114,11 +121,21 @@
     box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
   }
 
-  /* The start icon: 16px, muted, at the 1.5 stroke. */
+  /* The start: a 16px seat, muted, as the original's Icon at size sm
+     and colour secondary draws it; an icon at the 1.5 stroke, and
+     text (with_start_content's letter or symbol) at the field's 14px,
+     centred in the seat and as wide as it needs. */
   [data-slot="astryx-component-number-input-icon"] {
     display: inline-flex;
     flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
     color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1;
+    white-space: nowrap;
   }
   [data-slot="astryx-component-number-input-icon"] > svg {
     width: calc(var(--spacing) * 4);

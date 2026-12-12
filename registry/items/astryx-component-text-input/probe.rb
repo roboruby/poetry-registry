@@ -122,3 +122,98 @@ expect("a loading field is aria-busy, shows a spinner and announces it") do
   attr(loading, "aria-busy") == "true" && count("#{root.call("loading")} [data-slot='astryx-component-text-input-spinner']") == 1 &&
     soon.call { text("#{root.call("loading")} [data-slot='astryx-component-text-input-announcement']") == "Loading" }
 end
+
+# The status a host's script sets (live_status: true): it writes the
+# field's status and message values, and the edge, the glyph, the message,
+# aria-invalid and aria-describedby follow together.
+live = lambda do |name, status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{field.call(name).to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+glyphs = ->(name) { js(%(Array.from(document.querySelectorAll(#{"#{root.call(name)} [data-slot='astryx-component-text-input-status']".to_json})).map((glyph) => glyph.dataset.status))) }
+edge = ->(name) { attr(root.call(name), "data-status") }
+message = ->(name) { "##{field.call(name)}-status" }
+boxes = ->(name) { js(%(document.querySelectorAll(#{message.call(name).to_json}).length)) }
+held = lambda do |name, type, words|
+  edge.call(name) == type && glyphs.call(name) == [ type ] && boxes.call(name) == 1 &&
+    attr(message.call(name), "data-type") == type && text(message.call(name)) == words &&
+    attr(input.call(name), "aria-describedby") == "#{field.call(name)}-status"
+end
+
+reach.call("name")
+expect("a live field at rest shows no status and keeps its glyphs in templates") do
+  edge.call("name").nil? && glyphs.call("name").empty? && boxes.call("name").zero? &&
+    count("#{root.call("name")} template[data-status]").zero? && js(%(document.querySelectorAll(#{"#{root.call("name")} template".to_json}).length)) == 4
+end
+live.call("name", "error", "Please enter your name.")
+expect("an error written in shows the error edge, glyph and message") { soon.call { held.call("name", "error", "Please enter your name.") } }
+expect("and marks the input invalid") { attr(input.call("name"), "aria-invalid") == "true" }
+expect("the error edge is the destructive colour") do
+  js(%(getComputedStyle(document.querySelector(#{"#{root.call("name")} .astryx-component-text-input-box".to_json})).borderTopColor)) ==
+    js(%(getComputedStyle(document.querySelector(#{"#{root.call("error")} .astryx-component-text-input-box".to_json})).borderTopColor))
+end
+shot("live-error")
+live.call("name", "warning", "Check the spelling.")
+expect("a warning swaps the edge, the glyph and the message") { soon.call { held.call("name", "warning", "Check the spelling.") } }
+expect("and takes aria-invalid off") { attr(input.call("name"), "aria-invalid").nil? }
+live.call("name", "error")
+expect("an error with no message shows the glyph and the hidden Invalid value") do
+  soon.call { glyphs.call("name") == [ "error" ] } && edge.call("name") == "error" && text(message.call("name")) == "Invalid value" &&
+    attr(message.call("name"), "data-slot") == "astryx-component-text-input-error-message" && attr(input.call("name"), "aria-invalid") == "true" &&
+    attr(input.call("name"), "aria-describedby") == "#{field.call("name")}-status"
+end
+live.call("name", "", "")
+expect("clearing takes every part away") do
+  soon.call { glyphs.call("name").empty? } && edge.call("name").nil? && boxes.call("name").zero? &&
+    attr(input.call("name"), "aria-invalid").nil? && attr(input.call("name"), "aria-describedby").nil?
+end
+focus(input.call("name"))
+type(" Lovelace")
+expect("the field still types with the status gone") { soon.call { value(input.call("name")) == "Ada Lovelace" } }
+
+# The server's error, cleared and replaced from the browser.
+reach.call("attached")
+expect("the attached field starts on the server's error") { held.call("attached", "error", "Please enter a valid email address.") }
+live.call("attached", "", "")
+expect("clearing it takes the server's parts away") do
+  soon.call { boxes.call("attached").zero? } && glyphs.call("attached").empty? && edge.call("attached").nil? &&
+    attr(input.call("attached"), "aria-invalid").nil? && attr(input.call("attached"), "aria-describedby").nil?
+end
+live.call("attached", "success", "Address verified.")
+expect("a success written in shows in its place") { soon.call { held.call("attached", "success", "Address verified.") } }
+
+# Detached: the message floats below with its own glyph, none in the box.
+reach.call("detached")
+live.call("detached", "warning", "Check the domain.")
+expect("a detached warning shows under the field with its glyph, none in the box") do
+  soon.call { edge.call("detached") == "warning" && text(message.call("detached")) == "Check the domain." } &&
+    attr(message.call("detached"), "data-variant") == "detached" && glyphs.call("detached").empty? &&
+    count("#{message.call("detached")} [data-slot='astryx-component-field-status-icon']") == 1
+end
+
+# Tooltip: the glyph is a button whose tooltip shows the message.
+tip = "#{root.call("tooltip")} [data-slot='astryx-component-text-input-status'] button"
+live.call("tooltip", "error", "This key was revoked.")
+expect("a tooltip-variant error shows the error glyph as a button named Error details") do
+  soon.call { glyphs.call("tooltip") == [ "error" ] } && attr(tip, "aria-label") == "Error details" && edge.call("tooltip") == "error"
+end
+expect("its hidden message says the words and describes the input") do
+  text(message.call("tooltip")) == "This key was revoked." && attr(message.call("tooltip"), "data-slot") == "astryx-component-field-message" &&
+    attr(input.call("tooltip"), "aria-describedby") == "#{field.call("tooltip")}-status" && attr(input.call("tooltip"), "aria-invalid") == "true"
+end
+js(%(void document.querySelector(#{tip.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+focus(tip)
+expect("focusing the glyph shows the message in its tooltip") { soon.call { visible?(text: "This key was revoked.") } }
+press("Escape")
+live.call("tooltip", "warning")
+expect("a status with no message shows the plain glyph, not a button") do
+  soon.call { glyphs.call("tooltip") == [ "warning" ] } && count(tip).zero? && boxes.call("tooltip").zero? &&
+    attr(input.call("tooltip"), "aria-describedby").nil?
+end

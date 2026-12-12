@@ -29,7 +29,10 @@ module Community
     # footer control carrying selector.apply_attributes commits it (the
     # selector's choose event, so its hidden field and change event follow),
     # and the panel closing any other way puts the list back on the
-    # committed value.
+    # committed value. Any choose in that panel carrying the list's value
+    # joined by commas commits it too: a host's script that answers each
+    # move with { value, label, close: false } commits it with the panel
+    # left open, and a close then keeps it.
     #
     # Adapted from Astryx's TransferList (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,

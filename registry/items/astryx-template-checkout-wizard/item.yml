@@ -60,9 +60,13 @@ docs: >-
   block in your page's main). Includes a Stimulus controller at
   app/javascript/controllers/community/astryx_template_checkout_wizard_controller.js
   (identifier community--astryx-template-checkout-wizard) that keeps the
-  summary, the steps and the statuses in step with the form; each field's
-  error is the field's own markup, rendered with its status in a
-  <template> the controller lays over it. From the original's
+  summary, the steps and the statuses in step with the form. Every checked
+  field (and the promo code) takes live_status: true, and the controller
+  writes its status and message values on the field's root
+  (data-community--astryx-component-field-status-value and
+  -message-value): the field draws the error, warning or success itself,
+  its edge, glyph, message, aria-invalid and aria-describedby, so each
+  field renders once. From the original's
   registry/template-checkout-wizard/page.tsx as @astryxdesign/cli 0.7.23
   ships it.
 css: |
@@ -103,12 +107,6 @@ css: |
      the field instead of holding the input's 20-character width. */
   .astryx-template-checkout-wizard [data-slot="astryx-component-field-control"] {
     min-width: 0;
-  }
-
-  /* The original's fields are flex columns: a taller neighbour in a row
-     (a three-line message) never pushes a field's label down. */
-  .astryx-template-checkout-wizard [data-slot="astryx-component-form-layout"][data-direction="horizontal"] {
-    align-items: start;
   }
 
   /* A blocked step's indicator shows the error glyph in place of its

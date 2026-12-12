@@ -6,7 +6,8 @@
 # stays open; Escape closes it and keeps the move. The staged one keeps the
 # moves as a draft: Cancel drops it, Escape drops it, Apply commits it and
 # closes. A row that cannot move does nothing, a disabled selector opens
-# nothing, and while loading no move lands.
+# nothing, and while loading no move lands. A host's value written to the
+# attribute shows at once, stays through a close, and dispatches nothing.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -139,6 +140,24 @@ click "##{immediate}-list [data-astryx-component-transfer-list-bulk='add-all']"
 expect("while loading, Add all moves nothing") { stays.call { rows.(immediate, "selected") == "" && words.(immediate) == "0 visible fields" } }
 press "Escape"
 expect("Escape closes the panel") { soon.call { !open.(immediate) } }
+
+# A host writes the committed value: it shows at once, with no change event.
+js(%(void document.getElementById(#{immediate.to_json}).closest('[data-slot="astryx-component-transfer-list-selector"]')
+  .setAttribute("data-community--astryx-component-transfer-list-selector-value-value", '["owner","name"]')))
+expect("a host's value relabels the trigger and posts at once") do
+  soon.call { words.(immediate) == "2 visible fields" && posted.("visible_fields[]") == ",owner,name" }
+end
+expect("with no change event") { stays.call { changes.().end_with?(" | immediate:") } }
+click "##{immediate}"
+expect("the list opens on the host's value") { soon.call { open.(immediate) && rows.(immediate, "selected") == "owner,name" } }
+press "Escape"
+expect("Escape closes the panel once more") { soon.call { !open.(immediate) } }
+click "##{immediate}"
+expect("and it reopens on the host's value, now the committed one") do
+  soon.call { open.(immediate) && rows.(immediate, "selected") == "owner,name" }
+end
+press "Escape"
+expect("Escape closes it again") { soon.call { !open.(immediate) } }
 
 # A row that cannot move.
 click "##{pinned}"

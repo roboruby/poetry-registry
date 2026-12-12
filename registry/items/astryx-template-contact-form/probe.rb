@@ -52,6 +52,13 @@ expect("the heading is the block's h1 and names its section") do
   text("#{block} h1") == "Let's work together" && attr(block, "aria-labelledby") == attr("#{block} h1", "id")
 end
 expect("no field shows an error at rest") { errors.().empty? && required.none? { |key| attr(field.(key), "data-invalid") == "true" } }
+expect("each required field renders once: no template holds a copy of a field") do
+  js(%(Array.from(document.querySelectorAll(#{"#{block} template".to_json})).every((template) => !template.content.querySelector('[data-slot="field"]')))) &&
+    required.all? { |key| js(%(document.querySelectorAll(#{"##{"contact-form-#{key}"}".to_json}).length)) == 1 }
+end
+expect("each takes the field's status seam") do
+  required.all? { |key| attr(field.(key), "data-controller") == "community--astryx-component-field" }
+end
 expect("the goals' banner is hidden at rest") { !visible?(banner) }
 expect("no goal is chosen: every chip is neutral and unpressed") do
   count("#{block} [data-slot='astryx-component-token'][data-color='default']") == 10 &&

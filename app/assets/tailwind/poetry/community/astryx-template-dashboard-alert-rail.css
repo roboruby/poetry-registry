@@ -1,0 +1,183 @@
+/* astryx-template-dashboard-alert-rail - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-dashboard-alert-rail (MIT, Copyright
+   (c) 2026 Meta Platforms, Inc.), meta/astryx:
+   registry/template-dashboard-alert-rail/page.jsx as @astryxdesign/cli
+   0.7.23 ships it, its series colours from
+   packages/core/src/theme/dataTokens.stylex.ts at v0.7.22. The block is
+   its own size container, so the rail folds at the block's 1024px, not
+   the window's. */
+.astryx-template-dashboard-alert-rail {
+  container-type: inline-size;
+  container-name: astryx-template-dashboard-alert-rail;
+  --astryx-template-dashboard-alert-rail-blue: #0171e3;
+  --astryx-template-dashboard-alert-rail-orange: #eb6e00;
+  --astryx-template-dashboard-alert-rail-purple: #6b1efd;
+  --astryx-template-dashboard-alert-rail-teal: #08a3a3;
+}
+
+/* A legend's key: the original's solid square, 15 units of the icon's
+   24, in its series' colour; the uptime states are the theme's status
+   fills, a key in the colour and a day's bar filled with it. */
+.astryx-template-dashboard-alert-rail-swatch {
+  fill: currentColor;
+  stroke-width: 0;
+}
+.astryx-template-dashboard-alert-rail-swatch rect {
+  transform: scale(0.8333);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.astryx-template-dashboard-alert-rail-blue { color: var(--astryx-template-dashboard-alert-rail-blue); }
+.astryx-template-dashboard-alert-rail-orange { color: var(--astryx-template-dashboard-alert-rail-orange); }
+.astryx-template-dashboard-alert-rail-purple { color: var(--astryx-template-dashboard-alert-rail-purple); }
+.astryx-template-dashboard-alert-rail-teal { color: var(--astryx-template-dashboard-alert-rail-teal); }
+.astryx-template-dashboard-alert-rail-operational { color: var(--success); }
+.astryx-template-dashboard-alert-rail-degraded { color: var(--warning); }
+.astryx-template-dashboard-alert-rail-down { color: var(--destructive); }
+
+/* A tile's sparkline: the original's thin straight segments. */
+.astryx-template-dashboard-alert-rail [data-slot="sparkline-line"] {
+  stroke-width: 1.25;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+/* The charts: straight segments with mitred joins, rules and the hover
+   line in the border colour, and the time axis writing only the
+   window's ticks, which the controller marks. */
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-line"] {
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-grid"] line,
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-cursor"] {
+  stroke: var(--border);
+}
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-x-axis"] text:not([data-astryx-template-dashboard-alert-rail-tick]) {
+  display: none;
+}
+
+/* The hover tooltip in the original's card: 12px in, the card's fill,
+   edge and corner, no shadow; the time in the muted text, each row a
+   swatch and "Name: value unit" in the 12px supporting text. */
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-tooltip-content"] {
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 3 - 1px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  box-shadow: none;
+  line-height: 1.25rem;
+}
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-tooltip-content"] > div:not([data-slot]) {
+  gap: calc(var(--spacing) * 1);
+}
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-tooltip-label"] {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-tooltip-indicator"] {
+  width: 7.5px;
+  height: 7.5px;
+  margin: 2.25px;
+  border-radius: 1.5px;
+}
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-tooltip-item"] > div:not([data-slot]) {
+  justify-content: flex-start;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-tooltip-name"] {
+  color: inherit;
+}
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-tooltip-name"]::after {
+  content: ":\00a0";
+}
+.astryx-template-dashboard-alert-rail-chart [data-slot="chart-tooltip-value"] {
+  font-family: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+.astryx-template-dashboard-alert-rail-unit-ms [data-slot="chart-tooltip-value"]::after {
+  content: "\00a0ms";
+}
+.astryx-template-dashboard-alert-rail-unit-rpm [data-slot="chart-tooltip-value"]::after {
+  content: "\00a0rpm";
+}
+
+/* A 90-day strip: one bar a day, 2px apart, at least 3px wide, 30px
+   tall; it scrolls sideways when the card is narrower. The first shown
+   strip has no rule above it. */
+.astryx-template-dashboard-alert-rail-strip {
+  scrollbar-width: thin;
+}
+.astryx-template-dashboard-alert-rail-day {
+  flex: 1 1 0;
+  min-width: 3px;
+  height: 30px;
+  background-color: currentColor;
+}
+.astryx-template-dashboard-alert-rail-uptime:nth-child(1 of .astryx-template-dashboard-alert-rail-uptime:not([hidden])) > [data-slot="separator"] {
+  display: none;
+}
+
+/* The original's neutral badge is a translucent tint that darkens the
+   section's muted band. Poetry's --secondary is opaque and equals
+   --muted in the default theme, so the count mixes 6% of the
+   foreground into it and still reads on the band. */
+.astryx-template-dashboard-alert-rail-section-header [data-slot="badge"][data-variant="secondary"]:not([class*="astryx-component-badge-"]) {
+  background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+}
+
+/* A filtered list rules every shown row but the last shown one. */
+.astryx-template-dashboard-alert-rail .astryx-component-list[data-dividers] > .astryx-component-item:nth-last-child(1 of :not([hidden])) {
+  border-bottom-width: 0;
+}
+
+/* Beside the content, a rail section is no card: it lies flat in the
+   panel's one scroll, its header pinned while its rows pass under it. */
+@container astryx-template-dashboard-alert-rail (width > 1024px) {
+  .astryx-template-dashboard-alert-rail-section[data-slot="card"] {
+    --astryx-component-card-border: 0px;
+    --astryx-component-card-fill: transparent;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .astryx-template-dashboard-alert-rail-section-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--background);
+  }
+}
+
+/* At 1024px or less the rail folds under the content: the row becomes
+   one column that scrolls as one, the content takes its own height, and
+   the panel spans the width beneath it with its two sections as cards,
+   16px apart and 40px under the roster. */
+@container astryx-template-dashboard-alert-rail (width <= 1024px) {
+  .astryx-template-dashboard-alert-rail [data-slot="astryx-component-layout-middle"] {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .astryx-template-dashboard-alert-rail [data-slot="astryx-component-layout-middle"] > [data-area="content"] {
+    flex: none;
+  }
+  .astryx-template-dashboard-alert-rail [data-slot="astryx-component-layout-content"] {
+    height: auto;
+    overflow: visible;
+  }
+  .astryx-template-dashboard-alert-rail [data-slot="astryx-component-layout-panel"][data-astryx-component-layout-panel-width] {
+    width: auto;
+    overflow: visible;
+    border-inline-start-width: 0;
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6) calc(var(--spacing) * 6);
+  }
+  .astryx-template-dashboard-alert-rail-rail {
+    gap: calc(var(--spacing) * 4);
+  }
+  .astryx-template-dashboard-alert-rail-rail-divider {
+    display: none;
+  }
+}
+

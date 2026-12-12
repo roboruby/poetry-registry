@@ -20,6 +20,12 @@ module Community
     # role="grid" in the panel takes the arrow keys across its cells, row
     # by row, with one tab stop.
     #
+    # A host's own script in the panel chooses by dispatching a bubbling
+    # community--astryx-component-complex-selector:choose event with
+    # { value, label }: it commits and closes as a choice does. With
+    # close: false as well it commits (the hidden field, the trigger's
+    # label, the change event) and leaves the panel open.
+    #
     # The label, description, marks, label tooltip and status are the
     # astryx-component-field item's. ArrowDown on the trigger opens the
     # panel as Enter and a click do; Escape and a press outside close it.
@@ -74,6 +80,8 @@ module Community
         "never wire poetry--core--popover#close on a control inside it, the panel moves to the end of body.",
         "trigger_label: is what the closed trigger shows for value:; keep the two in step on the server.",
         "A radio marked with choice_attributes is a draft: pair it with a control carrying **selector.apply_attributes.",
+        "A script in the panel chooses with a bubbling community--astryx-component-complex-selector:choose event, " \
+        "detail { value, label }; add close: false to commit and keep the panel open.",
         "Listen for community--astryx-component-complex-selector:change (detail { value, label }) to act on a choice."
       ].freeze
 

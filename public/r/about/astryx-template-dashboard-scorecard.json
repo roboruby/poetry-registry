@@ -1,0 +1,69 @@
+{
+  "name": "astryx-template-dashboard-scorecard",
+  "type": "registry:block",
+  "title": "Executive Summary Dashboard",
+  "description": "Report-shaped analytics with a prose rail beside the charts: a scorecard of headline numbers with period deltas and status coloring, goal-attainment bars, a trend grid, and a written commentary column that folds beneath the content when narrow.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-layout-panel",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-grid",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-progress-bar",
+    "astryx-component-avatar",
+    "astryx-component-segmented-control",
+    "astryx-component-timestamp",
+    "astryx-component-icon",
+    "astryx-component-card",
+    "astryx-component-divider",
+    "astryx-component-button",
+    "astryx-component-toast",
+    "button",
+    "card",
+    "icon",
+    "separator",
+    "toast"
+  ],
+  "dependencies": [
+    "poetry-charts"
+  ],
+  "meta": {
+    "community": true,
+    "version": "2d8475717779",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-dashboard-scorecard",
+      "url": "https://astryx.atmeta.com/shadcn/template-dashboard-scorecard.json",
+      "sha256": "a54117f0860335a4ee2f472738682c5dabcf81a8034d9ea499cd671ba2ff7d29",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-template-dashboard-scorecard.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's weekly business review, framed at a fixed height as a page would give it and scrolling inside it, with the toaster its toast lands in. A frame 1024px wide or less folds the commentary in above the scorecards. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_dashboard_scorecard\", id: \"dashboard-scorecard\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_dashboard_scorecard_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_dashboard_scorecard_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_dashboard_scorecard.html.erb",
+      "target": "app/views/blocks/_astryx_template_dashboard_scorecard.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the sample figures at the top of app/views/blocks/_astryx_template_dashboard_scorecard.html.erb with your own (the six headline figures with their three periods' changes, the four goals, make_trend's four trend series, the commentary for each period and the three subtitles) and replace the data-action on Export with your own. Render it inside a box with a height, render \"blocks/astryx_template_dashboard_scorecard\", id: \"scorecard\" (unique on the page): the header stays put while the content and the commentary column scroll inside it, as the original fills the window. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toast. The header's astryx_component_segmented_control (WoW, MoM, QoQ) is the comparison period. It changes three things and nothing else: the line under the heading, each tile's change (its figure, its arrow and the arrow's colour: green when the change moves the favourable way by a point or more, red when it moves the other way by three or more, amber between) and the commentary. The server draws each of them once for each period, naming the period it shows for in data-astryx-template-dashboard-scorecard-when-period, and hides the ones that are not the chosen one at load; the controller flips the hidden attribute on a choice. The goal rows are astryx_component_progress_bar (green from 90% of the target, amber from 70%, else red) beside astryx_component_avatar; the trends are poetry_area_chart and poetry_line_chart, static and fit to their card, the prior period dashed and the current one in the card's data colour, with a tooltip that names the week and each series' figure. The tiles are three columns on a block 1200px wide or more, two from 768px, and fewer beside the card's own minimum below that. The commentary is the original's end panel, 400px with a divider and a complementary landmark named \"What changed and why\", on a block wider than 1024px. On a narrower block the stylesheet hides the panel and shows a second copy of the commentary at the top of the content, above the scorecards: the commentary holds no control and no id, so the hidden copy is inert, and the tab order follows the page. The series wear the original's data colours under own-colors, the same in both schemes, as the custom properties --astryx-template-dashboard-scorecard-blue, -green, -purple and -orange on the block. Its landmarks are a section's: the visible heading stays an h1, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_dashboard_scorecard_controller.js (identifier community--astryx-template-dashboard-scorecard). From the original's registry/template-dashboard-scorecard/page.jsx as @astryxdesign/cli 0.7.23 ships it."
+}

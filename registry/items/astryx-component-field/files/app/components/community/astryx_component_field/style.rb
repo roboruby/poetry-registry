@@ -14,6 +14,7 @@ module Community
       element :description, ""
       element :control, ""
       element :message, ""
+      element :status_template, ""
     end
   end
 end

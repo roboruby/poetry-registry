@@ -239,6 +239,31 @@ press("ArrowDown")
 expect("ArrowDown steps back to 19.99") { soon.call { value(hidden.call("price")) == "19.99" } }
 press("Tab")
 
+# Start content: a letter in the icon's seat, decorative, the input named
+# by its hidden label alone. Chrome's accessibility tree says so.
+ax_node = lambda do |selector|
+  backend = @page.at_css(selector)&.backend_node_id
+  backend && @page.command("Accessibility.getPartialAXTree", backendNodeId: backend, fetchRelatives: false)["nodes"].first
+end
+{ "x" => [ "X", "Horizontal position", "56" ], "y" => [ "Y", "Vertical position", "136" ] }.each do |name, (letter, label, number)|
+  start = "#{root.call(name)} [data-slot='astryx-component-number-input-icon']"
+  reach.call(name)
+  muted = "#{root.call("price")} [data-slot='astryx-component-number-input-units']"
+  expect("the #{letter} field shows #{letter} at the box's start, aria-hidden, in the units' muted colour") do
+    text(start) == letter && visible?(start) && attr(start, "aria-hidden") == "true" && count("#{start} svg").zero? &&
+      js("getComputedStyle(document.querySelector(#{start.to_json})).color") == js("getComputedStyle(document.querySelector(#{muted.to_json})).color")
+  end
+  expect("the letter is out of the accessibility tree") { ax_node.(start)&.fetch("ignored", false) == true }
+  expect("and the #{letter} input's accessible name is its label, #{label}") do
+    node = ax_node.(input.call(name))
+    node&.dig("name", "value") == label && node&.dig("role", "value") == "spinbutton" && value(input.call(name)) == number
+  end
+end
+focus(input.call("x"))
+press("ArrowUp")
+expect("the lettered field steps and commits like any other") { soon.call { changes.call("x").last == 57 && value(hidden.call("x")) == "57" } }
+press("Tab")
+
 # A host's warning gives way to the refusal; a host's error stays.
 headcount = input.call("headcount")
 reach.call("headcount")

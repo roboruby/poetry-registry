@@ -1,0 +1,396 @@
+<%# poetry:block title="Funnel & Cohort Analytics" description="A growth analytics page: four conversion tiles, a five-stage conversion funnel as coloured horizontal bars over the drop-off of each step, three stage-conversion rates over 26 weeks as a line chart, and the weekly retention cohorts as a table of coloured cells with its legend. A segment swaps the tiles, the funnel and its steps; a funnel window rescales the visitor count; Export shows its toast." keywords="dashboard, analytics, funnel, conversion, cohort, retention, heatmap, kpi, bar chart, horizontal bar, line chart, table, growth, product analytics, segment, segmented control, selector, export" %>
+<%# Adapted from Astryx's template-dashboard-cohort-funnel (MIT, Copyright
+    (c) 2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.jsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the sample figures
+    below with your own and give Export its own action. It fills its
+    container's height and scrolls inside it: render it in a box that has
+    one. Every piece a filter changes is drawn on the server once for each
+    state it can take; the controller shows the matching pieces and sends
+    the funnel its bars. The page's toaster shows the toast.
+
+    Locals: id (unique on the page; "dashboard-cohort-funnel" by default). %>
+<%
+  id = local_assigns.fetch(:id, "dashboard-cohort-funnel")
+
+  # The page's heading.
+  title = "Funnel & cohort analytics"
+
+  # The two filters: their choices, and the one chosen at load. A window
+  # scales the first stage's count, the visitors the header reports.
+  segments = [
+    { value: "all", label: "All platforms" },
+    { value: "web", label: "Web" },
+    { value: "ios", label: "iOS" },
+    { value: "android", label: "Android" }
+  ]
+  segment = "all"
+  windows = { "7d" => 0.24, "30d" => 1, "90d" => 3.1 }
+  window = "30d"
+
+  # The funnel's stages, top first: each segment's users at each stage
+  # over the base 30-day window, and the bar's colour (blue, teal, green,
+  # orange or purple, the block's data colours).
+  stages = [
+    { key: "visit", label: "Visited site", color: :blue, users: { "all" => 128_400, "web" => 82_600, "ios" => 27_300, "android" => 18_500 } },
+    { key: "signup", label: "Signed up", color: :teal, users: { "all" => 41_200, "web" => 24_800, "ios" => 9600, "android" => 6800 } },
+    { key: "activate", label: "Activated", color: :green, users: { "all" => 22_600, "web" => 12_900, "ios" => 5900, "android" => 3800 } },
+    { key: "subscribe", label: "Subscribed", color: :orange, users: { "all" => 9100, "web" => 5100, "ios" => 2600, "android" => 1400 } },
+    { key: "retain", label: "Retained 30d", color: :purple, users: { "all" => 6300, "web" => 3600, "ios" => 1850, "android" => 850 } }
+  ]
+  # A step is leaky, its drop-off token red, when at least this share of
+  # the stage before it is lost.
+  leaky_drop = 55
+
+  # The headline tiles of each segment: the change is in points, and
+  # higher_is_better picks whether a rise is good news.
+  kpis = {
+    "all" => [
+      { label: "Visit → signup", value: "32.1%", delta: 1.8, higher_is_better: true },
+      { label: "Signup → activation", value: "54.9%", delta: 2.4, higher_is_better: true },
+      { label: "Activation → paid", value: "40.3%", delta: -1.1, higher_is_better: true },
+      { label: "Week-4 retention", value: "43.2%", delta: 3.6, higher_is_better: true }
+    ],
+    "web" => [
+      { label: "Visit → signup", value: "30.0%", delta: 1.2, higher_is_better: true },
+      { label: "Signup → activation", value: "52.0%", delta: 1.9, higher_is_better: true },
+      { label: "Activation → paid", value: "39.5%", delta: -0.6, higher_is_better: true },
+      { label: "Week-4 retention", value: "41.8%", delta: 2.9, higher_is_better: true }
+    ],
+    "ios" => [
+      { label: "Visit → signup", value: "35.2%", delta: 2.6, higher_is_better: true },
+      { label: "Signup → activation", value: "61.5%", delta: 3.1, higher_is_better: true },
+      { label: "Activation → paid", value: "44.1%", delta: 0.8, higher_is_better: true },
+      { label: "Week-4 retention", value: "47.5%", delta: 4.2, higher_is_better: true }
+    ],
+    "android" => [
+      { label: "Visit → signup", value: "36.8%", delta: 2.1, higher_is_better: true },
+      { label: "Signup → activation", value: "55.9%", delta: 1.4, higher_is_better: true },
+      { label: "Activation → paid", value: "36.8%", delta: -2.3, higher_is_better: true },
+      { label: "Week-4 retention", value: "38.4%", delta: -0.9, higher_is_better: true }
+    ]
+  }
+
+  # The weekly stage-conversion rates (%), oldest first: a W7 pricing
+  # test, a W9-W10 onboarding regression, a W15 campaign spike, a W18
+  # outage, then recovery. The axis writes the labels in trend_ticks.
+  trend = [
+    { label: "W1", signup: 30.1, activate: 52.4, subscribe: 38.2 },
+    { label: "W2", signup: 31.4, activate: 54.1, subscribe: 36.9 },
+    { label: "W3", signup: 29.2, activate: 51.2, subscribe: 39.8 },
+    { label: "W4", signup: 32.6, activate: 55.8, subscribe: 37.1 },
+    { label: "W5", signup: 28.4, activate: 53.6, subscribe: 40.4 },
+    { label: "W6", signup: 31.8, activate: 56.2, subscribe: 38.3 },
+    { label: "W7", signup: 33.5, activate: 54.3, subscribe: 44.6 },
+    { label: "W8", signup: 30.2, activate: 57.1, subscribe: 42.1 },
+    { label: "W9", signup: 34.1, activate: 48.9, subscribe: 37.4 },
+    { label: "W10", signup: 29.6, activate: 46.2, subscribe: 35.2 },
+    { label: "W11", signup: 32.9, activate: 50.4, subscribe: 38.9 },
+    { label: "W12", signup: 35.4, activate: 55.6, subscribe: 41.3 },
+    { label: "W13", signup: 31.1, activate: 57.3, subscribe: 39.2 },
+    { label: "W14", signup: 33.8, activate: 54.8, subscribe: 42.8 },
+    { label: "W15", signup: 41.2, activate: 49.6, subscribe: 40.1 },
+    { label: "W16", signup: 38.6, activate: 47.8, subscribe: 36.4 },
+    { label: "W17", signup: 30.4, activate: 53.2, subscribe: 39.7 },
+    { label: "W18", signup: 26.8, activate: 44.1, subscribe: 34.2 },
+    { label: "W19", signup: 31.9, activate: 51.7, subscribe: 38.1 },
+    { label: "W20", signup: 34.7, activate: 56.4, subscribe: 41.9 },
+    { label: "W21", signup: 32.2, activate: 58.2, subscribe: 44.2 },
+    { label: "W22", signup: 36.1, activate: 55.1, subscribe: 40.6 },
+    { label: "W23", signup: 33.4, activate: 59.4, subscribe: 43.8 },
+    { label: "W24", signup: 37.2, activate: 56.8, subscribe: 46.1 },
+    { label: "W25", signup: 34.9, activate: 60.1, subscribe: 42.7 },
+    { label: "W26", signup: 38.4, activate: 58.6, subscribe: 45.3 }
+  ]
+  trend_ticks = %w[W1 W6 W11 W16 W21 W26]
+  trend_series = {
+    signup: { label: "Visit → signup", color: :blue },
+    activate: { label: "Signup → activation", color: :green },
+    subscribe: { label: "Activation → paid", color: :orange }
+  }
+
+  # The weekly signup cohorts, oldest first: each cohort's users and the
+  # share still active each week since signup (W0 is 100).
+  cohorts = [
+    { id: "c0", label: "Apr 6 – Apr 12", size: 4820, retention: [ 100, 62, 48, 41, 37, 34, 32, 31 ] },
+    { id: "c1", label: "Apr 13 – Apr 19", size: 5140, retention: [ 100, 64, 50, 43, 39, 36, 34 ] },
+    { id: "c2", label: "Apr 20 – Apr 26", size: 5390, retention: [ 100, 66, 52, 45, 41, 38 ] },
+    { id: "c3", label: "Apr 27 – May 3", size: 5610, retention: [ 100, 63, 49, 42, 38 ] },
+    { id: "c4", label: "May 4 – May 10", size: 5980, retention: [ 100, 67, 54, 47 ] },
+    { id: "c5", label: "May 11 – May 17", size: 6240, retention: [ 100, 69, 56 ] },
+    { id: "c6", label: "May 18 – May 24", size: 6510, retention: [ 100, 71 ] },
+    { id: "c7", label: "May 25 – May 31", size: 6720, retention: [ 100 ] }
+  ]
+  cohort_weeks = 8
+  # A retention share's token colour, stickiest first, and the legend that
+  # names each band.
+  retention_bands = [
+    { from: 70, color: :green, label: "≥ 70%" },
+    { from: 50, color: :teal, label: "50–70%" },
+    { from: 40, color: :yellow, label: "40–50%" },
+    { from: 32, color: :orange, label: "32–40%" },
+    { from: -Float::INFINITY, color: :red, label: "< 32%" }
+  ]
+
+  # What the toast says. The demo one stands for an action you wire.
+  toasts = { export: "Demo: this funnel and cohort report would export here" }
+
+  # --- what the filters change ----------------------------------------------
+
+  controller = "community--astryx-template-dashboard-cohort-funnel"
+  key = "astryx_template_dashboard_cohort_funnel"
+  chosen = { segment:, window: }
+  percent = ->(value, places = 1) { format("%.#{places}f", value) }
+
+  # A piece drawn for some states of the filters: it names the values it
+  # shows for and is hidden at load unless they hold.
+  variant = lambda do |**filters|
+    shown = filters.all? { |filter, value| value == chosen.fetch(filter) }
+    { **(shown ? {} : { hidden: true }), data: filters.to_h { |filter, value| [ :"#{key}_when_#{filter}", value ] } }
+  end
+
+  # Each segment's funnel: the chart's rows, the words of each bar's hover
+  # card, its step-by-step drop-off, and the value axis's ticks.
+  funnels = segments.to_h do |option|
+    users = stages.map { |stage| stage[:users].fetch(option[:value]) }
+    top = users.first
+    tips = users.each_with_index.map do |count, i|
+      [ "#{number_with_delimiter(count)} users · #{percent.(count * 100.0 / top)}% of top",
+        (i.positive? ? "#{percent.(count * 100.0 / users[i - 1])}% from previous step" : nil) ]
+    end
+    steps = stages.each_cons(2).map do |before, after|
+      conversion = after[:users].fetch(option[:value]) * 100.0 / before[:users].fetch(option[:value])
+      { label: "#{before[:label]} → #{after[:label]}", conversion:, drop: 100 - conversion }
+    end
+    [ option[:value], {
+      rows: stages.zip(users).map { |stage, count| { label: stage[:label], users: count } },
+      tips:, steps:,
+      ticks: Poetry::Charts::Geometry::NiceTicks.nice_ticks([ 0, users.max ], 5).map { |tick| tick.to_i.to_s },
+      conversion: percent.(users.last * 100.0 / top)
+    } ]
+  end
+
+  # --- the pieces -------------------------------------------------------------
+
+  # The header's line: the window's visitors and the segment's end-to-end
+  # conversion, a count for each segment and window.
+  summary = safe_join([
+    safe_join(segments.flat_map do |option|
+      windows.map do |kind, factor|
+        tag.span(number_with_delimiter((stages.first[:users].fetch(option[:value]) * factor).round), **variant.(segment: option[:value], window: kind))
+      end
+    end),
+    " visitors · ",
+    safe_join(segments.map { |option| tag.span(funnels.fetch(option[:value])[:conversion], **variant.(segment: option[:value])) }),
+    "% end-to-end conversion"
+  ])
+
+  demo = ->(name) { { action: "#{controller}#toast", "#{key}_toast": name } }
+  data_color =->(color) { "var(--astryx-template-dashboard-cohort-funnel-#{color})" }
+  swatch = ->(color) { poetry_icon(name: :square, class: "astryx-component-icon-xsm astryx-template-dashboard-cohort-funnel-swatch astryx-template-dashboard-cohort-funnel-#{color}") }
+  legend_item = lambda do |entry|
+    astryx_component_h_stack(gap: 2, v_align: :center) do
+      safe_join([ swatch.(entry[:color]), astryx_component_text(type: :supporting, color: :secondary) { entry[:label] } ])
+    end
+  end
+
+  # A card's heading with its hint under it.
+  section_heading = lambda do |heading, hint|
+    astryx_component_v_stack do
+      safe_join([ astryx_component_heading(level: 2) { heading }, astryx_component_text(type: :supporting, color: :secondary) { hint } ])
+    end
+  end
+
+  # A headline tile: its name, its figure and its change in points.
+  kpi_tile = lambda do |kpi|
+    rising = kpi[:delta] >= 0
+    good = kpi[:higher_is_better] ? rising : kpi[:delta] <= 0
+    poetry_card(class: "astryx-component-card-padding-4") do
+      astryx_component_v_stack(gap: 1) do
+        safe_join([
+          astryx_component_text(type: :label, color: :secondary) { kpi[:label] },
+          astryx_component_h_stack(gap: 3) do
+            safe_join([
+              astryx_component_heading(level: 1, accessibility_level: 2) { kpi[:value] },
+              astryx_component_h_stack(gap: 1, v_align: :center) do
+                safe_join([ poetry_icon(name: rising ? :"arrow-up" : :"arrow-down", class: "astryx-component-icon-xsm astryx-component-icon-#{good ? "success" : "error"}"),
+                            astryx_component_text(type: :supporting, color: :secondary) { "#{"+" if rising}#{percent.(kpi[:delta])} pts vs. prior" } ])
+              end
+            ])
+          end
+        ])
+      end
+    end
+  end
+
+  # One step of the funnel: the two stages, the share that converted and
+  # the share lost, red when the step is leaky.
+  funnel_step = lambda do |step|
+    astryx_component_v_stack(gap: 1, class: "astryx-template-dashboard-cohort-funnel-step") do
+      safe_join([
+        astryx_component_text(type: :label, color: :secondary) { step[:label] },
+        astryx_component_h_stack(gap: 2, v_align: :center) do
+          safe_join([
+            astryx_component_heading(level: 2, accessibility_level: 3) { "#{percent.(step[:conversion])}%" },
+            astryx_component_token(label: "-#{percent.(step[:drop], 0)}%", color: step[:drop] >= leaky_drop ? :red : :green, size: :sm) do |token|
+              token.with_icon { poetry_icon(name: :"trending-down", class: "astryx-component-icon-xsm") }
+            end
+          ])
+        end
+      ])
+    end
+  end
+
+  # The cohort table's columns: the cohort, its users, then one coloured
+  # share a week since signup, a dash where the week has not come.
+  cohort_columns = lambda do |table|
+    table.column(key: :label, header: "Cohort", width: table.pixel(150)) { |row| astryx_component_text(weight: :semibold) { row[:label] } }
+    table.column(key: :size, header: "Users", width: table.pixel(90)) { |row| astryx_component_text(color: :secondary) { number_with_delimiter(row[:size]) } }
+    cohort_weeks.times do |week|
+      table.column(key: :"w#{week}", header: "W#{week}", width: table.pixel(72)) do |row|
+        share = row[:retention][week]
+        if share
+          astryx_component_token(label: "#{share}%", color: retention_bands.find { |band| share >= band[:from] }[:color], size: :sm)
+        else
+          astryx_component_text(type: :supporting, color: :secondary) { "—" }
+        end
+      end
+    end
+  end
+
+  # What the controller reads: the chosen filters, and each segment's
+  # funnel rows and hover-card words.
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-segment-value": segment,
+    "#{controller}-window-value": window,
+    "#{controller}-funnel-value": funnels.transform_values { |funnel| funnel.slice(:rows, :tips) }.to_json
+  }
+  actions = [
+    "poetry:toggle-group:change->#{controller}#choose",
+    "community--astryx-component-selector:change->#{controller}#choose",
+    "poetry--charts--tooltip:show->#{controller}#tip",
+    "poetry--charts--fit:fitted->#{controller}#mark"
+  ].join(" ")
+%>
+<%= tag.div(class: "astryx-template-dashboard-cohort-funnel astryx-component-button astryx-component-icon astryx-component-card astryx-component-divider flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-dashboard-cohort-funnel", controller:, action: actions, **values }) do %>
+  <%= astryx_component_layout(height: :fill, padding: 4, content_width: 1440) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(divider: true) do %>
+        <%= astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between, wrap: :wrap) do %>
+          <%= astryx_component_v_stack(gap: 0) do %>
+            <%= astryx_component_heading(level: 1) { title } %>
+            <%= astryx_component_text(type: :supporting, color: :secondary) { summary } %>
+          <% end %>
+          <%= astryx_component_h_stack(gap: 2, wrap: :wrap) do %>
+            <%= astryx_component_segmented_control(label: "Funnel window", value: window, data: { "#{key}_filter": "window" }) do |control| %>
+              <% windows.each_key { |kind| control.item(value: kind, label: kind) } %>
+            <% end %>
+            <%# The selector is as wide as its value, as the original's in a row. %>
+            <%= tag.div(class: "min-w-0") do %>
+              <%= astryx_component_selector(id: "#{id}-segment", label: "Segment", label_hidden: true, options: segments, value: segment, data: { "#{key}_filter": "segment" }) %>
+            <% end %>
+            <%= poetry_button(variant: :secondary, data: demo.(:export)) { |button| button.with_leading { poetry_icon(name: :download) }; "Export" } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content do %>
+      <%= astryx_component_v_stack(gap: 10) do %>
+        <%= astryx_component_v_stack(gap: 4) do %>
+          <%# The headline tiles, one set a segment. %>
+          <% segments.each do |option| %>
+            <%= astryx_component_grid(columns: { min_width: 240, repeat: :fit }, gap: 3, **variant.(segment: option[:value])) do %>
+              <%= safe_join(kpis.fetch(option[:value]).map { |kpi| kpi_tile.(kpi) }) %>
+            <% end %>
+          <% end %>
+
+          <%# The conversion funnel: one live chart whose bars a segment swaps, its value axis and its steps drawn once a segment. %>
+          <%= poetry_card(class: "astryx-component-card-padding-6") do %>
+            <%= astryx_component_v_stack(gap: 6) do %>
+              <%= section_heading.("Conversion funnel", safe_join([
+                    safe_join(segments.map { |option| tag.span(option[:label], **variant.(segment: option[:value])) }),
+                    " · ",
+                    safe_join(windows.keys.map { |kind| tag.span(kind, **variant.(window: kind)) })
+                  ])) %>
+              <%= tag.div(data: { "#{key}_chart": "funnel" }) do %>
+                <%= poetry_bar_chart(data: funnels.fetch(segment)[:rows].each_with_index.map { |row, i| row.merge(fill: data_color.(stages[i][:color])) },
+                                     config: { users: { label: "Users", color: data_color.(:blue) } }, id: "#{id}-funnel", orientation: :horizontal,
+                                     width: 960, height: 230, margin: { top: 0, right: 24, bottom: 0, left: 58 }, bar_category_gap: "10",
+                                     live: true, fit: true, animation_duration: 0, label: "Conversion funnel: users at each stage",
+                                     class: "astryx-template-dashboard-cohort-funnel-funnel aspect-auto h-[230px] min-h-0 w-full") do |chart| %>
+                  <% chart.with_grid(vertical: true, horizontal: false) %>
+                  <% chart.with_y_axis(data_key: :label) %>
+                  <% chart.with_bar(data_key: :users, radius: 4, color_key: :fill) %>
+                  <% chart.with_tooltip(hide_indicator: true, follow_pointer: true) %>
+                <% end %>
+                <%# The value axis under the bars: its ticks sit on the chart's rules, from the plot's start to its end. %>
+                <%= tag.div(class: "astryx-template-dashboard-cohort-funnel-axis", aria: { hidden: true }) do %>
+                  <% segments.each do |option| %>
+                    <%= tag.div(class: "astryx-template-dashboard-cohort-funnel-ticks", **variant.(segment: option[:value])) do %>
+                      <%= safe_join(funnels.fetch(option[:value])[:ticks].map { |tick| tag.span(tick) }) %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+              <%= poetry_separator(decorative: false) %>
+              <% segments.each do |option| %>
+                <%= astryx_component_grid(columns: { min_width: 200, repeat: :fit }, gap: 3, class: "astryx-template-dashboard-cohort-funnel-steps", **variant.(segment: option[:value])) do %>
+                  <%= safe_join(funnels.fetch(option[:value])[:steps].map { |step| funnel_step.(step) }) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%# Conversion over time: the three stage rates and their legend. %>
+          <%= poetry_card(class: "astryx-component-card-padding-6") do %>
+            <%= astryx_component_v_stack(gap: 6) do %>
+              <%= section_heading.("Conversion over time", "Stage conversion rates · trailing #{trend.size} weeks") %>
+              <%= astryx_component_v_stack(gap: 3) do %>
+                <%= poetry_line_chart(data: trend, config: trend_series.transform_values { |entry| { label: entry[:label], color: data_color.(entry[:color]) } },
+                                      id: "#{id}-trend", width: 960, height: 260, margin: { top: 5, right: 12, bottom: 5, left: -20 }, fit: true, animate: false,
+                                      label: "Conversion over time: stage conversion rates over the trailing #{trend.size} weeks",
+                                      class: "astryx-template-dashboard-cohort-funnel-trend aspect-auto h-65 min-h-0 w-full") do |chart| %>
+                  <% chart.with_grid %>
+                  <% chart.with_x_axis(data_key: :label, tick_formatter: ->(label) { trend_ticks.include?(label) ? label : "" }) %>
+                  <% chart.with_y_axis(tick_count: 5, tick_formatter: ->(tick) { "#{format("%g", tick.to_f)}%" }) %>
+                  <% trend_series.each_key { |series| chart.with_line(data_key: series, curve: :linear, stroke_width: 1.5) } %>
+                  <% chart.with_tooltip(follow_pointer: true) %>
+                <% end %>
+                <%= astryx_component_h_stack(gap: 5, v_align: :center, wrap: :wrap) do %>
+                  <%= safe_join(trend_series.values.map { |entry| legend_item.(entry) }) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%= poetry_separator(decorative: false) %>
+
+        <%# The weekly retention cohorts, a share a cell coloured by its band. %>
+        <%= astryx_component_v_stack(gap: 6) do %>
+          <%= section_heading.("Weekly retention cohorts", "Signup week × weeks since signup") %>
+          <%= poetry_card(class: "astryx-component-card-padding-6") do %>
+            <%= astryx_component_table(rows: cohorts, id_key: :id, density: :balanced, dividers: :rows, label: "Weekly retention cohorts", id: "#{id}-cohorts") { |table| cohort_columns.(table) } %>
+            <%= astryx_component_h_stack(gap: 4, v_align: :center, wrap: :wrap, padding_block_start: 8) do %>
+              <%= astryx_component_text(type: :supporting, color: :secondary) { "Retention:" } %>
+              <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+                <%= safe_join(retention_bands.reverse.map { |band| astryx_component_token(label: band[:label], color: band[:color], size: :sm) }) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% toasts.each do |name, words| %>
+    <%= tag.template(id: "#{id}-toast-#{name}") do %>
+      <%= poetry_toast(data: { astryx_template_dashboard_cohort_funnel_toast_key: "#{id}-#{name}" }) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

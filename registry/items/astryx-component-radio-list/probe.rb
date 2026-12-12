@@ -208,3 +208,45 @@ expect("a row's start content follows the circle") do
     const circle = media.querySelector('[data-slot="astryx-component-radio-indicator"]').getBoundingClientRect();
     const icon = media.querySelector("svg").getBoundingClientRect(); return icon.left >= circle.right })()))
 end
+
+# The status a host's script sets (live_status: true): the group's
+# aria-invalid and aria-describedby, the required radios' aria-invalid and
+# the message under the group follow the field's status and message values.
+live = lambda do |status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{validation.to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+message = "##{validation}-status"
+boxes = -> { js(%(document.querySelectorAll(#{message.to_json}).length)) }
+radios = -> { (1..3).map { |n| attr(radio.(validation, n), "aria-invalid") } }
+js(%(void document.getElementById(#{validation.to_json}).scrollIntoView({ block: "center" })))
+expect("the live list starts on the server's error, described by it") do
+  boxes.call == 1 && text(message) == "Please select a notification method" && attr("##{validation}", "aria-describedby") == "#{validation}-status"
+end
+live.call("", "")
+expect("clearing the status takes the message away and leaves the group valid") do
+  soon.call { boxes.call.zero? } && attr("##{validation}", "aria-invalid").nil? && attr("##{validation}", "aria-describedby").nil? &&
+    js(%(document.getElementById(#{validation.to_json}).closest('[data-slot="field"]').dataset.invalid)) == "false"
+end
+expect("each required radio says false, not unanswered") { radios.call == %w[false false false] }
+live.call("error", "Email is off for this account")
+expect("an error written in shows under the group with its glyph") do
+  soon.call { boxes.call == 1 && text(message) == "Email is off for this account" } && attr(message, "data-variant") == "detached" &&
+    count("#{message} [data-slot='astryx-component-field-status-icon']") == 1
+end
+expect("and marks the group and every required radio invalid, the group described by it") do
+  attr("##{validation}", "aria-invalid") == "true" && radios.call == %w[true true true] &&
+    attr("##{validation}", "aria-describedby") == "#{validation}-status"
+end
+shot("live-error")
+live.call("success", "SMS is on")
+expect("a success swaps the message and takes the invalid marks off") do
+  soon.call { attr(message, "data-type") == "success" && text(message) == "SMS is on" } && attr("##{validation}", "aria-invalid").nil? &&
+    radios.call == %w[false false false]
+end

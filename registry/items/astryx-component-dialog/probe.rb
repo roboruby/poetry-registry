@@ -23,6 +23,36 @@ outside = lambda do
   @page.mouse.click(x: 8, y: 8)
   sleep 0.3
 end
+soon = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+  until (held = check.call) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+    sleep 0.1
+  end
+  held
+end
+# The original's card layout (a ruled header, the content, a ruled footer)
+# as the layout ports render it, put in an open panel to read the padding
+# its parts take from the insets the panel publishes.
+layout_markup = <<~HTML.delete("\n")
+  <div id="astryx-component-dialog-probe-layout" data-slot="astryx-component-layout" data-height="fill" data-has-header data-has-footer><div data-slot="astryx-component-layout-inner" class="flex flex-col">
+  <div data-slot="astryx-component-layout-area" class="contents" data-area="header"><div class="shrink-0" data-slot="astryx-component-layout-header" data-divider="true"><div data-slot="astryx-component-layout-header-inner" class="box-border mx-auto"><h3 class="astryx-component-text astryx-component-heading" data-slot="astryx-component-heading" data-color="primary" data-display="block" data-level="3">Edit Profile</h3></div></div></div>
+  <div data-slot="astryx-component-layout-middle" class="flex flex-row flex-1 min-h-0"><div data-slot="astryx-component-layout-area" class="grow min-h-0 min-w-0" data-area="content"><div class="box-border h-full flex-1 min-h-0" data-slot="astryx-component-layout-content"><span class="astryx-component-text" data-slot="astryx-component-text" data-type="body" data-color="secondary" data-display="inline">Update your display name, bio, and profile photo. Changes are saved immediately.</span></div></div></div>
+  <div data-slot="astryx-component-layout-area" class="contents" data-area="footer"><div class="shrink-0" data-slot="astryx-component-layout-footer" data-divider="true"><div data-slot="astryx-component-layout-footer-inner" class="box-border mx-auto"><div class="flex flex-row justify-end gap-2" data-slot="astryx-component-stack"><button class="cn-button cn-button-variant-ghost cn-button-size-default inline-flex shrink-0 items-center justify-center whitespace-nowrap" data-slot="button" data-variant="ghost" type="button">Cancel</button><button class="cn-button cn-button-variant-default cn-button-size-default inline-flex shrink-0 items-center justify-center whitespace-nowrap" data-slot="button" data-variant="default" type="button">Save changes</button></div></div></div></div>
+  </div></div>
+HTML
+# The padding of the injected layout's header, content and footer.
+layout_padding = lambda do
+  js(<<~JS)
+    (() => {
+      const layout = document.getElementById("astryx-component-dialog-probe-layout");
+      if (!layout) return null;
+      return ["header-inner", "content", "footer-inner"].map((slot) => {
+        const style = getComputedStyle(layout.querySelector(`[data-slot="astryx-component-layout-${slot}"]`));
+        return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft].join(" ");
+      });
+    })()
+  JS
+end
 radius_xl = js(%((() => { const sample = document.createElement("div"); sample.style.borderRadius = "var(--radius-xl)"; document.body.append(sample); const radius = getComputedStyle(sample).borderTopLeftRadius; sample.remove(); return radius; })()))
 
 expect("the profile form arrives open, as the server drew it") { open_title.call == "Edit profile" }
@@ -59,6 +89,16 @@ expect("the close button is 32px square, 8px from the top and the end, with no f
 end
 expect("the content starts one padding below the header") { js(%(#{panel}.querySelector("p").getBoundingClientRect().top - #{panel}.getBoundingClientRect().top)) == 48 }
 expect("with motion reduced the panel appears at once") { style.call("animationName") == "none" }
+expect("a layout put in the open panel pads its header, content and footer 16px, the panel's padding") do
+  soon.call { open_title.call == "Modal Title" } &&
+    js(%((() => { #{panel}.insertAdjacentHTML("beforeend", #{layout_markup.to_json}); return true; })())) &&
+    soon.call { layout_padding.call == [ "16px 16px 16px 16px" ] * 3 }
+end
+expect("with the panel at padding 6 they pad 24px, not 16px") do
+  js(%((() => { #{panel}.classList.add("astryx-component-dialog-padding-6"); return true; })())) &&
+    soon.call { layout_padding.call == [ "24px 24px 24px 24px" ] * 3 }
+end
+js(%((() => { document.getElementById("astryx-component-dialog-probe-layout").remove(); #{panel}.classList.remove("astryx-component-dialog-padding-6"); })()))
 press "Escape"
 expect("Escape closes it and focus returns to its trigger") { open_title.call.nil? && focused.call == "Open dialog" }
 

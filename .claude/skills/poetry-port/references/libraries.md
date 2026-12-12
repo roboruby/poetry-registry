@@ -904,6 +904,41 @@ docs pages default to dark under a sticky header).
 - **Transfer list selector.** `astryx_component_transfer_list_selector(id:, name:, label:, options:, value:, commit: :immediate | :staged, ...)` is the complex selector around the transfer list. Its immediate commit writes the list's `applied` value and the trigger's text until the seat below lands.
 - **Button triggers.** `astryx-component-button` now matches `toast-trigger` too, through `:where([data-slot="toast-trigger"][data-variant]:not([aria-pressed]))`, and every trigger match carries `:not([aria-pressed])` (date-picker's excepted, which cannot hold a toggle). The toast restyle no longer draws its trigger: a `poetry_toast_trigger` needs `astryx-component-button` on it or an ancestor. Replace the Toast bullet's "The restyle draws the `toast-action`, `toast-close` and `toast-trigger` buttons itself" with `toast-action` and `toast-close` only.
 - **Headings in templates.** Settle one rule. Course-detail, contact-form and centered-hero keep the visible h1. Ai-chat-landing made its visible h1 an h2, and classic-gallery reads its h1 as level 2.
+- **Field status seam** (replaces "Field errors in the browser"):
+  - `astryx_component_field(..., live_status: true)` is the opt-in seam, passed through by text-input, selector and radio-list.
+  - A host's controller writes `data-community--astryx-component-field-status-value` ("error", "warning", "success" or "") and `-message-value` on the field's root.
+  - The field then stamps its message box and the control's glyph from server-rendered `<template>`s, flips `data-status`, aria-invalid, aria-describedby and the edge, and announces the message.
+  - A template that validates in the browser renders each field once (checkout-wizard, contact-form).
+  - The seam does not yet reach text-area, the date and time inputs, number-input, multi-selector, typeahead, tokenizer, file-input, checkbox-list, complex-selector, input-group, slider, selectable-card-group, power-search or the rich-text editor.
+- **Selector value from outside.** Use a `--value` command (the trigger takes `command`, with `commandfor` set to the selector's `id:`) or write `data-community--astryx-component-selector-value-value`. Setting it updates the hidden field, the label and the chosen row, and dispatches nothing, as transfer-list's does. The attribute follows every choice a person makes.
+- **Complex selector, transfer list.** Replace the transfer-list-selector bullet's "Its immediate commit writes the list's `applied` value and the trigger's text until the seat below lands":
+  - the complex selector's choose takes `{ value, label, close: false }` to commit without closing;
+  - a transfer list inside the panel takes a choose carrying its own comma-joined values as its applied value;
+  - transfer-list-selector commits through that, with no reach into either port.
+- **Containers publish the layout insets.** Replace "No container yet publishes the original's `--layout-padding-outer-x/-y`" in "Layout and its parts":
+  - card, section, dialog, alert-dialog, bottom-sheet and drawer set `--astryx-layout-padding-outer-x/-y` and `-inner-x/-y` from their own inline-start and block-start padding, and clear the own pair to `initial`;
+  - a section publishes them from `padding:` only, not from its per-edge options;
+  - a bottom sheet keeps its whole padding, not the 0px past its grab band.
+- **Avatar.** The initials (or silhouette) are hidden while a photo, or `fallback_src:`'s photo, is not `hidden`. A port that layers a see-through photo adds nothing.
+- **Lightbox.** Replace "The demo opens a gallery from plain image buttons until Thumbnail lands": the demo opens from `astryx_component_thumbnail(open_attributes: lightbox.trigger_attributes(i))`.
+- **Form layout.** A horizontal row sets `align-items: start`, so a taller neighbour never moves a label. A template adds nothing.
+- **Number input. `astryx_component_number_input(...) { |field| field.with_start_content("X") }` (or a block) puts any content in the start icon's 16px seat, muted and `aria-hidden`; `start_icon:` stays for a Lucide name. A template that draws axis letters uses it (canvas-editor), never CSS `content:`.**
+- **Dashboards in templates** (copy astryx-template-dashboard-alert-rail):
+  - each piece a filter changes is drawn once per state, with `data-<block>-when-<filter>="v1 v2"`, and flipped with the `hidden` ATTRIBUTE, never the property, which SVG lacks;
+  - one `#choose` action hears `poetry:toggle-group:change` and `community--astryx-component-selector:change`;
+  - a chart whose data a filter swaps is `poetry_*_chart(live: true, fit: true, animation_duration: 0)`, fed `poetry-chart:update` from server-written columns;
+  - a live chart takes no `tick_formatter`, so the controller marks which category labels show and appends units after each `poetry--charts--live:updated` or `fit:fitted`;
+  - a filter that changes only a line of text changes only that line (comparison, composition).
+- **Panels that fold.** A template's end panel renders once in the layout's end slot, and a container query at the original's breakpoint folds it under the content by restyling the layout's row (alert-rail, detail-page).
+  - Content that moves to a different place in the reading order when narrow (scorecard's narrative, documentation's outline) renders twice, one copy `display: none` by the container query.
+  - Do that only when the copy holds no ids and no controls. Never use `order`.
+- **Charts, more workarounds.** They extend "Charts in templates"; each is a Poetry gap in its review:
+  - a horizontal bar chart draws no value axis: an HTML or SVG tick row laid on the gridlines (cohort-funnel, progress);
+  - reference marks fail on horizontal and fit charts: an SVG overlay (progress);
+  - `poetry_pie_chart` has no start angle: a CSS mirror plus mirrored tooltip anchors (progress);
+  - `poetry_area_chart` always starts at zero: an offset series with a transparent ceiling (composition);
+  - a tooltip has no seat for custom lines: the controller writes `chart-tooltip-name` and `-value` on show.
+- **Code blocks before script.** A template whose original shows copy buttons only once script runs hides the code-block restyle's copy buttons until its controller connects (documentation-technical, documentation-design).
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

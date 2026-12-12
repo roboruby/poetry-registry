@@ -9,7 +9,8 @@
 # Add all and Clear skip the rows that cannot move. The form posts the
 # value in its order. A disabled list moves nothing. Inside a complex
 # selector, a saved view sets the draft, Apply commits it, and a panel
-# closed with Escape puts the draft back.
+# closed with Escape puts the draft back; a host's choose that carries the
+# list's value with close: false commits it, and a close then keeps it.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -187,5 +188,25 @@ expect("and commits nothing") { stays.call { js("window.selectorChanges.length")
 click trigger
 expect("the draft is back on the committed value when it reopens") do
   soon.call { visible?("##{fields}") && rows.(fields, "selected") == "name,owner,team,priority" }
+end
+
+# A host's choose that carries the list's value and close: false commits
+# the move with the panel left open; a close then keeps it.
+click button.(fields, "available", "due")
+expect("a move edits the draft once more") { soon.call { rows.(fields, "selected") == "name,owner,team,priority,due" } }
+js(%(void document.getElementById(#{fields.to_json}).dispatchEvent(new CustomEvent("community--astryx-component-complex-selector:choose",
+  { bubbles: true, detail: { value: "name,owner,team,priority,due", label: "5 fields", close: false } }))))
+expect("a choose with the list's value and close: false commits it to the selector") do
+  soon.call do
+    js("window.selectorChanges.at(-1)") == "name,owner,team,priority,due" &&
+      text("#{trigger} [data-slot='astryx-component-complex-selector-text']") == "5 fields"
+  end
+end
+expect("with the panel left open") { stays.call { attr(trigger, "aria-expanded") == "true" && visible?("##{fields}") } }
+press "Escape"
+expect("Escape closes the panel once more") { soon.call { attr(trigger, "aria-expanded") == "false" } }
+click trigger
+expect("the list reopens on the value that choose committed") do
+  soon.call { visible?("##{fields}") && rows.(fields, "selected") == "name,owner,team,priority,due" }
 end
 press "Escape"

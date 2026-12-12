@@ -1,0 +1,360 @@
+<%# poetry:block title="Weekly Business Review" description="A report-shaped executive dashboard: a scorecard of six headline figures with period deltas in status colours, four goal-attainment bars, a grid of four current-against-prior trend charts, and a column of written commentary that follows a week, month or quarter comparison. The commentary sits beside the content on a block wider than 1024px and folds in above the scorecards on a narrower one." keywords="dashboard, executive, business review, scorecard, kpi, okr, goals, progress, trends, area chart, line chart, narrative, commentary, report, segmented control" %>
+<%# Adapted from Astryx's template-dashboard-scorecard (MIT, Copyright (c)
+    2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.jsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the sample figures
+    below with your own and give Export its own action. It fills its
+    container's height and scrolls inside it: render it in a box that has
+    one. The comparison period is drawn on the server for each choice (a
+    tile's three deltas, the three sets of commentary, the three
+    subtitles); the controller shows the chosen one. The page's toaster
+    shows its toast.
+
+    Locals: id (unique on the page; "dashboard-scorecard" by default). %>
+<%
+  id = local_assigns.fetch(:id, "dashboard-scorecard")
+
+  # The page's heading, and when the review was generated.
+  title = "Weekly Business Review"
+  generated_at = "2026-06-30T08:00:00Z"
+
+  # The comparison periods the control offers, the one chosen at load, and
+  # the line under the heading for each.
+  periods = %w[WoW MoM QoQ]
+  period = "WoW"
+  subtitles = {
+    "WoW" => "Week of Jun 23 – Jun 29, 2026 vs. prior week",
+    "MoM" => "June 2026 vs. May 2026",
+    "QoQ" => "Q2 2026 vs. Q1 2026"
+  }
+
+  # The headline figures: each period's change in percent, and whether a
+  # higher figure is the better one (it picks the change's colour).
+  kpis = [
+    { label: "Net revenue", value: "$4.82M", delta: { "WoW" => 2.4, "MoM" => 6.1, "QoQ" => 14.3 }, higher_is_better: true },
+    { label: "ARR", value: "$58.1M", delta: { "WoW" => 1.1, "MoM" => 3.8, "QoQ" => 11.2 }, higher_is_better: true },
+    { label: "Net revenue retention", value: "112%", delta: { "WoW" => 0.3, "MoM" => -0.8, "QoQ" => 2.1 }, higher_is_better: true },
+    { label: "Gross churn", value: "1.9%", delta: { "WoW" => 0.4, "MoM" => 1.6, "QoQ" => -0.7 }, higher_is_better: false },
+    { label: "CAC payback", value: "14.2 mo", delta: { "WoW" => -0.2, "MoM" => -3.4, "QoQ" => -8.1 }, higher_is_better: false },
+    { label: "NPS", value: "48", delta: { "WoW" => 1.0, "MoM" => 4.0, "QoQ" => 6.0 }, higher_is_better: true }
+  ]
+
+  # The goals: what is done against its target, and the unit written after
+  # both figures.
+  okrs = [
+    { objective: "Reach $60M ARR", owner: "Dana Whitfield · CRO", actual: 58.1, target: 60, unit: "M" },
+    { objective: "Expand into 3 new enterprise verticals", owner: "Marcus Lin · VP Sales", actual: 2, target: 3, unit: "" },
+    { objective: "Ship AI copilot GA", owner: "Priya Raman · VP Product", actual: 82, target: 100, unit: "%" },
+    { objective: "Improve gross margin to 78%", owner: "Tom Okafor · CFO", actual: 75.4, target: 78, unit: "%" }
+  ]
+
+  # The trends: twelve weeks of the current period against the prior one,
+  # drawn from a base figure, its growth over the run, the gap to the
+  # prior and a wobble. unit follows each figure; color is one of the
+  # block's data colours (blue, green, purple or orange); kind is an area
+  # or a line. Replace make_trend with your own series.
+  week_labels = (1..12).map { |week| "W#{week}" }
+  make_trend = lambda do |base, growth, prior_gap, wobble|
+    week_labels.each_index.map do |i|
+      level = (base * (1 + (growth * i / 11.0))) + (Math.sin(i * 1.3) * base * wobble)
+      { label: week_labels[i], current: (level + 0.5).floor, prior: ((level * (1 - prior_gap)) + 0.5).floor }
+    end
+  end
+  trends = [
+    { key: "revenue", title: "Net revenue", unit: "k", kind: :area, color: :blue, data: make_trend.(980, 0.24, 0.12, 0.03) },
+    { key: "pipeline", title: "Qualified pipeline", unit: "k", kind: :area, color: :green, data: make_trend.(3200, 0.31, 0.18, 0.05) },
+    { key: "activation", title: "Activation rate", unit: "%", kind: :line, color: :purple, data: make_trend.(42, 0.28, 0.09, 0.04) },
+    { key: "support", title: "Support CSAT", unit: "%", kind: :line, color: :orange, data: make_trend.(88, 0.06, 0.03, 0.02) }
+  ]
+  tick_labels = %w[W1 W4 W8 W12]
+
+  # The written commentary for each period: a status (success, warning or
+  # info), a title and its detail.
+  narrative = {
+    "WoW" => [
+      { status: :success, title: "Net revenue up 2.4% week-over-week", detail: "Driven by three enterprise renewals closing early in the East region; expansion ARR contributed 60% of the lift." },
+      { status: :warning, title: "Gross churn ticked up 0.4 points", detail: "Two mid-market logos churned on price; both flagged in QBRs last month. Save-play in motion for the remaining at-risk cohort." },
+      { status: :info, title: "CAC payback holding at 14.2 months", detail: "Paid acquisition efficiency steady; the shift toward partner-sourced pipeline is starting to show in blended CAC." }
+    ],
+    "MoM" => [
+      { status: :success, title: "Revenue accelerating: +6.1% month-over-month", detail: "Second consecutive month of accelerating growth. New-logo bookings and expansion both above plan; net-new pipeline covers 3.2x of next quarter target." },
+      { status: :warning, title: "NRR dipped 0.8 points to 112%", detail: "A seasonal downgrade cycle in the SMB segment pulled retention down slightly. Enterprise NRR remains above 120%." },
+      { status: :success, title: "CAC payback improved 3.4 points", detail: "Sales efficiency gains from the new SDR playbook are compounding; payback now inside the 15-month board target." }
+    ],
+    "QoQ" => [
+      { status: :success, title: "Strong quarter: revenue +14.3%, ARR +11.2%", detail: "Best quarter on record for net-new ARR. Two of three new verticals landed anchor customers; the AI copilot beta is converting at 2x the baseline trial rate." },
+      { status: :success, title: "Churn down 0.7 points quarter-over-quarter", detail: "Retention initiatives launched in Q1 are paying off; gross churn at a two-year low and NRR up 2.1 points." },
+      { status: :warning, title: "Gross margin at 75.4%, short of the 78% goal", detail: "Infrastructure cost from the AI copilot GA ramp is the primary drag. Finance projects margin recovery once usage-based pricing lands next quarter." }
+    ]
+  }
+
+  # Each commentary status: its Lucide icon, the icon's colour class and
+  # the name a screen reader hears.
+  callouts = {
+    success: { icon: :"circle-check", tone: "success", label: "Positive" },
+    warning: { icon: :"triangle-alert", tone: "warning", label: "Needs attention" },
+    info: { icon: :info, tone: "accent", label: "Context" }
+  }
+
+  # What the toast says. The demo one stands for an action you wire.
+  toasts = { export: "Demo: this review would export here" }
+
+  # --- what the period changes -------------------------------------------------
+
+  controller = "community--astryx-template-dashboard-scorecard"
+  key = "astryx_template_dashboard_scorecard"
+  block = "astryx-template-dashboard-scorecard"
+
+  # A piece drawn for one period: it names it and is hidden at load unless
+  # it is the chosen one.
+  variant = ->(value) { { **(value == period ? {} : { hidden: true }), data: { "#{key}_when_period": value } } }
+  demo = ->(toast) { { action: "#{controller}#toast", "#{key}_toast": toast } }
+
+  # A change is green when it moves the favourable way by a point or more,
+  # red when it moves the other way by three or more, amber between.
+  rag = lambda do |delta, higher_is_better|
+    favorable = higher_is_better ? delta >= 0 : delta <= 0
+    magnitude = delta.abs
+    if favorable then magnitude >= 1 ? "success" : "warning"
+    else magnitude >= 3 ? "error" : "warning"
+    end
+  end
+  # A goal's bar: green from 90% of its target, amber from 70%, else red.
+  goal_variant = ->(percent) { percent >= 90 ? :success : percent >= 70 ? :warning : :error }
+  on_track = okrs.count { |okr| (okr[:actual] * 100.0 / okr[:target]) >= 90 }
+
+  # The compact figure a value axis writes (980K, 1.2M).
+  compact = lambda do |number|
+    scaled, suffix = if number >= 1_000_000 then [ number / 1_000_000.0, "M" ]
+                     elsif number >= 1000 then [ number / 1000.0, "K" ]
+                     else [ number.to_f, "" ]
+                     end
+    "#{scaled.round(1).to_s.delete_suffix(".0")}#{suffix}"
+  end
+  scale = { "k" => 1000, "%" => 1 }
+
+  # --- the pieces ---------------------------------------------------------------
+
+  data_color = ->(color) { "var(--#{block}-#{color})" }
+  swatch = ->(color) { poetry_icon(name: :square, class: "astryx-component-icon-xsm #{block}-swatch #{block}-#{color}") }
+  legend_item = lambda do |color, label|
+    astryx_component_h_stack(gap: 2, v_align: :center) do
+      safe_join([ swatch.(color), astryx_component_text(type: :supporting, color: :secondary) { label } ])
+    end
+  end
+  section_heading = lambda do |heading, hint|
+    astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between) do
+      safe_join([ astryx_component_heading(level: 2) { heading }, astryx_component_text(type: :supporting, color: :secondary) { hint } ])
+    end
+  end
+
+  # A tile's change: its three periods' figures and arrows, one shown.
+  delta_indicator = lambda do |kpi|
+    safe_join(periods.map do |value|
+      delta = kpi[:delta].fetch(value)
+      arrow = delta.zero? ? :"arrow-right" : delta.negative? ? :"arrow-down" : :"arrow-up"
+      astryx_component_h_stack(gap: 2, v_align: :center, **variant.(value)) do
+        safe_join([
+          astryx_component_text(type: :body, color: :secondary) { "#{"+" if delta.positive?}#{format("%.1f", delta)}%" },
+          poetry_icon(name: arrow, class: "astryx-component-icon-xsm astryx-component-icon-#{rag.(delta, kpi[:higher_is_better])}")
+        ])
+      end
+    end)
+  end
+  scorecard_tile = lambda do |kpi|
+    poetry_card(class: "astryx-component-card-padding-5") do
+      astryx_component_v_stack(gap: 1) do
+        safe_join([
+          astryx_component_text(type: :label, color: :secondary) { kpi[:label] },
+          astryx_component_h_stack(gap: 4, v_align: :center, class: "#{block}-value-row") do
+            safe_join([ astryx_component_heading(level: 2, accessibility_level: 3) { kpi[:value] }, delta_indicator.(kpi) ])
+          end
+        ])
+      end
+    end
+  end
+
+  # A goal's row: its objective and percent, the bar, its owner and the
+  # figures behind it.
+  okr_row = lambda do |okr|
+    percent = (okr[:actual] * 100.0 / okr[:target]).round
+    owner_name = okr[:owner].split("·").first.strip
+    astryx_component_v_stack(gap: 2) do
+      safe_join([
+        astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between) do
+          safe_join([
+            astryx_component_stack_item(size: :fill) { astryx_component_heading(level: 4, accessibility_level: 3) { okr[:objective] } },
+            astryx_component_text(type: :supporting, color: :secondary) { "#{percent}%" }
+          ])
+        end,
+        astryx_component_progress_bar(value: okr[:actual], max: okr[:target], variant: goal_variant.(percent), label: okr[:objective], label_hidden: true),
+        astryx_component_h_stack(gap: 4, v_align: :center, h_align: :between) do
+          safe_join([
+            astryx_component_h_stack(gap: 2, v_align: :center) do
+              safe_join([ astryx_component_avatar(name: owner_name, size: :sm), astryx_component_text(type: :supporting, color: :secondary) { okr[:owner] } ])
+            end,
+            astryx_component_text(type: :supporting, color: :secondary) { "#{okr[:actual]}#{okr[:unit]} / #{okr[:target]}#{okr[:unit]} target" }
+          ])
+        end
+      ])
+    end
+  end
+
+  # A trend card: its title, latest figure and change against the prior,
+  # the chart (the prior dashed, the current in the card's colour) and a
+  # legend. The tooltip's unit is a class on the chart's wrapper.
+  trend_card = lambda do |trend|
+    latest = trend[:data].last
+    change = ((latest[:current] - latest[:prior]) * 100.0 / latest[:prior]).round
+    config = { prior: { label: "Prior", color: "var(--muted-foreground)" }, current: { label: "Current", color: data_color.(trend[:color]) } }
+    unit_class = trend[:unit] == "%" ? "pct" : trend[:unit]
+    poetry_card(class: "astryx-component-card-padding-5") do
+      astryx_component_v_stack(gap: 6) do
+        safe_join([
+          astryx_component_h_stack(gap: 2, v_align: :center, h_align: :between, wrap: :wrap) do
+            safe_join([
+              astryx_component_h_stack(gap: 2) do
+                safe_join([ astryx_component_heading(level: 3) { trend[:title] },
+                            astryx_component_heading(level: 3, color: :secondary) { "#{number_with_delimiter(latest[:current])}#{trend[:unit]}" } ])
+              end,
+              astryx_component_text(type: :supporting, color: :secondary) { "#{"+" if change >= 0}#{change}% vs prior" }
+            ])
+          end,
+          tag.div(class: "#{block}-chart #{block}-unit-#{unit_class}") do
+            plot_options = { data: trend[:data], config:, id: "#{id}-#{trend[:key]}", width: 480, height: 200, margin: { top: 5, right: 14, bottom: 0, left: 0 },
+                             label: "#{trend[:title]}, current against prior, trailing 12 weeks", class: "aspect-auto h-50 min-h-0 w-full" }
+            axes = lambda do |plot|
+              plot.with_grid
+              plot.with_x_axis(data_key: :label, tick_formatter: ->(label) { tick_labels.include?(label.to_s) ? label.to_s : "" })
+              plot.with_y_axis(tick_count: 5, tick_formatter: ->(value) { compact.(value.to_f * scale.fetch(trend[:unit])) })
+              plot.with_tooltip
+            end
+            if trend[:kind] == :area
+              poetry_area_chart(**plot_options, fit: true, animate: false) do |area_plot|
+                axes.(area_plot)
+                area_plot.with_area(data_key: :prior, curve: :linear, stroke_width: 1)
+                area_plot.with_area(data_key: :current, curve: :linear, stroke_width: 2, gradient: true)
+              end
+            else
+              poetry_line_chart(**plot_options, fit: true, animate: false) do |line_plot|
+                axes.(line_plot)
+                line_plot.with_line(data_key: :prior, curve: :linear, stroke_width: 1)
+                line_plot.with_line(data_key: :current, curve: :linear, stroke_width: 2)
+              end
+            end
+          end,
+          astryx_component_h_stack(gap: 5, v_align: :center) { safe_join([ legend_item.(trend[:color], "Current"), legend_item.(:prior, "Prior") ]) }
+        ])
+      end
+    end
+  end
+
+  # One commentary callout: its status icon, a title and its detail.
+  narrative_card = lambda do |callout|
+    look = callouts.fetch(callout[:status])
+    poetry_card(class: "astryx-component-card-padding-5") do
+      astryx_component_h_stack(gap: 3, v_align: :start) do
+        safe_join([
+          poetry_icon(name: look[:icon], label: look[:label], class: "astryx-component-icon-md astryx-component-icon-#{look[:tone]}"),
+          astryx_component_stack_item(size: :fill) do
+            astryx_component_v_stack(gap: 1) do
+              safe_join([ astryx_component_heading(level: 4, accessibility_level: 3) { callout[:title] },
+                          astryx_component_text(type: :body, color: :secondary) { callout[:detail] } ])
+            end
+          end
+        ])
+      end
+    end
+  end
+  # The commentary: a block for each period, one shown. It holds no
+  # control and no id, so it is drawn twice, beside the content and above
+  # it, and the stylesheet shows one.
+  narrative_section = lambda do
+    astryx_component_v_stack(gap: 6) do
+      safe_join([
+        section_heading.("What changed & why", "AI summary"),
+        safe_join(periods.map do |value|
+          astryx_component_v_stack(gap: 2, **variant.(value)) { safe_join(narrative.fetch(value).map { |callout| narrative_card.(callout) }) }
+        end)
+      ])
+    end
+  end
+
+  actions = "poetry:toggle-group:change->#{controller}#choose"
+%>
+<%= tag.div(id:, class: "#{block} astryx-component-button astryx-component-icon astryx-component-card astryx-component-divider flex h-full w-full min-w-0 flex-col",
+            data: { slot: block, controller:, action: actions, "#{controller}-id-value": id, "#{controller}-period-value": period }) do %>
+  <%= astryx_component_layout(height: :fill, content_width: 1440) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(padding: 6, divider: true) do %>
+        <%= astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between, wrap: :wrap) do %>
+          <%= astryx_component_v_stack(gap: 1) do %>
+            <%= astryx_component_heading(level: 1) { title } %>
+            <%= astryx_component_h_stack(gap: 2, v_align: :center, wrap: :wrap) do %>
+              <% periods.each do |value| %>
+                <%= astryx_component_text(type: :body, color: :secondary, **variant.(value)) { subtitles.fetch(value) } %>
+              <% end %>
+              <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+                <%= astryx_component_text(type: :body, color: :secondary) { "· Generated" } %>
+                <%= astryx_component_timestamp(value: generated_at, time_format: :date, type: :body, color: :secondary) %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_h_stack(gap: 3, wrap: :wrap) do %>
+            <%= astryx_component_segmented_control(label: "Comparison period", value: period, data: { "#{key}_filter": "period" }) do |control| %>
+              <% periods.each { |value| control.item(value:, label: value) } %>
+            <% end %>
+            <%= poetry_button(variant: :secondary, data: demo.("export")) { |button| button.with_leading { poetry_icon(name: :download, class: "astryx-component-icon-sm") }; "Export" } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content(padding: 6, class: "pb-10") do %>
+      <%= astryx_component_v_stack(gap: 10) do %>
+        <%# On a narrow block the commentary folds in at the top. %>
+        <%= tag.div(class: "#{block}-fold") { narrative_section.() } %>
+
+        <%= astryx_component_v_stack(gap: 6) do %>
+          <%= section_heading.("Scorecards", "Performance metrics") %>
+          <%= astryx_component_grid(gap: 2, class: "#{block}-tiles") do %>
+            <%= safe_join(kpis.map { |kpi| scorecard_tile.(kpi) }) %>
+          <% end %>
+        <% end %>
+
+        <%= astryx_component_v_stack(gap: 6) do %>
+          <%= section_heading.("Goal attainment", "#{on_track} of #{okrs.size} on track") %>
+          <%= astryx_component_v_stack(gap: 6) do %>
+            <% okrs.each_with_index do |okr, index| %>
+              <%= astryx_component_v_stack(gap: 6) do %>
+                <%= poetry_separator(decorative: false) if index.positive? %>
+                <%= okr_row.(okr) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%= astryx_component_v_stack(gap: 6) do %>
+          <%= section_heading.("Trends", "Current vs. prior period · trailing 12 weeks") %>
+          <%= astryx_component_grid(columns: { min_width: 330, repeat: :fit, max: trends.size }, gap: 3) do %>
+            <%= safe_join(trends.map { |trend| trend_card.(trend) }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% layout.with_end do %>
+      <%= astryx_component_layout_panel(width: 400, padding: 6, divider: true, role: "complementary", label: "What changed and why") do %>
+        <%= narrative_section.() %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% toasts.each do |toast, words| %>
+    <%= tag.template(id: "#{id}-toast-#{toast}") do %>
+      <%= poetry_toast(data: { "#{key}_toast_key": "#{id}-#{toast}" }) { |item| item.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

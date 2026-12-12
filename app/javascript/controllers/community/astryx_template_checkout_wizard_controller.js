@@ -1,16 +1,18 @@
 // The checkout wizard's browser work, nothing the server owns. The server
-// renders every step, both summaries and each field's status once more
-// inside a <template>; this controller keeps them in step with the form:
+// renders every step and both summaries, and every checked field with the
+// field's status seam (live_status: true); this controller keeps them in
+// step with the form:
 //
 // - the summary is derived from the form on every change (quantities,
 //   Remove, the promo code, the delivery choice), never saved on a step:
 //   line prices, the item count, subtotal, discount, delivery, tax, total,
 //   the free-shipping note and the Pay label;
-// - Continue checks the current step and, when it fails, lays each field's
-//   error status over the field (its own markup, from its template),
-//   blocks the step's indicator in the stepper with the error glyph and
-//   focuses the first invalid control; a step once attempted keeps showing
-//   its errors as they change, until fixed;
+// - Continue checks the current step and, when it fails, writes each
+//   field's error into the field's status and message values (the field
+//   draws its own status from them), blocks the step's indicator in the
+//   stepper with the error glyph and focuses the first invalid control; a
+//   step once attempted keeps showing its errors as they change, until
+//   fixed; the promo field's warning and success are written the same way;
 // - Back, and a press on a step (forward presses check every step between),
 //   move the stepper and show its step; the last step's Pay completes the
 //   order on the page, or lets the form post when it has an address;
@@ -35,8 +37,9 @@ const PAINTED = '[data-slot="astryx-component-stepper-indicator"], [data-slot="a
 const FOCUSABLE = 'input:not(:disabled), button:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
 const MARK = "data-astryx-template-checkout-wizard"
 
-// The attributes a status changes on a field's own elements.
-const STATUS_MARKS = [ "data-status", "data-invalid", "aria-invalid", "aria-describedby" ]
+// The field's status seam: the values a host writes on its root.
+const STATUS_VALUE = "data-community--astryx-component-field-status-value"
+const MESSAGE_VALUE = "data-community--astryx-component-field-message-value"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const EXPIRY = /^\d{2}\s?\/\s?\d{2}$/
@@ -70,7 +73,6 @@ export default class extends Controller {
   #quantities = {}
   #promoChecked = false
   #promo = null
-  #overlays = new Map()
   #blocked = new Map()
   #saved = new WeakMap()
 
@@ -82,7 +84,6 @@ export default class extends Controller {
       this.morphQueued = true
       queueMicrotask(() => {
         this.morphQueued = false
-        this.#overlays.clear()
         this.#blocked.clear()
         this.#saved = new WeakMap()
         this.#render()
@@ -170,7 +171,7 @@ export default class extends Controller {
     const errors = this.#errors()
     if (Object.keys(errors[this.#step]).length > 0) {
       this.#render()
-      this.#focusInvalid()
+      this.#focusInvalid(errors)
       return "blocked"
     }
     if (this.#step === STEP_FIELDS.length - 1) {
@@ -198,7 +199,7 @@ export default class extends Controller {
       if (Object.keys(errors[candidate]).length > 0) {
         this.#step = candidate
         this.#render()
-        this.#focusInvalid()
+        this.#focusInvalid(errors)
         return
       }
     }
@@ -206,13 +207,16 @@ export default class extends Controller {
     this.#render()
   }
 
-  // The first invalid control of the shown step, or the step itself when
-  // the cart is what failed.
-  #focusInvalid() {
+  // The first invalid control of the shown step, in the order the fields
+  // show, or the step itself when the cart is what failed. Read from the
+  // errors, not the page: a field draws its status a moment after its
+  // values are written.
+  #focusInvalid(errors) {
     const panel = this.#markOf("panel", this.#step)
     if (!panel) return
 
-    const invalid = panel.querySelector('[aria-invalid="true"]')
+    const key = STEP_FIELDS[this.#step].find((each) => errors[this.#step][each])
+    const invalid = key ? this.#byId(key) : null
     const target = invalid?.matches("input, button, select, textarea, [tabindex]") ? invalid : invalid?.querySelector(FOCUSABLE)
     ;(target ?? panel).focus()
   }
@@ -329,15 +333,14 @@ export default class extends Controller {
 
     // The promo field's own status.
     const promoText = (this.#byId("promo")?.value ?? "").trim()
-    this.#overlay("promo", this.#promo ? `promo-${this.#promo}` : promoText && this.#promoChecked ? "promo-invalid" : promoText ? "promo-unchecked" : null)
+    if (totals.promo) this.#status("promo", "success", fill(words.promo_applied, { label: totals.promo.label }))
+    else if (promoText) this.#status("promo", "warning", this.#promoChecked ? words.promo_invalid : words.promo_unchecked)
+    else this.#status("promo", "", "")
 
     // Errors of the steps attempted, on their fields and in the stepper.
     STEP_FIELDS.forEach((keys, index) => {
       const shown = this.#attempted.has(index) ? errors[index] : {}
-      for (const key of keys) {
-        const model = key === "postal-code" ? `postal-code-${form.country in this.postalValue ? form.country : "us"}` : key
-        this.#overlay(key, shown[key] ? model : null)
-      }
+      for (const key of keys) this.#status(key, shown[key] ? "error" : "", shown[key] ?? "")
       this.#blockStep(index, Object.keys(shown).length > 0)
     })
     this.#marks("cart-empty").forEach((status) => this.#hide(status, !(this.#attempted.has(0) && errors[0].items)))
@@ -368,65 +371,16 @@ export default class extends Controller {
     })
   }
 
-  // --- a field's status, laid over it -------------------------------------
+  // --- a field's status -----------------------------------------------------
 
-  // Shows the field's status from its template (`model` names it), or takes
-  // the one shown off. Nothing is written while the right one is on.
-  #overlay(key, model) {
-    const current = this.#overlays.get(key)
-    if ((current?.model ?? null) === model) return
+  // Writes the field's status and message values (the field draws the
+  // status from them); nothing is written that already holds.
+  #status(key, type, message) {
+    const field = this.#byId(key)?.closest(FIELD)
+    if (!field) return
 
-    current?.undo.reverse().forEach((step) => step())
-    this.#overlays.delete(key)
-    if (!model) return
-
-    const live = this.#byId(key)?.closest(FIELD)
-    const source = this.#byId(`model-${model}`)?.content?.querySelector(FIELD)
-    if (!live || !source) return
-
-    const undo = []
-    this.#lay(live, source, undo)
-    this.#overlays.set(key, { model, undo })
-  }
-
-  // Walks the live field beside the same field rendered with its status:
-  // a part both have takes the status's attributes, a part only the status
-  // has (the message, the glyph) is copied in, and a part it replaces (the
-  // selector's chevron) is hidden. Every change is recorded to undo.
-  #lay(live, model, undo) {
-    for (const name of STATUS_MARKS) {
-      const want = model.getAttribute(name)
-      const had = live.getAttribute(name)
-      if (had === want) continue
-      setAttr(live, name, want)
-      undo.push(() => setAttr(live, name, had))
-    }
-
-    const kids = Array.from(live.children)
-    const skipped = []
-    let at = 0
-    let added = false
-    for (const part of Array.from(model.children)) {
-      const found = kids.findIndex((kid, index) => index >= at && samePart(kid, part))
-      if (found === -1) {
-        const copy = part.cloneNode(true)
-        live.insertBefore(copy, kids[at] ?? null)
-        undo.push(() => copy.remove())
-        added = true
-        continue
-      }
-      skipped.push(...kids.slice(at, found))
-      this.#lay(kids[found], part, undo)
-      at = found + 1
-    }
-    skipped.push(...kids.slice(at))
-    if (!added) return
-
-    for (const kid of skipped) {
-      if (!kid.hasAttribute("data-slot") || kid.hidden) continue
-      kid.hidden = true
-      undo.push(() => { kid.hidden = false })
-    }
+    setAttr(field, MESSAGE_VALUE, message)
+    setAttr(field, STATUS_VALUE, type)
   }
 
   // --- a step blocked in the stepper ---------------------------------------
@@ -507,10 +461,6 @@ export default class extends Controller {
     if (text && text.nodeValue !== label) text.nodeValue = label
     if (control.placeholder !== placeholder) control.placeholder = placeholder
   }
-}
-
-function samePart(live, model) {
-  return live.tagName === model.tagName && live.getAttribute("data-slot") === model.getAttribute("data-slot")
 }
 
 function setAttr(element, name, value) {

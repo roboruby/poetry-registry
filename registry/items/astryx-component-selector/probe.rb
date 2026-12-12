@@ -437,3 +437,96 @@ end
 expect("the visibility pair still shows the chosen icon in its trigger") do
   count("#{part.call("visibility-default", "value-icon")} svg") == 1 && count("#{part.call("visibility-stacked", "value-icon")} svg") == 1
 end
+
+# The value from outside: a button's command "--value" and the value
+# attribute set the value with no change event.
+before = changes.call.length
+reach.call("fruit")
+click(text: "Choose Mango")
+expect("the Choose Mango command shows Mango in the trigger and the hidden field") do
+  soon.call { text(fruit) == "Mango" && value(hidden.call("fruit")) == "Mango" }
+end
+expect("marks Mango's row chosen, alone") do
+  js(%(Array.from(document.querySelectorAll("##{id.call("fruit")}-listbox [aria-selected='true']")).map((row) => row.dataset.value))) == [ "Mango" ] &&
+    !attr(root.call("fruit"), "data-has-value").nil?
+end
+expect("and dispatches no change") { changes.call.length == before }
+value_attribute = "data-community--astryx-component-selector-value-value"
+expect("the value attribute follows it") { attr(root.call("fruit"), value_attribute) == "Mango" }
+js(%(void document.querySelector(#{root.call("fruit").to_json}).setAttribute(#{value_attribute.to_json}, "Banana")))
+expect("writing the value attribute chooses Banana") do
+  soon.call { text(fruit) == "Banana" && value(hidden.call("fruit")) == "Banana" && attr("##{id.call("fruit")}-option-1", "aria-selected") == "true" }
+end
+js(%(void document.querySelector(#{root.call("fruit").to_json}).setAttribute(#{value_attribute.to_json}, "")))
+expect("an empty value empties it back to the placeholder") do
+  soon.call { text(fruit) == "Select a fruit..." && value(hidden.call("fruit")).empty? && attr(root.call("fruit"), "data-has-value").nil? }
+end
+expect("still with no change event") { changes.call.length == before }
+click(fruit)
+expect("the list opens with nothing chosen") { soon.call { open.call("fruit") && count("##{id.call("fruit")}-listbox [aria-selected='true']").zero? } }
+click("##{id.call("fruit")}-option-3")
+expect("a person's choice still dispatches change, and the attribute follows it") do
+  soon.call { !open.call("fruit") && changes.call.length == before + 1 && attr(root.call("fruit"), value_attribute) == "Mango" }
+end
+click(text: "Choose Mango")
+expect("the command on the value it already has changes nothing") do
+  stays.call { text(fruit) == "Mango" && changes.call.length == before + 1 }
+end
+
+# The status a host's script sets (live_status: true).
+live = lambda do |name, status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{id.call(name).to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+glyphs = ->(name) { js(%(Array.from(document.querySelectorAll(#{"#{root.call(name)} [data-slot='astryx-component-selector-status']".to_json})).map((glyph) => glyph.dataset.status))) }
+chevron = ->(name) { count("#{root.call(name)} [data-slot='astryx-component-selector-chevron']") }
+message = ->(name) { "##{id.call(name)}-status" }
+boxes = ->(name) { js(%(document.querySelectorAll(#{message.call(name).to_json}).length)) }
+held = lambda do |name, type, words|
+  attr(root.call(name), "data-status") == type && glyphs.call(name) == [ type ] && chevron.call(name).zero? &&
+    boxes.call(name) == 1 && attr(message.call(name), "data-type") == type && text(message.call(name)) == words &&
+    attr(trigger.call(name), "aria-describedby") == "#{id.call(name)}-status"
+end
+
+reach.call("role-error")
+expect("the live role starts on the server's error, its glyph in the chevron's place") do
+  held.call("role-error", "error", "Please select a role") && attr(trigger.call("role-error"), "aria-invalid") == "true"
+end
+live.call("role-error", "", "")
+expect("clearing it brings the chevron back and takes every status part away") do
+  soon.call { chevron.call("role-error") == 1 } && glyphs.call("role-error").empty? && boxes.call("role-error").zero? &&
+    attr(root.call("role-error"), "data-status").nil? && attr(trigger.call("role-error"), "aria-invalid").nil? &&
+    attr(trigger.call("role-error"), "aria-describedby").nil?
+end
+live.call("role-error", "warning", "Viewer has limited access")
+expect("a warning written in takes the chevron's place with its glyph and message") do
+  soon.call { held.call("role-error", "warning", "Viewer has limited access") } && attr(trigger.call("role-error"), "aria-invalid").nil?
+end
+live.call("role-error", "error", "Choose a role to continue")
+expect("an error written in swaps them for the error's and marks the trigger invalid") do
+  soon.call { held.call("role-error", "error", "Choose a role to continue") } && attr(trigger.call("role-error"), "aria-invalid") == "true"
+end
+shot("live-error")
+click(trigger.call("role-error"))
+expect("the list still opens") { soon.call { open.call("role-error") } }
+press("Escape")
+expect("and shuts") { soon.call { !open.call("role-error") } }
+
+# A ghost selector's tooltip glyph.
+reach.call("density")
+density_tip = "#{root.call("density")} [data-slot='astryx-component-selector-status'] button"
+live.call("density", "error", "Density is locked")
+expect("a tooltip-variant error shows the error glyph as a button, its words hidden in the field") do
+  soon.call { glyphs.call("density") == [ "error" ] } && attr(density_tip, "aria-label") == "Error details" &&
+    text(message.call("density")) == "Density is locked" && attr(trigger.call("density"), "aria-invalid") == "true"
+end
+live.call("density", "", "")
+expect("cleared, the ghost selector's chevron comes back") do
+  soon.call { glyphs.call("density").empty? } && chevron.call("density") == 1 && boxes.call("density").zero?
+end

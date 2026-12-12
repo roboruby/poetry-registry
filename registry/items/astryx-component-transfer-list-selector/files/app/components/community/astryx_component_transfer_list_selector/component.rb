@@ -8,9 +8,10 @@ module Community
     # "<count> selected" unless trigger_label: says otherwise (%{count} is
     # the number selected).
     #
-    # commit: :immediate (the default) commits each move at once: the
-    # trigger relabels, the posted value follows and the change event
-    # fires, with the panel left open and no footer. commit: :staged keeps
+    # commit: :immediate (the default) commits each move at once, through
+    # the complex selector's choose with close: false: the trigger
+    # relabels, the posted value follows and the change event fires, with
+    # the panel left open and no footer. commit: :staged keeps
     # the moves as a draft under a footer of Cancel and Apply: Apply commits
     # the draft and closes, Cancel drops it and closes, and closing the
     # panel any other way drops it too.

@@ -70,7 +70,13 @@ docs: >-
   selector's choose event (value: the values joined by commas;
   trigger_label: "%{count} selected" relabels the trigger, which otherwise
   keeps its label), and the panel closing any other way puts the list back
-  on the committed value and clears its search. The words are looked up
+  on the committed value and clears its search. Any choose in that panel
+  whose value is the list's values joined by commas commits them too: a
+  script that answers each move (the list's change event) by dispatching
+  the selector's choose with { value, label, close: false } from the list
+  commits the move with the panel left open, and a close then keeps it
+  (astryx_component_transfer_list_selector's immediate commit does this).
+  The words are looked up
   under community.astryx_component_transfer_list with the original's
   English as the default; the announcements are one key per count
   (added_one, added_other, removed_*, bulk_added_*, bulk_removed_*,

@@ -28,7 +28,40 @@ end
 radius_xl = js(%((() => { const sample = document.createElement("div"); sample.style.borderRadius = "var(--radius-xl)"; document.body.append(sample); const radius = getComputedStyle(sample).borderTopLeftRadius; sample.remove(); return radius; })()))
 border = js(%((() => { const sample = document.createElement("div"); sample.style.color = "var(--border)"; document.body.append(sample); const color = getComputedStyle(sample).color; sample.remove(); return color; })()))
 
+# Polls until the block holds or about five seconds pass.
+soon = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+  until (held = check.call) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+    sleep 0.1
+  end
+  held
+end
+# The insets the panel publishes, read in its body: the layout's outer and
+# inner pairs, its own pair (999px when cleared), and the container's
+# block-start on the panel itself, which is only what reaches past the band.
+insets = lambda do
+  js(<<~JS)
+    (() => {
+      const open = #{panel};
+      const body = open?.querySelector('[data-slot="drawer-body"]');
+      if (!body) return null;
+      const sample = document.createElement("div");
+      sample.style.position = "absolute";
+      body.append(sample);
+      const read = (name) => { sample.style.width = `var(${name}, 999px)`; return getComputedStyle(sample).width; };
+      const answer = ["outer-x", "outer-y", "inner-x", "inner-y", "own-outer-x", "own-outer-y"].map((name) => read(`--astryx-layout-padding-${name}`));
+      open.append(sample);
+      answer.push(read("--astryx-container-padding-block-start"));
+      sample.remove();
+      return answer;
+    })()
+  JS
+end
+
 expect("the filters sheet arrives open, as the server drew it") { open_title.call == "Filters" }
+expect("the panel publishes its whole 16px padding as the layout insets, not the 0px past the band, and clears a layout's own") do
+  soon.call { insets.call == %w[16px 16px 16px 16px 999px 999px 0px] }
+end
 expect("it is as wide as the window up to 640px, centred on the bottom edge") do
   width, height = window.call
   left, top, panel_width, panel_height = rect.call

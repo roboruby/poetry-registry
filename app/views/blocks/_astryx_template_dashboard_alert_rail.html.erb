@@ -1,0 +1,545 @@
+<%# poetry:block title="Service Health Monitor" description="A live-ops dashboard with a triage rail: four status-coloured headline tiles with sparklines, latency and request-volume line charts with their legends and tooltips, and a 90-day uptime strip for every service, beside a rail of active alerts and a per-service breakdown whose headers stick while their lists scroll. A time window, an environment and a region reshape the charts, tiles, rows and strips; on a block 1024px wide or less the rail folds under the content as two cards." keywords="dashboard, monitoring, observability, sre, ops, status, health, alerts, incidents, uptime, kpi, sparkline, line chart, time series, triage, rail, filters, segmented control, selector" %>
+<%# Adapted from Astryx's template-dashboard-alert-rail (MIT, Copyright (c)
+    2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.jsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the sample figures
+    below with your own (the tiles, the hosts, the alerts, the time series
+    and the uptime history). It fills its container's height and scrolls
+    inside it: render it in a box that has one. Every filter is drawn on
+    the server for each state it can take; the controller shows the
+    matching pieces and sends the charts their rows.
+
+    Locals: id (unique on the page; "dashboard-alert-rail" by default). %>
+<%
+  id = local_assigns.fetch(:id, "dashboard-alert-rail")
+
+  # The page's heading, and when its figures last refreshed. now is the
+  # instant every relative time is reckoned from: a fixed one keeps the
+  # words the same on every load, nil reckons them from the render.
+  title = "Service Health Monitor"
+  updated_at = "2026-06-30T21:15:00Z"
+  now = Time.utc(2026, 12, 12)
+  live_tooltip = "Auto-refreshing every 30s"
+
+  # The three filters: their choices, and the one chosen at load.
+  windows = %w[1h 1d 7d]
+  window = "1d"
+  environments = [
+    { value: "production", label: "Production" },
+    { value: "staging", label: "Staging" },
+    { value: "development", label: "Development" }
+  ]
+  environment = "production"
+  regions = [
+    { value: "all", label: "All regions" },
+    { value: "us-east-1", label: "us-east-1" },
+    { value: "us-west-2", label: "us-west-2" },
+    { value: "eu-west-1", label: "eu-west-1" },
+    { value: "ap-southeast-1", label: "ap-southeast-1" }
+  ]
+  region = "all"
+
+  # Each status: its dot, the words a dot alone stands for, the colour of
+  # its sparkline, and its rank, worst first.
+  statuses = {
+    healthy: { dot: :success, label: "Healthy", line: :success, rank: 2 },
+    warning: { dot: :warning, label: "Degraded", line: :warning, rank: 1 },
+    critical: { dot: :error, label: "Down", line: :destructive, rank: 0 }
+  }
+
+  # The headline tiles of each environment. spark names the tile's series
+  # in sparklines; positive picks the arrow.
+  kpis = {
+    "production" => [
+      { spark: :health, label: "Overall health", value: "98.6%", status: :healthy, status_label: "Healthy", delta: "+0.3%", positive: true },
+      { spark: :error, label: "Error rate", value: "1.84%", status: :warning, status_label: "Elevated", delta: "+0.9%", positive: false },
+      { spark: :latency, label: "p99 latency", value: "512 ms", status: :warning, status_label: "Above target", delta: "+84 ms", positive: false },
+      { spark: :availability, label: "Availability", value: "99.98%", status: :healthy, status_label: "Operational", delta: "+0.01%", positive: true }
+    ],
+    "staging" => [
+      { spark: :health, label: "Overall health", value: "99.4%", status: :healthy, status_label: "Healthy", delta: "+0.1%", positive: true },
+      { spark: :error, label: "Error rate", value: "0.42%", status: :healthy, status_label: "Nominal", delta: "-0.2%", positive: true },
+      { spark: :latency, label: "p99 latency", value: "338 ms", status: :healthy, status_label: "Within target", delta: "-12 ms", positive: true },
+      { spark: :availability, label: "Availability", value: "99.95%", status: :healthy, status_label: "Operational", delta: "0.00%", positive: true }
+    ],
+    "development" => [
+      { spark: :health, label: "Overall health", value: "96.1%", status: :warning, status_label: "Flaky", delta: "-1.8%", positive: false },
+      { spark: :error, label: "Error rate", value: "3.10%", status: :critical, status_label: "High", delta: "+1.4%", positive: false },
+      { spark: :latency, label: "p99 latency", value: "274 ms", status: :healthy, status_label: "Within target", delta: "-30 ms", positive: true },
+      { spark: :availability, label: "Availability", value: "99.20%", status: :warning, status_label: "Degraded", delta: "-0.6%", positive: false }
+    ]
+  }
+
+  # 120 samples per tile, oldest first; a window shows the last
+  # spark_lengths[window] of them, so it ends now.
+  sparklines = {
+    health: [ 97.6, 97.6, 97.7, 97.6, 98, 97.4, 96.5, 97.3, 97.3, 97, 97, 97.6, 96.8, 97.2, 91.7, 92.2, 95, 96.3, 96.5, 96.4, 96.8, 95.9, 96.7, 96.7, 96.4, 97.1, 97, 97, 96.1, 96.7, 96, 95.7, 96.9, 97.3, 96.1, 95.8, 96.9, 96.2, 96.6, 96.7, 97.2, 92.7, 96.5, 97.2, 96.5, 95.8, 96, 97.4, 96.8, 96.9, 96.4, 96.9, 97.3, 96.2, 97.3, 96.2, 97, 97.3, 89.5, 90.1, 91.8, 95.1, 96.4, 97.7, 97.2, 97.8, 97, 97.5, 97.1, 98, 96.8, 96.8, 97.7, 97.7, 96.8, 97.2, 93.2, 95.3, 97.2, 97.7, 97.3, 98.2, 97.6, 97.3, 97, 97.4, 96.5, 98, 96.9, 97.1, 96.5, 96.4, 97.6, 87.4, 90, 94.1, 97.1, 97.1, 97.5, 97.6, 96.9, 96.9, 96.8, 96.5, 95.8, 96.7, 96.7, 97.2, 91.7, 91.5, 92.3, 95.3, 96.9, 97.4, 96.8, 97.9, 97.5, 98.3, 97.9, 98.6 ],
+    error: [ 0.62, 0.64, 0.98, 0.82, 0.86, 0.83, 1.02, 1.29, 1.24, 2.41, 1.57, 0.96, 0.91, 1.43, 1.36, 1.16, 1.33, 0.95, 1.18, 1.3, 1.48, 1.05, 1.41, 1.06, 1.03, 1.36, 1, 3.71, 2.85, 1.7, 1.41, 1.29, 1.35, 1.35, 1.19, 1.27, 1.2, 0.91, 0.95, 1.06, 1.26, 1.28, 1.19, 1.09, 2.21, 1.52, 0.83, 0.94, 1.17, 0.81, 1.11, 1.24, 1.18, 0.76, 1.09, 1.08, 1.22, 1.02, 1, 5.18, 4.39, 3.74, 2.23, 1, 1.3, 1.53, 1.42, 1.16, 1.18, 1.52, 1.45, 1.34, 3.13, 2.1, 1.66, 1.74, 1.69, 1.33, 1.43, 1.73, 1.73, 1.51, 1.63, 1.55, 1.56, 1.74, 2, 1.46, 5.44, 4.33, 2.3, 1.99, 1.77, 1.82, 1.98, 1.86, 1.88, 1.51, 1.42, 1.82, 1.71, 3.88, 2.22, 1.72, 1.65, 1.64, 1.42, 1.69, 1.39, 1.81, 1.66, 1.3, 1.32, 1.75, 6.22, 5.03, 2.35, 1.39, 1.25, 1.84 ],
+    latency: [ 322, 371, 287, 357, 313, 353, 320, 617, 421, 363, 377, 399, 350, 401, 421, 420, 430, 365, 401, 797, 635, 477, 365, 412, 380, 421, 380, 411, 393, 401, 436, 378, 376, 569, 389, 419, 417, 342, 347, 376, 385, 347, 393, 328, 328, 367, 304, 871, 812, 707, 411, 317, 316, 367, 331, 320, 354, 349, 326, 309, 323, 631, 396, 306, 295, 293, 355, 334, 324, 372, 1012, 850, 489, 355, 324, 346, 353, 406, 365, 362, 377, 348, 437, 423, 664, 437, 397, 413, 402, 427, 404, 438, 491, 479, 447, 500, 440, 903, 776, 555, 476, 506, 439, 461, 502, 496, 485, 474, 470, 503, 1198, 1080, 930, 609, 456, 507, 426, 451, 427, 512 ],
+    availability: [ 99.891, 99.956, 99.885, 99.964, 99.882, 99.92, 99.696, 99.897, 99.913, 99.948, 99.918, 99.942, 99.921, 99.928, 99.94, 99.902, 99.551, 99.853, 99.853, 99.891, 99.887, 99.926, 99.912, 99.911, 99.739, 99.873, 99.877, 99.85, 99.844, 99.895, 99.854, 99.851, 99.912, 99.426, 99.593, 99.821, 99.851, 99.928, 99.767, 99.852, 99.854, 99.866, 99.87, 99.929, 99.856, 99.925, 99.672, 99.882, 99.926, 99.865, 99.944, 99.941, 99.807, 99.91, 99.892, 99.922, 99.937, 99.338, 99.491, 99.743, 99.925, 99.871, 99.95, 99.909, 99.949, 99.687, 99.844, 99.911, 99.93, 99.882, 99.894, 99.536, 99.833, 99.867, 99.927, 99.88, 99.883, 99.926, 99.895, 99.653, 99.827, 99.906, 99.941, 99.893, 99.863, 99.916, 99.781, 99.885, 99.846, 99.896, 99.876, 99.485, 99.534, 99.738, 99.832, 99.241, 99.321, 99.422, 99.698, 99.828, 99.824, 99.837, 99.828, 99.61, 99.761, 99.878, 99.843, 99.845, 99.529, 99.75, 99.838, 99.83, 99.423, 99.728, 99.817, 99.827, 99.811, 99.871, 99.925, 99.98 ]
+  }
+  spark_lengths = { "1h" => 60, "1d" => 90, "7d" => 120 }
+
+  # The hosts, one row a service in a region of an environment.
+  hosts = [
+    { service: "checkout-api", environment: "production", region: "us-east-1", instances: 24, rpm: 9240, error_rate: 2.1, p99: 512, status: :warning },
+    { service: "checkout-api", environment: "production", region: "us-west-2", instances: 18, rpm: 6110, error_rate: 0.3, p99: 214, status: :healthy },
+    { service: "checkout-api", environment: "production", region: "eu-west-1", instances: 12, rpm: 3980, error_rate: 0.4, p99: 236, status: :healthy },
+    { service: "search-indexer", environment: "production", region: "us-east-1", instances: 16, rpm: 4120, error_rate: 5.8, p99: 1180, status: :critical },
+    { service: "search-indexer", environment: "production", region: "ap-southeast-1", instances: 8, rpm: 2040, error_rate: 0.9, p99: 342, status: :healthy },
+    { service: "payments", environment: "production", region: "us-east-1", instances: 20, rpm: 5310, error_rate: 0.2, p99: 188, status: :healthy },
+    { service: "payments", environment: "production", region: "eu-west-1", instances: 10, rpm: 2760, error_rate: 0.2, p99: 205, status: :healthy },
+    { service: "edge-cdn", environment: "production", region: "eu-west-1", instances: 30, rpm: 14_820, error_rate: 1.6, p99: 402, status: :warning },
+    { service: "auth", environment: "production", region: "us-west-2", instances: 14, rpm: 4530, error_rate: 0.1, p99: 96, status: :healthy },
+    { service: "notifications", environment: "production", region: "ap-southeast-1", instances: 6, rpm: 1210, error_rate: 0.5, p99: 268, status: :healthy },
+    { service: "checkout-api", environment: "staging", region: "us-east-1", instances: 3, rpm: 420, error_rate: 0.4, p99: 198, status: :healthy },
+    { service: "search-indexer", environment: "staging", region: "us-east-1", instances: 2, rpm: 180, error_rate: 1.1, p99: 356, status: :warning },
+    { service: "checkout-api", environment: "development", region: "us-west-2", instances: 1, rpm: 44, error_rate: 3.2, p99: 274, status: :warning },
+    { service: "auth", environment: "development", region: "us-west-2", instances: 1, rpm: 38, error_rate: 6.4, p99: 512, status: :critical }
+  ]
+
+  # The alerts, newest first, grouped by state in this order.
+  alert_states = {
+    firing: { label: "Firing", color: :red },
+    acknowledged: { label: "Ack", color: :yellow },
+    resolved: { label: "Resolved", color: :green }
+  }
+  alerts = [
+    { severity: :critical, title: "search-indexer 5xx rate above 5%", service: "search-indexer · us-east-1", at: "2026-06-30T21:14:00Z", state: :firing },
+    { severity: :warning, title: "checkout-api p99 latency above 500ms", service: "checkout-api · us-east-1", at: "2026-06-30T21:02:00Z", state: :firing },
+    { severity: :warning, title: "edge-cdn cache hit ratio degraded", service: "edge-cdn · eu-west-1", at: "2026-06-30T20:41:00Z", state: :acknowledged },
+    { severity: :critical, title: "auth error rate spike in dev cluster", service: "auth · us-west-2", at: "2026-06-30T20:18:00Z", state: :acknowledged },
+    { severity: :warning, title: "notifications queue depth climbing", service: "notifications · ap-southeast-1", at: "2026-06-30T19:55:00Z", state: :firing },
+    { severity: :warning, title: "payments settlement job heartbeat missed", service: "payments · us-east-1", at: "2026-06-30T18:30:00Z", state: :resolved }
+  ]
+
+  # The two time-series charts. Each line is a key of the series below and
+  # one of the block's data colours (blue, orange, purple or teal); scale
+  # is each environment's share of production's figures; unit follows a
+  # tooltip's value (ms or rpm), and axis_unit the value axis's ticks.
+  charts = [
+    { key: "latency", title: "Response latency", subtitle: "Percentile latency across all services (ms)", unit: "ms", axis_unit: true,
+      lines: [ { key: :p50, label: "p50", color: :blue }, { key: :p95, label: "p95", color: :orange }, { key: :p99, label: "p99", color: :purple } ],
+      scale: { "production" => 1, "staging" => 0.82, "development" => 0.7 } },
+    { key: "traffic", title: "Request volume by region", subtitle: "Requests per minute (rpm)", unit: "rpm", axis_unit: false,
+      lines: [ { key: :useast, label: "us-east-1", color: :blue }, { key: :uswest, label: "us-west-2", color: :teal }, { key: :euwest, label: "eu-west-1", color: :orange } ],
+      scale: { "production" => 1, "staging" => 0.16, "development" => 0.04 } }
+  ]
+
+  # The time series of each window: its samples' labels, oldest first, the
+  # indexes the time axis writes, and one array of samples per line key.
+  # The sample figures are the original's: a daily rhythm under steady
+  # jitter and sparse bursts, with the latency spike the alerts report.
+  # Replace build_window with your own metrics.
+  noise = ->(i, seed) { (Math.sin((i * 127.1) + (seed * 311.7)) * 43_758.5453).then { |x| x - x.floor } }
+  jitter = ->(i, seed) { (noise.(i, seed) * 2) - 1 }
+  burst = ->(i, seed, rate) { (gate = noise.(i, seed)) < 1 - rate ? 0.0 : ((gate - (1 - rate)) / rate)**2 }
+  build_window = lambda do |kind|
+    count, step, cycles = { "1h" => [ 120, 30, 1.2 ], "1d" => [ 144, 600, 2 ], "7d" => [ 168, 3600, 7 ] }.fetch(kind)
+    spike_at = (count * 0.62).round
+    spike_width = [ 3, (count * 0.05).round ].max
+    columns = Hash.new { |hash, key| hash[key] = [] }
+    count.times do |i|
+      phase = i.to_f / count * Math::PI * 2 * cycles
+      daily = [ Math.sin(phase), Math.sin(phase + 1.1), Math.sin(phase + 2.3) ]
+      distance = (i - spike_at).abs
+      spike = distance <= spike_width ? (1 - (distance.to_f / (spike_width + 1))) * 170 : 0
+      slow = burst.(i, 3.1, 0.14)
+      pulse = burst.(i, 7.3, 0.18) - burst.(i, 9.7, 0.12)
+      minutes = i * step / 60
+      columns[:label] << (kind == "7d" ? %w[Mon Tue Wed Thu Fri Sat Sun][(minutes / 1440) % 7] : format("%02d:%02d", (minutes / 60) % 24, minutes % 60))
+      columns[:p50] << (46 + (9 * daily[0]) + (spike * 0.15) + (slow * 11) + (jitter.(i, 1) * 4)).round
+      columns[:p95] << (158 + (38 * daily[0]) + (spike * 0.6) + (slow * 58) + (jitter.(i, 2) * 15)).round
+      columns[:p99] << (312 + (88 * daily[0]) + (spike * 1.6) + (slow * 195) + (jitter.(i, 3) * 38)).round
+      columns[:useast] << (9200 + (2600 * daily[0]) + (pulse * 1500) + (jitter.(i, 11) * 520)).round
+      columns[:uswest] << (6100 + (1500 * daily[1]) + (pulse * 900) + (jitter.(i, 13) * 380)).round
+      columns[:euwest] << (3900 + (1200 * daily[2]) + (pulse * 620) + (jitter.(i, 17) * 260)).round
+    end
+    columns[:ticks] = kind == "7d" ? (0...7).map { |day| day * (86_400 / step) } : (0...6).map { |k| (k / 5.0 * (count - 1)).round }
+    columns
+  end
+  series = windows.index_with { |kind| build_window.(kind) }
+
+  # Each service's daily record over the last 90 days, oldest first: the
+  # original's fixed quotas of degraded and down days, rougher for a
+  # rougher environment and a worse status, today's day the status's own.
+  # Replace build_uptime with your own history.
+  uptime_days = 90
+  uptime_states = {
+    operational: { label: "Operational", served: 100, today: :healthy },
+    degraded: { label: "Partial degradation", served: 98.4, today: :warning },
+    down: { label: "Downtime", served: 82, today: :critical }
+  }
+  build_uptime = lambda do |service, env, status|
+    seed = service.each_char.reduce(7) { |hash, char| ((hash * 31) + char.ord) % 9973 }
+    risk = { "production" => 1, "staging" => 1.6, "development" => 3 }.fetch(env) * { healthy: 1, warning: 3.5, critical: 7 }.fetch(status)
+    down = (uptime_days * [ 0.09, 0.005 * risk ].min * (0.6 + (0.8 * noise.(seed, 3.7)))).round
+    degraded = (uptime_days * [ 0.32, 0.02 * risk ].min * (0.6 + (0.8 * noise.(seed, 5.9)))).round
+    ranked = (0...uptime_days).sort_by { |day| -noise.(day, seed) }
+    days = Array.new(uptime_days, :operational)
+    ranked.first(down).each { |day| days[day] = :down }
+    ranked[down, degraded].each { |day| days[day] = :degraded }
+    days[-1] = uptime_states.find { |_, state| state[:today] == status }.first
+    clean = 100 - 0.02 - (noise.(seed, 11.3) * 0.06)
+    served = days.each_with_index.sum { |day, i| day == :operational ? clean - (noise.(i, seed + 1) * 0.02) : uptime_states[day][:served] }
+    { service:, status:, days:, uptime: served / uptime_days }
+  end
+
+  # --- what the filters change ----------------------------------------------
+
+  controller = "community--astryx-template-dashboard-alert-rail"
+  key = "astryx_template_dashboard_alert_rail"
+  chosen = { window:, environment:, region: }
+
+  # A piece drawn for some states of the filters: it names the values it
+  # shows for (space-separated) and is hidden at load unless they hold.
+  # group: counts it in a group, whose count and empty state follow it.
+  hide = ->(hidden) { hidden ? { hidden: true } : {} }
+  variant = lambda do |group: nil, **filters|
+    shown = filters.all? { |filter, values| values.split.include?(chosen.fetch(filter)) }
+    data = filters.to_h { |filter, values| [ :"#{key}_when_#{filter}", values ] }
+    data[:"#{key}_item"] = group if group
+    { **hide.(!shown), data: }
+  end
+  # The environment and region, as the rail's breakdown and the roster
+  # restate them.
+  context = lambda do
+    safe_join([
+      safe_join(environments.map { |option| tag.span(option[:label], **variant.(environment: option[:value])) }),
+      " · ",
+      safe_join(regions.map { |option| tag.span(option[:label], **variant.(region: option[:value])) })
+    ])
+  end
+  in_view = ->(host, env, place) { host[:environment] == env && (place == "all" || host[:region] == place) }
+
+  # The hosts worst first, then by error rate, as the rail triages them.
+  sorted_hosts = hosts.each_with_index.sort_by { |host, i| [ statuses.fetch(host[:status])[:rank], -host[:error_rate], i ] }.map(&:first)
+  hosts_in_view = hosts.count { |host| in_view.(host, environment, region) }
+
+  # The roster: one strip a service, at its worst status across the hosts
+  # a filter leaves, alphabetical. Each service and status a filter can
+  # reach is drawn once, naming the environment and regions it shows for.
+  roster = Hash.new { |hash, entry| hash[entry] = [] }
+  environments.each do |env|
+    regions.each do |place|
+      hosts.select { |host| in_view.(host, env[:value], place[:value]) }.group_by { |host| host[:service] }.each do |service, rows|
+        roster[[ service, env[:value], rows.min_by { |host| statuses.fetch(host[:status])[:rank] }[:status] ]] << place[:value]
+      end
+    end
+  end
+  roster = roster.sort_by { |(service, env, _), _| [ service, environments.index { |option| option[:value] == env } ] }
+  services_in_view = roster.count { |(_, env, _), places| env == environment && places.include?(region) }
+
+  # --- the pieces -------------------------------------------------------------
+
+  data_color = ->(color) { "var(--astryx-template-dashboard-alert-rail-#{color})" }
+  swatch = ->(color) { poetry_icon(name: :square, class: "astryx-component-icon-xsm astryx-template-dashboard-alert-rail-swatch astryx-template-dashboard-alert-rail-#{color}") }
+  legend_item = lambda do |color, label|
+    astryx_component_h_stack(gap: 2, v_align: :center) do
+      safe_join([ swatch.(color), astryx_component_text(type: :supporting, color: :secondary) { label } ])
+    end
+  end
+  dot = lambda do |status, label, pulsing: nil, **options|
+    astryx_component_status_dot(variant: statuses.fetch(status)[:dot], label:, pulsing: pulsing.nil? ? status == :critical : pulsing, **options)
+  end
+  error_color = lambda do |rate|
+    if rate >= 5 then :red
+    elsif rate >= 1.5 then :yellow
+    else :green
+    end
+  end
+  no_services = lambda do |group, shown|
+    poetry_empty(class: "astryx-component-empty-state-compact", **hide.(!shown), data: { "#{key}_empty": group }) do |empty|
+      empty.with_media { poetry_icon(name: :server, class: "astryx-component-icon-lg") }
+      empty.with_title { "No services in this view" }
+      empty.with_description { "Nothing reports in the selected environment and region. Try widening the region filter." }
+    end
+  end
+
+  # A headline tile: its status and name, its figure and change, and one
+  # sparkline a window, in its status's colour.
+  kpi_tile = lambda do |kpi|
+    up = kpi[:positive]
+    poetry_card(class: "astryx-component-card-padding-4") do
+      astryx_component_v_stack(gap: 2) do
+        safe_join([
+          astryx_component_h_stack(gap: 2, v_align: :center) do
+            safe_join([ dot.(kpi[:status], kpi[:status_label], tooltip: kpi[:status_label]),
+                        astryx_component_text(type: :label, color: :secondary) { kpi[:label] } ])
+          end,
+          astryx_component_h_stack(gap: 2, v_align: :center) do
+            safe_join([
+              astryx_component_heading(level: 2) { kpi[:value] },
+              astryx_component_h_stack(gap: 1, v_align: :center) do
+                safe_join([ poetry_icon(name: up ? :"arrow-up" : :"arrow-down", class: "astryx-component-icon-xsm astryx-component-icon-#{up ? "success" : "error"}"),
+                            astryx_component_text(type: :supporting, color: :secondary) { kpi[:delta] } ])
+              end
+            ])
+          end,
+          safe_join(windows.map do |kind|
+            poetry_sparkline(values: sparklines.fetch(kpi[:spark]).last(spark_lengths.fetch(kind)), variant: statuses.fetch(kpi[:status])[:line],
+                             class: "h-10", **variant.(window: kind))
+          end)
+        ])
+      end
+    end
+  end
+
+  # A time-series card: its title, the live chart of the chosen window and
+  # environment with its tooltip, and its legend.
+  chart_card = lambda do |chart|
+    columns = series.fetch(window)
+    rows = columns[:label].each_with_index.map do |label, i|
+      chart[:lines].to_h { |line| [ line[:key], (columns[line[:key]][i] * chart[:scale].fetch(environment)).round ] }.merge(label:)
+    end
+    config = chart[:lines].to_h { |line| [ line[:key], { label: line[:label], color: data_color.(line[:color]) } ] }
+    poetry_card(class: "astryx-component-card-padding-6") do
+      astryx_component_v_stack(gap: 4) do
+        safe_join([
+          astryx_component_v_stack(gap: 1) do
+            safe_join([ astryx_component_heading(level: 3) { chart[:title] }, astryx_component_text(type: :supporting, color: :secondary) { chart[:subtitle] } ])
+          end,
+          tag.div(class: "astryx-template-dashboard-alert-rail-unit-#{chart[:unit]}", data: { "#{key}_chart": chart[:key] }) do
+            poetry_line_chart(data: rows, config:, id: "#{id}-#{chart[:key]}", width: 640, height: 280, margin: { top: 12, right: 16, bottom: 4, left: -4 },
+                              live: true, fit: true, animation_duration: 0, label: "#{chart[:title]}: #{chart[:subtitle]}",
+                              class: "astryx-template-dashboard-alert-rail-chart aspect-auto h-70 min-h-0 w-full") do |plot|
+              plot.with_grid
+              plot.with_x_axis(data_key: :label)
+              plot.with_y_axis(tick_count: 5)
+              chart[:lines].each { |line| plot.with_line(data_key: line[:key], curve: :linear, stroke_width: 1.5) }
+              plot.with_tooltip
+            end
+          end,
+          astryx_component_h_stack(gap: 6, v_align: :center, wrap: :wrap) { safe_join(chart[:lines].map { |line| legend_item.(line[:color], line[:label]) }) }
+        ])
+      end
+    end
+  end
+
+  # One labelled section of the rail: its band of icon, heading, badge and
+  # subtitle over a rule (pinned while the rail scrolls under it), then
+  # its rows. Folded under the content, the section is a card.
+  rail_section = lambda do |icon:, icon_color:, heading:, badge:, subtitle:, body:|
+    poetry_card(class: "astryx-component-card-padding-0 astryx-template-dashboard-alert-rail-section") do
+      safe_join([
+        tag.div(class: "astryx-template-dashboard-alert-rail-section-header") do
+          safe_join([
+            astryx_component_v_stack(gap: 1, padding: 4, class: "bg-muted") do
+              safe_join([
+                astryx_component_h_stack(gap: 2, v_align: :center) do
+                  safe_join([ poetry_icon(name: icon, class: "astryx-component-icon-sm astryx-component-icon-#{icon_color}"),
+                              astryx_component_stack_item(size: :fill) { astryx_component_heading(level: 3) { heading } },
+                              badge ])
+                end,
+                astryx_component_text(type: :supporting, color: :secondary) { subtitle }
+              ])
+            end,
+            poetry_separator(decorative: false)
+          ])
+        end,
+        body
+      ])
+    end
+  end
+
+  # The alerts, one list a state; they are not filtered.
+  firing = alerts.count { |alert| alert[:state] == :firing }
+  alerts_section = rail_section.(
+    icon: :"bell-ring", icon_color: firing.positive? ? "error" : "secondary", heading: "Active alerts",
+    badge: poetry_badge(variant: firing.positive? ? :destructive : :secondary) { tag.span("#{firing} firing", class: "astryx-component-badge-label") },
+    subtitle: "#{alerts.size} in the last 24h · newest first",
+    body: if alerts.empty?
+            poetry_empty(class: "astryx-component-empty-state-compact") do |empty|
+              empty.with_media { poetry_icon(name: :"circle-check", class: "astryx-component-icon-lg astryx-component-icon-success") }
+              empty.with_title { "All clear" }
+              empty.with_description { "No active alerts across the selected environment." }
+            end
+          else
+            safe_join(alert_states.filter_map do |state, look|
+              group = alerts.select { |alert| alert[:state] == state }
+              next if group.empty?
+
+              astryx_component_list(density: :compact, dividers: true) do |list|
+                safe_join(group.map do |alert|
+                  list.item(label: alert[:title], description: alert[:service]) do |item|
+                    item.with_start_content { dot.(alert[:severity], alert[:severity].to_s, pulsing: state == :firing && alert[:severity] == :critical) }
+                    item.with_end_content do
+                      astryx_component_v_stack(gap: 1, h_align: :end) do
+                        safe_join([ astryx_component_token(label: look[:label], color: look[:color], size: :sm),
+                                    astryx_component_timestamp(value: alert[:at], time_format: :relative, now:) ])
+                      end
+                    end
+                  end
+                end)
+              end
+            end)
+          end
+  )
+
+  # The hosts the filters leave, worst first; the badge counts them.
+  breakdown_section = rail_section.(
+    icon: :server, icon_color: "secondary", heading: "Service breakdown",
+    badge: poetry_badge(variant: :secondary) { tag.span(hosts_in_view.to_s, class: "astryx-component-badge-label", data: { "#{key}_count": "hosts" }) },
+    subtitle: context.(),
+    body: safe_join([
+      astryx_component_list(density: :compact, dividers: true) do |list|
+        safe_join(sorted_hosts.map do |host|
+          rpm = host[:rpm] >= 1000 ? "#{format("%.1f", host[:rpm] / 1000.0)}k rpm" : "#{host[:rpm]} rpm"
+          rate = host[:error_rate]
+          list.item(label: host[:service], description: "#{host[:region]} · #{host[:instances]} hosts · #{rpm}",
+                    **variant.(group: "hosts", environment: host[:environment], region: "all #{host[:region]}")) do |item|
+            item.with_start_content { dot.(host[:status], statuses.fetch(host[:status])[:label]) }
+            item.with_end_content do
+              astryx_component_v_stack(gap: 1, h_align: :end) do
+                safe_join([
+                  astryx_component_h_stack(gap: 1, v_align: :center) do
+                    safe_join([ astryx_component_text(type: :supporting, color: :secondary) { "p99" }, astryx_component_text(weight: :semibold) { "#{host[:p99]} ms" } ])
+                  end,
+                  astryx_component_token(label: "#{format("%.1f", rate)}% err", color: error_color.(rate), size: :sm)
+                ])
+              end
+            end
+          end
+        end)
+      end,
+      no_services.("hosts", hosts_in_view.zero?)
+    ])
+  )
+
+  # One service's strip: a single image named by its summary, each day a
+  # bar whose title says its date and state.
+  uptime_row = lambda do |(service, env, status), places|
+    record = build_uptime.(service, env, status)
+    degraded = record[:days].count(:degraded)
+    down = record[:days].count(:down)
+    summary = if degraded.zero? && down.zero?
+                "#{uptime_days}-day uptime for #{service}: no incidents."
+              else
+                "#{uptime_days}-day uptime for #{service}: #{degraded} degraded #{degraded == 1 ? "day" : "days"}, #{down} with downtime."
+              end
+    tag.div(class: "astryx-template-dashboard-alert-rail-uptime flex flex-col gap-6", **variant.(group: "services", environment: env, region: places.join(" "))) do
+      safe_join([
+        poetry_separator(decorative: false),
+        astryx_component_v_stack(gap: 2) do
+          safe_join([
+            astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between) do
+              safe_join([
+                astryx_component_h_stack(gap: 2, v_align: :center) do
+                  safe_join([ dot.(status, statuses.fetch(status)[:label]), astryx_component_heading(level: 4, accessibility_level: 3) { service } ])
+                end,
+                astryx_component_text(type: :supporting, color: :secondary) { "#{format("%.2f", record[:uptime])}% uptime" }
+              ])
+            end,
+            tag.div(class: "astryx-template-dashboard-alert-rail-strip flex gap-0.5 overflow-x-auto overscroll-x-contain", role: "img", aria: { label: summary }) do
+              safe_join(record[:days].each_with_index.map do |day, i|
+                ago = uptime_days - 1 - i
+                words = { 0 => "Today", 1 => "Yesterday" }.fetch(ago) { "#{ago} days ago" }
+                tag.div("", class: "astryx-template-dashboard-alert-rail-day astryx-template-dashboard-alert-rail-#{day}", title: "#{words} — #{uptime_states[day][:label]}")
+              end)
+            end
+          ])
+        end
+      ])
+    end
+  end
+
+  # What the controller reads: the chosen filters, every window's series,
+  # and each chart's lines, scale and axis unit.
+  values = {
+    "#{controller}-window-value": window,
+    "#{controller}-environment-value": environment,
+    "#{controller}-region-value": region,
+    "#{controller}-series-value": series.to_json,
+    "#{controller}-charts-value": charts.to_h { |chart| [ chart[:key], { keys: chart[:lines].map { |line| line[:key] }, scale: chart[:scale], axisUnit: (" #{chart[:unit]}" if chart[:axis_unit]) }.compact ] }.to_json
+  }
+  actions = [
+    "poetry:toggle-group:change->#{controller}#choose",
+    "community--astryx-component-selector:change->#{controller}#choose",
+    "poetry--charts--live:updated->#{controller}#mark",
+    "poetry--charts--fit:fitted->#{controller}#mark"
+  ].join(" ")
+%>
+<%= tag.div(class: "astryx-template-dashboard-alert-rail astryx-component-icon astryx-component-card astryx-component-divider astryx-component-badge astryx-component-empty-state flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-dashboard-alert-rail", controller:, action: actions, **values }) do %>
+  <%= astryx_component_layout(height: :fill) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(padding: 6, divider: true) do %>
+        <%= astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between, wrap: :wrap) do %>
+          <%= astryx_component_v_stack(gap: 0, v_align: :center) do %>
+            <%= astryx_component_heading(level: 1) { title } %>
+            <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+              <%= astryx_component_status_dot(variant: :success, label: "Live", pulsing: true, tooltip: live_tooltip) %>
+              <%= astryx_component_text(type: :supporting, color: :secondary) do %>Updated <%= astryx_component_timestamp(value: updated_at, time_format: :relative, type: :inherit, color: :inherit, now:) %><% end %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_h_stack(gap: 2, v_align: :center, wrap: :wrap) do %>
+            <%= astryx_component_segmented_control(label: "Time window", value: window, size: :lg, data: { "#{key}_filter": "window" }) do |control| %>
+              <% windows.each { |kind| control.item(value: kind, label: kind) } %>
+            <% end %>
+            <%# Each selector is as wide as its value, as the original's in a row. %>
+            <%= tag.div(class: "min-w-0") do %>
+              <%= astryx_component_selector(id: "#{id}-environment", label: "Environment", label_hidden: true, size: :lg, options: environments, value: environment,
+                                            data: { "#{key}_filter": "environment" }) %>
+            <% end %>
+            <%= tag.div(class: "min-w-0") do %>
+              <%= astryx_component_selector(id: "#{id}-region", label: "Region", label_hidden: true, size: :lg, options: regions, value: region,
+                                            data: { "#{key}_filter": "region" }) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content(padding: 6) do %>
+      <%= astryx_component_v_stack(gap: 10) do %>
+        <%= astryx_component_v_stack(gap: 6) do %>
+          <%# The headline tiles, one set an environment. %>
+          <% environments.each do |env| %>
+            <%= astryx_component_grid(columns: { min_width: 240, max: 4, repeat: :fit }, gap: 3, **variant.(environment: env[:value])) do %>
+              <%= safe_join(kpis.fetch(env[:value]).map { |kpi| kpi_tile.(kpi) }) %>
+            <% end %>
+          <% end %>
+          <%# The time-series charts. %>
+          <%= astryx_component_grid(columns: { min_width: 320, max: 2, repeat: :fit }, gap: 3) do %>
+            <%= safe_join(charts.map { |chart| chart_card.(chart) }) %>
+          <% end %>
+        <% end %>
+
+        <%= poetry_separator(decorative: false) %>
+
+        <%# The 90-day uptime roster. %>
+        <%= astryx_component_v_stack(gap: 6) do %>
+          <%= astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between, wrap: :wrap) do %>
+            <%= astryx_component_v_stack do %>
+              <%= astryx_component_heading(level: 2) { "All services" } %>
+              <%= astryx_component_text(type: :supporting, color: :secondary) do %>Daily uptime over the last <%= uptime_days %> days · <%= context.() %><% end %>
+            <% end %>
+            <%= astryx_component_h_stack(gap: 4, v_align: :center, wrap: :wrap) do %>
+              <%= safe_join(uptime_states.map { |state, look| legend_item.(state, look[:label]) }) %>
+            <% end %>
+          <% end %>
+          <%= poetry_card(class: "astryx-component-card-padding-6") do %>
+            <%= astryx_component_v_stack(gap: 6) do %>
+              <%= safe_join(roster.map { |entry, places| uptime_row.(entry, places) }) %>
+              <%= no_services.("services", services_in_view.zero?) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%# The triage rail: beside the content on a block wider than 1024px,
+        folded under it as two cards on a narrower one. %>
+    <% layout.with_end do %>
+      <%= astryx_component_layout_panel(width: 400, padding: 0, divider: true, role: "complementary", label: "Alerts and service breakdown") do %>
+        <%= astryx_component_v_stack(gap: 0, class: "astryx-template-dashboard-alert-rail-rail") do %>
+          <%= alerts_section %>
+          <%= poetry_separator(decorative: false, class: "astryx-template-dashboard-alert-rail-rail-divider") %>
+          <%= breakdown_section %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -8,8 +8,9 @@ module Community
     # picked by value from the maps below. A padding step sets the padding
     # the box publishes (--astryx-container-padding-*), which the
     # stylesheet pads the box with; the propagated step is what a section
-    # inside it falls back to. They are written out whole so the
-    # stylesheet build finds every class.
+    # inside it falls back to; the step is padding: alone, which sets the
+    # layout insets. They are written out whole so the stylesheet build
+    # finds every class.
     class Style < Poetry::Core::Style
       element :container, "h-full"
 
@@ -77,6 +78,22 @@ module Community
         6 => "[--astryx-container-padding-block-end:calc(var(--spacing)*6)]",
         8 => "[--astryx-container-padding-block-end:calc(var(--spacing)*8)]",
         10 => "[--astryx-container-padding-block-end:calc(var(--spacing)*10)]"
+      }.freeze
+      # padding:'s step on the painted box alone (the stylesheet resets it
+      # on every box, so it never reaches a section inside): the layout
+      # insets read it before the theme's chain.
+      STEP = {
+        0 => "[--astryx-component-section-step:calc(var(--spacing)*0)]",
+        0.5 => "[--astryx-component-section-step:calc(var(--spacing)*0.5)]",
+        1 => "[--astryx-component-section-step:calc(var(--spacing)*1)]",
+        1.5 => "[--astryx-component-section-step:calc(var(--spacing)*1.5)]",
+        2 => "[--astryx-component-section-step:calc(var(--spacing)*2)]",
+        3 => "[--astryx-component-section-step:calc(var(--spacing)*3)]",
+        4 => "[--astryx-component-section-step:calc(var(--spacing)*4)]",
+        5 => "[--astryx-component-section-step:calc(var(--spacing)*5)]",
+        6 => "[--astryx-component-section-step:calc(var(--spacing)*6)]",
+        8 => "[--astryx-component-section-step:calc(var(--spacing)*8)]",
+        10 => "[--astryx-component-section-step:calc(var(--spacing)*10)]"
       }.freeze
       PROPAGATED = {
         0 => "[--astryx-component-section-propagated:calc(var(--spacing)*0)]",

@@ -26,6 +26,7 @@ const SCOPE = "astryx-template-canvas-editor"
 const FRAME_WIDTH = 1080
 const TOAST = "poetry--core--toast"
 const NUMBER = "community--astryx-component-number-input"
+const SELECTOR_VALUE = "data-community--astryx-component-selector-value-value"
 const PROP = "data-astryx-template-canvas-editor-prop"
 const FILTER = "data-astryx-template-canvas-editor-filter"
 const HEX = /^#?[\da-f]{6}$/i
@@ -145,10 +146,10 @@ export default class extends Controller {
       }
     })
     if (radios && radios.getAttribute("data-value") !== value) radios.setAttribute("data-value", value)
-    if (this.hasZoomTarget) {
-      const row = this.zoomTarget.querySelector(`[data-slot="astryx-component-selector-option"][data-value="${CSS.escape(value)}"]`)
-      if (row && row.getAttribute("aria-selected") !== "true") row.click()
-    }
+    // The tool bar's selector takes the zoom as its value from outside: its
+    // trigger and chosen row follow with the list shut, and it dispatches
+    // nothing back.
+    if (this.hasZoomTarget) this.#write(this.zoomTarget, SELECTOR_VALUE, value)
   }
 
   #setZoom(value) {

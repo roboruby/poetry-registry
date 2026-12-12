@@ -21,6 +21,12 @@
 //   community--astryx-component-selector:change with { value, label }.
 //   The clear button, or Delete or Backspace on the shut trigger, empties
 //   it (value and label null).
+// - A host sets the value from outside with a button's command "--value"
+//   (commandfor the trigger, its value the option's) or by writing the
+//   value attribute: the hidden field, the trigger and the chosen row
+//   follow, and nothing is dispatched, as a value a host gives. A value
+//   no option has, or "", empties it. The attribute follows every choice,
+//   so a host can always write it back.
 //
 // Adapted from Astryx's Selector (MIT, Copyright (c) 2026 Meta Platforms,
 // Inc.), https://github.com/meta/astryx: packages/core/src/Selector/
@@ -55,7 +61,8 @@ export default class extends Controller {
     emptyText: { type: String, default: "No options" },
     emptySearchText: { type: String, default: "No results found" },
     resultText: { type: String, default: "%{count} result" },
-    resultsText: { type: String, default: "%{count} results" }
+    resultsText: { type: String, default: "%{count} results" },
+    value: String
   }
   static events = ["change"]
 
@@ -63,15 +70,37 @@ export default class extends Controller {
   #row = null
   #offset = null
   #typeahead = createTypeahead()
+  #booted = false
 
   /** Opens the list a frame after load when the server asks for it. */
   connect() {
     if (this.defaultOpenValue && this.#canOpen()) requestAnimationFrame(() => this.#show({ from: "start" }))
+    this.#booted = true
   }
 
   disconnect() {
+    this.#booted = false
     this.#hide({ restore: false })
     this.#typeahead.reset()
+  }
+
+  // --- the value from outside ---
+
+  /** A host's new value attribute shows at once, with no change event. */
+  valueValueChanged() {
+    if (this.#booted) this.#set(this.valueValue)
+  }
+
+  /**
+   * A button's command (commandfor the trigger): "--value" sets the value
+   * to the button's value, with no change event.
+   *
+   * @param {CommandEvent} event
+   */
+  command(event) {
+    if (event.command !== "--value") return
+
+    this.#set(event.source?.value ?? "")
   }
 
   // --- the trigger ---
@@ -588,25 +617,47 @@ export default class extends Controller {
   #choose(row, { close = true } = {}) {
     if (this.disabledValue || this.readOnlyValue || row.hasAttribute("data-disabled")) return
 
-    for (const each of this.#rows()) {
-      const state = String(each === row)
-      if (each.getAttribute("aria-selected") !== state) each.setAttribute("aria-selected", state)
-    }
-    const label = row.dataset.label ?? ""
-    this.#display(label, row)
-    this.element.setAttribute("data-has-value", "")
-    this.#post(row.dataset.value ?? "", label)
+    this.#mark(row)
+    this.#post(row.dataset.value ?? "", row.dataset.label ?? "")
     if (close) this.#hide()
   }
 
   #unchoose() {
-    for (const row of this.#rows()) {
-      if (row.getAttribute("aria-selected") !== "false") row.setAttribute("aria-selected", "false")
-    }
-    this.#display(this.placeholderValue, null)
-    this.element.removeAttribute("data-has-value")
+    this.#mark(null)
     this.#typeahead.reset()
     this.#post(null, null)
+  }
+
+  // A value a host gives: the row that has it, or none, shown with no
+  // event. A read-only selector has no rows to read a label from, and
+  // keeps the server's.
+  #set(value) {
+    if (!this.hasListTarget) return
+
+    const wanted = String(value ?? "")
+    const row = wanted === "" ? null : this.#rows().find((each) => each.dataset.value === wanted) ?? null
+    if (row === this.#chosenRow() && this.#held() === (row?.dataset.value ?? "")) return
+
+    this.#mark(row)
+    if (!row) this.#typeahead.reset()
+  }
+
+  // The row chosen (or none): aria-selected, the trigger, the root's
+  // state, the hidden field and the value attribute.
+  #mark(row) {
+    for (const each of this.#rows()) {
+      const state = String(each === row)
+      if (each.getAttribute("aria-selected") !== state) each.setAttribute("aria-selected", state)
+    }
+    this.#display(row ? row.dataset.label ?? "" : this.placeholderValue, row)
+    this.element.toggleAttribute("data-has-value", row !== null)
+    const value = row?.dataset.value ?? ""
+    if (this.hasValueTarget && this.valueTarget.value !== value) this.valueTarget.value = value
+    if (this.valueValue !== value) this.valueValue = value
+  }
+
+  #held() {
+    return this.hasValueTarget ? this.valueTarget.value : this.valueValue
   }
 
   // The label in the trigger, the row's description under or beside it
@@ -627,12 +678,10 @@ export default class extends Controller {
     this.valueIconTarget.hidden = !icon
   }
 
-  // The hidden field first, with a change a form can hear, then the event.
+  // A person's choice, already marked: the hidden field's change a form
+  // can hear, then the event.
   #post(value, label) {
-    if (this.hasValueTarget) {
-      this.valueTarget.value = value ?? ""
-      this.valueTarget.dispatchEvent(new Event("change", { bubbles: true }))
-    }
+    if (this.hasValueTarget) this.valueTarget.dispatchEvent(new Event("change", { bubbles: true }))
     this.dispatch("change", { detail: { value, label } })
   }
 

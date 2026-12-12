@@ -87,14 +87,14 @@ end
 
 # The gallery.
 js("window.astryxLightboxHeard = []")
-reveal.("[aria-label=\"Open Backpack\"]")
-click "[aria-label=\"Open Illustrated lakeside landscape at sunset\"]"
+reveal.("[aria-label^=\"Open Backpack\"]")
+click "[aria-label^=\"Open Illustrated lakeside\"]"
 expect("a thumbnail opens the gallery at its item") { soon.call { open.(gallery) && counter.call == "4 / 4" } }
 expect("the last item disables Next") { ended.("next") && !ended.("previous") }
 press "Escape"
 expect("Escape closes the gallery") { soon.call { !open.(gallery) } }
 expect("focus goes back to the thumbnail") { soon.call { active.include?("Open Illustrated lakeside") } }
-click "[aria-label=\"Open Backpack\"]"
+click "[aria-label^=\"Open Backpack\"]"
 expect("the first thumbnail opens it at the first item") { soon.call { open.(gallery) && counter.call == "1 / 4" } }
 expect("the first item names the viewer and disables Previous") { named.(gallery) == "Backpack" && ended.("previous") && !ended.("next") }
 press "ArrowRight"
@@ -150,8 +150,8 @@ media = "#{zoomable} [data-current] [data-slot=\"astryx-component-lightbox-media
 pressed = -> { attr(media, "aria-pressed") == "true" }
 scale = -> { js(%(document.querySelector('#{zoomable} [data-current] img').style.scale)) }
 shift = -> { js(%(document.querySelector('#{zoomable} [data-current] img').style.translate)) }
-reveal.("#{zoomable} [data-astryx-component-lightbox-trigger]")
-click "#{zoomable} [data-astryx-component-lightbox-trigger]"
+reveal.("#{zoomable} [aria-label^=\"Open Coastal\"]")
+click "#{zoomable} [aria-label^=\"Open Coastal\"]"
 expect("the zoom example opens") { soon.call { open.(zoomable) } }
 expect("its photo is a zoom toggle button, not pressed") { attr(media, "role") == "button" && attr(media, "aria-label") == "Zoom" && !pressed.call }
 x, y = center.("#{zoomable} [data-current] img")
@@ -186,7 +186,7 @@ expect("zoomed again") { soon.call { pressed.call } }
 press "Escape"
 expect("Escape closes the viewer even zoomed") { soon.call { !open.(zoomable) } }
 expect("focus goes back to its thumbnail") { soon.call { active.include?("Open Coastal shoreline") } }
-click "#{zoomable} [data-astryx-component-lightbox-trigger]"
+click "#{zoomable} [aria-label^=\"Open Coastal\"]"
 expect("it opens again fitted") { soon.call { open.(zoomable) && !pressed.call } }
 press "Escape"
 expect("and closes") { soon.call { !open.(zoomable) } }

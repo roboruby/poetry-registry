@@ -1,0 +1,167 @@
+name: astryx-template-detail-page
+type: registry:block
+title: Order Detail
+description: "Single-record detail in two columns: a summary header with status and actions, a repeating line-item list, a totals block that sums it, a chronological activity timeline below them, and a rail of notes, customer and fraud details. The shape for any record holding children plus a history: a customer order with shipping, an invoice, a transaction, or a job. Astryx replaced 5 demo media references with marked placeholders; put your own content there."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-layout-panel
+  - astryx-component-section
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-link
+  - astryx-component-avatar
+  - astryx-component-badge
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-card
+  - astryx-component-divider
+  - astryx-component-tab-list
+  - astryx-component-list
+  - astryx-component-thumbnail
+  - astryx-component-metadata-list
+  - astryx-component-progress-bar
+  - astryx-component-collapsible
+  - astryx-component-alert-dialog
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the order at the top of
+  app/views/blocks/_astryx_template_detail_page.html.erb with your own (its
+  summary, the line items and their pictures, the invoice's discount,
+  shipping and tax, the timeline's entries, the notes, the customer and the
+  fraud risk), point the All orders, See all and Show more links at your
+  routes, and replace the data-action on Restock, Edit, Fulfill item, Create
+  label, each line item, Send Invoice and Filters with your own; Refund opens
+  a confirmation (poetry_alert_dialog) whose action carries
+  data-astryx-template-detail-page-toast, which the block's controller reads
+  for the demo toast. Render it inside a box with a height, render
+  "blocks/astryx_template_detail_page", id: "detail-page" (unique on the
+  page): it fills that height, the header stays and the content scrolls
+  under it, as the original fills the window. The page's
+  poetry_toaster(class: "astryx-component-toast astryx-component-button",
+  position: :"bottom-right", limit: 5, hotkey: "F6") shows its toasts, one
+  of each kind at a time. It is astryx_component_layout (content_width:
+  1000, default_has_dividers: true) with an astryx_component_layout_header
+  holding the summary and astryx_component_tab_list (size: :lg,
+  full_bleed: true; Details, Invoices, Timeline and a More menu of Customer
+  and Analysis; choosing one only selects it, and its
+  community--astryx-component-tab-list:change event carries the value),
+  three astryx_component_section cards in the content, and a 320px
+  astryx_component_layout_panel (role="complementary") of three
+  poetry_collapsible sections, open at first. When the block's own width
+  is more than 1024px, the panel sits beside the content and the header's
+  icon button (named "Hide panel", then "Show panel") hides and shows it;
+  at 1024px or less, a container query measured on the block puts Restock
+  and Edit in a row of their own under the summary, hides the button, and
+  lays the order details under the main column, under their "Order
+  details" h2, the content and the details scrolling as one. "#1001" is the
+  page's h1 and each section's heading an h2; the panel's sections are h3
+  headings under "Order details", which is visually hidden beside the
+  content and names the panel; nothing is role="main" (put the block in
+  your page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_detail_page_controller.js
+  (identifier community--astryx-template-detail-page) for the panel button
+  and the demo toasts. From the original's
+  registry/template-detail-page/page.tsx as @astryxdesign/cli 0.7.23 ships
+  it.
+css: |
+  /* Adapted from Astryx's template-detail-page (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-detail-page/page.tsx
+     as @astryxdesign/cli 0.7.23 ships it. The block is its own size
+     container, so the order details move at the block's 1024px, not the
+     window's, as the original's useMediaQuery('(max-width: 1024px)'). */
+  .astryx-template-detail-page {
+    container-type: inline-size;
+    container-name: astryx-template-detail-page;
+  }
+
+  /* A line item's details sit one to a line. */
+  .astryx-template-detail-page-products [data-slot="astryx-component-item-description"] {
+    white-space: pre-line;
+  }
+
+  /* Beside the content, the order details' heading only names the panel,
+     and the panel button hides the panel: the content then spans the row
+     and holds what it holds to the content width, centred, as the
+     original's layout with no end panel does. */
+  @container astryx-template-detail-page (width > 1024px) {
+    .astryx-template-detail-page-details-heading {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .astryx-template-detail-page[data-panel="closed"] .astryx-template-detail-page-panel {
+      display: none;
+    }
+    .astryx-template-detail-page[data-panel="closed"] .astryx-template-detail-page-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] {
+      padding-inline-end: 0;
+    }
+    .astryx-template-detail-page[data-panel="closed"] .astryx-template-detail-page-content {
+      padding-inline:
+        max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+        max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+    }
+  }
+
+  /* At 1024px or less: Restock and Edit take a row of their own under the
+     summary, 12px below it, each half of it; the panel button goes; the
+     row becomes one column that scrolls as one, the content taking its
+     own height and the order details following it at the same inset,
+     16px under the timeline, whether or not the panel was hidden. */
+  @container astryx-template-detail-page (width <= 1024px) {
+    .astryx-template-detail-page-summary {
+      flex-wrap: wrap;
+      row-gap: calc(var(--spacing) * 3);
+    }
+    .astryx-template-detail-page-actions {
+      flex: 1 1 100%;
+    }
+    .astryx-template-detail-page-actions > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .astryx-template-detail-page .astryx-template-detail-page-panel-toggle {
+      display: none;
+    }
+    .astryx-template-detail-page-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] {
+      flex-direction: column;
+      overflow-y: auto;
+      padding-inline-end: 0;
+    }
+    .astryx-template-detail-page-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] {
+      flex: none;
+    }
+    .astryx-template-detail-page .astryx-template-detail-page-content {
+      height: auto;
+      overflow: visible;
+      --astryx-container-padding-block-end: 0px;
+      padding-inline:
+        max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+        max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+    }
+    .astryx-template-detail-page[data-panel] .astryx-template-detail-page-panel {
+      display: block;
+      width: auto;
+      overflow: visible;
+      padding-inline:
+        max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+        max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-detail-page
+  url: https://astryx.atmeta.com/shadcn/template-detail-page.json
+  sha256: cf08649042a638330145a4d8c5b5821af98a9b8e64e706b10147f74955f85df9
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

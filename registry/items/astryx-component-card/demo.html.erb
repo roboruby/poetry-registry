@@ -122,4 +122,33 @@
       <% end %>
     </div>
   </div>
+
+  <%# The original's card with an inner layout, at the default padding and at padding 6: the layout reaches the card's edges, and its ruled header, content and ruled footer pad themselves with the inset the card publishes, 16px or 24px. %>
+  <div class="astryx-component-button w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">With a layout inside</p>
+    <div class="w-full min-w-0 flex flex-wrap gap-4 items-start">
+      <% [ [ "astryx-component-card-layout", nil ], [ "astryx-component-card-layout-padding-6", "astryx-component-card-padding-6" ] ].each do |id, step| %>
+        <%= poetry_card(class: [ "w-95 max-w-full", step ].compact.join(" "), id: id) do %>
+          <%= astryx_component_layout(id: "#{id}-frame") do |layout| %>
+            <% layout.with_header do %>
+              <%= astryx_component_layout_header(divider: true, id: "#{id}-header") do %>
+                <%= astryx_component_heading(level: 3) { "Edit Profile" } %>
+              <% end %>
+            <% end %>
+            <%= astryx_component_layout_content(id: "#{id}-content") do %>
+              <%= astryx_component_text(type: :body, color: :secondary) { "Update your display name, bio, and profile photo. Changes are saved immediately." } %>
+            <% end %>
+            <% layout.with_footer do %>
+              <%= astryx_component_layout_footer(divider: true, id: "#{id}-footer") do %>
+                <%= astryx_component_h_stack(gap: 2, h_align: :end) do %>
+                  <%= poetry_button(variant: :ghost) { "Cancel" } %>
+                  <%= poetry_button { "Save changes" } %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
 </div>

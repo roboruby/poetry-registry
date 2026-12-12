@@ -30,7 +30,17 @@ module Community
     # fields in every direction. Inside a layout whose
     # default_optionality: is :required the required mark hides, and
     # inside one whose default is :optional the optional mark does: only
-    # the exception is marked. No JavaScript of its own.
+    # the exception is marked.
+    #
+    # live_status: true is the seam for a status a host's script sets in
+    # the browser. The field then carries a controller and renders the
+    # message box for each status in a <template>; a host writes the
+    # field's status and message values, and the controller stamps the
+    # box, its words written in, and flips data-invalid, aria-invalid and
+    # aria-describedby with it. A control port that passes live_status:
+    # on (text input, selector, radio list) adds its own edge and glyph
+    # templates, which the same controller flips. Without it the field
+    # renders no template and no JavaScript.
     #
     # Adapted from Astryx's Field and FieldLabel (MIT, Copyright (c) 2026
     # Meta Platforms, Inc.), https://github.com/meta/astryx,
@@ -46,11 +56,19 @@ module Community
     #   <%= astryx_component_field(id: "username", label: "Username", status: :error, status_message: "This username is taken") do |field| %>
     #     <%= poetry_input(name: "username", value: "ada", class: "bg-background", **field.control_attributes) %>
     #   <% end %>
+    #
+    # @example A status a host's script sets: it writes
+    #   data-community--astryx-component-field-status-value ("error") and
+    #   -message-value ("This username is taken") on the field's root
+    #   <%= astryx_component_field(id: "handle", label: "Handle", live_status: true) do |field| %>
+    #     <%= poetry_input(name: "handle", **field.control_attributes) %>
+    #   <% end %>
     class Component < Poetry::Core::Component
       helper :astryx_component_field
 
       STATUSES = %i[error warning success].freeze
       STATUS_VARIANTS = %i[attached detached tooltip].freeze
+      CONTROLLER = :"community--astryx-component-field"
 
       # The original's English, the default of each lookup.
       ENGLISH = { required: "Required", optional: "Optional", label_tooltip: "About %{label}" }.freeze
@@ -59,10 +77,24 @@ module Community
         "Spread field.control_attributes on the control in the block: never hand-write its id, aria-describedby or aria-invalid.",
         "An attached status (the default) suits a bordered control of fixed height; use status_variant: :detached under checkboxes, switches and sliders.",
         "Pass required: true on every required field: inside a form layout whose default_optionality: is :required its mark hides, " \
-        "and aria-required stays."
+        "and aria-required stays.",
+        "A status set in the browser: pass live_status: true and write the root's status and message values from the host's " \
+        "script; never copy a status's markup in."
       ].freeze
 
       requires_content "the control, spreading field.control_attributes"
+
+      use_stimulus do
+        on :root do
+          controller CONTROLLER do
+            register if: :live_status
+            value :status, from: :status_name, if: :live_status
+            value :message, from: :message_text, if: :live_status
+            action :morphed, on: "turbo:morph-element", if: :live_status
+          end
+        end
+        on(:status_template) { controller(CONTROLLER) { target :status_template } }
+      end
 
       option :id, :string, required: true,
                            doc: "The control's DOM id: the label's for, and the start of the description's, status's and label's ids."
@@ -85,6 +117,10 @@ module Community
       option :group, :boolean, default: false,
                                doc: "The control is a group (a radio group, a list of checkboxes): the label is a span and the " \
                                     "control names itself with aria-labelledby."
+      option :live_status, :boolean, default: false,
+                                     doc: "The status can change in the browser: the field renders each status's message box in a " \
+                                          "<template> and a controller that stamps it when a host writes the root's status and " \
+                                          "message values."
 
       validates :status, inclusion: { in: STATUSES }, allow_nil: true
       validates :status_variant, inclusion: { in: STATUS_VARIANTS }
@@ -104,6 +140,9 @@ module Community
       part "astryx-component-field-description", "The description under the label"
       part "astryx-component-field-control", "Attached: the column holding the control and the status tucked under it"
       part "astryx-component-field-message", "The tooltip variant's message, for assistive technology only"
+      part "astryx-component-field-status-template", "With live_status: the message box of one status, which the controller " \
+                                                     "stamps in the box's place",
+           states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) } }
 
       # Raises without the control.
       # @api private
@@ -120,7 +159,9 @@ module Community
 
       # What the control spreads: its id, the description and the status in
       # aria-describedby, aria-invalid for an error, aria-required for a
-      # required field, and aria-labelledby for a group.
+      # required field, and aria-labelledby for a group. With live_status:
+      # it also marks the control as the one the controller keeps
+      # aria-invalid and aria-describedby on.
       def control_attributes
         attrs = { "id" => id }
         attrs["aria-labelledby"] = label_id if group
@@ -128,8 +169,17 @@ module Community
         attrs["aria-describedby"] = described.join(" ") if described.any?
         attrs["aria-invalid"] = true if error?
         attrs["aria-required"] = true if required && !optional
+        attrs["data-#{CONTROLLER}-target"] = "control" if live_status
         attrs
       end
+
+      # The status the controller starts from, "" without one.
+      # @api private
+      def status_name = status.to_s
+
+      # The message the controller starts from, "" without one.
+      # @api private
+      def message_text = status.present? ? status_message.to_s : ""
 
       # The description's id, the original's "<id>-desc".
       def description_id = "#{id}-desc"
@@ -209,17 +259,37 @@ module Community
       # technology only.
       def control_and_status
         case variant
-        when :attached then [ element_tag(:div, safe_join([ content, status_box ].compact), **element_attributes(:control)) ]
-        when :detached then [ content, status_box ]
-        else [ content, (element_tag(:span, status_message, **element_attributes(:message, { "id" => status_id })) if message?) ]
+        when :attached
+          [ element_tag(:div, safe_join([ content, status_box, *status_templates ].compact), **element_attributes(:control)) ]
+        when :detached then [ content, status_box, *status_templates ]
+        else [ content, (tooltip_message(status_message) if message?), *status_templates ]
         end
       end
 
       def status_box
         return unless message?
 
-        render(Community::AstryxComponentFieldStatus::Component.new(type: status, message: status_message,
-                                                                    variant: variant, id: status_id))
+        status_view(status, status_message)
+      end
+
+      def status_view(type, words)
+        render(Community::AstryxComponentFieldStatus::Component.new(type:, message: words, variant:, id: status_id))
+      end
+
+      def tooltip_message(words)
+        element_tag(:span, words, **element_attributes(:message, { "id" => status_id }))
+      end
+
+      # With live_status: each status's message box (the tooltip variant's
+      # hidden message), behind the box's place. Its words are the status's
+      # name until the controller writes the host's message in.
+      def status_templates
+        return [] unless live_status
+
+        STATUSES.map do |type|
+          model = variant == :tooltip ? tooltip_message(type.to_s) : status_view(type, type.to_s)
+          element_tag(:template, model, **element_attributes(:status_template, { "data-status" => type.to_s }))
+        end
       end
 
       def say(key, **values)

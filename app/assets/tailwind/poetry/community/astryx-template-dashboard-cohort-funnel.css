@@ -1,0 +1,152 @@
+/* astryx-template-dashboard-cohort-funnel - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-dashboard-cohort-funnel (MIT,
+   Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
+   registry/template-dashboard-cohort-funnel/page.jsx as
+   @astryxdesign/cli 0.7.23 ships it, its series colours from
+   packages/core/src/theme/dataTokens.stylex.ts at v0.7.22, the same in
+   both schemes. */
+.astryx-template-dashboard-cohort-funnel {
+  --astryx-template-dashboard-cohort-funnel-blue: #0171e3;
+  --astryx-template-dashboard-cohort-funnel-teal: #08a3a3;
+  --astryx-template-dashboard-cohort-funnel-green: #0b991f;
+  --astryx-template-dashboard-cohort-funnel-orange: #eb6e00;
+  --astryx-template-dashboard-cohort-funnel-purple: #6b1efd;
+}
+
+/* A legend's key: the original's solid square, 15 units of the icon's
+   24, in its series' colour. */
+.astryx-template-dashboard-cohort-funnel-swatch {
+  fill: currentColor;
+  stroke-width: 0;
+}
+.astryx-template-dashboard-cohort-funnel-swatch rect {
+  transform: scale(0.8333);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.astryx-template-dashboard-cohort-funnel-blue { color: var(--astryx-template-dashboard-cohort-funnel-blue); }
+.astryx-template-dashboard-cohort-funnel-green { color: var(--astryx-template-dashboard-cohort-funnel-green); }
+.astryx-template-dashboard-cohort-funnel-orange { color: var(--astryx-template-dashboard-cohort-funnel-orange); }
+
+/* The funnel's steps: a rule at each step's start, half a gap before
+   it, so the rules stand between the columns; the grid clips the
+   first column's rule, and each row's. */
+.astryx-template-dashboard-cohort-funnel-steps {
+  overflow-x: clip;
+}
+.astryx-template-dashboard-cohort-funnel-step {
+  border-inline-start: 1px solid var(--border);
+  margin-inline-start: calc(var(--spacing) * -1.5);
+  padding-inline-start: calc(var(--spacing) * 1.5);
+}
+
+/* The charts: rules, the hover band and the hover line in the border
+   colour; straight segments with mitred joins. */
+:is(.astryx-template-dashboard-cohort-funnel-funnel, .astryx-template-dashboard-cohort-funnel-trend) [data-slot="chart-grid"] line {
+  stroke: var(--border);
+}
+.astryx-template-dashboard-cohort-funnel-funnel [data-slot="chart-cursor"] {
+  fill: var(--border);
+}
+.astryx-template-dashboard-cohort-funnel-trend [data-slot="chart-cursor"] {
+  stroke: var(--border);
+}
+.astryx-template-dashboard-cohort-funnel-trend [data-slot="chart-line"] {
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+/* The funnel's value axis: the plot runs from 118px (the category
+   strip) to 24px short of the end, and each tick is a zero-width box
+   centred on its rule, in the chart's 12px muted tick text, 8px under
+   the plot. A tick the controller finds crowded keeps its place
+   unseen. */
+.astryx-template-dashboard-cohort-funnel-axis {
+  height: 30px;
+  margin-inline: 118px 24px;
+  padding-top: calc(var(--spacing) * 2);
+}
+.astryx-template-dashboard-cohort-funnel-ticks {
+  display: flex;
+  justify-content: space-between;
+}
+.astryx-template-dashboard-cohort-funnel-ticks > span {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  font-size: var(--text-xs);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-cohort-funnel-ticks > [data-astryx-template-dashboard-cohort-funnel-crowded] {
+  visibility: hidden;
+}
+
+/* The hover cards in the original's card: 12px in, the card's fill,
+   edge and corner, no shadow, in the 12px supporting text. */
+:is(.astryx-template-dashboard-cohort-funnel-funnel, .astryx-template-dashboard-cohort-funnel-trend) [data-slot="chart-tooltip-content"] {
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 3 - 1px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  box-shadow: none;
+  line-height: 1.25rem;
+}
+:is(.astryx-template-dashboard-cohort-funnel-funnel, .astryx-template-dashboard-cohort-funnel-trend) [data-slot="chart-tooltip-content"] > div:not([data-slot]) {
+  gap: calc(var(--spacing) * 1);
+}
+:is(.astryx-template-dashboard-cohort-funnel-funnel, .astryx-template-dashboard-cohort-funnel-trend) [data-slot="chart-tooltip-name"] {
+  color: inherit;
+}
+:is(.astryx-template-dashboard-cohort-funnel-funnel, .astryx-template-dashboard-cohort-funnel-trend) [data-slot="chart-tooltip-value"] {
+  font-family: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+
+/* A bar's card: the stage in the 14px semibold body text, then its
+   users and share of the top, then its share of the step before (the
+   top stage has none). */
+.astryx-template-dashboard-cohort-funnel-funnel [data-slot="chart-tooltip-label"] {
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.astryx-template-dashboard-cohort-funnel-funnel [data-slot="chart-tooltip-item"] > div:not([data-slot]) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 1);
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-cohort-funnel-funnel [data-slot="chart-tooltip-value"]:empty {
+  display: none;
+}
+
+/* A week's card: the week in the muted text, each row a swatch and
+   "Name: value%". */
+.astryx-template-dashboard-cohort-funnel-trend [data-slot="chart-tooltip-label"] {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-cohort-funnel-trend [data-slot="chart-tooltip-indicator"] {
+  width: 7.5px;
+  height: 7.5px;
+  margin: 2.25px;
+  border-radius: 1.5px;
+}
+.astryx-template-dashboard-cohort-funnel-trend [data-slot="chart-tooltip-item"] > div:not([data-slot]) {
+  justify-content: flex-start;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-cohort-funnel-trend [data-slot="chart-tooltip-name"]::after {
+  content: ":\00a0";
+}
+.astryx-template-dashboard-cohort-funnel-trend [data-slot="chart-tooltip-value"]::after {
+  content: "%";
+}
+

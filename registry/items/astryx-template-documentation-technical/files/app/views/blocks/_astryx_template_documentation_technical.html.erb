@@ -1,0 +1,186 @@
+<%# poetry:block title="Documentation Technical" description="A getting-started article in a 960px column: the title and its date, a card holding a prompt to copy or open in an assistant, then numbered steps with a code block at each stage, between bulleted prerequisites and next steps. The outline of its sections sits in a sticky panel at the end, or under the title when the block is 768px wide or less." keywords="documentation, docs, article, guide, getting started, tutorial, walkthrough, steps, code, code block, copy, outline, table of contents, on this page, sticky, prompt" %>
+<%# Adapted from Astryx's template-documentation-technical (MIT, Copyright
+    (c) 2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.tsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the article below with
+    your own and give each row of the prompt's menu its own action. It grows
+    with its article: the page, or the nearest box round it that scrolls,
+    scrolls it, and the outline follows that scroll. The page's toaster
+    shows its toasts.
+
+    Locals: id (unique on the page; "documentation-technical" by default). %>
+<%
+  id = local_assigns.fetch(:id, "documentation-technical")
+
+  title = "Getting started with Product Name"
+  updated = "Last updated March 30, 2026"
+
+  # The prompt card: the words it shows, and the longer prompt Copy prompt
+  # puts on the clipboard.
+  prompt_title = "AI Assistance"
+  prompt = "Help me get set up with Product Name. Based on my project, do the following: 1. Install @astryxdesign/core and import its precompiled reset.css and astryx.css once at the app entry point. 2. Wrap my app in Theme with a theme package such as @astryxdesign/theme-neutral. 3. Replace one existing component with an Astryx equivalent."
+  prompt_to_copy = "#{prompt} After setup, suggest relevant next steps based on my project."
+
+  # The prompt's menu. Each row shows its demo toast: give it the link that
+  # opens the prompt there.
+  open_in = [
+    { key: "open-v0", label: "Open in v0", toast: "Demo: this would open the prompt in v0 here" },
+    { key: "open-claude", label: "Open in Claude", toast: "Demo: this would open the prompt in Claude here" },
+    { key: "open-chatgpt", label: "Open in ChatGPT", toast: "Demo: this would open the prompt in ChatGPT here" },
+    { key: "open-cursor", label: "Open in Cursor", toast: "Demo: this would open the prompt in Cursor here" }
+  ]
+
+  # The article: a section is its heading (its id is the heading's, after
+  # the block's id) and its parts, in order. A part is text: (muted: true
+  # for the quieter colour), a step: with its own text: and code:, a code:
+  # block, or a list: of bullets. The outline lists the sections.
+  sections = [
+    { id: "prerequisites", title: "Prerequisites", parts: [
+      { list: [ "Node.js 18+", "React 19 or later", "A package manager (npm, yarn, or pnpm)" ] }
+    ] },
+    { id: "install-package", title: "Install the package", parts: [
+      { text: "Every project starts with installing the core package. This gives you access to all components, tokens, and utilities." },
+      { step: "Step 1: Install the core package", language: "bash", code: "npm install @astryxdesign/core" },
+      { step: "Step 2: Import the precompiled styles", language: "tsx",
+        text: "Astryx ships precompiled CSS, so there is no build plugin to configure. Import the reset and component stylesheets once at your app entry point.",
+        code: <<~CODE.chomp },
+          import '@astryxdesign/core/reset.css';
+          import '@astryxdesign/core/astryx.css';
+        CODE
+      { step: "Step 3: Import your first component", language: "tsx", code: <<~CODE.chomp }
+        import { Button } from '@astryxdesign/core/Button';
+
+        export default function App() {
+          return <Button label="Hello Astryx" variant="primary" />;
+        }
+      CODE
+    ] },
+    { id: "configure-theming", title: "Configure theming", parts: [
+      { text: "Astryx ships with a default theme that works out of the box. To customize colors, typography, and spacing, install a theme package, import its stylesheet, and wrap your app in Theme." },
+      { language: "tsx", code: <<~CODE.chomp },
+        import { Theme } from '@astryxdesign/core/theme';
+        import { neutralTheme } from '@astryxdesign/theme-neutral/built';
+        import '@astryxdesign/theme-neutral/theme.css';
+
+        export default function App({ children }) {
+          return <Theme theme={neutralTheme}>{children}</Theme>;
+        }
+      CODE
+      { text: "See the theming guide for the full list of customizable tokens.", muted: true }
+    ] },
+    { id: "next-steps", title: "Next steps", parts: [
+      { list: [
+        "Fundamental concepts — How theming, layout, and composition work",
+        "Component API reference — Props, variants, and examples for every component",
+        "Accessibility — Built-in a11y features and ARIA patterns",
+        "CLI tools — Scaffold projects and manage templates",
+        "Design tokens — Colors, spacing, typography, and sizing"
+      ] }
+    ] }
+  ]
+
+  # --- the pieces the article shares -----------------------------------------
+
+  controller = "community--astryx-template-documentation-technical"
+  heading_id = ->(section) { "#{id}-#{section[:id]}" }
+  outline_items = sections.map { |section| { id: heading_id.(section), label: section[:title], level: 2 } }
+
+  # A code block, its language as its title. Its copy button, like Copy
+  # prompt, shows once the block's controller runs, as the original's wait
+  # for script: a page without it shows no button that does nothing.
+  code_block = lambda do |part|
+    poetry_code_block(code: part[:code], language: part[:language]) { |block| block.with_title { part[:language] } }
+  end
+
+  paragraph = ->(words, muted = false) { astryx_component_text(as: :p, color: (:secondary if muted)) { words } }
+
+  # Bullets that wrap, named by their section's heading.
+  bullets = lambda do |rows, labelled_by|
+    astryx_component_list(density: :compact, list_style: :disc, aria: { labelledby: labelled_by }) do |list|
+      safe_join(rows.map { |row| list.item { row } })
+    end
+  end
+
+  part_tag = lambda do |part, section|
+    if part[:step]
+      astryx_component_v_stack(gap: 2) do
+        safe_join([
+          astryx_component_text(weight: :bold) { part[:step] },
+          (paragraph.(part[:text], true) if part[:text]),
+          code_block.(part)
+        ].compact)
+      end
+    elsif part[:code] then code_block.(part)
+    elsif part[:list] then bullets.(part[:list], heading_id.(section))
+    else paragraph.(part[:text], part[:muted])
+    end
+  end
+
+  section_tag = lambda do |section|
+    astryx_component_v_stack(gap: 4) do
+      safe_join([
+        astryx_component_heading(level: 2, id: heading_id.(section)) { section[:title] },
+        *section[:parts].map { |part| part_tag.(part, section) }
+      ])
+    end
+  end
+%>
+<%= tag.div(class: "astryx-template-documentation-technical astryx-component-button astryx-component-icon astryx-component-card astryx-component-code-block astryx-component-divider w-full min-w-0",
+            data: { slot: "astryx-template-documentation-technical", controller: controller,
+                    action: "poetry:menu:select->#{controller}#choose",
+                    "#{controller}-id-value": id, "#{controller}-prompt-value": prompt_to_copy }) do %>
+  <%= astryx_component_layout(height: :auto, content_width: 960) do |layout| %>
+    <%# Wide, the outline sits in a sticky panel at the end; 768px or less, the stylesheet hides the panel and shows the outline under the title. %>
+    <% layout.with_end do %>
+      <%= astryx_component_layout_panel(scrollable: false, role: "complementary", label: "On this page", class: "astryx-template-documentation-technical-panel") do %>
+        <%= astryx_component_outline(items: outline_items) %>
+      <% end %>
+    <% end %>
+    <%= astryx_component_layout_content(padding: 8, scrollable: false) do %>
+      <%= astryx_component_v_stack(gap: 8) do %>
+        <%= astryx_component_v_stack(gap: 2) do %>
+          <%= astryx_component_text(as: :h1, type: :display_1) { title } %>
+          <%= astryx_component_text(type: :supporting, color: :secondary) { updated } %>
+          <%= astryx_component_outline(items: outline_items, class: "astryx-template-documentation-technical-outline-inline") %>
+        <% end %>
+
+        <%= poetry_card do %>
+          <%= astryx_component_v_stack(gap: 3) do %>
+            <%= astryx_component_h_stack(gap: 2, v_align: :center, wrap: :wrap) do %>
+              <%= astryx_component_stack_item(size: :fill) do %>
+                <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+                  <%= poetry_icon(name: :sparkles, class: "astryx-component-icon-sm astryx-component-icon-secondary") %>
+                  <%= astryx_component_text(weight: :semibold) { prompt_title } %>
+                <% end %>
+              <% end %>
+              <%= poetry_button(variant: :ghost, size: :sm, class: "astryx-template-documentation-technical-copy", data: { action: "#{controller}#copyPrompt" }) do |button| %>
+                <% button.with_leading { poetry_icon(name: :"clipboard-copy") } %>
+                Copy prompt
+              <% end %>
+              <%= poetry_dropdown_menu(align: :start, content_class: "astryx-component-dropdown-menu") do |menu| %>
+                <% menu.with_trigger(variant: :ghost, size: :"icon-sm", label: "More options") { poetry_icon(name: :"chevron-down") } %>
+                <% open_in.each do |row| %>
+                  <% menu.with_item(data: { astryx_template_documentation_technical_toast: row[:key] }) { row[:label] } %>
+                <% end %>
+              <% end %>
+            <% end %>
+            <%= paragraph.(prompt, true) %>
+          <% end %>
+        <% end %>
+
+        <% sections.each_with_index do |section, index| %>
+          <%= poetry_separator(decorative: false) if index.positive? %>
+          <%= section_tag.(section) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% open_in.each do |row| %>
+    <%= tag.template(id: "#{id}-toast-#{row[:key]}") do %>
+      <%= poetry_toast(data: { astryx_template_documentation_technical_toast_key: "#{id}-#{row[:key]}" }) { |toast| toast.with_title { row[:toast] } } %>
+    <% end %>
+  <% end %>
+<% end %>

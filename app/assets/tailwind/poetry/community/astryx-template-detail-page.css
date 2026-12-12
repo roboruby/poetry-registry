@@ -1,0 +1,90 @@
+/* astryx-template-detail-page - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-detail-page (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx: registry/template-detail-page/page.tsx
+   as @astryxdesign/cli 0.7.23 ships it. The block is its own size
+   container, so the order details move at the block's 1024px, not the
+   window's, as the original's useMediaQuery('(max-width: 1024px)'). */
+.astryx-template-detail-page {
+  container-type: inline-size;
+  container-name: astryx-template-detail-page;
+}
+
+/* A line item's details sit one to a line. */
+.astryx-template-detail-page-products [data-slot="astryx-component-item-description"] {
+  white-space: pre-line;
+}
+
+/* Beside the content, the order details' heading only names the panel,
+   and the panel button hides the panel: the content then spans the row
+   and holds what it holds to the content width, centred, as the
+   original's layout with no end panel does. */
+@container astryx-template-detail-page (width > 1024px) {
+  .astryx-template-detail-page-details-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .astryx-template-detail-page[data-panel="closed"] .astryx-template-detail-page-panel {
+    display: none;
+  }
+  .astryx-template-detail-page[data-panel="closed"] .astryx-template-detail-page-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] {
+    padding-inline-end: 0;
+  }
+  .astryx-template-detail-page[data-panel="closed"] .astryx-template-detail-page-content {
+    padding-inline:
+      max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+      max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+  }
+}
+
+/* At 1024px or less: Restock and Edit take a row of their own under the
+   summary, 12px below it, each half of it; the panel button goes; the
+   row becomes one column that scrolls as one, the content taking its
+   own height and the order details following it at the same inset,
+   16px under the timeline, whether or not the panel was hidden. */
+@container astryx-template-detail-page (width <= 1024px) {
+  .astryx-template-detail-page-summary {
+    flex-wrap: wrap;
+    row-gap: calc(var(--spacing) * 3);
+  }
+  .astryx-template-detail-page-actions {
+    flex: 1 1 100%;
+  }
+  .astryx-template-detail-page-actions > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .astryx-template-detail-page .astryx-template-detail-page-panel-toggle {
+    display: none;
+  }
+  .astryx-template-detail-page-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] {
+    flex-direction: column;
+    overflow-y: auto;
+    padding-inline-end: 0;
+  }
+  .astryx-template-detail-page-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] {
+    flex: none;
+  }
+  .astryx-template-detail-page .astryx-template-detail-page-content {
+    height: auto;
+    overflow: visible;
+    --astryx-container-padding-block-end: 0px;
+    padding-inline:
+      max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+      max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+  }
+  .astryx-template-detail-page[data-panel] .astryx-template-detail-page-panel {
+    display: block;
+    width: auto;
+    overflow: visible;
+    padding-inline:
+      max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+      max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+  }
+}
+

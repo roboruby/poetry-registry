@@ -40,6 +40,7 @@ module Community
       element :option_end, ""
       element :mark, ""
       element :live, ""
+      element :glyph_template, ""
     end
   end
 end

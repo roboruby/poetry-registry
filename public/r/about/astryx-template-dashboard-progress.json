@@ -1,0 +1,72 @@
+{
+  "name": "astryx-template-dashboard-progress",
+  "type": "registry:block",
+  "title": "Project Status Dashboard",
+  "description": "Status analytics mixing progress and time-axis shapes: a completion donut, a horizontal timeline of dated bars against a today marker, a per-owner table with progress and status, an at-risk list, and a burndown.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-section",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-grid",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-timestamp",
+    "astryx-component-badge",
+    "astryx-component-icon",
+    "astryx-component-button",
+    "astryx-component-segmented-control",
+    "astryx-component-empty-state",
+    "astryx-component-list",
+    "astryx-component-hover-card",
+    "astryx-component-avatar",
+    "astryx-component-table",
+    "astryx-component-progress-bar",
+    "astryx-component-toast",
+    "badge",
+    "button",
+    "empty",
+    "hover-card",
+    "icon",
+    "toast"
+  ],
+  "dependencies": [
+    "poetry-charts"
+  ],
+  "meta": {
+    "community": true,
+    "version": "1c1d0688ac15",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-dashboard-progress",
+      "url": "https://astryx.atmeta.com/shadcn/template-dashboard-progress.json",
+      "sha256": "a4b8b746bb08349735b6772d158605785486caff7da282250d6bed5460cdd919",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-template-dashboard-progress.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's project status dashboard, framed at a fixed height as a page would give it and scrolling inside it, with the toaster its toast lands in. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_dashboard_progress\", id: \"dashboard-progress\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_dashboard_progress_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_dashboard_progress_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_dashboard_progress.html.erb",
+      "target": "app/views/blocks/_astryx_template_dashboard_progress.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the sample data at the top of app/views/blocks/_astryx_template_dashboard_progress.html.erb with your own (the program and its GA date, the milestones as spans of project days, the task backlog by status, the workstreams, the risks and the weekly remaining points) and replace the data-action on Export status with your own. Render it inside a box with a height, render \"blocks/astryx_template_dashboard_progress\", id: \"dashboard\" (unique on the page): the header stays put while the content scrolls inside it, as the original fills the window. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toast. The header's astryx_component_segmented_control (All, Build, Beta, GA) is the phase filter: the server draws one timeline for each phase and every risk and workstream row once, naming the phases it shows for in data-astryx-template-dashboard-progress-when-phase, and the controller shows the chosen phase's pieces, recounts the workstreams into the \"n of 8\" hint and shows a list's empty state when none of its rows is left (GA has no risks). The donut, the burndown and the header do not follow the phase. The timeline is a horizontal poetry_bar_chart (fit: true, offset: :expand), each milestone its own series stacked between a clear start and a clear end that fill its row to the timeline's last day, so its tooltip names that milestone's dates and phase; the block draws its day axis, its rules and the dashed Today line beside the chart, the rules under the bars and the line over them. The donut is poetry_pie_chart weighted by story points, its ring turned by the stylesheet to start at noon and run clockwise; its tooltip gives each status's share, points and tasks. The burndown is poetry_line_chart, the ideal dashed. Each risk row opens its detail in poetry_hover_card (in the astryx-component-hover-card restyle) on hover or keyboard focus anywhere on the row, which it describes; the workstreams are astryx_component_table with avatars, astryx_component_progress_bar and status badges. The series wear the original's data colours under own-colors, the same in both schemes (the neutral lightens in the dark one), as the custom properties --astryx-template-dashboard-progress-blue, -green, -orange, -red and -neutral on the block. Its landmarks are a section's: the visible heading stays an h1, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_dashboard_progress_controller.js (identifier community--astryx-template-dashboard-progress). From the original's registry/template-dashboard-progress/page.jsx as @astryxdesign/cli 0.7.23 ships it."
+}

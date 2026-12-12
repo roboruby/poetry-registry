@@ -1,0 +1,94 @@
+name: astryx-template-documentation
+type: registry:block
+title: Documentation Catalog
+description: "Reference landing that is pure wayfinding: a banner above a grid of category cards linking into sections, with no article content on the surface itself."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-content
+  - astryx-component-v-stack
+  - astryx-component-h-stack
+  - astryx-component-stack-item
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-button
+  - astryx-component-card
+  - astryx-component-clickable-card
+  - astryx-component-grid
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the title, the lead, the
+  Get started link (get_started) and the categories at the top of
+  app/views/blocks/_astryx_template_documentation.html.erb with your own.
+  Each category is a label and its items, each item a key, a name and a
+  description; open_words is the card toast's sentence, %{name} standing for
+  the card's name. Render it inside a box with a height, inside your page's
+  main, beside one poetry_toaster in the astryx-component-toast and
+  astryx-component-button restyles: render
+  "blocks/astryx_template_documentation", id: "documentation" (unique on the
+  page). It fills that height and scrolls inside it, as the original fills
+  the window. The page is astryx_component_layout(content_width: 1200)
+  holding astryx_component_layout_content(padding: 8): a column of
+  astryx_component_v_stack (gap 10). First a grey poetry_card (the card
+  restyle's gray variant) holding astryx_component_h_stack(gap: 8) with a
+  fill astryx_component_stack_item of the h1 as astryx_component_heading(type:
+  :display_1), the large secondary lead as astryx_component_text and a large
+  poetry_button link, beside a second, empty fill item. The banner's padding
+  is 24px and the empty column is dropped while the block is 640px wide or
+  less; wider, the padding is 40px and the column shows. That follows the
+  block's own width, a container query, not the window's. Then, for each
+  category, an h2 over astryx_component_grid(columns: { min_width: 260 },
+  gap: 2), pulled 8px out on every side by the original's negative margin so
+  the cards' own padding keeps the content aligned. Each item is an
+  astryx_component_clickable_card(label: "Open <name>", variant:
+  :transparent, padding: 2): an empty muted preview card at least 160px
+  high with the element corner, the bold name and the description clamped to
+  three lines. A card's click (Enter on its focused button too) shows its
+  toast, "Demo: the <name> docs would open here", stamped from a template in
+  the block into the page's toaster; a second click on the same card
+  replaces its toast. The cards are buttons that stand for the link to that
+  section: give each its address and change the controller's open action
+  for your router. Its landmarks are a section's, not a page's: nothing is
+  role="main". Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_documentation_controller.js
+  (identifier community--astryx-template-documentation) that stamps the
+  toasts. From the original's registry/template-documentation/page.tsx as
+  @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-documentation (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-documentation/
+     page.tsx as @astryxdesign/cli 0.7.23 ships it. Only what the composed
+     ports do not say. The block is the container the original's
+     (max-width: 640px) query is measured on: narrow first, so the banner's
+     padding is 24px and its empty column is dropped, and wider than 640px
+     the padding is 40px and the column shows. The grid is pulled out by the
+     cards' 8px padding, and the preview is the original's element corner. */
+  .astryx-template-documentation {
+    container-type: inline-size;
+    container-name: astryx-template-documentation;
+  }
+  .astryx-template-documentation .astryx-template-documentation-spacer {
+    display: none;
+  }
+  .astryx-template-documentation .astryx-template-documentation-grid {
+    margin: calc(var(--spacing) * -2);
+  }
+  .astryx-template-documentation [data-slot="card"].astryx-template-documentation-preview {
+    min-height: calc(var(--spacing) * 40);
+    border-radius: var(--radius-md);
+  }
+  @container astryx-template-documentation (min-width: 641px) {
+    .astryx-template-documentation .astryx-template-documentation-spacer {
+      display: block;
+    }
+    .astryx-template-documentation [data-slot="card"].astryx-template-documentation-banner {
+      --astryx-component-card-step: calc(var(--spacing) * 10);
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-documentation
+  url: https://astryx.atmeta.com/shadcn/template-documentation.json
+  sha256: 7cd30b405c7149d63497a4bdfb1da30ae19e27cdaca905a4a7a52c8de788daec
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

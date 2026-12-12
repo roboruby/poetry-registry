@@ -1,0 +1,107 @@
+name: astryx-template-documentation-technical
+type: registry:block
+title: Documentation Technical
+description: "Reference article ordered as sequential numbered steps with code at each stage, plus callout cards for prerequisites and onward links. A linear walkthrough rather than a browsable reference."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-content
+  - astryx-component-layout-panel
+  - astryx-component-v-stack
+  - astryx-component-h-stack
+  - astryx-component-stack-item
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-outline
+  - astryx-component-list
+  - astryx-component-card
+  - astryx-component-code-block
+  - astryx-component-divider
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-dropdown-menu
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the article at the top of
+  app/views/blocks/_astryx_template_documentation_technical.html.erb with
+  your own (the title and date, the prompt the card shows and the longer one
+  Copy prompt copies, and the sections, each a heading with its text, steps,
+  code blocks and bullets) and give each row of the prompt's menu, which
+  reads data-astryx-template-documentation-technical-toast, its own action
+  in place of its demo toast. Render "blocks/astryx_template_documentation_technical",
+  id: "documentation-technical" (unique on the page; every heading id starts
+  with it) in your page's main: the block grows with its article, as the
+  original's auto-height layout does, and the page, or the nearest box round
+  it that scrolls, scrolls it. The page's poetry_toaster(class:
+  "astryx-component-toast astryx-component-button", position:
+  :"bottom-right", limit: 5, hotkey: "F6") shows its toasts. The article is
+  astryx_component_layout(height: :auto, content_width: 960) with its content
+  padded 32px (astryx_component_layout_content(padding: 8, scrollable:
+  false)). The title is the page's h1 (astryx_component_text(as: :h1, type:
+  :display_1)) over the date, and each section's heading an h2. The outline
+  is astryx_component_outline over the h2s: it follows the scroll of the
+  nearest box round it that scrolls, or the window, and a click scrolls its
+  heading to the top. When the block is wider than 768px the outline sits in
+  an end astryx_component_layout_panel, a complementary landmark named "On
+  this page", sticky 24px from the top with 120px above the outline; at
+  768px or less, a container query on the block itself hides the panel and
+  shows a second copy of the outline under the date, so only one is ever
+  drawn, reached by Tab or read. The prompt card is an Astryx card with
+  Copy prompt and the "More options" menu (poetry_dropdown_menu in the
+  dropdown-menu restyle); the steps' code is poetry_code_block in the
+  code-block restyle, the language as its title; the bullets are
+  astryx_component_list(density: :compact, list_style: :disc), named by
+  their heading; the rules between sections are poetry_separator(decorative:
+  false). Copy prompt and the code blocks' copy buttons show only once the
+  block's controller has connected, as the original's wait for script.
+  Nothing is role="main". Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_documentation_technical_controller.js
+  (identifier community--astryx-template-documentation-technical) for that
+  readiness, Copy prompt and the demo toasts. From the original's
+  registry/template-documentation-technical/page.tsx as @astryxdesign/cli
+  0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-documentation-technical (MIT, Copyright
+     (c) 2026 Meta Platforms, Inc.), meta/astryx:
+     registry/template-documentation-technical/page.tsx as
+     @astryxdesign/cli 0.7.23 ships it. The block is its own size container,
+     so the outline's place follows the block's width, not the window's. */
+  .astryx-template-documentation-technical {
+    container-type: inline-size;
+    container-name: astryx-template-documentation-technical;
+  }
+
+  /* The outline's panel stays 24px from the top of what scrolls the page,
+     the outline 120px down inside it. */
+  .astryx-template-documentation-technical-panel {
+    position: sticky;
+    top: calc(var(--spacing) * 6);
+    align-self: start;
+    padding-block-start: 120px;
+  }
+
+  /* One outline at a time: the panel's when the block is wider than
+     768px, the one under the title at 768px or less. */
+  @container astryx-template-documentation-technical (width <= 768px) {
+    .astryx-template-documentation-technical-panel {
+      display: none;
+    }
+  }
+  @container astryx-template-documentation-technical (width > 768px) {
+    .astryx-template-documentation-technical-outline-inline {
+      display: none;
+    }
+  }
+
+  /* Copy needs script: Copy prompt and each code block's copy button show
+     once the block's controller has connected. */
+  .astryx-template-documentation-technical:not([data-astryx-template-documentation-technical-ready]) :is(.astryx-template-documentation-technical-copy, [data-slot="code-block-copy-button"]) {
+    display: none;
+  }
+source:
+  registry: "@astryx"
+  item: template-documentation-technical
+  url: https://astryx.atmeta.com/shadcn/template-documentation-technical.json
+  sha256: 172768359290d5b694ac2cbed5e58c5346d5575eb568d65a93142164a33829ac
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

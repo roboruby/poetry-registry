@@ -145,6 +145,18 @@ expect("when the second fails too, the initials show") do
 end
 shot "fallback-initials"
 
+# The initials are drawn only where no photo stands: a see-through photo
+# shows no letters through it, and a photo that fails shows them.
+plate = "#astryx-component-avatar-showcase .astryx-component-avatar:nth-child(3)"
+letters = -> { js(%(getComputedStyle(document.querySelector("#{plate} .astryx-component-avatar-initials")).visibility)) }
+see_through = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='transparent'/%3E%3C/svg%3E"
+js(%(void (document.querySelector('#{plate} [data-slot="avatar-image"]').src = #{see_through.to_json})))
+expect("a see-through photo shows no initials through it") { soon.call { letters.() == "hidden" } }
+js(%(void document.querySelector('#{plate}').scrollIntoView({ block: "center" })))
+shot "see-through-photo"
+js(%(void (document.querySelector('#{plate} [data-slot="avatar-image"]').src = "data:image/png;base64,AAAA")))
+expect("a photo that fails shows the initials") { soon.call { letters.() == "visible" } }
+
 link = "#astryx-component-avatar-interactive a.astryx-component-avatar"
 expect("a link avatar is an <a> named for the person") { attr(link, "aria-label") == "Itai Jordaan" && attr(link, "href") == "https://example.com/people/itai-jordaan" }
 expect("its picture inside is hidden, the link carrying the name") { attr("#{link} .astryx-component-avatar-face", "aria-hidden") == "true" }

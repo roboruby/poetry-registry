@@ -104,14 +104,15 @@
     end
   end
 
-  # A number that names itself from inside: a Lucide glyph, or a letter.
+  # A number that names itself from inside: a Lucide glyph, or a letter
+  # in the glyph's place (decorative: the hidden label names the field).
   axis_input = lambda do |layer, key, label, glyph|
     letter = glyph.is_a?(String)
     astryx_component_stack_item(size: :fill) do
       astryx_component_number_input(id: field_id.(layer, key), label: label, label_hidden: true, size: :sm, value: layer[key], wheel: false,
-                                    start_icon: (glyph unless letter),
-                                    class: ("#{scope}-glyph #{scope}-glyph-#{glyph.downcase}" if letter),
-                                    data: { astryx_template_canvas_editor_prop: key })
+                                    start_icon: (glyph unless letter), data: { astryx_template_canvas_editor_prop: key }) do |field|
+        field.with_start_content(glyph) if letter
+      end
     end
   end
 

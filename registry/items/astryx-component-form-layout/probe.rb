@@ -53,6 +53,18 @@ else
   expect("each label starts at its control's left edge") { rows.all? { (_1["label_left"] - _1["control_left"]).abs < 1 } }
 end
 
+tops = js(<<~JS)
+  (() => {
+    const row = document.querySelector('[data-slot="astryx-component-form-layout"][data-direction="horizontal"]')
+    return Array.from(row.querySelectorAll(':scope > [data-slot="field"]')).map((field) => ({
+      hint: !!field.querySelector('[data-slot="field-description"]'),
+      top: field.querySelector('[data-slot="field-label"]').getBoundingClientRect().top }))
+  })()
+JS
+expect("in a row where one field has a hint and its neighbour has none, both labels' tops are equal") do
+  tops.size == 2 && tops.map { _1["hint"] }.uniq.size == 2 && (tops[0]["top"] - tops[1]["top"]).abs < 0.5
+end
+
 widths = js(<<~JS)
   Array.from(document.querySelectorAll('[data-slot="astryx-component-form-layout"][data-direction="horizontal"]')[1]
     .querySelectorAll(':scope > [data-slot="field"]')).map((field) => Math.round(field.getBoundingClientRect().width * 10) / 10)

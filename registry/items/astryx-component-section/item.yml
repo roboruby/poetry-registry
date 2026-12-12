@@ -24,7 +24,17 @@ docs: >-
   meets the card's edges. A container publishes its padding as
   --astryx-container-padding-inline-start, -inline-end, -block-start and
   -block-end, and the section publishes its own the same way for what it
-  holds. With a min-h-* class, pass fills_min_height: true and the painted
+  holds. It also publishes the insets an astryx_component_layout inside it
+  pads its header, content, footer and panels with:
+  --astryx-layout-padding-outer-x, -outer-y, -inner-x and -inner-y are
+  padding:'s step when it is given (a layout in a padding: 6 section pads
+  its header 24px), else the inline-start and block-start padding the
+  theme's chain gives; padding_inline, padding_block and their _start and
+  _end forms pad the section alone and leave them, as the original's do.
+  The layout's own inset is cleared there
+  (--astryx-layout-padding-own-outer-x and -y: initial), so a section
+  inside a padded layout does not take that layout's padding. With a
+  min-h-* class, pass fills_min_height: true and the painted
   box grows to the height. No JavaScript. From the original's
   packages/core/src/Section/Section.tsx at v0.7.22, its padding from
   packages/core/src/Layout/padding.stylex.ts and container.stylex.ts.
@@ -53,12 +63,27 @@ css: |
        section tokens, then the padding of the nearest section around it
        that set one, then the theme's shorthand, then 16px. It publishes
        the result for what it holds and pads itself with it. A step class
-       on the box sets the published value directly and wins. */
+       on the box sets the published value directly and wins.
+       It also publishes the layout insets a layout's header, content,
+       footer and panels inside it pad with: padding:'s step on all four
+       when one is given (the step class sets
+       --astryx-component-section-step on this box alone), else the
+       theme's chain at the inline-start and block-start edges. The
+       per-edge options move the box's own padding and leave these, as
+       the original's do. The own pair is cleared, so a layout around the
+       section does not lend its padding to the parts inside. */
     [data-slot="astryx-component-section-container"] {
+      --astryx-component-section-step: initial;
       --astryx-container-padding-inline-start: var(--astryx-section-padding-inline-start, var(--astryx-section-padding-inline, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4)))));
       --astryx-container-padding-inline-end: var(--astryx-section-padding-inline-end, var(--astryx-section-padding-inline, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4)))));
       --astryx-container-padding-block-start: var(--astryx-section-padding-block-start, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4))));
       --astryx-container-padding-block-end: var(--astryx-section-padding-block-end, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4))));
+      --astryx-layout-padding-outer-x: var(--astryx-component-section-step, var(--astryx-section-padding-inline-start, var(--astryx-section-padding-inline, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4))))));
+      --astryx-layout-padding-outer-y: var(--astryx-component-section-step, var(--astryx-section-padding-block-start, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4)))));
+      --astryx-layout-padding-inner-x: var(--astryx-layout-padding-outer-x);
+      --astryx-layout-padding-inner-y: var(--astryx-layout-padding-outer-y);
+      --astryx-layout-padding-own-outer-x: initial;
+      --astryx-layout-padding-own-outer-y: initial;
       box-sizing: border-box;
       padding-inline: var(--astryx-container-padding-inline-start) var(--astryx-container-padding-inline-end);
       padding-block: var(--astryx-container-padding-block-start) var(--astryx-container-padding-block-end);

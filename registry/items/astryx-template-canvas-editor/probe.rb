@@ -45,6 +45,10 @@ expect("at rest the Headline's inspector shows, at X 56 and Y 136") do
   soon.call { visible?(panel.("headline")) && !visible?(panel.("dateline")) && value("#canvas-editor-headline-y") == "136" }
 end
 expect("the inspector is named for it") { attr("#canvas-editor-inspector", "aria-label") == "Headline properties" }
+letter = ->(key) { %([data-slot="astryx-component-number-input"]:has(#canvas-editor-headline-#{key}) [data-slot="astryx-component-number-input-icon"]) }
+expect("Position and Size name their fields X, Y, W and H, hidden from assistive technology") do
+  %w[x y width height].map { text(letter.(_1)) } == %w[X Y W H] && %w[x y width height].all? { attr(letter.(_1), "aria-hidden") == "true" }
+end
 
 click("#{row.('dateline')} [data-slot='astryx-component-tree-list-action']")
 expect("the Dateline row retargets the inspector to its own Position") do
@@ -91,6 +95,51 @@ expect("the zoom opens its steps") { soon.call { visible?("#{block} [data-slot='
 click("#{block} [data-slot='astryx-component-selector-option'][data-value='0.6']")
 expect("60% scales the artboard to 648px") { soon.call { (width.(artboard) - 648).abs < 1 } }
 expect("and the View menu's Zoom row follows") { attr("#canvas-editor-zoom-radios [data-value='0.6']", "aria-checked") == "true" }
+
+# A zoom chosen outside the list, in the View menu: the selector is set
+# from outside, its trigger and chosen row follow with its list shut, and
+# it dispatches nothing back.
+js(<<~JS)
+  (() => {
+    window.canvasEditorZoomChanges = 0;
+    document.querySelector("#canvas-editor .astryx-template-canvas-editor-zoom").addEventListener("community--astryx-component-selector:change", () => { window.canvasEditorZoomChanges += 1 });
+    return true;
+  })()
+JS
+zoom_option = ->(value) { "#{block} .astryx-template-canvas-editor-zoom [data-slot='astryx-component-selector-option'][data-value='#{value}']" }
+menu_button = "#{block} .astryx-template-canvas-editor-header button[aria-label='Menu']"
+sub_rows = "[data-slot='dropdown-menu-sub-trigger']"
+# Which shown sub-menu row reads so, or -1: "Zoom" alone would also find
+# the tool bar selector's hidden label.
+sub_row = lambda do |words|
+  js(<<~JS).to_i
+    Array.from(document.querySelectorAll(#{sub_rows.to_json}))
+      .filter((row) => { const box = row.getBoundingClientRect(); return box.width > 0 && box.height > 0 })
+      .findIndex((row) => row.innerText.trim() === #{words.to_json})
+  JS
+end
+js("void document.querySelector(#{menu_button.to_json}).scrollIntoView({ block: 'center' })")
+sleep 0.2
+click(menu_button)
+expect("the menu opens on View") { soon.call { sub_row.("View") >= 0 } }
+click(sub_rows, nth: sub_row.("View"))
+expect("View opens on Zoom") { soon.call { sub_row.("Zoom") >= 0 } }
+click(sub_rows, nth: sub_row.("Zoom"))
+expect("Zoom opens its four rows") { soon.call { visible?("#canvas-editor-zoom-radios [data-value='1']") } }
+click("#canvas-editor-zoom-radios [data-value='1']")
+expect("100% from the View menu scales the artboard to 1080px") { soon.call { (width.(artboard) - 1080).abs < 1 } }
+expect("and the tool bar's selector says 100% with its list shut") do
+  soon.call do
+    text("#canvas-editor-zoom-value").include?("100%") && attr("#canvas-editor-zoom", "aria-expanded") != "true" && !visible?(zoom_option.("1"))
+  end
+end
+expect("its chosen row is 100%, and its value attribute holds 1") do
+  attr(zoom_option.("1"), "aria-selected") == "true" && attr(zoom_option.("0.6"), "aria-selected") == "false" &&
+    attr("#{block} .astryx-template-canvas-editor-zoom [data-controller~='community--astryx-component-selector']",
+         "data-community--astryx-component-selector-value-value") == "1"
+end
+expect("the selector set from outside dispatched no change") { stays.call { js("window.canvasEditorZoomChanges") == 0 } }
+expect("the menu is shut") { soon.call { !visible?("#canvas-editor-zoom-radios [data-value='1']") } }
 
 # --- the documents ---------------------------------------------------------
 

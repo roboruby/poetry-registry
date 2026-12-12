@@ -22,6 +22,12 @@ module Community
     # and the plain number while the field is focused. clear: puts a clear
     # button at the end while a number is set.
     #
+    # The start of the box holds start_icon:'s Lucide icon, or any other
+    # content given to with_start_content (a string, or a block): a letter
+    # that names an axis, a symbol. Either sits in the same 16px muted seat
+    # and is hidden from assistive technology, as the original's start
+    # icon is, so the label alone names the input.
+    #
     # The label, description, marks, label tooltip and status are the
     # astryx-component-field item's. labelled_by: renders the box alone,
     # named by another element, for a control that composes this one.
@@ -40,6 +46,10 @@ module Community
     # @example A percentage between two bounds, with a clear button
     #   <%= astryx_component_number_input(id: "progress", name: "progress", label: "Progress", value: 75, min: 0, max: 100,
     #                                     units: "%", clear: true) %>
+    #
+    # @example An axis field that names itself with a letter, its label hidden
+    #   <%= astryx_component_number_input(id: "x", name: "x", label: "Horizontal position", label_hidden: true, size: :sm,
+    #                                     value: 56, wheel: false) { |field| field.with_start_content("X") } %>
     class Component < Poetry::Core::Component
       helper :astryx_component_number_input
 
@@ -59,7 +69,9 @@ module Community
       AGENT_RULES = [
         "value:, min:, max: and step: are numbers; name: posts the committed number from a hidden field, never the typed text.",
         "Listen for community--astryx-component-number-input:change (detail { value }, null when cleared) to act on a number.",
-        "value_format: is a template holding %{value} (\"%{value} items\"); units: is a short unit shown at the box's end (\"%\")."
+        "value_format: is a template holding %{value} (\"%{value} items\"); units: is a short unit shown at the box's end (\"%\").",
+        "start_icon: takes a Lucide name; other start content (a letter, a symbol) is with_start_content(\"X\") or a block. " \
+        "It is decorative and hidden from assistive technology: the label names the input, so never put a control there."
       ].freeze
 
       use_stimulus do
@@ -156,7 +168,8 @@ module Community
              doc: "The number at rest in words, a template holding %{value} (\"%{value} items\"); focused, the plain number."
       option :steppers, :boolean, default: false, doc: "Shows the column of increment and decrement buttons at the end, for a fine pointer."
       option :clear, :boolean, default: false, doc: "Shows a clear button at the field's end while a number is set."
-      option :start_icon, :symbol, format: :"icon-name", doc: "An icon at the start of the box, by its Lucide name."
+      option :start_icon, :symbol, format: :"icon-name",
+                                   doc: "An icon at the start of the box, by its Lucide name; with_start_content takes its place."
       option :wheel, :boolean, default: true, doc: "The wheel over the focused input steps the number."
       option :size, :symbol, default: :md, doc: "The field's height: sm 28px, md 32px, lg 36px."
       option :disabled, :boolean, default: false,
@@ -170,6 +183,11 @@ module Community
       option :status_variant, :symbol, default: :attached,
                                        doc: "attached tucks the message under the field with a glyph inside it; detached " \
                                             "floats it below; tooltip shows only the glyph, a button that shows the message."
+
+      renders_one :start_content,
+                  doc: "Content at the start of the box in start_icon:'s place, a string (with_start_content(\"X\")) or a " \
+                       "block: a letter that names an axis, a symbol. Decorative and hidden from assistive technology.",
+                  renders: ->(text = nil, &block) { block ? block.call : text }
 
       validates :size, inclusion: { in: SIZES }
       validates :status, inclusion: { in: STATUSES }, allow_nil: true
@@ -189,7 +207,7 @@ module Community
              "data-own-error" => "the refusal shows its own Invalid number status (the controller sets it)"
            }
       part "astryx-component-number-input-box", "The bordered field: the icon, the input, the units, the clear button, the glyphs and the steppers"
-      part "astryx-component-number-input-icon", "The start icon"
+      part "astryx-component-number-input-icon", "The start: start_icon:'s icon or with_start_content's content, aria-hidden"
       part "astryx-component-number-input-input", "The text input, a spinbutton"
       part "astryx-component-number-input-units", "The units at the box's end"
       part "astryx-component-number-input-clear", "The clear button, shown while a number is set"
@@ -316,11 +334,15 @@ module Community
         { "id" => wiring[:id] }.merge(data)
       end
 
+      # The start: the host's content, else the Lucide icon. Decorative
+      # either way, as the original's start icon is: the label names the
+      # input.
       def icon
-        return unless start_icon
+        glyph = start_content.to_s.presence if start_content?
+        glyph ||= render(Poetry::Ui::Icon::Component.new(name: start_icon)) if start_icon
+        return unless glyph
 
-        element_tag(:span, render(Poetry::Ui::Icon::Component.new(name: start_icon)),
-                    **element_attributes(:icon, { "aria-hidden" => "true" }))
+        element_tag(:span, glyph, **element_attributes(:icon, { "aria-hidden" => "true" }))
       end
 
       def input_tag

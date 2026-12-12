@@ -1,0 +1,183 @@
+name: astryx-template-dashboard-comparison
+type: registry:block
+title: Data Dashboard
+description: "Comparison-heavy analytics behind a persistent filter bar: tiles that each carry an inline sparkline and several period-over-period deltas, then segmented breakdowns underneath. Every number is shown against another number."
+traits:
+  - own-colors
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-grid
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-selector
+  - astryx-component-progress-bar
+  - astryx-component-table
+  - astryx-component-card
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-divider
+  - astryx-component-badge
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the sample figures at the
+  top of app/views/blocks/_astryx_template_dashboard_comparison.html.erb with
+  your own (the twelve metrics with their four changes and sparkline
+  samples, the daily active users by device, the three breakdowns and the
+  acquisition rows) and replace the data-action on Export with your own.
+  Render it inside a box with a height, render
+  "blocks/astryx_template_dashboard_comparison", id: "dashboard-comparison"
+  (unique on the page): the header stays put while the content scrolls
+  inside it, as the original fills the window. The page's
+  poetry_toaster(class: "astryx-component-toast astryx-component-button",
+  position: :"bottom-right", limit: 5, hotkey: "F6") shows its toast. The
+  header's three astryx_component_selector controls (date range, segment,
+  device) annotate the view and re-slice nothing, as the original's do:
+  choosing one rewrites only the supporting line under the heading from the
+  words the server wrote. Each metric tile is a poetry_card holding the
+  value with an arrow for the week's direction, a poetry_line_chart
+  sparkline on a range that starts at zero (green where the week is good
+  news, orange where it is not) and a 2x2 grid of d/d, w/w, m/m and y/y
+  changes; the track floor of the tile grid widens from 240px to 320px when
+  the block is 900px wide or more. The device trend is a poetry_area_chart
+  (fit: true, so its text stays 12px at any width) with a hover card of the
+  day and each device's thousands; each breakdown is a stacked horizontal
+  poetry_bar_chart; the acquisition rows are astryx_component_table with
+  astryx_component_progress_bar and a green or red change pill. The series
+  wear the original's data colours under own-colors, the same in both
+  schemes, as the custom properties
+  --astryx-template-dashboard-comparison-blue, -teal, -green, -orange,
+  -purple and -neutral on the block: set them to repaint. Its landmarks are
+  a section's: the visible heading stays an h1, and nothing is role="main"
+  (put the block in your page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_dashboard_comparison_controller.js
+  (identifier community--astryx-template-dashboard-comparison). From the
+  original's registry/template-dashboard-comparison/page.jsx as
+  @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-dashboard-comparison (MIT, Copyright (c)
+     2026 Meta Platforms, Inc.), meta/astryx:
+     registry/template-dashboard-comparison/page.jsx as @astryxdesign/cli
+     0.7.23 ships it, its series colours from
+     packages/core/src/theme/dataTokens.stylex.ts at v0.7.22, the same in
+     both schemes. */
+  .astryx-template-dashboard-comparison {
+    --astryx-template-dashboard-comparison-blue: #0171e3;
+    --astryx-template-dashboard-comparison-teal: #08a3a3;
+    --astryx-template-dashboard-comparison-green: #0b991f;
+    --astryx-template-dashboard-comparison-orange: #eb6e00;
+    --astryx-template-dashboard-comparison-purple: #6b1efd;
+    --astryx-template-dashboard-comparison-neutral: #8494a3;
+    container: astryx-template-dashboard-comparison / inline-size;
+  }
+
+  /* A legend's key: the original's solid square, 15 units of the icon's
+     24, in its series' colour. */
+  .astryx-template-dashboard-comparison-swatch {
+    fill: currentColor;
+    stroke-width: 0;
+  }
+  .astryx-template-dashboard-comparison-swatch rect {
+    transform: scale(0.8333);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .astryx-template-dashboard-comparison-blue { color: var(--astryx-template-dashboard-comparison-blue); }
+  .astryx-template-dashboard-comparison-teal { color: var(--astryx-template-dashboard-comparison-teal); }
+  .astryx-template-dashboard-comparison-green { color: var(--astryx-template-dashboard-comparison-green); }
+  .astryx-template-dashboard-comparison-orange { color: var(--astryx-template-dashboard-comparison-orange); }
+  .astryx-template-dashboard-comparison-purple { color: var(--astryx-template-dashboard-comparison-purple); }
+  .astryx-template-dashboard-comparison-neutral { color: var(--astryx-template-dashboard-comparison-neutral); }
+
+  /* A section heading's icon: a 32px square tile in the muted fill with
+     the element corner. */
+  .astryx-template-dashboard-comparison-tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    border-radius: var(--radius-md);
+    background-color: var(--muted);
+  }
+
+  /* The tiles: at 900px and wider the track floor is 320px. */
+  @container astryx-template-dashboard-comparison (min-width: 900px) {
+    .astryx-template-dashboard-comparison .astryx-template-dashboard-comparison-metrics[data-astryx-component-grid-tracks] {
+      --astryx-component-grid-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+  }
+
+  /* A sparkline: the original's thin straight segments, edge to edge. */
+  .astryx-template-dashboard-comparison-spark [data-slot="chart-line"] {
+    stroke-linejoin: miter;
+    stroke-linecap: butt;
+  }
+
+  /* The trend: rules and the hover line in the border colour, straight
+     segments with mitred joins. */
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-grid"] line {
+    stroke: var(--border);
+  }
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-cursor"] {
+    stroke: var(--border);
+  }
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-area-stroke"] {
+    stroke-linejoin: miter;
+    stroke-linecap: butt;
+  }
+
+  /* The hover card in the original's card: 12px in, the card's fill, edge
+     and corner, no shadow, in the 12px supporting text: the day in the
+     muted text, each row a swatch and "Name: value K". */
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-tooltip-content"] {
+    gap: calc(var(--spacing) * 1);
+    padding: calc(var(--spacing) * 3 - 1px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    box-shadow: none;
+    line-height: 1.25rem;
+  }
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-tooltip-item"] > div:not([data-slot]) {
+    gap: calc(var(--spacing) * 1);
+    justify-content: flex-start;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-tooltip-label"] {
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-tooltip-indicator"] {
+    width: 7.5px;
+    height: 7.5px;
+    margin: 2.25px;
+    border-radius: 1.5px;
+  }
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-tooltip-name"] {
+    color: inherit;
+  }
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-tooltip-name"]::after {
+    content: ":\00a0";
+  }
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-tooltip-value"] {
+    font-family: inherit;
+    font-weight: 400;
+    color: inherit;
+  }
+  .astryx-template-dashboard-comparison-trend [data-slot="chart-tooltip-value"]::after {
+    content: "K";
+  }
+source:
+  registry: "@astryx"
+  item: template-dashboard-comparison
+  url: https://astryx.atmeta.com/shadcn/template-dashboard-comparison.json
+  sha256: 88da3aeaa26c33b84a7f46d706ef67c8ffbf8580e49510abc43ee00d62c193b9
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

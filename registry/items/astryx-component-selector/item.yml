@@ -47,7 +47,16 @@ docs: >-
   community--astryx-component-selector:change with { value, label } and a
   change event on the hidden field. clear: true adds a button that empties
   the value (value and label null in the event), as Delete or Backspace on
-  the shut trigger do. search: true puts a search field on top of the list,
+  the shut trigger do. A host sets the value from outside with
+  poetry_button(command: "--value", commandfor: "<id>", value: "mango")
+  (commandfor names the selector's id:, the trigger) or by writing the
+  root's data-community--astryx-component-selector-value-value attribute:
+  the hidden field, the trigger's label and icon and the chosen row
+  follow, and, as astryx-component-transfer-list's --value does, nothing
+  is dispatched (no :change, no change event on the hidden field); a value
+  no option has, or "", empties it. The attribute follows every choice a
+  person makes, so a host can always write one back. A read-only selector
+  has no list to read labels from and keeps its server value. search: true puts a search field on top of the list,
   which opens under the trigger and gives the field focus; typing filters
   the rows by label, hides a section with no match and the dividers, says
   the count politely and shows empty_search_text: ("No results found") when
@@ -71,6 +80,16 @@ docs: >-
   the trigger and puts the status glyph in the chevron's place (the
   borderless looks float it instead), :detached floats it below, and
   :tooltip shows only the glyph, a button that shows the message.
+  live_status: true lets a host's script set the status in the browser: it
+  writes data-community--astryx-component-field-status-value ("error",
+  "warning", "success" or "") and
+  data-community--astryx-component-field-message-value on the field's root
+  (the element with data-slot="field" round the selector), and the edge,
+  the status glyph in the chevron's place (the chevron hides while it
+  shows and comes back when the status is cleared), the message,
+  aria-invalid and aria-describedby on the trigger all follow, as
+  astryx-component-field's live_status: describes; the box renders each
+  status's glyph in a <template> for it.
   label_hidden:, description:, required:, optional: and label_tooltip: are
   the field's; aria-invalid follows an error and aria-required a required
   field. default_open: true opens the list on load without moving focus.
@@ -267,7 +286,8 @@ css: |
       flex-shrink: 0;
       color: var(--muted-foreground);
     }
-    [data-slot="astryx-component-selector-value-icon"][hidden] {
+    [data-slot="astryx-component-selector-value-icon"][hidden],
+    [data-slot="astryx-component-selector-chevron"][hidden] {
       display: none;
     }
 

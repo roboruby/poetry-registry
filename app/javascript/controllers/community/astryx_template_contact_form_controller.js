@@ -9,39 +9,28 @@
 //   with errors does not post, and while the block has no address
 //   (demo), Submit only checks, as the original's does.
 //
-// The field ports draw a status on the server only, so the block renders
-// each required field a second time, with its error, in a <template>
-// beside it. A check lays that copy's status over the live field, or the
-// field's own first render back: the attributes that carry a status, and
-// the parts only one of the two has (the message, the glyph, the chevron
-// the glyph stands in for). The input, its text and the chosen row stay
-// as they are, so typing never loses focus.
+// Each required field takes the field's status seam (live_status: true):
+// a check writes the field's status and message values on its root, and
+// the field draws the error itself (its edge, glyph, message,
+// aria-invalid and aria-describedby) or takes it away. The input, its
+// text and the chosen row stay as they are, so typing never loses focus.
 //
 // Adapted from Astryx's template-contact-form (MIT, Copyright (c) 2026
 // Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
 // page.tsx as @astryxdesign/cli 0.7.23 ships it.
 import { Controller } from "@hotwired/stimulus"
 
-const STATUS_ATTRIBUTES = ["data-invalid", "data-status", "aria-invalid", "aria-describedby"]
 const TOKEN = '[data-slot="astryx-component-token"]'
+const FIELD = '[data-slot="field"]'
+const STATUS_VALUE = "data-community--astryx-component-field-status-value"
+const MESSAGE_VALUE = "data-community--astryx-component-field-message-value"
 
 export default class extends Controller {
   static targets = ["check", "goal", "goalsError"]
-  static values = { demo: Boolean }
+  static values = { demo: Boolean, required: { type: String, default: "Required" } }
 
   #submitted = false
   #queued = false
-  #plain = new WeakMap()
-
-  /**
-   * Keeps the field's first render, the look it goes back to when filled.
-   *
-   * @param {HTMLElement} check
-   */
-  checkTargetConnected(check) {
-    const field = check.firstElementChild
-    if (field && !this.#plain.has(check)) this.#plain.set(check, field.cloneNode(true))
-  }
 
   /**
    * Submit: checks the form, and holds the post back when it has errors or
@@ -98,44 +87,17 @@ export default class extends Controller {
     return valid && !none
   }
 
+  // The field's status and message values: its error while empty, none
+  // once filled. Nothing is written that already holds.
   #mark(check, invalid) {
-    const field = check.firstElementChild
-    const look = invalid ? check.querySelector("template")?.content.firstElementChild : this.#plain.get(check)
-    if (field && look) graft(field, look)
+    const field = check.querySelector(FIELD)
+    if (!field) return
+
+    write(field, MESSAGE_VALUE, invalid ? this.requiredValue : "")
+    write(field, STATUS_VALUE, invalid ? "error" : "")
   }
 }
 
-// Brings the live field in line with the other render of it: the status
-// attributes on each part, and the parts (named by data-slot) that only
-// one of the two has. Nothing is written that already holds.
-function graft(live, look) {
-  for (const name of STATUS_ATTRIBUTES) {
-    const value = look.getAttribute(name)
-    if (live.getAttribute(name) === value) continue
-    if (value === null) live.removeAttribute(name)
-    else live.setAttribute(name, value)
-  }
-
-  const rest = [...live.children]
-  let previous = null
-  for (const part of look.children) {
-    const index = rest.findIndex((child) => same(child, part))
-    if (index !== -1) {
-      const child = rest.splice(index, 1)[0]
-      graft(child, part)
-      previous = child
-    } else if (part.hasAttribute("data-slot")) {
-      const copy = part.cloneNode(true)
-      if (previous) previous.after(copy)
-      else live.prepend(copy)
-      previous = copy
-    }
-  }
-  for (const child of rest) {
-    if (child.hasAttribute("data-slot")) child.remove()
-  }
-}
-
-function same(one, other) {
-  return one.tagName === other.tagName && one.getAttribute("data-slot") === other.getAttribute("data-slot")
+function write(element, name, value) {
+  if (element.getAttribute(name) !== value) element.setAttribute(name, value)
 }

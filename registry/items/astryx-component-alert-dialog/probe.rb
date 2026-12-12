@@ -50,6 +50,34 @@ end
 expect("the overlay is the original's, with no blur") do
   style.call("backgroundColor", "::backdrop") == "rgba(1, 18, 40, 0.4)" && style.call("backdropFilter", "::backdrop") == "none"
 end
+# Polls until the block holds or about five seconds pass.
+soon = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+  until (held = check.call) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+    sleep 0.1
+  end
+  held
+end
+# The layout insets the open panel publishes, and its own pair (999px when
+# cleared), read off a sample element inside it.
+insets = lambda do
+  js(<<~JS)
+    (() => {
+      const open = #{panel};
+      if (!open) return null;
+      const sample = document.createElement("div");
+      sample.style.position = "absolute";
+      open.append(sample);
+      const read = (name) => { sample.style.width = `var(--astryx-layout-padding-${name}, 999px)`; return getComputedStyle(sample).width; };
+      const answer = ["outer-x", "outer-y", "inner-x", "inner-y", "own-outer-x", "own-outer-y"].map(read);
+      sample.remove();
+      return answer;
+    })()
+  JS
+end
+expect("the panel publishes its 16px padding as the layout insets, as the original's Dialog does, and clears a layout's own") do
+  soon.call { insets.call == %w[16px 16px 16px 16px 999px 999px] }
+end
 expect("the title is a level-2 heading, 20px semibold on a 28px line, at the panel's padding") do
   js(%(#{panel}.querySelector('[data-slot="alert-dialog-title"]').tagName)) == "H2" && box.call("alert-dialog-title")[0, 2] == [16, 16] &&
     %w[fontSize lineHeight fontWeight textAlign].map { part_style.call("alert-dialog-title", _1) } == %w[20px 28px 600 start]

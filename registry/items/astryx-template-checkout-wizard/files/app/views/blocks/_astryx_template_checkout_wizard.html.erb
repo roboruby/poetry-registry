@@ -122,71 +122,22 @@
     nil
   end
 
-  # --- the fields: each renders live, and once more with its status inside
-  # a <template> the controller lays over the live one -----------------------
+  # --- the fields the controller checks: each takes live_status: true, so
+  # the controller shows and clears its status by writing the field's
+  # status and message values --------------------------------------------------
 
   postal = postal_rules[:us]
-  fields = {
-    "email" => ->(**status) {
-      astryx_component_text_input(id: "#{id}-email", name: "checkout[email]", label: "Email", placeholder: "you@example.com",
-                                  description: "Order confirmation and tracking go here.", required: true, **status)
-    },
-    "first-name" => ->(**status) { astryx_component_text_input(id: "#{id}-first-name", name: "checkout[first_name]", label: "First name", required: true, **status) },
-    "last-name" => ->(**status) { astryx_component_text_input(id: "#{id}-last-name", name: "checkout[last_name]", label: "Last name", required: true, **status) },
-    "address" => ->(**status) {
-      astryx_component_text_input(id: "#{id}-address", name: "checkout[address]", label: "Street address", placeholder: "123 Main Street", required: true, **status)
-    },
-    "city" => ->(**status) { astryx_component_text_input(id: "#{id}-city", name: "checkout[city]", label: "City", required: true, **status) },
-    "state" => ->(**status) {
-      astryx_component_selector(id: "#{id}-state", name: "checkout[state]", label: "State", placeholder: "Select state", options: us_states,
-                                search: true, required: true, **status)
-    },
-    "postal-code" => ->(**status) {
-      astryx_component_text_input(id: "#{id}-postal-code", name: "checkout[postal_code]", label: postal[:label], placeholder: postal[:placeholder],
-                                  required: true, **status)
-    },
-    "delivery" => ->(**status) {
-      astryx_component_radio_list(id: "#{id}-delivery", name: "checkout[delivery]", label: "Delivery method", value: delivery_options.first[:value],
-                                  required: true, **status) do |list|
-        safe_join(delivery_options.map do |option|
-          list.item(label: option[:label], value: option[:value], description: option[:window]) do |row|
-            free = option[:value] == "standard" && subtotal >= free_shipping_threshold
-            row.with_end_content do
-              astryx_component_text(type: :body, weight: :medium) { figure.("price-#{option[:value]}", free ? words[:free] : money.(option[:price])) }
-            end
-            nil
-          end
-        end)
+  delivery_rows = lambda do |list|
+    safe_join(delivery_options.map do |option|
+      list.item(label: option[:label], value: option[:value], description: option[:window]) do |row|
+        free = option[:value] == "standard" && subtotal >= free_shipping_threshold
+        row.with_end_content do
+          astryx_component_text(type: :body, weight: :medium) { figure.("price-#{option[:value]}", free ? words[:free] : money.(option[:price])) }
+        end
+        nil
       end
-    },
-    "card-number" => ->(**status) {
-      astryx_component_text_input(id: "#{id}-card-number", label: "Card number", placeholder: "4242 4242 4242 4242", start_icon: :lock,
-                                  required: true, **status)
-    },
-    "card-name" => ->(**status) { astryx_component_text_input(id: "#{id}-card-name", label: "Name on card", required: true, **status) },
-    "expiry" => ->(**status) {
-      tag.div(class: "w-35") { astryx_component_text_input(id: "#{id}-expiry", label: "Expiry", placeholder: "MM/YY", required: true, **status) }
-    },
-    "cvc" => ->(**status) {
-      tag.div(class: "w-35") do
-        astryx_component_text_input(id: "#{id}-cvc", label: "CVC", placeholder: "123", required: true,
-                                    label_tooltip: "Three digits on the back of the card, or four on the front for American Express.", **status)
-      end
-    },
-    "promo" => ->(**status) { astryx_component_text_input(id: "#{id}-promo", name: "checkout[promo_code]", label: "Promo code", placeholder: "WELCOME10", **status) }
-  }
-
-  error = ->(message) { { status: :error, status_message: message } }
-  models = {
-    "email" => error.(words[:email]), "first-name" => error.(words[:required]), "last-name" => error.(words[:required]),
-    "address" => error.(words[:required]), "city" => error.(words[:required]), "state" => error.(words[:required]),
-    "delivery" => error.(words[:overnight]), "card-number" => error.(words[:card_number]), "card-name" => error.(words[:card_name]),
-    "expiry" => error.(words[:expiry]), "cvc" => error.(words[:cvc])
-  }
-  postal_rules.each { |country, rule| models["postal-code-#{country}"] = error.(rule[:error]) }
-  promos.each { |code, promo| models["promo-#{code}"] = { status: :success, status_message: words[:promo_applied] % { label: promo[:label] } } }
-  models["promo-invalid"] = { status: :warning, status_message: words[:promo_invalid] }
-  models["promo-unchecked"] = { status: :warning, status_message: words[:promo_unchecked] }
+    end)
+  end
 
   # --- the summary, beside the form or above it ------------------------------
 
@@ -366,7 +317,9 @@
                     <%= astryx_component_field_status(type: :error, variant: :detached, message: words[:cart_empty]) %>
                   <% end %>
                   <%= astryx_component_h_stack(gap: 2, v_align: :end) do %>
-                    <%= astryx_component_stack_item(size: :fill) { fields["promo"].() } %>
+                    <%= astryx_component_stack_item(size: :fill) do %>
+                      <%= astryx_component_text_input(id: "#{id}-promo", name: "checkout[promo_code]", label: "Promo code", placeholder: "WELCOME10", live_status: true) %>
+                    <% end %>
                     <%= astryx_component_stack_item(size: :static) do %>
                       <%= poetry_button(variant: :secondary, data: { action: "#{controller}#applyPromo" }) { "Apply" } %>
                     <% end %>
@@ -376,18 +329,22 @@
                 <%= panel.(1) do %>
                   <%= step_heading.("Where should it go?", "Delivery options and tax are calculated from this address.") %>
                   <%= astryx_component_form_layout(default_optionality: :required) do %>
-                    <%= fields["email"].() %>
+                    <%= astryx_component_text_input(id: "#{id}-email", name: "checkout[email]", label: "Email", placeholder: "you@example.com",
+                                                    description: "Order confirmation and tracking go here.", required: true, live_status: true) %>
                     <%= astryx_component_form_layout(direction: :horizontal, default_optionality: :required) do %>
-                      <%= fields["first-name"].() %>
-                      <%= fields["last-name"].() %>
+                      <%= astryx_component_text_input(id: "#{id}-first-name", name: "checkout[first_name]", label: "First name", required: true, live_status: true) %>
+                      <%= astryx_component_text_input(id: "#{id}-last-name", name: "checkout[last_name]", label: "Last name", required: true, live_status: true) %>
                     <% end %>
                     <%= astryx_component_selector(id: "#{id}-country", name: "checkout[country]", label: "Country", options: countries, value: "us", required: true) %>
-                    <%= fields["address"].() %>
+                    <%= astryx_component_text_input(id: "#{id}-address", name: "checkout[address]", label: "Street address", placeholder: "123 Main Street",
+                                                    required: true, live_status: true) %>
                     <%= astryx_component_text_input(id: "#{id}-apartment", name: "checkout[apartment]", label: "Apartment, suite, etc.", optional: true) %>
                     <%= astryx_component_form_layout(direction: :horizontal, default_optionality: :required) do %>
-                      <%= fields["city"].() %>
-                      <%= fields["state"].() %>
-                      <%= fields["postal-code"].() %>
+                      <%= astryx_component_text_input(id: "#{id}-city", name: "checkout[city]", label: "City", required: true, live_status: true) %>
+                      <%= astryx_component_selector(id: "#{id}-state", name: "checkout[state]", label: "State", placeholder: "Select state", options: us_states,
+                                                    search: true, required: true, live_status: true) %>
+                      <%= astryx_component_text_input(id: "#{id}-postal-code", name: "checkout[postal_code]", label: postal[:label], placeholder: postal[:placeholder],
+                                                      required: true, live_status: true) %>
                     <% end %>
                   <% end %>
                 <% end %>
@@ -395,7 +352,8 @@
                 <%= panel.(2) do %>
                   <%= step_heading.("How fast do you need it?", "Estimates run from the day the order ships, usually 1–3 business days after you place it.") %>
                   <%= astryx_component_form_layout(default_optionality: :required) do %>
-                    <%= fields["delivery"].() %>
+                    <%= astryx_component_radio_list(id: "#{id}-delivery", name: "checkout[delivery]", label: "Delivery method", value: delivery_options.first[:value],
+                                                    required: true, live_status: true) { |list| delivery_rows.(list) } %>
                     <%= poetry_separator %>
                     <%= astryx_component_checkbox_input(id: "#{id}-gift", name: "checkout[gift]", label: "This is a gift") %>
                     <%= astryx_component_text_area(id: "#{id}-note", name: "checkout[delivery_note]", label: words[:note][:label], optional: true, rows: 3,
@@ -406,11 +364,17 @@
                 <%= panel.(3) do %>
                   <%= step_heading.("Payment", "This template validates payment details and completes locally. No card is charged.") %>
                   <%= astryx_component_form_layout(default_optionality: :required) do %>
-                    <%= fields["card-number"].() %>
-                    <%= fields["card-name"].() %>
+                    <%= astryx_component_text_input(id: "#{id}-card-number", label: "Card number", placeholder: "4242 4242 4242 4242", start_icon: :lock,
+                                                    required: true, live_status: true) %>
+                    <%= astryx_component_text_input(id: "#{id}-card-name", label: "Name on card", required: true, live_status: true) %>
                     <%= astryx_component_h_stack(gap: 4, wrap: :wrap) do %>
-                      <%= fields["expiry"].() %>
-                      <%= fields["cvc"].() %>
+                      <%= tag.div(class: "w-35") do %>
+                        <%= astryx_component_text_input(id: "#{id}-expiry", label: "Expiry", placeholder: "MM/YY", required: true, live_status: true) %>
+                      <% end %>
+                      <%= tag.div(class: "w-35") do %>
+                        <%= astryx_component_text_input(id: "#{id}-cvc", label: "CVC", placeholder: "123", required: true, live_status: true,
+                                                        label_tooltip: "Three digits on the back of the card, or four on the front for American Express.") %>
+                      <% end %>
                     <% end %>
                     <%= poetry_separator %>
                     <%= astryx_component_checkbox_input(id: "#{id}-billing", label: "Billing address matches the shipping address", checked: true) %>
@@ -453,13 +417,8 @@
     <% end %>
   <% end %>
 
-  <%# Each field once more with its status, laid over the live field by the
-      controller, so a status is always the field's own markup. %>
-  <% models.each do |key, status| %>
-    <%= tag.template(id: "#{id}-model-#{key}") do %>
-      <%= fields[key.sub(/-(us|ca|uk)\z/, "").sub(/\Apromo-.*/, "promo")].(**status) %>
-    <% end %>
-  <% end %>
+  <%# The stepper once more with every step in error: the controller copies
+      a blocked step's status words and name from it. %>
   <%= tag.template(id: "#{id}-model-stepper") do %>
     <%= astryx_component_stepper(active_step: 0, label: "Checkout progress", clickable: true) do |stepper| %>
       <% fill_steps.(stepper, :error) %>

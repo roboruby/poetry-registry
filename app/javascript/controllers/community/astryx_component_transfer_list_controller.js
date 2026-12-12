@@ -18,7 +18,10 @@
 // - inside a complex selector's panel the value is a draft: a control
 //   carrying the selector's apply attribute commits it through the
 //   selector's choose event, and the panel closing any other way puts the
-//   list back on the committed value.
+//   list back on the committed value. Any choose in the panel that carries
+//   the list's value (joined by commas) makes it the committed value, so a
+//   host's { value, label, close: false } commits a move and a close then
+//   keeps it.
 //
 // Adapted from Astryx's TransferList (MIT, Copyright (c) 2026 Meta
 // Platforms, Inc.), https://github.com/meta/astryx: packages/core/src/
@@ -330,7 +333,9 @@ export default class extends Controller {
   // --- inside a complex selector ---
 
   // The panel this list sits in, when a complex selector owns it: Apply
-  // there commits the value, and the panel closing puts the draft back.
+  // there commits the value, a choose carrying the value commits it, and
+  // the panel closing puts the draft back. The choose is heard in the
+  // capture phase, before the selector's own listener can close the panel.
   #bindSelector(scope) {
     const panel = this.element.closest('[data-slot="popover-content"]')
     const trigger = panel?.id ? document.querySelector(`[aria-controls="${CSS.escape(panel.id)}"]`) : null
@@ -339,17 +344,25 @@ export default class extends Controller {
 
     if (!this.hasAppliedValue) this.appliedValue = [...this.#value]
     scope.listen(panel, "click", (event) => this.#applyPress(event, panel, trigger, selector), { capture: true })
+    scope.listen(panel, `${SELECTOR}:choose`, (event) => this.#chosen(event), { capture: true })
     scope.listen(document, "poetry:popover:closed", (event) => {
       if (event.target instanceof Element && event.target.contains(trigger)) this.#reset()
     })
     if (panel.hidden) this.#reset()
   }
 
+  // A choose that carries this list's value: the value is committed.
+  #chosen(event) {
+    const value = event.detail?.value
+    if (value === undefined || value === null || String(value) !== this.#value.join(",")) return
+    if (!same(unique(this.appliedValue), this.#value)) this.appliedValue = [...this.#value]
+  }
+
+  // Apply: the list's value goes to the selector through its choose.
   #applyPress(event, panel, trigger, selector) {
     const apply = event.target instanceof Element ? event.target.closest(`[${APPLY}]`) : null
     if (!apply || !panel.contains(apply) || this.#inert(apply)) return
 
-    this.appliedValue = [...this.#value]
     const label = this.hasTriggerLabelValue
       ? this.triggerLabelValue.replaceAll("%{count}", this.#number(this.#value.length))
       : selector.hasAttribute("data-placeholder") ? "" : trigger.querySelector(SELECTOR_TEXT)?.textContent.trim() ?? ""

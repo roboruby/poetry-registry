@@ -78,27 +78,23 @@
   param = ->(key) { "contact[#{key}]" }
   field_id = ->(key) { "#{id}-#{key.to_s.dasherize}" }
 
-  # A required field: the field as the page shows it, and the same field
-  # with its error in a template, which the controller lays over it while
-  # the field is empty after a submit.
+  # A required field: the controller checks it after a submit and shows or
+  # clears its error through the field's status seam (live_status: true).
   required_field = lambda do |&field|
-    tag.div(data: { "#{controller}-target": "check" }) do
-      safe_join([ field.(nil), tag.template { field.(errors[:required]) } ])
-    end
+    tag.div(data: { "#{controller}-target": "check" }, &field)
   end
 
   text_field = lambda do |detail|
-    required_field.() do |error|
+    required_field.() do
       astryx_component_text_input(id: field_id.(detail[:key]), name: param.(detail[:key]), label: detail[:label],
-                                  placeholder: detail[:placeholder], status: (:error if error), status_message: error)
+                                  placeholder: detail[:placeholder], live_status: true)
     end
   end
 
   choice_field = lambda do |choice|
-    required_field.() do |error|
+    required_field.() do
       astryx_component_selector(id: field_id.(choice[:key]), name: param.(choice[:key]), label: choice[:label],
-                                placeholder: choice[:placeholder], options: choice[:options],
-                                status: (:error if error), status_message: error)
+                                placeholder: choice[:placeholder], options: choice[:options], live_status: true)
     end
   end
 
@@ -136,7 +132,8 @@
                             aria: { labelledby: "#{id}-heading" },
                             data: { slot: "astryx-template-contact-form", controller: controller,
                                     action: "submit->#{controller}#submit input->#{controller}#refresh change->#{controller}#refresh turbo:morph-element->#{controller}#refresh",
-                                    "#{controller}-demo-value": submit_url.nil? }) do %>
+                                    "#{controller}-demo-value": submit_url.nil?,
+                                    "#{controller}-required-value": errors[:required] }) do %>
   <%= astryx_component_v_stack(h_align: :center, class: "w-full") do %>
     <%= astryx_component_section(padding: 6, padding_block: 10, class: "w-full max-w-200") do %>
       <%= form_with(url: submit_url || "#", method: :post, id: "#{id}-form") do %>

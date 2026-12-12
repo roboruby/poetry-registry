@@ -1,0 +1,320 @@
+name: astryx-template-dashboard-progress
+type: registry:block
+title: Project Status Dashboard
+description: "Status analytics mixing progress and time-axis shapes: a completion donut, a horizontal timeline of dated bars against a today marker, a per-owner table with progress and status, an at-risk list, and a burndown."
+traits:
+  - own-colors
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-section
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-grid
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-timestamp
+  - astryx-component-badge
+  - astryx-component-icon
+  - astryx-component-button
+  - astryx-component-segmented-control
+  - astryx-component-empty-state
+  - astryx-component-list
+  - astryx-component-hover-card
+  - astryx-component-avatar
+  - astryx-component-table
+  - astryx-component-progress-bar
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the sample data at the
+  top of app/views/blocks/_astryx_template_dashboard_progress.html.erb with
+  your own (the program and its GA date, the milestones as spans of
+  project days, the task backlog by status, the workstreams, the risks and
+  the weekly remaining points) and replace the data-action on Export
+  status with your own. Render it inside a box with a height,
+  render "blocks/astryx_template_dashboard_progress", id: "dashboard"
+  (unique on the page): the header stays put while the content scrolls
+  inside it, as the original fills the window. The page's
+  poetry_toaster(class: "astryx-component-toast astryx-component-button",
+  position: :"bottom-right", limit: 5, hotkey: "F6") shows its toast. The
+  header's astryx_component_segmented_control (All, Build, Beta, GA) is the
+  phase filter: the server draws one timeline for each phase and every
+  risk and workstream row once, naming the phases it shows for in
+  data-astryx-template-dashboard-progress-when-phase, and the controller
+  shows the chosen phase's pieces, recounts the workstreams into the
+  "n of 8" hint and shows a list's empty state when none of its rows is
+  left (GA has no risks). The donut, the burndown and the header do not
+  follow the phase. The timeline is a horizontal poetry_bar_chart (fit:
+  true, offset: :expand), each milestone its own series stacked between a
+  clear start and a clear end that fill its row to the timeline's last
+  day, so its tooltip names that milestone's dates and phase; the block
+  draws its day axis, its rules and the dashed Today line beside the
+  chart, the rules under the bars and the line over them. The donut is
+  poetry_pie_chart weighted by story points, its ring turned by the
+  stylesheet to start at noon and run clockwise; its tooltip gives each
+  status's share, points and tasks. The burndown is poetry_line_chart, the
+  ideal dashed. Each risk row opens its detail in poetry_hover_card (in
+  the astryx-component-hover-card restyle) on hover or keyboard focus
+  anywhere on the row, which it describes; the workstreams are
+  astryx_component_table with avatars, astryx_component_progress_bar and
+  status badges. The series wear the original's data colours under
+  own-colors, the same in both schemes (the neutral lightens in the dark
+  one), as the custom properties --astryx-template-dashboard-progress-blue,
+  -green, -orange, -red and -neutral on the block. Its landmarks are a
+  section's: the visible heading stays an h1, and nothing is role="main"
+  (put the block in your page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_dashboard_progress_controller.js
+  (identifier community--astryx-template-dashboard-progress). From the
+  original's registry/template-dashboard-progress/page.jsx as
+  @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-dashboard-progress (MIT, Copyright (c)
+     2026 Meta Platforms, Inc.), meta/astryx:
+     registry/template-dashboard-progress/page.jsx as @astryxdesign/cli
+     0.7.23 ships it, its colours from
+     packages/core/src/theme/dataTokens.stylex.ts at v0.7.22. The
+     original's data colours, the same in both schemes but the neutral,
+     which lightens in the dark one. */
+  .astryx-template-dashboard-progress {
+    --astryx-template-dashboard-progress-blue: #0171e3;
+    --astryx-template-dashboard-progress-green: #0b991f;
+    --astryx-template-dashboard-progress-orange: #eb6e00;
+    --astryx-template-dashboard-progress-red: #f5394f;
+    --astryx-template-dashboard-progress-neutral: #8494a3;
+  }
+  .dark .astryx-template-dashboard-progress {
+    --astryx-template-dashboard-progress-neutral: #8c939b;
+  }
+
+  /* A legend's key: the original's solid square, 15 units of the icon's
+     24, in its series' colour. */
+  .astryx-template-dashboard-progress-swatch {
+    fill: currentColor;
+    stroke-width: 0;
+  }
+  .astryx-template-dashboard-progress-swatch rect {
+    transform: scale(0.8333);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .astryx-template-dashboard-progress-blue { color: var(--astryx-template-dashboard-progress-blue); }
+  .astryx-template-dashboard-progress-green { color: var(--astryx-template-dashboard-progress-green); }
+  .astryx-template-dashboard-progress-orange { color: var(--astryx-template-dashboard-progress-orange); }
+  .astryx-template-dashboard-progress-red { color: var(--astryx-template-dashboard-progress-red); }
+  .astryx-template-dashboard-progress-neutral { color: var(--astryx-template-dashboard-progress-neutral); }
+
+  /* The timeline: the chart as tall as its rows (the block's style sets
+     the height of each phase), its plot 156px in from the start for the
+     names, 16px in from the end, 16px down for the Today label and 34px
+     up for the day axis, as the chart's margin says. The day axis and its
+     rules lie under the chart, the dashed Today line over it, each an SVG
+     over the plot whose marks stand at a share of the timeline. */
+  .astryx-template-dashboard-progress-timeline {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    container-name: astryx-template-dashboard-progress-timeline;
+  }
+  .astryx-template-dashboard-progress-timeline-chart {
+    height: var(--astryx-template-dashboard-progress-timeline-height, 160px);
+  }
+  .astryx-template-dashboard-progress-timeline-plot {
+    position: absolute;
+    inset: 16px 16px 34px 156px;
+    pointer-events: none;
+  }
+  .astryx-template-dashboard-progress-timeline-under {
+    z-index: -1;
+  }
+  .astryx-template-dashboard-progress-timeline-marks {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .astryx-template-dashboard-progress-timeline-marks line {
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .astryx-template-dashboard-progress-timeline-marks text {
+    fill: var(--muted-foreground);
+    font-size: 12px;
+  }
+  .astryx-template-dashboard-progress-timeline-marks .astryx-template-dashboard-progress-today {
+    stroke: var(--astryx-template-dashboard-progress-neutral);
+    stroke-dasharray: 4 4;
+  }
+  .astryx-template-dashboard-progress-timeline-marks .astryx-template-dashboard-progress-today-label {
+    fill: var(--astryx-template-dashboard-progress-neutral);
+    font-size: 11px;
+  }
+  /* The original's axis drops a day that would come within 5px of the
+     next one kept, keeping the last: on a timeline under 334px wide every
+     other day goes. */
+  @container astryx-template-dashboard-progress-timeline (width < 334px) {
+    .astryx-template-dashboard-progress-timeline-under text:nth-of-type(even) {
+      display: none;
+    }
+  }
+  /* The hover band in the border colour, as the original's cursor. */
+  .astryx-template-dashboard-progress-timeline-chart [data-slot="chart-cursor"] {
+    fill: var(--border);
+  }
+
+  /* The donut: 208px square, its ring turned to start at noon and run
+     clockwise. */
+  .astryx-template-dashboard-progress-donut {
+    width: 208px;
+    height: 208px;
+    flex-shrink: 0;
+  }
+  .astryx-template-dashboard-progress-donut [data-slot="chart"] {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .astryx-template-dashboard-progress-donut [data-slot="chart-pie"] {
+    transform: rotate(90deg) scaleX(-1);
+    transform-box: view-box;
+    transform-origin: center;
+  }
+
+  /* The burndown: rules and the hover line in the border colour, the
+     ideal dashed. */
+  .astryx-template-dashboard-progress-burndown [data-slot="chart-grid"] line,
+  .astryx-template-dashboard-progress-burndown [data-slot="chart-cursor"] {
+    stroke: var(--border);
+  }
+  .astryx-template-dashboard-progress-burndown [data-slot="chart-line"] {
+    stroke-linejoin: miter;
+    stroke-linecap: butt;
+  }
+  .astryx-template-dashboard-progress-burndown [data-slot="chart-line"][data-key="ideal"] {
+    stroke-dasharray: 4 4;
+  }
+  /* The last week ends at the plot's end, inside the chart, as the
+     original's axis moves its last label in. */
+  .astryx-template-dashboard-progress-burndown [data-slot="chart-x-axis"] text:last-child {
+    text-anchor: end;
+  }
+
+  /* The tooltips in the original's card: 12px in, the card's fill, edge
+     and corner, no shadow, 12/20 text in the muted colour. */
+  .astryx-template-dashboard-progress [data-slot="chart-tooltip-content"] {
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    padding: calc(var(--spacing) * 3 - 1px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    box-shadow: none;
+    line-height: 1.25rem;
+  }
+  .astryx-template-dashboard-progress [data-slot="chart-tooltip-content"] > div:not([data-slot]) {
+    gap: calc(var(--spacing) * 1);
+  }
+  .astryx-template-dashboard-progress [data-slot="chart-tooltip-label"] {
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .astryx-template-dashboard-progress [data-slot="chart-tooltip-indicator"] {
+    width: 7.5px;
+    height: 7.5px;
+    margin: 2.25px;
+    border-radius: 1.5px;
+  }
+  .astryx-template-dashboard-progress [data-slot="chart-tooltip-item"] > div:not([data-slot]) {
+    justify-content: flex-start;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  .astryx-template-dashboard-progress [data-slot="chart-tooltip-name"] {
+    color: inherit;
+  }
+  .astryx-template-dashboard-progress [data-slot="chart-tooltip-value"] {
+    font-family: inherit;
+    font-weight: 400;
+    color: inherit;
+  }
+  /* A milestone's: its name in the body's semibold over its dates and
+     phase; the start and end of its row say nothing. */
+  .astryx-template-dashboard-progress-timeline-chart [data-slot="chart-tooltip-label"] {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .astryx-template-dashboard-progress-timeline-chart [data-slot="chart-tooltip-item"]:is([data-key="offset"], [data-key="rest"]),
+  .astryx-template-dashboard-progress-timeline-chart [data-slot="chart-tooltip-value"] {
+    display: none;
+  }
+  /* A status's: its key and name, then its share, points and tasks under
+     them, from the card's edge. */
+  .astryx-template-dashboard-progress-donut [data-slot="chart-tooltip-item"] {
+    position: relative;
+  }
+  .astryx-template-dashboard-progress-donut [data-slot="chart-tooltip-indicator"] {
+    position: absolute;
+    inset-block-start: 4.25px;
+    inset-inline-start: 0;
+  }
+  .astryx-template-dashboard-progress-donut [data-slot="chart-tooltip-name"] {
+    white-space: pre-line;
+    text-indent: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .astryx-template-dashboard-progress-donut [data-slot="chart-tooltip-value"] {
+    display: none;
+  }
+  /* A week's: "Name: 320 pts" by each key. */
+  .astryx-template-dashboard-progress-burndown [data-slot="chart-tooltip-name"]::after {
+    content: ":\00a0";
+  }
+  .astryx-template-dashboard-progress-burndown [data-slot="chart-tooltip-value"]::after {
+    content: "\00a0pts";
+  }
+
+  /* A risk row: the hover wash, and a cover over the whole row that is
+     its hover card's trigger and its tab stop, ringed from the keyboard. */
+  .astryx-template-dashboard-progress-risk {
+    transition: background-color 120ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-template-dashboard-progress-risk:hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-template-dashboard-progress-risk {
+      transition-duration: 0s;
+    }
+  }
+  .astryx-template-dashboard-progress-risk-card {
+    display: contents;
+  }
+  .astryx-template-dashboard-progress-risk-trigger {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: none;
+  }
+  .astryx-template-dashboard-progress-risk:has(.astryx-template-dashboard-progress-risk-trigger:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  /* A filtered list rules every shown row but the last shown one, and a
+     filtered table every shown row but its last. */
+  .astryx-template-dashboard-progress .astryx-component-list[data-dividers] > .astryx-component-item:nth-last-child(1 of :not([hidden])) {
+    border-bottom-width: 0;
+  }
+  .astryx-template-dashboard-progress .astryx-component-table tbody > tr[data-slot="table-row"]:nth-last-child(1 of :not([hidden])) > td[data-slot="table-cell"] {
+    border-bottom-width: 0;
+  }
+source:
+  registry: "@astryx"
+  item: template-dashboard-progress
+  url: https://astryx.atmeta.com/shadcn/template-dashboard-progress.json
+  sha256: a4b8b746bb08349735b6772d158605785486caff7da282250d6bed5460cdd919
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

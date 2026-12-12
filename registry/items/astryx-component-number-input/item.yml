@@ -36,7 +36,18 @@ docs: >-
   in words, and aria-valuetext with it; focused, the field shows the plain
   number with the locale's decimal separator. units: "%" writes a muted
   unit at the box's end, which also describes the input. start_icon: puts
-  a Lucide icon at the box's start. clear: true puts a 20px clear button,
+  a Lucide icon at the box's start. Other start content takes the icon's
+  place: a string, astryx_component_number_input(...) { |field|
+  field.with_start_content("X") }, or a block, field.with_start_content {
+  ... } (the original's startIcon takes any node, and its canvas-editor
+  template draws its X, Y, W and H there). Icon or content sits in a 16px
+  seat (as wide as text needs) in the muted colour, an icon at the 1.5
+  stroke and text at the field's 14px, and it is aria-hidden, as the
+  original's Icon hides its glyphs: the label alone names the input, so a
+  hidden label (label_hidden: true) still names an axis field whose letter
+  shows, and a control never goes there. A template restyles the text
+  through the start part, [data-slot="astryx-component-number-input-icon"]
+  inside its own scope. clear: true puts a 20px clear button,
   named "Clear <label>", at the end while a number is set; it empties the
   number and focuses the input. size: (:sm, :md, :lg) is 28, 32 or 36px.
   disabled: dims the field to half, which keeps its tab stop
@@ -65,7 +76,9 @@ docs: >-
   still sets aria-invalid, the edge and the glyph, and dispatches
   entry-error), and described_by: adds ids to its description: the seam
   for a control that composes this one. Width is a class on a wrapper
-  (w-75). The words are looked up under
+  (w-75); in a row narrower than the input's own width (a min-w-0 flex-1
+  wrapper beside another) the field shrinks to the row. The words are
+  looked up under
   community.astryx_component_number_input (invalid, clear, increment and
   decrement with %{label}, error, warning, success). Includes a Stimulus
   controller at
@@ -99,6 +112,13 @@ css: |
       --astryx-component-number-input-height: calc(var(--spacing) * 8);
       --astryx-component-number-input-rule: color-mix(in oklab, var(--foreground) 20%, transparent);
       position: relative;
+      min-width: 0;
+    }
+    /* In a row narrower than the text input's own width (two axis fields
+       side by side), the field's control column gives that width up, so
+       the box shrinks to the row as the original's does instead of
+       running past it. */
+    [data-slot="astryx-component-field-control"]:has(> .astryx-component-number-input) {
       min-width: 0;
     }
     .astryx-component-number-input[data-slot="astryx-component-number-input"][data-size="sm"] {
@@ -190,11 +210,21 @@ css: |
       box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
     }
 
-    /* The start icon: 16px, muted, at the 1.5 stroke. */
+    /* The start: a 16px seat, muted, as the original's Icon at size sm
+       and colour secondary draws it; an icon at the 1.5 stroke, and
+       text (with_start_content's letter or symbol) at the field's 14px,
+       centred in the seat and as wide as it needs. */
     [data-slot="astryx-component-number-input-icon"] {
       display: inline-flex;
       flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      min-width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
       color: var(--muted-foreground);
+      font-size: 0.875rem;
+      line-height: 1;
+      white-space: nowrap;
     }
     [data-slot="astryx-component-number-input-icon"] > svg {
       width: calc(var(--spacing) * 4);

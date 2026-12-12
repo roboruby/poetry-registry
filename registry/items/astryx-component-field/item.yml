@@ -46,9 +46,31 @@ docs: >-
   its control keeps aria-required. Width is a class on the root (w-64). The
   marks and the info tip's name are looked up under
   community.astryx_component_field (required, optional, label_tooltip with
-  %{label}) with the original's English as the default. No JavaScript of its
-  own. From the original's packages/core/src/Field/Field.tsx and
-  FieldLabel.tsx at v0.7.22, the marks from hooks/useResolvedRequired.ts.
+  %{label}) with the original's English as the default. A status a host's
+  script sets in the browser: pass live_status: true, and the field renders
+  the message box of each status in a <template> and carries the Stimulus
+  controller at
+  app/javascript/controllers/community/astryx_component_field_controller.js
+  (identifier community--astryx-component-field). The host writes two
+  values on the field's root (the element with data-slot="field"):
+  data-community--astryx-component-field-status-value ("error", "warning",
+  "success", or "" for none) and
+  data-community--astryx-component-field-message-value (the message, "" for
+  none); status: and status_message: are where they start. Writing them
+  stamps the box for that status in the field's variant with the message
+  written in (the tooltip variant's hidden message too), sets data-invalid
+  on the root and aria-invalid on the control for an error, puts the
+  message's id in the control's aria-describedby after the description's,
+  and announces the message (an error assertively, as the original does);
+  "" takes it all away. An error with no message shows no box. A control
+  port that passes live_status: on (astryx_component_text_input,
+  astryx_component_selector, astryx_component_radio_list) adds its own
+  parts, which the same write flips: its edge, its status glyph from its own
+  templates, and a part the glyph stands in for (the selector's chevron).
+  Without live_status: the field renders no template and no JavaScript.
+  From the original's packages/core/src/Field/Field.tsx and FieldLabel.tsx
+  at v0.7.22, the marks from hooks/useResolvedRequired.ts, the announcement
+  from FieldStatus/useFieldStatusAnnouncement.ts.
 css: |
   /* Adapted from Astryx's Field and FieldLabel (MIT, Copyright (c) 2026 Meta
      Platforms, Inc.), meta/astryx: packages/core/src/Field/Field.tsx and

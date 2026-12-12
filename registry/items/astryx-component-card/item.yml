@@ -5,6 +5,14 @@ description: A restyle of Poetry's card after Astryx's Card, a bare box whose co
 traits:
   - own-colors
 restyles: card
+demoDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-layout-footer
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-h-stack
 docs: >-
   A restyle of poetry_card, applied inside any element carrying the
   astryx-component-card class (on body for the whole app). Adapted from
@@ -32,7 +40,14 @@ docs: >-
   -inline-start, -inline-end, -block-start and -block-end. The card publishes
   the padding it resolved on its own element as
   --astryx-container-padding-inline-start, -inline-end, -block-start and
-  -block-end, which a part that bleeds to its edge reads. The look sits in
+  -block-end, which a part that bleeds to its edge reads, and the insets an
+  astryx_component_layout inside it pads its header, content, footer and
+  panels with: --astryx-layout-padding-outer-x and -inner-x are its
+  inline-start padding, -outer-y and -inner-y its block-start padding (a
+  padding step moves all four, so a layout in a padding-6 card pads its
+  header 24px), and the layout's own inset is cleared there
+  (--astryx-layout-padding-own-outer-x and -y: initial), so a card inside
+  a padded layout does not take that layout's padding. The look sits in
   the base layer beside Poetry's theme, so a caller's own utilities (a
   shadow, a fill, a size) still win. Options and markup stay Poetry's.
 css: |
@@ -55,7 +70,12 @@ css: |
     /* One padding all round, read from the theme's card tokens down to
        16px. The card publishes it as --astryx-container-padding-* for a
        part that bleeds to its edge, and pads itself with it less its
-       border, so border and padding together equal the padding. */
+       border, so border and padding together equal the padding. It also
+       publishes the layout insets a layout's header, content, footer and
+       panels inside it pad with: the outer and inner pairs are its
+       inline-start and block-start padding, a step's included, and the
+       own pair is cleared, so a layout around the card does not lend its
+       padding to the parts inside. */
     .astryx-component-card [data-slot="card"] {
       --astryx-component-card-step: initial;
       --astryx-component-card-fill: var(--card);
@@ -67,6 +87,12 @@ css: |
       --astryx-container-padding-inline-end: var(--astryx-component-card-step, var(--astryx-card-padding-inline-end, var(--astryx-card-padding-inline, var(--astryx-card-padding, calc(var(--spacing) * 4)))));
       --astryx-container-padding-block-start: var(--astryx-component-card-step, var(--astryx-card-padding-block-start, var(--astryx-card-padding, calc(var(--spacing) * 4))));
       --astryx-container-padding-block-end: var(--astryx-component-card-step, var(--astryx-card-padding-block-end, var(--astryx-card-padding, calc(var(--spacing) * 4))));
+      --astryx-layout-padding-outer-x: var(--astryx-container-padding-inline-start);
+      --astryx-layout-padding-outer-y: var(--astryx-container-padding-block-start);
+      --astryx-layout-padding-inner-x: var(--astryx-container-padding-inline-start);
+      --astryx-layout-padding-inner-y: var(--astryx-container-padding-block-start);
+      --astryx-layout-padding-own-outer-x: initial;
+      --astryx-layout-padding-own-outer-y: initial;
       --tw-ring-shadow: 0 0 #0000;
       box-sizing: border-box;
       min-width: 0;

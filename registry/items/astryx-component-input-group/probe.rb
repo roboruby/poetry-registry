@@ -67,6 +67,20 @@ expect("each member overlaps the one before by its 1px border") do
 end
 expect("the input takes the free width") { input["width"] > 4 * [ text_cell["width"], suffix["width"] ].max }
 expect("the text cells and the input share one line colour at rest") { text_cell["border"] == input["border"] && input["border"] == suffix["border"] }
+# That colour is the control border: the foreground at 45% over the background.
+edge = js(<<~JS)
+  (() => {
+    const probe = document.createElement("span")
+    probe.style.color = "color-mix(in oklab, var(--foreground) 45%, var(--background))"
+    document.body.appendChild(probe)
+    const want = getComputedStyle(probe).color
+    probe.remove()
+    return want
+  })()
+JS
+expect("the text cell's and the input's resting border equal the 45% foreground mix (#{edge})") do
+  text_cell["border"] == edge && input["border"] == edge && suffix["border"] == edge
+end
 look = js(<<~JS)
   ((cell) => {
     const s = getComputedStyle(cell)

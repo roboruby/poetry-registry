@@ -23,6 +23,12 @@ module Community
     # says why in a tooltip on hover and focus. Choosing a row dispatches
     # community--astryx-component-radio-list:change with { value }.
     #
+    # live_status: true is the field's status seam: the field renders its
+    # message box for each status in a <template>, and a host's script sets
+    # or clears the status by writing the field's status and message
+    # values; the group's aria-invalid and aria-describedby, and the
+    # required radios' aria-invalid, follow.
+    #
     # Adapted from Astryx's RadioList and RadioListItem (MIT, Copyright (c)
     # 2026 Meta Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/RadioList/RadioList.tsx, RadioListItem.tsx,
@@ -47,6 +53,7 @@ module Community
       ORIENTATIONS = %i[vertical horizontal].freeze
       SIZES = %i[sm md].freeze
       ALIGNS = Community::AstryxComponentItem::Component::ALIGNS
+      FIELD = Community::AstryxComponentField::Component::CONTROLLER
       STATUSES = %i[error warning success].freeze
       # The tooltip's own focus and blur actions move to focusin and
       # focusout, so focus on a radio inside the group opens it.
@@ -67,7 +74,9 @@ module Community
           controller :"community--astryx-component-radio-list" do
             register
           end
+          controller(FIELD) { target :control, if: :live_status }
         end
+        on(:input) { controller(FIELD) { target :invalid, if: :live_required? } }
       end
 
       option :label, :string, required: true, doc: "The group's label, which names it; always rendered for assistive technology."
@@ -87,6 +96,9 @@ module Community
       option :disabled, :boolean, default: false,
                                   doc: "Holds and dims every row; the radios stay focusable and post nothing."
       option :disabled_message, :string, doc: "With disabled:, why: a tooltip above the group on hover and on keyboard focus."
+      option :live_status, :boolean, default: false,
+                                     doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                          "message values (astryx-component-field's live_status:)."
 
       validates :orientation, inclusion: { in: ORIENTATIONS }
       validates :size, inclusion: { in: SIZES }
@@ -181,6 +193,11 @@ module Community
       # The disabled message's id.
       def reason_id = "#{control_id}-reason"
 
+      # Whether the required radios keep their aria-invalid in step with a
+      # status set in the browser.
+      # @api private
+      def live_required? = live_status && required
+
       private
 
       # One row's state, worked out once.
@@ -192,7 +209,7 @@ module Community
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id: control_id, label:, label_hidden:, label_tooltip:, description:, required:, optional:, disabled:,
-          status:, status_message:, status_variant: :detached, group: true
+          status:, status_message:, status_variant: :detached, group: true, live_status:
         )
       end
 

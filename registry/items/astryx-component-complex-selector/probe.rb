@@ -6,8 +6,9 @@
 # and the hidden field, closes the panel and gives focus back to the
 # trigger; Escape closes it and gives focus back too. The deadline's radios
 # are a draft that Apply chooses and Escape discards. A press on the box's
-# chevron opens it as the trigger does. A disabled selector opens nothing
-# and says why on focus.
+# chevron opens it as the trigger does. A host's choose event commits and
+# closes; with close: false it commits and the panel stays open. A
+# disabled selector opens nothing and says why on focus.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -156,6 +157,31 @@ click text: "Engineering"
 expect("choosing drops the placeholder") do
   soon.call { shown.call(team) == "Engineering" && attr("[data-slot='astryx-component-complex-selector']:has(##{team})", "data-placeholder").nil? }
 end
+
+# A host's script chooses through the choose event, from inside the panel.
+owner = "astryx-complex-selector-owner"
+choose = lambda do |id, detail|
+  js(%(void #{panel.call(id)}.querySelector("button").dispatchEvent(new CustomEvent("community--astryx-component-complex-selector:choose", { bubbles: true, detail: #{detail.to_json} }))))
+end
+last_change = -> { js(%(JSON.stringify(window.astryxChanges.at(-1)))) }
+current = ->(id) { js(%(#{panel.call(id)}.querySelector('[aria-current="true"]')?.textContent.trim() ?? null)) }
+js(%(void #{trigger.call(owner)}.scrollIntoView({ block: "center" })))
+click "##{owner}"
+expect("the owner selector opens") { soon.call { open.call(owner) } }
+choose.call(owner, { value: "grace", label: "Grace Hopper", close: false })
+expect("a choose with close: false shows its label in the trigger") { soon.call { shown.call(owner) == "Grace Hopper" } }
+expect("and writes the hidden field") { soon.call { value('input[name="owner"]') == "grace" } }
+expect("and dispatches change with the value and the label") do
+  soon.call { last_change.call == %({"value":"grace","label":"Grace Hopper"}) }
+end
+expect("and marks the choice it names") { soon.call { current.call(owner) == "Grace Hopper" } }
+expect("while the panel stays open") { stays.call { open.call(owner) } }
+choose.call(owner, { value: "alan", label: "Alan Turing" })
+expect("a choose without close: false commits and closes") do
+  soon.call { shown.call(owner) == "Alan Turing" && value('input[name="owner"]') == "alan" && closed.call(owner) }
+end
+expect("with its change event") { soon.call { last_change.call == %({"value":"alan","label":"Alan Turing"}) } }
+expect("and focus back on the owner's trigger") { soon.call { focused.call(owner) } }
 
 region = "astryx-complex-selector-region"
 expect("the disabled trigger keeps its tab stop and has no panel") do

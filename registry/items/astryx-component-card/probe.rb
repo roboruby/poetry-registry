@@ -6,8 +6,9 @@
 # bleed to its edge; the other variants draw no border and keep the same
 # inset; a theme's card tokens and a padding step move the padding; the
 # elevations are the original's shadows; Poetry's parts sit at the padding
-# and a ruled footer spans the card; a fixed height scrolls and the
-# keyboard reaches it.
+# and a ruled footer spans the card; a layout inside reaches the card's
+# edges and its parts pad with the card's padding, 16px or a step's; a
+# fixed height scrolls and the keyboard reaches it.
 look = lambda do |id|
   js(<<~JS)
     (() => {
@@ -120,6 +121,65 @@ expect("Poetry's header and content sit at the padding, one padding apart") do
 end
 expect("a ruled footer spans the card and pads itself back in") do
   parts["footer"] == [0, 0, 16] && parts["footerPadding"] == %w[16px 16px] && parts["rule"] == "1px"
+end
+
+# The layout insets: a layout's parts inside the card pad with the card's
+# padding, a step's included, and not with a padding an enclosing layout
+# keeps for its own regions.
+edges = lambda do |id|
+  js(<<~JS)
+    (() => {
+      const inner = (slot) => {
+        const style = getComputedStyle(document.querySelector(`##{id} [data-slot="astryx-component-layout-${slot}"]`));
+        return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft];
+      };
+      const card = document.getElementById(#{id.to_json}).getBoundingClientRect();
+      const header = document.getElementById(#{"#{id}-header".to_json}).getBoundingClientRect();
+      return { header: inner("header-inner"), content: inner("content"), footer: inner("footer-inner"),
+               reach: [header.left - card.left, header.top - card.top, card.right - header.right] };
+    })()
+  JS
+end
+expect("a layout's header in a default card pads 16px all round and reaches the card's edges") do
+  layout = edges.call("astryx-component-card-layout")
+  layout["header"] == %w[16px 16px 16px 16px] && layout["reach"] == [0, 0, 0] &&
+    layout["content"] == %w[16px 16px 16px 16px] && layout["footer"] == %w[16px 16px 16px 16px]
+end
+expect("in a padding-6 card the header, content and footer pad 24px, not 16px") do
+  layout = edges.call("astryx-component-card-layout-padding-6")
+  layout["header"] == %w[24px 24px 24px 24px] && layout["reach"] == [0, 0, 0] &&
+    layout["content"] == %w[24px 24px 24px 24px] && layout["footer"] == %w[24px 24px 24px 24px]
+end
+expect("a theme's card padding moves the layout's insets too") do
+  moved = js(<<~JS)
+    (() => {
+      const host = document.getElementById("astryx-component-card-layout").parentElement;
+      host.style.setProperty("--astryx-card-padding", "20px");
+      const header = getComputedStyle(document.querySelector('#astryx-component-card-layout [data-slot="astryx-component-layout-header-inner"]'));
+      const answer = [header.paddingTop, header.paddingLeft];
+      host.style.removeProperty("--astryx-card-padding");
+      return answer;
+    })()
+  JS
+  moved == %w[20px 20px]
+end
+expect("the card clears the own padding of a layout around it, and publishes its insets in its place") do
+  kept = js(<<~JS)
+    (() => {
+      const card = document.getElementById("astryx-component-card-layout");
+      card.parentElement.style.setProperty("--astryx-layout-padding-own-outer-x", "40px");
+      card.parentElement.style.setProperty("--astryx-layout-padding-own-outer-y", "40px");
+      const style = getComputedStyle(card);
+      const read = (name) => style.getPropertyValue(name).trim();
+      const answer = ["own-outer-x", "own-outer-y", "outer-x", "outer-y", "inner-x", "inner-y"].map((name) => read(`--astryx-layout-padding-${name}`));
+      answer.push(read("--astryx-container-padding-inline-start"), read("--astryx-container-padding-block-start"));
+      card.parentElement.style.removeProperty("--astryx-layout-padding-own-outer-x");
+      card.parentElement.style.removeProperty("--astryx-layout-padding-own-outer-y");
+      return answer;
+    })()
+  JS
+  own_x, own_y, outer_x, outer_y, inner_x, inner_y, inline, block = kept
+  own_x.empty? && own_y.empty? && !inline.empty? && [ outer_x, inner_x ].all?(inline) && [ outer_y, inner_y ].all?(block)
 end
 
 scroller = "#astryx-component-card-scroll"

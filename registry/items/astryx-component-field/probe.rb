@@ -6,8 +6,20 @@
 # keyboard focus, an attached status tucks under its control by half a
 # control's height and is painted below it, a detached one sits under it
 # with its glyph, and a form layout whose default is required leaves the
-# required mark off while the two fields share its label column.
+# required mark off while the two fields share its label column. Then the
+# status a host's script sets: writing the live fields' status and message
+# values shows, swaps and clears the message box, aria-invalid,
+# aria-describedby and data-invalid together, and announces the message.
 field = ->(name) { "astryx-field-demo-#{name}" }
+
+# Polls until the block holds or about five seconds pass.
+soon = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+  until (held = check.call) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+    sleep 0.1
+  end
+  held
+end
 box = lambda do |id|
   js(%(((e) => e && ((r) => ({ top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }))(e.getBoundingClientRect()))(document.getElementById(#{id.to_json}))))
 end
@@ -158,3 +170,79 @@ JS
 note("the form layout's columns", columns)
 expect("the two labels share the layout's label column, the controls the other") { columns["labels"] && columns["controls"] && columns["beside"] }
 expect("the description sits in the control column, above the control") { columns["desc"] }
+
+# The status a host's script sets (live_status: true): the values on the
+# field's root are all a host writes.
+root = ->(name) { %(document.getElementById(#{field.call(name).to_json}).closest('[data-slot="field"]')) }
+live = lambda do |name, status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = #{root.call(name)};
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+boxes = ->(name) { js(%(document.querySelectorAll("##{field.call(name)}-status").length)) }
+shows = lambda do |name, type, words, variant: "attached"|
+  status = "##{field.call(name)}-status"
+  boxes.call(name) == 1 && attr(status, "data-type") == type && attr(status, "data-variant") == variant && text(status) == words
+end
+invalid = ->(name) { js(%(#{root.call(name)}.dataset.invalid)) }
+said = ->(kind) { js(%(document.querySelector('[data-poetry-announce-region="#{kind}"]')?.textContent ?? "")) }
+
+handle = "##{field.call("handle")}"
+expect("a live field carries its controller and the server's warning") do
+  js(%(#{root.call("handle")}.getAttribute("data-controller"))) == "community--astryx-component-field" &&
+    shows.call("handle", "warning", "This will be visible to others") && invalid.call("handle") == "false"
+end
+expect("a field without live_status: carries no controller and no template") do
+  js(%(#{root.call("username")}.hasAttribute("data-controller"))) == false &&
+    js(%(#{root.call("username")}.querySelectorAll("template").length)).zero?
+end
+live.call("handle", "error", "That handle is taken")
+expect("an error written in shows its message in place of the warning") { soon.call { shows.call("handle", "error", "That handle is taken") } }
+expect("the field and its input turn invalid, described by the message") do
+  invalid.call("handle") == "true" && attr(handle, "aria-invalid") == "true" && attr(handle, "aria-describedby") == "#{field.call("handle")}-status"
+end
+expect("the message is announced assertively") { soon.call { said.call("assertive") == "That handle is taken" } }
+expect("the error tucks under the input as the server's does") do
+  control = box.call(field.call("handle"))
+  status = box.call("#{field.call("handle")}-status")
+  (control["bottom"] - status["top"] - 16).abs < 0.6
+end
+live.call("handle", "success", "That handle is free")
+expect("a success swaps the message and takes aria-invalid off") do
+  soon.call { shows.call("handle", "success", "That handle is free") } && invalid.call("handle") == "false" &&
+    attr(handle, "aria-invalid").nil? && attr(handle, "aria-describedby") == "#{field.call("handle")}-status"
+end
+expect("and is announced politely") { soon.call { said.call("polite") == "That handle is free" } }
+live.call("handle", "", "")
+expect("clearing the status takes the message and the description away") do
+  soon.call { boxes.call("handle").zero? } && attr(handle, "aria-describedby").nil? && attr(handle, "aria-invalid").nil? &&
+    invalid.call("handle") == "false"
+end
+live.call("handle", "error")
+expect("an error with no message marks the input invalid and shows no box") do
+  soon.call { invalid.call("handle") == "true" } && attr(handle, "aria-invalid") == "true" && boxes.call("handle").zero? &&
+    attr(handle, "aria-describedby").nil?
+end
+live.call("handle", "warning", "This will be visible to others")
+expect("the server's warning comes back as it was") do
+  soon.call { shows.call("handle", "warning", "This will be visible to others") } && attr(handle, "aria-invalid").nil? &&
+    invalid.call("handle") == "false"
+end
+
+bio = "##{field.call("bio")}"
+live.call("bio", "error", "Remove the link from your bio")
+expect("a detached field shows the error under the textarea with its glyph") do
+  soon.call { shows.call("bio", "error", "Remove the link from your bio", variant: "detached") } &&
+    count(%(##{field.call("bio")}-status [data-slot="astryx-component-field-status-icon"])) == 1 &&
+    attr(bio, "aria-invalid") == "true"
+end
+expect("8px under it, as the server draws it") do
+  (box.call("#{field.call("bio")}-status")["top"] - box.call(field.call("bio"))["bottom"] - 8).abs < 0.6
+end
+live.call("bio", "", "")
+expect("and clears it") { soon.call { boxes.call("bio").zero? } && attr(bio, "aria-invalid").nil? && attr(bio, "aria-describedby").nil? }

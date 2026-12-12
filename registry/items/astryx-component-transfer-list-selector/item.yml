@@ -30,9 +30,11 @@ docs: >-
   width: gives pixels or a CSS length (held in a nonce'd <style> block);
   the panel has no padding of its own and stays under 480px, the list
   scrolling inside it. commit: :immediate, the default, commits each move
-  at once: the trigger relabels, the value posts and the change event
-  fires, while the panel stays open and has no footer; Escape or a press
-  outside closes it and keeps every move. commit: :staged keeps the moves
+  at once through the complex selector's choose with { value, label,
+  close: false }: the trigger relabels, the value posts and the change
+  event fires, while the panel stays open and has no footer; Escape or a
+  press outside closes it and keeps every move, because the list takes
+  that choose as its committed value. commit: :staged keeps the moves
   as a draft over a footer ruled above it, a ghost Cancel and a primary
   Apply (apply_label:, cancel_label:): Apply commits a changed draft and
   closes, Cancel drops it and closes, and closing any other way drops it
@@ -41,7 +43,9 @@ docs: >-
   dispatches community--astryx-component-transfer-list-selector:change
   with { value }; a host sets the value by writing the
   data-community--astryx-component-transfer-list-selector-value-value
-  attribute (a JSON array), with no change event. disabled: dims the field
+  attribute (a JSON array): the list, the trigger and the posted fields
+  follow, with no change event of this item's (the composed complex
+  selector's own change event still fires). disabled: dims the field
   and nothing opens or posts. loading: shows the trigger's spinner, sets
   aria-busy on the panel's column, holds Apply and stops every Add,
   Remove, Add all and Clear. The words "%{count} selected", "Apply" and

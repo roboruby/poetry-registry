@@ -14,7 +14,11 @@ module Community
     # winning: the edge, then its axis, then padding. With none, an edge
     # takes the theme's section tokens, then the padding of the nearest
     # section around it that set one, then the theme's shorthand, then
-    # step 4. No JavaScript.
+    # step 4. The painted box also publishes the layout insets a layout's
+    # parts inside it pad with (--astryx-layout-padding-outer-x, -outer-y,
+    # -inner-x, -inner-y): padding:'s step, else the inline-start and
+    # block-start edges of the theme's chain. The per-edge options pad the
+    # section alone and leave them, as the original's do. No JavaScript.
     #
     # Adapted from Astryx's Section (MIT, Copyright (c) 2026 Meta Platforms,
     # Inc.), https://github.com/meta/astryx,
@@ -103,7 +107,8 @@ module Community
           Style::INLINE_END[step(padding_inline_end || padding_inline || padding)],
           Style::BLOCK_START[step(padding_block_start || padding_block || padding)],
           Style::BLOCK_END[step(padding_block_end || padding_block || padding)],
-          Style::PROPAGATED[step(padding)]
+          Style::PROPAGATED[step(padding)],
+          Style::STEP[step(padding)]
         ].compact
       end
 

@@ -9,7 +9,9 @@
 # the step in the stepper with the error glyph, keeps the step and
 # focuses the email. Canada relabels the postal code, hides the state and
 # swaps the postal error's sentence. Filled in, the step advances. The
-# gift box rewords the note, a delivery choice changes the total, Back
+# gift box rewords the note, a delivery choice changes the total,
+# Overnight to Canada shows the delivery list's error until another
+# choice, every status drawn by the field from its values, Back
 # returns a step, the summary becomes a collapsed card above the steps at
 # 390px, the billing box shows its note, and Pay on a filled Payment step
 # completes the order on the page.
@@ -58,6 +60,10 @@ expect("subtotal $308.00, free standard delivery, tax $24.64") do
 end
 expect("and a total of $332.64") { figure.("total") == "$332.64" }
 expect("the stepper starts on Cart") { current.call == "0" }
+expect("each checked field renders once: no template holds a copy of a field") do
+  js(%(Array.from(document.querySelectorAll(#{"#{block} template".to_json})).every((template) => !template.content.querySelector('[data-slot="field"]')))) &&
+    %w[email first-name state postal-code delivery cvc promo].all? { |key| js(%(document.querySelectorAll("#checkout-#{key}").length)) == 1 }
+end
 
 # --- quantities and Remove ---------------------------------------------------
 
@@ -79,16 +85,20 @@ expect("the total is $324.00") { figure.("subtotal") == "$300.00" && figure.("to
 
 # --- the promo code ----------------------------------------------------------
 
+promo_edge = -> { attr("[data-slot='astryx-component-text-input']:has(#checkout-promo)", "data-status") }
 fill.("checkout-promo", "nope")
 expect("a typed code asks for Apply") { soon.call { statuses.(0).include?("Press Apply to check this code.") } }
 click(text: "Apply")
 expect("an unknown code is refused") { soon.call { statuses.(0).include?("That promo code is not valid.") } }
+expect("the promo field's edge and glyph turn to the warning's") { promo_edge.call == "warning" && count("[data-slot='astryx-component-text-input']:has(#checkout-promo) [data-slot='astryx-component-text-input-status'][data-status='warning']") == 1 }
 expect("and the summary has no discount") { !visible?("#{aside} [data-astryx-template-checkout-wizard-row='promo']") }
 clear.("checkout-promo")
 expect("an emptied field shows no status") { soon.call { statuses.(0).empty? } }
+expect("and no edge") { promo_edge.call.nil? && attr("#checkout-promo", "aria-describedby").nil? }
 fill.("checkout-promo", "welcome10")
 press("Enter")
 expect("WELCOME10 applies on Enter") { soon.call { statuses.(0).include?("WELCOME10 · 10% off applied.") } }
+expect("the promo field's edge turns to the success's") { promo_edge.call == "success" && attr("#checkout-promo", "aria-describedby") == "checkout-promo-status" }
 expect("and Enter stays on the cart") { stays.call { current.call == "0" && visible?(panel.(0)) } }
 expect("the summary takes 10% off") { figure.("promo-label") == "WELCOME10 · 10% off" && figure.("discount") == "−$30.00" }
 expect("which costs the free delivery") { figure.("delivery") == "$4.95" }
@@ -113,6 +123,15 @@ expect("every empty field shows its error") do
   messages = statuses.(1)
   messages.include?("Enter an email address for order updates.") && messages.count("Required") == 5 &&
     messages.include?("Enter a 5-digit ZIP code, with an optional 4-digit suffix.")
+end
+expect("with errors showing, the city, state and ZIP labels share one top") do
+  tops = js(<<~JS)
+    (() => {
+      const row = document.querySelector('#checkout-city').closest('[data-slot="astryx-component-form-layout"]')
+      return Array.from(row.querySelectorAll(':scope > [data-slot="field"]')).map((field) => field.querySelector('[data-slot="field-label"]').getBoundingClientRect().top)
+    })()
+  JS
+  tops.size >= 3 && (tops.max - tops.min).abs < 0.5
 end
 expect("the email field is marked invalid") { attr("#checkout-email", "aria-invalid") == "true" }
 expect("the stepper blocks Shipping with the error glyph") do
@@ -164,6 +183,46 @@ click(text: "Expedited")
 expect("Expedited delivery changes the total to $301.55") do
   soon.call { figure.("delivery-label") == "Expedited delivery" && figure.("delivery") == "$9.95" && figure.("total") == "$301.55" }
 end
+
+# The delivery list's own error: Overnight outside the US.
+delivery_radios = -> { (1..3).map { |n| attr("#checkout-delivery-option-#{n}", "aria-invalid") } }
+click(text: "Overnight")
+expect("Overnight in the US shows no error") { soon.call { figure.("delivery-label") == "Overnight delivery" } && statuses.(2).empty? }
+click(text: "Back")
+expect("Back to Shipping to send it to Canada") { soon.call { current.call == "1" } }
+click("#checkout-country")
+soon.call { visible?(text: "Canada") }
+click(text: "Canada")
+clear.("checkout-postal-code")
+fill.("checkout-postal-code", "K1A 0B1")
+click(text: "Continue")
+expect("a Canadian address passes Shipping") { soon.call { current.call == "2" && visible?(panel.(2)) } }
+click(text: "Continue")
+expect("Continue with Overnight to Canada shows the delivery list's error and keeps the step") do
+  soon.call { statuses.(2).include?("Overnight delivery is only available in the US.") } && current.call == "2"
+end
+expect("the group and its required radios are invalid, the group described by the message") do
+  attr("#checkout-delivery", "aria-invalid") == "true" && attr("#checkout-delivery", "aria-describedby") == "checkout-delivery-status" &&
+    delivery_radios.call == %w[true true true]
+end
+expect("the stepper blocks Delivery and focus moves to the list's first radio") do
+  attr(step.(2), "data-status") == "error" && soon.call { js("document.activeElement?.id") == "checkout-delivery-option-1" }
+end
+click(text: "Expedited")
+expect("choosing Expedited clears the error at once") do
+  soon.call { statuses.(2).empty? } && attr("#checkout-delivery", "aria-invalid").nil? &&
+    attr("#checkout-delivery", "aria-describedby").nil? && delivery_radios.call == %w[false false false]
+end
+expect("and the stepper's error with it") { soon.call { attr(step.(2), "data-status").nil? } }
+click(text: "Back")
+soon.call { current.call == "1" }
+click("#checkout-country")
+soon.call { visible?(text: "United States") }
+click(text: "United States")
+clear.("checkout-postal-code")
+fill.("checkout-postal-code", "97201")
+click(text: "Continue")
+expect("back in the US, Shipping passes again") { soon.call { current.call == "2" } }
 click(text: "Back")
 expect("Back returns to Shipping, as filled") { soon.call { current.call == "1" && value("#checkout-city") == "Portland" } }
 click(text: "Continue")

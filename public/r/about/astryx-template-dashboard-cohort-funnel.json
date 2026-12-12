@@ -1,0 +1,67 @@
+{
+  "name": "astryx-template-dashboard-cohort-funnel",
+  "type": "registry:block",
+  "title": "Funnel & Cohort Dashboard",
+  "description": "Analytics for sequence and retention questions, pairing two shapes a plain dashboard cannot hold: a staged funnel where each step reads as drop-off against the one before, and a two-axis cohort matrix rendered as a heatmap.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-grid",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-segmented-control",
+    "astryx-component-selector",
+    "astryx-component-token",
+    "astryx-component-table",
+    "astryx-component-card",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-divider",
+    "astryx-component-toast",
+    "button",
+    "card",
+    "icon",
+    "separator",
+    "toast"
+  ],
+  "dependencies": [
+    "poetry-charts"
+  ],
+  "meta": {
+    "community": true,
+    "version": "da18e9772cc5",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-dashboard-cohort-funnel",
+      "url": "https://astryx.atmeta.com/shadcn/template-dashboard-cohort-funnel.json",
+      "sha256": "933371e0e1f349936496e54ac3e792b45b6fecf23bdfbe1ef6bcc289b8f9b62d",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-template-dashboard-cohort-funnel.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's funnel and cohort analytics, framed at a fixed height as a page would give it and scrolling inside it, with the toaster its toast lands in. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_dashboard_cohort_funnel\", id: \"dashboard-cohort-funnel\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_dashboard_cohort_funnel_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_dashboard_cohort_funnel_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_dashboard_cohort_funnel.html.erb",
+      "target": "app/views/blocks/_astryx_template_dashboard_cohort_funnel.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the sample figures at the top of app/views/blocks/_astryx_template_dashboard_cohort_funnel.html.erb with your own (each segment's users at each funnel stage, each segment's four headline tiles, the weekly conversion rates, the cohorts and their weekly retention) and replace the data-action on Export with your own. Render it inside a box with a height, render \"blocks/astryx_template_dashboard_cohort_funnel\", id: \"funnel\" (unique on the page): the header stays put while the content scrolls inside it, as the original fills the window. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toast. The header's astryx_component_segmented_control (7d, 30d, 90d) and astryx_component_selector (the segment) are the filters. The server draws every piece a filter changes once for each state it can take, naming the value it shows for in data-astryx-template-dashboard-cohort-funnel-when-segment and -when-window, and hides the ones that do not hold at load: each segment's tiles, funnel steps and value-axis ticks, the header's visitor count for each segment and window, and the funnel's hint. The funnel is a horizontal poetry_bar_chart with live: true and fit: true, each bar in its stage's colour (color_key:): on a new segment the controller sends it that segment's bars through poetry-chart:update, and its hover card takes the original's words for the bar (users, share of the top, share of the step before). Its value axis is a row under the chart whose ticks sit on the chart's rules (a horizontal poetry_bar_chart draws no value axis); after every layout the controller drops, from the last tick back, any that would come within 5px of the next one kept, as the original's axis does on a narrow chart. The window changes only the visitor count and the hint, as in the original. The conversion trend is a static poetry_line_chart (fit: true) with its tooltip and legend; the cohorts are astryx_component_table, each week's share an astryx_component_token coloured by retention_bands. The series wear the original's data colours under own-colors, the same in both schemes, as the custom properties --astryx-template-dashboard-cohort-funnel-blue, -teal, -green, -orange and -purple on the block: set them to repaint. Its landmarks are a section's: the visible heading stays an h1, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_dashboard_cohort_funnel_controller.js (identifier community--astryx-template-dashboard-cohort-funnel). From the original's registry/template-dashboard-cohort-funnel/page.jsx as @astryxdesign/cli 0.7.23 ships it."
+}

@@ -1,0 +1,224 @@
+name: astryx-template-dashboard-scorecard
+type: registry:block
+title: Executive Summary Dashboard
+description: "Report-shaped analytics with a prose rail beside the charts: a scorecard of headline numbers with period deltas and status coloring, goal-attainment bars, a trend grid, and a written commentary column that folds beneath the content when narrow."
+traits:
+  - own-colors
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-layout-panel
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-grid
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-progress-bar
+  - astryx-component-avatar
+  - astryx-component-segmented-control
+  - astryx-component-timestamp
+  - astryx-component-icon
+  - astryx-component-card
+  - astryx-component-divider
+  - astryx-component-button
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the sample figures at
+  the top of app/views/blocks/_astryx_template_dashboard_scorecard.html.erb
+  with your own (the six headline figures with their three periods'
+  changes, the four goals, make_trend's four trend series, the commentary
+  for each period and the three subtitles) and replace the data-action on
+  Export with your own. Render it inside a box with a height,
+  render "blocks/astryx_template_dashboard_scorecard", id: "scorecard"
+  (unique on the page): the header stays put while the content and the
+  commentary column scroll inside it, as the original fills the window.
+  The page's poetry_toaster(class: "astryx-component-toast
+  astryx-component-button", position: :"bottom-right", limit: 5, hotkey:
+  "F6") shows its toast. The header's astryx_component_segmented_control
+  (WoW, MoM, QoQ) is the comparison period. It changes three things and
+  nothing else: the line under the heading, each tile's change (its
+  figure, its arrow and the arrow's colour: green when the change moves
+  the favourable way by a point or more, red when it moves the other way
+  by three or more, amber between) and the commentary. The server draws
+  each of them once for each period, naming the period it shows for in
+  data-astryx-template-dashboard-scorecard-when-period, and hides the ones
+  that are not the chosen one at load; the controller flips the hidden
+  attribute on a choice. The goal rows are astryx_component_progress_bar
+  (green from 90% of the target, amber from 70%, else red) beside
+  astryx_component_avatar; the trends are poetry_area_chart and
+  poetry_line_chart, static and fit to their card, the prior period dashed
+  and the current one in the card's data colour, with a tooltip that names
+  the week and each series' figure. The tiles are three columns on a block
+  1200px wide or more, two from 768px, and fewer beside the card's own
+  minimum below that. The commentary is the original's end panel, 400px
+  with a divider and a complementary landmark named "What changed and
+  why", on a block wider than 1024px. On a narrower block the stylesheet
+  hides the panel and shows a second copy of the commentary at the top of
+  the content, above the scorecards: the commentary holds no control and
+  no id, so the hidden copy is inert, and the tab order follows the page.
+  The series wear the original's data colours under own-colors, the same
+  in both schemes, as the custom properties
+  --astryx-template-dashboard-scorecard-blue, -green, -purple and -orange
+  on the block. Its landmarks are a section's: the visible heading stays
+  an h1, and nothing is role="main" (put the block in your page's main).
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_dashboard_scorecard_controller.js
+  (identifier community--astryx-template-dashboard-scorecard). From the
+  original's registry/template-dashboard-scorecard/page.jsx as
+  @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-dashboard-scorecard (MIT, Copyright
+     (c) 2026 Meta Platforms, Inc.), meta/astryx:
+     registry/template-dashboard-scorecard/page.jsx as @astryxdesign/cli
+     0.7.23 ships it, its series colours from
+     packages/core/src/theme/dataTokens.stylex.ts at v0.7.22. The block is
+     its own size container, so the commentary folds and the tiles change
+     columns at the block's widths, not the window's. */
+  .astryx-template-dashboard-scorecard {
+    container-type: inline-size;
+    container-name: astryx-template-dashboard-scorecard;
+    --astryx-template-dashboard-scorecard-blue: #0171e3;
+    --astryx-template-dashboard-scorecard-green: #0b991f;
+    --astryx-template-dashboard-scorecard-purple: #6b1efd;
+    --astryx-template-dashboard-scorecard-orange: #eb6e00;
+    --astryx-template-dashboard-scorecard-prior: var(--muted-foreground);
+  }
+
+  /* A piece drawn for another period stays out of the page whatever
+     display the part gives itself. */
+  .astryx-template-dashboard-scorecard [data-astryx-template-dashboard-scorecard-when-period][hidden] {
+    display: none !important;
+  }
+
+  /* A legend's key: the original's solid square in its series' colour. */
+  .astryx-template-dashboard-scorecard-swatch {
+    fill: currentColor;
+    stroke-width: 0;
+  }
+  .astryx-template-dashboard-scorecard-swatch rect {
+    transform: scale(0.8333);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .astryx-template-dashboard-scorecard-blue { color: var(--astryx-template-dashboard-scorecard-blue); }
+  .astryx-template-dashboard-scorecard-green { color: var(--astryx-template-dashboard-scorecard-green); }
+  .astryx-template-dashboard-scorecard-purple { color: var(--astryx-template-dashboard-scorecard-purple); }
+  .astryx-template-dashboard-scorecard-orange { color: var(--astryx-template-dashboard-scorecard-orange); }
+  .astryx-template-dashboard-scorecard-prior { color: var(--astryx-template-dashboard-scorecard-prior); }
+
+  /* The scorecard's tiles: as many as fit a track of five of the value's
+     type sizes plus the tile's inset, half the row less half a gap at the
+     least (two to a row), two columns from 768px and three from 1200px. */
+  .astryx-template-dashboard-scorecard .astryx-template-dashboard-scorecard-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(5 * 1.25rem + 2 * calc(var(--spacing) * 5)), calc(50% - var(--spacing) * 2 / 2))), 1fr));
+  }
+  @container astryx-template-dashboard-scorecard (768px <= width < 1200px) {
+    .astryx-template-dashboard-scorecard .astryx-template-dashboard-scorecard-tiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @container astryx-template-dashboard-scorecard (width >= 1200px) {
+    .astryx-template-dashboard-scorecard .astryx-template-dashboard-scorecard-tiles {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  /* Below 768px a tile's change moves under its value when the two do
+     not fit side by side. */
+  @container astryx-template-dashboard-scorecard (width < 768px) {
+    .astryx-template-dashboard-scorecard .astryx-template-dashboard-scorecard-value-row {
+      flex-wrap: wrap;
+    }
+  }
+
+  /* The commentary: in the end panel beside the content on a block wider
+     than 1024px, folded in at the top of the content on a narrower one. */
+  .astryx-template-dashboard-scorecard-fold {
+    display: none;
+  }
+  @container astryx-template-dashboard-scorecard (width <= 1024px) {
+    .astryx-template-dashboard-scorecard-fold {
+      display: block;
+    }
+    .astryx-template-dashboard-scorecard [data-slot="astryx-component-layout-panel"] {
+      display: none;
+    }
+  }
+
+  /* The trend charts: the prior period a thin dashed line with no fill,
+     the current one a straight stroke with a soft fade under it, rules
+     and the hover line in the border colour, only the first, fourth,
+     eighth and last weeks named on the time axis. */
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-area"][data-key="prior"] {
+    fill: none;
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-area-stroke"][data-key="prior"],
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-line"][data-key="prior"] {
+    stroke-dasharray: 4 4;
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-area-stroke"],
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-line"] {
+    stroke-linejoin: miter;
+    stroke-linecap: butt;
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-grid"] line,
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-cursor"] {
+    stroke: var(--border);
+  }
+
+  /* The hover tooltip in the original's card: 12px in, the card's fill,
+     edge and corner, no shadow; the week in the muted text, each row a
+     swatch and "Name: value unit" in the 12px supporting text. */
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-content"] {
+    gap: calc(var(--spacing) * 1);
+    padding: calc(var(--spacing) * 3 - 1px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    box-shadow: none;
+    line-height: 1.25rem;
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-content"] > div:not([data-slot]) {
+    gap: calc(var(--spacing) * 1);
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-label"] {
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-indicator"] {
+    width: 7.5px;
+    height: 7.5px;
+    margin: 2.25px;
+    border-radius: 1.5px;
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-item"] > div:not([data-slot]) {
+    justify-content: flex-start;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-name"] {
+    color: inherit;
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-name"]::after {
+    content: ":\00a0";
+  }
+  .astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-value"] {
+    font-family: inherit;
+    font-weight: 400;
+    color: inherit;
+  }
+  .astryx-template-dashboard-scorecard-unit-k [data-slot="chart-tooltip-value"]::after {
+    content: "k";
+  }
+  .astryx-template-dashboard-scorecard-unit-pct [data-slot="chart-tooltip-value"]::after {
+    content: "%";
+  }
+source:
+  registry: "@astryx"
+  item: template-dashboard-scorecard
+  url: https://astryx.atmeta.com/shadcn/template-dashboard-scorecard.json
+  sha256: a54117f0860335a4ee2f472738682c5dabcf81a8034d9ea499cd671ba2ff7d29
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -6,7 +6,10 @@
 // control chooses the checked one, and closing the panel any other way puts
 // the radios back on the chosen value. A Close control only closes. A host's
 // own script in the panel chooses by dispatching
-// community--astryx-component-complex-selector:choose with { value, label }.
+// community--astryx-component-complex-selector:choose with { value, label }:
+// it commits and closes, as a choice does. With close: false as well it
+// commits (the hidden field, the trigger's label, the change event) and
+// leaves the panel open, the original's commit without its close.
 // A role="grid" in the panel takes the arrow keys across its cells, row by
 // row, Home and End to a row's ends (with Ctrl, the grid's), one tab stop.
 //
@@ -98,11 +101,12 @@ export default class extends Controller {
     this.#gridKeydown(event)
   }
 
+  // A host's choose commits, then closes unless it says close: false.
   #panelChoose(event) {
-    const { value, label } = event.detail ?? {}
+    const { value, label, close } = event.detail ?? {}
     if (value === undefined || value === null) return
     this.#commit(String(value), String(label ?? value))
-    this.#close()
+    if (close !== false) this.#close()
   }
 
   // --- the grid keys, after the original's useGridFocus ---

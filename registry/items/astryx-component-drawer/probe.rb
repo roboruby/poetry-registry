@@ -83,6 +83,28 @@ expect("the content starts one padding below the header, at the inline padding")
   box.call("p")[0, 2] == [17, 48]
 end
 expect("with motion reduced the panel arrives at once") { style.call("transitionDuration").split(",").all? { |duration| duration.strip == "0s" } }
+# The insets the panel publishes, read in its body: the layout's outer and
+# inner pairs, its own pair (999px when cleared), and the container's
+# block-start there.
+insets = lambda do
+  js(<<~JS)
+    (() => {
+      const body = #{panel}?.querySelector('[data-slot="drawer-body"]');
+      if (!body) return null;
+      const sample = document.createElement("div");
+      sample.style.position = "absolute";
+      body.append(sample);
+      const read = (name) => { sample.style.width = `var(${name}, 999px)`; return getComputedStyle(sample).width; };
+      const answer = ["outer-x", "outer-y", "inner-x", "inner-y", "own-outer-x", "own-outer-y"].map((name) => read(`--astryx-layout-padding-${name}`));
+      answer.push(read("--astryx-container-padding-block-start"));
+      sample.remove();
+      return answer;
+    })()
+  JS
+end
+expect("the panel publishes its 16px padding as the layout insets, clears a layout's own, and the body keeps them under its 0px block-start") do
+  soon.call { insets.call == %w[16px 16px 16px 16px 999px 999px 0px] }
+end
 hover "#{open_panel} #{close_button}"
 expect("a hover paints the close button with the foreground at 5%") { soon.call { part_style.call(close_button, "backgroundImage").include?("gradient") } }
 click "#{open_panel} #{close_button}"

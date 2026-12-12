@@ -1,0 +1,147 @@
+/* astryx-template-dashboard-scorecard - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-dashboard-scorecard (MIT, Copyright
+   (c) 2026 Meta Platforms, Inc.), meta/astryx:
+   registry/template-dashboard-scorecard/page.jsx as @astryxdesign/cli
+   0.7.23 ships it, its series colours from
+   packages/core/src/theme/dataTokens.stylex.ts at v0.7.22. The block is
+   its own size container, so the commentary folds and the tiles change
+   columns at the block's widths, not the window's. */
+.astryx-template-dashboard-scorecard {
+  container-type: inline-size;
+  container-name: astryx-template-dashboard-scorecard;
+  --astryx-template-dashboard-scorecard-blue: #0171e3;
+  --astryx-template-dashboard-scorecard-green: #0b991f;
+  --astryx-template-dashboard-scorecard-purple: #6b1efd;
+  --astryx-template-dashboard-scorecard-orange: #eb6e00;
+  --astryx-template-dashboard-scorecard-prior: var(--muted-foreground);
+}
+
+/* A piece drawn for another period stays out of the page whatever
+   display the part gives itself. */
+.astryx-template-dashboard-scorecard [data-astryx-template-dashboard-scorecard-when-period][hidden] {
+  display: none !important;
+}
+
+/* A legend's key: the original's solid square in its series' colour. */
+.astryx-template-dashboard-scorecard-swatch {
+  fill: currentColor;
+  stroke-width: 0;
+}
+.astryx-template-dashboard-scorecard-swatch rect {
+  transform: scale(0.8333);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.astryx-template-dashboard-scorecard-blue { color: var(--astryx-template-dashboard-scorecard-blue); }
+.astryx-template-dashboard-scorecard-green { color: var(--astryx-template-dashboard-scorecard-green); }
+.astryx-template-dashboard-scorecard-purple { color: var(--astryx-template-dashboard-scorecard-purple); }
+.astryx-template-dashboard-scorecard-orange { color: var(--astryx-template-dashboard-scorecard-orange); }
+.astryx-template-dashboard-scorecard-prior { color: var(--astryx-template-dashboard-scorecard-prior); }
+
+/* The scorecard's tiles: as many as fit a track of five of the value's
+   type sizes plus the tile's inset, half the row less half a gap at the
+   least (two to a row), two columns from 768px and three from 1200px. */
+.astryx-template-dashboard-scorecard .astryx-template-dashboard-scorecard-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(5 * 1.25rem + 2 * calc(var(--spacing) * 5)), calc(50% - var(--spacing) * 2 / 2))), 1fr));
+}
+@container astryx-template-dashboard-scorecard (768px <= width < 1200px) {
+  .astryx-template-dashboard-scorecard .astryx-template-dashboard-scorecard-tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@container astryx-template-dashboard-scorecard (width >= 1200px) {
+  .astryx-template-dashboard-scorecard .astryx-template-dashboard-scorecard-tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* Below 768px a tile's change moves under its value when the two do
+   not fit side by side. */
+@container astryx-template-dashboard-scorecard (width < 768px) {
+  .astryx-template-dashboard-scorecard .astryx-template-dashboard-scorecard-value-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* The commentary: in the end panel beside the content on a block wider
+   than 1024px, folded in at the top of the content on a narrower one. */
+.astryx-template-dashboard-scorecard-fold {
+  display: none;
+}
+@container astryx-template-dashboard-scorecard (width <= 1024px) {
+  .astryx-template-dashboard-scorecard-fold {
+    display: block;
+  }
+  .astryx-template-dashboard-scorecard [data-slot="astryx-component-layout-panel"] {
+    display: none;
+  }
+}
+
+/* The trend charts: the prior period a thin dashed line with no fill,
+   the current one a straight stroke with a soft fade under it, rules
+   and the hover line in the border colour, only the first, fourth,
+   eighth and last weeks named on the time axis. */
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-area"][data-key="prior"] {
+  fill: none;
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-area-stroke"][data-key="prior"],
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-line"][data-key="prior"] {
+  stroke-dasharray: 4 4;
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-area-stroke"],
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-line"] {
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-grid"] line,
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-cursor"] {
+  stroke: var(--border);
+}
+
+/* The hover tooltip in the original's card: 12px in, the card's fill,
+   edge and corner, no shadow; the week in the muted text, each row a
+   swatch and "Name: value unit" in the 12px supporting text. */
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-content"] {
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 3 - 1px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  box-shadow: none;
+  line-height: 1.25rem;
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-content"] > div:not([data-slot]) {
+  gap: calc(var(--spacing) * 1);
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-label"] {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-indicator"] {
+  width: 7.5px;
+  height: 7.5px;
+  margin: 2.25px;
+  border-radius: 1.5px;
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-item"] > div:not([data-slot]) {
+  justify-content: flex-start;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-name"] {
+  color: inherit;
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-name"]::after {
+  content: ":\00a0";
+}
+.astryx-template-dashboard-scorecard-chart [data-slot="chart-tooltip-value"] {
+  font-family: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+.astryx-template-dashboard-scorecard-unit-k [data-slot="chart-tooltip-value"]::after {
+  content: "k";
+}
+.astryx-template-dashboard-scorecard-unit-pct [data-slot="chart-tooltip-value"]::after {
+  content: "%";
+}
+

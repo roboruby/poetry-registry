@@ -1,19 +1,21 @@
 // Transfer list selector: the complex selector's trigger opening a transfer
 // list. This controller keeps the committed value:
 //
-// - immediate (the default): each move in the list commits at once. The
-//   trigger relabels, the posted name[] fields follow (with a change event
-//   a form hears) and community--astryx-component-transfer-list-selector:change
-//   fires with { value }, while the panel stays open. The list's applied
-//   value follows too, so closing the panel keeps the move;
+// - immediate (the default): each move in the list commits at once, through
+//   the complex selector's choose with { value, label, close: false }. The
+//   selector relabels its trigger and keeps the panel open, and the list
+//   takes the move as its committed value, so closing the panel keeps it;
 // - staged: the list's moves are a draft. Apply commits it through the
-//   complex selector (which relabels the trigger and closes the panel), and
-//   this controller then posts the value and dispatches the change event;
+//   complex selector (which relabels the trigger and closes the panel);
 //   Cancel and any other close drop the draft, as the list does itself;
+// - either way, the selector's change event is the commit: this controller
+//   then posts the value (with a change event a form hears) and dispatches
+//   community--astryx-component-transfer-list-selector:change with { value };
 // - while loading, a press on a row's Add or Remove, Add all or Clear moves
 //   nothing;
-// - a host sets the committed value by writing the value attribute, with no
-//   change event.
+// - a host sets the committed value by writing the value attribute: the
+//   list takes it and the same choose relabels the trigger, with no change
+//   event of this controller's.
 //
 // The panel moves to the end of body while open, so its events are heard on
 // the document and kept to the panel the trigger controls.
@@ -28,7 +30,6 @@ import { scopeOf, teardown } from "@poetry/controllers/helpers/scope"
 const LIST = "community--astryx-component-transfer-list"
 const SELECTOR = "community--astryx-component-complex-selector"
 const TRIGGER = '[data-slot="astryx-component-complex-selector"] [role="combobox"][aria-controls]'
-const TEXT = '[data-slot="astryx-component-complex-selector-text"]'
 const MOVES = "[data-astryx-component-transfer-list-action], [data-astryx-component-transfer-list-bulk]"
 
 export default class extends Controller {
@@ -39,15 +40,14 @@ export default class extends Controller {
   #value = []
   #ready = false
 
-  /** Listens for the list's moves, the selector's choice and a morph. */
+  /** Listens for the list's moves, the selector's commit and a morph. */
   connect() {
     this.#value = unique(this.valueValue)
     const scope = scopeOf(this)
     scope.listen(document, `${LIST}:change`, (event) => this.#moved(event))
     scope.listen(document, "click", (event) => this.#busyPress(event), { capture: true })
-    scope.listen(this.element, `${SELECTOR}:change`, () => this.#applied())
-    // The selector writes its own label back after a morph; this runs after it.
-    scope.listen(this.element, "turbo:morph-element", () => queueMicrotask(() => queueMicrotask(() => this.#show())))
+    scope.listen(this.element, `${SELECTOR}:change`, () => this.#committed())
+    scope.listen(this.element, "turbo:morph-element", () => queueMicrotask(() => this.#post()))
     this.#ready = true
   }
 
@@ -57,35 +57,49 @@ export default class extends Controller {
     teardown(this)
   }
 
-  /** A host's new value attribute shows at once, with no change event. */
+  /**
+   * A host's new value attribute: the list takes it as its value, then the
+   * selector's choose relabels the trigger and makes it the list's
+   * committed value. No change event of this controller's.
+   */
   valueValueChanged() {
     if (!this.#ready) return
 
     const next = unique(this.valueValue)
     if (same(next, this.#value)) return
     this.#value = next
+    this.#post()
     const list = this.#list()
-    if (list) {
-      setAttribute(list, `data-${LIST}-applied-value`, JSON.stringify(next))
-      setAttribute(list, `data-${LIST}-value-value`, JSON.stringify(next))
-    }
-    this.#show()
+    if (!list) return
+    setAttribute(list, `data-${LIST}-value-value`, JSON.stringify(next))
+    // The list reads its value attribute on a microtask; the choose comes
+    // after, so it carries the list's own value.
+    queueMicrotask(() => this.#choose(list, next))
   }
 
   // --- commits ---
 
-  // Immediate: a move in this selector's list commits it.
+  // Immediate: a move in this selector's list commits it, the panel left
+  // open.
   #moved(event) {
     if (this.commitValue !== "immediate" || !this.#inPanel(event.target)) return
 
     const next = unique(event.detail?.value)
-    if (!same(next, this.#value)) this.#commit(next)
+    if (!same(next, this.#value)) this.#choose(event.target, next)
   }
 
-  // Staged: the selector took Apply's choice; the list holds the value.
-  #applied() {
-    if (this.commitValue !== "staged") return
+  // The selector's choose, from inside the list: the value joined by
+  // commas, the trigger's words, and the panel left open.
+  #choose(list, next) {
+    const label = this.triggerLabelValue.replaceAll("%{count}", this.#number(next.length))
+    list.dispatchEvent(new CustomEvent(`${SELECTOR}:choose`, {
+      bubbles: true, detail: { value: next.join(","), label, close: false }
+    }))
+  }
 
+  // The selector committed (immediate's choose or staged's Apply): the
+  // list holds the value.
+  #committed() {
     const list = this.#list()
     if (!list) return
     let next
@@ -97,14 +111,11 @@ export default class extends Controller {
     if (!same(next, this.#value)) this.#commit(next)
   }
 
-  // The committed value: the list's applied value (so a close keeps it), the
-  // trigger's words and the posted fields, then the change events.
+  // The committed value: the posted fields, then the change events.
   #commit(next) {
     this.#value = next
     if (!same(this.valueValue, next)) this.valueValue = next
-    const list = this.#list()
-    if (list) setAttribute(list, `data-${LIST}-applied-value`, JSON.stringify(next))
-    this.#show()
+    this.#post()
     if (this.hasValuesTarget) this.valuesTarget.querySelector("input")?.dispatchEvent(new Event("change", { bubbles: true }))
     this.dispatch("change", { detail: { value: [...next] } })
   }
@@ -121,13 +132,6 @@ export default class extends Controller {
   }
 
   // --- the DOM, written only where it differs ---
-
-  #show() {
-    const text = this.element.querySelector(TEXT)
-    const label = this.triggerLabelValue.replaceAll("%{count}", this.#number(this.#value.length))
-    if (text && label && text.textContent !== label) text.textContent = label
-    this.#post()
-  }
 
   // The posted fields: a blank name[], then one per value in order.
   #post() {

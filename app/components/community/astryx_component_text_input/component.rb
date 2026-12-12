@@ -20,6 +20,12 @@ module Community
     # label, description or status of its own: the seat for a control that
     # composes this one.
     #
+    # live_status: true is the field's status seam: the field and this box
+    # render their status parts in <template>s (the box's glyph for each
+    # status, and the hidden "Invalid value" for an error with no message),
+    # and a host's script sets or clears the status by writing the field's
+    # status and message values.
+    #
     # Adapted from Astryx's TextInput (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/TextInput/TextInput.tsx at v0.7.22, the field
@@ -35,6 +41,9 @@ module Community
     # @example A required username with a warning
     #   <%= astryx_component_text_input(id: "username", name: "username", label: "Username", value: "admin", required: true,
     #                                   status: :warning, status_message: "This username is reserved") %>
+    #
+    # @example A status a host's script sets on the field's root
+    #   <%= astryx_component_text_input(id: "email", name: "email", label: "Email", live_status: true) %>
     class Component < Poetry::Core::Component
       helper :astryx_component_text_input
 
@@ -43,6 +52,7 @@ module Community
       STATUSES = %i[error warning success].freeze
       STATUS_VARIANTS = %i[attached detached tooltip].freeze
       GLYPHS = { error: :"circle-x", warning: :"triangle-alert", success: :"circle-check" }.freeze
+      FIELD = Community::AstryxComponentField::Component::CONTROLLER
 
       # The original's English, the default of each lookup.
       ENGLISH = {
@@ -63,7 +73,11 @@ module Community
             value :loading
             value :loading_text
           end
+          controller(FIELD) { target :edge, if: :live_status? }
         end
+        on(:status) { controller(FIELD) { target :glyph, if: :live_status? } }
+        on(:glyph_template) { controller(FIELD) { target :glyph_template } }
+        on(:fallback_template) { controller(FIELD) { target :status_template } }
         on :box do
           controller :"community--astryx-component-text-input" do
             target :box
@@ -122,6 +136,9 @@ module Community
       option :status_variant, :symbol, default: :attached,
                                        doc: "attached tucks the message under the field with a glyph inside it; detached " \
                                             "floats it below; tooltip shows only the glyph, a button that shows the message."
+      option :live_status, :boolean, default: false,
+                                     doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                          "message values (astryx-component-field's live_status:); not with labelled_by:."
 
       validates :size, inclusion: { in: SIZES }
       validates :type, inclusion: { in: TYPES }
@@ -145,6 +162,11 @@ module Community
       part "astryx-component-text-input-status", "The status glyph (a button with the tooltip variant)"
       part "astryx-component-text-input-error-message", "An error with no message: the words for assistive technology only"
       part "astryx-component-text-input-announcement", "The polite region that announces a busy start"
+      part "astryx-component-text-input-glyph-template", "With live_status: the status glyph of one status, which the field's " \
+                                                         "controller stamps in the glyph's place",
+           states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) },
+                     "data-plain" => "the tooltip variant's glyph for a status with no message" }
+      part "astryx-component-text-input-fallback-template", "With live_status: the hidden words of an error with no message"
 
       # The field round the control, or the control alone with labelled_by:.
       # @api private
@@ -176,6 +198,10 @@ module Community
       # @api private
       def disabled_message? = disabled && disabled_message.present?
 
+      # Whether the field's status seam is on: never for the box alone.
+      # @api private
+      def live_status? = live_status && !lone?
+
       private
 
       def lone? = labelled_by.present?
@@ -183,19 +209,21 @@ module Community
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id: input_id, label:, label_hidden:, description:, required:, optional:, label_tooltip:, disabled:,
-          status:, status_message:, status_variant:
+          status:, status_message:, status_variant:, live_status: live_status?
         )
       end
 
       def control
-        parts = [ disabled_message? ? tooltip_box : box, error_message, announcement, disabled_reason ]
+        parts = [ disabled_message? ? tooltip_box : box, error_message, fallback_template, announcement, disabled_reason ]
         element_tag(:div, safe_join(parts.compact), **root_attributes)
       end
 
       # The box: the icon, the input, the spinner, the clear button and the
-      # status glyph, 8px apart.
+      # status glyph, 8px apart; with live_status: each status's glyph in a
+      # template behind them.
       def box(extra = {})
-        inner = safe_join([ icon, input_tag, spinner, clear_button, status_glyph ].compact)
+        glyph = status_glyph(status, status_message) if status
+        inner = safe_join([ icon, input_tag, spinner, clear_button, glyph, *glyph_templates ].compact)
         element_tag(:div, inner, **Poetry::Core::HTML::Attributes.merged(element_attributes(:box), extra).symbolize_keys)
       end
 
@@ -259,7 +287,19 @@ module Community
       def error_message
         return unless bare_error?
 
+        fallback_words
+      end
+
+      def fallback_words
         element_tag(:span, say(:error_fallback), **element_attributes(:error_message, { "id" => "#{input_id}-status" }))
+      end
+
+      # With live_status: the hidden words of an error with no message, for
+      # the field's controller to stamp.
+      def fallback_template
+        return unless live_status?
+
+        element_tag(:template, fallback_words, **element_attributes(:fallback_template, { "data-status" => "fallback" }))
       end
 
       # The busy spinner: decorative, the announcement speaks for it.
@@ -286,22 +326,44 @@ module Community
       # The status glyph inside the field: plain beside an attached message,
       # a button that shows the message for the tooltip variant, none for a
       # detached one.
-      def status_glyph
-        return unless status && status_variant.to_sym != :detached
+      def status_glyph(type, message)
+        return if status_variant.to_sym == :detached
 
-        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(status.to_sym)))
-        if status_variant.to_sym == :tooltip && status_message.present?
-          return element_tag(:span, status_tip(glyph), **element_attributes(:status, { "data-status" => status.to_s }))
+        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(type.to_sym)))
+        if status_variant.to_sym == :tooltip && message.present?
+          return element_tag(:span, status_tip(type, glyph, message), **element_attributes(:status, { "data-status" => type.to_s }))
         end
 
-        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => status.to_s, "aria-hidden" => "true" }))
+        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => type.to_s, "aria-hidden" => "true" }))
       end
 
-      def status_tip(glyph)
+      def status_tip(type, glyph, message)
         render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, content_class: "astryx-component-tooltip")) do |tip|
-          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(status.to_sym)) { glyph }
-          status_message
+          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(type.to_sym)) { glyph }
+          message
         end
+      end
+
+      # With live_status: each status's glyph in a template, for the field's
+      # controller to stamp. The tooltip variant's glyph is a button whose
+      # tooltip takes the message the controller writes in; beside it, the
+      # plain glyph for a status with no message.
+      def glyph_templates
+        return [] unless live_status? && status_variant.to_sym != :detached
+
+        STATUSES.flat_map do |type|
+          if status_variant.to_sym == :tooltip
+            words = element_tag(:span, type.to_s, "data-astryx-component-field-message" => "")
+            [ glyph_template(type, status_glyph(type, words)), glyph_template(type, status_glyph(type, nil), plain: true) ]
+          else
+            [ glyph_template(type, status_glyph(type, nil)) ]
+          end
+        end
+      end
+
+      def glyph_template(type, glyph, plain: false)
+        attrs = { "data-status" => type.to_s, "data-plain" => ("" if plain) }.compact
+        element_tag(:template, glyph, **element_attributes(:glyph_template, attrs))
       end
 
       def disabled_reason

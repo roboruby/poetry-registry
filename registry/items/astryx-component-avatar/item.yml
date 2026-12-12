@@ -14,7 +14,9 @@ docs: >-
   by the item's Stimulus controller
   (app/javascript/controllers/community/astryx_component_avatar_controller.js,
   wired only on an avatar with a photo), so the layer under it shows; both
-  photos load at once, and the initials show until a photo arrives. size: is xsm, sm, md, lg or xl (20,
+  photos load at once, and the initials are drawn only where no photo
+  shows: not while a photo loads or shows (a see-through one shows the
+  plate), but once every photo has failed. size: is xsm, sm, md, lg or xl (20,
   24, 36, 48 and 128px) or one of the pixel sizes 16, 20, 24, 28, 32, 36,
   40, 48, 60, 64, 72, 96, 128, 144 and 180; the initials are 40% of it.
   shape: is circle (the default), rounded (the theme's --radius-md) or
@@ -114,6 +116,16 @@ css: |
     .astryx-component-avatar-face [data-slot="avatar-fallback"] {
       background-color: var(--secondary);
       color: var(--foreground);
+    }
+    /* The original draws its initials or silhouette only where no photo
+       stands: while a photo shows (or loads) the layer under it is not
+       drawn, so a see-through photo shows the plate and not the letters.
+       A photo the controller hides lifts the rule, and the layer shows.
+       The second photo is drawn over the initials, which are not drawn
+       under it either. */
+    .astryx-component-avatar-face [data-slot="avatar-fallback"]:has(~ [data-slot="avatar-image"]:not([hidden])),
+    .astryx-component-avatar-face [data-slot="avatar-fallback"] > :is(.astryx-component-avatar-initials, .astryx-component-avatar-icon):has(~ .astryx-component-avatar-fallback-image:not([hidden])) {
+      visibility: hidden;
     }
     .astryx-component-avatar-initials {
       font-size: calc(var(--astryx-component-avatar-size) * 0.4);
