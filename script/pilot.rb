@@ -31,6 +31,10 @@ module Pilot
     Array.from(document.querySelectorAll("video")).every((video) => video.readyState >= 2 || video.networkState === 0)
   JS
 
+  # The page's scripts have run (module scripts run before DOMContentLoaded)
+  # and its load event has fired.
+  LOADED = %(document.readyState === "complete")
+
   module_function
 
   # The items that carry a demo, by name.
@@ -167,7 +171,14 @@ module Pilot
   # Waits until the page is quiet: the network idle, every image and video
   # of +document+ (the page, or a frame it holds) loaded, then a moment
   # for a module's mount, a font's swap, a video's loading mark.
+  #
+  # It first waits for the load event (up to 60 s): a visit can return
+  # while the page is still "interactive", before its module scripts have
+  # run, and a controller that writes accessibility state on connect would
+  # then be audited before it ran. A page that never completes is waited
+  # for and let through, as before.
   def settle(page, problems, document: page)
+    120.times.any? { document.evaluate(LOADED) || (sleep(0.5) && false) }
     begin
       page.network.wait_for_idle(timeout: 20)
     rescue Ferrum::TimeoutError
