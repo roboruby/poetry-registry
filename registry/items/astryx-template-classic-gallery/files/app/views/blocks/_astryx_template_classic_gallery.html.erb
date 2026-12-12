@@ -1,0 +1,95 @@
+<%# poetry:block title="Classic Gallery" description="A centred intro, a heading, a paragraph and filter tabs, over a uniform grid of rounded 3:2 image tiles at least 260px wide. A tab narrows the grid in place to its category, and the grid closes up round the tiles it hides." keywords="gallery, images, photos, portfolio, grid, filter, tabs, categories, media, tiles" %>
+<%# Adapted from Astryx's template-classic-gallery (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the words and the
+    images below with your own, each image's category being the value of
+    the tab that shows it. It fills its container's height and scrolls
+    inside it: render it in a box that has one.
+
+    Locals: id (unique on the page; "classic-gallery" by default). %>
+<%
+  id = local_assigns.fetch(:id, "classic-gallery")
+  controller = "community--astryx-template-classic-gallery"
+
+  title = "Make every day a little more delightful, one detail at a time."
+  intro = "We believe the smallest details are the ones that matter most. A little color, a thoughtful touch, " \
+          "a moment that catches your eye and makes you pause; that's what turns an ordinary day into something worth remembering."
+
+  # The filter tabs. "all" shows every image; any other value shows the
+  # images of that category.
+  filters = [
+    { value: "all", label: "All" },
+    { value: "lifestyle", label: "Lifestyle" },
+    { value: "scene", label: "Scenery" },
+    { value: "home", label: "Home" }
+  ]
+  # The tab chosen when the page loads.
+  filter = "all"
+
+  # A soft grey picture with a frame mark, drawn inline so nothing loads:
+  # every image shows it until you give it a photo's address.
+  placeholder = "data:image/svg+xml," + ERB::Util.url_encode(
+    %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">) +
+    %(<rect width="400" height="300" fill="#808080" fill-opacity="0.12"/>) +
+    %(<g transform="translate(200 150)" fill="none" stroke="#808080" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">) +
+    %(<rect x="-44" y="-44" width="88" height="88" rx="16"/>) +
+    %(<circle cx="18" cy="-18" r="2.5" fill="#808080" fill-opacity="0.55" stroke="none"/>) +
+    %(<path d="M-34 30 L-8 0 L10 18 L20 8 L34 24"/></g></svg>)
+  )
+
+  # The images, in the order the grid shows them.
+  images = [
+    { src: placeholder, alt: "Moody scene landscape", category: "scene" },
+    { src: placeholder, alt: "Moody lifestyle portrait", category: "lifestyle" },
+    { src: placeholder, alt: "Moody home interior", category: "home" },
+    { src: placeholder, alt: "Moody scene vista", category: "scene" },
+    { src: placeholder, alt: "Moody lifestyle scene", category: "lifestyle" },
+    { src: placeholder, alt: "Moody lifestyle horizontal", category: "lifestyle" },
+    { src: placeholder, alt: "Moody scene vertical", category: "scene" },
+    { src: placeholder, alt: "Moody home vertical", category: "home" },
+    { src: placeholder, alt: "Moody home horizontal", category: "home" },
+    { src: placeholder, alt: "Moody scene vertical", category: "scene" }
+  ]
+%>
+<%= tag.div(id: id, class: "astryx-template-classic-gallery astryx-component-aspect-ratio flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-classic-gallery", controller: controller,
+                    action: "community--astryx-component-tab-list:change->#{controller}#filter" }) do %>
+  <%= astryx_component_layout(height: :fill) do %>
+    <%= astryx_component_layout_content(padding: 0) do %>
+      <%= astryx_component_center(axis: :horizontal) do %>
+        <%= astryx_component_v_stack(gap: 8, padding_inline: 6, padding_block: 8, class: "w-full max-w-[1200px]") do %>
+          <%# The intro: the heading, its paragraph and the filter tabs, centred in 680px. %>
+          <%= astryx_component_center(axis: :horizontal) do %>
+            <%= astryx_component_section(variant: :transparent, padding: 0, class: "max-w-[680px]") do %>
+              <%= astryx_component_v_stack(gap: 4, h_align: :center, class: "text-center") do %>
+                <%= astryx_component_v_stack(gap: 2, h_align: :center) do %>
+                  <%= astryx_component_heading(level: 1, accessibility_level: 2) { title } %>
+                  <%= astryx_component_text(color: :secondary) { intro } %>
+                <% end %>
+                <%= astryx_component_tab_list(value: filter, id: "#{id}-filters") do |list| %>
+                  <% filters.each do |tab| %>
+                    <%= list.tab(value: tab[:value], label: tab[:label]) %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%# The grid: every image is rendered, those outside the chosen category hidden. %>
+          <%= astryx_component_grid(columns: { min_width: 260, repeat: :fit }, gap: 4, id: "#{id}-grid") do %>
+            <% images.each do |image| %>
+              <%= poetry_aspect_ratio(ratio: "3/2", class: "astryx-component-aspect-ratio-cover rounded-xl",
+                                      hidden: filter != "all" && image[:category] != filter,
+                                      data: { "#{controller}-target": "tile", astryx_template_classic_gallery_category: image[:category] }) do %>
+                <%= tag.img(src: image[:src], alt: image[:alt]) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

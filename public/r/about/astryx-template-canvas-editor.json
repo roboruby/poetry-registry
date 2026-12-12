@@ -1,0 +1,84 @@
+{
+  "name": "astryx-template-canvas-editor",
+  "type": "registry:block",
+  "title": "Canvas Editor",
+  "description": "Layered artboard workspace: document tabs over a layer rail, a fixed-size frame you zoom on a muted backdrop, and an inspector of position, type, and filter fields that retargets to the selected layer. Objects hold a coordinate rather than reflowing, so moving one never moves another.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-layout-footer",
+    "astryx-component-layout-panel",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-center",
+    "astryx-component-section",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-visually-hidden",
+    "astryx-component-more-menu",
+    "astryx-component-dropdown-menu",
+    "astryx-component-item",
+    "astryx-component-list",
+    "astryx-component-tree-list",
+    "astryx-component-segmented-control",
+    "astryx-component-resize-handle",
+    "astryx-component-toolbar",
+    "astryx-component-selector",
+    "astryx-component-number-input",
+    "astryx-component-text-input",
+    "astryx-component-text-area",
+    "astryx-component-slider",
+    "astryx-component-thumbnail",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-card",
+    "astryx-component-divider",
+    "astryx-component-aspect-ratio",
+    "astryx-component-popover",
+    "astryx-component-tooltip",
+    "astryx-component-toast",
+    "aspect-ratio",
+    "button",
+    "card",
+    "dropdown-menu",
+    "icon",
+    "popover",
+    "separator",
+    "toast",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "18c7ecdd2b05",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-canvas-editor",
+      "url": "https://astryx.atmeta.com/shadcn/template-canvas-editor.json",
+      "sha256": "79a6e490bd0b8005374c007a52bd453e50be8299fef33449bbe894918c74113d",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-canvas-editor.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's canvas editor page, framed at a fixed height as a page would give it, with the toaster its toasts land in. Below 540px the frame scrolls sideways: the block opens at 40%, and a narrower canvas would open it at 25% (the probe narrows it to see that). %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"w-full min-w-0 overflow-x-auto\" tabindex=\"0\" role=\"region\" aria-label=\"Canvas editor\">\n    <div class=\"h-[640px] w-full min-w-135 overflow-hidden rounded-xl border\" id=\"canvas-editor-frame\">\n      <%= render \"blocks/astryx_template_canvas_editor\", id: \"canvas-editor\" %>\n    </div>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_canvas_editor_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_canvas_editor_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_canvas_editor.html.erb",
+      "target": "app/views/blocks/_astryx_template_canvas_editor.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the documents, the layers and the photo at the top of app/views/blocks/_astryx_template_canvas_editor.html.erb with your own (photo_src is the original's grey placeholder; point it at your image's URL), and replace each demo control's data-action (Undo, Redo, the three Add buttons, Per side, Per corner and the two Flip buttons, which read data-astryx-template-canvas-editor-toast) with your own. Render it inside a box with a height, render \"blocks/astryx_template_canvas_editor\", id: \"canvas-editor\" (unique on the page): it fills that height, as the original fills the window. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The header is the more menu (the menu bar folded into File, Edit, View, Object and Help sub-menus), the document tabs (an item per document, its close shown on hover and on the open one, a plus to add \"Untitled 2\" and on), the fixed \"Saved · 2 min ago\" note and the Export menu. The rail (216px, 176 to 320, a resize handle) holds Layers and Library over the layer tree, whose rows select a layer and carry its lock; the canvas is a muted backdrop holding the 1080 x 1920 artboard scaled by the zoom (25%, 40%, 60%, 100%: the tool bar's selector and the View menu's Zoom rows hold one value), with the floating tool bar under it; the inspector (288px, 264 to 400) renders every layer's fields on the server and shows the selected layer's: Layout, Layer, Styles and Transforms, then Text for a text layer (its fields restyle the poster's copy of it) or Image and Filters for the photo (the filters repaint it). The artboard's layers keep their coordinates as values: the poster lays its text out in one column, as the original's does. When the block's own width is 1099px or less the inspector folds away, at 839px or less the rail too, and when the header is 431px or less the save note leaves the screen (not the accessibility tree); a canvas too narrow for 40% opens at the largest zoom step that fits. The View menu's rows show and hide the rail, the inspector and the tools, and Dark puts the dark scheme on the block. Its landmarks are a section's, not a page's: the visually hidden heading \"Canvas editor\" is an h2, the poster's headline an h3, and nothing is role=\"main\" (put the block in your page's main). The poster's face is Anton, then Haettenschweiler, Impact and Arial Narrow: no font is bundled. Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_canvas_editor_controller.js (identifier community--astryx-template-canvas-editor). From the original's registry/template-canvas-editor/page.tsx as @astryxdesign/cli 0.7.23 ships it."
+}

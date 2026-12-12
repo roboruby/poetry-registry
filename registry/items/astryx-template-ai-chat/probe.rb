@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
-# The block at rest shows the transcript beside the artifact panel. The
+# The block at rest shows the transcript beside the artifact panel, at its
+# newest message with the pill hidden once the layout has measured the
+# composer's dock, its rows a balanced list in the spacious layout. The
 # panel's close button hides the panel and its handle and moves focus to
 # the card in the transcript, which shows them again. The handle's arrows
 # size the panel. The Ask and Edit rows switch the composer's hint and the
@@ -28,6 +30,27 @@ width = ->(selector) { js("document.querySelector(#{selector.to_json}).getBoundi
 viewport = "#{block} [data-slot='message-scroller-viewport']"
 to_end = -> { js("(() => { const view = document.querySelector(#{viewport.to_json}); return view.scrollHeight - view.scrollTop - view.clientHeight; })()").to_f }
 toasts = -> { js("Array.from(document.querySelectorAll('#poetry-toaster [data-slot=\"toast\"]')).map((toast) => toast.innerText.trim())") }
+layout = "#{block} [data-slot='astryx-component-chat-layout']"
+pill = "#{layout} [data-slot='astryx-component-chat-layout-scroll-button']"
+# The dock's height as the layout wrote it, and as measured.
+dock = lambda do
+  js(<<~JS)
+    (() => {
+      const layout = document.querySelector(#{layout.to_json});
+      const dock = layout.querySelector("[data-slot='astryx-component-chat-layout-dock']");
+      return [layout.style.getPropertyValue("--astryx-component-chat-layout-dock"), `${Math.round(dock.getBoundingClientRect().height)}px`];
+    })()
+  JS
+end
+# The rows' gap, sides and top padding.
+rows = lambda do
+  js(<<~JS)
+    (() => {
+      const style = getComputedStyle(document.querySelector(#{"#{layout} [data-slot='message-scroller-content']".to_json}));
+      return [style.rowGap, style.paddingInlineStart, style.paddingTop];
+    })()
+  JS
+end
 
 # --- the panel -------------------------------------------------------------
 
@@ -35,7 +58,15 @@ expect("at rest the panel and its handle show beside the transcript") do
   soon.call { visible?(panel) && visible?(handle) && attr(block, "data-artifact") == "open" }
 end
 expect("the panel opens 640px wide") { (width.(panel) - 640).abs < 1 }
-expect("the transcript opens at its newest message") { soon.call { to_end.call < 2 } }
+expect("the layout measures its dock, taller than the 144px it assumes before") do
+  soon.call { dock.call.then { |written, measured| written == measured && measured.to_i > 144 } }
+end
+expect("the transcript opens at its end, within 2px, with the pill hidden") do
+  soon.call { to_end.call <= 2 && attr(pill, "data-active") == "false" && !attr(pill, "inert").nil? }
+end
+expect("its rows are the original's balanced list in the spacious layout: 16px apart, 32px at the sides") do
+  rows.call == %w[16px 32px 16px]
+end
 
 click("#{panel} button[aria-label='Close document']")
 expect("Close document hides the panel and its handle") do

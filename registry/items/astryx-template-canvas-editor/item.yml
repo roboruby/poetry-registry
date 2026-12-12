@@ -1,0 +1,339 @@
+name: astryx-template-canvas-editor
+type: registry:block
+title: Canvas Editor
+description: "Layered artboard workspace: document tabs over a layer rail, a fixed-size frame you zoom on a muted backdrop, and an inspector of position, type, and filter fields that retargets to the selected layer. Objects hold a coordinate rather than reflowing, so moving one never moves another."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-layout-footer
+  - astryx-component-layout-panel
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-center
+  - astryx-component-section
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-visually-hidden
+  - astryx-component-more-menu
+  - astryx-component-dropdown-menu
+  - astryx-component-item
+  - astryx-component-list
+  - astryx-component-tree-list
+  - astryx-component-segmented-control
+  - astryx-component-resize-handle
+  - astryx-component-toolbar
+  - astryx-component-selector
+  - astryx-component-number-input
+  - astryx-component-text-input
+  - astryx-component-text-area
+  - astryx-component-slider
+  - astryx-component-thumbnail
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-card
+  - astryx-component-divider
+  - astryx-component-aspect-ratio
+  - astryx-component-popover
+  - astryx-component-tooltip
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the documents, the
+  layers and the photo at the top of
+  app/views/blocks/_astryx_template_canvas_editor.html.erb with your own
+  (photo_src is the original's grey placeholder; point it at your image's
+  URL), and replace each demo control's data-action (Undo, Redo, the three
+  Add buttons, Per side, Per corner and the two Flip buttons, which read
+  data-astryx-template-canvas-editor-toast) with your own. Render it inside
+  a box with a height, render "blocks/astryx_template_canvas_editor", id:
+  "canvas-editor" (unique on the page): it fills that height, as the
+  original fills the window. The page's poetry_toaster(class:
+  "astryx-component-toast astryx-component-button", position:
+  :"bottom-right", limit: 5, hotkey: "F6") shows its toasts. The header is
+  the more menu (the menu bar folded into File, Edit, View, Object and Help
+  sub-menus), the document tabs (an item per document, its close shown on
+  hover and on the open one, a plus to add "Untitled 2" and on), the fixed
+  "Saved · 2 min ago" note and the Export menu. The rail (216px, 176 to
+  320, a resize handle) holds Layers and Library over the layer tree, whose
+  rows select a layer and carry its lock; the canvas is a muted backdrop
+  holding the 1080 x 1920 artboard scaled by the zoom (25%, 40%, 60%,
+  100%: the tool bar's selector and the View menu's Zoom rows hold one
+  value), with the floating tool bar under it; the inspector (288px, 264
+  to 400) renders every layer's fields on the server and shows the
+  selected layer's: Layout, Layer, Styles and Transforms, then Text for a
+  text layer (its fields restyle the poster's copy of it) or Image and
+  Filters for the photo (the filters repaint it). The artboard's layers
+  keep their coordinates as values: the poster lays its text out in one
+  column, as the original's does. When the block's own width is 1099px or
+  less the inspector folds away, at 839px or less the rail too, and when
+  the header is 431px or less the save note leaves the screen (not the
+  accessibility tree); a canvas too narrow for 40% opens at the largest
+  zoom step that fits. The View menu's rows show and hide the rail, the
+  inspector and the tools, and Dark puts the dark scheme on the block.
+  Its landmarks are a section's, not a page's: the visually hidden heading
+  "Canvas editor" is an h2, the poster's headline an h3, and nothing is
+  role="main" (put the block in your page's main). The poster's face is
+  Anton, then Haettenschweiler, Impact and Arial Narrow: no font is
+  bundled. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_canvas_editor_controller.js
+  (identifier community--astryx-template-canvas-editor). From the
+  original's registry/template-canvas-editor/page.tsx as
+  @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-canvas-editor (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-canvas-editor/
+     page.tsx as @astryxdesign/cli 0.7.23 ships it. The block is its own
+     size container, so the panels fold at the original's widths measured
+     on the block, not the window. */
+  .astryx-template-canvas-editor {
+    container-type: inline-size;
+    container-name: astryx-template-canvas-editor;
+  }
+  .astryx-template-canvas-editor-surface,
+  .astryx-template-canvas-editor-surface > *,
+  .astryx-template-canvas-editor-backdrop,
+  .astryx-template-canvas-editor-backdrop > * {
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* The header: 4px round a 28px row, the save note folding when the
+     strip could not hold one tab beside it. */
+  .astryx-template-canvas-editor-header {
+    container-type: inline-size;
+    container-name: astryx-template-canvas-editor-header;
+  }
+  .astryx-template-canvas-editor-tabs {
+    min-width: 0;
+    flex-shrink: 1;
+    scrollbar-width: none;
+    max-width: max(112px, calc(100cqw - 320px));
+  }
+  .astryx-template-canvas-editor-tab {
+    flex: 0 1 164px;
+    width: 164px;
+    min-width: 96px;
+    gap: 6px;
+    padding-inline-end: 4px;
+  }
+  .astryx-template-canvas-editor .astryx-template-canvas-editor-tab[data-selected] {
+    background-color: var(--muted);
+  }
+  @media (hover: hover) {
+    .astryx-template-canvas-editor .astryx-template-canvas-editor-tab:not([data-selected]):hover {
+      background-color: var(--muted);
+    }
+  }
+  .astryx-template-canvas-editor-tab .astryx-template-canvas-editor-tab-icon {
+    color: var(--muted-foreground);
+  }
+  .astryx-template-canvas-editor-tab[data-selected] .astryx-template-canvas-editor-tab-icon {
+    color: var(--foreground);
+  }
+  .astryx-template-canvas-editor-tab-rule {
+    height: 16px;
+    align-self: center;
+    flex-shrink: 0;
+  }
+  .astryx-template-canvas-editor-tab[data-selected] + .astryx-template-canvas-editor-tab-rule,
+  .astryx-template-canvas-editor-tab-rule:has(+ .astryx-template-canvas-editor-tab[data-selected]) {
+    visibility: hidden;
+  }
+  @container astryx-template-canvas-editor-header (max-width: 431.98px) {
+    .astryx-template-canvas-editor-save-note {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+
+  /* An action inside a 28px row: an icon you click, pulled into the row. */
+  .astryx-template-canvas-editor .astryx-template-canvas-editor-action {
+    margin: -4px;
+    color: var(--muted-foreground);
+  }
+  @media (hover: hover) {
+    .astryx-template-canvas-editor .astryx-template-canvas-editor-action:hover {
+      color: var(--foreground);
+    }
+  }
+  /* The close and the lock fade in where the pointer or focus already is,
+     and stay on the open tab and on a locked layer. */
+  .astryx-template-canvas-editor-tab-close,
+  .astryx-template-canvas-editor-lock {
+    opacity: 0;
+    transition: opacity 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-template-canvas-editor-tab:is([data-selected], :hover, :focus-within) .astryx-template-canvas-editor-tab-close,
+  .astryx-template-canvas-editor-lock:is([data-locked], :focus-visible),
+  [data-slot="astryx-component-tree-list-row"]:hover .astryx-template-canvas-editor-lock,
+  [role="treeitem"]:focus-visible > * > [data-slot="astryx-component-tree-list-row"] .astryx-template-canvas-editor-lock {
+    opacity: 1;
+  }
+  .astryx-template-canvas-editor-lock[data-locked] .astryx-template-canvas-editor-unlocked-icon,
+  .astryx-template-canvas-editor-lock:not([data-locked]) .astryx-template-canvas-editor-locked-icon,
+  [aria-checked="true"] > .astryx-template-canvas-editor-unlocked-icon,
+  [aria-checked="false"] > .astryx-template-canvas-editor-locked-icon {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-template-canvas-editor-tab-close,
+    .astryx-template-canvas-editor-lock {
+      transition: none;
+    }
+  }
+
+  /* The menu button's panel is 280px, so the sub-menus' chevrons sit at
+     its far edge. */
+  [data-slot="dropdown-menu-content"]:has([data-astryx-template-canvas-editor-menu]) {
+    --astryx-component-dropdown-menu-width: 280px;
+  }
+
+  /* The canvas: the artboard, scaled from its native 1080 x 1920, centred
+     on the muted backdrop and scrolling when it is larger. */
+  .astryx-template-canvas-editor-stage {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    height: max-content;
+    min-height: 100%;
+  }
+  .astryx-template-canvas-editor .astryx-template-canvas-editor-artboard {
+    width: calc(1080px * var(--astryx-template-canvas-editor-scale, 0.4));
+    height: calc(1920px * var(--astryx-template-canvas-editor-scale, 0.4));
+    flex-shrink: 0;
+    margin: auto;
+    overflow: clip;
+  }
+  .astryx-template-canvas-editor-artboard-content {
+    display: block;
+  }
+  .astryx-template-canvas-editor .astryx-template-canvas-editor-poster {
+    width: 1080px;
+    transform: scale(var(--astryx-template-canvas-editor-scale, 0.4));
+    transform-origin: top left;
+  }
+  .astryx-template-canvas-editor .astryx-template-canvas-editor-text-layers {
+    position: absolute;
+    inset: 0;
+    padding: 56px;
+    gap: 24px;
+  }
+  .astryx-template-canvas-editor-text-layers[data-align-y="center"] { justify-content: center; }
+  .astryx-template-canvas-editor-text-layers[data-align-y="end"] { justify-content: flex-end; }
+  .astryx-template-canvas-editor .astryx-template-canvas-editor-type {
+    font-size: var(--astryx-template-canvas-editor-size);
+    letter-spacing: var(--astryx-template-canvas-editor-tracking);
+    line-height: var(--astryx-template-canvas-editor-line);
+    color: var(--astryx-template-canvas-editor-color);
+    -webkit-text-stroke: var(--astryx-template-canvas-editor-stroke, 0px) var(--astryx-template-canvas-editor-color);
+    margin: 0;
+  }
+  .astryx-template-canvas-editor .astryx-template-canvas-editor-headline {
+    font-family: Anton, Haettenschweiler, Impact, "Arial Narrow", sans-serif;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  .astryx-template-canvas-editor-type[data-align="start"] { text-align: start; }
+  .astryx-template-canvas-editor-type[data-align="center"] { text-align: center; }
+  .astryx-template-canvas-editor-type[data-align="end"] { text-align: end; }
+  .astryx-template-canvas-editor-type[data-align="justify"] { text-align: justify; }
+  .astryx-template-canvas-editor-type[data-case="none"] { text-transform: none; }
+  .astryx-template-canvas-editor-type[data-case="capitalize"] { text-transform: capitalize; }
+  .astryx-template-canvas-editor-type[data-case="uppercase"] { text-transform: uppercase; }
+  .astryx-template-canvas-editor-type[data-case="lowercase"] { text-transform: lowercase; }
+  .astryx-template-canvas-editor-type[data-decoration="none"] { text-decoration-line: none; }
+  .astryx-template-canvas-editor-type[data-decoration="underline"] { text-decoration-line: underline; }
+  .astryx-template-canvas-editor-type[data-decoration="line-through"] { text-decoration-line: line-through; }
+  .astryx-template-canvas-editor-type[data-slant="italic"] { font-style: italic; }
+
+  /* The floating tool bar: its rules run the bar's height less 4px. */
+  .astryx-template-canvas-editor .astryx-template-canvas-editor-tool-rule {
+    align-self: stretch;
+    height: auto;
+    margin-block: 4px;
+  }
+  .astryx-template-canvas-editor-zoom {
+    width: 92px;
+    margin-inline-end: 8px;
+  }
+
+  /* A colour chip: a diagonal while unset, the colour once set. */
+  .astryx-template-canvas-editor-swatch {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 1px solid color-mix(in oklab, var(--foreground) 20%, transparent);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 45%, color-mix(in oklab, var(--foreground) 20%, transparent) 45% 55%, transparent 55%);
+  }
+  .astryx-template-canvas-editor-swatch[data-filled] {
+    background-image: none;
+    background-color: var(--astryx-template-canvas-editor-swatch);
+  }
+  .astryx-template-canvas-editor-swatch:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .astryx-template-canvas-editor-swatch-panel {
+    --astryx-component-popover-width: 248px;
+  }
+
+  /* An axis field names itself with its letter, where the original draws
+     one in the start icon's place. */
+  .astryx-template-canvas-editor-glyph [data-slot="astryx-component-number-input-box"]::before {
+    flex-shrink: 0;
+    width: 16px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .astryx-template-canvas-editor-glyph-x [data-slot="astryx-component-number-input-box"]::before { content: "X" / ""; }
+  .astryx-template-canvas-editor-glyph-y [data-slot="astryx-component-number-input-box"]::before { content: "Y" / ""; }
+  .astryx-template-canvas-editor-glyph-w [data-slot="astryx-component-number-input-box"]::before { content: "W" / ""; }
+  .astryx-template-canvas-editor-glyph-h [data-slot="astryx-component-number-input-box"]::before { content: "H" / ""; }
+  /* A field in an inspector row gives up its width to the row. */
+  .astryx-template-canvas-editor-inspector [data-slot="astryx-component-field-control"] {
+    min-width: 0;
+  }
+  .astryx-template-canvas-editor .astryx-template-canvas-editor-source {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  /* The panels fold at the original's widths, and the View menu's rows
+     take them away too. */
+  .astryx-template-canvas-editor[data-rail="hidden"] :is(.astryx-template-canvas-editor-rail, .astryx-template-canvas-editor-rail-handle),
+  .astryx-template-canvas-editor[data-inspector="hidden"] :is(.astryx-template-canvas-editor-inspector, .astryx-template-canvas-editor-inspector-handle),
+  .astryx-template-canvas-editor[data-tools="hidden"] .astryx-template-canvas-editor-tools {
+    display: none;
+  }
+  @container astryx-template-canvas-editor (max-width: 1099.98px) {
+    .astryx-template-canvas-editor .astryx-template-canvas-editor-inspector,
+    .astryx-template-canvas-editor .astryx-template-canvas-editor-inspector-handle {
+      display: none;
+    }
+  }
+  @container astryx-template-canvas-editor (max-width: 839.98px) {
+    .astryx-template-canvas-editor .astryx-template-canvas-editor-rail,
+    .astryx-template-canvas-editor .astryx-template-canvas-editor-rail-handle {
+      display: none;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-canvas-editor
+  url: https://astryx.atmeta.com/shadcn/template-canvas-editor.json
+  sha256: 79a6e490bd0b8005374c007a52bd453e50be8299fef33449bbe894918c74113d
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

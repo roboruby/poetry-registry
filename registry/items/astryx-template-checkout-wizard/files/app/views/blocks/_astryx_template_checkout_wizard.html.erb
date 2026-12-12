@@ -1,0 +1,468 @@
+<%# poetry:block title="Checkout Wizard" description="A stepped checkout in two columns capped at 1000px: the form column carries a four-step stepper (cart, shipping, delivery, payment), the current step and its actions; a sticky order summary beside it recalculates as quantities, the promo code and the delivery choice change. Each forward path is validated. When the block is 900px wide or less, the summary becomes a collapsed card above the stepper." keywords="checkout, cart, order, payment, wizard, stepper, multi-step form, order summary, shipping, delivery, promo code, ecommerce" %>
+<%# Adapted from Astryx's template-checkout-wizard (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the cart, the
+    delivery options, the promo codes and the words below with your own,
+    and point checkout_url at the route the form posts to. Every figure in
+    the summary is derived from the form on each change, never saved on a
+    step. It fills its container's height: render it in a box that has
+    one.
+
+    Locals: id (unique on the page; "checkout" by default). %>
+<%
+  id = local_assigns.fetch(:id, "checkout")
+
+  # Where the form posts once Pay passes its checks. While it is nil, Pay
+  # completes the order on the page, as the original does without a
+  # backend. The card fields carry no name and never post: a real checkout
+  # mounts its payment provider's fields there.
+  checkout_url = nil
+
+  steps = [
+    { label: "Cart", icon: :"shopping-cart" },
+    { label: "Shipping", icon: :"map-pin" },
+    { label: "Delivery", icon: :truck },
+    { label: "Payment", icon: :"credit-card" }
+  ]
+
+  # Product pictures: a grey placeholder until you give each its photo.
+  placeholder = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+
+  cart_items = [
+    { id: "mug", name: "Speckled Stoneware Mug", variant: "Hand-thrown · 12 oz", price: 78, qty: 2, src: placeholder, limited: false },
+    { id: "plate", name: "Stoneware Dinner Plate", variant: "Reactive glaze · 10 in", price: 72, qty: 1, src: placeholder, limited: false },
+    { id: "bowl", name: "Cereal Bowl", variant: "Speckled clay · 6 in", price: 80, qty: 1, src: placeholder, limited: true }
+  ]
+
+  countries = [ { value: "us", label: "United States" }, { value: "ca", label: "Canada" }, { value: "uk", label: "United Kingdom" } ]
+  us_states = [ "California", "Illinois", "Massachusetts", "New York", "Oregon", "Texas", "Washington" ]
+
+  delivery_options = [
+    { value: "standard", label: "Standard", window: "3–7 business days", price: 4.95 },
+    { value: "expedited", label: "Expedited", window: "1–2 business days", price: 9.95 },
+    { value: "overnight", label: "Overnight", window: "Next business day by 5pm", price: 24.95 }
+  ]
+
+  # Promo codes your store validates on the server; checked here too so
+  # the summary reacts while the person types.
+  promos = { "WELCOME10" => { label: "WELCOME10 · 10% off", rate: 0.1 }, "CLAY20" => { label: "CLAY20 · 20% off", rate: 0.2 } }
+
+  tax_rate = 0.08
+  free_shipping_threshold = 300
+
+  # Each country's postal code: its label, its example and its rule (a
+  # JavaScript pattern, matched case-insensitively where flags say "i").
+  postal_rules = {
+    us: { label: "ZIP code", placeholder: "10001", pattern: '^\d{5}(?:-\d{4})?$', flags: "",
+          error: "Enter a 5-digit ZIP code, with an optional 4-digit suffix." },
+    ca: { label: "Postal code", placeholder: "K1A 0B1", pattern: '^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d$', flags: "i",
+          error: "Enter a Canadian postal code, for example K1A 0B1." },
+    uk: { label: "Postcode", placeholder: "SW1A 1AA", pattern: '^(?:GIR\s?0AA|[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})$', flags: "i",
+          error: "Enter a UK postcode, for example SW1A 1AA." }
+  }
+
+  # Everything the controller writes, %{...} filled in the browser.
+  words = {
+    cart_empty: "Your cart is empty.",
+    email: "Enter an email address for order updates.",
+    required: "Required",
+    overnight: "Overnight delivery is only available in the US.",
+    card_number: "Enter the full card number.",
+    card_name: "Enter the name printed on the card.",
+    expiry: "Use MM/YY.",
+    cvc: "3 or 4 digits.",
+    blocked_one: "One problem above needs fixing first.",
+    blocked_other: "%{count} problems above need fixing first.",
+    first_back: "Continue shopping",
+    back: "Back",
+    next: "Continue",
+    pay: "Pay %{total}",
+    item_one: "%{count} item",
+    item_other: "%{count} items",
+    quantity: "%{variant} · Qty %{qty}",
+    discount: "−%{amount}",
+    delivery: "%{label} delivery",
+    free: "Free",
+    away: "%{amount} away from free standard shipping",
+    confirmed: "This local example completed an order for %{total}. No payment was sent.",
+    promo_applied: "%{label} applied.",
+    promo_invalid: "That promo code is not valid.",
+    promo_unchecked: "Press Apply to check this code.",
+    gift: { label: "Gift message", placeholder: "Happy birthday — hope these get plenty of use.",
+            description: "Printed on a card. Prices are left off the packing slip." },
+    note: { label: "Delivery instructions", placeholder: "Leave with the neighbour at number 14.",
+            description: "Passed to the carrier where they support it." }
+  }
+
+  # --- the figures at load, as the controller reckons them -----------------
+
+  money = ->(amount) { format("$%.2f", amount) }
+  subtotal = cart_items.sum { _1[:price] * _1[:qty] }
+  item_count = cart_items.sum { _1[:qty] }
+  shipping = subtotal >= free_shipping_threshold ? 0 : delivery_options.first[:price]
+  tax = subtotal * tax_rate
+  total = subtotal + shipping + tax
+
+  controller = "community--astryx-template-checkout-wizard"
+  mark = ->(name, value = "") { { "astryx-template-checkout-wizard-#{name}": value } }
+  figure = ->(name, words_now, css = nil) { tag.span(words_now, class: css, data: mark.("figure", name)) }
+  icon = ->(name, css = "astryx-component-icon-sm") { poetry_icon(name: name, class: css) }
+
+  # The step's own glyph, and the error glyph that takes its place while
+  # the step is blocked.
+  step_glyph = lambda do |name|
+    safe_join([ icon.(name, "astryx-component-icon-sm astryx-template-checkout-wizard-step-glyph"),
+                icon.(:"circle-x", "astryx-component-icon-sm astryx-template-checkout-wizard-error-glyph") ])
+  end
+  fill_steps = lambda do |stepper, status = nil|
+    steps.each { |step| stepper.step(label: step[:label], indicator: step_glyph.(step[:icon]), status: status) }
+    nil
+  end
+
+  # --- the fields: each renders live, and once more with its status inside
+  # a <template> the controller lays over the live one -----------------------
+
+  postal = postal_rules[:us]
+  fields = {
+    "email" => ->(**status) {
+      astryx_component_text_input(id: "#{id}-email", name: "checkout[email]", label: "Email", placeholder: "you@example.com",
+                                  description: "Order confirmation and tracking go here.", required: true, **status)
+    },
+    "first-name" => ->(**status) { astryx_component_text_input(id: "#{id}-first-name", name: "checkout[first_name]", label: "First name", required: true, **status) },
+    "last-name" => ->(**status) { astryx_component_text_input(id: "#{id}-last-name", name: "checkout[last_name]", label: "Last name", required: true, **status) },
+    "address" => ->(**status) {
+      astryx_component_text_input(id: "#{id}-address", name: "checkout[address]", label: "Street address", placeholder: "123 Main Street", required: true, **status)
+    },
+    "city" => ->(**status) { astryx_component_text_input(id: "#{id}-city", name: "checkout[city]", label: "City", required: true, **status) },
+    "state" => ->(**status) {
+      astryx_component_selector(id: "#{id}-state", name: "checkout[state]", label: "State", placeholder: "Select state", options: us_states,
+                                search: true, required: true, **status)
+    },
+    "postal-code" => ->(**status) {
+      astryx_component_text_input(id: "#{id}-postal-code", name: "checkout[postal_code]", label: postal[:label], placeholder: postal[:placeholder],
+                                  required: true, **status)
+    },
+    "delivery" => ->(**status) {
+      astryx_component_radio_list(id: "#{id}-delivery", name: "checkout[delivery]", label: "Delivery method", value: delivery_options.first[:value],
+                                  required: true, **status) do |list|
+        safe_join(delivery_options.map do |option|
+          list.item(label: option[:label], value: option[:value], description: option[:window]) do |row|
+            free = option[:value] == "standard" && subtotal >= free_shipping_threshold
+            row.with_end_content do
+              astryx_component_text(type: :body, weight: :medium) { figure.("price-#{option[:value]}", free ? words[:free] : money.(option[:price])) }
+            end
+            nil
+          end
+        end)
+      end
+    },
+    "card-number" => ->(**status) {
+      astryx_component_text_input(id: "#{id}-card-number", label: "Card number", placeholder: "4242 4242 4242 4242", start_icon: :lock,
+                                  required: true, **status)
+    },
+    "card-name" => ->(**status) { astryx_component_text_input(id: "#{id}-card-name", label: "Name on card", required: true, **status) },
+    "expiry" => ->(**status) {
+      tag.div(class: "w-35") { astryx_component_text_input(id: "#{id}-expiry", label: "Expiry", placeholder: "MM/YY", required: true, **status) }
+    },
+    "cvc" => ->(**status) {
+      tag.div(class: "w-35") do
+        astryx_component_text_input(id: "#{id}-cvc", label: "CVC", placeholder: "123", required: true,
+                                    label_tooltip: "Three digits on the back of the card, or four on the front for American Express.", **status)
+      end
+    },
+    "promo" => ->(**status) { astryx_component_text_input(id: "#{id}-promo", name: "checkout[promo_code]", label: "Promo code", placeholder: "WELCOME10", **status) }
+  }
+
+  error = ->(message) { { status: :error, status_message: message } }
+  models = {
+    "email" => error.(words[:email]), "first-name" => error.(words[:required]), "last-name" => error.(words[:required]),
+    "address" => error.(words[:required]), "city" => error.(words[:required]), "state" => error.(words[:required]),
+    "delivery" => error.(words[:overnight]), "card-number" => error.(words[:card_number]), "card-name" => error.(words[:card_name]),
+    "expiry" => error.(words[:expiry]), "cvc" => error.(words[:cvc])
+  }
+  postal_rules.each { |country, rule| models["postal-code-#{country}"] = error.(rule[:error]) }
+  promos.each { |code, promo| models["promo-#{code}"] = { status: :success, status_message: words[:promo_applied] % { label: promo[:label] } } }
+  models["promo-invalid"] = { status: :warning, status_message: words[:promo_invalid] }
+  models["promo-unchecked"] = { status: :warning, status_message: words[:promo_unchecked] }
+
+  # --- the summary, beside the form or above it ------------------------------
+
+  summary_rows = lambda do
+    astryx_component_v_stack(gap: 3) do
+      safe_join(cart_items.map do |item|
+        astryx_component_h_stack(gap: 3, v_align: :start, data: mark.("item", item[:id])) do
+          safe_join([
+            astryx_component_thumbnail(src: item[:src], alt: item[:name]),
+            astryx_component_stack_item(size: :fill) do
+              astryx_component_v_stack(gap: 0.5) do
+                safe_join([
+                  astryx_component_h_stack(gap: 2, h_align: :between, v_align: :start) do
+                    safe_join([ astryx_component_text(type: :body, weight: :medium) { item[:name] },
+                                astryx_component_text(type: :body, weight: :bold) { figure.("line-#{item[:id]}", money.(item[:price] * item[:qty])) } ])
+                  end,
+                  astryx_component_text(type: :supporting, color: :secondary) do
+                    figure.("quantity-#{item[:id]}", words[:quantity] % { variant: item[:variant], qty: item[:qty] })
+                  end
+                ])
+              end
+            end
+          ])
+        end
+      end)
+    end
+  end
+
+  total_row = lambda do |label, value, name: nil, hidden: false|
+    astryx_component_h_stack(h_align: :between, v_align: :center, hidden: hidden, data: (mark.("row", name) if name)) do
+      safe_join([ astryx_component_text(type: :body, color: :secondary) { label }, astryx_component_text(type: :body) { value } ])
+    end
+  end
+
+  summary_body = lambda do
+    astryx_component_v_stack(gap: 4) do
+      safe_join([
+        summary_rows.(),
+        poetry_separator,
+        astryx_component_v_stack(gap: 2) do
+          safe_join([
+            total_row.("Subtotal", figure.("subtotal", money.(subtotal))),
+            total_row.(figure.("promo-label", ""), figure.("discount", ""), name: "promo", hidden: true),
+            total_row.(figure.("delivery-label", words[:delivery] % { label: delivery_options.first[:label] }),
+                       figure.("delivery", shipping.zero? ? words[:free] : money.(shipping))),
+            total_row.("Estimated tax", figure.("tax", money.(tax))),
+            poetry_separator,
+            astryx_component_h_stack(h_align: :between, v_align: :center) do
+              safe_join([ astryx_component_text(type: :large, weight: :bold) { "Total" },
+                          astryx_component_text(type: :large, weight: :bold) { figure.("total", money.(total)) } ])
+            end
+          ])
+        end,
+        tag.div(hidden: subtotal >= free_shipping_threshold, data: mark.("row", "free-shipping")) do
+          astryx_component_banner(status: :info, title: words[:away] % { amount: money.([ free_shipping_threshold - subtotal, 0 ].max) }) do |banner|
+            banner.with_icon { icon.(:truck) }
+            nil
+          end
+        end
+      ])
+    end
+  end
+
+  # --- one cart row ----------------------------------------------------------
+
+  cart_row = lambda do |item|
+    astryx_component_v_stack(gap: 3, data: mark.("item", item[:id])) do
+      safe_join([
+        astryx_component_h_stack(gap: 4, v_align: :start, wrap: :wrap) do
+          safe_join([
+            astryx_component_thumbnail(src: item[:src], alt: item[:name]),
+            astryx_component_stack_item(size: :fill) do
+              astryx_component_v_stack(gap: 1) do
+                safe_join([
+                  astryx_component_h_stack(gap: 2, h_align: :between, v_align: :start) do
+                    safe_join([
+                      astryx_component_h_stack(gap: 2, v_align: :center, wrap: :wrap) do
+                        safe_join([
+                          astryx_component_text(type: :body, weight: :medium) { item[:name] },
+                          (poetry_badge(variant: :secondary, class: "astryx-component-badge-green") { tag.span("Limited", class: "astryx-component-badge-label") } if item[:limited])
+                        ].compact)
+                      end,
+                      astryx_component_text(type: :body, weight: :bold) { figure.("line-#{item[:id]}", money.(item[:price] * item[:qty])) }
+                    ])
+                  end,
+                  astryx_component_text(type: :supporting, color: :secondary) { "#{item[:variant]} · #{money.(item[:price])} each" },
+                  astryx_component_h_stack(gap: 2, v_align: :center) do
+                    safe_join([
+                      tag.div(class: "w-24") do
+                        astryx_component_number_input(id: "#{id}-quantity-#{item[:id]}", name: "checkout[quantities][#{item[:id]}]",
+                                                      label: "Quantity of #{item[:name]}", label_hidden: true, value: item[:qty],
+                                                      min: 0, max: 10, integer_only: true, steppers: true)
+                      end,
+                      poetry_button(variant: :ghost, data: { action: "#{controller}#remove", **mark.("remove", item[:id]) }) { "Remove" }
+                    ])
+                  end
+                ])
+              end
+            end
+          ])
+        end,
+        poetry_separator
+      ])
+    end
+  end
+
+  step_heading = lambda do |title, note = nil|
+    astryx_component_v_stack(gap: 1) do
+      safe_join([
+        astryx_component_heading(level: 2, accessibility_level: 3) { title },
+        (astryx_component_text(type: :supporting, color: :secondary) { note } if note)
+      ].compact)
+    end
+  end
+  panel = ->(index, &body) { astryx_component_v_stack(gap: 5, hidden: index != 0, tabindex: -1, data: mark.("panel", index), &body) }
+%>
+<%= tag.div(class: "astryx-template-checkout-wizard astryx-component-button astryx-component-icon astryx-component-card astryx-component-badge astryx-component-divider astryx-component-collapsible flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-checkout-wizard", controller: controller,
+                    action: [ "submit->#{controller}#submit", "input->#{controller}#edited", "change->#{controller}#edited",
+                              "keydown->#{controller}#keydown",
+                              "community--astryx-component-number-input:change->#{controller}#quantity",
+                              "community--astryx-component-stepper:step-click->#{controller}#stepClick" ].join(" "),
+                    "#{controller}-id-value": id,
+                    "#{controller}-items-value": cart_items.map { _1.slice(:id, :variant, :price, :qty) }.to_json,
+                    "#{controller}-promos-value": promos.to_json,
+                    "#{controller}-deliveries-value": delivery_options.map { _1.slice(:value, :label, :price) }.to_json,
+                    "#{controller}-postal-value": postal_rules.to_json,
+                    "#{controller}-words-value": words.to_json,
+                    "#{controller}-tax-rate-value": tax_rate,
+                    "#{controller}-threshold-value": free_shipping_threshold,
+                    "#{controller}-posts-value": checkout_url.present? }) do %>
+  <%= astryx_component_layout(height: :fill, padding: 6, content_width: 1000) do %>
+    <%= astryx_component_layout_content do %>
+      <%= astryx_component_v_stack(gap: 6, class: "astryx-template-checkout-wizard-host") do %>
+        <%= astryx_component_h_stack(gap: 3, v_align: :center) do %>
+          <%= astryx_component_stack_item(size: :fill) do %>
+            <%= astryx_component_heading(level: 1, accessibility_level: 2) { "Checkout" } %>
+          <% end %>
+          <%= astryx_component_h_stack(gap: 1.5, v_align: :center) do %>
+            <%= icon.(:lock, "astryx-component-icon-sm astryx-component-icon-secondary") %>
+            <%= astryx_component_text(type: :supporting, color: :secondary) { "Secure checkout" } %>
+          <% end %>
+        <% end %>
+
+        <%= astryx_component_h_stack(gap: 6, v_align: :start, wrap: :wrap, class: "astryx-template-checkout-wizard-columns") do %>
+          <%# Narrow: the summary comes first, in reading order as on screen. %>
+          <%= astryx_component_stack_item(class: "astryx-template-checkout-wizard-narrow") do %>
+            <%= poetry_card(class: "astryx-component-card-padding-5") do %>
+              <%= poetry_collapsible do |collapsible| %>
+                <% collapsible.with_trigger(variant: :ghost) do %><span>Order summary · <%= figure.("total", money.(total)) %></span><%= poetry_icon(name: :"chevron-down") %><% end %>
+                <%= astryx_component_v_stack(padding_block_start: 3) { summary_body.() } %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= astryx_component_stack_item(size: :fill, class: "astryx-template-checkout-wizard-form") do %>
+            <%= form_with(url: checkout_url || "#", method: :post, html: { novalidate: true }, data: { "#{controller}-target": "form" }) do %>
+              <%= astryx_component_v_stack(gap: 6) do %>
+                <%= astryx_component_v_stack(gap: 4, hidden: true, data: mark.("done")) do %>
+                  <%= astryx_component_banner(status: :success, title: "Order confirmed", description: words[:confirmed] % { total: money.(total) }) %>
+                  <%= astryx_component_heading(level: 2, accessibility_level: 3, tabindex: -1, data: mark.("thanks")) { "Thanks for your order" } %>
+                  <%= astryx_component_text(type: :body, color: :secondary, as: :p) do %>The completion is stored in this page's component state so the template ends in a real, reviewable outcome.<% end %>
+                <% end %>
+
+                <%= astryx_component_stepper(id: "#{id}-stepper", active_step: 0, label: "Checkout progress", density: :balanced, clickable: true) do |stepper| %>
+                  <% fill_steps.(stepper) %>
+                <% end %>
+
+                <%= panel.(0) do %>
+                  <%= step_heading.("Review your cart") %>
+                  <%= astryx_component_v_stack(gap: 4) do %>
+                    <% cart_items.each do |item| %>
+                      <%= cart_row.(item) %>
+                    <% end %>
+                  <% end %>
+                  <%= tag.div(hidden: true, data: mark.("cart-empty")) do %>
+                    <%= astryx_component_field_status(type: :error, variant: :detached, message: words[:cart_empty]) %>
+                  <% end %>
+                  <%= astryx_component_h_stack(gap: 2, v_align: :end) do %>
+                    <%= astryx_component_stack_item(size: :fill) { fields["promo"].() } %>
+                    <%= astryx_component_stack_item(size: :static) do %>
+                      <%= poetry_button(variant: :secondary, data: { action: "#{controller}#applyPromo" }) { "Apply" } %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+
+                <%= panel.(1) do %>
+                  <%= step_heading.("Where should it go?", "Delivery options and tax are calculated from this address.") %>
+                  <%= astryx_component_form_layout(default_optionality: :required) do %>
+                    <%= fields["email"].() %>
+                    <%= astryx_component_form_layout(direction: :horizontal, default_optionality: :required) do %>
+                      <%= fields["first-name"].() %>
+                      <%= fields["last-name"].() %>
+                    <% end %>
+                    <%= astryx_component_selector(id: "#{id}-country", name: "checkout[country]", label: "Country", options: countries, value: "us", required: true) %>
+                    <%= fields["address"].() %>
+                    <%= astryx_component_text_input(id: "#{id}-apartment", name: "checkout[apartment]", label: "Apartment, suite, etc.", optional: true) %>
+                    <%= astryx_component_form_layout(direction: :horizontal, default_optionality: :required) do %>
+                      <%= fields["city"].() %>
+                      <%= fields["state"].() %>
+                      <%= fields["postal-code"].() %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+
+                <%= panel.(2) do %>
+                  <%= step_heading.("How fast do you need it?", "Estimates run from the day the order ships, usually 1–3 business days after you place it.") %>
+                  <%= astryx_component_form_layout(default_optionality: :required) do %>
+                    <%= fields["delivery"].() %>
+                    <%= poetry_separator %>
+                    <%= astryx_component_checkbox_input(id: "#{id}-gift", name: "checkout[gift]", label: "This is a gift") %>
+                    <%= astryx_component_text_area(id: "#{id}-note", name: "checkout[delivery_note]", label: words[:note][:label], optional: true, rows: 3,
+                                                   max_length: 240, placeholder: words[:note][:placeholder], description: words[:note][:description]) %>
+                  <% end %>
+                <% end %>
+
+                <%= panel.(3) do %>
+                  <%= step_heading.("Payment", "This template validates payment details and completes locally. No card is charged.") %>
+                  <%= astryx_component_form_layout(default_optionality: :required) do %>
+                    <%= fields["card-number"].() %>
+                    <%= fields["card-name"].() %>
+                    <%= astryx_component_h_stack(gap: 4, wrap: :wrap) do %>
+                      <%= fields["expiry"].() %>
+                      <%= fields["cvc"].() %>
+                    <% end %>
+                    <%= poetry_separator %>
+                    <%= astryx_component_checkbox_input(id: "#{id}-billing", label: "Billing address matches the shipping address", checked: true) %>
+                    <%= tag.div(hidden: true, data: mark.("billing")) do %>
+                      <%= astryx_component_banner(status: :info, title: "Connect a billing-address step",
+                                                  description: "This local example does not collect a separate billing address or send payment. Add that flow with your payment provider.") %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+
+                <%= astryx_component_v_stack(gap: 3, h_align: :start, data: mark.("actions")) do %>
+                  <%= tag.div(hidden: true, data: mark.("blocked")) do %>
+                    <%= astryx_component_field_status(type: :error, variant: :detached, message: words[:blocked_one]) %>
+                  <% end %>
+                  <%= astryx_component_h_stack(gap: 3, v_align: :center, class: "w-full") do %>
+                    <%= poetry_button(variant: :secondary, data: { action: "#{controller}#back" }) { figure.("back", words[:first_back]) } %>
+                    <%= astryx_component_stack_item(size: :fill) do %>
+                      <%= poetry_button(type: :submit, class: "w-full") { figure.("next", words[:next]) } %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%# Wide: the summary beside the form, held in view as the form scrolls. %>
+          <%= astryx_component_stack_item(class: "astryx-template-checkout-wizard-aside") do %>
+            <%= poetry_card(class: "astryx-component-card-padding-5") do %>
+              <%= astryx_component_v_stack(gap: 4) do %>
+                <%= astryx_component_h_stack(gap: 2, v_align: :center, h_align: :between) do %>
+                  <%= astryx_component_text(type: :label) { "Order summary" } %>
+                  <%= poetry_badge(variant: :secondary) { figure.("count", words[:item_other] % { count: item_count }, "astryx-component-badge-label") } %>
+                <% end %>
+                <%= summary_body.() %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# Each field once more with its status, laid over the live field by the
+      controller, so a status is always the field's own markup. %>
+  <% models.each do |key, status| %>
+    <%= tag.template(id: "#{id}-model-#{key}") do %>
+      <%= fields[key.sub(/-(us|ca|uk)\z/, "").sub(/\Apromo-.*/, "promo")].(**status) %>
+    <% end %>
+  <% end %>
+  <%= tag.template(id: "#{id}-model-stepper") do %>
+    <%= astryx_component_stepper(active_step: 0, label: "Checkout progress", clickable: true) do |stepper| %>
+      <% fill_steps.(stepper, :error) %>
+    <% end %>
+  <% end %>
+<% end %>

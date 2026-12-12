@@ -4,13 +4,15 @@
    content and close button) and ToastViewport.tsx (the stack, its gutters
    and its motion) at v0.7.22, the button look from
    packages/core/src/Button/Button.tsx. A restyle of poetry_toast,
-   poetry_toaster and poetry_toast_trigger through their data-slot seams,
+   poetry_toaster through their data-slot seams,
    scoped to .astryx-component-toast. Colours are Poetry tokens: the
    inverted surface is the foreground with the background as its text, the
    error-inverted surface is the destructive token (deepened in the light
    scheme), and the hover and press overlays are the text colour at 5% and
    10%. The card's own buttons carry the toast-action and toast-close slots
-   and the trigger the toast-trigger slot, so this restyle draws them. */
+   so this restyle draws them. The trigger (poetry_toast_trigger) is a Button
+   and takes its look from the button restyle: it, or an ancestor, wears
+   .astryx-component-button. */
 
 @layer base {
   /* The card: 16px of padding, the container corner, the medium shadow and
@@ -156,64 +158,6 @@
     }
   }
 
-  /* The trigger in the page: the Astryx button at its four variants and its
-     28, 32 and 36px sizes, with the page's overlays. */
-  .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
-    --astryx-component-toast-trigger-ring: var(--ring);
-    --tw-ring-shadow: 0 0 #0000;
-    position: relative;
-    gap: calc(var(--spacing) * 2);
-    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
-    border-width: 0;
-    border-radius: var(--radius-md);
-    box-shadow: none;
-    background-color: var(--astryx-component-toast-trigger-fill);
-    color: var(--astryx-component-toast-trigger-ink);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: var(--font-weight-medium);
-    cursor: pointer;
-  }
-  .astryx-component-toast [data-slot="toast-trigger"][data-variant="default"] {
-    --astryx-component-toast-trigger-fill: var(--primary);
-    --astryx-component-toast-trigger-ink: var(--primary-foreground);
-  }
-  .astryx-component-toast [data-slot="toast-trigger"][data-variant="secondary"] {
-    --astryx-component-toast-trigger-fill: var(--secondary);
-    --astryx-component-toast-trigger-ink: var(--secondary-foreground);
-  }
-  .astryx-component-toast [data-slot="toast-trigger"][data-variant="ghost"] {
-    --astryx-component-toast-trigger-fill: transparent;
-    --astryx-component-toast-trigger-ink: var(--foreground);
-  }
-  .astryx-component-toast [data-slot="toast-trigger"][data-variant="destructive"] {
-    --astryx-component-toast-trigger-fill: var(--destructive);
-    --astryx-component-toast-trigger-ink: var(--background);
-    --astryx-component-toast-trigger-ring: var(--destructive);
-  }
-  .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-size="sm"] {
-    height: calc(var(--spacing) * 7);
-  }
-  .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-size="default"] {
-    height: calc(var(--spacing) * 8);
-  }
-  .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-size="lg"] {
-    height: calc(var(--spacing) * 9);
-  }
-  @media (hover: hover) {
-    .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):hover:not(:disabled) {
-      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
-    }
-  }
-  .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled) {
-    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled) {
-      transform: scale(0.98);
-    }
-  }
-
   /* The toaster spans the window's width and lines its toasts up against
      its corner's side, 16px from every edge or the safe area's inset, 8px
      apart. On iOS the bottom gutter clears the home indicator. */
@@ -265,18 +209,13 @@
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
-.astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]),
-.astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+.astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]) {
   transition-property: background-color, background-image, color, transform;
   transition-duration: 175ms;
   transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
 }
 .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]):focus-visible {
   outline: 2px solid var(--astryx-component-toast-ink);
-  outline-offset: 3px;
-}
-.astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):focus-visible {
-  outline: 2px solid var(--astryx-component-toast-trigger-ring);
   outline-offset: 3px;
 }
 
@@ -337,8 +276,7 @@
   .astryx-component-toast [data-slot="toast"]:is([data-open], [data-closed]) {
     animation: none;
   }
-  .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]),
-  .astryx-component-toast [data-slot="toast-trigger"] {
+  .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]) {
     transition-duration: 0s;
   }
 }

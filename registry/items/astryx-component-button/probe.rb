@@ -159,3 +159,43 @@ hover "#astryx-component-button-tip-icon"
 expect("hovering a tooltip's button still opens its tooltip") do
   js(%(document.getElementById("astryx-component-button-tip-icon").hasAttribute("data-popup-open")))
 end
+
+# A pressed-state toggle that is a tooltip's trigger is not a button: it keeps
+# off the button's primary fill, while a tooltip trigger without aria-pressed
+# still takes it.
+guard = lambda do |pressed|
+  js(<<~JS)
+    (() => {
+      const host = document.querySelector(".astryx-component-button");
+      const probe = document.createElement("button");
+      probe.setAttribute("data-slot", "tooltip-trigger");
+      probe.setAttribute("data-variant", "default");
+      if (#{pressed}) probe.setAttribute("aria-pressed", "false");
+      host.append(probe);
+      const fill = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return fill;
+    })()
+  JS
+end
+primary_fill = look.call("astryx-component-button-primary")["background"]
+expect("a tooltip trigger carrying aria-pressed does not take the primary fill") { guard.call(true) != primary_fill }
+expect("a tooltip trigger without aria-pressed still takes the primary fill") { guard.call(false) == primary_fill }
+
+# A toast trigger (a button stamping a toast) takes the button look of its
+# variant: a secondary one has the plain secondary's fill.
+toast_fill = js(<<~JS)
+  (() => {
+    const host = document.querySelector(".astryx-component-button");
+    const probe = document.createElement("button");
+    probe.setAttribute("data-slot", "toast-trigger");
+    probe.setAttribute("data-variant", "secondary");
+    host.append(probe);
+    const fill = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return fill;
+  })()
+JS
+expect("a toast trigger takes the secondary fill") do
+  toast_fill == look.call("astryx-component-button-secondary")["background"] && toast_fill != "rgba(0, 0, 0, 0)"
+end

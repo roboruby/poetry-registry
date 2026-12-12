@@ -1,0 +1,66 @@
+{
+  "name": "astryx-template-dashboard",
+  "type": "registry:block",
+  "title": "Analytics Dashboard",
+  "description": "Three-band analytics: an active-users chart and a row of headline tiles with sparklines, then demographic bars, then top-pages and top-events tables. Breadth over depth, a summary surface rather than a drill-down.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-content",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-grid",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-visually-hidden",
+    "astryx-component-table",
+    "astryx-component-progress-bar",
+    "astryx-component-link",
+    "astryx-component-card",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-divider",
+    "astryx-component-toast",
+    "button",
+    "card",
+    "icon",
+    "separator",
+    "toast"
+  ],
+  "dependencies": [
+    "poetry-charts"
+  ],
+  "meta": {
+    "community": true,
+    "version": "1db1c5c3fbab",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-dashboard",
+      "url": "https://astryx.atmeta.com/shadcn/template-dashboard.json",
+      "sha256": "184309cdd5faca691f447a2fb5eba98ecdb2e813c05c6f654f3fefd21c0a6310",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-template-dashboard.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's analytics dashboard, framed at a fixed height as a page would give it and scrolling inside it, with the toaster its toasts land in. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_dashboard\", id: \"dashboard\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_dashboard_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_dashboard_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_dashboard.html.erb",
+      "target": "app/views/blocks/_astryx_template_dashboard.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the sample figures at the top of app/views/blocks/_astryx_template_dashboard.html.erb with your own (the active users as one row a point, each headline tile with its 30-day trend, each demographics card's segments, the two tables' rows) and replace the data-action on Reload and on each View more with your own. Render it inside a box with a height, render \"blocks/astryx_template_dashboard\", id: \"dashboard\" (unique on the page): it fills that height and scrolls inside it, as the original fills the window. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The active users are a poetry_line_chart (fit: true, so its text stays 12px at any width) of three linear series with its tooltip, the axis writing only the four dates in active_users_ticks (on a block 400px wide or less it drops the one before the last, which would touch it, as the original's axis does), and the legend under it in the original's own swatches; each headline tile is an Astryx card holding a small poetry_line_chart drawn from zero, as the original's sparkline is; each demographics card stacks its segments in one poetry_bar_chart with rounded ends, its legend giving each segment's share of the total to two places; the tables are astryx_component_table in the compact density with row rules and the hover wash, their bars astryx_component_progress_bar. The bands are astryx_component_grid with { min_width: 320, max: 2, repeat: :fit }, the tiles in two inner grids of { min_width: 240 }, so a phone gets one column. The series wear the original's data colours, the same in both schemes (the neutral lightens in the dark one), as the custom properties --astryx-template-dashboard-blue, -orange, -green, -purple and -neutral on the block: set them to repaint. Its landmarks are a section's, not a page's: the visually hidden heading \"Dashboard\" is an h2, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_dashboard_controller.js (identifier community--astryx-template-dashboard) for the demo toasts. From the original's registry/template-dashboard/page.tsx as @astryxdesign/cli 0.7.23 ships it."
+}

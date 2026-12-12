@@ -1,0 +1,64 @@
+name: astryx-component-toggle-button-group
+type: registry:component
+title: Toggle Button Group
+description: "A row of separate ghost toggle buttons that share one value: single select, where pressing the pressed one clears it, or multiple select, wrapping or stacked, at three sizes."
+registryDependencies:
+  - astryx-component-toggle-button
+demoDependencies:
+  - astryx-component-text
+source:
+  registry: "@astryx"
+  item: component-toggle-button-group
+  url: https://astryx.atmeta.com/shadcn/component-toggle-button-group.json
+  sha256: ec4c8a9035c72f4fd56f464d218080d2b008939e8fa2fd685166c7ba85e30b39
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+docs: >-
+  astryx_component_toggle_button_group(label: "View mode", value: "grid") do
+  |group| ... end renders a div role="group" named by label: (required, never
+  shown) holding one Poetry toggle per group.toggle(value:, label:) in the
+  block. Each member is a separate button with aria-pressed, wearing the
+  astryx-component-toggle-button restyle (the group's root carries that scope
+  class), so it keeps its own surface, its own Tab stop and its own press:
+  Poetry's toggle group, a radiogroup with one roving stop, is not used. A
+  member takes icon: (a Lucide name), pressed_icon: (shown while pressed,
+  without it the icon stays), filled: true (fills the pressed icon),
+  icon_only: true (the icon alone, label: is then its accessible name), size:
+  and disabled:. Its label is the visible text in the restyle's label span.
+  type: :single (the default) presses one member at a time and pressing it
+  again leaves none pressed; type: :multiple presses any number. value: is
+  the pressed member's value (a string or nil) in single mode and an array in
+  multiple. size: :sm, :md (the default) or :lg is every member's size unless
+  a member passes its own (28, 32 and 36px). orientation: :vertical stacks and
+  stretches the members. disabled: true disables every member, and an enabled
+  group never re-enables a member that disables itself. The row wraps onto
+  more lines, and the group is at most as wide as its container. The selection
+  is UI state and posts nothing: the group dispatches
+  community--astryx-component-toggle-button-group:change on its root with
+  detail.value (a string or null in single mode, an array in multiple).
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_toggle_button_group_controller.js.
+  Adapted from the original's packages/core/src/ToggleButton/ToggleButtonGroup.tsx
+  and ToggleButtonGroupContext.ts at v0.7.22. The touch presentation's press
+  tracking across the members is left out.
+css: |
+  /* Adapted from Astryx's ToggleButtonGroup (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/ToggleButton/ToggleButtonGroup.tsx
+     at v0.7.22. The row is an inline flex that wraps with a 4px gap and is
+     never wider than its container; vertical stacks the members and stretches
+     them. Each member keeps its own surface from astryx-component-toggle-button. */
+  @layer base {
+    .astryx-component-toggle-button-group[role="group"] {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      max-width: 100%;
+    }
+    .astryx-component-toggle-button-group[role="group"][data-orientation="vertical"] {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+  }

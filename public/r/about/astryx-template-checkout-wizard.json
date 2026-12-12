@@ -1,0 +1,70 @@
+{
+  "name": "astryx-template-checkout-wizard",
+  "type": "registry:block",
+  "title": "Checkout Wizard",
+  "description": "Multi-step checkout, cart, order, and payment wizard with a running summary that recalculates as answers change. It adapts to its host width, renders the summary first on narrow surfaces, validates every forward path, and completes locally without sending payment.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-content",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-stepper",
+    "astryx-component-thumbnail",
+    "astryx-component-number-input",
+    "astryx-component-text-input",
+    "astryx-component-text-area",
+    "astryx-component-selector",
+    "astryx-component-radio-list",
+    "astryx-component-checkbox-input",
+    "astryx-component-form-layout",
+    "astryx-component-field-status",
+    "astryx-component-banner",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-card",
+    "astryx-component-badge",
+    "astryx-component-divider",
+    "astryx-component-collapsible",
+    "badge",
+    "button",
+    "card",
+    "collapsible",
+    "icon",
+    "separator"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "98248e17b007",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-checkout-wizard",
+      "url": "https://astryx.atmeta.com/shadcn/template-checkout-wizard.json",
+      "sha256": "025ca166dbdf8d2f42406bec3dd194b878a659cc3c44a08d030e7a01b8afdd86",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-checkout-wizard.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's checkout page, framed at a fixed height as a page would give it. %>\n<div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n  <%= render \"blocks/astryx_template_checkout_wizard\", id: \"checkout\" %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_checkout_wizard_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_checkout_wizard_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_checkout_wizard.html.erb",
+      "target": "app/views/blocks/_astryx_template_checkout_wizard.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the cart (each item's picture is a grey placeholder until you give it a photo), the countries, the delivery options, the promo codes, the postal rules and the words at the top of app/views/blocks/_astryx_template_checkout_wizard.html.erb with your own, and point checkout_url at the route the form posts to. While it is nil, Pay completes the order on the page and shows \"Thanks for your order\", as the original does without a backend; with an address, Pay posts checkout[...] (the quantities, the promo code, the address, the delivery choice, the gift box and note) once every step passes. The card fields carry no name and never post: mount your payment provider's fields there. Render it inside a box with a height, render \"blocks/astryx_template_checkout_wizard\", id: \"checkout\" (unique on the page): it fills that height and its content scrolls, as the original fills the window, the summary held in view as the form scrolls past. The form column carries astryx_component_stepper (clickable, its indicators the steps' glyphs) over the current step and Back and Continue; beside it a card holds the order summary. Every figure in the summary is derived from the form on each change: a quantity, Remove, the promo code (WELCOME10 and CLAY20 apply on Apply or Enter), the delivery choice; standard delivery is free from $300 after the discount, tax is 8%. Continue checks the step; a step that fails shows each field's error under it, its glyph in the stepper turns to the error glyph until fixed, and focus moves to the first invalid control. A press on a later step checks every step between. When the block's content column is 900px wide or less (a container query, measured on the block, not the window), the summary becomes a collapsed card above the stepper, first in reading order too, and the paired fields stack. Its landmarks are a section's, not a page's: \"Checkout\" is an h1 read as level 2 and the steps' headings are read as level 3, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_checkout_wizard_controller.js (identifier community--astryx-template-checkout-wizard) that keeps the summary, the steps and the statuses in step with the form; each field's error is the field's own markup, rendered with its status in a <template> the controller lays over it. From the original's registry/template-checkout-wizard/page.tsx as @astryxdesign/cli 0.7.23 ships it."
+}

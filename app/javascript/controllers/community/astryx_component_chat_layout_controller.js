@@ -3,7 +3,10 @@
 // --astryx-component-chat-layout-dock (the rows' end padding holds it),
 // and the transcript's scrollbar width as
 // --astryx-component-chat-layout-gutter (the dock stops short of the
-// scrollbar). The pill shows while the reader is more than 100px from the
+// scrollbar). Each time the dock's height is written (the first measure,
+// a composer that grows), a transcript following the bottom is brought to
+// its new end at once; a reader who has scrolled up is left where they
+// are. The pill shows while the reader is more than 100px from the
 // bottom and Poetry's message scroller is not following it, expands to
 // its New messages label when a row arrives while they are away, and
 // collapses and hides when they reach the bottom or press it. Following,
@@ -170,16 +173,35 @@ export default class extends Controller {
     return [last ? (last.dataset.messageId ?? last) : null, rows.length]
   }
 
+  // Writes the dock's height and the scrollbar's width. A new dock height
+  // moves the transcript's end (the rows' end padding holds it), and the
+  // scroller sees no resize for a padding, so the end is kept here.
   #measure() {
+    let docked = false
     if (this.hasDockTarget) {
-      this.#setProperty(DOCK, `${Math.round(this.dockTarget.getBoundingClientRect().height)}px`)
+      docked = this.#setProperty(DOCK, `${Math.round(this.dockTarget.getBoundingClientRect().height)}px`)
     }
     if (this.#viewport) {
       this.#setProperty(GUTTER, `${Math.max(0, this.#viewport.offsetWidth - this.#viewport.clientWidth)}px`)
     }
+    if (docked) this.#keepEnd()
   }
 
+  // A transcript following the bottom goes to its new end at once, the
+  // first measure included. Any other mode is the reader's (scrolled up,
+  // or held on a turn), and stays. A scroller not connected yet has no
+  // mode: its own opening scroll comes after this write and counts it.
+  #keepEnd() {
+    if (!this.hasScrollerTarget || this.scrollerTarget.dataset.mode !== "following-bottom") return
+
+    this.application.getControllerForElementAndIdentifier(this.scrollerTarget, SCROLLER)?.scrollToEnd({ behavior: "auto" })
+  }
+
+  // Answers whether the value changed.
   #setProperty(name, value) {
-    if (this.element.style.getPropertyValue(name) !== value) this.element.style.setProperty(name, value)
+    if (this.element.style.getPropertyValue(name) === value) return false
+
+    this.element.style.setProperty(name, value)
+    return true
   }
 }

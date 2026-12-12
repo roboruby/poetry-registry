@@ -2,36 +2,61 @@
 /* Adapted from Astryx's ChatLayout and ChatMessageList (MIT, Copyright
    (c) 2026 Meta Platforms, Inc.), meta/astryx:
    packages/core/src/Chat/ChatLayout.tsx and ChatMessageList.tsx at
-   v0.7.22. The sizes that follow density: the rows' gap and padding
-   (the list's), the dock's padding, the frosted layer's height and fade,
-   and spacious's 800px column. */
+   v0.7.22. Two densities, as the original's two components have. The
+   layout's: the dock's padding, the frosted layer's height and fade, and
+   spacious's 800px column with the message area's 16px sides. The
+   rows' (the list's, data-list-density): their gap and their padding. */
 @layer base {
   [data-slot="astryx-component-chat-layout"] {
-    --astryx-component-chat-layout-gap: calc(var(--spacing) * 4);
-    --astryx-component-chat-layout-inline: calc(var(--spacing) * 4);
+    --astryx-component-chat-layout-area-inline: 0px;
     --astryx-component-chat-layout-dock-inline: calc(var(--spacing) * 3);
     --astryx-component-chat-layout-dock-end: calc(var(--spacing) * 3);
     --astryx-component-chat-layout-blur-height: 100px;
     --astryx-component-chat-layout-blur-fade: 36px;
     --astryx-component-chat-layout-column: 100%;
+    --astryx-component-chat-layout-gap: calc(var(--spacing) * 4);
+    --astryx-component-chat-layout-list-padding: calc(var(--spacing) * 4);
+    --astryx-component-chat-layout-list-inline: calc(var(--spacing) * 4);
   }
   [data-slot="astryx-component-chat-layout"][data-density="compact"] {
-    --astryx-component-chat-layout-gap: calc(var(--spacing) * 2);
-    --astryx-component-chat-layout-inline: calc(var(--spacing) * 3);
     --astryx-component-chat-layout-dock-inline: calc(var(--spacing) * 2);
     --astryx-component-chat-layout-dock-end: calc(var(--spacing) * 2);
     --astryx-component-chat-layout-blur-height: 80px;
     --astryx-component-chat-layout-blur-fade: 24px;
   }
-  /* Spacious: the message area's 16px inline padding and the list's 24px. */
+  /* Spacious: the 800px column, and the message area's 16px sides
+     outside the list's own padding. */
   [data-slot="astryx-component-chat-layout"][data-density="spacious"] {
-    --astryx-component-chat-layout-gap: calc(var(--spacing) * 6);
-    --astryx-component-chat-layout-inline: calc(var(--spacing) * 10);
+    --astryx-component-chat-layout-area-inline: calc(var(--spacing) * 4);
     --astryx-component-chat-layout-dock-inline: calc(var(--spacing) * 4);
     --astryx-component-chat-layout-blur-height: 120px;
     --astryx-component-chat-layout-blur-fade: 48px;
     --astryx-component-chat-layout-column: 800px;
   }
+  /* The rows: the list's density, balanced unless set, whatever the
+     layout's. */
+  [data-slot="astryx-component-chat-layout"][data-list-density="compact"] {
+    --astryx-component-chat-layout-gap: calc(var(--spacing) * 2);
+    --astryx-component-chat-layout-list-padding: calc(var(--spacing) * 2);
+    --astryx-component-chat-layout-list-inline: calc(var(--spacing) * 3);
+  }
+  [data-slot="astryx-component-chat-layout"][data-list-density="spacious"] {
+    --astryx-component-chat-layout-gap: calc(var(--spacing) * 6);
+    --astryx-component-chat-layout-list-padding: calc(var(--spacing) * 6);
+    --astryx-component-chat-layout-list-inline: calc(var(--spacing) * 6);
+  }
+  /* list_gap: over the list density's gap, written after it. */
+  [data-slot="astryx-component-chat-layout"][data-list-gap="0"] { --astryx-component-chat-layout-gap: 0px; }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="0.5"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 0.5); }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="1"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 1); }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="1.5"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 1.5); }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="2"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 2); }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="3"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 3); }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="4"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 4); }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="5"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 5); }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="6"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 6); }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="8"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 8); }
+  [data-slot="astryx-component-chat-layout"][data-list-gap="10"] { --astryx-component-chat-layout-gap: calc(var(--spacing) * 10); }
   /* The dock stops short of the transcript's scrollbar; the empty state
      fills what the dock leaves. Before the controller measures the dock,
      144px stands for it. */
@@ -55,9 +80,11 @@
   }
 }
 /* Outside the layer, over the message scroller's own utilities and its
-   theme's gap. Its rows are the list: spaced by density, padded, resting
-   at the bottom when short, and ending 24px above the dock. The frosted
-   dock is the transcript's lower edge, so its fade is off. */
+   theme's gap. Its rows are the list: spaced and padded by the list's
+   density, inside the message area's sides, resting at the bottom when
+   short, and ending 24px above the dock (the message area's end
+   padding). The frosted dock is the transcript's lower edge, so its fade
+   is off. */
 [data-slot="astryx-component-chat-layout"] > [data-slot="message-scroller"] > [data-slot="message-scroller-viewport"] {
   -webkit-mask-image: none;
   mask-image: none;
@@ -68,9 +95,9 @@
   width: 100%;
   max-width: var(--astryx-component-chat-layout-column);
   margin-inline: auto;
-  padding-block-start: var(--astryx-component-chat-layout-gap);
-  padding-inline: var(--astryx-component-chat-layout-inline);
-  padding-block-end: calc(var(--astryx-component-chat-layout-gap) + var(--spacing) * 6 + var(--astryx-component-chat-layout-dock, calc(var(--spacing) * 36)));
+  padding-block-start: var(--astryx-component-chat-layout-list-padding);
+  padding-inline: calc(var(--astryx-component-chat-layout-area-inline) + var(--astryx-component-chat-layout-list-inline));
+  padding-block-end: calc(var(--astryx-component-chat-layout-list-padding) + var(--spacing) * 6 + var(--astryx-component-chat-layout-dock, calc(var(--spacing) * 36)));
 }
 /* The empty state gives way once the transcript has a row. */
 [data-slot="astryx-component-chat-layout"]:has(> [data-slot="message-scroller"] [data-slot="message-scroller-content"] > :not([data-slot="message-scroller-spacer"])) > [data-slot="astryx-component-chat-layout-empty"] {

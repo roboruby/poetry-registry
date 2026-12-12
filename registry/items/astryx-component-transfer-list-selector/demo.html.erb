@@ -1,0 +1,37 @@
+<%# The original's TransferListSelector at v0.7.22, which has no live preview: its three doc examples, the default immediate selector, a staged one under Cancel and Apply, and one whose Name cannot move (the reorder constraint left out), then a disabled one, in a form that posts each committed value. %>
+<%
+  fields = [ { value: "name", label: "Name" }, { value: "status", label: "Status" }, { value: "owner", label: "Owner" } ]
+  field_options = [
+    { value: "name", label: "Name" }, { value: "status", label: "Status" }, { value: "owner", label: "Owner" },
+    { value: "team", label: "Team" }, { value: "priority", label: "Priority" }, { value: "due", label: "Due date" },
+    { value: "updated", label: "Last updated" }
+  ]
+  pinned = [
+    { value: "name", label: "Name", transfer_disabled: true, disabled_message: "Name must remain visible." },
+    { value: "status", label: "Status" }, { value: "owner", label: "Owner" }
+  ]
+%>
+<%# The panels sit side by side from 40rem: the form reaches 16px into the frame's padding, so the fields take their full 41rem. %>
+<div class="flex w-full min-w-0 flex-col">
+  <%= form_with url: "#", id: "astryx-transfer-list-selector-demo", class: "flex min-w-0 flex-col gap-8 sm:-mx-4" do %>
+    <%= astryx_component_transfer_list_selector(id: "astryx-transfer-list-selector-demo-immediate", name: "visible_fields",
+                                                label: "Visible fields",
+                                                description: "Choose which fields appear. Changes take effect immediately.",
+                                                trigger_label: "%{count} visible fields", options: fields, value: %w[name status],
+                                                selected_label: "Visible fields", available_label: "Available fields",
+                                                select_all: true, clear: true) %>
+
+    <%= astryx_component_transfer_list_selector(id: "astryx-transfer-list-selector-demo-staged", name: "report_fields",
+                                                label: "Report fields", description: "Review the complete selection before applying it.",
+                                                commit: :staged, search: true, options: field_options, value: %w[name status],
+                                                selected_label: "Visible fields", available_label: "Available fields",
+                                                select_all: true, clear: true) %>
+
+    <%= astryx_component_transfer_list_selector(id: "astryx-transfer-list-selector-demo-pinned", name: "table_fields",
+                                                label: "Table fields", options: pinned, value: %w[name status]) %>
+
+    <%= astryx_component_transfer_list_selector(id: "astryx-transfer-list-selector-demo-disabled", name: "export_fields",
+                                                label: "Export fields", description: "Managed by your workspace admin",
+                                                disabled: true, options: field_options, value: %w[name owner due]) %>
+  <% end %>
+</div>

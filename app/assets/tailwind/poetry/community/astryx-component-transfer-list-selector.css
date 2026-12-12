@@ -1,0 +1,68 @@
+/* astryx-component-transfer-list-selector - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's TransferListSelector (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx:
+   packages/core/src/TransferList/TransferListSelector.tsx at v0.7.22
+   (DEFAULT_SELECTOR_WIDTH and its content, surface, fieldset and footer
+   styles), the panel's height cap from ComplexSelector/ComplexSelector.tsx.
+   Colours are Poetry tokens: border -> border, the surface ->
+   background. The panel moves to the end of body while open, so its rules
+   read the panel's class and the parts' slots. Public variable:
+   --astryx-component-transfer-list-selector-width, the field's and the
+   panel's one width. */
+@layer base {
+  /* The field: one width with its panel, never wider than its place. */
+  .astryx-component-transfer-list-selector[data-slot="astryx-component-transfer-list-selector"] {
+    width: var(--astryx-component-transfer-list-selector-width, min(41rem, calc(100vw - 32px)));
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* The panel's column: the list over the footer, as tall as the panel
+     lets it be. */
+  .astryx-component-transfer-list-selector-panel [data-slot="astryx-component-transfer-list-selector-surface"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    max-height: min(480px, var(--available-height, 480px));
+  }
+
+  /* The list scrolls inside it. Busy reads as unavailable to the
+     pointer, not as disabled. */
+  .astryx-component-transfer-list-selector-panel [data-slot="astryx-component-transfer-list-selector-fieldset"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .astryx-component-transfer-list-selector-panel [data-slot="astryx-component-transfer-list-selector-fieldset"][data-busy]:not([aria-disabled="true"]) {
+    cursor: progress;
+  }
+
+  /* Staged: Cancel and Apply at the end, 8px apart, 12px in, ruled
+     above on the surface. */
+  .astryx-component-transfer-list-selector-panel [data-slot="astryx-component-transfer-list-selector-footer"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 3);
+    border-top: 1px solid var(--border);
+    background-color: var(--background);
+  }
+}
+
+/* The panel, outside the layer, over the popover restyle's width and the
+   complex selector's scroll: the trigger box's measured width (the
+   field's, so the two never disagree, even where the field is narrower
+   than width:), no padding, its corners clipping the footer. */
+.astryx-component-transfer-list-selector-panel.astryx-component-complex-selector-panel[data-slot="popover-content"] {
+  --astryx-component-popover-width: var(--anchor-width, var(--astryx-component-transfer-list-selector-width, min(41rem, calc(100vw - 32px))));
+  overflow: hidden;
+}
+

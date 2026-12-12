@@ -1,0 +1,97 @@
+/* astryx-template-dashboard - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-dashboard (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: registry/template-dashboard/page.tsx as
+   @astryxdesign/cli 0.7.23 ships it, its colours from
+   packages/core/src/theme/dataTokens.stylex.ts at v0.7.22. The
+   original's data colours, the same in both schemes but the neutral,
+   which lightens in the dark one. The block is its own size container,
+   so its axis follows the block's width, not the window's. */
+.astryx-template-dashboard {
+  container-type: inline-size;
+  container-name: astryx-template-dashboard;
+  --astryx-template-dashboard-blue: #0171e3;
+  --astryx-template-dashboard-orange: #eb6e00;
+  --astryx-template-dashboard-green: #0b991f;
+  --astryx-template-dashboard-purple: #6b1efd;
+  --astryx-template-dashboard-neutral: #8494a3;
+}
+.dark .astryx-template-dashboard {
+  --astryx-template-dashboard-neutral: #8c939b;
+}
+
+/* A legend's key: the original's solid square, 15 units of the icon's
+   24, in its series' colour. */
+.astryx-template-dashboard-swatch {
+  fill: currentColor;
+  stroke-width: 0;
+}
+.astryx-template-dashboard-swatch rect {
+  transform: scale(0.8333);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.astryx-template-dashboard-blue { color: var(--astryx-template-dashboard-blue); }
+.astryx-template-dashboard-orange { color: var(--astryx-template-dashboard-orange); }
+.astryx-template-dashboard-green { color: var(--astryx-template-dashboard-green); }
+.astryx-template-dashboard-purple { color: var(--astryx-template-dashboard-purple); }
+.astryx-template-dashboard-neutral { color: var(--astryx-template-dashboard-neutral); }
+
+/* The active users: its rules in the border colour, and its last date
+   ending at the plot's end, inside the chart, as the original's does. */
+.astryx-template-dashboard-active-users [data-slot="chart-grid"] line {
+  stroke: var(--border);
+}
+.astryx-template-dashboard-active-users [data-slot="chart-x-axis"] text:last-child {
+  text-anchor: end;
+}
+/* The original's axis drops a date that would come within 5px of the
+   last one. On a block 400px wide or less the date before the last
+   one would, so it goes. */
+@container astryx-template-dashboard (max-width: 400px) {
+  .astryx-template-dashboard-active-users [data-slot="chart-x-axis"] text:nth-last-child(2 of :not(:empty)) {
+    display: none;
+  }
+}
+
+/* The hover tooltip in the original's card: 12px in, the card's fill,
+   edge and corner, no shadow; the date in the muted text, each row a
+   swatch and "Name: value" in the 12px supporting text. */
+.astryx-template-dashboard-active-users [data-slot="chart-tooltip-content"] {
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 3 - 1px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  box-shadow: none;
+  line-height: 1.25rem;
+}
+.astryx-template-dashboard-active-users [data-slot="chart-tooltip-content"] > div:not([data-slot]) {
+  gap: calc(var(--spacing) * 1);
+}
+.astryx-template-dashboard-active-users [data-slot="chart-tooltip-label"] {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-active-users [data-slot="chart-tooltip-indicator"] {
+  width: 7.5px;
+  height: 7.5px;
+  margin: 2.25px;
+  border-radius: 1.5px;
+}
+.astryx-template-dashboard-active-users [data-slot="chart-tooltip-item"] > div:not([data-slot]) {
+  justify-content: flex-start;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+.astryx-template-dashboard-active-users [data-slot="chart-tooltip-name"] {
+  color: inherit;
+}
+.astryx-template-dashboard-active-users [data-slot="chart-tooltip-name"]::after {
+  content: ":\00a0";
+}
+.astryx-template-dashboard-active-users [data-slot="chart-tooltip-value"] {
+  font-family: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+

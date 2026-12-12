@@ -119,3 +119,21 @@ expect("it leaves mid-way faded, drifted down and folding") do
   samples.any? { |on, height, opacity, translate| on && height.between?(1, 51) && opacity.between?(0.01, 0.99) && translate.split.last.to_f.positive? }
 end
 expect("and is removed once the exit ends") { samples.last[0] == false && count(stamped).zero? }
+
+# A trigger keeps the button look: the secondary fill, the 28px small height
+# and 8px corners, which the button restyle gives it.
+trigger_look = js(<<~JS)
+  (() => {
+    const button = Array.from(document.querySelectorAll('[data-slot="toast-trigger"]')).find((b) => b.textContent.trim() === "Show toast");
+    const style = getComputedStyle(button);
+    const probe = document.createElement("div");
+    probe.style.backgroundColor = "var(--secondary)";
+    document.body.append(probe);
+    const secondary = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return { fill: style.backgroundColor, secondary, height: style.height, radius: style.borderTopLeftRadius };
+  })()
+JS
+expect("a toast trigger keeps the button look: secondary fill, 28px tall, 8px corners") do
+  trigger_look["fill"] == trigger_look["secondary"] && trigger_look["height"] == "28px" && trigger_look["radius"] == "8px"
+end

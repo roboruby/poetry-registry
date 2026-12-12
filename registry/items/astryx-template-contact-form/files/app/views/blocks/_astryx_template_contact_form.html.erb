@@ -1,0 +1,193 @@
+<%# poetry:block title="Contact Form" description="A lead capture page in one column: a centred heading over three reasons to work with you in cards, then name, email, company and phone two to a row, the campaign goals as chips to toggle, the launch timeline and budget selectors, how they heard of you, a free-text note, a decision-maker checkbox and one full-width Submit. Submit marks every empty required field, and each mark clears as its field is filled." keywords="contact, contact form, lead, lead capture, inquiry, enquiry, sales, form, validation, required, chips, tokens, toggle, select, radio, textarea, checkbox, submit" %>
+<%# Adapted from Astryx's template-contact-form (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the words, the goals
+    and the options below with your own, and point submit_url at the route
+    the form posts to (its fields post under contact[...]). It takes its
+    content's height: put it in your page's main.
+
+    Locals: id (unique on the page; "contact-form" by default). %>
+<%
+  id = local_assigns.fetch(:id, "contact-form")
+
+  # Where the form posts, once every required field is filled. While it is
+  # nil, Submit only checks the fields, as the original's does.
+  submit_url = nil
+
+  heading = "Let's work together"
+  intro = "Tell us a bit about what you're working on — we'd love to help."
+
+  # Why work with you: a card each, its icon a Lucide name.
+  why_us = [
+    { icon: :rocket, title: "We move fast for you",
+      description: "We cut through the noise and get straight to the work." },
+    { icon: :"sliders-horizontal", title: "We build around you",
+      description: "We tailor everything to what you're trying to achieve." },
+    { icon: :hand, title: "We show up for you",
+      description: "A dedicated team that knows your brand and wants to win." }
+  ]
+
+  # The details, two to a row. Each is required: key is what it posts
+  # under contact[...].
+  details = [
+    [ { key: :full_name, label: "Full Name", placeholder: "Full Name" },
+      { key: :email, label: "Email", placeholder: "you@company.com" } ],
+    [ { key: :company, label: "Company", placeholder: "Company" },
+      { key: :phone, label: "Phone", placeholder: "Phone number" } ]
+  ]
+
+  # The goals, chosen as chips; at least one is required.
+  goals_label = "What are you going for?"
+  campaign_goals = [
+    "Brand Awareness", "Product Sampling", "Product Launch", "Event Promotion", "Retail / In-Store",
+    "Trade Show", "Influencer Activation", "Community Building", "Seasonal Campaign", "Other"
+  ]
+
+  # The two selectors, both required.
+  choices = [
+    { key: :timeline, label: "When are you thinking?", placeholder: "When are you thinking of launching?",
+      options: [ "Within 30 days", "1–3 months", "3–6 months", "6–12 months", "12+ months" ] },
+    { key: :budget, label: "Ballpark budget?", placeholder: "What's your rough monthly budget?",
+      options: [ "Under $5K/mo", "$5K–$15K/mo", "$15K–$50K/mo", "$50K–$100K/mo", "$100K+/mo" ] }
+  ]
+
+  heard_from_label = "How did you hear about us?"
+  heard_from = [
+    { label: "Social media", value: "social" },
+    { label: "Word of mouth", value: "word-of-mouth" },
+    { label: "Search engine", value: "search" },
+    { label: "Event or conference", value: "event" },
+    { label: "Other", value: "other" }
+  ]
+
+  message = { label: "Anything else?", placeholder: "Tell us whatever else is on your mind..." }
+  decider_label = "I'm a budget decision-maker"
+  submit_label = "Submit"
+  privacy = { before: "By submitting you agree to our", link: "Privacy Policy", href: "#", after: "." }
+
+  # What a check says: under an empty required field, and over the goals
+  # while none is chosen.
+  errors = { required: "Required", goals: "Pick at least one" }
+
+  # --- the pieces the form shares ---------------------------------------------
+
+  controller = "community--astryx-template-contact-form"
+  param = ->(key) { "contact[#{key}]" }
+  field_id = ->(key) { "#{id}-#{key.to_s.dasherize}" }
+
+  # A required field: the field as the page shows it, and the same field
+  # with its error in a template, which the controller lays over it while
+  # the field is empty after a submit.
+  required_field = lambda do |&field|
+    tag.div(data: { "#{controller}-target": "check" }) do
+      safe_join([ field.(nil), tag.template { field.(errors[:required]) } ])
+    end
+  end
+
+  text_field = lambda do |detail|
+    required_field.() do |error|
+      astryx_component_text_input(id: field_id.(detail[:key]), name: param.(detail[:key]), label: detail[:label],
+                                  placeholder: detail[:placeholder], status: (:error if error), status_message: error)
+    end
+  end
+
+  choice_field = lambda do |choice|
+    required_field.() do |error|
+      astryx_component_selector(id: field_id.(choice[:key]), name: param.(choice[:key]), label: choice[:label],
+                                placeholder: choice[:placeholder], options: choice[:options],
+                                status: (:error if error), status_message: error)
+    end
+  end
+
+  # A goal chip toggles between the neutral and the blue look, and its
+  # hidden field posts it while it is chosen.
+  goal_token = lambda do |goal|
+    safe_join([
+      astryx_component_token(label: goal, aria: { pressed: "false" },
+                             data: { action: "#{controller}#toggleGoal", astryx_template_contact_form_goal: goal }),
+      hidden_field_tag("#{param.(:goals)}[]", goal, id: nil, disabled: true, data: { "#{controller}-target": "goal" })
+    ])
+  end
+
+  heard_from_rows = lambda do |list|
+    safe_join(heard_from.map { |row| list.item(label: row[:label], value: row[:value]) })
+  end
+
+  why_card = lambda do |reason|
+    poetry_card do
+      astryx_component_v_stack(gap: 3) do
+        safe_join([
+          poetry_icon(name: reason[:icon], class: "astryx-component-icon-lg astryx-component-icon-accent"),
+          astryx_component_v_stack(gap: 1) do
+            safe_join([
+              astryx_component_text(weight: :bold) { reason[:title] },
+              astryx_component_text(type: :supporting, color: :secondary) { reason[:description] }
+            ])
+          end
+        ])
+      end
+    end
+  end
+%>
+<%= astryx_component_center(axis: :horizontal, as: :section, class: "astryx-template-contact-form astryx-component-button astryx-component-icon astryx-component-card astryx-component-divider w-full min-w-0",
+                            aria: { labelledby: "#{id}-heading" },
+                            data: { slot: "astryx-template-contact-form", controller: controller,
+                                    action: "submit->#{controller}#submit input->#{controller}#refresh change->#{controller}#refresh turbo:morph-element->#{controller}#refresh",
+                                    "#{controller}-demo-value": submit_url.nil? }) do %>
+  <%= astryx_component_v_stack(h_align: :center, class: "w-full") do %>
+    <%= astryx_component_section(padding: 6, padding_block: 10, class: "w-full max-w-200") do %>
+      <%= form_with(url: submit_url || "#", method: :post, id: "#{id}-form") do %>
+        <%= astryx_component_v_stack(gap: 6) do %>
+          <%= astryx_component_v_stack(gap: 2, h_align: :center) do %>
+            <%= astryx_component_text(as: :h1, type: :display_1, weight: :bold, id: "#{id}-heading") { heading } %>
+            <%= astryx_component_text(color: :secondary) { intro } %>
+          <% end %>
+
+          <%= astryx_component_grid(columns: { min_width: 200 }, gap: 4) { safe_join(why_us.map { why_card.(_1) }) } %>
+
+          <%= astryx_component_v_stack(gap: 5) do %>
+            <% details.each do |row| %>
+              <%= astryx_component_grid(columns: { min_width: 260 }, gap: 4) { safe_join(row.map { text_field.(_1) }) } %>
+            <% end %>
+          <% end %>
+
+          <%= poetry_separator(decorative: false) %>
+
+          <%= astryx_component_v_stack(gap: 5) do %>
+            <%= astryx_component_v_stack(gap: 2) do %>
+              <%= astryx_component_text(type: :label, color: :secondary, id: "#{id}-goals-label") { goals_label } %>
+              <%= astryx_component_h_stack(gap: 2, wrap: :wrap, role: "group", aria: { labelledby: "#{id}-goals-label" }) do %>
+                <%= safe_join(campaign_goals.map { goal_token.(_1) }) %>
+              <% end %>
+              <%= tag.div(hidden: true, data: { "#{controller}-target": "goalsError" }) do %>
+                <%= astryx_component_banner(status: :error, title: errors[:goals]) %>
+              <% end %>
+            <% end %>
+
+            <% choices.each do |choice| %>
+              <%= choice_field.(choice) %>
+            <% end %>
+
+            <%= astryx_component_radio_list(id: field_id.(:heard_from), name: param.(:heard_from), label: heard_from_label) { |list| heard_from_rows.(list) } %>
+
+            <%= astryx_component_text_area(id: field_id.(:message), name: param.(:message), label: message[:label], placeholder: message[:placeholder]) %>
+
+            <%= astryx_component_checkbox_input(id: field_id.(:budget_decider), name: param.(:budget_decider), label: decider_label) %>
+          <% end %>
+
+          <%= astryx_component_v_stack(gap: 3) do %>
+            <%= poetry_button(type: :submit, size: :lg, class: "w-full") { submit_label } %>
+            <%= astryx_component_h_stack(gap: 1, h_align: :center) do %>
+              <%= astryx_component_text(type: :supporting, color: :secondary) do %>
+                <%= privacy[:before] %> <%= astryx_component_link(href: privacy[:href], type: :supporting) { privacy[:link] } %><%= privacy[:after] %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

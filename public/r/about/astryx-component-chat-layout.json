@@ -12,7 +12,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "a77c0737a9a0",
+    "version": "8fc8ebf5f641",
     "javascript": "stimulus",
     "source": {
       "registry": "@astryx",
@@ -32,7 +32,7 @@
       "width": 1344,
       "height": 1936
     },
-    "demo": "<%# The original's ChatLayout examples at v0.7.22: its panel view, a review conversation long enough to scroll, opening at the newest message with the composer docked over the frosted layer; and a new conversation, compact, showing its empty state. Rows are Poetry's message scroller items holding the chat message port, with Poetry's bubble for the user and the plain body for the assistant. %>\n<% turns = [\n  [:user, \"Can you review the Button component and fix the focus ring?\"],\n  [:assistant, \"I'll check the Button component now.\"],\n  [:assistant, \"Found the issue: the border radius was hardcoded. Replaced it with the theme token.\"],\n  [:user, \"Nice, can you also check the Card component?\"],\n  [:assistant, \"Checking the component now.\"],\n  [:assistant, \"Same thing in Card: its padding ignored the density scale. It now reads the spacing tokens.\"],\n  [:user, \"And the Dialog? Its close button looked off on mobile.\"],\n  [:assistant, \"The close button sat outside the safe area on small screens. It now keeps 12px from the edge.\"],\n  [:user, \"Great. Can you summarise everything you changed?\"],\n  [:assistant, \"Three fixes: Button's radius, Card's padding and Dialog's close button. Each one reads the theme now.\"]\n] %>\n<div class=\"w-full min-w-0 max-w-xl flex flex-col gap-8\">\n  <section class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">A conversation, opening at the newest message</h3>\n    <div class=\"h-[32rem] overflow-hidden rounded-lg border\">\n      <%= astryx_component_chat_layout(id: \"astryx-component-chat-layout-demo\") do |layout| %>\n        <% layout.with_composer do %>\n          <%= astryx_component_chat_composer(id: \"astryx-component-chat-layout-demo-composer\", url: \"#\", placeholder: \"Ask something...\") %>\n        <% end %>\n        <%= poetry_message_scroller_item(id: \"today\") do %>\n          <%= astryx_component_chat_message(sender: :system) do %>\n            <span class=\"text-xs/5 text-muted-foreground\">Today</span>\n          <% end %>\n        <% end %>\n        <% turns.each_with_index do |(sender, text), index| %>\n          <%= poetry_message_scroller_item(id: \"turn-#{index + 1}\") do %>\n            <%= astryx_component_chat_message(sender: sender) do %>\n              <% if sender == :user %>\n                <%= poetry_bubble(variant: :secondary) { text } %>\n              <% else %>\n                <p class=\"text-sm/6\"><%= text %></p>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">A new conversation, compact</h3>\n    <div class=\"h-80 max-w-sm overflow-hidden rounded-lg border\">\n      <%= astryx_component_chat_layout(id: \"astryx-component-chat-layout-demo-empty\", density: :compact) do |layout| %>\n        <% layout.with_composer do %>\n          <%= astryx_component_chat_composer(id: \"astryx-component-chat-layout-demo-empty-composer\", url: \"#\", density: :compact, placeholder: \"Ask something...\") %>\n        <% end %>\n        <% layout.with_empty_state do %>\n          <div class=\"flex flex-col items-center gap-1 px-6 text-center\">\n            <p class=\"text-sm font-medium\">No messages yet</p>\n            <p class=\"text-sm text-muted-foreground\">Ask about a component to start a review.</p>\n          </div>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "demo": "<%# The original's ChatLayout examples at v0.7.22: its panel view, a review conversation long enough to scroll, opening at the newest message with the composer docked over the frosted layer; and a new conversation, compact in the layout and its rows (density: and list_density:), showing its empty state. Rows are Poetry's message scroller items holding the chat message port, with Poetry's bubble for the user and the plain body for the assistant. %>\n<% turns = [\n  [:user, \"Can you review the Button component and fix the focus ring?\"],\n  [:assistant, \"I'll check the Button component now.\"],\n  [:assistant, \"Found the issue: the border radius was hardcoded. Replaced it with the theme token.\"],\n  [:user, \"Nice, can you also check the Card component?\"],\n  [:assistant, \"Checking the component now.\"],\n  [:assistant, \"Same thing in Card: its padding ignored the density scale. It now reads the spacing tokens.\"],\n  [:user, \"And the Dialog? Its close button looked off on mobile.\"],\n  [:assistant, \"The close button sat outside the safe area on small screens. It now keeps 12px from the edge.\"],\n  [:user, \"Great. Can you summarise everything you changed?\"],\n  [:assistant, \"Three fixes: Button's radius, Card's padding and Dialog's close button. Each one reads the theme now.\"]\n] %>\n<div class=\"w-full min-w-0 max-w-xl flex flex-col gap-8\">\n  <section class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">A conversation, opening at the newest message</h3>\n    <div class=\"h-[32rem] overflow-hidden rounded-lg border\">\n      <%= astryx_component_chat_layout(id: \"astryx-component-chat-layout-demo\") do |layout| %>\n        <% layout.with_composer do %>\n          <%= astryx_component_chat_composer(id: \"astryx-component-chat-layout-demo-composer\", url: \"#\", placeholder: \"Ask something...\") %>\n        <% end %>\n        <%= poetry_message_scroller_item(id: \"today\") do %>\n          <%= astryx_component_chat_message(sender: :system) do %>\n            <span class=\"text-xs/5 text-muted-foreground\">Today</span>\n          <% end %>\n        <% end %>\n        <% turns.each_with_index do |(sender, text), index| %>\n          <%= poetry_message_scroller_item(id: \"turn-#{index + 1}\") do %>\n            <%= astryx_component_chat_message(sender: sender) do %>\n              <% if sender == :user %>\n                <%= poetry_bubble(variant: :secondary) { text } %>\n              <% else %>\n                <p class=\"text-sm/6\"><%= text %></p>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">A new conversation, compact</h3>\n    <div class=\"h-80 max-w-sm overflow-hidden rounded-lg border\">\n      <%= astryx_component_chat_layout(id: \"astryx-component-chat-layout-demo-empty\", density: :compact, list_density: :compact) do |layout| %>\n        <% layout.with_composer do %>\n          <%= astryx_component_chat_composer(id: \"astryx-component-chat-layout-demo-empty-composer\", url: \"#\", density: :compact, placeholder: \"Ask something...\") %>\n        <% end %>\n        <% layout.with_empty_state do %>\n          <div class=\"flex flex-col items-center gap-1 px-6 text-center\">\n            <p class=\"text-sm font-medium\">No messages yet</p>\n            <p class=\"text-sm text-muted-foreground\">Ask about a component to start a review.</p>\n          </div>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n</div>",
     "component": {
       "helper": "astryx_component_chat_layout",
       "options": [
@@ -41,6 +41,24 @@
           "type": "string",
           "required": true,
           "description": "The transcript's id: Poetry's message scroller, whose rows element is \"<id>-messages\", the Turbo Stream append target."
+        },
+        {
+          "name": "list_gap",
+          "type": null,
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "The gap between rows in spacing steps (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8 or 10) over list_density:'s; the rows' padding stays list_density:'s."
         },
         {
           "name": "scroll_button",
@@ -59,7 +77,18 @@
             "spacious"
           ],
           "default": "balanced",
-          "description": "compact spaces the rows 8px and pads the dock 8px; balanced 16px and 12px; spacious 24px and 16px, with the transcript and the composer held to 800px. The frosted layer is 80, 100 or 120px tall."
+          "description": "The layout's: the dock's sides are padded 8, 12 or 16px and the frosted layer is 80, 100 or 120px tall; spacious also holds the transcript and the composer to 800px, the transcript with 16px at its sides. The rows follow list_density:."
+        },
+        {
+          "name": "list_density",
+          "type": "symbol",
+          "variants": [
+            "compact",
+            "balanced",
+            "spacious"
+          ],
+          "default": "balanced",
+          "description": "The rows' (the original's ChatMessageList density): compact spaces them 8px and pads them 8px by 12px, balanced 16px all round, spacious 24px. Pass the same density: to each chat message."
         }
       ],
       "slots": [
@@ -77,6 +106,7 @@
       "agent_rules": [
         "Give the layout a height to fill (a panel with a height, or a flex column): it fills its parent, and the transcript scrolls inside it.",
         "Rows are poetry_message_scroller_item(id: message.id) holding the Astryx chat message port; append new ones with a Turbo Stream to \"<id>-messages\", as on poetry_message_scroller.",
+        "density: is the layout's (dock, frosted layer, spacious's 800px column); list_density: is the rows' (balanced unless set, as the original's ChatMessageList): pass the same density to each chat message.",
         "The composer goes in with_composer (the Astryx chat composer port); with_empty_state shows while the transcript has no rows.",
         "Never wrap the layout in another scroll container: the transcript is the one that scrolls."
       ]
@@ -104,5 +134,5 @@
       "target": "app/javascript/controllers/community/astryx_component_chat_layout_controller.js"
     }
   ],
-  "docs": "astryx_component_chat_layout(id: \"chat\") { |layout| ... } renders the shell of a full chat. It fills its parent, so give it a height to fill (a panel with a height, or a flex column). The block is the transcript's rows, poetry_message_scroller_item(id: message.id) each holding an astryx_component_chat_message, in Poetry's message scroller: it opens at the newest message, follows new ones while the reader sits at the bottom, lets go when they scroll up, and keeps their place as rows arrive. Append rows with a Turbo Stream to \"<id>-messages\". Short, the rows rest at the bottom. layout.with_composer takes the composer (astryx_component_chat_composer), docked at the bottom over a frosted layer, and layout.with_empty_state shows centred while there are no rows. The pill above the composer (astryx-component-chat-layout-scroll-button) shows once the reader is more than 100px from the bottom, expands to New messages when a row arrives while they are away (translate community.astryx_component_chat_layout.new_messages), and takes them to the bottom when pressed; scroll_button: false leaves it out. density: (:compact, :balanced, :spacious) spaces the rows 8, 16 or 24px, pads the dock 8, 12 or 16px and makes the frosted layer 80, 100 or 120px tall; spacious holds the transcript and the composer to 800px. The root is a size container, and --astryx-component-chat-layout-dock carries the dock's height. From the original's packages/core/src/Chat/ChatLayout.tsx at v0.7.22."
+  "docs": "astryx_component_chat_layout(id: \"chat\") { |layout| ... } renders the shell of a full chat. It fills its parent, so give it a height to fill (a panel with a height, or a flex column). The block is the transcript's rows, poetry_message_scroller_item(id: message.id) each holding an astryx_component_chat_message, in Poetry's message scroller: it opens at the newest message, follows new ones while the reader sits at the bottom, lets go when they scroll up, and keeps their place as rows arrive. Append rows with a Turbo Stream to \"<id>-messages\". Short, the rows rest at the bottom. layout.with_composer takes the composer (astryx_component_chat_composer), docked at the bottom over a frosted layer, and layout.with_empty_state shows centred while there are no rows. The pill above the composer (astryx-component-chat-layout-scroll-button) shows once the reader is more than 100px from the bottom, expands to New messages when a row arrives while they are away (translate community.astryx_component_chat_layout.new_messages), and takes them to the bottom when pressed; scroll_button: false leaves it out. Two densities, as the original's ChatLayout and ChatMessageList have. density: (:compact, :balanced, :spacious) is the layout's: it pads the dock 8, 12 or 16px and makes the frosted layer 80, 100 or 120px tall, and spacious holds the transcript and the composer to 800px with 16px at the transcript's sides. list_density: (the same three, :balanced unless set, as the original's ChatMessageList) is the rows': it spaces them 8, 16 or 24px and pads them 8px by 12px, 16px or 24px, whatever the layout's density; pass the same density: to each astryx_component_chat_message. list_gap: (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8 or 10 spacing steps) spaces the rows apart from list_density:, which still pads them. The original's spacious page, density=\"spacious\" round a default ChatMessageList, is density: :spacious with list_density: :balanced. The root is a size container, and --astryx-component-chat-layout-dock carries the dock's height: the controller measures it, and each time it changes a transcript following the bottom goes to its new end (a reader who has scrolled up stays). From the original's packages/core/src/Chat/ChatLayout.tsx and ChatMessageList.tsx at v0.7.22."
 }

@@ -1,0 +1,608 @@
+<%# poetry:block title="Canvas Editor" description="A layered artboard workspace: document tabs over a layer rail, a fixed-size 1080 by 1920 frame you zoom on a muted backdrop with a floating tool bar, and an inspector of layout, position, type and filter fields that retargets to the selected layer. Below 1100px of its own width the inspector folds away, below 840px the rail too." keywords="canvas, editor, design tool, artboard, poster, layers, inspector, properties, zoom, tabs, documents, tree, toolbar" %>
+<%# Adapted from Astryx's template-canvas-editor (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the documents, the
+    layers and the photo below with your own, and give each demo control
+    its own action. It fills its container's height: render it in a box
+    that has one. The page's toaster shows its toasts.
+
+    Locals: id (unique on the page; "canvas-editor" by default). %>
+<%
+  id = local_assigns.fetch(:id, "canvas-editor")
+  raise ArgumentError, "id must be a CSS identifier" unless id.to_s.match?(/\A[A-Za-z][\w-]*\z/)
+
+  # The open documents, the first one open.
+  documents = [
+    { id: "poster", name: "Salzburg poster" },
+    { id: "brand", name: "Brand sheet" },
+    { id: "draft", name: "Untitled draft" }
+  ]
+  active_document = "poster"
+
+  # The poster's photo. The original ships this grey placeholder; point it
+  # at your own image's URL.
+  photo_src = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+
+  # The layers, in the order the rail lists them. Positions and sizes are
+  # artboard pixels on the 1080 x 1920 frame; colours are the artwork's.
+  layers = [
+    { id: "headline", name: "Headline", kind: :text, x: 56, y: 136, width: 968, height: 300, rotation: 0,
+      padding_inline: 0, padding_block: 0, radius: 0, locked: false, content: "A weekend in Salzburg", fill: "#111111",
+      family: "Anton", weight: "Regular", color: "#111111", size: 112, line: 100, tracking: -2,
+      align_x: "start", align_y: "start", italic: false, decoration: "none", transform: "uppercase", stroke: 0 },
+    { id: "dateline", name: "Dateline", kind: :text, x: 56, y: 56, width: 968, height: 56, rotation: 0,
+      padding_inline: 0, padding_block: 0, radius: 0, locked: false, content: "March 14–16 · Austria",
+      family: "Inter Tight", weight: "Medium", color: "#111111", size: 26, line: 120, tracking: 32,
+      align_x: "center", align_y: "start", italic: false, decoration: "none", transform: "uppercase", stroke: 0 },
+    { id: "photo", name: "Photo", kind: :image, x: 0, y: 0, width: 1080, height: 1920, rotation: 0,
+      padding_inline: 0, padding_block: 0, radius: 0, locked: true,
+      content: "The Salzach river and old town rooftops at dusk", fit: "Cover", file: "Image",
+      filters: { blur: 0, brightness: 100, contrast: 100, grayscale: 0, hue: 0, invert: 0, opacity: 100, saturate: 100, sepia: 0 } }
+  ]
+  selected_layer = "headline"
+
+  zoom = "0.4"
+  zoom_options = [ { value: "0.25", label: "25%" }, { value: "0.4", label: "40%" }, { value: "0.6", label: "60%" }, { value: "1", label: "100%" } ]
+  font_options = [ "Anton", "Archivo Black", "Bebas Neue", "Inter Tight" ]
+  weight_options = [ "Regular", "Medium", "Semibold", "Bold" ]
+  export_formats = [ "PNG · 1080 × 1920", "JPG · 1080 × 1920", "PDF · print ready" ]
+  insert_items = [ [ :frame, "Frame" ], [ :group, "Group" ], [ :type, "Text" ], [ :image, "Image" ] ]
+  effect_presets = [ [ :aperture, "Grain overlay" ], [ :grip, "Halftone" ], [ :contrast, "Duotone teal" ] ]
+  filters = [ [ :blur, "Blur", 20 ], [ :brightness, "Brightness", 200 ], [ :contrast, "Contrast", 200 ], [ :grayscale, "Grayscale", 100 ],
+              [ :hue, "Hue", 360 ], [ :invert, "Invert", 100 ], [ :opacity, "Opacity", 100 ], [ :saturate, "Saturate", 200 ], [ :sepia, "Sepia", 100 ] ]
+
+  # What each demo toast says. They stand for the actions you wire.
+  toasts = {
+    undo: "Demo: the last change would be undone here",
+    redo: "Demo: the change would be redone here",
+    add_frame: "Demo: a new frame would be added here",
+    add_text: "Demo: a new text layer would be added here",
+    add_image: "Demo: an image picker would open here",
+    padding_per_side: "Demo: padding fields for each side would open here",
+    radius_per_corner: "Demo: radius fields for each corner would open here",
+    flip_horizontally: "Demo: the layer would flip horizontally here",
+    flip_vertically: "Demo: the layer would flip vertically here"
+  }
+
+  # --- the pieces the page shares -------------------------------------------
+
+  controller = "community--astryx-template-canvas-editor"
+  scope = "astryx-template-canvas-editor"
+  menu_panel = "astryx-component-dropdown-menu"
+  layer_named = ->(key) { layers.find { _1[:id] == key } }
+  icon = ->(name, css = "astryx-component-icon-sm") { poetry_icon(name: name, class: css) }
+  muted_icon = ->(name) { icon.(name, "astryx-component-icon-sm astryx-component-icon-secondary") }
+  demo = ->(key) { { astryx_template_canvas_editor_command: "toast", astryx_template_canvas_editor_toast: key } }
+  field_id = ->(layer, key) { "#{id}-#{layer[:id]}-#{key.to_s.dasherize}" }
+  hex = ->(value) { value.to_s.match?(/\A#\h{6}\z/) ? value : nil }
+  nonce = begin
+    content_security_policy_nonce if respond_to?(:content_security_policy_nonce) && try(:request)
+  rescue StandardError
+    nil
+  end
+
+  # A ghost icon button with its tooltip, as the original's IconButton.
+  tip_button = lambda do |label, tip, glyph, data: {}, size: :"icon-sm", disabled: false, css: nil|
+    poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip|
+      tooltip.with_trigger(variant: :ghost, size: size, label: label, disabled: disabled, class: css, data: data) { glyph }
+      tip
+    end
+  end
+
+  # One inspector row: the 80px label column, then the controls.
+  inspector_row = lambda do |label, h_align: nil, &controls|
+    astryx_component_h_stack(gap: 2, v_align: :center) do
+      safe_join([
+        astryx_component_h_stack(class: "w-20 shrink-0") do
+          astryx_component_text(type: :label, color: :secondary, max_lines: 1, truncate_tooltip: false) { label }
+        end,
+        astryx_component_stack_item(size: :fill) { astryx_component_h_stack(gap: 1, v_align: :center, h_align: h_align, &controls) }
+      ])
+    end
+  end
+
+  # A number that names itself from inside: a Lucide glyph, or a letter.
+  axis_input = lambda do |layer, key, label, glyph|
+    letter = glyph.is_a?(String)
+    astryx_component_stack_item(size: :fill) do
+      astryx_component_number_input(id: field_id.(layer, key), label: label, label_hidden: true, size: :sm, value: layer[key], wheel: false,
+                                    start_icon: (glyph unless letter),
+                                    class: ("#{scope}-glyph #{scope}-glyph-#{glyph.downcase}" if letter),
+                                    data: { astryx_template_canvas_editor_prop: key })
+    end
+  end
+
+  stepper_row = lambda do |layer, key, label|
+    inspector_row.(label) do
+      astryx_component_stack_item(size: :fill) do
+        astryx_component_number_input(id: field_id.(layer, key), label: label, label_hidden: true, size: :sm, steppers: true,
+                                      value: layer[key], wheel: false, data: { astryx_template_canvas_editor_prop: key })
+      end
+    end
+  end
+
+  # A section of the inspector: a caption, its rows, a rule under it.
+  inspector_section = lambda do |title, &rows|
+    astryx_component_section(padding: 3, dividers: [ :bottom ]) do
+      astryx_component_v_stack(gap: 3) do
+        safe_join([ astryx_component_text(type: :label, weight: :semibold) { title }, capture(&rows) ])
+      end
+    end
+  end
+
+  # The chip that opens a colour field: a diagonal while unset, the colour
+  # once set.
+  swatch = lambda do |layer, key, name, value, &more|
+    poetry_popover(side: :left, align: :start, label: name, class: "flex shrink-0",
+                   content_class: "astryx-component-popover astryx-component-button #{scope}-swatch-panel") do |popover|
+      popover.with_trigger(compose: true) do |wiring|
+        tag.button(**wiring, type: "button", class: "#{scope}-swatch",
+                             aria: { label: "#{name}, #{value || 'not set'}" },
+                             data: wiring.fetch(:data, {}).merge(filled: (true if value), astryx_template_canvas_editor_swatch: field_id.(layer, key), astryx_template_canvas_editor_name: name))
+      end
+      astryx_component_v_stack(gap: 3) do
+        safe_join([
+          astryx_component_text(type: :label, weight: :semibold) { name },
+          astryx_component_text_input(id: "#{field_id.(layer, key)}-hex", label: "Hex", label_hidden: true, size: :sm, value: value,
+                                      data: { astryx_template_canvas_editor_prop: key, astryx_template_canvas_editor_hex: true, astryx_template_canvas_editor_for: layer[:id] }),
+          (capture(&more) if more)
+        ].compact)
+      end
+    end
+  end
+
+  clear_button = lambda do |layer, key, name, disabled|
+    tip_button.("Clear #{name.downcase}", "Clear", icon.(:x), disabled: disabled,
+                data: { astryx_template_canvas_editor_command: "clear", astryx_template_canvas_editor_clears: key })
+  end
+
+  # A style slot: its field, its swatch, and a clear that lights up once
+  # the slot holds something.
+  style_row = lambda do |layer, key, label, name = label, &more|
+    value = hex.(layer[key])
+    inspector_row.(label) do
+      safe_join([
+        astryx_component_stack_item(size: :fill) do
+          astryx_component_text_input(id: field_id.(layer, key), label: name, label_hidden: true, size: :sm, value: value, placeholder: "Add…",
+                                      data: { astryx_template_canvas_editor_prop: key })
+        end,
+        swatch.(layer, key, name, value, &more),
+        clear_button.(layer, key, name, value.nil?)
+      ])
+    end
+  end
+
+  # The four numbers a shadow has besides its colour.
+  shadow_fields = lambda do |layer, key, name|
+    astryx_component_v_stack(gap: 2) do
+      safe_join([ [ :x, "X" ], [ :y, "Y" ], [ :blur, "Blur" ], [ :spread, "Spread" ] ].map do |part, words|
+        astryx_component_h_stack(gap: 2, v_align: :center) do
+          safe_join([
+            astryx_component_text(type: :label, color: :secondary, class: "w-14 shrink-0") { words },
+            astryx_component_stack_item(size: :fill) do
+              astryx_component_number_input(id: "#{field_id.(layer, key)}-#{part}", label: "#{name} #{words.downcase}", label_hidden: true,
+                                            size: :sm, steppers: true, value: 0, wheel: false)
+            end
+          ])
+        end
+      end)
+    end
+  end
+
+  segmented_row = lambda do |layer, key, label, name, options|
+    inspector_row.(label) do
+      astryx_component_stack_item(size: :fill) do
+        astryx_component_segmented_control(id: field_id.(layer, key), label: name, size: :sm, layout: :fill, value: layer[key].to_s,
+                                           data: { astryx_template_canvas_editor_prop: key }) do |control|
+          options.each { |value, words, glyph| control.item(value: value, label: words, icon: glyph, label_hidden: true) }
+        end
+      end
+    end
+  end
+
+  selector_row = lambda do |layer, key, label, name, options|
+    inspector_row.(label) do
+      astryx_component_stack_item(size: :fill) do
+        astryx_component_selector(id: field_id.(layer, key), label: name, label_hidden: true, size: :sm, value: layer[key], options: options,
+                                  data: { astryx_template_canvas_editor_prop: key })
+      end
+    end
+  end
+
+  # The inspector for one layer. Every layer's is rendered; the selected
+  # one shows.
+  inspector = lambda do |layer|
+    text = layer[:kind] == :text
+    safe_join([
+      inspector_section.("Layout") do
+        inspector_row.("Padding") do
+          safe_join([
+            axis_input.(layer, :padding_inline, "Horizontal padding", :"panel-left-right-dashed"),
+            axis_input.(layer, :padding_block, "Vertical padding", :"panel-top-bottom-dashed"),
+            tip_button.("Set padding per side", "Per side", icon.(:"square-square"), data: demo.("padding_per_side"))
+          ])
+        end
+      end,
+      inspector_section.("Layer") do
+        safe_join([
+          inspector_row.("Position") { safe_join([ axis_input.(layer, :x, "Horizontal position", "X"), axis_input.(layer, :y, "Vertical position", "Y") ]) },
+          inspector_row.("Size") { safe_join([ axis_input.(layer, :width, "Width", "W"), axis_input.(layer, :height, "Height", "H") ]) }
+        ])
+      end,
+      inspector_section.("Styles") do
+        safe_join([
+          inspector_row.("Radius") do
+            safe_join([ axis_input.(layer, :radius, "Corner radius", :"square-round-corner"),
+                        tip_button.("Set radius per corner", "Per corner", icon.(:scan), data: demo.("radius_per_corner")) ])
+          end,
+          style_row.(layer, :border, "Border"),
+          style_row.(layer, :shadow, "Shadow", "Box shadow") { shadow_fields.(layer, :shadow, "Box shadow") },
+          style_row.(layer, :fill, "Fill")
+        ])
+      end,
+      inspector_section.("Transforms") do
+        safe_join([
+          inspector_row.("Rotate") do
+            safe_join([
+              axis_input.(layer, :rotation, "Rotation", :"triangle-right"),
+              tip_button.("Rotate counterclockwise", "−90°", icon.(:"rotate-ccw"), data: { astryx_template_canvas_editor_command: "rotate", astryx_template_canvas_editor_turn: 270 }),
+              tip_button.("Rotate clockwise", "+90°", icon.(:"rotate-cw"), data: { astryx_template_canvas_editor_command: "rotate", astryx_template_canvas_editor_turn: 90 })
+            ])
+          end,
+          inspector_row.("Flip", h_align: :end) do
+            safe_join([
+              tip_button.("Flip horizontally", "Flip horizontally", icon.(:"triangles-centerline-dashed-vertical"), data: demo.("flip_horizontally")),
+              tip_button.("Flip vertically", "Flip vertically", icon.(:"triangles-centerline-dashed-horizontal"), data: demo.("flip_vertically"))
+            ])
+          end
+        ])
+      end,
+      (if text
+         inspector_section.("Text") do
+           safe_join([
+             astryx_component_text_area(id: field_id.(layer, :content), label: "Content", label_hidden: true, size: :sm, rows: 2, value: layer[:content],
+                                        data: { astryx_template_canvas_editor_prop: :content }),
+             selector_row.(layer, :family, "Font", "Font family", font_options),
+             selector_row.(layer, :weight, "Weight", "Font weight", weight_options),
+             inspector_row.("Color") do
+               safe_join([
+                 astryx_component_stack_item(size: :fill) do
+                   astryx_component_text_input(id: field_id.(layer, :color), label: "Text colour", label_hidden: true, size: :sm, value: layer[:color],
+                                               data: { astryx_template_canvas_editor_prop: :color })
+                 end,
+                 swatch.(layer, :color, "Text colour", hex.(layer[:color]))
+               ])
+             end,
+             stepper_row.(layer, :size, "Size"),
+             stepper_row.(layer, :line, "Line"),
+             stepper_row.(layer, :tracking, "Spacing"),
+             segmented_row.(layer, :align_x, "Align", "Horizontal alignment",
+                            [ [ "start", "Align left", :"text-align-start" ], [ "center", "Align centre", :"text-align-center" ],
+                              [ "end", "Align right", :"text-align-end" ], [ "justify", "Justify", :"text-align-justify" ] ]),
+             segmented_row.(layer, :align_y, "Align", "Vertical alignment",
+                            [ [ "start", "Align top", :"arrow-up-to-line" ], [ "center", "Align middle", :"fold-vertical" ], [ "end", "Align bottom", :"arrow-down-to-line" ] ]),
+             segmented_row.(layer.merge(italic: layer[:italic] ? "italic" : "normal"), :italic, "Style", "Font style",
+                            [ [ "normal", "Regular", :baseline ], [ "italic", "Italic", :italic ] ]),
+             segmented_row.(layer, :decoration, "Decoration", "Text decoration",
+                            [ [ "none", "No decoration", :"case-sensitive" ], [ "underline", "Underline", :underline ], [ "line-through", "Strikethrough", :strikethrough ] ]),
+             segmented_row.(layer, :transform, "Transform", "Text transform",
+                            [ [ "none", "As typed", :minus ], [ "capitalize", "Capitalise", :"case-sensitive" ],
+                              [ "uppercase", "Uppercase", :"case-upper" ], [ "lowercase", "Lowercase", :"case-lower" ] ]),
+             style_row.(layer, :text_shadow, "Shadow", "Text shadow") { shadow_fields.(layer, :text_shadow, "Text shadow") },
+             inspector_row.("Stroke") do
+               safe_join([
+                 astryx_component_stack_item(size: :fill) do
+                   astryx_component_number_input(id: field_id.(layer, :stroke), label: "Text stroke", label_hidden: true, size: :sm, value: layer[:stroke],
+                                                 wheel: false, data: { astryx_template_canvas_editor_prop: :stroke })
+                 end,
+                 clear_button.(layer, :stroke, "Stroke", layer[:stroke].to_f.zero?)
+               ])
+             end
+           ])
+         end
+       else
+         safe_join([
+           inspector_section.("Image") do
+             safe_join([
+               inspector_row.("Edit") do
+                 safe_join([
+                   astryx_component_stack_item(size: :fill) do
+                     astryx_component_text_input(id: field_id.(layer, :file), label: "Image source", label_hidden: true, size: :sm, value: layer[:file], readonly: true)
+                   end,
+                   tag.input(type: "file", accept: "image/*", hidden: true, id: field_id.(layer, :file_picker), aria: { label: "Replace image" },
+                             data: { action: "change->#{controller}#replaceImage" }),
+                   astryx_component_thumbnail(src: photo_src, alt: "Current image, #{layer[:file]}", label: "Replace image", button: true,
+                                              class: "#{scope}-source")
+                 ])
+               end,
+               selector_row.(layer, :fit, "Fit", "Image fit", [ "Cover", "Contain", "Fill" ])
+             ])
+           end,
+           inspector_section.("Filters") do
+             safe_join(filters.map do |key, label, max|
+               inspector_row.(label) do
+                 safe_join([
+                   astryx_component_stack_item(size: :fill) do
+                     astryx_component_slider(id: "#{field_id.(layer, key)}-slider", name: "#{id}[#{key}]", label: "#{label} slider", label_hidden: true,
+                                             min: 0, max: max, value: layer[:filters][key], value_display: :none,
+                                             data: { astryx_template_canvas_editor_filter: key })
+                   end,
+                   astryx_component_number_input(id: field_id.(layer, key), label: label, label_hidden: true, size: :sm, min: 0, max: max,
+                                                 value: layer[:filters][key], wheel: false, class: "w-16 shrink-0",
+                                                 data: { astryx_template_canvas_editor_filter: key })
+                 ])
+               end
+             end)
+           end
+         ])
+       end)
+    ].compact)
+  end
+
+  # One open document: an item that is a button, with its close behind it.
+  document_tab = lambda do |document, active|
+    astryx_component_item(label: document[:name], density: :compact, selected: active, class: "#{scope}-tab",
+                          data: { astryx_template_canvas_editor_document: document[:id] },
+                          button: { data: { action: "#{controller}#selectTab" } }) do |item|
+      item.with_start_content { icon.(:file, "astryx-component-icon-sm #{scope}-tab-icon") }
+      item.with_end_content do
+        poetry_button(variant: :ghost, size: :"icon-sm", label: "Close #{document[:name]}", class: "#{scope}-action #{scope}-tab-close",
+                      data: { action: "#{controller}#closeTab" }) { icon.(:x) }
+      end
+      nil
+    end
+  end
+
+  # The lock on a layer row: shown at rest only while the layer is locked.
+  lock_button = lambda do |layer|
+    poetry_button(variant: :ghost, size: :"icon-sm", label: "#{layer[:locked] ? 'Unlock' : 'Lock'} #{layer[:name]}",
+                  class: "#{scope}-action #{scope}-lock",
+                  data: { action: "#{controller}#toggleLock", astryx_template_canvas_editor_layer: layer[:id], locked: (true if layer[:locked]) }) do
+      safe_join([ icon.(:lock, "astryx-component-icon-sm #{scope}-locked-icon"), icon.(:"lock-open", "astryx-component-icon-sm #{scope}-unlocked-icon") ])
+    end
+  end
+
+  layer_tree = [ [ "text", "Text", :text ], [ "images", "Images", :image ] ].filter_map do |group, label, kind|
+    rows = layers.select { _1[:kind] == kind }
+    next if rows.empty?
+
+    { id: "#{id}-group-#{group}", label: label, expanded: true, start_content: muted_icon.(:frame),
+      children: rows.map do |layer|
+        { id: layer[:id], label: layer[:name], button: true, selected: layer[:id] == selected_layer,
+          start_content: muted_icon.(layer[:kind] == :text ? :type : :image), end_content: lock_button.(layer) }
+      end }
+  end
+
+  # The one menu button: the menu bar folded into sub-menus.
+  main_menu = lambda do |menu|
+    selected = layer_named.(selected_layer)
+    menu.with_sub(content_class: menu_panel, data: { astryx_template_canvas_editor_menu: true }) do |file|
+      file.with_trigger { "File" }
+      file.with_item(shortcut: "⌘N") { "New poster" }
+      file.with_item(shortcut: "⌘O") { "Open…" }
+      file.with_separator
+      file.with_item(shortcut: "⌘S") { "Save" }
+      file.with_item(shortcut: "⇧⌘S") { "Save as…" }
+      file.with_sub(content_class: menu_panel) do |export|
+        export.with_trigger { "Export" }
+        export_formats.each { |format| export.with_item { format } }
+      end
+      file.with_separator
+      file.with_item(shortcut: "⌘W") { "Close" }
+    end
+    menu.with_sub(content_class: menu_panel) do |edit|
+      edit.with_trigger { "Edit" }
+      edit.with_item(shortcut: "⌘Z") { "Undo" }
+      edit.with_item(shortcut: "⇧⌘Z") { "Redo" }
+      edit.with_separator
+      edit.with_item(shortcut: "⌘X") { "Cut" }
+      edit.with_item(shortcut: "⌘C") { "Copy" }
+      edit.with_item(shortcut: "⌘V") { "Paste" }
+      edit.with_separator
+      edit.with_item(shortcut: "⌘D") { "Duplicate" }
+      edit.with_item(variant: :destructive, shortcut: "⌫") { safe_join([ "Delete ", tag.span(selected[:name], id: "#{id}-delete-name") ]) }
+    end
+    menu.with_sub(content_class: menu_panel) do |view|
+      view.with_trigger { "View" }
+      [ [ "rail", :"panel-left", "Left panel", "⌘B" ], [ "inspector", :"panel-right", "Right panel", "⇧⌘B" ],
+        [ "tools", :"panel-bottom", "Canvas tools", "⌘." ] ].each do |value, glyph, words, keys|
+        view.with_checkbox_item(checked: true, close_on_select: false, shortcut: keys, data: { value: value }) { safe_join([ poetry_icon(name: glyph), words ]) }
+      end
+      view.with_separator
+      view.with_sub(content_class: menu_panel) do |zooms|
+        zooms.with_trigger { "Zoom" }
+        zooms.with_radio_group(value: zoom, aria: { label: "Zoom" }, id: "#{id}-zoom-radios") do |radios|
+          zoom_options.each { |option| radios.with_radio_item(value: option[:value]) { option[:label] } }
+        end
+      end
+      view.with_sub(content_class: menu_panel) do |appearance|
+        appearance.with_trigger { "Appearance" }
+        appearance.with_radio_group(value: "system", aria: { label: "Appearance" }) do |radios|
+          [ [ "light", "Light" ], [ "dark", "Dark" ], [ "system", "System" ] ].each { |value, words| radios.with_radio_item(value: value) { words } }
+        end
+      end
+    end
+    menu.with_sub(content_class: menu_panel) do |object|
+      object.with_trigger { "Object" }
+      object.with_sub(content_class: menu_panel) do |insert|
+        insert.with_trigger { "Insert" }
+        insert_items.each { |glyph, words| insert.with_item { safe_join([ poetry_icon(name: glyph), words ]) } }
+      end
+      object.with_separator
+      object.with_item(shortcut: "⌘]") { "Bring forward" }
+      object.with_item(shortcut: "⌘[") { "Send backward" }
+      object.with_separator
+      object.with_checkbox_item(checked: selected[:locked], close_on_select: false, shortcut: "⇧⌘L", id: "#{id}-lock-row", data: { value: "lock" }) do
+        safe_join([ poetry_icon(name: :lock, class: "#{scope}-locked-icon"), poetry_icon(name: :"lock-open", class: "#{scope}-unlocked-icon"),
+                    "Lock ", tag.span(selected[:name], id: "#{id}-lock-name") ])
+      end
+    end
+    menu.with_separator
+    menu.with_sub(content_class: menu_panel) do |help|
+      help.with_trigger { "Help" }
+      help.with_item(shortcut: "⌘/") { "Keyboard shortcuts" }
+      help.with_item { "Documentation" }
+      help.with_separator
+      help.with_item { "About this editor" }
+    end
+  end
+
+  # What the server paints before the controller runs: the zoom, each text
+  # layer's type and each swatch's colour, from numbers and hex alone.
+  rules = [ "##{id} { --#{scope}-scale: #{Float(zoom)}; }" ]
+  layers.each do |layer|
+    if layer[:kind] == :text
+      rules << "##{id}-layer-#{layer[:id]} { --#{scope}-size: #{Float(layer[:size])}px; --#{scope}-tracking: #{Float(layer[:tracking]) / 100}em; " \
+               "--#{scope}-line: #{Float(layer[:line])}%; --#{scope}-color: #{hex.(layer[:color]) || 'currentColor'}; --#{scope}-stroke: #{Float(layer[:stroke])}px; }"
+    end
+    %i[border shadow fill color text_shadow].each do |key|
+      rules << "[data-astryx-template-canvas-editor-swatch=#{field_id.(layer, key)}] { --#{scope}-swatch: #{hex.(layer[key])}; }" if hex.(layer[key])
+    end
+  end
+  headline = layer_named.("headline")
+  dateline = layer_named.("dateline")
+  photo = layer_named.("photo")
+  type_data = ->(layer) { { align: layer[:align_x], case: layer[:transform], decoration: layer[:decoration], slant: layer[:italic] ? "italic" : "normal" } }
+%>
+<%= tag.style(rules.join("\n"), nonce: nonce) %>
+<%= tag.div(id: id, class: "#{scope} astryx-component-button astryx-component-icon astryx-component-card astryx-component-divider astryx-component-aspect-ratio astryx-component-popover flex h-full w-full min-w-0 flex-col",
+            data: { slot: scope, controller: controller, rail: "shown", inspector: "shown", tools: "shown", appearance: "system",
+                    action: "poetry:menu:change->#{controller}#menuChange community--astryx-component-tree-list:activate->#{controller}#selectLayer " \
+                            "community--astryx-component-selector:change->#{controller}#selected poetry:toggle-group:change->#{controller}#toggled " \
+                            "community--astryx-component-number-input:change->#{controller}#numbered community--astryx-component-text-input:change->#{controller}#typed " \
+                            "input->#{controller}#typed poetry:slider:change->#{controller}#slid click->#{controller}#command " \
+                            "community--astryx-component-thumbnail:open->#{controller}#pickImage",
+                    "#{controller}-id-value": id, "#{controller}-zoom-value": zoom, "#{controller}-zooms-value": zoom_options.map { _1[:value] },
+                    "#{controller}-selected-value": selected_layer, "#{controller}-names-value": layers.to_h { [ _1[:id], _1[:name] ] }.to_json,
+                    "#{controller}-filters-value": photo ? photo[:filters].to_json : "{}" }) do %>
+  <%= astryx_component_section(padding: 0, class: "#{scope}-surface h-full") do %>
+    <%= astryx_component_layout(height: :fill, padding: 0) do |layout| %>
+      <% layout.with_header do %>
+        <%= astryx_component_layout_header(divider: true, padding: 1, class: "#{scope}-header") do %>
+          <%= astryx_component_h_stack(gap: 0.5, v_align: :center, h_align: :between) do %>
+            <%= astryx_component_h_stack(gap: 0.5, v_align: :center, class: "min-w-0") do %>
+              <%= astryx_component_more_menu(label: "Menu", size: :sm, icon: :menu, align: :start, id: "#{id}-menu") { |menu| main_menu.(menu) } %>
+              <%= astryx_component_h_stack(gap: 0, v_align: :center, padding_inline: 2, padding_block: 1, scrollable: true, class: "#{scope}-tabs",
+                                           role: "group", aria: { label: "Open documents" }, data: { "#{controller}-target": "tabs" }) do %>
+                <% documents.each_with_index do |document, index| %>
+                  <% if index.positive? %><%= poetry_separator(orientation: :vertical, class: "#{scope}-tab-rule") %><% end %>
+                  <%= document_tab.(document, document[:id] == active_document) %>
+                <% end %>
+              <% end %>
+              <%= tip_button.("New document", "New document", muted_icon.(:plus), data: { astryx_template_canvas_editor_command: "addTab" }) %>
+            <% end %>
+            <%= astryx_component_h_stack(gap: 3, v_align: :center, class: "shrink-0") do %>
+              <%= astryx_component_text(type: :supporting, color: :secondary, class: "#{scope}-save-note") { "Saved · 2 min ago" } %>
+              <%= poetry_dropdown_menu(align: :end, content_class: menu_panel) do |menu| %>
+                <% menu.with_trigger(variant: :ghost, size: :sm) do %><%= icon.(:download) %>Export<%= poetry_icon(name: :"chevron-down") %><% end %>
+                <% export_formats.each { |format| menu.with_item { format } } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= astryx_component_layout_content(padding: 0, scrollable: false) do %>
+        <%= astryx_component_visually_hidden(as: :h2) { "Canvas editor" } %>
+        <%= astryx_component_layout(height: :fill) do |workspace| %>
+          <% workspace.with_start do %>
+            <%= astryx_component_layout_panel(id: "#{id}-rail", divider: true, padding: 2, label: "Layers and assets", class: "#{scope}-rail") do %>
+              <%= astryx_component_v_stack(gap: 3) do %>
+                <%= astryx_component_segmented_control(id: "#{id}-left-panel", label: "Left panel", size: :sm, layout: :fill, value: "layers",
+                                                       data: { astryx_template_canvas_editor_panel: true }) do |control| %>
+                  <% control.item(value: "layers", label: "Layers") %>
+                  <% control.item(value: "library", label: "Library") %>
+                <% end %>
+                <%= tag.div(data: { "#{controller}-target": "layers" }) do %>
+                  <%= astryx_component_tree_list(id: "#{id}-layers", label: "Layers", density: :compact, items: layer_tree) %>
+                <% end %>
+                <%= tag.div(hidden: true, data: { "#{controller}-target": "library" }) do %>
+                  <%= astryx_component_list(density: :compact, aria: { label: "Library" }) do |list| %>
+                    <% effect_presets.each do |glyph, words| %>
+                      <%= list.item(label: words) { |item| item.with_start_content { muted_icon.(glyph) } } %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+            <%= astryx_component_resize_handle(controls: "#{id}-rail", id: "#{id}-rail-handle", default_size: 216, min_size: 176, max_size: 320,
+                                               always_visible: false, pill_placement: :center, label: "Resize layers panel", class: "#{scope}-rail-handle") %>
+          <% end %>
+
+          <%= astryx_component_layout_content(padding: 0, scrollable: false) do %>
+            <%= astryx_component_section(variant: :muted, padding: 0, class: "#{scope}-backdrop h-full") do %>
+              <%= astryx_component_layout(height: :fill, padding: 4) do |stage| %>
+                <%= astryx_component_layout_content(padding: 6, label: "Canvas", class: "#{scope}-canvas", data: { "#{controller}-target": "canvas" }) do %>
+                  <div class="<%= scope %>-stage">
+                    <%# The artboard is a physical coordinate space, so it reads left to right in every direction. %>
+                    <%= poetry_card(dir: "ltr", class: "astryx-component-card-padding-0 astryx-component-card-elevation-med #{scope}-artboard", content_class: "#{scope}-artboard-content") do %>
+                      <%= poetry_aspect_ratio(ratio: "1080/1920", class: "astryx-component-aspect-ratio-cover #{scope}-poster") do %>
+                        <%= image_tag(photo_src, alt: photo[:content], id: "#{id}-layer-photo", class: "#{scope}-photo") %>
+                        <%= astryx_component_v_stack(id: "#{id}-text-layers", class: "#{scope}-text-layers", data: { align_y: headline[:align_y] }) do %>
+                          <%= astryx_component_text(type: :supporting, display: :block, id: "#{id}-layer-dateline", class: "#{scope}-type #{scope}-dateline", data: type_data.(dateline)) { dateline[:content] } %>
+                          <%= astryx_component_heading(level: 3, type: :display_1, id: "#{id}-layer-headline", class: "#{scope}-type #{scope}-headline", data: type_data.(headline)) { headline[:content] } %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                  </div>
+                <% end %>
+                <% stage.with_footer do %>
+                  <%= astryx_component_layout_footer(class: "#{scope}-tools") do %>
+                    <%= astryx_component_center do %>
+                      <%= poetry_card(class: "astryx-component-card-padding-1 astryx-component-card-elevation-high") do %>
+                        <%= astryx_component_toolbar(label: "Canvas tools", size: :sm, id: "#{id}-tools") do |toolbar| %>
+                          <% toolbar.with_start_content do %>
+                            <%= tip_button.("Undo", "Undo", icon.(:"undo-2", "astryx-component-icon-sm rtl:-scale-x-100"), data: demo.("undo")) %>
+                            <%= tip_button.("Redo", "Redo", icon.(:"redo-2", "astryx-component-icon-sm rtl:-scale-x-100"), data: demo.("redo")) %>
+                            <%= poetry_separator(orientation: :vertical, class: "#{scope}-tool-rule") %>
+                            <%= tip_button.("Add frame", "Add frame", icon.(:frame), data: demo.("add_frame")) %>
+                            <%= tip_button.("Add text", "Add text", icon.(:type), data: demo.("add_text")) %>
+                            <%= tip_button.("Add image", "Add image", icon.(:image), data: demo.("add_image")) %>
+                            <%= poetry_separator(orientation: :vertical, class: "#{scope}-tool-rule") %>
+                            <div class="<%= scope %>-zoom">
+                              <%= astryx_component_selector(id: "#{id}-zoom", label: "Zoom", label_hidden: true, variant: :ghost, size: :sm, placement: :above,
+                                                            value: zoom, options: zoom_options, data: { "#{controller}-target": "zoom" }) %>
+                            </div>
+                          <% end %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <% workspace.with_end do %>
+            <%= astryx_component_resize_handle(controls: "#{id}-inspector", id: "#{id}-inspector-handle", default_size: 288, min_size: 264, max_size: 400,
+                                               reversed: true, always_visible: false, pill_placement: :center, label: "Resize properties panel",
+                                               class: "#{scope}-inspector-handle") %>
+            <%= astryx_component_layout_panel(id: "#{id}-inspector", divider: true, padding: 0, label: "#{layer_named.(selected_layer)[:name]} properties",
+                                              class: "#{scope}-inspector", data: { "#{controller}-target": "inspector" }) do %>
+              <% layers.each do |layer| %>
+                <%= tag.div(hidden: layer[:id] != selected_layer, data: { astryx_template_canvas_editor_layer: layer[:id], "#{controller}-target": "properties" }) do %>
+                  <%= inspector.(layer) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# A new document's tab, stamped by the plus button. %>
+  <template data-<%= controller %>-target="tabTemplate">
+    <%= poetry_separator(orientation: :vertical, class: "#{scope}-tab-rule") %>
+    <%= document_tab.({ id: "new", name: "Untitled" }, false) %>
+  </template>
+
+  <% toasts.each do |key, words| %>
+    <%= tag.template(id: "#{id}-toast-#{key.to_s.dasherize}") do %>
+      <%= poetry_toast(data: { astryx_template_canvas_editor_toast_key: "#{id}-#{key}" }) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

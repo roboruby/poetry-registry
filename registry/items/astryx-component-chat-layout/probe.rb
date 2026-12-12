@@ -1,9 +1,14 @@
 # The demo's conversation opens at the newest message with the pill
-# hidden. Scrolled to the top, the pill shows, collapsed and named Scroll
-# to bottom; pressed, the transcript returns to the bottom and the pill
-# hides, focus moving to the transcript. A row added while scrolled up
-# expands it to New messages; the reader reaching the bottom collapses it.
-# The new conversation shows its empty state until a row arrives.
+# hidden, once the controller has measured the dock. A composer that grows
+# while the reader sits at the bottom keeps the newest message in view
+# above it. Scrolled to the top, the pill shows, collapsed and named
+# Scroll to bottom; pressed, the transcript returns to the bottom and the
+# pill hides, focus moving to the transcript. A row added while scrolled
+# up expands it to New messages; the reader reaching the bottom collapses
+# it. A composer that grows while the reader is scrolled up leaves them
+# where they are. The rows are spaced by the list's density: balanced in
+# the conversation, compact in the new conversation, which shows its empty
+# state until a row arrives.
 
 viewport = '[data-slot="message-scroller-viewport"]:has(> #astryx-component-chat-layout-demo-messages)'
 pill_button = '[data-slot="astryx-component-chat-layout"]:has(#astryx-component-chat-layout-demo-messages) ' \
@@ -11,6 +16,7 @@ pill_button = '[data-slot="astryx-component-chat-layout"]:has(#astryx-component-
 
 # The layouts' parts and the pill's state, read in the page.
 js(<<~JS)
+  (() => {
   window.chatProbe = {
     layout(name) {
       return document.getElementById(`${name}-messages`).closest('[data-slot="astryx-component-chat-layout"]');
@@ -55,9 +61,31 @@ js(<<~JS)
       document.getElementById("astryx-component-chat-layout-demo-empty-messages").append(row);
       return true;
     },
-    onTranscript() { return document.activeElement === this.viewport(); }
+    onTranscript() { return document.activeElement === this.viewport(); },
+    // The dock's height as written on the root, and as measured.
+    dock() {
+      const layout = this.layout("astryx-component-chat-layout-demo");
+      const dock = this.part("astryx-component-chat-layout-demo", "astryx-component-chat-layout-dock");
+      return [layout.style.getPropertyValue("--astryx-component-chat-layout-dock"),
+              `${Math.round(dock.getBoundingClientRect().height)}px`];
+    },
+    scrollTop() { return this.viewport().scrollTop; },
+    // The rows' gap, sides and top padding.
+    rows(name) {
+      const style = getComputedStyle(this.part(name, "message-scroller-content"));
+      return [style.rowGap, style.paddingInlineStart, style.paddingTop];
+    },
+    // A draft in the composer's field, as typed: the field grows with its
+    // lines. (Enter in the demo's composer would post its form.)
+    draft(text) {
+      const field = document.getElementById("astryx-component-chat-layout-demo-composer-input");
+      field.value = text;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      return true;
+    }
   };
-  true
+  return true;
+  })()
 JS
 
 distance = -> { js("chatProbe.distance()") }
@@ -74,16 +102,34 @@ poll = lambda do |&check|
   true
 end
 
-expect("the conversation opens at the newest message, the pill hidden") do
-  poll.call { distance.call.abs < 2 } && hidden.call
+expect("the dock is measured onto the root") do
+  poll.call { written, measured = js("chatProbe.dock()"); written == measured }
+end
+expect("the conversation opens at its end, within 2px, with the pill hidden") do
+  poll.call { distance.call.abs <= 2 && hidden.call }
 end
 expect("the newest message ends 40px above the dock (16px of the rows' padding and 24px)") do
   gap = js("chatProbe.dockGap()")
   note "newest message to dock", gap
   (gap - 40).abs < 1.5
 end
+expect("the rows are a balanced list: 16px apart, 16px at the sides and top") do
+  js('chatProbe.rows("astryx-component-chat-layout-demo")') == %w[16px 16px 16px]
+end
 expect("the frosted layer is 100px tall with a 12px backdrop blur") do
   js('chatProbe.blur("astryx-component-chat-layout-demo")') == [ 100, "blur(12px)" ]
+end
+
+# The composer grows by three lines while the reader sits at the bottom.
+resting_dock = js("chatProbe.dock()").first
+js('chatProbe.draft("Three lines\\nof a draft\\nstill\\ngrowing")')
+expect("a composer that grows with the reader at the bottom keeps the newest message 40px above the dock") do
+  poll.call { js("chatProbe.dock()").first.to_i > resting_dock.to_i } &&
+    poll.call { distance.call.abs <= 2 && (js("chatProbe.dockGap()") - 40).abs < 1.5 } && hidden.call
+end
+js('chatProbe.draft("")')
+expect("emptied, the composer shrinks back and the transcript is still at its end") do
+  poll.call { js("chatProbe.dock()").first == resting_dock } && poll.call { distance.call.abs <= 2 } && hidden.call
 end
 
 focus viewport
@@ -123,8 +169,23 @@ expect("scrolling back to the bottom collapses and hides it") do
   poll.call { hidden.call && pill.call["expanded"] == "false" }
 end
 
+# Scrolled up, the reader is not moved when the composer grows.
+press "Home"
+poll.call { pill.call["active"] == "true" }
+top = js("chatProbe.scrollTop()")
+js('chatProbe.draft("Two lines\\nof a draft")')
+expect("a composer that grows while the reader is scrolled up leaves them where they are") do
+  poll.call { js("chatProbe.dock()").first.to_i > resting_dock.to_i } &&
+    (js("chatProbe.scrollTop()") - top).abs < 1 && distance.call > 100 && pill.call["active"] == "true"
+end
+js('chatProbe.draft("")')
+poll.call { js("chatProbe.dock()").first == resting_dock }
+
 expect("the new conversation shows its empty state, with an 80px frosted layer") do
   js("chatProbe.emptyShown()") && js('chatProbe.blur("astryx-component-chat-layout-demo-empty")').first == 80
+end
+expect("its rows are a compact list: 8px apart, 12px at the sides, 8px at the top") do
+  js('chatProbe.rows("astryx-component-chat-layout-demo-empty")') == %w[8px 12px 8px]
 end
 js("chatProbe.addFirstRow()")
 expect("a first row puts the empty state away") { poll.call { !js("chatProbe.emptyShown()") } }

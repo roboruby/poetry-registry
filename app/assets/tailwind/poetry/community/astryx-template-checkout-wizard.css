@@ -1,0 +1,76 @@
+/* astryx-template-checkout-wizard - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-checkout-wizard (MIT, Copyright (c)
+   2026 Meta Platforms, Inc.), meta/astryx:
+   registry/template-checkout-wizard/page.tsx as @astryxdesign/cli
+   0.7.23 ships it. The content column is its own size container, so
+   the two-column split follows the width the block receives
+   (NARROW_HOST_WIDTH, 900px), not the window's. */
+.astryx-template-checkout-wizard-host {
+  container-type: inline-size;
+  container-name: astryx-template-checkout-wizard;
+}
+
+/* Wide: the form column takes what the summary leaves from a zero
+   basis, and wraps under it only below 480px. */
+.astryx-template-checkout-wizard-form {
+  flex-basis: 0;
+  min-width: min(100%, 480px);
+}
+
+/* The summary holds 360px and stays in view as the form scrolls past,
+   at the page's own inset. */
+.astryx-template-checkout-wizard-aside {
+  width: 360px;
+  max-width: 100%;
+  flex-shrink: 0;
+  position: sticky;
+  top: calc(var(--spacing) * 6);
+  align-self: flex-start;
+}
+.astryx-template-checkout-wizard-narrow {
+  display: none;
+}
+
+/* Fields sized narrower than their input's own width (the 96px
+   quantity, the 140px expiry and CVC): the control column shrinks with
+   the field instead of holding the input's 20-character width. */
+.astryx-template-checkout-wizard [data-slot="astryx-component-field-control"] {
+  min-width: 0;
+}
+
+/* The original's fields are flex columns: a taller neighbour in a row
+   (a three-line message) never pushes a field's label down. */
+.astryx-template-checkout-wizard [data-slot="astryx-component-form-layout"][data-direction="horizontal"] {
+  align-items: start;
+}
+
+/* A blocked step's indicator shows the error glyph in place of its
+   own. */
+.astryx-template-checkout-wizard [data-slot="astryx-component-stepper-indicator"]:not([data-status="error"]) .astryx-template-checkout-wizard-error-glyph,
+.astryx-template-checkout-wizard [data-slot="astryx-component-stepper-indicator"][data-status="error"] .astryx-template-checkout-wizard-step-glyph {
+  display: none;
+}
+
+/* Narrow: one column, the collapsed summary first, the paired fields
+   stacked. */
+@container astryx-template-checkout-wizard (width <= 900px) {
+  .astryx-template-checkout-wizard-columns {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  .astryx-template-checkout-wizard-narrow {
+    display: block;
+  }
+  .astryx-template-checkout-wizard-aside {
+    display: none;
+  }
+  .astryx-template-checkout-wizard-form {
+    flex-basis: auto;
+    min-width: 0;
+  }
+  .astryx-template-checkout-wizard [data-slot="astryx-component-form-layout"][data-direction="horizontal"] {
+    display: flex;
+  }
+}
+

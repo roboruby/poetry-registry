@@ -1,0 +1,223 @@
+<%# poetry:block title="AI Chat Landing" description="The empty state of an assistant: a greeting, one composer holding attached files, and four category toggles that each show four suggestion cards which fill the composer with a prompt." keywords="chat, ai, assistant, landing, empty state, zero state, composer, prompt, suggestions, categories, attachments, mentions" %>
+<%# Adapted from Astryx's template-ai-chat-landing (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the greeting, the
+    files, the people, the commands and the suggestions below with your
+    own, point send_url at the route the composer posts to, and give each
+    demo row its own action. It fills its container's height and centres
+    its column there: render it in a box that has one. The page's toaster
+    shows its toasts.
+
+    Locals: id (unique on the page; "ai-chat-landing" by default). %>
+<%
+  id = local_assigns.fetch(:id, "ai-chat-landing")
+
+  # Where the composer posts message (Poetry's composer form). While it is
+  # nil, Send shows the demo toast instead of posting.
+  send_url = nil
+
+  greeting = "Hi, Andrew"
+  question = "Where should we start?"
+  placeholder = "Ask anything"
+
+  # The files already attached, each a removable token in the drawer.
+  files = %w[project_brief.pdf wireframes_v2.fig api_spec.yaml user_research.csv brand_guidelines.pdf]
+
+  # The categories: the toggles under the composer, and the modes of the
+  # composer's menu. Pressing one shows its four suggestions; a suggestion
+  # writes its prompt into the composer and switches the mode to its
+  # category.
+  categories = [
+    { key: "writing", label: "Writing", icon: :"square-pen", suggestions: [
+      { heading: "Draft a professional email", body: "Compose a clear, polished email for any audience", prompt: "Help me draft a professional email" },
+      { heading: "Improve my writing", body: "Enhance the clarity, tone, and flow of my text", prompt: "Review and improve the following text:" },
+      { heading: "Create a project proposal", body: "Write a proposal with goals, timeline, and deliverables", prompt: "Help me write a project proposal for" },
+      { heading: "Summarize a document", body: "Condense a long document into key takeaways", prompt: "Summarize the following document into key points:" }
+    ] },
+    { key: "coding", label: "Coding", icon: :code, suggestions: [
+      { heading: "Debug my code", body: "Find and fix issues in a code snippet", prompt: "Help me debug the following code:" },
+      { heading: "Write a function", body: "Generate a well-typed function with error handling", prompt: "Write a function that" },
+      { heading: "Explain this code", body: "Break down complex code into understandable pieces", prompt: "Explain what the following code does:" },
+      { heading: "Review my pull request", body: "Check for bugs, performance, and best practices", prompt: "Review this code for bugs and improvements:" }
+    ] },
+    { key: "research", label: "Research", icon: :search, suggestions: [
+      { heading: "Compare options", body: "Analyze pros and cons of different approaches", prompt: "Compare the pros and cons of" },
+      { heading: "Explain a concept", body: "Break down a complex topic in simple terms", prompt: "Explain the concept of" },
+      { heading: "Find best practices", body: "Research standards and recommended approaches", prompt: "What are the best practices for" },
+      { heading: "Summarize findings", body: "Compile research into a structured overview", prompt: "Summarize the key findings on" }
+    ] },
+    { key: "creative", label: "Creative", icon: :lightbulb, suggestions: [
+      { heading: "Brainstorm ideas", body: "Generate creative concepts for a project", prompt: "Brainstorm ideas for" },
+      { heading: "Write a story", body: "Create an engaging narrative with characters", prompt: "Write a short story about" },
+      { heading: "Design a concept", body: "Explore product or visual design ideas", prompt: "Help me design a concept for" },
+      { heading: "Create a tagline", body: "Craft a memorable phrase for a brand or product", prompt: "Create a catchy tagline for" }
+    ] }
+  ]
+
+  # The mode menu: Auto and the categories switch the mode the trigger
+  # shows; the two after the rule write their command into the composer.
+  modes = [ { key: "auto", label: "Auto", icon: :sparkles }, *categories.map { _1.slice(:key, :label, :icon) } ]
+  command_modes = [
+    { label: "Sensitive", icon: :lock, command: "/sensitive" },
+    { label: "Deep Mode", icon: :clock, command: "/deep-mode" }
+  ]
+
+  # People behind "@" (the header's Reference menu and the typed trigger)
+  # and commands behind "/".
+  people = [
+    { handle: "cindy", name: "Cindy Zhang", role: "Design Systems" },
+    { handle: "alex", name: "Alex Johnson", role: "Frontend" },
+    { handle: "sam", name: "Sam Rivera", role: "Backend" },
+    { handle: "jordan", name: "Jordan Lee", role: "Product" },
+    { handle: "taylor", name: "Taylor Kim", role: "Design" },
+    { handle: "morgan", name: "Morgan Chen", role: "Infrastructure" }
+  ]
+  commands = [
+    { name: "summarize", description: "Summarize the conversation" },
+    { name: "translate", description: "Translate text to another language" },
+    { name: "search", description: "Search the web or documents" },
+    { name: "code", description: "Generate or explain code" },
+    { name: "help", description: "Show available commands" }
+  ]
+
+  # The Settings rows, each a demo toast here.
+  settings = { preferences: "Preferences", shortcuts: "Keyboard shortcuts", about: "About" }
+
+  # What each toast says. The demo ones stand for an action you wire.
+  toasts = {
+    send: "Demo: the message would be sent here",
+    preferences: "Demo: preferences would open here",
+    shortcuts: "Demo: the keyboard shortcuts would open here",
+    about: "Demo: details about the assistant would open here"
+  }
+
+  # --- the pieces the page shares -------------------------------------------
+
+  controller = "community--astryx-template-ai-chat-landing"
+  icon = ->(name, css = "astryx-component-icon-sm") { poetry_icon(name: name, class: css) }
+  panel = ->(width) { "astryx-component-dropdown-menu [--astryx-component-dropdown-menu-width:#{width}]" }
+
+  # A row with a second line in the muted type.
+  described_row = lambda do |words, hint|
+    tag.span(class: "astryx-component-dropdown-menu-text") do
+      safe_join([ tag.span(words), tag.span(hint, class: "astryx-component-dropdown-menu-description") ])
+    end
+  end
+
+  # The typed triggers: people after "@", commands after "/".
+  typed_menus = lambda do |composer|
+    composer.with_menu(trigger: "@", label: "People") do |menu|
+      people.each { |person| menu.with_item(value: person[:handle], label: person[:name], description: person[:role]) }
+    end
+    composer.with_menu(trigger: "/", label: "Commands") do |menu|
+      commands.each { |command| menu.with_item(value: command[:name], label: command[:name], description: command[:description]) }
+    end
+  end
+
+  # One category's suggestions: four cards, hidden until it is pressed.
+  suggestions = lambda do |category|
+    tag.div(id: "#{id}-#{category[:key]}-suggestions", hidden: true,
+            data: { astryx_template_ai_chat_landing_suggestions: category[:key] }) do
+      astryx_component_grid(columns: { min_width: 280 }, gap: 3) do
+        safe_join(category[:suggestions].map do |suggestion|
+          astryx_component_clickable_card(label: suggestion[:heading], variant: :muted, padding: 3,
+                                          cover_attributes: { data: { action: "#{controller}#suggest",
+                                                                      astryx_template_ai_chat_landing_prompt: suggestion[:prompt],
+                                                                      astryx_template_ai_chat_landing_category: category[:key] } }) do
+            astryx_component_v_stack(gap: 0.5) do
+              safe_join([
+                astryx_component_heading(level: 4, accessibility_level: 3) { suggestion[:heading] },
+                astryx_component_text(type: :body, color: :secondary, size: :xsm) { suggestion[:body] }
+              ])
+            end
+          end
+        end)
+      end
+    end
+  end
+%>
+<%= tag.div(class: "astryx-template-ai-chat-landing astryx-component-button astryx-component-icon astryx-component-card flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-ai-chat-landing", mode: "auto", controller: controller,
+                    action: "poetry:menu:select->#{controller}#choose submit->#{controller}#send " \
+                            "community--astryx-component-toggle-button-group:change->#{controller}#pickCategory " \
+                            "community--astryx-component-token:remove->#{controller}#removeFile",
+                    "#{controller}-id-value": id, "#{controller}-modes-value": modes.to_h { [ _1[:key], _1[:label] ] }.to_json,
+                    "#{controller}-demo-send-value": send_url.nil? }) do %>
+  <%= astryx_component_layout(height: :fill, content_width: 720, padding: 6) do %>
+    <%= astryx_component_layout_content do %>
+      <%= astryx_component_v_stack(gap: 8, v_align: :center, class: "astryx-template-ai-chat-landing-page") do %>
+        <%= astryx_component_v_stack(gap: 1) do %>
+          <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+            <%= icon.(:sparkles, "astryx-component-icon-md astryx-component-icon-accent") %>
+            <%= astryx_component_text(type: :large, as: :h2) { greeting } %>
+          <% end %>
+          <%= astryx_component_text(type: :display_2, as: :h2) { question } %>
+        <% end %>
+
+        <%= astryx_component_chat_composer(id: "#{id}-composer", url: send_url || "#", placeholder: placeholder, dictation: true) do |composer| %>
+          <% composer.with_drawer do %>
+            <%= astryx_component_chat_composer_drawer(count: files.size, id: "#{id}-files") do %>
+              <% files.each do |name| %>
+                <%= astryx_component_token(label: name, removable: true) %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <% composer.with_header_actions do %>
+            <%= poetry_dropdown_menu(align: :start, content_class: panel.("15rem")) do |menu| %>
+              <% menu.with_trigger(variant: :ghost, size: :"icon-sm", label: "Reference") { icon.(:"at-sign") } %>
+              <% people.each do |person| %>
+                <% menu.with_item(data: { astryx_template_ai_chat_landing_mention: person[:handle] }) { described_row.(person[:name], person[:role]) } %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <% composer.with_footer_actions do %>
+            <%= poetry_dropdown_menu(align: :start, content_class: panel.("12.5rem")) do |menu| %>
+              <% menu.with_trigger(variant: :ghost) do %>
+                <% modes.each do |mode| %>
+                  <%= poetry_icon(name: mode[:icon], hidden: (mode[:key] != "auto" || nil), data: { astryx_template_ai_chat_landing_mode_icon: mode[:key] }) %>
+                <% end %>
+                <%= tag.span(modes.first[:label], data: { "#{controller}-target": "modeLabel" }) %>
+                <%= poetry_icon(name: :"chevron-down") %>
+              <% end %>
+              <% modes.each do |mode| %>
+                <% menu.with_item(data: { astryx_template_ai_chat_landing_mode: mode[:key] }) { safe_join([ poetry_icon(name: mode[:icon]), mode[:label] ]) } %>
+              <% end %>
+              <% menu.with_separator %>
+              <% command_modes.each do |mode| %>
+                <% menu.with_item(data: { astryx_template_ai_chat_landing_command: mode[:command] }) { safe_join([ poetry_icon(name: mode[:icon]), mode[:label] ]) } %>
+              <% end %>
+            <% end %>
+            <%= poetry_dropdown_menu(align: :start, content_class: panel.("12.5rem")) do |menu| %>
+              <% menu.with_trigger(variant: :ghost) do %><%= poetry_icon(name: :settings) %>Settings<%= poetry_icon(name: :"chevron-down") %><% end %>
+              <% settings.each do |key, words| %>
+                <% menu.with_item(data: { astryx_template_ai_chat_landing_toast: key }) { words } %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <% typed_menus.(composer) %>
+        <% end %>
+
+        <%= astryx_component_v_stack(gap: 6, padding_inline: 3) do %>
+          <%= astryx_component_toggle_button_group(label: "Category", value: nil, size: :lg, id: "#{id}-categories",
+                                                   class: "astryx-template-ai-chat-landing-categories") do |group| %>
+            <% categories.each do |category| %>
+              <% group.toggle(value: category[:key], label: category[:label], icon: category[:icon]) %>
+            <% end %>
+          <% end %>
+          <% categories.each do |category| %>
+            <%= suggestions.(category) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% toasts.each do |key, words| %>
+    <%= tag.template(id: "#{id}-toast-#{key}") do %>
+      <%= poetry_toast(data: { astryx_template_ai_chat_landing_toast_key: "#{id}-#{key}" }) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>
