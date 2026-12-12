@@ -1,0 +1,385 @@
+name: neobrutalism-saas-product-tabs
+type: registry:block
+title: Product tabs
+description: A product tour section in a bold neobrutalist look, an eyebrow and headline over three big tabs that play through on their own while in view, each opening a window with a live mock of the product (a roadmap timeline, a throughput chart and automation rules with switches) on a faint grid with two outlined stars.
+traits:
+  - own-colors
+registryDependencies:
+  - neobrutalism-tabs
+  - neobrutalism-switch
+  - neobrutalism-s11
+  - neobrutalism-s24
+docs: >-
+  A block is a template to adapt in place: change the words and the sample
+  arrays at the top of the partial (the three tabs with their icon, well
+  fill and blurb; the months and the roadmap bars, each with its grid
+  column classes, status, owner, progress and the width class of that
+  progress; the stats; the weekly throughput with its bar height classes;
+  the rules). The section keeps id="product" so a navbar can link to it;
+  rename it or drop it. The tab set is poetry_tabs in neobrutalism-tabs'
+  look and the rule switches poetry_switch in neobrutalism-switch's (the
+  section carries both classes); the stars are neobrutalism_s24 and
+  neobrutalism_s11 with a 2px ink outline. From lg the three triggers stand
+  in a 320px column beside the window, from sm three across above it, and
+  below sm stacked. A small controller,
+  community--neobrutalism-saas-product-tabs, plays the tabs through: while
+  the tab set is in view the active trigger shows a bar that fills in 6
+  seconds (the duration value on the section), then the next tab opens,
+  the last wrapping to the first; out of view the bar pauses. The first tab
+  a person picks, by click or keyboard, stops it for good and the bar goes.
+  With motion reduced it never plays and shows no bar. The same controller
+  runs the views: hovering, focusing or clicking a roadmap bar or a week
+  selects it (aria-pressed) and writes its details into the line below,
+  read out politely; each switch turns its rule on or off, and the window's
+  title counts the rules on. Each view keeps its state when another tab
+  opens. The server renders the first tab, Usage billing, week 8 and the
+  rules as the arrays say; after a Turbo morph the controller applies its
+  state again. The look is this item's stylesheet, scoped to the
+  neobrutalism-saas-product-tabs class: the card's surface under a faint
+  56px grid with a 4px ink rule at its foot, 2px ink borders, 5px corners,
+  hard shadows, the light blue page tint and the main and five chart fills,
+  the same in both schemes with black text on them. The ink is the theme's
+  foreground and the white surfaces its card, so in the dark scheme the
+  windows turn dark with light borders and the tint turns navy. To repaint
+  every neobrutalism item at once, set --neobrutalism-main,
+  --neobrutalism-main-foreground, --neobrutalism-background,
+  --neobrutalism-secondary-background, --neobrutalism-border,
+  --neobrutalism-border-width, --neobrutalism-border-radius,
+  --neobrutalism-box-shadow-x and -y, and --neobrutalism-chart-1 to -5 on
+  :root.
+css: |
+  /* Adapted from neobrutalism components' saas-product-tabs (MIT, Copyright
+     (c) 2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/templates/saas/product-tabs.tsx, with its section heading,
+     its stars and its grid carried in; the tabs' look is neobrutalism-tabs'
+     and the switches' neobrutalism-switch's. Its tokens come from the site's
+     globals.css: each value is read from a host-settable --neobrutalism-*
+     property into a private one on the section, falling back to the
+     original's own. The ink is the theme's foreground and the white surfaces
+     its card, so both follow the scheme; the page tint falls back to the
+     original's light blue and its last dark navy. The bright fills, and the
+     black text on them, are the same in both. */
+  @layer base {
+    .neobrutalism-saas-product-tabs {
+      --neobrutalism-saas-product-tabs-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-saas-product-tabs-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-saas-product-tabs-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-saas-product-tabs-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-saas-product-tabs-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-saas-product-tabs-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-saas-product-tabs-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-saas-product-tabs-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-saas-product-tabs-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      --neobrutalism-saas-product-tabs-shadow: var(--neobrutalism-saas-product-tabs-box-shadow-x) var(--neobrutalism-saas-product-tabs-box-shadow-y) 0 0 var(--neobrutalism-saas-product-tabs-border);
+      --neobrutalism-saas-product-tabs-chart-1: var(--neobrutalism-chart-1, #5294ff);
+      --neobrutalism-saas-product-tabs-chart-2: var(--neobrutalism-chart-2, #ff4d50);
+      --neobrutalism-saas-product-tabs-chart-3: var(--neobrutalism-chart-3, #facc00);
+      --neobrutalism-saas-product-tabs-chart-4: var(--neobrutalism-chart-4, #05e17a);
+      --neobrutalism-saas-product-tabs-chart-5: var(--neobrutalism-chart-5, #7a83ff);
+      /* The original's raw colours: the grid's grey lines and the roadmap's
+         hatching. */
+      --neobrutalism-saas-product-tabs-grid: #80808033;
+      --neobrutalism-saas-product-tabs-hatch: #00000026;
+      background-color: var(--neobrutalism-saas-product-tabs-secondary-background);
+      background-image:
+        linear-gradient(to right, var(--neobrutalism-saas-product-tabs-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--neobrutalism-saas-product-tabs-grid) 1px, transparent 1px);
+      background-size: 56px 56px;
+      border-color: var(--neobrutalism-saas-product-tabs-border);
+      color: var(--foreground);
+    }
+
+    /* The original's border-2 border-border rounded-base, the same border
+       without the corners or on the foot only, the top corners alone, and
+       its shadow-shadow. */
+    .neobrutalism-saas-product-tabs-box {
+      border: var(--neobrutalism-saas-product-tabs-border-width) solid var(--neobrutalism-saas-product-tabs-border);
+      border-radius: var(--neobrutalism-saas-product-tabs-border-radius);
+    }
+    .neobrutalism-saas-product-tabs-edge {
+      border: var(--neobrutalism-saas-product-tabs-border-width) solid var(--neobrutalism-saas-product-tabs-border);
+    }
+    .neobrutalism-saas-product-tabs-edge-b {
+      border-bottom: var(--neobrutalism-saas-product-tabs-border-width) solid var(--neobrutalism-saas-product-tabs-border);
+    }
+    .neobrutalism-saas-product-tabs-round-t {
+      border-top-left-radius: var(--neobrutalism-saas-product-tabs-border-radius);
+      border-top-right-radius: var(--neobrutalism-saas-product-tabs-border-radius);
+    }
+    .neobrutalism-saas-product-tabs-shadow {
+      box-shadow: var(--neobrutalism-saas-product-tabs-shadow);
+    }
+
+    /* The fills: the page tint and the white surface carry the theme's
+       text; a bright fill always carries the black main-foreground. */
+    .neobrutalism-saas-product-tabs-fill-background {
+      background-color: var(--neobrutalism-saas-product-tabs-background);
+      color: var(--foreground);
+    }
+    .neobrutalism-saas-product-tabs-fill-secondary-background {
+      background-color: var(--neobrutalism-saas-product-tabs-secondary-background);
+      color: var(--foreground);
+    }
+    .neobrutalism-saas-product-tabs-fill-chart-1 {
+      background-color: var(--neobrutalism-saas-product-tabs-chart-1);
+      color: var(--neobrutalism-saas-product-tabs-main-foreground);
+    }
+    .neobrutalism-saas-product-tabs-fill-chart-2 {
+      background-color: var(--neobrutalism-saas-product-tabs-chart-2);
+      color: var(--neobrutalism-saas-product-tabs-main-foreground);
+    }
+    .neobrutalism-saas-product-tabs-fill-chart-3 {
+      background-color: var(--neobrutalism-saas-product-tabs-chart-3);
+      color: var(--neobrutalism-saas-product-tabs-main-foreground);
+    }
+    .neobrutalism-saas-product-tabs-fill-chart-4 {
+      background-color: var(--neobrutalism-saas-product-tabs-chart-4);
+      color: var(--neobrutalism-saas-product-tabs-main-foreground);
+    }
+    .neobrutalism-saas-product-tabs-fill-chart-5 {
+      background-color: var(--neobrutalism-saas-product-tabs-chart-5);
+      color: var(--neobrutalism-saas-product-tabs-main-foreground);
+    }
+
+    /* The eyebrow: yellow letters outlined in the ink, the stroke painted
+       under the fill so only its outer half shows. */
+    .neobrutalism-saas-product-tabs-eyebrow {
+      color: var(--neobrutalism-saas-product-tabs-chart-3);
+      paint-order: stroke fill;
+      -webkit-text-stroke: 2.5px var(--neobrutalism-saas-product-tabs-border);
+    }
+
+    /* The stars: filled with their colour (the star's path fills with
+       currentColor) under a 2px ink outline; path_class keeps it 2px at
+       any size. */
+    .neobrutalism-saas-product-tabs-star path {
+      stroke: var(--neobrutalism-saas-product-tabs-border);
+      stroke-width: 2px;
+    }
+    .neobrutalism-saas-product-tabs-star-chart-4 {
+      color: var(--neobrutalism-saas-product-tabs-chart-4);
+    }
+    .neobrutalism-saas-product-tabs-star-chart-5 {
+      color: var(--neobrutalism-saas-product-tabs-chart-5);
+    }
+
+    /* The autoplay bar at the active trigger's foot: a 2px ink rule over
+       the white surface, its ink fill growing from the left. It shows only
+       while the section plays (data-autoplay, set by the controller). */
+    .neobrutalism-saas-product-tabs-progress {
+      display: none;
+      border-top: var(--neobrutalism-saas-product-tabs-border-width) solid var(--neobrutalism-saas-product-tabs-border);
+      background-color: var(--neobrutalism-saas-product-tabs-secondary-background);
+    }
+    .neobrutalism-saas-product-tabs[data-autoplay] [data-slot="tabs-trigger"][data-active] .neobrutalism-saas-product-tabs-progress {
+      display: block;
+    }
+    .neobrutalism-saas-product-tabs-progress-fill {
+      background-color: var(--neobrutalism-saas-product-tabs-border);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    /* The roadmap: dashed month rules, and the bars, each sitting on a 2px
+       shadow, the selected one lifted onto a 4px one. Their hatching is the
+       original's dark stripe with an ink edge where the progress stops. */
+    .neobrutalism-saas-product-tabs-month {
+      border-left: var(--neobrutalism-saas-product-tabs-border-width) dashed var(--neobrutalism-saas-product-tabs-border);
+    }
+    .neobrutalism-saas-product-tabs-bar {
+      border: var(--neobrutalism-saas-product-tabs-border-width) solid var(--neobrutalism-saas-product-tabs-border);
+      border-radius: var(--neobrutalism-saas-product-tabs-border-radius);
+      box-shadow: 2px 2px 0 0 var(--neobrutalism-saas-product-tabs-border);
+      transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .neobrutalism-saas-product-tabs-bar[aria-pressed="true"] {
+      translate: -2px -2px;
+      box-shadow: 4px 4px 0 0 var(--neobrutalism-saas-product-tabs-border);
+    }
+    .neobrutalism-saas-product-tabs-hatch {
+      background-image: repeating-linear-gradient(45deg, transparent 0 6px, var(--neobrutalism-saas-product-tabs-hatch) 6px 8px);
+      border-right: var(--neobrutalism-saas-product-tabs-border-width) solid var(--neobrutalism-saas-product-tabs-border);
+    }
+    .neobrutalism-saas-product-tabs-meter-fill {
+      background-color: var(--neobrutalism-saas-product-tabs-border);
+      transition: width 500ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Chips, and the analytics weeks: a transparent frame that turns to a
+       dashed ink one on the page tint when the week is selected. */
+    .neobrutalism-saas-product-tabs-chip {
+      border: var(--neobrutalism-saas-product-tabs-border-width) solid var(--neobrutalism-saas-product-tabs-border);
+      border-radius: var(--neobrutalism-saas-product-tabs-border-radius);
+      transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .neobrutalism-saas-product-tabs-week {
+      border: var(--neobrutalism-saas-product-tabs-border-width) solid transparent;
+      border-radius: var(--neobrutalism-saas-product-tabs-border-radius);
+      transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .neobrutalism-saas-product-tabs-week[aria-pressed="true"] {
+      border-style: dashed;
+      border-color: var(--neobrutalism-saas-product-tabs-border);
+      background-color: var(--neobrutalism-saas-product-tabs-background);
+    }
+
+    /* A rule follows its switch: off, a dashed frame on the white surface
+       with its chips on the page tint; on, a solid frame on the page tint
+       with a 2px shadow and its chips in chart-1, -3 and -4. */
+    .neobrutalism-saas-product-tabs-rule {
+      border: var(--neobrutalism-saas-product-tabs-border-width) dashed var(--neobrutalism-saas-product-tabs-border);
+      border-radius: var(--neobrutalism-saas-product-tabs-border-radius);
+      background-color: var(--neobrutalism-saas-product-tabs-secondary-background);
+      color: var(--foreground);
+      transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .neobrutalism-saas-product-tabs-rule:has([data-slot="switch"][aria-checked="true"]) {
+      border-style: solid;
+      background-color: var(--neobrutalism-saas-product-tabs-background);
+      box-shadow: 2px 2px 0 0 var(--neobrutalism-saas-product-tabs-border);
+    }
+    .neobrutalism-saas-product-tabs-rule .neobrutalism-saas-product-tabs-chip {
+      background-color: var(--neobrutalism-saas-product-tabs-background);
+      color: var(--foreground);
+    }
+    .neobrutalism-saas-product-tabs-rule:has([data-slot="switch"][aria-checked="true"]) .neobrutalism-saas-product-tabs-chip {
+      color: var(--neobrutalism-saas-product-tabs-main-foreground);
+    }
+    .neobrutalism-saas-product-tabs-rule:has([data-slot="switch"][aria-checked="true"]) .neobrutalism-saas-product-tabs-chip-chart-1 {
+      background-color: var(--neobrutalism-saas-product-tabs-chart-1);
+    }
+    .neobrutalism-saas-product-tabs-rule:has([data-slot="switch"][aria-checked="true"]) .neobrutalism-saas-product-tabs-chip-chart-3 {
+      background-color: var(--neobrutalism-saas-product-tabs-chart-3);
+    }
+    .neobrutalism-saas-product-tabs-rule:has([data-slot="switch"][aria-checked="true"]) .neobrutalism-saas-product-tabs-chip-chart-4 {
+      background-color: var(--neobrutalism-saas-product-tabs-chart-4);
+    }
+  }
+
+  /* Outside the layers: the tab set's list, triggers and panels are
+     Poetry's, with their own utilities and neobrutalism-tabs' rules; these
+     outrank both. Below lg the list sits 32px above the panel; from lg the
+     tab set is the original's 320px column of triggers beside the panel. */
+  .neobrutalism-saas-product-tabs [data-slot="tabs"] > [data-slot="tabs-list"] {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+    height: auto;
+    margin-bottom: 2rem;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+  }
+  /* A trigger: the page tint in an ink frame on a hard shadow, its icon,
+     label and blurb in a column, the active one in the main fill. */
+  .neobrutalism-saas-product-tabs [data-slot="tabs-list"] > [data-slot="tabs-trigger"][role="tab"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    height: 100%;
+    gap: 0.5rem;
+    padding: 0.625rem 0.625rem 1rem;
+    overflow: hidden;
+    white-space: normal;
+    text-align: left;
+    border-color: var(--neobrutalism-saas-product-tabs-border);
+    background-color: var(--neobrutalism-saas-product-tabs-background);
+    color: var(--foreground);
+    box-shadow: var(--neobrutalism-saas-product-tabs-shadow);
+  }
+  .neobrutalism-saas-product-tabs [data-slot="tabs-list"] > [data-slot="tabs-trigger"][role="tab"][data-active] {
+    border-color: var(--neobrutalism-saas-product-tabs-border);
+    background-color: var(--neobrutalism-saas-product-tabs-main);
+    color: var(--neobrutalism-saas-product-tabs-main-foreground);
+  }
+  .neobrutalism-saas-product-tabs [data-slot="tabs-list"] > [data-slot="tabs-trigger"][role="tab"]:focus-visible {
+    border-color: var(--neobrutalism-saas-product-tabs-border);
+    box-shadow: 0 0 0 2px var(--neobrutalism-saas-product-tabs-secondary-background), 0 0 0 4px var(--neobrutalism-saas-product-tabs-border), var(--neobrutalism-saas-product-tabs-shadow);
+    outline: none;
+  }
+  .neobrutalism-saas-product-tabs [data-slot="tabs-trigger"][role="tab"] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  /* A trigger that is not open lifts onto a 6px shadow under the pointer. */
+  @media (hover: hover) {
+    .neobrutalism-saas-product-tabs [data-slot="tabs-list"] > [data-slot="tabs-trigger"][role="tab"]:not([data-active]):hover {
+      translate: -2px -2px;
+      box-shadow: 6px 6px 0 0 var(--neobrutalism-saas-product-tabs-border);
+    }
+    .neobrutalism-saas-product-tabs [data-slot="tabs-list"] > [data-slot="tabs-trigger"][role="tab"]:not([data-active]):hover:focus-visible {
+      box-shadow: 0 0 0 2px var(--neobrutalism-saas-product-tabs-secondary-background), 0 0 0 4px var(--neobrutalism-saas-product-tabs-border), 6px 6px 0 0 var(--neobrutalism-saas-product-tabs-border);
+    }
+  }
+  /* The panels: the page's line height, fading up from 12px below when
+     they open; from lg in the second column, as tall as the triggers. */
+  .neobrutalism-saas-product-tabs [data-slot="tabs"] > [data-slot="tabs-content"] {
+    line-height: 1.5;
+    animation: community-neobrutalism-saas-product-tabs-enter 300ms ease;
+  }
+  @keyframes community-neobrutalism-saas-product-tabs-enter {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+  @media (width >= 40rem) {
+    .neobrutalism-saas-product-tabs [data-slot="tabs"] > [data-slot="tabs-list"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .neobrutalism-saas-product-tabs [data-slot="tabs-list"] > [data-slot="tabs-trigger"][role="tab"] {
+      gap: 0.75rem;
+      padding: 1.25rem 1.25rem 1.5rem;
+    }
+    .neobrutalism-saas-product-tabs [data-slot="tabs-trigger"][role="tab"] svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .neobrutalism-saas-product-tabs [data-slot="tabs"] > [data-slot="tabs-list"] {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      height: 100%;
+      margin-bottom: 0;
+    }
+    .neobrutalism-saas-product-tabs [data-slot="tabs-list"] > [data-slot="tabs-trigger"][role="tab"] {
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem 1rem 1.25rem;
+    }
+    .neobrutalism-saas-product-tabs [data-slot="tabs-trigger"][role="tab"] svg {
+      width: 1rem;
+      height: 1rem;
+    }
+    .neobrutalism-saas-product-tabs [data-slot="tabs"] > [data-slot="tabs-content"] {
+      grid-column-start: 2;
+      height: 100%;
+    }
+  }
+  /* With motion reduced every change still happens, at once, and the
+     panels appear without fading. */
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-saas-product-tabs [data-slot="tabs"] > [data-slot="tabs-content"] {
+      animation: none;
+    }
+    .neobrutalism-saas-product-tabs [data-slot="tabs-list"] > [data-slot="tabs-trigger"][role="tab"],
+    .neobrutalism-saas-product-tabs .neobrutalism-saas-product-tabs-bar,
+    .neobrutalism-saas-product-tabs .neobrutalism-saas-product-tabs-meter-fill,
+    .neobrutalism-saas-product-tabs .neobrutalism-saas-product-tabs-chip,
+    .neobrutalism-saas-product-tabs .neobrutalism-saas-product-tabs-week,
+    .neobrutalism-saas-product-tabs .neobrutalism-saas-product-tabs-rule {
+      transition: none;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: saas-product-tabs
+  url: https://www.neobrutalism.dev/r/saas-product-tabs.json
+  sha256: 82dbb0a0b4b0fd1358990887d85a2c968007c5495e28eef43061b2544350896e
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

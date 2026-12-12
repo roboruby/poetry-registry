@@ -1,0 +1,124 @@
+<%# poetry:block title="SaaS pricing" description="A SaaS landing page's pricing section in a bold neobrutalist look: an eyebrow and headline over a Monthly and Yearly billing switch with a Save 20% badge, and three plan cards whose prices and billing lines follow the switch, a Most popular star sticker on the middle plan, feature lists with ticked boxes, and two big outlined stars on a faint grid." keywords="pricing, plans, price, billing, monthly, yearly, annual, switch, toggle, tiers, saas, marketing, landing, neobrutalism, brutalist, stars" %>
+<%# Adapted from neobrutalism components' saas-pricing (MIT, Copyright (c)
+    2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components.
+    Change the plans and the words below: every price and billing line is
+    worked out from the plans, so a number is changed in one place. The
+    section keeps the original's id="pricing" for a navbar to link to;
+    rename it or drop it. Its look (the grid, the borders, hard shadows, the
+    page tint and the bright fills) is in this item's stylesheet under the
+    class neobrutalism-saas-pricing, the cards, the switch, the badge and the
+    buttons take neobrutalism-card's, -switch's, -badge's and -button's, and
+    a host repaints all of them by setting the --neobrutalism-* properties on
+    :root. %>
+<%
+  # Each plan's price per user per month, billed monthly and billed yearly.
+  # The popular plan wears the sticker, the default button and yellow ticks.
+  plans = [
+    { name: "Starter", description: "For small teams getting organised.", monthly: 0, yearly: 0, cta: "Start for free",
+      features: ["Up to 10 members", "Unlimited issues", "2 active cycles", "GitHub & Slack integrations"] },
+    { name: "Pro", description: "For growing teams that ship every week.", monthly: 12, yearly: 10, cta: "Start 14-day trial",
+      popular: true,
+      features: ["Unlimited members", "AI triage agents", "Roadmaps & cycle analytics", "Automations (100 rules)", "Priority support"] },
+    { name: "Business", description: "For companies with security and scale needs.", monthly: 24, yearly: 19, cta: "Contact sales",
+      features: ["Everything in Pro", "SAML SSO & SCIM", "Audit logs & data residency", "Unlimited automations", "Dedicated success manager"] }
+  ]
+  # The state at rest: the switch on and the yearly prices shown.
+  yearly = true
+  # The words. {total} is the year's price per user.
+  currency = "$"
+  per = "/user/mo"
+  free = "Free forever"
+  billed_yearly = "{total} billed yearly"
+  billed_monthly = "Billed monthly"
+  monthly_word = "Monthly"
+  yearly_word = "Yearly"
+  switch_label = "Bill yearly"
+  saving = "Save 20%"
+  sticker = %w[Most popular]
+
+  ctl = "community--neobrutalism-saas-pricing"
+  price_for = ->(plan, period) { "#{currency}#{plan[period]}" }
+  line_for = lambda do |plan, period|
+    next free if plan[period].zero?
+
+    period == :yearly ? billed_yearly.gsub("{total}") { "#{currency}#{plan[:yearly] * 12}" } : billed_monthly
+  end
+  period = yearly ? :yearly : :monthly
+  # A text the switch changes: both versions ride on the element, and the
+  # controller writes the one in force.
+  switched = lambda do |name, words, classes|
+    content_tag(name, words[period], class: classes,
+                                     data: { "#{ctl}-target": "text", monthly: words[:monthly], yearly: words[:yearly] })
+  end
+%>
+<%# The stars are the original's own art, drawn behind the content: the
+    section is an isolated stacking context, so -z-10 paints them over its
+    grid and under the cards. %>
+<%= tag.section(id: "pricing", class: "neobrutalism-saas-pricing neobrutalism-saas-pricing-grid neobrutalism-card neobrutalism-badge neobrutalism-switch neobrutalism-button relative isolate scroll-mt-16 overflow-hidden border-b-4 px-5 py-24 font-medium",
+                data: { slot: "neobrutalism-saas-pricing", controller: ctl,
+                        action: "poetry:switch:change->#{ctl}#bill turbo:morph-element->#{ctl}#morphed" }) do %>
+  <%= neobrutalism_s15(stroke: "var(--neobrutalism-saas-pricing-border)", stroke_width: 2, path_class: "[vector-effect:non-scaling-stroke]",
+                       class: "neobrutalism-saas-pricing-star-chart-5 pointer-events-none absolute bottom-8 -left-16 -z-10 size-24 shrink-0 -rotate-[15deg] overflow-visible lg:-left-10 lg:size-40") %>
+  <%= neobrutalism_s6(stroke: "var(--neobrutalism-saas-pricing-border)", stroke_width: 2, path_class: "[vector-effect:non-scaling-stroke]",
+                      class: "neobrutalism-saas-pricing-star-chart-4 pointer-events-none absolute top-[35%] -right-16 -z-10 size-24 shrink-0 rotate-[22deg] overflow-visible lg:size-40") %>
+
+  <div class="mx-auto w-full max-w-6xl">
+    <div class="mx-auto mb-8 flex max-w-2xl flex-col items-center gap-4 text-center">
+      <p class="neobrutalism-saas-pricing-eyebrow text-lg font-bold tracking-[0.12em] uppercase">Pricing</p>
+      <h2 class="text-4xl leading-tight font-bold text-balance sm:text-5xl">Pricing that scales with you</h2>
+      <p class="text-lg font-medium">Start free. Upgrade when your team does.</p>
+    </div>
+
+    <%# The billing switch: the word in force is bold. %>
+    <div class="mb-14 flex justify-center">
+      <div class="neobrutalism-saas-pricing-box neobrutalism-saas-pricing-shadow neobrutalism-saas-pricing-fill-background inline-flex items-center gap-3 px-4 py-2 text-sm">
+        <%= tag.span(monthly_word, class: "neobrutalism-saas-pricing-period",
+                                   data: { slot: "neobrutalism-saas-pricing-monthly", period: "monthly", active: (true unless yearly), "#{ctl}-target": "period" }) %>
+        <%= poetry_switch(checked: yearly, label: switch_label, data: { "#{ctl}-target": "switch" }) %>
+        <%= tag.span(yearly_word, class: "neobrutalism-saas-pricing-period",
+                                  data: { slot: "neobrutalism-saas-pricing-yearly", period: "yearly", active: (true if yearly), "#{ctl}-target": "period" }) %>
+        <%= poetry_badge(class: "neobrutalism-saas-pricing-fill-chart-4 font-bold") { saving } %>
+      </div>
+    </div>
+
+    <div class="grid items-start gap-6 md:grid-cols-3 md:gap-4 lg:gap-6">
+      <% plans.each do |plan| %>
+        <%# The original's card is its header, its footer (the button) and its
+            content (the list under a 2px rule). Poetry's card draws its
+            content before its footer, so the price and the button ride in
+            the content and the list in the footer, in the original's order. %>
+        <%= poetry_card(class: "relative") do |card| %>
+          <% card.with_title { plan[:name] } %>
+          <% card.with_description { plan[:description] } %>
+          <% card.with_footer(class: "neobrutalism-saas-pricing-rule pt-6") do %>
+            <ul class="w-full space-y-3">
+              <% plan[:features].each do |feature| %>
+                <li class="flex items-center gap-2.5 text-sm font-medium">
+                  <span class="neobrutalism-saas-pricing-box <%= plan[:popular] ? "neobrutalism-saas-pricing-fill-chart-3" : "neobrutalism-saas-pricing-fill-secondary-background" %> flex size-5 shrink-0 items-center justify-center">
+                    <%= poetry_icon(name: :check, class: "size-3") %>
+                  </span>
+                  <%= feature %>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+          <% if plan[:popular] %>
+            <div class="neobrutalism-saas-pricing-sticker neobrutalism-saas-pricing-text-main-foreground absolute -top-10 -right-4 z-10 flex size-24 rotate-6 items-center justify-center text-center text-xs font-bold" data-slot="neobrutalism-saas-pricing-sticker">
+              <%= neobrutalism_s16(stroke: "var(--neobrutalism-saas-pricing-border)", stroke_width: 2, path_class: "[vector-effect:non-scaling-stroke]",
+                                   class: "neobrutalism-saas-pricing-sticker-star neobrutalism-saas-pricing-star-chart-4 pointer-events-none absolute inset-0 size-full shrink-0 overflow-visible") %>
+              <span class="relative"><%= safe_join(sticker, tag.br) %></span>
+            </div>
+          <% end %>
+          <%# 22px under the description, as the original's 6px row gap and
+              its 16px margin. %>
+          <div class="-mt-0.5 flex items-baseline gap-1">
+            <%= switched.(:span, { monthly: price_for.(plan, :monthly), yearly: price_for.(plan, :yearly) }, "text-5xl font-bold") %>
+            <span class="text-sm font-medium"><%= per %></span>
+          </div>
+          <%= switched.(:p, { monthly: line_for.(plan, :monthly), yearly: line_for.(plan, :yearly) }, "mt-1.5 text-xs font-medium") %>
+          <%= poetry_button(variant: plan[:popular] ? :default : :outline, class: "mt-6 w-full") { plan[:cta] } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

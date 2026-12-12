@@ -1,0 +1,46 @@
+<%# poetry:block title="FAQ with a contact card" description="A product's frequently asked questions in a bold neobrutalist two-column section: an eyebrow, a headline and a Talk to a human contact card with a big red star on the left, and five questions as bright accordion cards that open one at a time on the right." keywords="faq, questions, answers, accordion, support, contact, saas, marketing, landing, neobrutalism, brutalist" %>
+<%# Adapted from neobrutalism components' saas-faq (MIT, Copyright (c)
+    2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components.
+    Change the words and the questions below. The section keeps the
+    original's id="faq" for a navbar to link to; rename it or drop it.
+    Its look (the grid, the page tint, the 2px ink and the hard shadow) is
+    in this item's stylesheet under the class neobrutalism-saas-faq, and a
+    host repaints it by setting the --neobrutalism-* properties on :root. %>
+<%
+  faqs = [
+    { value: "switching", question: "How long does it take to switch from Jira or GitHub Issues?", answer: "Most teams are fully moved in an afternoon. The importer brings over issues, comments, labels, assignees and history, and you can run both tools side by side while you switch." },
+    { value: "free-plan", question: "Is there really a free plan?", answer: "Yes. Starter is free forever for up to 10 members with unlimited issues. You only pay when you need AI triage, roadmaps or more seats." },
+    { value: "agents", question: "What do the AI agents have access to?", answer: "Agents only read the workspaces you enable them for, and every action they take is logged and reversible. Your data is never used to train shared models." },
+    { value: "plans", question: "Can I change plans or cancel at any time?", answer: "You can upgrade, downgrade or cancel whenever you like. Changes are prorated to the day and you can export all of your data at any point." },
+    { value: "discounts", question: "Do you offer discounts for startups and non-profits?", answer: "Startups under two years old get 50% off Pro for the first year, and registered non-profits get Pro for free. Reach out to our team to apply." }
+  ]
+%>
+<%# Below lg the left column dissolves into the grid (contents), so the
+    contact card can move below the accordion (order-last). The star is the
+    landed neobrutalism_s22, cut off by the card's overflow-hidden. %>
+<section id="faq" class="neobrutalism-saas-faq neobrutalism-saas-faq-grid neobrutalism-accordion neobrutalism-button scroll-mt-16 border-b-4 px-5 py-24 font-medium">
+  <div class="mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-12">
+    <div class="contents lg:flex lg:flex-col">
+      <div class="mb-4 flex max-w-2xl flex-col items-start gap-4 lg:mb-8">
+        <p class="neobrutalism-saas-faq-eyebrow text-lg font-bold tracking-[0.12em] uppercase">FAQ</p>
+        <h2 class="text-4xl leading-tight font-bold text-balance sm:text-5xl">Questions? Answers.</h2>
+        <p class="text-lg font-medium">Everything you need to know about Planly. Can't find what you're looking for?</p>
+      </div>
+      <div class="neobrutalism-saas-faq-box neobrutalism-saas-faq-shadow neobrutalism-saas-faq-fill-background relative order-last overflow-hidden p-6 lg:order-0">
+        <%= neobrutalism_s22(class: "neobrutalism-saas-faq-star neobrutalism-saas-faq-star-chart-2 pointer-events-none absolute -right-10 -bottom-10 size-32 shrink-0 rotate-12 overflow-visible", path_class: "[vector-effect:non-scaling-stroke]") %>
+        <%= poetry_icon(name: :"message-circle", class: "size-6") %>
+        <p class="mt-3 text-lg font-bold">Talk to a human</p>
+        <p class="mt-1 text-sm font-medium">Our team replies in under 2 hours on weekdays.</p>
+        <%= poetry_button(variant: :outline, class: "mt-5") { "Chat with us" } %>
+      </div>
+    </div>
+
+    <%= poetry_accordion(id: "neobrutalism-saas-faq-questions", collapsible: true, class: "space-y-4 [&_[data-slot=accordion-content]]:text-base") do |accordion| %>
+      <% faqs.each do |faq| %>
+        <% accordion.with_item(value: faq[:value], title: faq[:question]) do %>
+          <%= faq[:answer] %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

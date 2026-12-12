@@ -1,0 +1,195 @@
+name: neobrutalism-saas-pricing
+type: registry:block
+title: SaaS pricing
+description: A SaaS landing page's pricing section in a bold neobrutalist look, an eyebrow and headline over a Monthly and Yearly billing switch with a Save 20% badge and three plan cards whose prices and billing lines follow the switch, with a Most popular star sticker, ticked feature lists and two big outlined stars on a faint grid.
+traits:
+  - own-colors
+registryDependencies:
+  - neobrutalism-card
+  - neobrutalism-badge
+  - neobrutalism-switch
+  - neobrutalism-button
+  - neobrutalism-s6
+  - neobrutalism-s15
+  - neobrutalism-s16
+docs: >-
+  A block is a template to adapt in place: change the plans array at the top
+  of the partial (each plan's name, description, monthly and yearly price per
+  user, button words, features, and which one is popular) and the words
+  under it (the currency, the per-user unit, the billing lines, where
+  {total} is the year's price, the switch's two words and its name, the
+  badge and the sticker). Every price and billing line is worked out from
+  the plans, so a number changes in one place, and yearly = true sets the
+  state at rest. The section keeps id="pricing" so a navbar can link to it;
+  rename it or drop it. The plans are poetry_card in neobrutalism-card's
+  look, the billing switch a poetry_switch named Bill yearly in
+  neobrutalism-switch's, the Save 20% badge a poetry_badge in
+  neobrutalism-badge's filled green, and the buttons full-width
+  poetry_button in neobrutalism-button's (the default on the popular plan,
+  the outline on the others); the section carries all four classes. Poetry's
+  card draws its content before its footer, so each card's content holds the
+  price, its billing line and the button, and its footer the feature list
+  under a 2px ink rule, which keeps the original's order. A small
+  controller, community--neobrutalism-saas-pricing, follows the switch: off,
+  every plan shows its monthly price and "Billed monthly" (or "Free
+  forever" at 0), and the word Monthly turns bold; on, the yearly price and
+  "$120 billed yearly" and Yearly bold. The server renders the state at
+  rest with both versions of each text on its element, and the controller
+  reads the switch again after a Turbo morph. The section's stars are
+  neobrutalism_s15 and neobrutalism_s6 behind the content, and the popular
+  plan's sticker is neobrutalism_s16, which turns 45 degrees over 700ms
+  under a pointer that can hover (at once with motion reduced). The cards
+  sit three to a row from md, top-aligned, and stack below it. The look is
+  this item's stylesheet, scoped to the neobrutalism-saas-pricing class:
+  the card's white surface under a faint 56px grid with a 4px ink rule at
+  its foot, 2px ink borders, 5px corners, a hard 4px shadow, the switch's
+  frame in the light blue page tint, a yellow eyebrow outlined in the ink,
+  and bright fills with black text on them in both schemes. The ink is the
+  theme's foreground and the white surfaces its card, so in the dark scheme
+  they turn dark with light borders and the tint turns navy. A host
+  repaints every neobrutalism item at once by setting
+  --neobrutalism-main-foreground, --neobrutalism-background,
+  --neobrutalism-secondary-background, --neobrutalism-border,
+  --neobrutalism-border-width, --neobrutalism-border-radius,
+  --neobrutalism-box-shadow-x and -y, and --neobrutalism-chart-3 to -5 on
+  :root.
+css: |
+  /* Adapted from neobrutalism components' saas-pricing (MIT, Copyright (c)
+     2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components,
+     with its section heading, grid background, section stars and star
+     sticker carried in; the cards', switch's, badge's and buttons' look is
+     neobrutalism-card's, -switch's, -badge's and -button's. The look comes
+     from the original site's globals.css: each value is read from a
+     host-settable --neobrutalism-* property into a private one, falling back
+     to the original's own. The ink is the theme's foreground and the white
+     surfaces its card, so both follow the scheme; the page tint falls back
+     to the original's light blue and its last dark navy. The bright fills,
+     and the black text on them, are the same in both. */
+  @layer base {
+    .neobrutalism-saas-pricing {
+      --neobrutalism-saas-pricing-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-saas-pricing-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-saas-pricing-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-saas-pricing-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-saas-pricing-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-saas-pricing-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-saas-pricing-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-saas-pricing-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      --neobrutalism-saas-pricing-shadow: var(--neobrutalism-saas-pricing-box-shadow-x) var(--neobrutalism-saas-pricing-box-shadow-y) 0 0 var(--neobrutalism-saas-pricing-border);
+      --neobrutalism-saas-pricing-chart-3: var(--neobrutalism-chart-3, #facc00);
+      --neobrutalism-saas-pricing-chart-4: var(--neobrutalism-chart-4, #05e17a);
+      --neobrutalism-saas-pricing-chart-5: var(--neobrutalism-chart-5, #7a83ff);
+      /* The original's own value with no public name: the grid's grey line. */
+      --neobrutalism-saas-pricing-grid-line: #80808033;
+      background-color: var(--neobrutalism-saas-pricing-secondary-background);
+      border-color: var(--neobrutalism-saas-pricing-border);
+      color: var(--foreground);
+    }
+
+    /* The original's faint 56px grid over the white surface. */
+    .neobrutalism-saas-pricing-grid {
+      background-image: linear-gradient(to right, var(--neobrutalism-saas-pricing-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--neobrutalism-saas-pricing-grid-line) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+
+    /* The original's border-2 border-border rounded-base and its
+       shadow-shadow. */
+    .neobrutalism-saas-pricing-box {
+      border: var(--neobrutalism-saas-pricing-border-width) solid var(--neobrutalism-saas-pricing-border);
+      border-radius: var(--neobrutalism-saas-pricing-border-radius);
+    }
+    .neobrutalism-saas-pricing-shadow {
+      box-shadow: var(--neobrutalism-saas-pricing-shadow);
+    }
+
+    /* The eyebrow: yellow letters outlined in the ink, the stroke painted
+       under the fill so only its outer half shows. */
+    .neobrutalism-saas-pricing-eyebrow {
+      color: var(--neobrutalism-saas-pricing-chart-3);
+      paint-order: stroke fill;
+      -webkit-text-stroke: 2.5px var(--neobrutalism-saas-pricing-border);
+    }
+
+    /* The words beside the switch: the one in force is bold. */
+    .neobrutalism-saas-pricing-period {
+      font-weight: 500;
+    }
+    .neobrutalism-saas-pricing-period[data-active] {
+      font-weight: 700;
+    }
+
+    /* The stars: the path fills with currentColor, so the class sets the
+       colour; the 2px ink outline is the star's own stroke option. */
+    .neobrutalism-saas-pricing-star-chart-4 {
+      color: var(--neobrutalism-saas-pricing-chart-4);
+    }
+    .neobrutalism-saas-pricing-star-chart-5 {
+      color: var(--neobrutalism-saas-pricing-chart-5);
+    }
+
+    /* The sticker's words sit on its green star: the black main-foreground
+       in both schemes. */
+    .neobrutalism-saas-pricing-text-main-foreground {
+      color: var(--neobrutalism-saas-pricing-main-foreground);
+    }
+
+    /* The sticker's star turns 45 degrees under the pointer, over 700ms
+       easing out, where the pointer can hover; with motion reduced it turns
+       at once. */
+    .neobrutalism-saas-pricing-sticker-star {
+      transition-property: rotate;
+      transition-duration: 700ms;
+      transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+    @media (hover: hover) {
+      .neobrutalism-saas-pricing-sticker:hover .neobrutalism-saas-pricing-sticker-star {
+        rotate: 45deg;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .neobrutalism-saas-pricing-sticker-star {
+        transition: none;
+      }
+    }
+  }
+
+  /* Outside the layer: these have to beat the restyles of the composed
+     card and badge, which set a fill, a title size and a borderless footer
+     of their own in the base layer. The page tint and the white surface
+     carry the theme's text; a bright fill always carries the black
+     main-foreground. */
+  .neobrutalism-saas-pricing-fill-background {
+    background-color: var(--neobrutalism-saas-pricing-background);
+    color: var(--foreground);
+  }
+  .neobrutalism-saas-pricing-fill-secondary-background {
+    background-color: var(--neobrutalism-saas-pricing-secondary-background);
+    color: var(--foreground);
+  }
+  .neobrutalism-saas-pricing-fill-chart-3 {
+    background-color: var(--neobrutalism-saas-pricing-chart-3);
+    color: var(--neobrutalism-saas-pricing-main-foreground);
+  }
+  .neobrutalism-saas-pricing-fill-chart-4 {
+    background-color: var(--neobrutalism-saas-pricing-chart-4);
+    color: var(--neobrutalism-saas-pricing-main-foreground);
+  }
+
+  /* A plan's name is 24px on a 32px line, and its feature list sits under
+     a 2px ink rule across the card. */
+  .neobrutalism-saas-pricing.neobrutalism-card [data-slot="card-title"] {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+  .neobrutalism-saas-pricing-rule {
+    border-top: var(--neobrutalism-saas-pricing-border-width) solid var(--neobrutalism-saas-pricing-border);
+  }
+source:
+  registry: "@neobrutalism"
+  item: saas-pricing
+  url: https://www.neobrutalism.dev/r/saas-pricing.json
+  sha256: b1b2131fe4ff4ca8dea90e1fb26d7074ee547894306436e213decb06e83a3142
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

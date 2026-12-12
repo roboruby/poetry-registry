@@ -1,0 +1,305 @@
+/* neobrutalism-toast - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Toast (MIT, Copyright (c) 2023
+   Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/toast.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_toast, poetry_toaster and poetry_toast_trigger
+   through their data-slot seams, scoped to .neobrutalism-toast (on the
+   toaster, a toast, a trigger or any element round them).
+
+   The look reads the --neobrutalism-* properties a host sets on :root to
+   repaint every neobrutalism item at once, each resolved on the element
+   it paints into a private property with the original's value as its
+   fallback. The page tint turns navy in the dark scheme with the
+   foreground on it; the ink (border, shadow, focus outline) is the
+   foreground, near-black in light and near-white in dark; the white
+   surface is the card; the main fill and the black on it are the same in
+   both schemes. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity, and a host's utilities still win over it. Every
+   property the look depends on is set, so it holds under any Poetry
+   theme (they change the corner, the padding, the border, the shadow,
+   the gap, the type, mute the description and tint the variants). */
+@layer base {
+  /* The region: 16px from the bottom and the side, its toasts 12px
+     apart, the window less 32px wide, and 384px from 640px. */
+  :is(.neobrutalism-toast [data-slot="toaster"], [data-slot="toaster"].neobrutalism-toast) {
+    max-width: 100%;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  @media (width >= 40rem) {
+    :is(.neobrutalism-toast [data-slot="toaster"], [data-slot="toaster"].neobrutalism-toast) {
+      max-width: calc(24rem + 2rem);
+    }
+  }
+  /* Each toast in the region reaches 13px down, over the gap, so the
+     pointer stays on the column while it moves between toasts. */
+  :is(.neobrutalism-toast [data-slot="toaster"], [data-slot="toaster"].neobrutalism-toast) > [data-slot="toast"]::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: calc(0.75rem + 1px);
+  }
+
+  /* A toast: the page tint with the page's text, a 2px ink border, a 5px
+     corner, no shadow, 12px by 16px of padding and a 12px gap. */
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) {
+    --neobrutalism-toast-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-toast-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-toast-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-toast-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-toast-border-radius: var(--neobrutalism-border-radius, 5px);
+    /* The original paints the error icon black; on the dark scheme's navy
+       it takes the text colour, so it stays legible. */
+    --neobrutalism-toast-error-icon: light-dark(oklch(0% 0 0), var(--foreground));
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: var(--neobrutalism-toast-border-width) solid var(--neobrutalism-toast-border);
+    border-radius: var(--neobrutalism-toast-border-radius);
+    background-color: var(--neobrutalism-toast-background);
+    color: var(--foreground);
+    box-shadow: none;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  /* The icon: 16px in the text colour, centred on the line, for every
+     variant (themes tint it and colour the destructive toast red). */
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-icon"] {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    color: inherit;
+  }
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast)[data-variant="destructive"] [data-slot="toast-icon"] {
+    color: var(--neobrutalism-toast-error-icon);
+  }
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-icon"] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  /* Title and description stack 4px apart. */
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) > :has(> [data-slot="toast-title"]) {
+    gap: 0.25rem;
+  }
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) :is([data-slot="toast-title"], [data-slot="toast-description"]) {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-description"] {
+    font-weight: 500;
+  }
+
+  /* The action is the original's flat button on the white surface: 36px
+     high, 12px side padding, a 2px ink border, a 5px corner, no shadow,
+     14px on a 20px line at weight 500, and nothing changes under the
+     pointer or on a press. Poetry gives it its own slot, so the button
+     restyle does not reach it. */
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-action"] {
+    height: calc(var(--spacing) * 9);
+    gap: calc(var(--spacing) * 2);
+    padding: 0 calc(var(--spacing) * 3);
+    border: var(--neobrutalism-toast-border-width) solid var(--neobrutalism-toast-border);
+    border-radius: var(--neobrutalism-toast-border-radius);
+    background-color: var(--neobrutalism-toast-secondary-background);
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    translate: 0 0;
+  }
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-action"]:active {
+    translate: 0 0;
+  }
+  /* The close is a bare 28px square in the text colour: no fill, no
+     border, no shadow, a 5px corner and a 16px x. It answers 8px round
+     its box. */
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-close"] {
+    position: relative;
+    width: calc(var(--spacing) * 7);
+    height: calc(var(--spacing) * 7);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--neobrutalism-toast-border-radius);
+    background-color: transparent;
+    color: var(--foreground);
+    box-shadow: none;
+    translate: 0 0;
+  }
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-close"]:active {
+    translate: 0 0;
+  }
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-close"]::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing) * -2);
+  }
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-close"] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  @media (hover: hover) {
+    :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-close"]:hover {
+      opacity: 0.7;
+    }
+  }
+
+  /* A trigger is the original's button. Poetry gives it its own slot, so
+     the button restyle does not reach it: the default is the main blue
+     with black words, the neutral (outline or secondary) the card's
+     surface in the page's text, both with a 2px ink border, a 5px corner
+     and a hard 4px shadow. */
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
+    --neobrutalism-toast-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-toast-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-toast-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-toast-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-toast-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-toast-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-toast-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+    --neobrutalism-toast-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+    --neobrutalism-toast-shadow: var(--neobrutalism-toast-box-shadow-x) var(--neobrutalism-toast-box-shadow-y) 0 0 var(--neobrutalism-toast-border);
+    gap: calc(var(--spacing) * 2);
+    border: var(--neobrutalism-toast-border-width) solid var(--neobrutalism-toast-border);
+    border-radius: var(--neobrutalism-toast-border-radius);
+    box-shadow: var(--neobrutalism-toast-shadow);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    translate: 0 0;
+  }
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast)[data-variant="default"] {
+    background-color: var(--neobrutalism-toast-main);
+    color: var(--neobrutalism-toast-main-foreground);
+  }
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="secondary"], [data-variant="outline"]) {
+    background-color: var(--neobrutalism-toast-secondary-background);
+    color: var(--foreground);
+  }
+  /* A press alone moves nothing: several themes nudge a pressed button
+     down a pixel. */
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):active {
+    translate: 0 0;
+  }
+  /* Hover, only where the pointer can hover and never on a disabled
+     trigger: it slides onto its shadow. */
+  @media (hover: hover) {
+    :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):hover:not(:disabled, [aria-disabled="true"]) {
+      translate: var(--neobrutalism-toast-box-shadow-x) var(--neobrutalism-toast-box-shadow-y);
+      box-shadow: none;
+    }
+  }
+  /* 32, 36, 40 and 44px high, with 16px icons (14px at the smallest). */
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="xs"] {
+    height: calc(var(--spacing) * 8);
+    gap: calc(var(--spacing) * 1.5);
+    padding: 0 calc(var(--spacing) * 2.5);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="sm"] {
+    height: calc(var(--spacing) * 9);
+    padding: 0 calc(var(--spacing) * 3);
+  }
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="default"] {
+    height: calc(var(--spacing) * 10);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  }
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="lg"] {
+    height: calc(var(--spacing) * 11);
+    padding: 0 calc(var(--spacing) * 8);
+  }
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="xs"] svg {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+  }
+}
+
+/* Outside the layers: what Poetry's toast and button set with their own
+   utility classes is answered here, where it is outranked: the toast's
+   items-start and outline-hidden, the action's and the close's
+   self-start, the title's font-medium, the description's muted colour,
+   and the buttons' transition-all and outline-none. */
+:is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) {
+  align-items: center;
+}
+:is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) > :is(:has(> [data-slot="toast-action"]), [data-slot="toast-close"]) {
+  align-self: center;
+}
+:is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-title"] {
+  font-weight: 700;
+}
+/* A toast that carries one plain line, as the original's description-only
+   toasts do. */
+:is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast).neobrutalism-toast-plain [data-slot="toast-title"] {
+  font-weight: 500;
+}
+:is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) [data-slot="toast-description"] {
+  color: inherit;
+}
+/* Keyboard focus is a 2px ink outline, 2px off the toast or a button. */
+:is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast):focus-visible,
+:is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) :is([data-slot="toast-action"], [data-slot="toast-close"]):focus-visible,
+:is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):focus-visible {
+  outline: 2px solid var(--neobrutalism-toast-border);
+  outline-offset: 2px;
+}
+:is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) :is([data-slot="toast-action"], [data-slot="toast-close"]),
+:is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
+  transition-property: all;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The stack, at a bottom corner while the pointer and the focus are
+   elsewhere. The newest open toast stays in the column and sets the
+   region's height; every other one lies over it at the same size,
+   shrinks 10% per step from its bottom edge and rises 12px per step plus
+   what it shrank, so its top edge peeks 12px above the one in front.
+   Poetry writes each toast's place (--poetry-toast-index, the newest 0).
+   Hovering the region or focusing into it lets the column stand. */
+:is(.neobrutalism-toast [data-slot="toaster"], [data-slot="toaster"].neobrutalism-toast)[data-position^="bottom"]:not(:hover, :focus-within):has(> [data-slot="toast"]:not([data-closed], [hidden])) > [data-slot="toast"]:not(:nth-last-child(1 of [data-slot="toast"]:not([data-closed], [hidden]))) {
+  position: absolute;
+  inset: 1rem;
+  width: auto;
+  transform-origin: 50% 100%;
+  scale: max(0, 1 - var(--poetry-toast-index, 0) * 0.1);
+  translate: 0 calc(var(--poetry-toast-index, 0) * -0.75rem - var(--poetry-toast-index, 0) * 10%);
+}
+/* A toast behind the front one hides its content; one leaving from the
+   front keeps it while it fades. */
+:is(.neobrutalism-toast [data-slot="toaster"], [data-slot="toaster"].neobrutalism-toast)[data-position^="bottom"]:not(:hover, :focus-within):has(> [data-slot="toast"]:not([data-closed], [hidden])) > [data-slot="toast"]:not(:nth-last-child(1 of [data-slot="toast"]:not([data-closed], [hidden]))):not(:last-child) > * {
+  opacity: 0;
+}
+/* Into the stack over the original's 500ms; out of it at once. With
+   motion reduced nothing slides, and the stack still forms. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.neobrutalism-toast [data-slot="toaster"], [data-slot="toaster"].neobrutalism-toast)[data-position^="bottom"]:not(:hover, :focus-within) > [data-slot="toast"] {
+    transition-property: translate, scale;
+    transition-duration: 500ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* With motion reduced the buttons change at once. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) :is([data-slot="toast-action"], [data-slot="toast-close"]),
+  :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
+    transition-duration: 0s;
+  }
+}
+

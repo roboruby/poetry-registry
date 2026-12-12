@@ -1,0 +1,63 @@
+<%# poetry:block title="Testimonial marquee" description="A product's testimonials section in a bold neobrutalist look: an eyebrow and headline over two rows of bordered testimonial cards with hard shadows, looping sideways in opposite directions, each with five stars, a quote and an avatar of initials, with big outlined stars behind." keywords="testimonials, reviews, social proof, marquee, carousel, loop, cards, saas, marketing, landing, neobrutalism, brutalist" %>
+<%# Adapted from neobrutalism components' saas-testimonials (MIT, Copyright (c)
+    2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components.
+    Change the words and the testimonials below; the second row shows the same
+    list reversed and travels the other way. Each row is a poetry_marquee
+    (poetry-motion), which pauses on hover and focus and has a pause control.
+    The look (borders, hard shadows, the page tint and the bright fills) is
+    in this item's stylesheet under the class neobrutalism-saas-testimonials,
+    and a host repaints it by setting the --neobrutalism-* properties on
+    :root. %>
+<%
+  testimonials = [
+    { quote: "We moved 40 engineers over from Jira in a single afternoon. Nobody has asked to go back.", name: "Alex Rivera", role: "VP Engineering, Acme", color: "neobrutalism-saas-testimonials-avatar-chart-3" },
+    { quote: "The triage agent closes a third of our inbound bugs as duplicates before a human ever sees them.", name: "Sam Chen", role: "CTO, Globex", color: "neobrutalism-saas-testimonials-avatar-chart-1" },
+    { quote: "It's the first tool where the keyboard shortcuts are so good that I stopped touching my mouse.", name: "Jordan Mills", role: "Staff Engineer, Hooli", color: "neobrutalism-saas-testimonials-avatar-chart-4" },
+    { quote: "Roadmaps finally reflect reality. Leadership checks Planly instead of pinging me for updates.", name: "Taylor Brooks", role: "Head of Product, Initech", color: "neobrutalism-saas-testimonials-avatar-chart-5" },
+    { quote: "Our cycle time dropped by a third in two months. The analytics made the bottlenecks obvious.", name: "Morgan Lee", role: "Engineering Manager, Umbrella", color: "neobrutalism-saas-testimonials-avatar-chart-2" },
+    { quote: "SSO, SCIM and audit logs passed our security review on the first try. That never happens.", name: "Casey Walsh", role: "Security Lead, Cyberdyne", color: "neobrutalism-saas-testimonials-avatar-chart-3" },
+    { quote: "Automations replaced three Zapier flows and a bot we maintained ourselves. Less glue, fewer pages.", name: "Riley Patel", role: "Platform Lead, Soylent", color: "neobrutalism-saas-testimonials-avatar-chart-1" },
+    { quote: "Fast, clear and opinionated in the best way. Our designers actually enjoy filing issues now.", name: "Jamie Novak", role: "Design Director, Pied Piper", color: "neobrutalism-saas-testimonials-avatar-chart-4" }
+  ]
+  rows = [
+    { label: "Customer testimonials", items: testimonials, direction: :left },
+    { label: "More customer testimonials", items: testimonials.reverse, direction: :right }
+  ]
+%>
+<%# The stars are drawn behind the content: the section is an isolated
+    stacking context, so -z-10 paints them over its tint and under the cards. %>
+<section class="neobrutalism-saas-testimonials neobrutalism-avatar relative isolate overflow-hidden border-b-4 py-24 font-medium">
+  <%= neobrutalism_s30(class: "neobrutalism-saas-testimonials-star neobrutalism-saas-testimonials-fill-chart-2 pointer-events-none absolute top-6 -right-16 -z-10 size-24 shrink-0 rotate-[40deg] overflow-visible lg:-right-12 lg:size-40", path_class: "[vector-effect:non-scaling-stroke]") %>
+  <%= neobrutalism_s22(class: "neobrutalism-saas-testimonials-star neobrutalism-saas-testimonials-fill-chart-3 pointer-events-none absolute bottom-10 -left-16 -z-10 size-24 shrink-0 -rotate-[10deg] overflow-visible lg:-left-12 lg:size-40", path_class: "[vector-effect:non-scaling-stroke]") %>
+  <div class="mx-auto mb-14 flex max-w-2xl flex-col items-center gap-4 px-5 text-center">
+    <p class="neobrutalism-saas-testimonials-eyebrow text-lg font-bold tracking-[0.12em] uppercase">Testimonials</p>
+    <h2 class="text-4xl leading-tight font-bold text-balance sm:text-5xl">Teams can't stop talking about it</h2>
+    <p class="text-lg font-medium">Rated 4.9/5 by 2,000+ teams.</p>
+  </div>
+
+  <div class="space-y-2">
+    <% rows.each do |row| %>
+      <%= poetry_marquee(label: row[:label], direction: row[:direction], duration: 70, repeat: 3) do %>
+        <% row[:items].each do |item| %>
+          <figure class="neobrutalism-saas-testimonials-box neobrutalism-saas-testimonials-shadow neobrutalism-saas-testimonials-fill-secondary-background mx-1.5 flex w-64 shrink-0 flex-col justify-between gap-4 p-4 sm:mx-2.5 sm:w-85 sm:gap-6 sm:p-6">
+            <div class="flex flex-col gap-3 sm:gap-4">
+              <div class="flex gap-1" role="img" aria-label="5 out of 5 stars">
+                <% 5.times do %>
+                  <%= neobrutalism_s4(class: "neobrutalism-saas-testimonials-rating-star neobrutalism-saas-testimonials-fill-chart-3 size-4 shrink-0 overflow-visible sm:size-5", path_class: "[vector-effect:non-scaling-stroke]") %>
+                <% end %>
+              </div>
+              <blockquote class="text-sm leading-relaxed font-medium sm:text-base">&ldquo;<%= item[:quote] %>&rdquo;</blockquote>
+            </div>
+            <figcaption class="flex items-center gap-3">
+              <%= poetry_avatar(size: :sm, label: item[:name], class: item[:color]) { item[:name].split.map { |part| part[0] }.join } %>
+              <div>
+                <p class="text-sm font-bold"><%= item[:name] %></p>
+                <p class="text-xs font-medium"><%= item[:role] %></p>
+              </div>
+            </figcaption>
+          </figure>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

@@ -1109,6 +1109,32 @@ the originals on neobrutalism.dev.
   - Use `orch/n10-neobrutalism-11/bin/shoot.rb` on `https://www.neobrutalism.dev/templates/saas` with selectors such as `header`, `section.bg-chart-3`, `section@9` (cta) and `footer`. It hides sticky bars except inside the selector, so the sticky navbar shows.
   - It adds `type:TEXT` and `enter` steps, which shoot the email capture's submitted line.
   - `bin/saas_ids.rb` lists the page's sections.
+- **Stars in blocks (paint):** a landed star helper writes `fill="currentColor"` on its path, which beats a `fill:` inherited from the svg.
+  - A block paints each star with a class that sets `color:` to its chart token.
+  - It passes `path_class: "[vector-effect:non-scaling-stroke]"` and keeps the 2px ink stroke on `.<block>-star path`.
+  - Copy `neobrutalism-saas-features` (fixed in this batch).
+- **SaaS blocks with client state** (hero, product-tabs, pricing) take a small controller of the item in saas-navbar's shape: state on the server at rest, reapplied after a Turbo morph.
+  - Switched texts carry both versions in the markup, computed from the sample array.
+  - Data a bar or a meter shows is classes in the arrays (`col-start-N col-span-M`, `w-[64%]`, `h-[22%]`), switched by the controller.
+  - Drag is native drag events. The probe dispatches them with one shared `DataTransfer` and reads the drop frame's computed style.
+  - Copy `neobrutalism-saas-hero` (a board), `neobrutalism-saas-product-tabs` (autoplay tabs) or `neobrutalism-saas-pricing` (a switch).
+- **poetry_tabs in a block:**
+  - A trigger's rich markup passes as an html-safe `capture` for the title.
+  - The list, trigger and panel are laid out by data-slot rules in the block's css, weighted over neobrutalism-tabs.
+  - Autoplay moves through the tabs controller's `setValue`, and a person's pick (`poetry:tabs:change`) stops it.
+  - Probe it under `script/probe --motion`.
+- **Restyles (add):**
+  - **poetry_toast:** the toaster takes the scope class; a toast at rest sits in a plain list. The restyle draws three buttons Poetry re-slots: `toast-action` (the flat noShadow), `toast-close` (a bare 28px x) and `poetry_toast_trigger`'s `toast-trigger` (default and neutral, value for value with neobrutalism-button). The collapsed stack comes from `--poetry-toast-index`, and it spreads on hover or focus-within. A description-only toast is a title with `neobrutalism-toast-plain`. Copy `neobrutalism-toast`.
+  - **poetry_textarea:** `field-sizing: fixed`, an 80px minimum, vertical resize, and a red-500 invalid border as a private property. Copy `neobrutalism-textarea`.
+- **Loops in SaaS blocks:** each row is a `poetry_marquee` (the second row of a pair takes `direction: :right`) at the original's `duration:`.
+  - Keep the pause control, in flow under each row or in the band's corner.
+  - The logo row does not pause on hover, as the original does not.
+  - Copy `neobrutalism-saas-logos` (one row) or `neobrutalism-saas-testimonials` (two rows).
+- **Same UI as Poetry's (add):** spinner. Its `size-4 animate-spin` loader is Poetry's Spinner with the same glyph path.
+- **poetry_card slot order:** Poetry renders content before footer. Where the original puts a footer between header and content (pricing), put the footer's markup in the content slot and the content's in the footer, so the page reads in the original's order.
+- **Shooting SaaS sections (add):**
+  - The sections are `section@0` (hero), `section@1` (logos), `section#features`, `section#product`, `section@4` (how-it-works), `section.bg-chart-3` (stats), `section#pricing`, `section@7` (testimonials), `section#faq` and `section@9` (cta).
+  - `orch/n10-neobrutalism-12/bin/shoot_all.rb` shoots them with their states: pricing monthly, an FAQ item open, the product tabs' views and autoplay, the hero after moves and a new issue, and toasts open, three collapsed and hovered.
 - **Copy:** add "a restyle of one form control: `neobrutalism-checkbox` (switch, input and progress followed it)".
 - **Copy:**
   - a restyle of a control: `neobrutalism-button`;

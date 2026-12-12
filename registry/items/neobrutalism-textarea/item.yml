@@ -1,0 +1,131 @@
+name: neobrutalism-textarea
+type: registry:style
+title: Neobrutalism textarea
+description: A restyle of Poetry's textarea after Neobrutalism components', an 80px minimum field on the card's surface with a 2px ink border, a 5px corner, a main-blue text selection, a 2px ink focus ring and a red border when invalid.
+traits:
+  - own-colors
+restyles: textarea
+docs: >-
+  A restyle of poetry_textarea, applied inside any element carrying the
+  neobrutalism-textarea class (on body for the whole app). Adapted from
+  Neobrutalism components' Textarea (MIT, Copyright (c) 2023 Samuel
+  Breznjak), ekmas/neobrutalism-components, src/components/ui/textarea.tsx.
+  The field is at least 80px high and as wide as its column, with 8px 12px
+  padding, a 2px border and a 5px corner, on the card's surface in the
+  page's text colour, set in 14px on 20px at weight 500, flat with no
+  shadow. Like the original it does not grow with its text: its height is
+  fixed at the rows given (never under 80px) and the reader drags the
+  corner to resize it vertically. The placeholder is the text colour at
+  half strength and selected text takes the main blue with black words.
+  disabled: true dims the field to half strength with a not-allowed cursor,
+  and the label of a poetry_field around it to half strength too.
+  Keyboard focus draws a 2px ring in the ink, 2px off the field. invalid:
+  true, or a field wrapper's error, turns the border red, the original's
+  red-500, and the ring stays in the ink. The border, ring and text are
+  the page's text colour, so they turn light in the dark scheme. Pair a
+  field with poetry_label or poetry_field for its id. A host repaints every
+  neobrutalism item at once by setting --neobrutalism-main,
+  --neobrutalism-main-foreground, --neobrutalism-secondary-background,
+  --neobrutalism-border, --neobrutalism-border-width and
+  --neobrutalism-border-radius on :root. Options and markup stay Poetry's.
+css: |
+  /* Adapted from Neobrutalism components' Textarea (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/textarea.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_textarea through its data-slot seam, scoped to
+     .neobrutalism-textarea.
+
+     The look reads the --neobrutalism-* properties a host sets on :root to
+     repaint every neobrutalism item at once, each resolved on the field
+     into a private property with the original's value as its fallback. The
+     selection's blue and the black on it are the same in both schemes; the
+     ink (border, focus ring) and the text are the foreground, near-black in
+     light and near-white in dark; the field's surface is the card. The
+     invalid border is the original's red-500, held in a private property
+     with no public name. */
+
+  @layer base {
+    .neobrutalism-textarea [data-slot="textarea"] {
+      --neobrutalism-textarea-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-textarea-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-textarea-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-textarea-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-textarea-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-textarea-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-textarea-invalid: oklch(63.7% 0.237 25.331);
+    }
+    .neobrutalism-textarea [data-slot="textarea"]::selection {
+      background-color: var(--neobrutalism-textarea-main);
+      color: var(--neobrutalism-textarea-main-foreground);
+    }
+    .neobrutalism-textarea [data-slot="textarea"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* Outside the layers: the fill, the border, the placeholder, the ring and
+     the transition answer what the theme's cn-textarea utilities and
+     Poetry's own set (a tinted dark fill, a shadow ring, a destructive
+     border and text, a disabled fill, a type size that changes at the
+     medium breakpoint). The focus ring stays in the ink on every state; the
+     border turns red only when invalid. With motion reduced the change is
+     at once. */
+  .neobrutalism-textarea [data-slot="textarea"] {
+    border: var(--neobrutalism-textarea-border-width) solid var(--neobrutalism-textarea-border);
+    background-color: var(--neobrutalism-textarea-secondary-background);
+    box-shadow: none;
+    field-sizing: fixed;
+    min-height: 80px;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border-radius: var(--neobrutalism-textarea-border-radius);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    resize: vertical;
+    color: var(--foreground);
+    outline: 0 solid var(--neobrutalism-textarea-border);
+    outline-offset: 0;
+    transition-property: outline-color, outline-offset, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-textarea [data-slot="textarea"]::placeholder {
+    color: color-mix(in oklab, var(--foreground) 50%, transparent);
+  }
+  .neobrutalism-textarea [data-slot="textarea"]:is(:hover, :focus, :disabled) {
+    border-color: var(--neobrutalism-textarea-border);
+    background-color: var(--neobrutalism-textarea-secondary-background);
+    box-shadow: none;
+  }
+  .neobrutalism-textarea [data-slot="textarea"][aria-invalid="true"] {
+    border-color: var(--neobrutalism-textarea-invalid);
+    background-color: var(--neobrutalism-textarea-secondary-background);
+    box-shadow: none;
+    color: var(--foreground);
+  }
+  .neobrutalism-textarea [data-slot="textarea"]:focus-visible {
+    outline: 2px solid var(--neobrutalism-textarea-border);
+    outline-offset: 2px;
+  }
+  .neobrutalism-textarea [data-slot="textarea"]:disabled {
+    pointer-events: auto;
+  }
+  .neobrutalism-textarea [data-slot="field"]:has([data-slot="textarea"]:disabled) > [data-slot="field-label"] {
+    opacity: 0.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-textarea [data-slot="textarea"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: textarea
+  url: https://www.neobrutalism.dev/r/textarea.json
+  sha256: d97579559eac52d2d2260491ca960d170dd04a06aa4bdfc7a90d828f8b361f21
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

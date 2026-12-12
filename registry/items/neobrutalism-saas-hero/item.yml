@@ -1,0 +1,226 @@
+name: neobrutalism-saas-hero
+type: registry:block
+title: SaaS hero
+description: A SaaS landing page's hero in a bold neobrutalist look, a two-line headline with a tilted yellow word, a line of copy and two buttons over a live task board whose cards move between Todo, In progress and Done by button or by drag, with a new-issue button, column counts, an activity line and two big outlined stars on a faint grid.
+traits:
+  - own-colors
+registryDependencies:
+  - neobrutalism-button
+  - neobrutalism-s14
+  - neobrutalism-s26
+docs: >-
+  A block is a template to adapt in place: change the headline, the copy and
+  the two buttons' words, and the sample values at the top of the partial
+  (the columns, the tasks with their tag and its fill class, the four
+  new-issue templates, the id prefix and the next number, the activity line
+  at rest, and the words the board writes, where {id} and {column} are
+  filled in). The buttons are poetry_button in neobrutalism-button's look
+  (the section carries its class), 44px high from sm. The board is driven by
+  a small controller, community--neobrutalism-saas-hero, on the board's
+  wrapper: each card's 24px main-fill button moves it to the end of the next
+  column (Done goes back to Todo) and is named for that move; cards are
+  draggable, and dropping one on a column moves it there, with a dashed ink
+  frame round the column under the pointer and the dragged card dashed and
+  flat. New issue adds PLN-143, PLN-144 and on to the end of Todo, its title
+  and tag the template at that number modulo four. Each change updates the
+  column counts, strikes a Done card's title, swaps its button's arrow for
+  the back arrow, and writes the polite live line at the foot ("You moved
+  PLN-142 to In progress"). The state lives in the page and is not saved;
+  the server renders the board at rest, and the controller applies its
+  state again after a Turbo morph. Below sm the board scrolls sideways with
+  each column 78% wide (a focusable region named by board_label); from sm it
+  is three equal columns. The stars are neobrutalism_s14 and
+  neobrutalism_s26 behind the content. The look is this item's stylesheet,
+  scoped to the neobrutalism-saas-hero class: the card's white surface under
+  a faint 56px grid with a 4px ink rule at its foot, 2px ink borders, 5px
+  corners, hard 4px shadows (2px under the task cards), the board in the
+  light blue page tint, and bright fills with black text on them in both
+  schemes. The ink is the theme's foreground and the white surfaces its
+  card, so in the dark scheme they turn dark with light borders and the tint
+  turns navy. A host repaints every neobrutalism item at once by setting
+  --neobrutalism-main, --neobrutalism-main-foreground,
+  --neobrutalism-background, --neobrutalism-secondary-background,
+  --neobrutalism-border, --neobrutalism-border-width,
+  --neobrutalism-border-radius, --neobrutalism-box-shadow-x and -y, and
+  --neobrutalism-chart-1 to -5 on :root.
+css: |
+  /* Adapted from neobrutalism components' saas-hero (MIT, Copyright (c)
+     2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components,
+     with its grid background and its section stars carried in; the
+     buttons' look is neobrutalism-button's. The look comes from the original
+     site's globals.css: each value is read from a host-settable
+     --neobrutalism-* property into a private one, falling back to the
+     original's own. The ink is the theme's foreground and the white
+     surfaces its card, so both follow the scheme; the page tint falls back
+     to the original's light blue and its last dark navy. The bright fills,
+     and the black text on them, are the same in both. */
+  @layer base {
+    .neobrutalism-saas-hero {
+      --neobrutalism-saas-hero-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-saas-hero-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-saas-hero-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-saas-hero-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-saas-hero-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-saas-hero-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-saas-hero-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-saas-hero-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-saas-hero-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      --neobrutalism-saas-hero-shadow: var(--neobrutalism-saas-hero-box-shadow-x) var(--neobrutalism-saas-hero-box-shadow-y) 0 0 var(--neobrutalism-saas-hero-border);
+      --neobrutalism-saas-hero-chart-1: var(--neobrutalism-chart-1, #5294ff);
+      --neobrutalism-saas-hero-chart-2: var(--neobrutalism-chart-2, #ff4d50);
+      --neobrutalism-saas-hero-chart-3: var(--neobrutalism-chart-3, #facc00);
+      --neobrutalism-saas-hero-chart-4: var(--neobrutalism-chart-4, #05e17a);
+      --neobrutalism-saas-hero-chart-5: var(--neobrutalism-chart-5, #7a83ff);
+      /* The original's own values with no public name: the task cards'
+         fixed 2px shadow and the grid's grey line. */
+      --neobrutalism-saas-hero-card-shadow: 2px 2px 0 0 var(--neobrutalism-saas-hero-border);
+      --neobrutalism-saas-hero-grid-line: #80808033;
+      background-color: var(--neobrutalism-saas-hero-secondary-background);
+      border-color: var(--neobrutalism-saas-hero-border);
+      color: var(--foreground);
+    }
+
+    /* The original's faint 56px grid over the white surface. */
+    .neobrutalism-saas-hero-grid {
+      background-image: linear-gradient(to right, var(--neobrutalism-saas-hero-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--neobrutalism-saas-hero-grid-line) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+
+    /* The original's border-2 border-border rounded-base, the same border
+       without the corners (the window dots round themselves), the board
+       bar's 2px rule under it, and its shadow-shadow and the task cards'
+       2px shadow. */
+    .neobrutalism-saas-hero-box {
+      border: var(--neobrutalism-saas-hero-border-width) solid var(--neobrutalism-saas-hero-border);
+      border-radius: var(--neobrutalism-saas-hero-border-radius);
+    }
+    .neobrutalism-saas-hero-edge {
+      border: var(--neobrutalism-saas-hero-border-width) solid var(--neobrutalism-saas-hero-border);
+    }
+    .neobrutalism-saas-hero-rule {
+      border-bottom: var(--neobrutalism-saas-hero-border-width) solid var(--neobrutalism-saas-hero-border);
+    }
+    .neobrutalism-saas-hero-shadow {
+      box-shadow: var(--neobrutalism-saas-hero-shadow);
+    }
+    .neobrutalism-saas-hero-card-shadow {
+      box-shadow: var(--neobrutalism-saas-hero-card-shadow);
+    }
+
+    /* The fills: the page tint and the white surface carry the theme's
+       text; the main fill and every chart fill carry the black
+       main-foreground. */
+    .neobrutalism-saas-hero-fill-background {
+      background-color: var(--neobrutalism-saas-hero-background);
+      color: var(--foreground);
+    }
+    .neobrutalism-saas-hero-fill-secondary-background {
+      background-color: var(--neobrutalism-saas-hero-secondary-background);
+      color: var(--foreground);
+    }
+    .neobrutalism-saas-hero-fill-main {
+      background-color: var(--neobrutalism-saas-hero-main);
+      color: var(--neobrutalism-saas-hero-main-foreground);
+    }
+    .neobrutalism-saas-hero-fill-chart-1 {
+      background-color: var(--neobrutalism-saas-hero-chart-1);
+      color: var(--neobrutalism-saas-hero-main-foreground);
+    }
+    .neobrutalism-saas-hero-fill-chart-2 {
+      background-color: var(--neobrutalism-saas-hero-chart-2);
+      color: var(--neobrutalism-saas-hero-main-foreground);
+    }
+    .neobrutalism-saas-hero-fill-chart-3 {
+      background-color: var(--neobrutalism-saas-hero-chart-3);
+      color: var(--neobrutalism-saas-hero-main-foreground);
+    }
+    .neobrutalism-saas-hero-fill-chart-4 {
+      background-color: var(--neobrutalism-saas-hero-chart-4);
+      color: var(--neobrutalism-saas-hero-main-foreground);
+    }
+    .neobrutalism-saas-hero-fill-chart-5 {
+      background-color: var(--neobrutalism-saas-hero-chart-5);
+      color: var(--neobrutalism-saas-hero-main-foreground);
+    }
+
+    /* The stars: the path fills with currentColor, so the class sets the
+       colour; the 2px ink outline is the star's own stroke option. */
+    .neobrutalism-saas-hero-star-chart-3 {
+      color: var(--neobrutalism-saas-hero-chart-3);
+    }
+    .neobrutalism-saas-hero-star-chart-4 {
+      color: var(--neobrutalism-saas-hero-chart-4);
+    }
+
+    /* A column draws a dashed ink frame on the white surface while a card
+       is dragged over it; at rest its 2px border is clear. */
+    .neobrutalism-saas-hero-column {
+      border: var(--neobrutalism-saas-hero-border-width) solid transparent;
+      border-radius: var(--neobrutalism-saas-hero-border-radius);
+      transition-property: color, background-color, border-color;
+      transition-duration: 150ms;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .neobrutalism-saas-hero-column[data-over] {
+      border-style: dashed;
+      border-color: var(--neobrutalism-saas-hero-border);
+      background-color: var(--neobrutalism-saas-hero-secondary-background);
+    }
+
+    /* The card being dragged goes dashed and flat. */
+    .neobrutalism-saas-hero-card[data-dragging] {
+      border-style: dashed;
+      box-shadow: none;
+    }
+
+    /* New issue: a dashed ink border, taking the main fill under the
+       pointer where the pointer can hover. */
+    .neobrutalism-saas-hero-new {
+      border: var(--neobrutalism-saas-hero-border-width) dashed var(--neobrutalism-saas-hero-border);
+      border-radius: var(--neobrutalism-saas-hero-border-radius);
+      transition-property: color, background-color, border-color;
+      transition-duration: 150ms;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media (hover: hover) {
+      .neobrutalism-saas-hero-new:hover {
+        background-color: var(--neobrutalism-saas-hero-main);
+        color: var(--neobrutalism-saas-hero-main-foreground);
+      }
+    }
+
+    /* The board scrolls sideways below sm, so it takes keyboard focus: an
+       inset ink outline, since the frame round it clips. */
+    .neobrutalism-saas-hero-scroller:focus-visible {
+      outline: 2px solid var(--neobrutalism-saas-hero-border);
+      outline-offset: -2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .neobrutalism-saas-hero-column,
+      .neobrutalism-saas-hero-new {
+        transition: none;
+      }
+    }
+  }
+
+  /* A Done card's title is struck through and its button draws the back
+     arrow; every other card draws the forward arrow. They follow the
+     card's data-status, which the controller writes. Outside the layer, so
+     no utility on the icon can draw both. */
+  .neobrutalism-saas-hero-card[data-status="done"] .neobrutalism-saas-hero-title {
+    text-decoration-line: line-through;
+  }
+  .neobrutalism-saas-hero-card[data-status="done"] .neobrutalism-saas-hero-icon-forward,
+  .neobrutalism-saas-hero-card:not([data-status="done"]) .neobrutalism-saas-hero-icon-back {
+    display: none;
+  }
+source:
+  registry: "@neobrutalism"
+  item: saas-hero
+  url: https://www.neobrutalism.dev/r/saas-hero.json
+  sha256: 7df2900e5c37adb23717105cc80643a00fe304519bc1f6c31d02cc3c0f69e67b
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

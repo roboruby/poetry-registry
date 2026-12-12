@@ -1,0 +1,54 @@
+<%# The original's examples: a toast at rest, then the triggers that stamp the original's toasts into the corner. The toaster takes the restyle's class too, as a layout's would. %>
+<div class="neobrutalism-toast flex w-full min-w-0 flex-col items-center gap-8 p-2">
+  <%# A toast at rest, as the original draws it in the corner (the toaster is fixed, so it sits in a plain list here). A toast is a status, not a list item, so the list holds it without a list's role. %>
+  <ol role="presentation" class="m-0 w-full max-w-sm list-none p-0">
+    <%= poetry_toast(duration: 0) do |toast| %>
+      <% toast.with_title { "Event created" } %>
+      <% toast.with_description { "Sunday, December 3 at 9:00 AM" } %>
+      <% toast.with_action { "Undo" } %>
+    <% end %>
+  </ol>
+
+  <%# Default: the main button, a toast with a title, a description and Undo. %>
+  <%= poetry_toast_trigger(template: "neobrutalism-toast-event", variant: :default, id: "neobrutalism-toast-show") { "Show Toast" } %>
+
+  <%# Types: the neutral buttons, one toast of each type. %>
+  <div class="flex flex-wrap justify-center gap-2">
+    <%= poetry_toast_trigger(template: "neobrutalism-toast-default", variant: :outline, id: "neobrutalism-toast-show-default") { "Default" } %>
+    <%= poetry_toast_trigger(template: "neobrutalism-toast-success", variant: :outline, id: "neobrutalism-toast-show-success") { "Success" } %>
+    <%= poetry_toast_trigger(template: "neobrutalism-toast-info", variant: :outline, id: "neobrutalism-toast-show-info") { "Info" } %>
+    <%= poetry_toast_trigger(template: "neobrutalism-toast-warning", variant: :outline, id: "neobrutalism-toast-show-warning") { "Warning" } %>
+    <%= poetry_toast_trigger(template: "neobrutalism-toast-error", variant: :outline, id: "neobrutalism-toast-show-error") { "Error" } %>
+  </div>
+
+  <%# Action: the neutral button, a toast with a title and Undo. %>
+  <%= poetry_toast_trigger(template: "neobrutalism-toast-action", variant: :outline, id: "neobrutalism-toast-show-action") { "Show Toast" } %>
+
+  <%# Each toast leaves after the original's five seconds; Undo and the close dismiss it at once. %>
+  <template id="neobrutalism-toast-event">
+    <%= poetry_toast(duration: 5000) do |toast| %>
+      <% toast.with_title { "Event created" } %>
+      <% toast.with_description { "Sunday, December 3 at 9:00 AM" } %>
+      <% toast.with_action { "Undo" } %>
+    <% end %>
+  </template>
+  <template id="neobrutalism-toast-action">
+    <%= poetry_toast(duration: 5000) do |toast| %>
+      <% toast.with_title { "Event created" } %>
+      <% toast.with_action { "Undo" } %>
+    <% end %>
+  </template>
+  <% [[:default, "default", "Event has been created."],
+      [:success, "success", "Event has been created."],
+      [:info, "info", "Arrive 10 minutes before the event."],
+      [:warning, "warning", "The event cannot start before 8:00 AM."],
+      [:destructive, "error", "The event could not be created."]].each do |variant, key, message| %>
+    <template id="neobrutalism-toast-<%= key %>">
+      <%= poetry_toast(variant: variant, duration: 5000, class: "neobrutalism-toast-plain") do |toast| %>
+        <% toast.with_title { message } %>
+      <% end %>
+    </template>
+  <% end %>
+
+  <%= poetry_toaster(class: "neobrutalism-toast") %>
+</div>

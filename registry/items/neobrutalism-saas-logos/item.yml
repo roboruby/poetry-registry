@@ -1,0 +1,134 @@
+name: neobrutalism-saas-logos
+type: registry:block
+title: Logo marquee
+description: A customers band in a bold neobrutalist look, eight company names each beside a bright outlined star, looping sideways on a white band with a thick ink rule at its foot.
+traits:
+  - animated
+  - own-colors
+registryDependencies:
+  - neobrutalism-s5
+  - neobrutalism-s6
+  - neobrutalism-s19
+  - neobrutalism-s22
+  - neobrutalism-s24
+  - neobrutalism-s25
+  - neobrutalism-s27
+  - neobrutalism-s28
+docs: >-
+  A block is a template to adapt in place: change the names, the stars and
+  their fills in the sample array at the top of the partial (star: is the
+  helper of one of the landed stars, fill: one of chart-1 to chart-5). The
+  names are sample companies; replace them with your customers' names and
+  logos, each its owner's trademark. The band is poetry_marquee
+  (poetry-motion) with 35 seconds per loop, as the original: the copies
+  after the first are aria-hidden and inert, focus inside and the pause
+  control hold it still, and reduced motion stops it with the first copy
+  showing. Hovering does not pause it, as the original does not. The pause
+  control, which the original lacks and a loop over five seconds needs, is
+  kept, a small neutral button in the band's bottom corner, so it does not
+  change the band's height. Each mark is a landed star (neobrutalism_s25 and
+  its seven siblings) at 36px, filled by its text colour with a 2px ink
+  outline that stays 2px (the non-scaling stroke on its path). The look is
+  this item's stylesheet, scoped to the neobrutalism-saas-logos class: the
+  card's white surface, 32px above and below, a 4px ink rule at the foot, and
+  bold 30px names 32px apart. The bright fills are the same in both
+  schemes; the ink is the theme's foreground and the surface its card, so
+  in the dark scheme the band turns dark with light rules and text. To repaint
+  it, set --neobrutalism-secondary-background, --neobrutalism-border,
+  --neobrutalism-border-width, --neobrutalism-border-radius (the pause
+  control's corner) and --neobrutalism-chart-1 to -4 on :root.
+css: |
+  /* Adapted from neobrutalism components' saas-logos (MIT, Copyright (c)
+     2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components,
+     its tokens from the original site's globals.css: each value is read
+     from a host-settable --neobrutalism-* property into a private one,
+     falling back to the original's own. The ink is the theme's foreground
+     and the white surface its card, so both follow the scheme; the bright
+     fills are the same in both. */
+  @layer base {
+    .neobrutalism-saas-logos {
+      --neobrutalism-saas-logos-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-saas-logos-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-saas-logos-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-saas-logos-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-saas-logos-chart-1: var(--neobrutalism-chart-1, #5294ff);
+      --neobrutalism-saas-logos-chart-2: var(--neobrutalism-chart-2, #ff4d50);
+      --neobrutalism-saas-logos-chart-3: var(--neobrutalism-chart-3, #facc00);
+      --neobrutalism-saas-logos-chart-4: var(--neobrutalism-chart-4, #05e17a);
+      background-color: var(--neobrutalism-saas-logos-secondary-background);
+      border-color: var(--neobrutalism-saas-logos-border);
+      color: var(--foreground);
+    }
+    /* The band is the section: the marquee adds no gap, rule or padding. */
+    .neobrutalism-saas-logos [data-slot="marquee"] {
+      gap: 0;
+    }
+    .neobrutalism-saas-logos [data-slot="marquee-viewport"] {
+      --marquee-gap: 0px;
+      gap: 0;
+    }
+    .neobrutalism-saas-logos [data-slot="marquee-track"] {
+      min-width: 0;
+      min-height: 0;
+      justify-content: flex-start;
+      gap: 0;
+    }
+
+    /* A star's fill (its path fills with currentColor) under a 2px ink
+       outline that stays 2px at any size. */
+    .neobrutalism-saas-logos-star path {
+      stroke: var(--neobrutalism-saas-logos-border);
+      stroke-width: 2px;
+    }
+    .neobrutalism-saas-logos-star-chart-1 {
+      color: var(--neobrutalism-saas-logos-chart-1);
+    }
+    .neobrutalism-saas-logos-star-chart-2 {
+      color: var(--neobrutalism-saas-logos-chart-2);
+    }
+    .neobrutalism-saas-logos-star-chart-3 {
+      color: var(--neobrutalism-saas-logos-chart-3);
+    }
+    .neobrutalism-saas-logos-star-chart-4 {
+      color: var(--neobrutalism-saas-logos-chart-4);
+    }
+  }
+  /* The pause control is poetry-motion's button: its utilities sit outside
+     the base layer, so these rules do too. It rests in the band's bottom
+     corner, inside the 32px of padding under the names. */
+  .neobrutalism-saas-logos [data-slot="marquee-pause"] {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.25rem;
+    border: var(--neobrutalism-saas-logos-border-width) solid var(--neobrutalism-saas-logos-border);
+    border-radius: var(--neobrutalism-saas-logos-border-radius);
+    background-color: var(--neobrutalism-saas-logos-secondary-background);
+    color: var(--foreground);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    padding: 0 0.5rem;
+    transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-saas-logos [data-slot="marquee-pause"][aria-pressed="true"] {
+    background-color: var(--neobrutalism-saas-logos-border);
+    color: var(--neobrutalism-saas-logos-secondary-background);
+  }
+  /* The original does not pause on hover; focus inside and the pause
+     control still hold the loop. */
+  .neobrutalism-saas-logos [data-slot="marquee"]:not([data-paused]):not(:focus-within):hover [data-slot="marquee-track"] {
+    animation-play-state: running;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-saas-logos [data-slot="marquee-pause"] {
+      transition: none;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: saas-logos
+  url: https://www.neobrutalism.dev/r/saas-logos.json
+  sha256: 2a0f8030d45353ffaab12cde1a59f05dde3bce5c64273082dd443d1525c10101
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

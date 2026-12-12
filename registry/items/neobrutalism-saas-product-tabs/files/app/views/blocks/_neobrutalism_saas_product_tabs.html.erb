@@ -1,0 +1,243 @@
+<%# poetry:block title="Product tabs" description="A product tour section in a bold neobrutalist look: an eyebrow and headline over three big tabs (Roadmap, Analytics, Automations) that play through on their own while in view, each opening a window with a live mock of the view: a roadmap timeline with hoverable bars, a throughput chart with hoverable weeks, and automation rules with switches." keywords="product, tabs, tour, showcase, features, autoplay, roadmap, analytics, chart, automations, switch, saas, marketing, landing, neobrutalism, brutalist" %>
+<%# Adapted from neobrutalism components' saas-product-tabs (MIT, Copyright
+    (c) 2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components.
+    Change the words and the sample data below. The section keeps the
+    original's id="product" for a navbar to link to; rename it or drop it.
+    Its look (borders, hard shadows, the page tint, the bright fills and the
+    grid behind) is in this item's stylesheet under the class
+    neobrutalism-saas-product-tabs, and a host repaints it by setting the
+    --neobrutalism-* properties on :root. The tabs are poetry_tabs in
+    neobrutalism-tabs' look, the rule switches poetry_switch in
+    neobrutalism-switch's, and the two stars neobrutalism_s24 and
+    neobrutalism_s11. %>
+<%
+  pre = "neobrutalism-saas-product-tabs"
+  ctl = "community--neobrutalism-saas-product-tabs"
+
+  # The three tabs: the icon and its well's fill, the label and the blurb
+  # shown from sm.
+  views = [
+    { value: "roadmap", label: "Roadmap", blurb: "Every project on one timeline, from idea to launch.",
+      icon: :map, color: "#{pre}-fill-chart-3" },
+    { value: "analytics", label: "Analytics", blurb: "Cycle time and throughput, no spreadsheet required.",
+      icon: :"chart-column", color: "#{pre}-fill-chart-4" },
+    { value: "automations", label: "Automations", blurb: "Rules that handle triage, handoffs and reminders.",
+      icon: :workflow, color: "#{pre}-fill-chart-2" }
+  ]
+  # Each tab shows this long (in milliseconds) before the next one, while
+  # the section is in view and until a person picks a tab.
+  autoplay_ms = 6000
+
+  months = %w[Jan Feb Mar Apr May Jun]
+  # A bar's place on the six months is its grid column (the first column
+  # holds the names), and its progress is the width of its hatching and of
+  # the meter below: Tailwind classes, so each is literal here.
+  roadmap = [
+    { name: "Public API v2", place: "col-start-2 col-span-2", color: "#{pre}-fill-chart-1",
+      status: "Shipped", progress: 100, width: "w-full", owner: "Platform" },
+    { name: "Usage billing", place: "col-start-3 col-span-3", color: "#{pre}-fill-chart-4",
+      status: "In progress", progress: 64, width: "w-[64%]", owner: "Billing" },
+    { name: "Mobile app", place: "col-start-4 col-span-3", color: "#{pre}-fill-chart-3",
+      status: "In progress", progress: 38, width: "w-[38%]", owner: "Mobile" },
+    { name: "SSO & SCIM", place: "col-start-6 col-span-2", color: "#{pre}-fill-chart-2",
+      status: "Planned", progress: 0, width: "w-0", owner: "Security" },
+    { name: "Insights 2.0", place: "col-start-5 col-span-3", color: "#{pre}-fill-chart-5",
+      status: "In progress", progress: 21, width: "w-[21%]", owner: "Data" }
+  ]
+  selected_bar = roadmap[1]
+
+  stats = [
+    { label: "Issues closed", value: "1,284", delta: "+18%" },
+    { label: "Avg. cycle time", value: "2.4d", delta: "−32%" },
+    { label: "Sprint scope hit", value: "94%", delta: "+7%" }
+  ]
+  # Issues closed and opened each week, with the heights of their bars.
+  throughput = [
+    { closed: 40, opened: 22, closed_height: "h-[40%]", opened_height: "h-[22%]" },
+    { closed: 52, opened: 18, closed_height: "h-[52%]", opened_height: "h-[18%]" },
+    { closed: 46, opened: 30, closed_height: "h-[46%]", opened_height: "h-[30%]" },
+    { closed: 61, opened: 20, closed_height: "h-[61%]", opened_height: "h-[20%]" },
+    { closed: 58, opened: 26, closed_height: "h-[58%]", opened_height: "h-[26%]" },
+    { closed: 72, opened: 15, closed_height: "h-[72%]", opened_height: "h-[15%]" },
+    { closed: 66, opened: 24, closed_height: "h-[66%]", opened_height: "h-[24%]" },
+    { closed: 80, opened: 12, closed_height: "h-[80%]", opened_height: "h-[12%]" }
+  ]
+  selected_week = throughput.size - 1
+
+  rules = [
+    { when: "Issue created", if: "label is Bug", then: "Assign to on-call", enabled: true },
+    { when: "PR merged", if: "linked to an issue", then: "Move issue to Done", enabled: true },
+    { when: "Issue stale", if: "no activity for 14 days", then: "Ping the owner in Slack", enabled: false }
+  ]
+  on_word = "On"
+  off_word = "Off"
+
+  # A window's title bar: three dots and its title.
+  title_bar = lambda do |title|
+    tag.div(class: "#{pre}-edge-b #{pre}-fill-background flex items-center gap-1.5 px-4 py-2.5") do
+      dots = %w[chart-2 chart-3 chart-4].map { |fill| tag.span(class: "#{pre}-edge #{pre}-fill-#{fill} size-3 rounded-full") }
+      safe_join(dots + [tag.span(title, class: "ml-2 text-xs font-bold", data: { slot: "#{pre}-title" })])
+    end
+  end
+%>
+<%# The stars are drawn behind the content: the section is an isolated
+    stacking context, so -z-10 paints them over its grid and under the
+    tabs. The controller plays the tabs through while the section is in
+    view (not under reduced motion), and runs the three views. %>
+<%= tag.section(id: "product",
+                class: "#{pre} neobrutalism-tabs neobrutalism-switch relative isolate scroll-mt-16 overflow-hidden border-b-4 px-5 py-24 font-medium",
+                data: { slot: pre, controller: ctl,
+                        action: "poetry:tabs:change->#{ctl}#tabChanged poetry:switch:change->#{ctl}#ruleChanged turbo:morph-element->#{ctl}#morphed",
+                        "#{ctl}-duration-value": autoplay_ms,
+                        "#{ctl}-on-word-value": on_word, "#{ctl}-off-word-value": off_word }) do %>
+  <%= neobrutalism_s24(path_class: "[vector-effect:non-scaling-stroke]",
+                       class: "#{pre}-star #{pre}-star-chart-4 pointer-events-none absolute bottom-6 -right-16 -z-10 size-24 shrink-0 rotate-[35deg] overflow-visible lg:-right-12 lg:size-40") %>
+  <%= neobrutalism_s11(path_class: "[vector-effect:non-scaling-stroke]",
+                       class: "#{pre}-star #{pre}-star-chart-5 pointer-events-none absolute top-[18%] -left-16 -z-10 size-24 shrink-0 -rotate-6 overflow-visible lg:-left-8 lg:size-40") %>
+
+  <div class="relative mx-auto w-full max-w-6xl">
+    <div class="mx-auto mb-14 flex max-w-2xl flex-col items-center gap-4 text-center">
+      <p class="<%= pre %>-eyebrow text-lg font-bold tracking-[0.12em] uppercase">Product</p>
+      <h2 class="text-4xl leading-tight font-bold text-balance sm:text-5xl">One workspace. Every view.</h2>
+      <p class="text-lg font-medium">Switch between roadmap, analytics and automations without losing context.</p>
+    </div>
+
+    <%= poetry_tabs(default: views.first[:value], label: "Product views", id: "#{pre}-views",
+                    class: "gap-0 leading-normal lg:grid lg:min-h-120 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:items-stretch lg:gap-8") do |set| %>
+      <% views.each do |view| %>
+        <%# The trigger: the icon in its well and the label (stacked at sm),
+            the blurb from sm, and the autoplay bar at its foot, which shows
+            on the active tab while the tabs play. %>
+        <% title = capture do %>
+          <span class="flex w-full min-w-0 flex-row items-center gap-3 sm:flex-col sm:items-start lg:flex-row lg:items-center">
+            <span class="<%= pre %>-box <%= view[:color] %> flex size-9 shrink-0 items-center justify-center sm:size-10 lg:size-9">
+              <%= poetry_icon(name: view[:icon]) %>
+            </span>
+            <span class="max-w-full text-base wrap-anywhere hyphens-auto sm:text-xl lg:text-lg"><%= view[:label] %></span>
+          </span>
+          <span class="hidden text-sm font-medium sm:block"><%= view[:blurb] %></span>
+          <span class="<%= pre %>-progress absolute inset-x-0 bottom-0 h-2" data-slot="<%= pre %>-progress" aria-hidden="true"><span class="<%= pre %>-progress-fill block h-full" data-community--neobrutalism-saas-product-tabs-target="progress"></span></span>
+        <% end %>
+        <% set.with_tab(title, value: view[:value]) do %>
+          <% if view[:value] == "roadmap" %>
+            <div class="<%= pre %>-box <%= pre %>-shadow <%= pre %>-fill-secondary-background flex h-full flex-col overflow-hidden">
+              <%= title_bar.("Roadmap · H1 2026") %>
+              <div class="flex flex-1 flex-col p-5 sm:p-8">
+                <div class="mb-6 grid grid-cols-[72px_repeat(6,minmax(0,1fr))] gap-y-3 sm:grid-cols-[140px_repeat(6,minmax(0,1fr))]">
+                  <span></span>
+                  <% months.each do |month| %>
+                    <span class="<%= pre %>-month pl-1 text-[11px] font-bold sm:pl-2 sm:text-xs"><%= month %></span>
+                  <% end %>
+                  <% roadmap.each do |row| %>
+                    <span class="col-start-1 self-center pr-2 text-xs leading-tight font-bold sm:truncate sm:pr-3 sm:text-sm"><%= row[:name] %></span>
+                    <%= tag.button(type: "button",
+                                   class: "#{pre}-bar #{row[:color]} #{row[:place]} relative h-9 overflow-hidden text-left",
+                                   aria: { pressed: (row == selected_bar).to_s, label: "#{row[:name]}: #{row[:status]}" },
+                                   data: { "#{ctl}-target": "bar",
+                                           action: "click->#{ctl}#pickBar pointerenter->#{ctl}#pickBar focus->#{ctl}#pickBar",
+                                           name: row[:name], status: row[:status], owner: row[:owner],
+                                           progress: row[:progress], fill: row[:color], meter: row[:width] }) do %>
+                      <span class="<%= pre %>-hatch <%= row[:width] %> <%= "border-r-0" if (row[:progress] % 100).zero? %> absolute inset-y-0 left-0"></span>
+                    <% end %>
+                  <% end %>
+                </div>
+
+                <%# The selected bar's details, read out when they change. %>
+                <div aria-live="polite" data-slot="<%= pre %>-detail" class="<%= pre %>-box <%= pre %>-fill-background mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm font-medium">
+                  <span class="<%= pre %>-edge <%= selected_bar[:color] %> size-4 rounded-[0.25rem]" data-community--neobrutalism-saas-product-tabs-target="detailSquare"></span>
+                  <span class="font-bold" data-community--neobrutalism-saas-product-tabs-target="detailName"><%= selected_bar[:name] %></span>
+                  <span class="<%= pre %>-chip <%= pre %>-fill-secondary-background px-2 py-1 text-xs font-bold" data-community--neobrutalism-saas-product-tabs-target="detailStatus"><%= selected_bar[:status] %></span>
+                  <span>Owner: <span data-community--neobrutalism-saas-product-tabs-target="detailOwner"><%= selected_bar[:owner] %></span></span>
+                  <span class="flex items-center gap-2 sm:ml-auto">
+                    <span class="<%= pre %>-edge <%= pre %>-fill-secondary-background h-3 w-24 overflow-hidden rounded-full">
+                      <span class="<%= pre %>-meter-fill <%= selected_bar[:width] %> block h-full" data-community--neobrutalism-saas-product-tabs-target="detailMeter"></span>
+                    </span>
+                    <span class="font-bold"><span data-community--neobrutalism-saas-product-tabs-target="detailPercent"><%= selected_bar[:progress] %></span>%</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          <% elsif view[:value] == "analytics" %>
+            <div class="<%= pre %>-box <%= pre %>-shadow <%= pre %>-fill-secondary-background flex h-full flex-col overflow-hidden">
+              <%= title_bar.("Analytics · Last 8 weeks") %>
+              <div class="flex flex-1 flex-col p-5 sm:p-8">
+                <div class="grid gap-4 sm:grid-cols-3">
+                  <% stats.each do |stat| %>
+                    <div class="<%= pre %>-box <%= pre %>-fill-background p-4">
+                      <p class="text-xs font-medium"><%= stat[:label] %></p>
+                      <div class="mt-1 flex items-baseline justify-between">
+                        <p class="text-3xl font-bold"><%= stat[:value] %></p>
+                        <span class="<%= pre %>-chip <%= pre %>-fill-chart-4 px-2 py-1 text-xs font-bold"><%= stat[:delta] %></span>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs font-medium">
+                  <div class="flex gap-5">
+                    <span class="flex items-center gap-1.5">
+                      <span class="<%= pre %>-edge <%= pre %>-fill-chart-1 size-3 rounded-[0.25rem]"></span>
+                      Closed
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                      <span class="<%= pre %>-edge <%= pre %>-fill-chart-3 size-3 rounded-[0.25rem]"></span>
+                      Opened
+                    </span>
+                  </div>
+                  <% week = throughput[selected_week] %>
+                  <p aria-live="polite" data-slot="<%= pre %>-week-line" class="font-bold">Week <span data-community--neobrutalism-saas-product-tabs-target="weekNumber"><%= selected_week + 1 %></span> · <span data-community--neobrutalism-saas-product-tabs-target="weekClosed"><%= week[:closed] %></span> closed · <span data-community--neobrutalism-saas-product-tabs-target="weekOpened"><%= week[:opened] %></span> opened</p>
+                </div>
+
+                <%# Each week is a button: hover, focus or a click selects it. %>
+                <div class="mt-3 flex h-48 items-end gap-2 sm:gap-4 lg:h-auto lg:min-h-48 lg:flex-1">
+                  <% throughput.each_with_index do |bar, index| %>
+                    <%= tag.button(type: "button",
+                                   class: "#{pre}-week -mx-1 -mb-1.5 flex h-[calc(100%+0.375rem)] flex-1 flex-col justify-end px-1 pt-1 pb-1 sm:-mx-1.5 sm:-mb-2 sm:h-[calc(100%+0.5rem)] sm:px-1.5 sm:pb-1.5",
+                                   aria: { pressed: (index == selected_week).to_s, label: "Week #{index + 1}: #{bar[:closed]} closed, #{bar[:opened]} opened" },
+                                   data: { "#{ctl}-target": "week",
+                                           action: "click->#{ctl}#pickWeek pointerenter->#{ctl}#pickWeek focus->#{ctl}#pickWeek",
+                                           week: index + 1, closed: bar[:closed], opened: bar[:opened] }) do %>
+                      <span class="<%= pre %>-edge <%= pre %>-round-t <%= pre %>-fill-chart-3 <%= bar[:opened_height] %> block border-b-0"></span>
+                      <span class="<%= pre %>-edge <%= pre %>-fill-chart-1 <%= bar[:closed_height] %> block"></span>
+                    <% end %>
+                  <% end %>
+                </div>
+                <div class="mt-3.5 flex gap-2 text-center text-[11px] font-bold sm:gap-4">
+                  <% throughput.each_index do |index| %>
+                    <span class="flex-1">W<%= index + 1 %></span>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% else %>
+            <div class="<%= pre %>-box <%= pre %>-shadow <%= pre %>-fill-secondary-background flex h-full flex-col overflow-hidden">
+              <%= title_bar.(safe_join(["Automations · ", tag.span(rules.count { _1[:enabled] }, data: { "#{ctl}-target": "activeCount" }), " of #{rules.size} active"])) %>
+              <div class="flex flex-1 flex-col p-5 sm:p-8">
+                <div class="space-y-4">
+                  <%# A rule's look and its chips' fills follow its switch in the
+                      stylesheet; the controller writes its word and the count. %>
+                  <% rules.each_with_index do |rule, index| %>
+                    <div class="<%= pre %>-rule flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between" data-community--neobrutalism-saas-product-tabs-target="rule">
+                      <div class="flex flex-wrap items-center gap-2 text-sm font-medium">
+                        <span class="font-bold">When</span>
+                        <span class="<%= pre %>-chip <%= pre %>-chip-chart-1 px-2 py-1 text-xs font-bold"><%= rule[:when] %></span>
+                        <span class="font-bold">and</span>
+                        <span class="<%= pre %>-chip <%= pre %>-chip-chart-3 px-2 py-1 text-xs font-bold"><%= rule[:if] %></span>
+                        <%= poetry_icon(name: :"arrow-right", class: "size-4") %>
+                        <span class="<%= pre %>-chip <%= pre %>-chip-chart-4 px-2 py-1 text-xs font-bold"><%= rule[:then] %></span>
+                      </div>
+                      <div class="flex items-center gap-3 self-end sm:self-auto">
+                        <span class="w-8 text-right text-xs font-bold" data-community--neobrutalism-saas-product-tabs-target="ruleWord"><%= rule[:enabled] ? on_word : off_word %></span>
+                        <%= poetry_switch(id: "#{pre}-rule-#{index}", checked: rule[:enabled], label: "Toggle rule: #{rule[:when]}") %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,175 @@
+<%# poetry:block title="SaaS hero" description="A SaaS landing page's hero in a bold neobrutalist look: a two-line headline with a tilted yellow word, a line of copy and two buttons over a live task board whose cards move between Todo, In progress and Done by button or by drag, with a new-issue button, column counts, an activity line and two big outlined stars on a faint grid." keywords="hero, header, headline, saas, product, marketing, landing, kanban, task board, drag and drop, neobrutalism, brutalist, stars" %>
+<%# Adapted from neobrutalism components' saas-hero (MIT, Copyright (c)
+    2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components.
+    Change the words and the sample data below. Its look (the grid, the
+    borders, hard shadows, the page tint and the bright fills) is in this
+    item's stylesheet under the class neobrutalism-saas-hero, the buttons
+    are poetry_button in neobrutalism-button's look, and a host repaints
+    both by setting the --neobrutalism-* properties on :root. %>
+<%
+  # The board's columns, in order: a card's button moves it to the next
+  # one, and the last one's back to the first. A Done card's title is
+  # struck through and its button draws the back arrow.
+  columns = [
+    { status: "todo", title: "Todo" },
+    { status: "progress", title: "In progress" },
+    { status: "done", title: "Done" }
+  ]
+  tasks = [
+    { id: "PLN-142", title: "Onboarding checklist v2", tag: "Design", fill: "neobrutalism-saas-hero-fill-chart-5", status: "todo" },
+    { id: "PLN-139", title: "Rate limit the public API", tag: "Backend", fill: "neobrutalism-saas-hero-fill-chart-2", status: "todo" },
+    { id: "PLN-131", title: "Usage-based billing", tag: "Billing", fill: "neobrutalism-saas-hero-fill-chart-4", status: "progress", agent: true },
+    { id: "PLN-128", title: "Fix flaky e2e tests", tag: "Infra", fill: "neobrutalism-saas-hero-fill-chart-3", status: "progress" },
+    { id: "PLN-120", title: "Dark mode for dashboard", tag: "Design", fill: "neobrutalism-saas-hero-fill-chart-5", status: "done" },
+    { id: "PLN-117", title: "Slack notifications", tag: "Integrations", fill: "neobrutalism-saas-hero-fill-chart-1", status: "done" }
+  ]
+  # New issue adds prefix + next_number, then the next, to the end of the
+  # first column, with the template at that number modulo their count.
+  new_issues = [
+    { title: "Write release notes", tag: "Docs", fill: "neobrutalism-saas-hero-fill-chart-3" },
+    { title: "Audit onboarding emails", tag: "Growth", fill: "neobrutalism-saas-hero-fill-chart-4" },
+    { title: "Fix avatar upload", tag: "Bug", fill: "neobrutalism-saas-hero-fill-chart-2" },
+    { title: "Add SSO to admin panel", tag: "Security", fill: "neobrutalism-saas-hero-fill-chart-5" }
+  ]
+  prefix = "PLN-"
+  next_number = 143
+  activity = { actor: "Agent", text: "moved PLN-131 to In progress" }
+  # The words the board writes; {id} and {column} are filled in.
+  you = "You"
+  move_label = "Move {id} to {column}"
+  moved_text = "moved {id} to {column}"
+  created_text = "created {id}"
+  board_label = "Sprint 24 board"
+  agent_label = "Agent"
+
+  ctl = "community--neobrutalism-saas-hero"
+  title_of = columns.to_h { |column| [column[:status], column[:title]] }
+  next_of = columns.each_with_index.to_h { |column, index| [column[:status], columns[(index + 1) % columns.size][:status]] }
+  label_for = ->(task) { move_label.gsub("{id}") { task[:id] }.gsub("{column}") { title_of[next_of[task[:status]]] } }
+
+  # One task card. The server renders every card at rest, and the template
+  # below holds an empty one the controller fills for a new issue.
+  card = lambda do |task|
+    tag.div(class: "neobrutalism-saas-hero-card neobrutalism-saas-hero-box neobrutalism-saas-hero-card-shadow neobrutalism-saas-hero-fill-secondary-background cursor-grab p-3 active:cursor-grabbing",
+            draggable: "true",
+            data: { slot: "neobrutalism-saas-hero-card", id: task[:id], status: task[:status], "#{ctl}-target": "card",
+                    action: "dragstart->#{ctl}#dragStart dragend->#{ctl}#dragEnd" }) do
+      safe_join([
+        tag.div(class: "flex items-center justify-between text-[11px] font-medium") do
+          safe_join([
+            tag.span(class: "flex items-center gap-1.5") do
+              safe_join([tag.span(task[:id], data: { slot: "neobrutalism-saas-hero-card-id" }),
+                         (poetry_icon(name: :bot, label: agent_label, class: "size-3.5") if task[:agent])].compact)
+            end,
+            tag.button(type: "button",
+                       class: "neobrutalism-saas-hero-box neobrutalism-saas-hero-fill-main flex size-6 items-center justify-center transition-transform hover:translate-x-px hover:translate-y-px motion-reduce:transition-none",
+                       aria: { label: (label_for.(task) if task[:id]) },
+                       data: { slot: "neobrutalism-saas-hero-move", action: "#{ctl}#move" }) do
+              safe_join([poetry_icon(name: :"arrow-right", class: "neobrutalism-saas-hero-icon-forward size-3"),
+                         poetry_icon(name: :"rotate-ccw", class: "neobrutalism-saas-hero-icon-back size-3")])
+            end
+          ])
+        end,
+        tag.p(task[:title], class: "neobrutalism-saas-hero-title mt-1 text-sm leading-snug font-bold",
+                            data: { slot: "neobrutalism-saas-hero-card-title" }),
+        tag.span(task[:tag], class: "neobrutalism-saas-hero-box #{task[:fill]} mt-2 inline-block px-1.5 text-[10px] font-bold",
+                             data: { slot: "neobrutalism-saas-hero-card-tag" })
+      ])
+    end
+  end
+%>
+<%# The stars are the original's own art, drawn behind the content: the
+    section is an isolated stacking context, so -z-10 paints them over its
+    surface and under the board. %>
+<section class="neobrutalism-saas-hero neobrutalism-saas-hero-grid neobrutalism-button relative isolate overflow-hidden border-b-4 font-medium" data-slot="neobrutalism-saas-hero">
+  <%= neobrutalism_s14(stroke: "var(--neobrutalism-saas-hero-border)", stroke_width: 2, path_class: "[vector-effect:non-scaling-stroke]",
+                       class: "neobrutalism-saas-hero-star-chart-3 pointer-events-none absolute top-8 -left-16 -z-10 size-24 shrink-0 rotate-[15deg] overflow-visible lg:-left-12 lg:size-40") %>
+  <%= neobrutalism_s26(stroke: "var(--neobrutalism-saas-hero-border)", stroke_width: 2, path_class: "[vector-effect:non-scaling-stroke]",
+                       class: "neobrutalism-saas-hero-star-chart-4 pointer-events-none absolute top-[30%] -right-16 -z-10 size-24 shrink-0 -rotate-[40deg] overflow-visible lg:-right-12 lg:size-40") %>
+
+  <div class="mx-auto flex w-full max-w-6xl flex-col items-center gap-16 px-5 py-20 lg:py-24">
+    <div class="flex flex-col items-center gap-7 text-center">
+      <h1 class="text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl lg:text-6xl">
+        Plan less.
+        <br>
+        Ship
+        <span class="neobrutalism-saas-hero-box neobrutalism-saas-hero-shadow neobrutalism-saas-hero-fill-chart-3 inline-block -rotate-2 px-3">more.</span>
+      </h1>
+
+      <p class="max-w-xl text-lg font-medium">
+        Planly is the project tracker for teams that move fast. Issues,
+        roadmaps and AI triage in one fast, focused workspace.
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
+        <%= poetry_button(class: "sm:h-11 sm:px-8") { "Start free trial" } %>
+        <%= poetry_button(variant: :outline, class: "sm:h-11 sm:px-8") { "Book a demo" } %>
+      </div>
+    </div>
+
+    <%# The board: the server renders it at rest, and the controller moves
+        cards, adds new issues, keeps the counts and writes the live line. %>
+    <%= tag.div(class: "relative mx-auto w-full max-w-5xl",
+                data: { slot: "neobrutalism-saas-hero-board", controller: ctl,
+                        action: "turbo:morph-element->#{ctl}#morphed",
+                        "#{ctl}-issues-value": new_issues.to_json, "#{ctl}-next-number-value": next_number,
+                        "#{ctl}-prefix-value": prefix, "#{ctl}-you-value": you, "#{ctl}-move-label-value": move_label,
+                        "#{ctl}-moved-text-value": moved_text, "#{ctl}-created-text-value": created_text }) do %>
+      <div class="neobrutalism-saas-hero-box neobrutalism-saas-hero-shadow neobrutalism-saas-hero-fill-chart-3 absolute -top-5 -right-2 z-10 flex rotate-3 items-center gap-1.5 px-3 py-1.5 text-sm font-bold">
+        <%= poetry_icon(name: :"trending-down", class: "size-4") %> Cycle time −32%
+      </div>
+
+      <div class="neobrutalism-saas-hero-box neobrutalism-saas-hero-shadow neobrutalism-saas-hero-fill-background overflow-hidden">
+        <div class="neobrutalism-saas-hero-rule flex items-center justify-between px-4 py-2.5">
+          <div class="flex flex-1 items-center gap-1.5">
+            <span class="neobrutalism-saas-hero-edge neobrutalism-saas-hero-fill-chart-2 size-3 rounded-full"></span>
+            <span class="neobrutalism-saas-hero-edge neobrutalism-saas-hero-fill-chart-3 size-3 rounded-full"></span>
+            <span class="neobrutalism-saas-hero-edge neobrutalism-saas-hero-fill-chart-4 size-3 rounded-full"></span>
+            <span class="ml-3 hidden text-xs font-medium md:inline">Drag cards to move them</span>
+          </div>
+          <span class="shrink-0 text-xs font-bold">Sprint 24 · Planly</span>
+          <span class="flex-1"></span>
+        </div>
+
+        <%= tag.div(class: "neobrutalism-saas-hero-scroller grid auto-cols-[78%] grid-flow-col gap-3 overflow-x-auto p-4 pb-12 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:p-6 sm:pb-12",
+                    tabindex: 0, role: "region", aria: { label: board_label }) do %>
+          <% columns.each_with_index do |column, index| %>
+            <% column_tasks = tasks.select { |task| task[:status] == column[:status] } %>
+            <%= tag.div(class: "neobrutalism-saas-hero-column -m-2 flex flex-col gap-3 p-2",
+                        data: { slot: "neobrutalism-saas-hero-column", status: column[:status], title: column[:title],
+                                "#{ctl}-target": "column",
+                                action: "dragover->#{ctl}#dragOver dragleave->#{ctl}#dragLeave drop->#{ctl}#drop" }) do %>
+              <div class="flex items-center justify-between text-xs font-bold">
+                <%= column[:title] %>
+                <%= tag.span(column_tasks.size, class: "neobrutalism-saas-hero-box neobrutalism-saas-hero-fill-secondary-background px-1.5",
+                                                data: { slot: "neobrutalism-saas-hero-count" }) %>
+              </div>
+
+              <% column_tasks.each do |task| %>
+                <%= card.(task) %>
+              <% end %>
+
+              <% if index.zero? %>
+                <button type="button" class="neobrutalism-saas-hero-new flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold" data-slot="neobrutalism-saas-hero-new" data-action="<%= ctl %>#create">
+                  <%= poetry_icon(name: :plus, class: "size-3.5") %> New issue
+                </button>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div aria-live="polite" class="neobrutalism-saas-hero-box neobrutalism-saas-hero-shadow neobrutalism-saas-hero-fill-secondary-background absolute -bottom-6 -left-2 z-10 flex -rotate-3 items-center gap-2 px-3 py-2 text-sm font-medium sm:-left-6" data-slot="neobrutalism-saas-hero-activity">
+        <span class="neobrutalism-saas-hero-box neobrutalism-saas-hero-fill-chart-3 flex size-6 items-center justify-center">
+          <%= poetry_icon(name: :sparkles, class: "size-3.5") %>
+        </span>
+        <span>
+          <%= tag.span(activity[:actor], class: "font-bold", data: { "#{ctl}-target": "actor" }) %>
+          <%= tag.span(activity[:text], data: { "#{ctl}-target": "activity" }) %>
+        </span>
+      </div>
+
+      <%= tag.template(card.(status: columns.first[:status]), data: { "#{ctl}-target": "template" }) %>
+    <% end %>
+  </div>
+</section>
