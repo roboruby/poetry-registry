@@ -1332,3 +1332,78 @@ Settled by n10-liquid-glass-00 (the core, button, checkbox) against the running 
   - a plain glass surface, or anything that only needs the layer: `liquid-glass-liquid-glass` (its demo and its probe: pixels, ready, disabled, scheme, morph, hover with motion, pulse);
   - a glass button or pill over Poetry's button: `liquid-glass-button` (sizes, undo list, GlassSwap, and a probe of hover, press, pull and swap with motion on);
   - a canvas control of the second runtime: `liquid-glass-checkbox` (the box span, ready, colours, and a probe reading the drawn fill at the box's centre).
+
+## Compound components over shadcn's primitives (@kibo-ui)
+
+Settled by n10-kibo-ui-00 (announcement, code-block, rating) against the running originals on kibo-ui.com. kibo-ui-contribution-graph landed earlier.
+
+- **Shape: one component per item.** Each is a `registry:component` with the helper `kibo_ui_<item>`. No Kibo item is a restyle: each is a composite, even where its root is a shadcn primitive. The React compound (a root plus its exported parts) is ONE component:
+  - Parts that hold the host's content are `renders_one` slots, named after the export with the prefix dropped: `AnnouncementTag` is `with_tag`, `AnnouncementTitle` is `with_title`.
+  - Identical repeated children (`RatingButton` times five) become a count option (`max:`), with the child's props as root options (`size:`, `icon:`, a `star_class:` seam for the child's `className`).
+  - Render-prop parts over a `data` list (CodeBlockFiles, CodeBlockBody) become a `data:` option of hashes (`option :data, ActiveModel::Type::Value.new`). Every entry renders on the server, and all but the shown one are `hidden`.
+- **Compose Poetry's primitive, never redraw it.** A part imported from `@/components/ui/*` is Poetry's component, rendered with `render Poetry::Ui::X::Component.new(...)`: Badge, Select, Button, CodeBlock, Icon.
+  - Where the item's root IS the primitive, pass `{ <its options> }.merge(root_attributes.except("data-component"))`. That re-slots it to the item's slot and keeps the primitive's own `data-variant` and `data-component` (`kibo-ui-announcement`, as `cult-ui-copy-button` does with Button). A restyle keyed on the primitive's slot, such as neobrutalism-badge, then no longer reaches it.
+  - The primitive's prop passes through as the item's own axis, with Kibo's default: `style :variant, variants: Poetry::Ui::Badge::Component::VARIANTS, default: :outline`. Classes that depend on the variant go in the item's own variant map. Kibo's boolean flags (`themed`) are `variants: :boolean`. A child's `group-[.flag]:` class is chosen in Ruby when the slot renders.
+  - Restyle a composed part through its seams: `class:`, `trigger_class:`, `content_class:`. The item's `css:` reaches only internal slots that have no seam (the code block's lines).
+- **Themes.** Kibo's `className` merge is plain utilities, and those beat the nine themes' `.cn-*` rules in `layer(base)` with no `!`.
+  - Read the themes for geometry Kibo never sets: seven themes fix the badge at `h-5`, which needs `h-auto`.
+  - Drop a Kibo class that only repeats the primitive's own type size, such as the tag's `text-xs`, so the theme's type scale holds.
+- **Token map.** No `own-colors` on any item so far.
+
+  | In the original | In the port |
+  |---|---|
+  | `bg-background`, `bg-secondary`, `border`, `text-muted-foreground`, `foreground/5`, `background/60`, `ring` | The same tokens |
+  | blue-50 fill with a blue-500 bar (highlighted line, highlighted word) | `--info` at 6% in oklab in light and 10% in dark; the bar is `--info` |
+  | emerald-50 and emerald-500 (added) | `--success` at 8% in light and 10% in dark, with the bar |
+  | rose-50 and rose-500 (removed) | `--destructive` at 6% in light and 10% in dark, with the bar |
+  | A docs example's tint pair per instance (`bg-rose-100 text-rose-700 dark:bg-rose-700`, emerald, orange, sky) | The primitive's status variant (`:destructive`, `:success`, `:warning`, `:info`). In dark it is calmer than Kibo's solid -700: say so |
+  | A demo's sample colour (`text-yellow-500`) | The original's value as an arbitrary class, in the demo only. `text-warning` is rust in light, not gold |
+
+  The docs preview forces `--primary` to neutral `oklch(0.205 0 0)`, which is Poetry's default primary.
+- **Controlled state** (`@radix-ui/react-use-controllable-state`):
+  - `value`, `defaultValue` and `onValueChange` become one `value:` option, rendered on the server. The Stimulus value `value` is kept current by the controller.
+  - The controller dispatches `community--kibo-ui-<item>:change` with `{ value }` only when a person's action changes the value. A script or morph that writes the value attribute repaints with no event, as React's controlled prop does. Repaint on `turbo:morph-element` when `event.target === this.element`.
+  - Other callbacks become events with their arguments as detail: `onCopy` is `:copy` with `{ value, code }`, `onError` is `:error` with `{ value, error }`.
+  - `name:` renders a hidden input target that the controller keeps current, for forms.
+  - **Page controls:** `data-kibo-ui-<item>-for="<id>"` on any field binds it both ways. The field's `input` sets the item, and a person's pick writes the field. Never write back into the field that is being typed in. The docs say so. Copy `kibo-ui-rating`.
+  - **A composed Poetry Select:** follow `poetry:select:change` (detail `{ value, label, previous }`, bubbling from the select root). Move the Select from outside through `data-poetry--core--select-value-value`; the identifier is `poetry--core--select`. Guard the echo. It needs an `aria-label`. `align: :center` matches shadcn's popper. Copy `kibo-ui-code-block`.
+- **Accessibility.** Kibo's widget roles come without their contracts: a `radiogroup` of plain buttons with no names, and no Tab stop at value 0. Give each role:
+  - its children's roles and localized names (`t("community.kibo_ui_<item>.<key>", default:)`);
+  - a roving Tab stop that also exists in the empty state;
+  - the role's own arrow keys;
+  - read-only as `aria-readonly` plus a `data-read-only` state.
+
+  Say each departure in the notes.
+- **npm dependencies:**
+  - **shiki, @shikijs/transformers:** Poetry's CodeBlock, highlighted by rouge on the server (`dependencies: [rouge]`). Its GitHub light and dark palette is Kibo's default theme pair, so keep Poetry's `--syntax-*`.
+    - Shiki notation comments (`[!code highlight|hl|error|warning|++|--]`, with `:N`) are read in Ruby and stripped from the shown and copied text. Copy `kibo-ui-code-block`'s `notation.rb`.
+    - focus and word highlight have no CodeBlock seam and are left out.
+    - A custom shiki theme is left out: Poetry declares `--syntax-*` on the code element, so values set on an ancestor lose.
+  - **lowlight** (the editor's code blocks): the same CodeBlock wherever the server renders code. Inside the live editor it is whatever the runtime engine loads.
+  - **react-icons/si** (Simple Icons): the pilot host does not bundle poetry-simple_icons and an item cannot add a gem. Logos are generated inline from Poetry's vendored `gems/poetry-simple_icons/icons/brands.tsv` (copy `filename_icons.rb`; the generator is `scratch/port-work/n10-kibo-ui-00-scratch/code-block/gen_icons.rb`). Credit them in the file. No `sources:` entry: CC0 is not on the license allowlist.
+  - **lucide-react:** `poetry_icon` with Lucide names. An `icon` prop becomes a Lucide-name option.
+  - **motion** (comparison, deck, reel, theme-switcher, tree): poetry-motion where it ships the effect, else CSS keyframes (`references/motion.md`).
+  - **@dnd-kit** (kanban, list, gantt): Poetry's drag is poetry-motion's `useDrag` (`@poetry/motion/behaviors/drag`: pointer capture, axis, bounds, a spring home), behind its `draggable` controller. The sorting and landing are the item's controller, as `astryx-template-kanban-board` lands a pointer drag (5px of travel, a landing slot, "Move to" rows as the keyboard path). Name it in the notes.
+  - **date-fns** (calendar, gantt, mini-calendar): Ruby on the server (`kibo-ui-contribution-graph`).
+  - **tiptap** (editor): load the engine at runtime as ES modules from jsDelivr, with a `library:` option, as `astryx-component-richtext-rich-text-editor` loads Lexical.
+  - **jotai, lodash.throttle, tunnel-rat, @uidotdev/usehooks:** React plumbing; nothing comes along.
+- **server.tsx:** the port is server-first anyway. The client form's async highlight and its plain fallback are not ported.
+- **Shooting the original:** `cd <checkout> && bundle exec ruby orch/n10-kibo-ui-00/bin/shoot_kibo.rb ITEM OUT.png WIDTH light|dark [N|list] [step ...]`.
+  - It sets the site's theme in `localStorage.theme`, resizes to a true window width, and hides sticky bars.
+  - It picks the Nth `[role=tabpanel][id$=-content-preview]` in page order, where 0 is the top example and the mdx's examples follow.
+  - Steps: `click:`, `hover:`, `focus:`, `press:`, `tab`, `wait:`, `dump:` (computed styles) and `html`.
+  - The docs examples and mdx come from `gh api repos/shadcnblocks/kibo/contents/apps/docs/examples/<item>*.tsx` (`-H 'Accept: application/vnd.github.raw'`). Put copies in the batch's `upstream/` for the workers.
+- **Traps met:**
+  - Every docs preview but the top one wears the docs site's prose code style: an inner rounded frame and 13px type. Measure from preview 0, which carries `not-fumadocs-codeblock`.
+  - JSX text is not a comment: notation inside JSX shows raw on the running page. Port the source's intent and say so.
+  - A slot named `tag` shadows ActionView's `tag` inside the component, and Poetry's `element_tag` calls `tag` for void elements. Render no void element in such a component, or name the slot otherwise.
+  - A part's `states:` keys must be `data-*`. An `aria-*` state raises at class load and leaves a broken pilot copy: delete the checkout's `app/components/community/<folder>/` and prove again.
+  - Lightning CSS drops a declaration equal to its initial value: a `margin: 0` over Poetry's `-mx-3` vanished. Change padding instead. Turn the scroll fade off with `--scroll-fade-size: 0px`.
+  - `poetry:check` warns on `content_tag`: use `element_tag`.
+  - Probes: under Ferrum 0.20.1, `press("Shift+ArrowRight")` holds no modifier, so use `@page.keyboard.hold(:shift) { @page.keyboard.type(:right) }`. A `js(...)` of two statements runs only the first: wrap it in an IIFE.
+- **Copy:**
+  - a compound over one primitive (status, pill, the badge in tags): `kibo-ui-announcement`;
+  - a control with a value, change events, a form field and page controls (theme-switcher, mini-calendar, relative-time, color-picker): `kibo-ui-rating`;
+  - a composite over several primitives with a data list, a Select switch and a copy (snippet over Poetry's Tabs): `kibo-ui-code-block`;
+  - data drawn on the server from dates: `kibo-ui-contribution-graph`;
+  - a popover over a command (combobox, tags): Poetry's combobox or command, as in `cult-ui-ai-instructions`.

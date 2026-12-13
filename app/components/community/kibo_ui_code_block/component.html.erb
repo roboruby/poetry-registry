@@ -1,0 +1,21 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if header %>
+    <div data-slot="kibo-ui-code-block-header" class="<%= css(:header) %>">
+      <div data-slot="kibo-ui-code-block-files" class="<%= css(:files) %>">
+        <% files.each do |file| %>
+          <%= element_tag(:div, **filename_attributes(file)) do %>
+            <%= file_icon(file) %>
+            <span class="<%= css(:file_name) %>"><%= file.filename %></span>
+          <% end %>
+        <% end %>
+      </div>
+      <%= language_select %>
+      <%= copy_button %>
+    </div>
+  <% end %>
+  <div data-slot="kibo-ui-code-block-body">
+    <% files.each do |file| %>
+      <%= element_tag(:div, **item_attributes(file)) { block(file) } %>
+    <% end %>
+  </div>
+<% end %>

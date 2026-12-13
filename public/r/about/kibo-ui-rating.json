@@ -1,0 +1,112 @@
+{
+  "name": "kibo-ui-rating",
+  "type": "registry:component",
+  "title": "Rating",
+  "description": "A star rating a person sets by click or arrow keys, previewing on hover and focus, with any icon, size and colour.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "08a3d0ca714c",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "rating",
+      "url": "https://www.kibo-ui.com/r/rating.json",
+      "sha256": "e04b3ca4a5e542417eaa5585f272bb427560ac86a145a270242935f974bd99ad",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-rating.webp",
+      "width": 1344,
+      "height": 1180
+    },
+    "demo": "<%# The original's examples in its page order: the default, custom colours,\n    a custom size, a custom icon, and a rating bound both ways to a number\n    field (the field names the rating with data-kibo-ui-rating-for, so the\n    page needs no script of its own). Last, a read-only rating. The custom\n    colour is the original's sample yellow, passed in: the theme's warning\n    text is a deep amber in the light scheme. %>\n<% examples = [\n     [ \"Default\", { value: 3, id: \"kibo-ui-rating-default\" } ],\n     [ \"Custom colors\", { value: 3, star_class: \"text-[oklch(0.795_0.184_86.047)]\", id: \"kibo-ui-rating-colors\" } ],\n     [ \"Custom size\", { value: 3, size: 30, id: \"kibo-ui-rating-size\" } ],\n     [ \"Custom icon\", { value: 3, icon: :heart, id: \"kibo-ui-rating-icon\" } ]\n   ] %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-sm flex-col items-center gap-6 py-6\">\n  <% examples.each do |title, options| %>\n    <div class=\"flex flex-col items-center gap-2\">\n      <p class=\"text-sm text-muted-foreground\"><%= title %></p>\n      <%= kibo_ui_rating(**options) %>\n    </div>\n  <% end %>\n  <div class=\"flex flex-col items-center gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Controlled</p>\n    <div class=\"flex flex-col items-center gap-4\">\n      <%= kibo_ui_rating(value: 3, name: \"rating\", id: \"kibo-ui-rating-controlled\") %>\n      <%= poetry_input(type: \"number\", value: 3, min: 0, max: 5, class: \"w-32 bg-background\", \"aria-label\": \"Rating value\",\n                       \"data-kibo-ui-rating-for\": \"kibo-ui-rating-controlled\") %>\n    </div>\n  </div>\n  <div class=\"flex flex-col items-center gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Read only</p>\n    <%= kibo_ui_rating(value: 4, read_only: true, label: \"Average rating\", id: \"kibo-ui-rating-read-only\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "kibo_ui_rating",
+      "options": [
+        {
+          "name": "icon",
+          "type": "symbol",
+          "default": "star",
+          "format": "icon-name",
+          "description": "The icon drawn for each star, by its name in the icon set."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The group's accessible name; \"Rating\" when blank."
+        },
+        {
+          "name": "max",
+          "type": "integer",
+          "default": 5,
+          "description": "The number of stars."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form parameter a hidden input submits the value as."
+        },
+        {
+          "name": "read_only",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the rating and takes no hover, click or key."
+        },
+        {
+          "name": "size",
+          "type": "integer",
+          "default": 20,
+          "description": "Each icon's width and height, in pixels."
+        },
+        {
+          "name": "star_class",
+          "type": "string",
+          "description": "Classes for every star, such as a text colour the icon is drawn and filled in."
+        },
+        {
+          "name": "value",
+          "type": "integer",
+          "default": 0,
+          "description": "The rating: how many stars are filled, 0 for none chosen yet."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is the rating the server renders (0 is none chosen yet); max: is the number of stars.",
+        "Give it name: inside a form and the chosen value submits from a hidden input.",
+        "Listen for community--kibo-ui-rating:change (detail { value }) to act on a person's pick; a field on the page with data-kibo-ui-rating-for: the rating's id sets it and follows it.",
+        "star_class: colours the stars (text-warning, text-primary); the default is the text colour."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_rating/component.html.erb",
+      "target": "app/components/community/kibo_ui_rating/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_rating/component.rb",
+      "target": "app/components/community/kibo_ui_rating/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_rating/preview.rb",
+      "target": "app/components/community/kibo_ui_rating/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_rating/style.rb",
+      "target": "app/components/community/kibo_ui_rating/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_rating_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_rating_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_rating(value: 3) renders five stars, three filled, on the server. max: sets the number of stars, size: the icon's pixels (20), icon: any Lucide name (:star, :heart), star_class: the stars' colour (text-warning; the text colour by default), label: the group's name (\"Rating\"), and read_only: true shows the value and takes nothing. A click sets the value; ArrowRight and ArrowLeft move it by one, Shift or Meta to the ends; hover and focus preview it. Each star is a radio named \"3 stars\", the chosen one holding the Tab stop. A pick that changes the value updates data-community--kibo-ui-rating-value-value and dispatches community--kibo-ui-rating:change with detail { value }; a value set by a script or a bound field dispatches nothing. With name: a hidden input submits it in a form. To bind a field on the page both ways, give the rating an id: and the field data-kibo-ui-rating-for: that id (the library's page-control convention): typing a number moves the stars, a pick writes the field. Includes a Stimulus controller at app/javascript/controllers/community/kibo_ui_rating_controller.js."
+}

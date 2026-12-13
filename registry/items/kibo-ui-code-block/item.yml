@@ -1,0 +1,92 @@
+name: kibo-ui-code-block
+type: registry:component
+title: Code block
+description: Code in one or more files under a header with the shown file's name and logo, a language select that switches files and a copy button, its lines numbered and tinted by notation comments.
+dependencies:
+  - rouge
+docs: >-
+  kibo_ui_code_block(data: [{ language:, filename:, code: }, ...]) renders
+  every file, the first shown; value: names the language of the file shown
+  first, and each file's language: is its key, so it must be unique. The
+  header shows the shown file's name with its logo (picked from the name by
+  the original's patterns, a Simple Icons logo, CC0, carried inline; give a
+  file icon: with a Poetry icon name to use that instead), Poetry's Select of
+  the languages (named by community.kibo_ui_code_block.language, "Language")
+  and Copy (community.kibo_ui_code_block.copy). header: false leaves the
+  header out. line_numbers: false drops the numbers; syntax_highlighting:
+  false renders the code plain. Each file is Poetry's CodeBlock: add gem
+  "rouge" to the host for the colours, which are Poetry's syntax palette
+  (GitHub light and dark, as the original's default). Notation comments at
+  the end of a line, or alone on the line before it, mark it and are taken
+  out of the shown and copied code: [!code highlight], [!code hl], [!code
+  error] and [!code warning] tint it in the info colour, [!code ++] and
+  [!code --] in the success and destructive colours, each with a bar at its
+  left; :N marks N lines. [!code focus] and [!code word:X] are taken out
+  and draw nothing. The Stimulus controller
+  (app/javascript/controllers/community/kibo_ui_code_block_controller.js,
+  which poetry:add adds to config/controllers_manifest.json) shows the file
+  the Select picks and dispatches community--kibo-ui-code-block:change with
+  { value } (the language); writing the root's
+  data-community--kibo-ui-code-block-value-value shows that file and moves
+  the Select with no event. Copy writes the shown file's code, shows a
+  check for timeout: milliseconds (2000), announces
+  community.kibo_ui_code_block.copied and dispatches
+  community--kibo-ui-code-block:copy with { value, code }; a refused write
+  dispatches community--kibo-ui-code-block:error with { value, error }. The
+  block is as tall as its code.
+source:
+  registry: "@kibo-ui"
+  item: code-block
+  url: https://www.kibo-ui.com/r/code-block.json
+  sha256: f415cbd86ea1bfde37f166e5fdc6b24db82bbcdd3b228ca1001be8c67ca5c632
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks
+css: |
+  /* Adapted from Kibo UI's code-block (MIT, Copyright (c) 2023 Present
+     shadcnblocks), https://github.com/shadcnblocks/kibo. Poetry's CodeBlock
+     inside .kibo-ui-code-block: lines 16px in from either edge, numbers
+     13px in a 16px column 16px before the code at half the muted colour,
+     no scroll fade, and highlighted, added and removed lines a light info,
+     success and destructive fill with a 2px bar at the line's left, in
+     place of the theme's tints and +/- marks. */
+  .kibo-ui-code-block [data-slot="code-block-content"] {
+    --scroll-fade-size: 0px;
+  }
+  .kibo-ui-code-block [data-slot="code-block-line"] {
+    padding-inline: calc(var(--spacing) * 4);
+    align-items: baseline;
+  }
+  .kibo-ui-code-block [data-numbered] [data-slot="code-block-line"] {
+    column-gap: calc(var(--spacing) * 4);
+  }
+  .kibo-ui-code-block [data-numbered] [data-slot="code-block-line"]::before {
+    width: calc(var(--spacing) * 4);
+    min-width: calc(var(--spacing) * 4);
+    font-size: 13px;
+    text-align: right;
+    color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+  }
+  .kibo-ui-code-block [data-slot="code-block-line"]:is([data-variant="highlighted"], [data-variant="added"], [data-variant="removed"])::after {
+    content: "";
+    inset-inline-start: 0px;
+    top: 0px;
+    bottom: 0px;
+    width: 2px;
+    background-color: var(--kibo-ui-code-block-bar);
+  }
+  .kibo-ui-code-block [data-slot="code-block-line"][data-variant="highlighted"] {
+    --kibo-ui-code-block-bar: var(--info);
+    background-color: color-mix(in oklab, var(--info) 6%, transparent);
+  }
+  .kibo-ui-code-block [data-slot="code-block-line"][data-variant="added"] {
+    --kibo-ui-code-block-bar: var(--success);
+    background-color: color-mix(in oklab, var(--success) 8%, transparent);
+  }
+  .kibo-ui-code-block [data-slot="code-block-line"][data-variant="removed"] {
+    --kibo-ui-code-block-bar: var(--destructive);
+    background-color: color-mix(in oklab, var(--destructive) 6%, transparent);
+  }
+  .kibo-ui-code-block [data-slot="code-block-line"]:where(.dark, .dark *):is([data-variant="highlighted"], [data-variant="added"], [data-variant="removed"]) {
+    background-color: color-mix(in oklab, var(--kibo-ui-code-block-bar) 10%, transparent);
+  }

@@ -1,0 +1,113 @@
+{
+  "name": "kibo-ui-code-block",
+  "type": "registry:component",
+  "title": "Code block",
+  "description": "Code in one or more files under a header with the shown file's name and logo, a language select that switches files and a copy button, its lines numbered and tinted by notation comments.",
+  "registryDependencies": [
+    "button",
+    "code-block",
+    "icon",
+    "select"
+  ],
+  "dependencies": [
+    "rouge"
+  ],
+  "meta": {
+    "community": true,
+    "version": "b6b8ad046aaa",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "code-block",
+      "url": "https://www.kibo-ui.com/r/code-block.json",
+      "sha256": "f415cbd86ea1bfde37f166e5fdc6b24db82bbcdd3b228ca1001be8c67ca5c632",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-code-block.webp",
+      "width": 1344,
+      "height": 3014
+    },
+    "demo": "<%# The original's examples: two files switched by language, the code with no header, highlighted lines, a diff, and the code without line numbers. %>\n<%\n  component = [\n    { language: \"jsx\", filename: \"MyComponent.jsx\", code: <<~JSX.chomp },\n      function MyComponent(props) {\n        return (\n          <div>\n            <h1>Hello, {props.name}!</h1>\n            <p>This is an example React component.</p>\n          </div>\n        );\n      }\n    JSX\n    { language: \"tsx\", filename: \"MyComponent.tsx\", code: <<~TSX.chomp }\n      function MyComponent(props: { name: string }) {\n        return (\n          <div>\n            <h1>Hello, {props.name}!</h1>\n            <p>This is an example React component.</p>\n          </div>\n        );\n      }\n    TSX\n  ]\n  highlighted = [\n    { language: \"jsx\", filename: \"MyComponent.jsx\", code: <<~JSX.chomp },\n      function MyComponent(props) { // [!code highlight]\n        return (\n          <div>\n            <h1>Hello, {props.name}!</h1> // [!code highlight]\n            <p>This is an example React component.</p>\n          </div>\n        );\n      }\n    JSX\n    { language: \"tsx\", filename: \"MyComponent.tsx\", code: <<~TSX.chomp }\n      function MyComponent(props: { name: string }) { // [!code highlight]\n        return (\n          <div>\n            <h1>Hello, {props.name}!</h1> // [!code highlight]\n            <p>This is an example React component.</p>\n          </div>\n        );\n      }\n    TSX\n  ]\n  diff = [\n    { language: \"js\", filename: \"utils.js\", code: <<~JS.chomp },\n      function calculateTotal(items) {\n        let total = 0;\n        for (let i = 0; i < items.length; i++) {\n          total += items[i].price * items[i].quantity; // [!code --]\n          const itemTotal = items[i].price * items[i].quantity; // [!code ++]\n          total += itemTotal; // [!code ++]\n        }\n        return total;\n      }\n    JS\n    { language: \"ts\", filename: \"utils.ts\", code: <<~TS.chomp }\n      interface Item {\n        price: number;\n        quantity: number;\n      }\n\n      function calculateTotal(items: Item[]): number {\n        let total = 0;\n        for (let i = 0; i < items.length; i++) {\n          total += items[i].price * items[i].quantity; // [!code --]\n          const itemTotal = items[i].price * items[i].quantity; // [!code ++]\n          total += itemTotal; // [!code ++]\n        }\n        return total;\n      }\n    TS\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <section id=\"kibo-ui-code-block-files\" class=\"flex min-w-0 flex-col gap-3\">\n    <%= kibo_ui_code_block(data: component) %>\n  </section>\n  <section id=\"kibo-ui-code-block-headless\" class=\"flex min-w-0 flex-col gap-3\">\n    <h2 class=\"text-sm font-medium\">No header</h2>\n    <%= kibo_ui_code_block(data: component, header: false) %>\n  </section>\n  <section id=\"kibo-ui-code-block-highlight\" class=\"flex min-w-0 flex-col gap-3\">\n    <h2 class=\"text-sm font-medium\">Highlighted lines</h2>\n    <%= kibo_ui_code_block(data: highlighted) %>\n  </section>\n  <section id=\"kibo-ui-code-block-diff\" class=\"flex min-w-0 flex-col gap-3\">\n    <h2 class=\"text-sm font-medium\">Diff</h2>\n    <%= kibo_ui_code_block(data: diff) %>\n  </section>\n  <section id=\"kibo-ui-code-block-numberless\" class=\"flex min-w-0 flex-col gap-3\">\n    <h2 class=\"text-sm font-medium\">Hidden line numbers</h2>\n    <%= kibo_ui_code_block(data: component, line_numbers: false) %>\n  </section>\n</div>",
+    "component": {
+      "helper": "kibo_ui_code_block",
+      "options": [
+        {
+          "name": "data",
+          "type": null,
+          "required": true,
+          "description": "The files: an array of { language:, filename:, code: } hashes (icon: a Poetry icon name in place of the logo)."
+        },
+        {
+          "name": "header",
+          "type": "boolean",
+          "default": true,
+          "description": "Renders the header: the file name, the language Select and Copy."
+        },
+        {
+          "name": "line_numbers",
+          "type": "boolean",
+          "default": true,
+          "description": "Numbers the lines."
+        },
+        {
+          "name": "syntax_highlighting",
+          "type": "boolean",
+          "default": true,
+          "description": "Colours the code; false renders it plain."
+        },
+        {
+          "name": "timeout",
+          "type": "integer",
+          "default": 2000,
+          "description": "How long Copy shows its check after a copy, in milliseconds."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The language of the file shown; the first file's when blank or unknown."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "data: is an array of { language:, filename:, code: } hashes; language: is the file's key and must be unique.",
+        "value: is the language of the file shown first (the first file's when blank); header: false drops the header, the Select and Copy.",
+        "Notation comments in code: ([!code highlight], [!code ++], [!code --]) tint their lines and are stripped from the shown and copied text."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_code_block/component.html.erb",
+      "target": "app/components/community/kibo_ui_code_block/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_code_block/component.rb",
+      "target": "app/components/community/kibo_ui_code_block/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_code_block/filename_icons.rb",
+      "target": "app/components/community/kibo_ui_code_block/filename_icons.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_code_block/notation.rb",
+      "target": "app/components/community/kibo_ui_code_block/notation.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_code_block/preview.rb",
+      "target": "app/components/community/kibo_ui_code_block/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_code_block/style.rb",
+      "target": "app/components/community/kibo_ui_code_block/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_code_block_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_code_block_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_code_block(data: [{ language:, filename:, code: }, ...]) renders every file, the first shown; value: names the language of the file shown first, and each file's language: is its key, so it must be unique. The header shows the shown file's name with its logo (picked from the name by the original's patterns, a Simple Icons logo, CC0, carried inline; give a file icon: with a Poetry icon name to use that instead), Poetry's Select of the languages (named by community.kibo_ui_code_block.language, \"Language\") and Copy (community.kibo_ui_code_block.copy). header: false leaves the header out. line_numbers: false drops the numbers; syntax_highlighting: false renders the code plain. Each file is Poetry's CodeBlock: add gem \"rouge\" to the host for the colours, which are Poetry's syntax palette (GitHub light and dark, as the original's default). Notation comments at the end of a line, or alone on the line before it, mark it and are taken out of the shown and copied code: [!code highlight], [!code hl], [!code error] and [!code warning] tint it in the info colour, [!code ++] and [!code --] in the success and destructive colours, each with a bar at its left; :N marks N lines. [!code focus] and [!code word:X] are taken out and draw nothing. The Stimulus controller (app/javascript/controllers/community/kibo_ui_code_block_controller.js, which poetry:add adds to config/controllers_manifest.json) shows the file the Select picks and dispatches community--kibo-ui-code-block:change with { value } (the language); writing the root's data-community--kibo-ui-code-block-value-value shows that file and moves the Select with no event. Copy writes the shown file's code, shows a check for timeout: milliseconds (2000), announces community.kibo_ui_code_block.copied and dispatches community--kibo-ui-code-block:copy with { value, code }; a refused write dispatches community--kibo-ui-code-block:error with { value, error }. The block is as tall as its code."
+}

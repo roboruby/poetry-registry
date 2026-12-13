@@ -1,0 +1,103 @@
+{
+  "name": "kibo-ui-announcement",
+  "type": "registry:component",
+  "title": "Announcement",
+  "description": "A pill-shaped badge that announces something new, with an optional leading tag and a title line ending in an icon.",
+  "registryDependencies": [
+    "badge",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "60c165f68c51",
+    "javascript": "none",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "announcement",
+      "url": "https://www.kibo-ui.com/r/announcement.json",
+      "sha256": "5c80467fe1c2d52fa53d89a2efe3244bdea48b2651d2924c9b0f60a44db61f3f",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-announcement.webp",
+      "width": 1344,
+      "height": 712
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-10\">\n  <%= kibo_ui_announcement do |announcement| %>\n    <% announcement.with_tag { \"Latest update\" } %>\n    <% announcement.with_title do %>\n      New feature added\n      <%= poetry_icon(name: :\"arrow-up-right\", class: \"size-4 shrink-0 text-muted-foreground\") %>\n    <% end %>\n  <% end %>\n\n  <%# The status set: each variant's soft tint, themed. %>\n  <div class=\"flex max-w-full flex-col items-center gap-4\">\n    <% [[:destructive, \"Error\", \"Something went wrong\"],\n        [:success, \"Success\", \"New feature added\"],\n        [:warning, \"Warning\", \"Approaching your limit\"],\n        [:info, \"Info\", \"Welcome to the platform\"]].each do |variant, label, message| %>\n      <%= kibo_ui_announcement(variant:, themed: true) do |announcement| %>\n        <% announcement.with_tag { label } %>\n        <% announcement.with_title do %>\n          <%= message %>\n          <%= poetry_icon(name: :\"arrow-up-right\", class: \"size-4 shrink-0 opacity-70\") %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%= kibo_ui_announcement do |announcement| %>\n    <% announcement.with_title do %>\n      New feature added\n      <%= poetry_icon(name: :\"arrow-up-right\", class: \"size-4 shrink-0 text-muted-foreground\") %>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "kibo_ui_announcement",
+      "options": [
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Renders the announcement as a real link, its hover shadow the affordance."
+        }
+      ],
+      "styles": [
+        {
+          "name": "themed",
+          "type": "boolean",
+          "default": false,
+          "description": "For a tinted announcement: the border fades to the foreground at 5% and the tag sits on the background at 60% over the tint."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "secondary",
+            "destructive",
+            "outline",
+            "ghost",
+            "link",
+            "success",
+            "warning",
+            "info"
+          ],
+          "default": "outline",
+          "required": true,
+          "description": "The Badge's variant. outline, ghost and link sit on the page's background; the others keep the Badge's own fill (destructive, success, warning and info are the soft status tints)."
+        }
+      ],
+      "slots": [
+        {
+          "name": "tag",
+          "many": false,
+          "description": "The leading pill, tucked against the start: a short label such as Latest update."
+        },
+        {
+          "name": "title",
+          "many": false,
+          "description": "The line after the tag: the message, then a trailing poetry_icon in the same block."
+        }
+      ],
+      "agent_rules": [
+        "with_tag is the short leading label (Latest update, Error); with_title is the line after it, with a trailing poetry_icon(name: :\"arrow-up-right\", class: \"size-4 shrink-0 text-muted-foreground\") in its block.",
+        "href: makes the whole announcement a real link; without it the announcement is a label.",
+        "A status announcement is variant: :destructive, :success, :warning or :info with themed: true; the variant names the intent, never a colour preference."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_announcement/component.html.erb",
+      "target": "app/components/community/kibo_ui_announcement/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_announcement/component.rb",
+      "target": "app/components/community/kibo_ui_announcement/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_announcement/preview.rb",
+      "target": "app/components/community/kibo_ui_announcement/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_announcement/style.rb",
+      "target": "app/components/community/kibo_ui_announcement/style.rb"
+    }
+  ],
+  "docs": "Render kibo_ui_announcement with with_tag for the short leading label (Latest update) and with_title for the message, a trailing poetry_icon(name: :\"arrow-up-right\", class: \"size-4 shrink-0 text-muted-foreground\") in the title's block. It is Poetry's Badge: variant: passes through and defaults to :outline, which sits on the page's background; href: makes the whole announcement a real link. For a status, pass variant: :destructive, :success, :warning or :info with themed: true, which fades the border and lightens the tag over the Badge's soft tint. The shadow deepens on hover. No JavaScript."
+}

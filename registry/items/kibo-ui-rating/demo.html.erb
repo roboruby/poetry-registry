@@ -1,0 +1,32 @@
+<%# The original's examples in its page order: the default, custom colours,
+    a custom size, a custom icon, and a rating bound both ways to a number
+    field (the field names the rating with data-kibo-ui-rating-for, so the
+    page needs no script of its own). Last, a read-only rating. The custom
+    colour is the original's sample yellow, passed in: the theme's warning
+    text is a deep amber in the light scheme. %>
+<% examples = [
+     [ "Default", { value: 3, id: "kibo-ui-rating-default" } ],
+     [ "Custom colors", { value: 3, star_class: "text-[oklch(0.795_0.184_86.047)]", id: "kibo-ui-rating-colors" } ],
+     [ "Custom size", { value: 3, size: 30, id: "kibo-ui-rating-size" } ],
+     [ "Custom icon", { value: 3, icon: :heart, id: "kibo-ui-rating-icon" } ]
+   ] %>
+<div class="mx-auto flex w-full min-w-0 max-w-sm flex-col items-center gap-6 py-6">
+  <% examples.each do |title, options| %>
+    <div class="flex flex-col items-center gap-2">
+      <p class="text-sm text-muted-foreground"><%= title %></p>
+      <%= kibo_ui_rating(**options) %>
+    </div>
+  <% end %>
+  <div class="flex flex-col items-center gap-2">
+    <p class="text-sm text-muted-foreground">Controlled</p>
+    <div class="flex flex-col items-center gap-4">
+      <%= kibo_ui_rating(value: 3, name: "rating", id: "kibo-ui-rating-controlled") %>
+      <%= poetry_input(type: "number", value: 3, min: 0, max: 5, class: "w-32 bg-background", "aria-label": "Rating value",
+                       "data-kibo-ui-rating-for": "kibo-ui-rating-controlled") %>
+    </div>
+  </div>
+  <div class="flex flex-col items-center gap-2">
+    <p class="text-sm text-muted-foreground">Read only</p>
+    <%= kibo_ui_rating(value: 4, read_only: true, label: "Average rating", id: "kibo-ui-rating-read-only") %>
+  </div>
+</div>
