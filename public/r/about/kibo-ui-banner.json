@@ -1,0 +1,111 @@
+{
+  "name": "kibo-ui-banner",
+  "type": "registry:component",
+  "title": "Banner",
+  "description": "A banner is a full-width component that can be used to show a message and action to the user.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ac8e3943db89",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "banner",
+      "url": "https://www.kibo-ui.com/r/banner.json",
+      "sha256": "bdaa69694f4262fbc5b6744e93358b31747a8134d53cea6b284c78c24743b2ba",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-banner.webp",
+      "width": 1344,
+      "height": 904
+    },
+    "demo": "<%# The original's examples: the default banner, the inset one, and three\n    themed ones. The original sets --primary and --primary-foreground to\n    red, orange and green; here a wrapper maps them to the theme's\n    destructive, warning and success tokens, with the page's background as\n    the text on them. %>\n<% themes = [\n     [ \"[--primary:var(--destructive)] [--primary-foreground:var(--background)]\", \"Something's gone <strong>horribly</strong> wrong.\", \"Restart\", \"kibo-ui-banner-red\" ],\n     [ \"[--primary:var(--warning)] [--primary-foreground:var(--background)]\", \"You're almost out of disk space.\", \"Upgrade\", \"kibo-ui-banner-orange\" ],\n     [ \"[--primary:var(--success)] [--primary-foreground:var(--background)]\", \"You've been selected for a secret mission.\", \"Accept\", \"kibo-ui-banner-green\" ]\n   ] %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6 py-6\">\n  <%= kibo_ui_banner(icon: :\"circle-alert\", id: \"kibo-ui-banner-default\") do |banner| %>\n    <% banner.with_title { \"Important message\" } %>\n    <% banner.with_action { \"Learn more\" } %>\n  <% end %>\n\n  <%= kibo_ui_banner(icon: :\"circle-alert\", inset: true, id: \"kibo-ui-banner-inset\") do |banner| %>\n    <% banner.with_title { \"Important message\" } %>\n    <% banner.with_action { \"Learn more\" } %>\n  <% end %>\n\n  <% themes.each do |scope, message, label, id| %>\n    <div class=\"w-full <%= scope %>\">\n      <%= kibo_ui_banner(icon: :\"circle-alert\", id:) do |banner| %>\n        <% banner.with_title { message.html_safe } %>\n        <% banner.with_action { label } %>\n      <% end %>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "kibo_ui_banner",
+      "options": [
+        {
+          "name": "action_href",
+          "type": "string",
+          "description": "Makes the action a real link to this address."
+        },
+        {
+          "name": "closable",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows the close button."
+        },
+        {
+          "name": "close_label",
+          "type": "string",
+          "description": "The close button's accessible name; \"Close banner\" when blank."
+        },
+        {
+          "name": "icon",
+          "type": "symbol",
+          "format": "icon-name",
+          "description": "A Lucide icon name for the round chip at the start; none when blank."
+        },
+        {
+          "name": "inset",
+          "type": "boolean",
+          "default": false,
+          "description": "Rounds the banner's corners, for one set inside a layout."
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the banner shows; false renders it hidden."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "title",
+          "many": false,
+          "description": "The message, taking the free width; it may hold <strong>."
+        },
+        {
+          "name": "action",
+          "many": false,
+          "description": "The action button's label."
+        }
+      ],
+      "agent_rules": [
+        "with_title is the message and may hold <strong>; with_action is the action button's label, a real link when action_href: is given and a plain button otherwise.",
+        "Listen for community--kibo-ui-banner:close to know a person closed it; the banner then stays hidden until its visible value is written again.",
+        "A banner's colour is the primary pair: set --primary and --primary-foreground on a wrapper to token values (var(--destructive), var(--background)), never raw colours."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_banner/component.html.erb",
+      "target": "app/components/community/kibo_ui_banner/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_banner/component.rb",
+      "target": "app/components/community/kibo_ui_banner/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_banner/preview.rb",
+      "target": "app/components/community/kibo_ui_banner/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_banner/style.rb",
+      "target": "app/components/community/kibo_ui_banner/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_banner_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_banner_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_banner(icon: :\"circle-alert\") with with_title (the message, which may hold strong) and with_action (the action button's label) renders a full-width banner on the primary colour. action_href: makes the action a real link; closable: false leaves out the close button; inset: true rounds the corners; close_label: names the close button (\"Close banner\"). visible: false renders it hidden. Pressing close hides the banner and dispatches community--kibo-ui-banner:close; focus is not moved. Writing data-community--kibo-ui-banner-visible-value shows or hides it with no event. For a coloured banner set --primary and --primary-foreground on a wrapper to token values, such as [--primary:var(--destructive)] [--primary-foreground:var(--background)]. Includes a Stimulus controller at app/javascript/controllers/community/kibo_ui_banner_controller.js."
+}

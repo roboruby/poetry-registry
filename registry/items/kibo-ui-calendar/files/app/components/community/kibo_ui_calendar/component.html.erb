@@ -1,0 +1,35 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if date_picker || pagination %>
+    <div data-slot="kibo-ui-calendar-date" class="<%= css(:date) %>">
+      <% if date_picker %>
+        <div data-slot="kibo-ui-calendar-pickers" class="<%= css(:pickers) %>">
+          <%= month_picker %>
+          <%= year_picker %>
+        </div>
+      <% end %>
+      <% if pagination %>
+        <div data-slot="kibo-ui-calendar-pagination" class="<%= css(:pagination) %>">
+          <%= arrow(:previous) %>
+          <%= arrow(:next) %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <%= element_tag(:div, **grid_attributes) do %>
+    <div role="row" data-slot="kibo-ui-calendar-header" class="<%= css(:header) %>">
+      <% weekday_names.each do |name| %>
+        <div role="columnheader" class="<%= css(:weekday) %>"><%= name %></div>
+      <% end %>
+    </div>
+    <%= element_tag(:div, **body_attributes) do %>
+      <% weeks.each do |week| %>
+        <div role="row" data-slot="kibo-ui-calendar-week" class="<%= css(:week) %>">
+          <% week.each do |day| %>
+            <%= day_cell(day) %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= prototypes %>
+<% end %>

@@ -1,0 +1,52 @@
+/* kibo-ui-deck - installed by bin/rails g poetry:add */
+:root {
+  --motion-spring-kibo-ui-deck: 200 40 1;
+  --motion-ease-kibo-ui-deck: cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="kibo-ui-deck-cards"] {
+  perspective: var(--kibo-ui-deck-perspective, 1000px);
+}
+[data-slot="kibo-ui-deck-card"] {
+  --kibo-ui-deck-depth: 0;
+  --kibo-ui-deck-pose: var(--kibo-ui-deck-depth);
+  z-index: calc(10 - var(--kibo-ui-deck-depth));
+  scale: calc(1 - var(--kibo-ui-deck-pose) * var(--kibo-ui-deck-step, 0.05));
+  translate: 0 calc(var(--kibo-ui-deck-pose) * 4px);
+  pointer-events: none;
+}
+[data-slot="kibo-ui-deck-card"][data-depth="1"] { --kibo-ui-deck-depth: 1; }
+[data-slot="kibo-ui-deck-card"][data-depth="2"] { --kibo-ui-deck-depth: 2; }
+[data-slot="kibo-ui-deck-card"][data-depth="3"] { --kibo-ui-deck-depth: 3; }
+[data-slot="kibo-ui-deck-card"][data-depth="4"] { --kibo-ui-deck-depth: 4; }
+[data-slot="kibo-ui-deck-card"][data-depth="5"] { --kibo-ui-deck-depth: 5; }
+[data-slot="kibo-ui-deck-card"][data-depth="6"] { --kibo-ui-deck-depth: 6; }
+[data-slot="kibo-ui-deck-card"][data-depth="7"] { --kibo-ui-deck-depth: 7; }
+[data-slot="kibo-ui-deck-card"][data-depth="8"] { --kibo-ui-deck-depth: 8; }
+[data-slot="kibo-ui-deck-card"][data-depth="9"] { --kibo-ui-deck-depth: 9; }
+[data-slot="kibo-ui-deck-card"][data-rising] {
+  --kibo-ui-deck-pose: 0;
+}
+[data-slot="kibo-ui-deck-card"][data-top] {
+  translate: calc(var(--kibo-ui-deck-x, 0) * 1px) 0 !important;
+  rotate: calc(clamp(-200, var(--kibo-ui-deck-x, 0), 200) * 0.125deg);
+  opacity: min(clamp(0, (200 - var(--kibo-ui-deck-x, 0)) / var(--kibo-ui-deck-fade, 50), 1),
+               clamp(0, (200 + var(--kibo-ui-deck-x, 0)) / var(--kibo-ui-deck-fade, 50), 1));
+  pointer-events: auto;
+  cursor: grab;
+}
+[data-slot="kibo-ui-deck-card"][data-top][data-dragging] {
+  scale: 1.05;
+  cursor: grabbing;
+}
+[data-slot="kibo-ui-deck-card"][data-leaving] {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="kibo-ui-deck-card"][data-top] {
+    transition: scale 0.3s cubic-bezier(0, 0, 0.58, 1);
+  }
+  [data-slot="kibo-ui-deck-card"][data-rising] {
+    transition: scale 0.3s cubic-bezier(0, 0, 0.58, 1), translate 0.3s cubic-bezier(0, 0, 0.58, 1);
+  }
+}
+

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kibo-ui-cursor",
+  "type": "registry:component",
+  "title": "Cursor",
+  "description": "A cursor component, great for realtime interactive applications.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_cursor/component.html.erb",
+      "target": "app/components/community/kibo_ui_cursor/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg <%= tag.attributes(pointer_attributes.merge(\"aria-hidden\" => \"true\", \"focusable\" => \"false\", \"width\" => \"20\", \"height\" => \"20\", \"viewBox\" => \"0 0 20 20\", \"fill\" => \"currentColor\", \"xmlns\" => \"http://www.w3.org/2000/svg\")) %>><path d=\"M19.438 6.716 1.115.05A.832.832 0 0 0 .05 1.116L6.712 19.45a.834.834 0 0 0 1.557.025l3.198-8 7.995-3.2a.833.833 0 0 0 0-1.559h-.024Z\"></path></svg>\n  <% if body? %>\n    <%= element_tag(:span, **body_attributes) do %>\n      <% if name.present? %><%= element_tag(:span, name, **element_attributes(:name)) %><% end %>\n      <% if message.present? %><%= element_tag(:span, message, **element_attributes(:message)) %><% end %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/kibo_ui_cursor/component.rb",
+      "target": "app/components/community/kibo_ui_cursor/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module KiboUiCursor\n    # A collaborator's cursor for realtime interfaces: an arrow pointer with\n    # an optional pill beside it holding a name, a message, or both. The\n    # pointer takes the text colour and the pill its own fill, so a tinted\n    # cursor is a pair of classes. When the pill holds both lines its top\n    # start corner squares off and the name softens. Placement is the\n    # host's: pass `class:` with the offsets, in a relatively positioned\n    # frame. The cursor ignores the pointer and cannot be selected.\n    #\n    # Adapted from Kibo UI's cursor (MIT, Copyright (c) 2023 Present\n    # shadcnblocks), https://github.com/shadcnblocks/kibo. The original's\n    # Cursor, CursorPointer, CursorBody, CursorName and CursorMessage are\n    # one component here: the name and message are options, and the\n    # per-part classes are seams.\n    #\n    # @example A named cursor with a message, placed in a frame\n    #   <div class=\"relative h-64\">\n    #     <%= kibo_ui_cursor(name: \"@haydenbleasel\", message: \"Can we adjust the color?\", class: \"absolute top-8 left-8\") %>\n    #   </div>\n    # @example A tinted cursor\n    #   <%= kibo_ui_cursor(name: \"Hayden\", pointer_class: \"text-indigo-500\", body_class: \"bg-indigo-50 text-indigo-700\") %>\n    # @example Only the pointer\n    #   <%= kibo_ui_cursor %>\n    class Component < Poetry::Core::Component\n      helper :kibo_ui_cursor\n\n      AGENT_RULES = [\n        \"name: and message: fill the pill; leave both out for a bare pointer. Give both for the two-line pill.\",\n        \"A tint is pointer_class: (the arrow's colour, a text-* class) and body_class: (the pill's bg-* and text-* pair).\",\n        \"Position the cursor with class: (absolute offsets) inside a relatively positioned frame.\"\n      ].freeze\n\n      option :name, :string, doc: \"The collaborator's name, the first line of the pill.\"\n      option :message, :string, doc: \"What they are saying, the second line when a name is also given.\"\n      option :pointer_class, :string, doc: \"Classes for the arrow, such as a text colour it is drawn in.\"\n      option :body_class, :string, doc: \"Classes for the pill, such as a bg-* and text-* pair.\"\n\n      part \"kibo-ui-cursor\", \"The root span: pointer-transparent, not selectable, the anchor the pill sits against\"\n      part \"kibo-ui-cursor-pointer\", \"The arrow, drawn in the current text colour\"\n      part \"kibo-ui-cursor-body\", \"The pill, when a name or a message is given\",\n           states: { \"data-stacked\" => { condition: \"when both a name and a message are given\", values: %w[true] } }\n      part \"kibo-ui-cursor-name\", \"The name line\"\n      part \"kibo-ui-cursor-message\", \"The message line\"\n\n      private\n\n      def body? = name.present? || message.present?\n\n      def stacked? = name.present? && message.present?\n\n      def pointer_attributes = element_attributes(:pointer, { \"class\" => classnames(css(:pointer), pointer_class) })\n\n      def body_attributes\n        element_attributes(:body, { \"class\" => classnames(css(:body), (css(:body_stacked) if stacked?), body_class),\n                                    \"data-stacked\" => (stacked? ? \"true\" : nil) })\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/kibo_ui_cursor/preview.rb",
+      "target": "app/components/community/kibo_ui_cursor/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module KiboUiCursor\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(name: \"@haydenbleasel\", message: \"Can we adjust the color?\")\n      end\n\n      def pointer_only\n        render_component\n      end\n\n      def name_only\n        render_component(name: \"Hayden\")\n      end\n\n      def message_only\n        render_component(message: \"That looks great!\")\n      end\n\n      def tinted\n        render_component(name: \"@leerob\", message: \"One more thing...\", pointer_class: \"text-rose-500\",\n                         body_class: \"bg-rose-50 text-rose-700\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/kibo_ui_cursor/style.rb",
+      "target": "app/components/community/kibo_ui_cursor/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module KiboUiCursor\n    # Style dictionary for the cursor: the pill hangs from the arrow's tip,\n    # on the theme's secondary surface unless a body class tints it.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none relative select-none\"\n\n      element :pointer, \"size-3.5\"\n      element :body, \"relative ml-3.5 flex flex-col whitespace-nowrap rounded-xl bg-secondary py-1 pr-3 pl-2.5 text-xs text-foreground\"\n      element :body_stacked, \"rounded-tl [&>:first-child]:opacity-70\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "`kibo_ui_cursor(name: nil, message: nil, pointer_class: nil, body_class: nil, class: nil)` draws a collaborator's\ncursor: an arrow with an optional pill holding a name, a message, or both. With neither it is the bare arrow.\nPlace it with `class:` (absolute offsets) in a relatively positioned frame. Tint it with `pointer_class:`\n(a `text-*` colour for the arrow) and `body_class:` (a `bg-*` and `text-*` pair for the pill); the default is\nthe theme's secondary surface. It ignores the pointer and cannot be selected. No JavaScript.\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "cursor",
+      "url": "https://www.kibo-ui.com/r/cursor.json",
+      "sha256": "606ba31c93e273964d8cc77edb13483e1d1a276300daec279865d7bba5c7637c",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks",
+      "notice": "Copyright (c) 2023 — Present shadcnblocks\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n"
+    },
+    "version": "08bd4160c0f3"
+  }
+}

@@ -1,0 +1,30 @@
+<%# The original's examples: the default banner, the inset one, and three
+    themed ones. The original sets --primary and --primary-foreground to
+    red, orange and green; here a wrapper maps them to the theme's
+    destructive, warning and success tokens, with the page's background as
+    the text on them. %>
+<% themes = [
+     [ "[--primary:var(--destructive)] [--primary-foreground:var(--background)]", "Something's gone <strong>horribly</strong> wrong.", "Restart", "kibo-ui-banner-red" ],
+     [ "[--primary:var(--warning)] [--primary-foreground:var(--background)]", "You're almost out of disk space.", "Upgrade", "kibo-ui-banner-orange" ],
+     [ "[--primary:var(--success)] [--primary-foreground:var(--background)]", "You've been selected for a secret mission.", "Accept", "kibo-ui-banner-green" ]
+   ] %>
+<div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6 py-6">
+  <%= kibo_ui_banner(icon: :"circle-alert", id: "kibo-ui-banner-default") do |banner| %>
+    <% banner.with_title { "Important message" } %>
+    <% banner.with_action { "Learn more" } %>
+  <% end %>
+
+  <%= kibo_ui_banner(icon: :"circle-alert", inset: true, id: "kibo-ui-banner-inset") do |banner| %>
+    <% banner.with_title { "Important message" } %>
+    <% banner.with_action { "Learn more" } %>
+  <% end %>
+
+  <% themes.each do |scope, message, label, id| %>
+    <div class="w-full <%= scope %>">
+      <%= kibo_ui_banner(icon: :"circle-alert", id:) do |banner| %>
+        <% banner.with_title { message.html_safe } %>
+        <% banner.with_action { label } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

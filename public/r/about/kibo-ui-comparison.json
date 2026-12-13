@@ -1,0 +1,103 @@
+{
+  "name": "kibo-ui-comparison",
+  "type": "registry:component",
+  "title": "Comparison",
+  "description": "Two layers of any content in one frame, split by a handle that is dragged or follows the mouse, to compare them.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "519514650998",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "comparison",
+      "url": "https://www.kibo-ui.com/r/comparison.json",
+      "sha256": "f15c221a319730cd68564006ad2d2b232f966d72eeb038629df6f232cd236681",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-comparison.webp",
+      "width": 1344,
+      "height": 2386
+    },
+    "demo": "<%\n  photo = \"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200\"\n  layers = lambda do |comparison|\n    comparison.with_left_item do\n      tag.div(class: \"size-full bg-[#ef4444]\") { tag.img(src: photo, alt: \"\", draggable: \"false\", class: \"size-full object-cover opacity-50\") }\n    end\n    comparison.with_right_item do\n      tag.div(class: \"size-full bg-[#3b82f6]\") { tag.img(src: photo, alt: \"\", draggable: \"false\", class: \"size-full object-cover opacity-50\") }\n    end\n  end\n%>\n<div class=\"flex w-full min-w-0 max-w-2xl flex-col gap-8\">\n  <%= kibo_ui_comparison(class: \"aspect-video rounded-lg border\", &layers) %>\n  <%= kibo_ui_comparison(mode: :hover, position: 30, class: \"aspect-video rounded-lg border\", &layers) %>\n  <div class=\"group flex flex-col gap-2\">\n    <%= kibo_ui_comparison(id: \"kibo-ui-comparison-events\", class: \"aspect-video rounded-lg border\", &layers) %>\n    <p class=\"text-sm text-muted-foreground\" aria-live=\"polite\">\n      <span class=\"group-has-[[data-dragging]]:hidden\">Not dragging</span>\n      <span class=\"hidden group-has-[[data-dragging]]:inline\">Dragging</span>\n    </p>\n  </div>\n</div>",
+    "component": {
+      "helper": "kibo_ui_comparison",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The slider's accessible name; defaults to Comparison slider."
+        },
+        {
+          "name": "mode",
+          "type": "symbol",
+          "variants": [
+            "drag",
+            "hover"
+          ],
+          "default": "drag",
+          "description": "drag moves the handle while pressing and moving; hover follows the mouse."
+        },
+        {
+          "name": "position",
+          "type": "float",
+          "default": 50,
+          "description": "Where the handle starts, 0 to 100 percent from the left."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "left_item",
+          "many": false,
+          "description": "A layer clipped from the handle to the right edge: any content, filling the frame."
+        },
+        {
+          "name": "right_item",
+          "many": false,
+          "description": "A layer clipped from the left edge to the handle: any content, filling the frame."
+        },
+        {
+          "name": "handle",
+          "many": false,
+          "description": "Replaces the default handle's content, centred on the split in a 40px wide full-height box."
+        }
+      ],
+      "agent_rules": [
+        "with_left_item is clipped from the handle to the right edge and with_right_item from the left edge to the handle: the left item shows on the right of the handle, as in the original.",
+        "The frame has no height of its own: pass class: with an aspect or a height.",
+        "Listen for community--kibo-ui-comparison:change (detail { value }), :drag-start and :drag-end.",
+        "with_handle replaces the default grip; position the content inside it, it is centred on the split."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_comparison/component.html.erb",
+      "target": "app/components/community/kibo_ui_comparison/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_comparison/component.rb",
+      "target": "app/components/community/kibo_ui_comparison/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_comparison/preview.rb",
+      "target": "app/components/community/kibo_ui_comparison/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_comparison/style.rb",
+      "target": "app/components/community/kibo_ui_comparison/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_comparison_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_comparison_controller.js"
+    }
+  ],
+  "docs": "Render kibo_ui_comparison(class: \"aspect-video rounded-lg border\") with with_left_item and with_right_item for the two layers (any content, each filling the frame) and, optionally, with_handle to replace the grip. As in the original the left item is clipped from the handle to the right edge, so it shows on the right of the handle, and the right item shows on its left. mode: :drag (default) moves the handle while the frame is pressed and moved; mode: :hover follows the mouse. position: sets the start (50 by default). The frame has no height of its own: size it with class:. It is a slider that also takes the arrow keys (Shift for tens), Page Up/Down, Home and End, which the original lacks. A person's move dispatches community--kibo-ui-comparison:change with { value }, and a drag :drag-start and :drag-end; the frame carries data-dragging while dragging. Includes a Stimulus controller at app/javascript/controllers/community/kibo_ui_comparison_controller.js that poetry:add adds to config/controllers_manifest.json."
+}

@@ -1,0 +1,39 @@
+<%# The original's examples in its page order: a framework picker; a
+    controlled plant picker with the first plant chosen, which a select on
+    the page names with data-kibo-ui-combobox-for and follows both ways; a
+    trigger 70% as wide as the page; and a 300px trigger that offers to
+    create the framework a query does not find. %>
+<% frameworks = [
+     { label: "Next.js", value: "next.js" }, { label: "SvelteKit", value: "sveltekit" },
+     { label: "Nuxt.js", value: "nuxt.js" }, { label: "Remix", value: "remix" },
+     { label: "Astro", value: "astro" }, { label: "Vite", value: "vite" }
+   ]
+   plants = [
+     { label: "Monstera Deliciosa (Swiss Cheese Plant)", value: "monstera-deliciosa" },
+     { label: "Ficus Lyrata (Fiddle Leaf Fig)", value: "ficus-lyrata" },
+     { label: "Sansevieria Trifasciata (Snake Plant)", value: "sansevieria-trifasciata" },
+     { label: "Spathiphyllum Wallisii (Peace Lily)", value: "spathiphyllum-wallisii" },
+     { label: "Epipremnum Aureum (Golden Pothos)", value: "epipremnum-aureum" },
+     { label: "Calathea Orbifolia (Prayer Plant)", value: "calathea-orbifolia" }
+   ] %>
+<div class="mx-auto flex w-full min-w-0 flex-col items-center gap-8 py-6">
+  <div class="flex w-full min-w-0 flex-col items-center gap-2">
+    <p class="text-sm text-muted-foreground">Default</p>
+    <%= kibo_ui_combobox(data: frameworks, type: "framework", id: "kibo-ui-combobox-default") %>
+  </div>
+  <div class="flex w-full min-w-0 flex-col items-center gap-2">
+    <p class="text-sm text-muted-foreground">Controlled</p>
+    <%= kibo_ui_combobox(data: plants, type: "plant", value: plants.first[:value], id: "kibo-ui-combobox-controlled") %>
+    <%= poetry_native_select(options: plants.map { [ it[:label], it[:value] ] }, selected: plants.first[:value],
+                             label: "Chosen plant", class: "w-full max-w-xs",
+                             "data-kibo-ui-combobox-for": "kibo-ui-combobox-controlled") %>
+  </div>
+  <div class="flex w-full min-w-0 flex-col items-center gap-2">
+    <p class="text-sm text-muted-foreground">Fixed width</p>
+    <%= kibo_ui_combobox(data: frameworks, type: "framework", id: "kibo-ui-combobox-fixed", class: "w-[70%]", trigger_class: "w-full") %>
+  </div>
+  <div class="flex w-full min-w-0 flex-col items-center gap-2">
+    <p class="text-sm text-muted-foreground">Create new items</p>
+    <%= kibo_ui_combobox(data: frameworks, type: "framework", id: "kibo-ui-combobox-create", create_new: true, trigger_class: "w-[300px]") %>
+  </div>
+</div>

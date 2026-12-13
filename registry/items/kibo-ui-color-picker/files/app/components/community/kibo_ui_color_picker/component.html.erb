@@ -1,0 +1,31 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **selection_attributes) do %>
+    <%= element_tag(:div, "", **element_attributes(:marker)) %>
+  <% end %>
+  <div class="<%= css(:controls) %>">
+    <%= eye_dropper %>
+    <div class="<%= css(:sliders) %>">
+      <%= slider(:hue) %>
+      <%= slider(:alpha) %>
+    </div>
+  </div>
+  <div class="<%= css(:output) %>">
+    <%= mode_select %>
+    <% MODES.each do |each_mode| %>
+      <%= element_tag(:div, **format_attributes(each_mode)) do %>
+        <% fields(each_mode).each_with_index do |(key, text, field_label), index| %>
+          <%= field(key, text, field_label, field_shape(each_mode, index)) %>
+        <% end %>
+        <% unless each_mode == "css" %>
+          <%= element_tag(:div, **element_attributes(:percent)) do %>
+            <%= percent_field %>
+            <%= element_tag(:span, "%", class: css(:percent_sign), "aria-hidden": "true") %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+  <% if name.present? %>
+    <%= element_tag(:input, **input_attributes) %>
+  <% end %>
+<% end %>

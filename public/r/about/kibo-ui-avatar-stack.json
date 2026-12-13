@@ -1,0 +1,93 @@
+{
+  "name": "kibo-ui-avatar-stack",
+  "type": "registry:component",
+  "title": "Avatar Stack",
+  "description": "A row of round avatars that overlap, each after the first bitten by a crescent, optionally spreading on hover.",
+  "registryDependencies": [
+    "avatar"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "2a8e053514df",
+    "javascript": "none",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "avatar-stack",
+      "url": "https://www.kibo-ui.com/r/avatar-stack.json",
+      "sha256": "3156fc6825f23b867ba986a57d3f62dc861738330161fc98a9565420307d7adb",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-avatar-stack.webp",
+      "width": 1344,
+      "height": 448
+    },
+    "demo": "<% people = [\n  [ \"Hayden Bleasel\", \"https://github.com/haydenbleasel.png\", \"HB\" ],\n  [ \"shadcn\", \"https://github.com/shadcn.png\", \"CN\" ],\n  [ \"Lee Robinson\", \"https://github.com/leerob.png\", \"LR\" ],\n  [ \"Serafim\", \"https://github.com/serafimcloud.png\", \"SC\" ]\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-10\">\n  <div class=\"flex flex-col items-center gap-3\">\n    <%= kibo_ui_avatar_stack(id: \"kibo-ui-avatar-stack-default\") do |stack| %>\n      <% people.each { |name, src, initials| stack.with_avatar(label: name, src: src, initials: initials) } %>\n    <% end %>\n    <span class=\"text-xs text-muted-foreground\">Default</span>\n  </div>\n  <div class=\"flex flex-col items-center gap-3\">\n    <%= kibo_ui_avatar_stack(animate: true, id: \"kibo-ui-avatar-stack-animate\") do |stack| %>\n      <% people.each { |name, src, initials| stack.with_avatar(label: name, src: src, initials: initials) } %>\n    <% end %>\n    <span class=\"text-xs text-muted-foreground\">Hover to spread</span>\n  </div>\n</div>",
+    "component": {
+      "helper": "kibo_ui_avatar_stack",
+      "options": [
+        {
+          "name": "size",
+          "type": "integer",
+          "default": 40,
+          "description": "The diameter of each avatar, in pixels."
+        }
+      ],
+      "styles": [
+        {
+          "name": "animate",
+          "type": "boolean",
+          "default": false,
+          "description": "Spreads the row on hover: the overlap closes up to nothing and the avatars glide apart."
+        }
+      ],
+      "slots": [
+        {
+          "name": "avatars",
+          "many": true,
+          "description": "One avatar: src: (the photo), label: (the person's name), initials: (the fallback, defaulting to the label's first letters); a block replaces the initials.",
+          "setter_args": {
+            "avatar": 0
+          },
+          "setter_kwargs": {
+            "avatar": [
+              "label",
+              "src",
+              "initials"
+            ]
+          },
+          "yieldless": [
+            "avatar"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Each avatar is with_avatar(src:, label:, initials:): label: is the person's name and the avatar's accessible name; initials: is the fallback under the photo and defaults to the label's first letters.",
+        "size: is the diameter of every avatar in pixels (40 by default); the crescent that bites into each avatar after the first scales with it.",
+        "animate: true spreads the row on hover; without it the stack stays overlapped."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_avatar_stack/component.html.erb",
+      "target": "app/components/community/kibo_ui_avatar_stack/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_avatar_stack/component.rb",
+      "target": "app/components/community/kibo_ui_avatar_stack/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_avatar_stack/preview.rb",
+      "target": "app/components/community/kibo_ui_avatar_stack/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_avatar_stack/style.rb",
+      "target": "app/components/community/kibo_ui_avatar_stack/style.rb"
+    }
+  ],
+  "docs": "Render kibo_ui_avatar_stack and add each person with with_avatar(src:, label:, initials:). It composes Poetry's Avatar: label: names the avatar, the photo covers the initials, and initials: defaults to the label's first letters. size: is every avatar's diameter in pixels (40 by default) and the bitten crescent scales with it. animate: true closes the overlap's gap on hover so the row spreads. No JavaScript."
+}

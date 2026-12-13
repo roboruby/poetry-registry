@@ -1,0 +1,95 @@
+name: kibo-ui-deck
+type: registry:component
+title: Deck
+description: A stack of cards swiped away left or right one at a time, the top card tilting and fading as it is dragged and the next one rising in its place.
+traits:
+  - animated
+docs: >-
+  kibo_ui_deck(label: "Photos", class: "mx-auto aspect-square w-40") { |deck|
+  deck.with_item(class: "p-0") { ... }; deck.with_empty } renders the cards,
+  the first on top, filling the deck: size the deck with class: (cards_class:
+  sizes the box the cards share, such as aspect-[4/5] when the deck has only
+  a width). with_item's options go on the card's surface (a bordered card,
+  bg-card, centring its content); with_empty shows a dashed box beneath them
+  once every card is gone, holding its block or "No more cards". index:
+  picks the card on top (the number of cards renders the empty deck);
+  stack_size: (3) how many show, each one beneath smaller by scale: (0.05)
+  and 4px lower; threshold: (150) the pointer's travel past which a released
+  card is swiped. Drag the top card, or press ArrowLeft or ArrowRight on the
+  focused deck: it flies off that side, and the deck dispatches
+  community--kibo-ui-deck:swipe with { index, direction } at once and
+  community--kibo-ui-deck:change with { index } when the next card is on
+  top. Writing data-community--kibo-ui-deck-index-value plays the top card's
+  exit toward index_change_direction: (:left; the
+  data-community--kibo-ui-deck-direction-value attribute) and shows that
+  index, with no event (animate_on_index_change: false shows it at once).
+  Page controls, with no script of their own: give the deck an id:, and a
+  button with data-kibo-ui-deck-for: that id moves it to the next card
+  toward its data-kibo-ui-deck-direction (left or right), disabled once no
+  card is left; an element with data-kibo-ui-deck-for and
+  data-kibo-ui-deck-show: "index" or "direction" shows that value. The
+  Stimulus controller is
+  app/javascript/controllers/community/kibo_ui_deck_controller.js, over
+  poetry-motion's useDrag and useAnimate (poetry:add adds it to
+  config/controllers_manifest.json). The spring home and the exit's easing
+  are the --motion-spring-kibo-ui-deck and --motion-ease-kibo-ui-deck
+  tokens, overridable in the theme.
+css: |
+  :root {
+    --motion-spring-kibo-ui-deck: 200 40 1;
+    --motion-ease-kibo-ui-deck: cubic-bezier(0, 0, 0.58, 1);
+  }
+  [data-slot="kibo-ui-deck-cards"] {
+    perspective: var(--kibo-ui-deck-perspective, 1000px);
+  }
+  [data-slot="kibo-ui-deck-card"] {
+    --kibo-ui-deck-depth: 0;
+    --kibo-ui-deck-pose: var(--kibo-ui-deck-depth);
+    z-index: calc(10 - var(--kibo-ui-deck-depth));
+    scale: calc(1 - var(--kibo-ui-deck-pose) * var(--kibo-ui-deck-step, 0.05));
+    translate: 0 calc(var(--kibo-ui-deck-pose) * 4px);
+    pointer-events: none;
+  }
+  [data-slot="kibo-ui-deck-card"][data-depth="1"] { --kibo-ui-deck-depth: 1; }
+  [data-slot="kibo-ui-deck-card"][data-depth="2"] { --kibo-ui-deck-depth: 2; }
+  [data-slot="kibo-ui-deck-card"][data-depth="3"] { --kibo-ui-deck-depth: 3; }
+  [data-slot="kibo-ui-deck-card"][data-depth="4"] { --kibo-ui-deck-depth: 4; }
+  [data-slot="kibo-ui-deck-card"][data-depth="5"] { --kibo-ui-deck-depth: 5; }
+  [data-slot="kibo-ui-deck-card"][data-depth="6"] { --kibo-ui-deck-depth: 6; }
+  [data-slot="kibo-ui-deck-card"][data-depth="7"] { --kibo-ui-deck-depth: 7; }
+  [data-slot="kibo-ui-deck-card"][data-depth="8"] { --kibo-ui-deck-depth: 8; }
+  [data-slot="kibo-ui-deck-card"][data-depth="9"] { --kibo-ui-deck-depth: 9; }
+  [data-slot="kibo-ui-deck-card"][data-rising] {
+    --kibo-ui-deck-pose: 0;
+  }
+  [data-slot="kibo-ui-deck-card"][data-top] {
+    translate: calc(var(--kibo-ui-deck-x, 0) * 1px) 0 !important;
+    rotate: calc(clamp(-200, var(--kibo-ui-deck-x, 0), 200) * 0.125deg);
+    opacity: min(clamp(0, (200 - var(--kibo-ui-deck-x, 0)) / var(--kibo-ui-deck-fade, 50), 1),
+                 clamp(0, (200 + var(--kibo-ui-deck-x, 0)) / var(--kibo-ui-deck-fade, 50), 1));
+    pointer-events: auto;
+    cursor: grab;
+  }
+  [data-slot="kibo-ui-deck-card"][data-top][data-dragging] {
+    scale: 1.05;
+    cursor: grabbing;
+  }
+  [data-slot="kibo-ui-deck-card"][data-leaving] {
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="kibo-ui-deck-card"][data-top] {
+      transition: scale 0.3s cubic-bezier(0, 0, 0.58, 1);
+    }
+    [data-slot="kibo-ui-deck-card"][data-rising] {
+      transition: scale 0.3s cubic-bezier(0, 0, 0.58, 1), translate 0.3s cubic-bezier(0, 0, 0.58, 1);
+    }
+  }
+source:
+  registry: "@kibo-ui"
+  item: deck
+  url: https://www.kibo-ui.com/r/deck.json
+  sha256: 8ecc8cbd28e56607b6e56966be90ce3ecd8374a79b167633c5c1e9a360a47e6f
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks

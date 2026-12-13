@@ -1,0 +1,47 @@
+name: kibo-ui-combobox
+type: registry:component
+title: Combobox
+description: An outline trigger that opens a searchable list of entries as wide as itself, worded for the kind of entry, which can offer to create the one a query does not find.
+docs: >-
+  kibo_ui_combobox(data: [{ label: "Next.js", value: "next.js" }, ...],
+  type: "framework") renders Poetry's Combobox as an outline button reading
+  "Select framework..." with a muted chevron, as wide as its words, opening
+  a list as wide as itself with a "Search framework..." box and "No framework
+  found." when a query matches nothing. A query matches an entry's label or
+  its value. data: takes { label:, value: } hashes (string keys work), at
+  least one, values unique. value: is the chosen value, name: submits it in
+  a form (a hidden native select), open: renders the list open, id: is the
+  trigger's id and label: its accessible name (type: with a capital when
+  blank). placeholder:, search_placeholder: and empty_text: replace the
+  words, which are also under community.kibo_ui_combobox.
+  trigger_class: dresses the trigger, such as a width (w-[300px]); for a
+  share of the page, give the root the width (class: "w-[70%]") and the
+  trigger w-full. create_new: true offers Create new framework: "<query>"
+  in the list when a query matches nothing; a click or Enter on it adds the
+  entry (the query as its label and value) to the list and the select in
+  the page, picks it and closes. The Stimulus controller
+  (app/javascript/controllers/community/kibo_ui_combobox_controller.js)
+  dispatches community--kibo-ui-combobox:change with { value } when a
+  person picks, :toggle with { open } when a person opens or closes the
+  list, and :create with { value } before the created entry is picked; a
+  created entry lives in the page only, so persist it from that event.
+  Writing the root's data-community--kibo-ui-combobox-value-value or
+  -open-value moves it with no event. To bind a field on the page both
+  ways, give the combobox an id: and the field
+  data-kibo-ui-combobox-for: that id: changing the field moves the
+  combobox, a pick writes the field.
+source:
+  registry: "@kibo-ui"
+  item: combobox
+  url: https://www.kibo-ui.com/r/combobox.json
+  sha256: 92691a8b5caee91e3ca0860c107ea3140a9a2aea584d9df6dcca642b034efce0
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks
+css: |
+  /* Adapted from Kibo UI's combobox (MIT, Copyright (c) 2023 — Present
+     shadcnblocks), https://github.com/shadcnblocks/kibo. The list is as
+     wide as its trigger, no wider. */
+  [data-slot="combobox-content"]:has([data-kibo-ui-combobox-item]) {
+    min-width: var(--anchor-width);
+  }

@@ -1,0 +1,52 @@
+/* kibo-ui-color-picker - installed by bin/rails g poetry:add */
+/* Adapted from Kibo UI's color-picker (MIT, Copyright (c) 2023 — Present
+   shadcnblocks), https://github.com/shadcnblocks/kibo. The plane is the
+   original's three layers over the hue: black rising from the bottom,
+   white fading to the right. The rainbow is the original's own colours. */
+.kibo-ui-color-picker [data-slot="kibo-ui-color-picker-selection"] {
+  background:
+    linear-gradient(0deg, rgb(0 0 0), rgb(0 0 0 / 0)),
+    linear-gradient(90deg, rgb(255 255 255), rgb(255 255 255 / 0)),
+    hsl(var(--kibo-ui-color-picker-hue) 100% 50%);
+}
+
+/* Poetry's sliders on the original's tracks and thumbs: a 12px track
+   rounded at both ends with no filled range, and a 16px round thumb on
+   the background with a half-strength primary edge and a small shadow,
+   a 1px ring when focused by keyboard. The hue track is the rainbow; the
+   alpha track an 8px checkerboard under a fade to half black (half
+   white in the dark scheme). */
+.kibo-ui-color-picker [data-slot="slider-track"] {
+  height: calc(var(--spacing) * 3);
+  border-radius: calc(infinity * 1px);
+}
+.kibo-ui-color-picker [data-slot="slider-range"] {
+  visibility: hidden;
+}
+.kibo-ui-color-picker [data-kibo-ui-color-picker-channel="hue"] [data-slot="slider-track"] {
+  background: linear-gradient(90deg, #FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF, #FF0000);
+}
+.kibo-ui-color-picker [data-kibo-ui-color-picker-channel="alpha"] [data-slot="slider-track"] {
+  background:
+    linear-gradient(to right, transparent, rgb(0 0 0 / 0.5)),
+    repeating-conic-gradient(transparent 0 25%, rgb(0 0 0 / 0.08) 0 50%) center / 16px 16px repeat-x;
+}
+.kibo-ui-color-picker:where(.dark, .dark *) [data-kibo-ui-color-picker-channel="alpha"] [data-slot="slider-track"] {
+  background:
+    linear-gradient(to right, transparent, rgb(255 255 255 / 0.5)),
+    repeating-conic-gradient(transparent 0 25%, rgb(245 245 245 / 0.08) 0 50%) center / 16px 16px repeat-x;
+}
+.kibo-ui-color-picker [data-slot="slider-thumb"] {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  border: 1px solid color-mix(in oklab, var(--primary) 50%, transparent);
+  border-radius: calc(infinity * 1px);
+  background-color: var(--background);
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  transition: color 150ms, background-color 150ms, border-color 150ms;
+}
+.kibo-ui-color-picker [data-slot="slider-thumb"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--ring), 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+

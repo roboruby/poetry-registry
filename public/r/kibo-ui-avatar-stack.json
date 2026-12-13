@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kibo-ui-avatar-stack",
+  "type": "registry:component",
+  "title": "Avatar Stack",
+  "description": "A row of round avatars that overlap, each after the first bitten by a crescent, optionally spreading on hover.",
+  "registryDependencies": [
+    "avatar"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_avatar_stack/component.html.erb",
+      "target": "app/components/community/kibo_ui_avatar_stack/component.html.erb",
+      "content": "<%= size_rule %>\n<%= element_tag(:div, **root_attributes) do %>\n  <% entries.each do |entry| %>\n    <%= element_tag(:div, **item_attributes) do %>\n      <%= render(Poetry::Ui::Avatar::Component.new(src: entry[:src], label: entry[:label])) { fallback(entry) } %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/kibo_ui_avatar_stack/component.rb",
+      "target": "app/components/community/kibo_ui_avatar_stack/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module KiboUiAvatarStack\n    # A row of round avatars that overlap. Each one sits in a round box of\n    # size: pixels, and every box after the first has a crescent bitten out\n    # of its start edge, so a sliver of the page shows between neighbours.\n    # animate: spreads the row on hover or while it holds focus.\n    #\n    # Adapted from Kibo UI's avatar-stack (MIT, Copyright (c) 2023 Present\n    # shadcnblocks), https://github.com/shadcnblocks/kibo. The original wraps\n    # whatever children it is given; here each avatar is a slot that renders\n    # Poetry's Avatar.\n    #\n    # @example Four avatars, spreading on hover\n    #   <%= kibo_ui_avatar_stack(animate: true) do |stack| %>\n    #     <% stack.with_avatar(src: \"/people/ada.jpg\", label: \"Ada Lovelace\") %>\n    #     <% stack.with_avatar(label: \"Grace Hopper\") %>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :kibo_ui_avatar_stack\n\n      AGENT_RULES = [\n        \"Each avatar is with_avatar(src:, label:, initials:): label: is the person's name and the avatar's \" \\\n        \"accessible name; initials: is the fallback under the photo and defaults to the label's first letters.\",\n        \"size: is the diameter of every avatar in pixels (40 by default); the crescent that bites into each \" \\\n        \"avatar after the first scales with it.\",\n        \"animate: true spreads the row on hover; without it the stack stays overlapped.\"\n      ].freeze\n\n      REQUIRED_SLOTS = { avatar: \"at least one avatar\" }.freeze\n\n      renders_many :avatars,\n                   doc: \"One avatar: src: (the photo), label: (the person's name), initials: (the fallback, \" \\\n                        \"defaulting to the label's first letters); a block replaces the initials.\",\n                   renders: lambda { |label: nil, src: nil, initials: nil, &block|\n                     entries << { label: label, src: src, body: block, initials: initials }\n                     nil\n                   }\n\n      style :animate, variants: :boolean, default: false,\n                      doc: \"Spreads the row on hover: the overlap closes up to nothing and the avatars glide apart.\"\n\n      option :size, :integer, default: 40, doc: \"The diameter of each avatar, in pixels.\"\n\n      validates :size, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 512 }\n\n      part \"kibo-ui-avatar-stack\", \"The row\", states: {\n        \"data-animate\" => { condition: \"always - animate:\", values: %w[true false] }\n      }\n      part \"kibo-ui-avatar-stack-item\", \"The round box holding one avatar, with the crescent mask after the first\"\n\n      # The root's attributes: the size and the animate state over the core default.\n      def root_attributes\n        super(\"data-animate\" => animate.to_s, \"data-size\" => size.to_s)\n      end\n\n      # Runs the block that gives the avatars.\n      def before_render\n        avatars?\n      end\n\n      private\n\n      def entries = @entries ||= []\n\n      def item_attributes = element_attributes(:item, {})\n\n      # The avatar's fallback: the block, the initials given, or the label's first letters.\n      def fallback(entry)\n        return capture(&entry[:body]) if entry[:body]\n\n        entry[:initials].presence || entry[:label].to_s.split.first(2).filter_map { _1[0] }.join.upcase\n      end\n\n      # A block that sets the size as a custom property for the items to read. It is a <style> element\n      # carrying the page's Content Security Policy nonce and built from one integer; a host with no\n      # policy gets it without a nonce.\n      def size_rule\n        sheet = \"[data-slot=\\\"kibo-ui-avatar-stack\\\"][data-size=\\\"#{size}\\\"] { --kibo-ui-avatar-stack-size: #{size}px; }\"\n        element_tag(:style, sheet.html_safe, nonce: style_nonce) # rubocop:disable Rails/OutputSafety -- built from one integer\n      end\n\n      def style_nonce\n        return unless helpers.respond_to?(:content_security_policy_nonce) && helpers.try(:request)\n\n        helpers.content_security_policy_nonce\n      rescue ActionDispatch::Request::Session::DisabledSessionError\n        nil\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/kibo_ui_avatar_stack/preview.rb",
+      "target": "app/components/community/kibo_ui_avatar_stack/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module KiboUiAvatarStack\n    class Preview < Poetry::Core::Preview::Base\n      PEOPLE = [ \"Hayden Bleasel\", \"Shad Cn\", \"Lee Robinson\", \"Serafim Cloud\" ].freeze\n\n      def default\n        render_component { |stack| people(stack) }\n      end\n\n      def animated\n        render_component(animate: true) { |stack| people(stack) }\n      end\n\n      def large\n        render_component(size: 56) { |stack| people(stack) }\n      end\n\n      private\n\n      def people(stack)\n        PEOPLE.each { |name| stack.with_avatar(label: name) }\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/kibo_ui_avatar_stack/style.rb",
+      "target": "app/components/community/kibo_ui_avatar_stack/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module KiboUiAvatarStack\n    # Style dictionary for the avatar stack. The row overlaps its avatars by\n    # a quarter of the base spacing step; animate: lets the overlap close on\n    # hover and glides every box over. An item is a round box of the size\n    # custom property, and its avatar fills it.\n    class Style < Poetry::Core::Style\n      base \"flex items-center -space-x-1\"\n\n      variant :animate, { true => \"hover:space-x-0 [&>*]:transition-all\", false => \"\" }\n\n      element :item, \"size-(--kibo-ui-avatar-stack-size) shrink-0 overflow-hidden rounded-full \" \\\n                     \"[&_[data-slot=avatar]]:size-full\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render kibo_ui_avatar_stack and add each person with with_avatar(src:, label:, initials:). It composes Poetry's Avatar: label: names the avatar, the photo covers the initials, and initials: defaults to the label's first letters. size: is every avatar's diameter in pixels (40 by default) and the bitten crescent scales with it. animate: true closes the overlap's gap on hover so the row spreads. No JavaScript.",
+  "css": "/* Adapted from Kibo UI's avatar-stack (MIT, Copyright (c) 2023 Present\n   shadcnblocks), https://github.com/shadcnblocks/kibo. Every avatar\n   after the first loses a disc of half its width, centred a quarter\n   plus a tenth of its width before its start edge. */\n[data-slot=\"kibo-ui-avatar-stack-item\"]:not(:first-child) {\n  -webkit-mask-image: radial-gradient(circle calc(var(--kibo-ui-avatar-stack-size) / 2) at calc(-1 * (var(--kibo-ui-avatar-stack-size) / 4 + var(--kibo-ui-avatar-stack-size) / 10)) 50%, transparent 99%, white 100%);\n  mask-image: radial-gradient(circle calc(var(--kibo-ui-avatar-stack-size) / 2) at calc(-1 * (var(--kibo-ui-avatar-stack-size) / 4 + var(--kibo-ui-avatar-stack-size) / 10)) 50%, transparent 99%, white 100%);\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "avatar-stack",
+      "url": "https://www.kibo-ui.com/r/avatar-stack.json",
+      "sha256": "3156fc6825f23b867ba986a57d3f62dc861738330161fc98a9565420307d7adb",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks",
+      "notice": "Copyright (c) 2023 — Present shadcnblocks\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n"
+    },
+    "version": "2a8e053514df"
+  }
+}

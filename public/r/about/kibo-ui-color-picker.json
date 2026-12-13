@@ -1,0 +1,105 @@
+{
+  "name": "kibo-ui-color-picker",
+  "type": "registry:component",
+  "title": "Color picker",
+  "description": "A colour picker with a saturation and lightness plane a person presses and drags, hue and alpha sliders, an eye dropper and the colour in hex, rgb, css or hsl fields.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "input",
+    "select",
+    "slider"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8d134d4e8686",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "color-picker",
+      "url": "https://www.kibo-ui.com/r/color-picker.json",
+      "sha256": "d5246d6f0af589d77b2db840b9a3961ad8da2e1df2306e11f2e32abf59791f6c",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/kibo-ui-color-picker.webp",
+      "width": 1344,
+      "height": 1176
+    },
+    "demo": "<%# The original's example: the picker in a bordered box, opening on red.\n    Under it, a field bound to the picker both ways (it names the picker\n    with data-kibo-ui-color-picker-for, so the page needs no script of its\n    own): typing a colour moves the picker, and each change a person makes\n    in the picker writes the field. %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-sm flex-col gap-6 py-6\">\n  <%= kibo_ui_color_picker(id: \"kibo-ui-color-picker-demo\", name: \"color\",\n                           class: \"max-w-sm rounded-md border bg-background p-4 shadow-sm\") %>\n  <div class=\"flex flex-col gap-2\">\n    <%= poetry_label(for_id: \"kibo-ui-color-picker-field\") { \"Color\" } %>\n    <%= poetry_input(id: \"kibo-ui-color-picker-field\", value: \"#FF0000\", autocomplete: \"off\", spellcheck: \"false\",\n                     class: \"bg-background font-mono\", \"data-kibo-ui-color-picker-for\": \"kibo-ui-color-picker-demo\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "kibo_ui_color_picker",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The group's accessible name; \"Color picker\" when blank."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "variants": [
+            "hex",
+            "rgb",
+            "css",
+            "hsl"
+          ],
+          "default": "hex",
+          "description": "The format the Select shows first: hex, rgb, css or hsl."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form parameter a hidden input submits the colour as (#RRGGBB or #RRGGBBAA)."
+        },
+        {
+          "name": "selection_class",
+          "type": "string",
+          "description": "Classes for the plane, such as its height (h-68, 272px, by default)."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "default": "#FF0000",
+          "description": "The colour: #RGB, #RRGGBB, #RRGGBBAA, rgb()/rgba() or hsl()/hsla(). Red by default, the colour the original opens on."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: takes #RGB, #RRGGBB, #RRGGBBAA, rgb()/rgba() or hsl()/hsla(); mode: is the format shown first (hex, rgb, css or hsl).",
+        "Listen for community--kibo-ui-color-picker:change (detail { value: [r, g, b, alpha], hex }) to act on a person's change; it fires per change, a drag's every step included.",
+        "Give it name: inside a form and a hidden input submits the colour as #RRGGBB (#RRGGBBAA when it is see-through); a field on the page with data-kibo-ui-color-picker-for: the picker's id follows it both ways."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_color_picker/component.html.erb",
+      "target": "app/components/community/kibo_ui_color_picker/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_color_picker/component.rb",
+      "target": "app/components/community/kibo_ui_color_picker/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_color_picker/preview.rb",
+      "target": "app/components/community/kibo_ui_color_picker/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_color_picker/style.rb",
+      "target": "app/components/community/kibo_ui_color_picker/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_color_picker_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_color_picker_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_color_picker(value: \"#0066FF\") renders the picker in one column: the plane in the colour's hue with its marker where the colour sits, the eye dropper beside the hue slider (a rainbow, 0 to 360) and the alpha slider (a checkerboard, 0 to 100), and a format Select over read-only fields. value: takes #RGB, #RRGGBB, #RRGGBBAA, rgb()/rgba() or hsl()/hsla(); it is red (#FF0000) when left out, the colour the original opens on. mode: is the format shown first: hex (#RRGGBB and the alpha %), rgb (three fields and the %), css (rgba(r, g, b, A%)) or hsl (three fields and the %). selection_class: sizes the plane (h-68 by default); class: styles the column, as the original's example does with \"max-w-sm rounded-md border bg-background p-4 shadow-sm\". A press on the plane sets saturation and lightness and the drag follows the pointer anywhere in the window; the plane is a slider by keyboard too, the arrows moving the marker by 1% and Shift by 10%. The eye dropper uses the browser's EyeDropper and is disabled where there is none. Each change a person makes dispatches community--kibo-ui-color-picker:change with detail { value: [r, g, b, alpha], hex } (r, g and b from 0 to 255 and not rounded, alpha from 0 to 1, hex as #RRGGBB) and updates the root's data-community--kibo-ui-color-picker-value-value (#RRGGBB, or #RRGGBBAA below full alpha); writing that attribute, or data-community--kibo-ui-color-picker-mode-value, from a script repaints with no event. With name: a hidden input submits the colour in a form; the two sliders are Poetry's Slider, which always renders a hidden input, so a form also carries kibo_ui_color_picker_hue and kibo_ui_color_picker_alpha. To bind a field on the page both ways, give the picker an id: and the field data-kibo-ui-color-picker-for: that id: typing a colour moves the picker, a person's change writes the field. Words are translated under community.kibo_ui_color_picker (label, selection, selection_text, eye_dropper, hue, alpha, mode, hex, red, green, blue, css, saturation, lightness). Includes a Stimulus controller at app/javascript/controllers/community/kibo_ui_color_picker_controller.js."
+}

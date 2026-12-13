@@ -1,0 +1,148 @@
+{
+  "name": "kibo-ui-deck",
+  "type": "registry:component",
+  "title": "Deck",
+  "description": "A stack of cards swiped away left or right one at a time, the top card tilting and fading as it is dragged and the next one rising in its place.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "3dd92da14725",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "deck",
+      "url": "https://www.kibo-ui.com/r/deck.json",
+      "sha256": "8ecc8cbd28e56607b6e56966be90ce3ecd8374a79b167633c5c1e9a360a47e6f",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/kibo-ui-deck.webp",
+      "width": 1344,
+      "height": 1576
+    },
+    "demo": "<%# The original's two examples in its page order. First, five cards in its\n    placeholder colours filling a wide deck, the empty state beneath. Then\n    the controlled deck: two Next buttons and the index line are page\n    controls naming the deck's id, so the page needs no script of its own.\n    The colours are the original's sample colours, passed in. %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-12 py-6\">\n  <%= kibo_ui_deck(label: \"Cards\", class: \"h-[25.5rem] w-full max-w-[38.25rem]\") do |deck| %>\n    <% [ [ 1, \"bg-[#ff6b6b]\" ], [ 2, \"bg-[#4ecdc4]\" ], [ 3, \"bg-[#45b7d1]\" ], [ 4, \"bg-[#96ceb4]\" ], [ 5, \"bg-[#feca57]\" ] ].each do |number, color| %>\n      <% deck.with_item(class: \"@container p-0 text-white #{color}\") do %>\n        <span class=\"text-[21cqw] leading-none font-bold\">Card <%= number %></span>\n      <% end %>\n    <% end %>\n    <% deck.with_empty %>\n  <% end %>\n\n  <div class=\"flex w-full min-w-0 flex-col items-center gap-4\">\n    <div class=\"text-center\">\n      <p class=\"mb-2 text-sm text-muted-foreground\">\n        Current Index: <span data-kibo-ui-deck-for=\"kibo-ui-deck-controlled\" data-kibo-ui-deck-show=\"index\">0</span>\n        | Next Direction: <span data-kibo-ui-deck-for=\"kibo-ui-deck-controlled\" data-kibo-ui-deck-show=\"direction\">left</span>\n      </p>\n      <div class=\"flex flex-wrap justify-center gap-2\">\n        <%= poetry_button(variant: :outline, size: :sm, \"data-kibo-ui-deck-for\": \"kibo-ui-deck-controlled\",\n                          \"data-kibo-ui-deck-direction\": \"left\") { \"Next (Left Animation)\" } %>\n        <%= poetry_button(variant: :outline, size: :sm, \"data-kibo-ui-deck-for\": \"kibo-ui-deck-controlled\",\n                          \"data-kibo-ui-deck-direction\": \"right\") { \"Next (Right Animation)\" } %>\n      </div>\n    </div>\n    <%= kibo_ui_deck(id: \"kibo-ui-deck-controlled\", label: \"Coloured cards\", class: \"mx-auto aspect-square w-40\") do |deck| %>\n      <% [ [ 1, \"bg-[oklch(63.7%_0.237_25.331)]\" ], [ 2, \"bg-[oklch(62.3%_0.214_259.815)]\" ], [ 3, \"bg-[oklch(72.3%_0.219_149.579)]\" ],\n           [ 4, \"bg-[oklch(79.5%_0.184_86.047)]\" ], [ 5, \"bg-[oklch(62.7%_0.265_303.9)]\" ] ].each do |number, color| %>\n        <% deck.with_item(class: \"flex-col text-center text-white #{color}\") do %>\n          <h3 class=\"text-2xl font-bold\">Card <%= number %></h3>\n          <p class=\"text-sm opacity-90\">Swipe or use buttons</p>\n        <% end %>\n      <% end %>\n      <% deck.with_empty %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "kibo_ui_deck",
+      "options": [
+        {
+          "name": "animate_on_index_change",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether an index set from outside plays the top card's exit first."
+        },
+        {
+          "name": "cards_class",
+          "type": "string",
+          "description": "Classes for the box the cards share, such as aspect-[4/5] for a deck given only a width."
+        },
+        {
+          "name": "index",
+          "type": "integer",
+          "default": 0,
+          "description": "The card on top, counting from 0; the number of cards (or more) renders the empty deck."
+        },
+        {
+          "name": "index_change_direction",
+          "type": "symbol",
+          "variants": [
+            "left",
+            "right"
+          ],
+          "default": "left",
+          "description": "Which way that exit goes: :left or :right."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The deck's accessible name; \"Cards\" when blank."
+        },
+        {
+          "name": "perspective",
+          "type": "integer",
+          "default": 1000,
+          "description": "The cards' perspective, in pixels."
+        },
+        {
+          "name": "scale",
+          "type": "float",
+          "default": 0.05,
+          "description": "How much smaller each card beneath is than the one above it."
+        },
+        {
+          "name": "stack_size",
+          "type": "integer",
+          "default": 3,
+          "description": "How many cards show, the top one included (1 to 10)."
+        },
+        {
+          "name": "threshold",
+          "type": "integer",
+          "default": 150,
+          "description": "Pixels of pointer travel past which a released card is swiped away."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One card, the first on top. The block is the card's content; options (class:, data:) go on the card's surface, a bordered card centring what it holds.",
+          "setter_args": {
+            "item": 0
+          },
+          "yieldless": [
+            "item"
+          ]
+        },
+        {
+          "name": "empty",
+          "many": false,
+          "description": "What shows beneath the cards once every one is gone: a dashed box holding the block, or \"No more cards\" without one. Options (class:) go on the box.",
+          "setter_args": {
+            "empty": 0
+          },
+          "yieldless": [
+            "empty"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Each with_item is one card, the first on top; its options (class:, data:) go on the card's surface. with_empty (no block for \"No more cards\") shows once every card is gone.",
+        "Size the deck with class: (a width and a height, or a width and an aspect); the cards fill it. cards_class: sizes the box the cards share when the deck is given only a width.",
+        "Listen for community--kibo-ui-deck:swipe (detail { index, direction }) to record a choice and community--kibo-ui-deck:change (detail { index }) for the card now on top.",
+        "Buttons that move the deck carry data-kibo-ui-deck-for: the deck's id, and data-kibo-ui-deck-direction: left or right; give the deck an id: for them."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_deck/component.html.erb",
+      "target": "app/components/community/kibo_ui_deck/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_deck/component.rb",
+      "target": "app/components/community/kibo_ui_deck/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_deck/preview.rb",
+      "target": "app/components/community/kibo_ui_deck/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_deck/style.rb",
+      "target": "app/components/community/kibo_ui_deck/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_deck_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_deck_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_deck(label: \"Photos\", class: \"mx-auto aspect-square w-40\") { |deck| deck.with_item(class: \"p-0\") { ... }; deck.with_empty } renders the cards, the first on top, filling the deck: size the deck with class: (cards_class: sizes the box the cards share, such as aspect-[4/5] when the deck has only a width). with_item's options go on the card's surface (a bordered card, bg-card, centring its content); with_empty shows a dashed box beneath them once every card is gone, holding its block or \"No more cards\". index: picks the card on top (the number of cards renders the empty deck); stack_size: (3) how many show, each one beneath smaller by scale: (0.05) and 4px lower; threshold: (150) the pointer's travel past which a released card is swiped. Drag the top card, or press ArrowLeft or ArrowRight on the focused deck: it flies off that side, and the deck dispatches community--kibo-ui-deck:swipe with { index, direction } at once and community--kibo-ui-deck:change with { index } when the next card is on top. Writing data-community--kibo-ui-deck-index-value plays the top card's exit toward index_change_direction: (:left; the data-community--kibo-ui-deck-direction-value attribute) and shows that index, with no event (animate_on_index_change: false shows it at once). Page controls, with no script of their own: give the deck an id:, and a button with data-kibo-ui-deck-for: that id moves it to the next card toward its data-kibo-ui-deck-direction (left or right), disabled once no card is left; an element with data-kibo-ui-deck-for and data-kibo-ui-deck-show: \"index\" or \"direction\" shows that value. The Stimulus controller is app/javascript/controllers/community/kibo_ui_deck_controller.js, over poetry-motion's useDrag and useAnimate (poetry:add adds it to config/controllers_manifest.json). The spring home and the exit's easing are the --motion-spring-kibo-ui-deck and --motion-ease-kibo-ui-deck tokens, overridable in the theme."
+}

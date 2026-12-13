@@ -1,0 +1,40 @@
+<%# The original's two examples in its page order. First, five cards in its
+    placeholder colours filling a wide deck, the empty state beneath. Then
+    the controlled deck: two Next buttons and the index line are page
+    controls naming the deck's id, so the page needs no script of its own.
+    The colours are the original's sample colours, passed in. %>
+<div class="flex w-full min-w-0 flex-col items-center gap-12 py-6">
+  <%= kibo_ui_deck(label: "Cards", class: "h-[25.5rem] w-full max-w-[38.25rem]") do |deck| %>
+    <% [ [ 1, "bg-[#ff6b6b]" ], [ 2, "bg-[#4ecdc4]" ], [ 3, "bg-[#45b7d1]" ], [ 4, "bg-[#96ceb4]" ], [ 5, "bg-[#feca57]" ] ].each do |number, color| %>
+      <% deck.with_item(class: "@container p-0 text-white #{color}") do %>
+        <span class="text-[21cqw] leading-none font-bold">Card <%= number %></span>
+      <% end %>
+    <% end %>
+    <% deck.with_empty %>
+  <% end %>
+
+  <div class="flex w-full min-w-0 flex-col items-center gap-4">
+    <div class="text-center">
+      <p class="mb-2 text-sm text-muted-foreground">
+        Current Index: <span data-kibo-ui-deck-for="kibo-ui-deck-controlled" data-kibo-ui-deck-show="index">0</span>
+        | Next Direction: <span data-kibo-ui-deck-for="kibo-ui-deck-controlled" data-kibo-ui-deck-show="direction">left</span>
+      </p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <%= poetry_button(variant: :outline, size: :sm, "data-kibo-ui-deck-for": "kibo-ui-deck-controlled",
+                          "data-kibo-ui-deck-direction": "left") { "Next (Left Animation)" } %>
+        <%= poetry_button(variant: :outline, size: :sm, "data-kibo-ui-deck-for": "kibo-ui-deck-controlled",
+                          "data-kibo-ui-deck-direction": "right") { "Next (Right Animation)" } %>
+      </div>
+    </div>
+    <%= kibo_ui_deck(id: "kibo-ui-deck-controlled", label: "Coloured cards", class: "mx-auto aspect-square w-40") do |deck| %>
+      <% [ [ 1, "bg-[oklch(63.7%_0.237_25.331)]" ], [ 2, "bg-[oklch(62.3%_0.214_259.815)]" ], [ 3, "bg-[oklch(72.3%_0.219_149.579)]" ],
+           [ 4, "bg-[oklch(79.5%_0.184_86.047)]" ], [ 5, "bg-[oklch(62.7%_0.265_303.9)]" ] ].each do |number, color| %>
+        <% deck.with_item(class: "flex-col text-center text-white #{color}") do %>
+          <h3 class="text-2xl font-bold">Card <%= number %></h3>
+          <p class="text-sm opacity-90">Swipe or use buttons</p>
+        <% end %>
+      <% end %>
+      <% deck.with_empty %>
+    <% end %>
+  </div>
+</div>
