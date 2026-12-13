@@ -1,0 +1,387 @@
+name: astryx-template-table-collapsible
+type: registry:block
+title: Collapsible Table
+description: "Several tables on one page, each in a collapsible card with its own columns — for groups that do not share a schema, where one table would stand full of empty cells. One time range drives them all, and rows expand into a history chart. Accounts, integrations, sections, sort, expand, or collapse."
+source:
+  registry: "@astryx"
+  item: template-table-collapsible
+  url: https://astryx.atmeta.com/shadcn/template-table-collapsible.json
+  sha256: 5026963e8b1821f21c5b4244f4821eb51a8100f759a9fe3d430eb55b6fba3022
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+traits:
+  - own-colors
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-button
+  - astryx-component-segmented-control
+  - astryx-component-card
+  - astryx-component-collapsible
+  - astryx-component-icon
+  - astryx-component-badge
+  - astryx-component-table
+  - astryx-component-token
+  - astryx-component-progress-bar
+  - astryx-component-skeleton
+docs: >-
+  A block is a template to adapt in place: replace the four groups at the
+  top of app/views/blocks/_astryx_template_table_collapsible.html.erb with
+  your own accounts (amounts in cents; each group's columns are text, money
+  or utilization cells, its headline the figure it totals and charts) and
+  history_for with your own daily records, then render
+  "blocks/astryx_template_table_collapsible", id: "accounts" (unique on the
+  page) where the page scrolls: it grows with its content, as the original's
+  height="auto" layout does. Each group is a poetry_card (the
+  astryx-component-card restyle, 8px of padding) holding poetry_collapsible
+  in the astryx-component-collapsible restyle, open at load, whose trigger
+  carries the icon tile, the name, the count badge and the running total,
+  around astryx_component_table (density: :compact, dividers: :rows). Each
+  table carries the original's sortable and row-expansion plugins through
+  the table port's seams: its headings are sort rows (the label, hidden from
+  assistive tech, and a ghost poetry_button named by the label and described
+  by what its next press does: Sort ascending, Sort descending, Clear sort),
+  a press on the label or the button cycling ascending, descending and the
+  rows' own order, with aria-sort on the sorted heading; the first column is
+  the row toggle (a 24px button named Expand row or Collapse row, its chevron
+  turning a quarter turn), and table.custom_row draws each account's detail
+  panel after its row, hidden until the row opens, the open row's rule moved
+  under its panel. A panel holds poetry_area_chart (live: true, fit: true)
+  with a skeleton of its height until the chart is laid out at its size; its
+  values run 0 to 1000 between the window's low and high (the original's
+  dataMin to dataMax axis), a dashed line in an SVG laid over the plot
+  marks where the window opened, the five dates are the evenly spaced ones the original writes, and
+  hovering shows the day and its whole-dollar amount, the charts of one group
+  following each other (sync:). The header's ghost Expand all opens every
+  group and every row and then reads Collapse all; the Time range
+  astryx_component_segmented_control (1W, 1M, 3M, YTD, 1Y; YTD at load)
+  swaps every Change token, every compact change line and every chart's
+  window, and sorts again a table sorted by its change. Every change figure
+  is drawn once per range on the server, naming its range in
+  data-astryx-template-table-collapsible-when-range, and those of the other
+  ranges are hidden. Below 720px of the content column (a container query,
+  no measuring) every table hides its figure columns and shows its compact
+  column, the headline figure over the change's arrow and size, sorting by
+  the headline; both column sets are in each table, the one not in use not
+  drawn. The history is the original's seeded walk (FNV-1a and xorshift in
+  32-bit arithmetic) ending on 2025-09-30, so every load draws the same
+  figures. The charts wear the original's data green and red under
+  own-colors, the same in both schemes, as
+  --astryx-template-table-collapsible-green and -red on the block; tokens
+  and text wear the theme's. Its landmarks are a section's: the visible
+  heading stays an h1, and nothing is role="main" (put the block in your
+  page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_table_collapsible_controller.js
+  (identifier community--astryx-template-table-collapsible) for the sort,
+  the rows, Expand all, the range, the charts' date ticks and tooltip
+  amounts. From the original's registry/template-table-collapsible/page.jsx
+  as @astryxdesign/cli 0.7.23 ships it, with
+  packages/core/src/Table/plugins/sortable/useTableSortable.tsx,
+  useTableSortableState.tsx, plugins/rowExpansion/useTableRowExpansion.tsx
+  and Table/tableHeaderControl.stylex.ts at v0.7.22.
+css: |
+  /* Adapted from Astryx's template-table-collapsible (MIT, Copyright (c)
+     2026 Meta Platforms, Inc.), meta/astryx:
+     registry/template-table-collapsible/page.jsx as @astryxdesign/cli
+     0.7.23 ships it, with the Table's sortable and row-expansion plugins
+     (packages/core/src/Table/plugins/sortable/useTableSortable.tsx,
+     plugins/rowExpansion/useTableRowExpansion.tsx and
+     tableHeaderControl.stylex.ts at v0.7.22), and its chart colours from
+     packages/core/src/theme/dataTokens.stylex.ts. The content column is a
+     size container, so the tables switch at its 720px, not the window's. */
+  .astryx-template-table-collapsible {
+    --astryx-template-table-collapsible-green: #0b991f;
+    --astryx-template-table-collapsible-red: #f5394f;
+  }
+  .astryx-template-table-collapsible-groups {
+    container-type: inline-size;
+    container-name: astryx-template-table-collapsible;
+  }
+
+  /* The original's neutral track is a tint that darkens the page's muted
+     wash. Poetry's --secondary is opaque and equals --muted in the default
+     theme, so the range control's track mixes 6% of the foreground in. */
+  .astryx-template-table-collapsible .astryx-component-segmented-control[role="radiogroup"] {
+    background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+  }
+
+  /* A group's icon tile: 24px in the muted fill, its corner the inner one. */
+  .astryx-template-table-collapsible-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    border-radius: var(--radius-sm);
+    background-color: var(--muted);
+  }
+
+  /* The tables: the compact column not drawn until the content column is
+     narrower than 720px. The table's floor counts every column, drawn or
+     not, so it is set here to the columns drawn: none is needed while the
+     wide columns show (they switch before they would crowd), and the
+     compact set's is the toggle, the name's 120px and the figure's 150px,
+     past which its region scrolls sideways, as the original's does. */
+  .astryx-template-table-collapsible-table [data-slot="astryx-component-table"] > [data-slot="table-container"] > table {
+    min-width: 0;
+  }
+  @container astryx-template-table-collapsible (width < 720px) {
+    .astryx-template-table-collapsible-table [data-slot="astryx-component-table"] > [data-slot="table-container"] > table {
+      min-width: 310px;
+    }
+  }
+  .astryx-template-table-collapsible-table thead > tr > th:last-child,
+  .astryx-template-table-collapsible-table tbody > tr:not([data-expansion-panel]) > td:last-child {
+    display: none;
+  }
+  @container astryx-template-table-collapsible (width < 720px) {
+    .astryx-template-table-collapsible-table thead > tr > th:last-child,
+    .astryx-template-table-collapsible-table tbody > tr:not([data-expansion-panel]) > td:last-child {
+      display: table-cell;
+    }
+    .astryx-template-table-collapsible-table thead > tr > th:nth-child(n + 3):not(:last-child),
+    .astryx-template-table-collapsible-table tbody > tr:not([data-expansion-panel]) > td:nth-child(n + 3):not(:last-child) {
+      display: none;
+    }
+  }
+
+  /* A sortable heading: the label and the Sort button on one line, at
+     least as wide as the cell and growing into its end padding before
+     the label wraps, the button at the column's alignment. The label
+     cuts its own text, so the cell need not clip. */
+  .astryx-template-table-collapsible-table th:has(> .astryx-template-table-collapsible-sort) {
+    overflow: visible;
+  }
+  .astryx-template-table-collapsible-sort {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    width: max-content;
+    min-width: 100%;
+    max-width: calc(100% + var(--astryx-component-table-pad-inline, 0px));
+    cursor: pointer;
+  }
+  .astryx-template-table-collapsible-sort[data-align="end"] {
+    justify-content: flex-end;
+  }
+  .astryx-template-table-collapsible-sort-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* The Sort button: a ghost icon button 20px tall, clear of the label by
+     the focus ring's reach, its glyph the muted colour at 35% until the
+     heading is hovered or the button has keyboard focus; sorted, the
+     accent colour at full strength. */
+  .astryx-template-table-collapsible .astryx-template-table-collapsible-sort-button[data-slot="button"] {
+    flex-shrink: 0;
+    z-index: 1;
+    height: 1.25rem;
+    margin-inline-start: 5px;
+    color: var(--muted-foreground);
+  }
+  .astryx-template-table-collapsible-sort-button > [data-slot="label"] > svg,
+  .astryx-template-table-collapsible-sort-button svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  .astryx-template-table-collapsible-sort:not([data-direction]) .astryx-template-table-collapsible-sort-button svg {
+    opacity: 0.35;
+  }
+  .astryx-template-table-collapsible-table th:hover .astryx-template-table-collapsible-sort-button svg,
+  .astryx-template-table-collapsible-sort-button:focus-visible svg {
+    opacity: 1;
+  }
+  .astryx-template-table-collapsible .astryx-template-table-collapsible-sort[data-direction] .astryx-template-table-collapsible-sort-button[data-slot="button"] {
+    color: var(--primary);
+  }
+  .astryx-template-table-collapsible-sort:not([data-direction]) :is(.astryx-template-table-collapsible-sort-ascending, .astryx-template-table-collapsible-sort-descending),
+  .astryx-template-table-collapsible-sort[data-direction] .astryx-template-table-collapsible-sort-none,
+  .astryx-template-table-collapsible-sort[data-direction="ascending"] .astryx-template-table-collapsible-sort-descending,
+  .astryx-template-table-collapsible-sort[data-direction="descending"] .astryx-template-table-collapsible-sort-ascending {
+    display: none;
+  }
+
+  /* The row-expansion column: 40px, its heading named for a screen reader
+     only, its cell holding the 24px toggle on the first column's inset. */
+  .astryx-template-table-collapsible-table thead > tr > th:first-child {
+    padding-inline: 0;
+  }
+  .astryx-template-table-collapsible-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    vertical-align: middle;
+    cursor: pointer;
+    transition: color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-template-table-collapsible-toggle:hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      color: var(--foreground);
+    }
+  }
+  .astryx-template-table-collapsible-toggle:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .astryx-template-table-collapsible-toggle > svg {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    stroke-width: 1.5px;
+    transition: transform 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-template-table-collapsible-toggle[aria-expanded="true"] > svg {
+    transform: rotate(90deg);
+  }
+  [dir="rtl"] .astryx-template-table-collapsible-toggle > svg {
+    transform: scaleX(-1);
+  }
+  [dir="rtl"] .astryx-template-table-collapsible-toggle[aria-expanded="true"] > svg {
+    transform: scaleX(-1) rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-template-table-collapsible-toggle > svg {
+      transition-duration: 0s;
+    }
+  }
+
+  /* An open row takes no wash: Poetry's table row tints itself while a
+     cell holds an open disclosure (a utility the table port's layered
+     fill loses to), and the original's row stays as it was. This repeats
+     the table's own fill outside the layer. */
+  .astryx-template-table-collapsible-table tbody > tr[data-slot="table-row"] {
+    background-color: var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent)));
+  }
+
+  /* A detail panel spans the row, lined up with the first real column
+     (the 40px toggle column and the compact cell's 8px), 16px above and
+     below and 20px from the end. An open row gives its rule to its panel;
+     the table's last row, open or not, has none. */
+  .astryx-template-table-collapsible-table tbody > tr[data-expansion-panel] > td {
+    padding-block: calc(var(--spacing) * 4);
+    padding-inline: calc(40px + var(--spacing) * 2) calc(var(--spacing) * 5);
+  }
+  .astryx-template-table-collapsible-table tbody > tr:has(+ tr[data-expansion-panel]:is(:not([hidden]), :last-child)) > td {
+    border-bottom-width: 0;
+  }
+
+  /* The detail chart, over a skeleton of its height until it is laid out
+     at its size. */
+  .astryx-template-table-collapsible-detail {
+    display: grid;
+  }
+  .astryx-template-table-collapsible-detail > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .astryx-template-table-collapsible-detail:not(:has([data-slot="chart-svg"][data-fit="fitted"])) > .astryx-template-table-collapsible-plot {
+    visibility: hidden;
+  }
+  .astryx-template-table-collapsible-detail:has([data-slot="chart-svg"][data-fit="fitted"]) > .astryx-template-table-collapsible-skeleton {
+    display: none;
+  }
+  .astryx-template-table-collapsible-detail[data-astryx-template-table-collapsible-tone="up"] {
+    --astryx-template-table-collapsible-tone: var(--astryx-template-table-collapsible-green);
+  }
+  .astryx-template-table-collapsible-detail[data-astryx-template-table-collapsible-tone="down"] {
+    --astryx-template-table-collapsible-tone: var(--astryx-template-table-collapsible-red);
+  }
+
+  /* The area: a 1.5px line over a fill fading from 20% to nothing; the
+     hover marker is 3px with no ring. The reference line is a dashed
+     rule in the border colour, in an SVG laid over the plot (4px from the
+     top, 98px tall, 4px short of the end: the chart's margins and its
+     30px date axis) on the values' 0 to 1000 scale. */
+  .astryx-template-table-collapsible-plot {
+    position: relative;
+  }
+  .astryx-template-table-collapsible-baseline {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: calc(100% - 4px);
+    height: 98px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .astryx-template-table-collapsible-baseline line {
+    stroke: var(--border);
+    stroke-width: 1px;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-svg"] linearGradient stop:first-child {
+    stop-opacity: 0.2;
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-svg"] linearGradient stop:last-child {
+    stop-opacity: 0;
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-area-stroke"] {
+    stroke-linejoin: miter;
+    stroke-linecap: butt;
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-active-dot"] {
+    r: 3px;
+    stroke-width: 0;
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-cursor"] {
+    stroke: color-mix(in oklab, var(--foreground) 20%, transparent);
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-x-axis"] text:not([data-astryx-template-table-collapsible-tick]) {
+    display: none;
+  }
+
+  /* The hover card: 12px in, the card's fill, edge and corner, no shadow;
+     the day in the muted 12px type over a round swatch and the amount in
+     semibold. */
+  .astryx-template-table-collapsible-plot [data-slot="chart-tooltip-content"] {
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    padding: calc(var(--spacing) * 3 - 1px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--card);
+    box-shadow: none;
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-tooltip-label"] {
+    font-size: var(--text-xs);
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-tooltip-item"] {
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-tooltip-indicator"] {
+    width: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 2);
+    border-radius: 50%;
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-tooltip-name"] {
+    display: none;
+  }
+  .astryx-template-table-collapsible-plot [data-slot="chart-tooltip-value"] {
+    font-family: inherit;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+  }

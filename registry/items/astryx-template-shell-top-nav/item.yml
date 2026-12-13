@@ -1,0 +1,124 @@
+name: astryx-template-shell-top-nav
+type: registry:block
+title: Top Nav
+description: "Application frame with horizontal navigation only: a centered bar whose items open full-width mega-menu panels, over placeholder content that keeps the entire width. Astryx replaced 2 demo media references with marked placeholders; put your own content there."
+registryDependencies:
+  - astryx-component-app-shell
+  - astryx-component-top-nav
+  - astryx-component-nav-icon
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-badge
+  - astryx-component-card
+  - astryx-component-tooltip
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the bar's name, the two
+  mega menus' eight links and featured card each, the Sale and Service
+  links and the placeholder content at the top of
+  app/views/blocks/_astryx_template_shell_top_nav.html.erb with your own,
+  give each link its own address (every link goes to "#", as the original's
+  do), and replace each end button's data-astryx-template-shell-top-nav-toast
+  with your own action. Render it in a box with a height,
+  render "blocks/astryx_template_shell_top_nav", id: "shell-top-nav" (unique
+  on the page): it fills that height, as the original fills the window. The
+  page's poetry_toaster(class: "astryx-component-toast
+  astryx-component-button", position: :"bottom-right", limit: 5, hotkey:
+  "F6") shows its toasts. The frame is astryx_component_app_shell
+  (variant: :surface, content_padding: 6). Its bar is astryx_component_top_nav
+  named "Lumen storefront navigation": at the start the Lumen heading, a
+  link whose logo is an astryx_component_nav_icon holding a shopping bag;
+  at the middle the Shop and Brands mega menus, each a 520px two-column
+  grid of eight links (an icon, a title and a tagline) beside a 240px
+  featured card (a picture, a title, a line and a link), then the Sale and
+  Service links; at the end Search (a ghost icon button named "Search
+  products" with a Search tooltip), Sign in (ghost) and Checkout (primary,
+  with a cart icon and a badge reading 3). Search, Sign in and Checkout each
+  show a demo toast, and a second press replaces the first. The content is a
+  column at most 1100px wide, centred: a 360px muted card, then three
+  sections of a title card over a grid of six tiles (a picture card over a
+  caption card, at least 160px each, as many as fit). Below the app shell's
+  breakpoint (768px of the window) the menus move into the shell's drawer
+  behind its toggle, as astryx-component-app-shell does. Landmarks: the app
+  shell renders a skip link and a <main> landmark round the page, so the
+  block is a page's whole body, not content inside another main. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/astryx_template_shell_top_nav_controller.js
+  (identifier community--astryx-template-shell-top-nav) for the demo toasts.
+  From the original's registry/template-shell-top-nav/page.jsx as
+  @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-shell-top-nav (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-shell-top-nav/page.jsx
+     as @astryxdesign/cli 0.7.23 ships it. */
+
+  /* The content column: at most 1100px, centred. */
+  .astryx-template-shell-top-nav .astryx-template-shell-top-nav-content {
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+  /* A section's tiles: as many columns of at least 160px as fit. */
+  .astryx-template-shell-top-nav .astryx-template-shell-top-nav-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  /* Both menus' panels hold the same widths: the links in a fixed 520px
+     grid and the featured card held at 240px. A panel opens in the page's
+     body, outside the block, so the featured card's own class finds its
+     panel. */
+  [data-slot="astryx-component-top-nav-mega-content"]:has(.astryx-template-shell-top-nav-featured) [data-slot="astryx-component-top-nav-mega-items"] {
+    flex: none;
+    width: 520px;
+  }
+  [data-slot="astryx-component-top-nav-mega-content"]:has(.astryx-template-shell-top-nav-featured) [data-slot="astryx-component-top-nav-mega-featured"] {
+    flex: none;
+    width: 240px;
+  }
+  
+  /* The phone bar is one row that never wraps: the heading yields first
+     (its name cut to one line), while the end buttons and the menu button
+     keep their full width. */
+  @media (width < 768px) {
+    @layer base {
+      .astryx-template-shell-top-nav [data-slot="astryx-component-app-shell-bar"] .astryx-component-top-nav[data-slot="astryx-component-top-nav"] {
+        flex-wrap: nowrap;
+      }
+      .astryx-template-shell-top-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-left"] {
+        flex: 0 1 auto;
+        min-width: 0;
+      }
+      .astryx-template-shell-top-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-heading"],
+      .astryx-template-shell-top-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-heading-content"],
+      .astryx-template-shell-top-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-heading-text"] {
+        min-width: 0;
+      }
+      .astryx-template-shell-top-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-heading-title"] {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .astryx-template-shell-top-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-end"] {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        margin-inline-start: auto;
+        max-width: 100%;
+      }
+      .astryx-template-shell-top-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-end"] {
+        gap: 0;
+      }
+      /* A 300px phone frame holds the logo and all three buttons only when
+         their sides are tighter. */
+      .astryx-template-shell-top-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-end"] [data-slot="button"]:not([data-size="icon"]) {
+        padding-inline: calc(var(--spacing) * 2);
+      }
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-shell-top-nav
+  url: https://astryx.atmeta.com/shadcn/template-shell-top-nav.json
+  sha256: eaf1b0baec322dc57d8948f402c56b40eb6c79aa0aa6d0c5601fb59772f16922
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -1,0 +1,84 @@
+<%# poetry:block title="Product Gallery" description="A header of a headline beside a paragraph and a Get started link, over a grid of six uniform product cards: a square picture, the name, a two-line description and the price. The grid is three columns of at least 300px and falls to two and one as the width narrows." %>
+<%# Adapted from Astryx's template-product-gallery (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the words, the link's
+    address and the products below with your own. It fills its container's
+    height and scrolls inside it: render it in a box that has one, inside
+    your page's main.
+
+    Locals: id (unique on the page; "product-gallery" by default). %>
+<%
+  id = local_assigns.fetch(:id, "product-gallery")
+
+  heading = "Make every day a little more delightful, one small detail at a time."
+  blurb = "We believe the smallest details are the ones that matter most. A little color, a thoughtful touch, " \
+          "a moment that catches your eye and makes you pause; that's what turns an ordinary day into something worth remembering."
+
+  # The call to action, a link with an arrow after its words, turned to
+  # point the other way in a right-to-left page.
+  get_started = { label: "Get started", url: "#" }
+
+  # A soft grey picture with a frame mark, drawn inline so nothing loads:
+  # every product shows it until you give its image a photo's address. A
+  # picture fills its square and is cropped to it.
+  placeholder = "data:image/svg+xml," + ERB::Util.url_encode(
+    %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">) +
+    %(<rect width="400" height="300" fill="#808080" fill-opacity="0.12"/>) +
+    %(<g transform="translate(200 150)" fill="none" stroke="#808080" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">) +
+    %(<rect x="-44" y="-44" width="88" height="88" rx="16"/>) +
+    %(<circle cx="18" cy="-18" r="2.5" fill="#808080" fill-opacity="0.55" stroke="none"/>) +
+    %(<path d="M-34 30 L-8 0 L10 18 L20 8 L34 24"/></g></svg>)
+  )
+
+  description = "Sometimes all it takes is one small thing to turn your whole day around. That's what good design is for."
+
+  # The products, in the order the grid shows them. The price is a number.
+  products = [
+    { name: "Going places", description: description, price: 75.0, image: placeholder },
+    { name: "Meeting people", description: description, price: 80.0, image: placeholder },
+    { name: "Seeing things", description: description, price: 75.0, image: placeholder },
+    { name: "Sharing ideas", description: description, price: 75.0, image: placeholder },
+    { name: "Making memories", description: description, price: 60.0, image: placeholder },
+    { name: "Being free", description: description, price: 80.0, image: placeholder }
+  ]
+%>
+<%= tag.div(id: id, class: "astryx-template-product-gallery astryx-component-button astryx-component-icon astryx-component-card astryx-component-aspect-ratio flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-product-gallery" }) do %>
+  <%= astryx_component_layout(height: :fill, content_width: 1200) do %>
+    <%= astryx_component_layout_content(padding: 6) do %>
+      <%= astryx_component_v_stack(gap: 6) do %>
+        <%# The header: the headline beside its paragraph and link, stacked when narrow. %>
+        <%= astryx_component_grid(columns: { min_width: 280, max: 2 }, gap: 4, align: :start) do %>
+          <%= astryx_component_heading(level: 1) { heading } %>
+          <%= astryx_component_v_stack(gap: 3, h_align: :start) do %>
+            <%= astryx_component_text(type: :body) { blurb } %>
+            <%= poetry_button(href: get_started[:url]) do |button| %>
+              <% button.with_trailing { poetry_icon(name: :"arrow-right", class: "astryx-component-icon-sm rtl:-scale-x-100") } %>
+              <%= get_started[:label] %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%# The products: three columns, then two, then one. %>
+        <%= astryx_component_grid(columns: { min_width: 300, max: 3 }, gap: 6) do %>
+          <% products.each do |product| %>
+            <%= astryx_component_v_stack(gap: 3) do %>
+              <%= poetry_card(class: "astryx-component-card-padding-0") do %>
+                <%= poetry_aspect_ratio(ratio: "1/1", class: "astryx-component-aspect-ratio-cover") do %>
+                  <%= tag.img(src: product[:image], alt: product[:name]) %>
+                <% end %>
+              <% end %>
+              <%= astryx_component_v_stack(gap: 1) do %>
+                <%= astryx_component_heading(level: 2) { product[:name] } %>
+                <%= astryx_component_text(type: :body, color: :secondary, max_lines: 2) { product[:description] } %>
+                <%= astryx_component_text(type: :large, weight: :bold) { format("$%.2f", product[:price]) } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

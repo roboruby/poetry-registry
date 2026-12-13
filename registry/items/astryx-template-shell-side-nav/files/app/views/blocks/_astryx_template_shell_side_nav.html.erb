@@ -1,0 +1,179 @@
+<%# poetry:block title="Side Nav" description="An application frame with one collapsible, resizable side navigation and no top bar: an AI assistant's menu, workspaces holding their conversations with a status dot and an options menu revealed on hover or focus, an account footer, around placeholder chat content. Below the app shell's breakpoint the navigation moves into the shell's drawer." keywords="app shell, side navigation, sidebar, collapsible, resizable, rail, conversations, chat history, workspaces, status dot, more menu, alert dialog, toast, ai assistant" %>
+<%# Adapted from Astryx's template-shell-side-nav (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the navigation, the
+    workspaces and their conversations and the placeholder chat below with
+    your own, and give each demo action its own. It fills its container's
+    height: render it in a box that has one. The page's toaster shows its
+    toasts.
+
+    Locals: id (unique on the page; "shell-side-nav" by default). %>
+<%
+  id = local_assigns.fetch(:id, "shell-side-nav")
+  raise ArgumentError, "id must be a CSS identifier" unless id.to_s.match?(/\A[A-Za-z][\w-]*\z/)
+
+  # The product's name in the navigation's header, with its glyph.
+  product = { heading: "AI Assistant", href: "#", icon: :sparkles }
+
+  # The rows above the workspaces, and the account rows in the footer.
+  menu_rows = [
+    { label: "New chat", icon: :plus, href: "#" },
+    { label: "Search", icon: :search, href: "#" },
+    { label: "Library", icon: :"book-open", href: "#" }
+  ]
+  account_rows = [
+    { label: "Settings", icon: :settings, href: "#" },
+    { label: "Sarah Chen", icon: :"circle-user", href: "#" }
+  ]
+
+  # Each workspace opens on its conversations. A conversation's status is
+  # one of success, neutral, warning, accent or error, named by its words.
+  workspaces = [
+    { name: "Personal", icon: :user, chats: [
+      { label: "Weekend trip planning", status: :success, status_label: "Active" },
+      { label: "Recipe ideas for the week", status: :neutral, status_label: "Idle" },
+      { label: "Book recommendations", status: :warning, status_label: "Needs review" },
+      { label: "Home workout plan", status: :neutral, status_label: "Idle" }
+    ] },
+    { name: "Acme Corp", icon: :building, chats: [
+      { label: "Q3 roadmap draft", status: :accent, status_label: "In progress" },
+      { label: "Customer onboarding flow", status: :success, status_label: "Active" },
+      { label: "Pricing strategy review", status: :warning, status_label: "Needs review" },
+      { label: "Standup summary", status: :neutral, status_label: "Idle" }
+    ] },
+    { name: "Open Source", icon: :"code-xml", chats: [
+      { label: "StyleX migration notes", status: :accent, status_label: "In progress" },
+      { label: "Skeleton loading states", status: :success, status_label: "Active" },
+      { label: "Accessibility audit", status: :error, status_label: "Blocked" },
+      { label: "Release notes v4.0", status: :neutral, status_label: "Idle" }
+    ] }
+  ]
+  selected_chat = "StyleX migration notes"
+
+  # A conversation's options. Each row stands for an action you wire; the
+  # demo toasts its words. Delete asks first.
+  chat_options_label = "Conversation options"
+  chat_options = [
+    { label: "Pin", verb: "pinned" },
+    { label: "Rename", verb: "renamed" },
+    { label: "Archive", verb: "archived" },
+    { label: "Delete", verb: "deleted", confirm: true }
+  ]
+  confirm = { title: "Delete %{label}?", description: "This demo won't delete anything.", action: "Delete", cancel: "Cancel" }
+
+  # What each demo toast says, %{label} the conversation's name.
+  toasts = %w[pinned renamed archived deleted].to_h { [ _1, "Demo: %{label} would be #{_1} here" ] }
+
+  # The placeholder chat: muted cards for the messages, the assistant's at
+  # the start and yours at the end, sized by classes; the composer's card
+  # in the footer.
+  messages = [
+    { role: :assistant, size: "h-26 w-[78%]" },
+    { role: :user, size: "h-12 w-[48%]" },
+    { role: :assistant, size: "h-33 w-[64%]" },
+    { role: :user, size: "h-10 w-[38%]" }
+  ]
+
+  # --- the pieces the page shares -------------------------------------------
+
+  scope = "astryx-template-shell-side-nav"
+  controller = "community--#{scope}"
+
+  # Words with a %{label} hole, as markup: the controller writes the name.
+  with_label = lambda do |words, slot|
+    before, after = words.split("%{label}", 2)
+    safe_join([ before, tag.span(data: { slot => "" }), after ].compact)
+  end
+
+  # A conversation's options menu: one row for each action.
+  options_menu = lambda do |menu, chat|
+    chat_options.each do |option|
+      menu.with_item(data: { astryx_template_shell_side_nav_verb: option[:verb], astryx_template_shell_side_nav_chat: chat[:label],
+                             astryx_template_shell_side_nav_confirm: (option[:confirm] ? "" : nil) }.compact) { option[:label] }
+    end
+  end
+
+  # A muted placeholder card with no padding, sized by its classes.
+  placeholder = ->(css) { poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-0 shrink-0 #{css}") }
+%>
+<%= tag.div(class: "#{scope} astryx-component-button astryx-component-icon astryx-component-card astryx-component-divider astryx-component-alert-dialog flex h-full w-full min-w-0 flex-col",
+            data: { slot: scope, controller: controller,
+                    action: "poetry:menu:select->#{controller}#choose poetry:menu:closed->#{controller}#settle click->#{controller}#press",
+                    "#{controller}-id-value": id }) do %>
+  <%= astryx_component_app_shell(content_padding: 0, class: "h-full min-h-0") do |shell| %>
+    <% shell.with_side_nav do %>
+      <%= astryx_component_side_nav(id: "#{id}-nav", collapsible: true) do |nav| %>
+        <% nav.with_header do %>
+          <%= nav.heading(heading: product[:heading], href: product[:href], nav_icon: product[:icon]) %>
+        <% end %>
+        <% nav.with_footer do %>
+          <%= nav.section(title: "Account", header_hidden: true) do %>
+            <% account_rows.each do |row| %>
+              <%= nav.item(**row) %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= nav.section(title: "Menu", header_hidden: true) do %>
+          <% menu_rows.each do |row| %>
+            <%= nav.item(**row) %>
+          <% end %>
+        <% end %>
+        <%= poetry_separator %>
+        <%= nav.section(title: "Workspaces", header_hidden: true) do %>
+          <% workspaces.each do |workspace| %>
+            <%= nav.item(label: workspace[:name], icon: workspace[:icon], open: true) do %>
+              <%= astryx_component_v_stack(gap: 0.5) do %>
+                <% workspace[:chats].each do |chat| %>
+                  <%# The options button stays in the tab order, shown on hover, on focus in the row, under a coarse pointer and while its menu is open. %>
+                  <%= astryx_component_stack(class: "#{scope}-chat", data: { astryx_template_shell_side_nav_chat: chat[:label] }) do %>
+                    <%= nav.item(label: chat[:label], href: "#", selected: chat[:label] == selected_chat,
+                                 end_content: astryx_component_status_dot(variant: chat[:status], label: chat[:status_label]),
+                                 actions: tag.span(astryx_component_more_menu(label: chat_options_label, size: :sm) { |menu| options_menu.(menu, chat) },
+                                                   class: "#{scope}-reveal")) %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%# The original's resizable side navigation: 300px, 220 to 420. %>
+      <%= astryx_component_resize_handle(controls: "#{id}-nav", id: "#{id}-nav-handle", default_size: 300, min_size: 220, max_size: 420,
+                                         always_visible: false, pill_placement: :end, label: "Resize sidebar", class: "#{scope}-nav-handle") %>
+    <% end %>
+
+    <%= astryx_component_layout(height: :fill, content_width: 768) do |layout| %>
+      <% layout.with_footer do %>
+        <%= astryx_component_layout_footer do %>
+          <%= placeholder.("h-14 w-full") %>
+        <% end %>
+      <% end %>
+      <%= astryx_component_layout_content(padding: 6) do %>
+        <%= astryx_component_v_stack(gap: 5) do %>
+          <% messages.each do |message| %>
+            <%= astryx_component_h_stack(h_align: message[:role] == :assistant ? :start : :end) do %>
+              <%= placeholder.(message[:size]) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# One confirmation for the block: the controller writes the conversation's name into its title. %>
+  <%= poetry_alert_dialog(data: { astryx_template_shell_side_nav_dialog: "" }) do |dialog| %>
+    <% dialog.with_title { with_label.(confirm[:title], :astryx_template_shell_side_nav_confirm_label) } %>
+    <% dialog.with_description { confirm[:description] } %>
+    <% dialog.with_cancel(variant: :ghost) { confirm[:cancel] } %>
+    <% dialog.with_action(variant: :destructive, data: { astryx_template_shell_side_nav_delete: "" }) { confirm[:action] } %>
+  <% end %>
+
+  <% toasts.each do |verb, words| %>
+    <%= tag.template(id: "#{id}-toast-#{verb}") do %>
+      <%= poetry_toast(data: { astryx_template_shell_side_nav_toast_key: "" }) { |toast| toast.with_title { with_label.(words, :astryx_template_shell_side_nav_toast_label) } } %>
+    <% end %>
+  <% end %>
+<% end %>

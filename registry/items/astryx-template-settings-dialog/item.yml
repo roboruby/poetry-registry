@@ -1,0 +1,495 @@
+name: astryx-template-settings-dialog
+type: registry:block
+title: Settings Dialog
+description: "Preferences inside a modal container with searchable section navigation, so configuration happens without leaving whatever is underneath. Grouped toggles, live preview of appearance choices, rebindable shortcuts."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-content
+  - astryx-component-side-nav
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-text-input
+  - astryx-component-selector
+  - astryx-component-switch
+  - astryx-component-segmented-control
+  - astryx-component-selectable-card
+  - astryx-component-grid
+  - astryx-component-theme
+  - astryx-component-token
+  - astryx-component-kbd
+  - astryx-component-list
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-card
+  - astryx-component-divider
+  - astryx-component-aspect-ratio
+  - astryx-component-alert-dialog
+  - astryx-component-tooltip
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the panels, the search
+  catalog, the settings, the shortcuts, the toasts and the words at the top
+  of app/views/blocks/_astryx_template_settings_dialog.html.erb with your
+  own, give each control a name: and wrap the panels in your form to post
+  them, and replace each demo button's data-action (which shows the
+  original's toast) with your own. Render it inside a box with a height,
+  render "blocks/astryx_template_settings_dialog", id: "settings" (unique
+  on the page), and render a poetry_toaster(class: "astryx-component-toast
+  astryx-component-button", position: :"bottom-right", limit: 5, hotkey:
+  "F6") once on the page for its toasts. The block centres a panel 1120px
+  wide and min(800px, 100dvh - 2rem) tall, never wider or taller than its
+  box less 16px a side: the original's form dialog drawn in place
+  (isInline), with no backdrop and no modal behaviour, because a template
+  preview cannot hold a modal. Wider than 640px (a container query on the
+  block's own width) it is astryx_component_layout with
+  astryx_component_side_nav at its start (the Settings heading, h4 size at
+  outline level 1, the panel's name; the search box under it; the
+  Account, Workspace and Advanced sections of ten panels) and
+  astryx_component_layout_content as the scrolling pane, its ghost Close
+  button held in the corner. At 640px and less the side navigation gives
+  way to one column: the title row with Close, a rule, the search box, a
+  strip of panel buttons (secondary for the shown panel, ghost otherwise;
+  each shrinks, its name cut before its icon, and the strip scrolls when
+  even the icons do not fit), a rule and the panel. Every panel renders
+  once and shows its heading and its muted cards of rows (an icon, a name,
+  a token, an explanation, the control at the row's end in one 192px
+  column, or under the text once the panel column is 480px or less). The
+  search box finds a setting by its title, its description or its panel's
+  name: its results replace the navigation as a listbox it controls
+  (role combobox, aria-activedescendant), ArrowDown and ArrowUp wrap,
+  Enter or a click opens that panel and empties the box, Escape with a
+  query empties it first, and nothing found says "No settings found". The
+  Appearance panel's theme cards are astryx_component_selectable_card
+  radios holding a picture drawn in astryx_component_theme(mode: :light),
+  (mode: :dark) or both; the interface font sets the preview's face. A
+  keyboard shortcut's keys are a ghost button ("Click to change") that
+  records the next key with its modifiers in a field (a modifier alone
+  waits, Escape or leaving the field cancels); a rebound shortcut gains a
+  reset button, and its switch ("Disable" / "Enable") turns it off, its
+  button then reading "No shortcut"; Reset all to defaults shows once
+  anything differs. Delete my account asks in poetry_alert_dialog first.
+  The Close buttons do nothing here, as in the original's page: to make
+  it the modal the original's comment describes, move the panel's layout
+  into poetry_dialog (dismissible: false for the original's purpose
+  form, content_class: "w-280 max-w-full p-0" for its width, aria:
+  { labelledby: "<id>-title" } for its name) inside an element wearing
+  astryx-component-dialog, wire both Close buttons to close it, and
+  render the trigger that opens it; never render the page with it open.
+  Its landmarks are a section's: nothing is role="main" (put the block in
+  your page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_settings_dialog_controller.js
+  (identifier community--astryx-template-settings-dialog). From the
+  original's registry/template-settings-dialog/page.tsx as
+  @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-settings-dialog (MIT, Copyright (c)
+     2026 Meta Platforms, Inc.), meta/astryx:
+     registry/template-settings-dialog/page.tsx as @astryxdesign/cli
+     0.7.23 ships it (its SettingsCard, SettingsRow and theme preview
+     styles), the panel from packages/core/src/Dialog/Dialog.tsx (the
+     inline wrapper) at v0.7.22. Colours are Poetry tokens:
+     background-surface -> background, background-muted -> muted,
+     border-emphasized -> the foreground at 20%. The block is its own size
+     container, so the narrow form follows the block's width, not the
+     window's. */
+  .astryx-template-settings-dialog {
+    container-type: inline-size;
+    container-name: astryx-template-settings-dialog;
+  }
+
+  /* The dialog drawn in place: the surface at the container corner with
+     the original's high shadow, deeper in the dark scheme, 1120px wide and
+     800px tall, never wider or taller than its box or the window less 16px
+     a side. Its padding is 0: the regions inside pad themselves. One grid
+     row holds the layout, so the layout fills the panel's height. */
+  .astryx-template-settings-dialog-panel {
+    --astryx-template-settings-dialog-ink: rgb(0 0 0 / 0.1);
+    --astryx-template-settings-dialog-ink-far: rgb(0 0 0 / 0.1);
+    --astryx-container-padding-inline-start: 0px;
+    --astryx-container-padding-inline-end: 0px;
+    --astryx-container-padding-block-start: 0px;
+    --astryx-container-padding-block-end: 0px;
+    --astryx-container-max-height: none;
+    --astryx-layout-padding-outer-x: 0px;
+    --astryx-layout-padding-outer-y: 0px;
+    --astryx-layout-padding-inner-x: 0px;
+    --astryx-layout-padding-inner-y: 0px;
+    --astryx-layout-padding-own-outer-x: initial;
+    --astryx-layout-padding-own-outer-y: initial;
+    --astryx-component-section-propagated: initial;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    width: 1120px;
+    max-width: min(calc(100% - 2rem), calc(100dvw - 2rem));
+    height: min(800px, calc(100% - 2rem), calc(100dvh - 2rem));
+    overflow: hidden;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-xl);
+    background-color: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 2px 2px var(--astryx-template-settings-dialog-ink), 0 8px 24px var(--astryx-template-settings-dialog-ink-far);
+    text-align: start;
+  }
+  .astryx-template-settings-dialog-panel:where(.dark *) {
+    --astryx-template-settings-dialog-ink: rgb(0 0 0 / 0.2);
+    --astryx-template-settings-dialog-ink-far: rgb(0 0 0 / 0.3);
+  }
+  /* Forced colours drop the shadow: a 1px border keeps the panel apart. */
+  @media (forced-colors: active) {
+    .astryx-template-settings-dialog-panel {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  /* The side navigation keeps its 260px; its title row is the heading
+     row's inset and height, and its sections stand 8px apart. */
+  .astryx-template-settings-dialog-nav {
+    flex-shrink: 0;
+  }
+  .astryx-template-settings-dialog-nav-title {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-height: calc(var(--spacing) * 8);
+    padding-inline: calc(var(--spacing) * 2);
+  }
+  .astryx-template-settings-dialog-section {
+    padding-block: calc(var(--spacing) * 2);
+  }
+
+  /* The search: the results replace the sections while there is a query,
+     and the empty words replace the list when nothing is found. */
+  .astryx-template-settings-dialog:not([data-astryx-template-settings-dialog-searching]) .astryx-template-settings-dialog-results,
+  .astryx-template-settings-dialog[data-astryx-template-settings-dialog-searching] .astryx-template-settings-dialog-section,
+  .astryx-template-settings-dialog[data-astryx-template-settings-dialog-results="none"] .astryx-template-settings-dialog-listbox,
+  .astryx-template-settings-dialog:not([data-astryx-template-settings-dialog-results="none"]) .astryx-template-settings-dialog-empty {
+    display: none;
+  }
+  .astryx-template-settings-dialog-result {
+    cursor: pointer;
+  }
+  .astryx-template-settings-dialog-empty {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+    padding: calc(var(--spacing) * 2);
+  }
+
+  /* The pane's close button, held in its corner as the panel scrolls: a
+     0px-tall sticky row, so the heading beside it is not pushed down. */
+  .astryx-template-settings-dialog-close {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    height: 0;
+  }
+  .astryx-template-settings-dialog-close-backing {
+    display: flex;
+    border-radius: var(--radius-md);
+    background-color: var(--background);
+  }
+
+  /* The panel column: the size container every row stacks against. */
+  .astryx-template-settings-dialog-panels {
+    container-type: inline-size;
+    container-name: astryx-template-settings-dialog-panel;
+  }
+  .astryx-template-settings-dialog-page {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+  }
+  .astryx-template-settings-dialog-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 2);
+  }
+  .astryx-template-settings-dialog-heading-text {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+    min-width: 0;
+  }
+  /* The column the close button floats over. */
+  .astryx-template-settings-dialog-heading-room {
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 8);
+  }
+  .astryx-template-settings-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 5);
+  }
+
+  /* A card of settings: its subject 6px above a muted card of rows, a
+     rule between rows. */
+  .astryx-template-settings-dialog-group {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .astryx-template-settings-dialog-rows {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .astryx-template-settings-dialog-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* A setting row: 16px in, the name column and the control 12px apart,
+     the icon 2px down to sit on the name's cap height, the text held to
+     420px so it wraps short of the control. */
+  .astryx-template-settings-dialog-row {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 4);
+  }
+  .astryx-template-settings-dialog-line {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+  }
+  .astryx-template-settings-dialog-main {
+    display: flex;
+    flex: 1 1 0%;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+  .astryx-template-settings-dialog-row-icon {
+    display: flex;
+    flex-shrink: 0;
+    padding-block-start: calc(var(--spacing) * 0.5);
+  }
+  .astryx-template-settings-dialog-text {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+    max-width: 420px;
+    min-width: 0;
+  }
+  .astryx-template-settings-dialog-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .astryx-template-settings-dialog-control {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: flex-start;
+  }
+  .astryx-template-settings-dialog-field {
+    width: 192px;
+    max-width: 100%;
+  }
+  /* The original's neutral fill is a tint that darkens the muted card it
+     sits on. Poetry's --secondary is opaque and equals --muted in the
+     default theme, so a secondary button, a neutral token or a segmented
+     control's track in a card mixes 6% of the foreground in and still
+     reads on the card. */
+  .astryx-template-settings-dialog-rows [data-variant="secondary"] {
+    --astryx-component-button-fill: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+  }
+  .astryx-template-settings-dialog-rows :is(.astryx-component-token[data-color="default"], .astryx-component-segmented-control[role="radiogroup"][data-layout]) {
+    background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+  }
+  /* Every row on a panel stacks at once, on the panel column's width. */
+  @container astryx-template-settings-dialog-panel (max-width: 480px) {
+    .astryx-template-settings-dialog-line {
+      flex-direction: column;
+      align-items: stretch;
+      gap: calc(var(--spacing) * 2);
+    }
+    .astryx-template-settings-dialog-text {
+      max-width: none;
+    }
+  }
+
+  /* The theme cards: three across where three fit, never past 480px. The
+     picture is a 3:2 window onto the dialog drawn small, each half of
+     System a canvas of its own. */
+  .astryx-template-settings-dialog-themes {
+    max-width: 480px;
+  }
+  .astryx-template-settings-dialog-theme-body {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .astryx-template-settings-dialog-picture {
+    pointer-events: none;
+  }
+  .astryx-template-settings-dialog-clip {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+  .astryx-template-settings-dialog-canvas {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1.5);
+    min-width: 0;
+    height: 100%;
+    padding: calc(var(--spacing) * 2);
+    background-color: var(--muted);
+  }
+  .astryx-template-settings-dialog-canvas-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing);
+  }
+  .astryx-template-settings-dialog-canvas-body {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--spacing);
+    min-height: 0;
+    padding: calc(var(--spacing) * 2);
+    background-color: var(--background);
+  }
+  .astryx-template-settings-dialog-bar {
+    display: block;
+    width: 50%;
+    height: 4px;
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--foreground) 20%, transparent);
+  }
+  .astryx-template-settings-dialog-bar-wide {
+    width: 66%;
+  }
+  .astryx-template-settings-dialog-theme-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing);
+  }
+  .astryx-template-settings-dialog-theme:has(input:checked) .astryx-template-settings-dialog-theme-name {
+    font-weight: 600;
+  }
+
+  /* The font preview: a default card in the muted one, its face the
+     interface font's. */
+  .astryx-template-settings-dialog-font-sample {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing);
+  }
+  .astryx-template-settings-dialog-font[data-astryx-template-settings-dialog-font="serif"] :is(.astryx-template-settings-dialog-font-sample, .astryx-template-settings-dialog-font-sample *) {
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .astryx-template-settings-dialog-font[data-astryx-template-settings-dialog-font="mono"] :is(.astryx-template-settings-dialog-font-sample, .astryx-template-settings-dialog-font-sample *) {
+    font-family: var(--font-mono);
+  }
+
+  /* A shortcut's end: reset, the keys (or the recorder), the switch. */
+  .astryx-template-settings-dialog-chord {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+  .astryx-template-settings-dialog-keys {
+    display: inline-flex;
+    align-items: center;
+  }
+  .astryx-template-settings-dialog-recorder {
+    width: 96px;
+  }
+  .astryx-template-settings-dialog-toggle {
+    display: inline-flex;
+  }
+  .astryx-template-settings-dialog-mirror:dir(rtl) {
+    scale: -1 1;
+  }
+
+  /* The narrow form, at 640px and less: a title row with Close, a rule,
+     the search, the strip of panel buttons and a rule above the panel;
+     the side navigation and the pane's own close button give way. */
+  .astryx-template-settings-dialog-narrow {
+    display: none;
+  }
+  .astryx-template-settings-dialog-narrow-title {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 3);
+  }
+  .astryx-template-settings-dialog-narrow-heading {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  .astryx-template-settings-dialog-narrow-search {
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  }
+  .astryx-template-settings-dialog-narrow-results {
+    min-height: 0;
+    overflow-y: auto;
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .astryx-template-settings-dialog-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--spacing);
+    overflow-x: auto;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  }
+  /* Each button shrinks before the strip scrolls: its name is cut first,
+     then only its icon shows, as the original's do. */
+  .astryx-template-settings-dialog-strip > [data-slot="button"] {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .astryx-template-settings-dialog-tab-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @container astryx-template-settings-dialog (max-width: 640px) {
+    .astryx-template-settings-dialog-narrow {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .astryx-template-settings-dialog-nav,
+    .astryx-template-settings-dialog-close,
+    .astryx-template-settings-dialog-heading-room {
+      display: none;
+    }
+    /* Searching, the results take the column under the search box. */
+    .astryx-template-settings-dialog[data-astryx-template-settings-dialog-searching] .astryx-template-settings-dialog-narrow {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .astryx-template-settings-dialog[data-astryx-template-settings-dialog-searching] :is(.astryx-template-settings-dialog-strip, .astryx-template-settings-dialog-strip-rule, [data-slot="astryx-component-layout-middle"]) {
+      display: none;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-settings-dialog
+  url: https://astryx.atmeta.com/shadcn/template-settings-dialog.json
+  sha256: de693f8f35639f73c55dee712ad1dcd042ee1127aae42213325dafccd74134a5
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

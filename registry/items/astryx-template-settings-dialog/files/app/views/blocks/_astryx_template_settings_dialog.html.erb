@@ -1,0 +1,559 @@
+<%# poetry:block title="Settings Dialog" description="A settings dialog drawn in place: a side navigation of ten panels in three sections with a search over the settings, and a scrolling pane of muted cards of setting rows (fields, selectors, switches, buttons), theme pictures, a font preview, rebindable keyboard shortcuts and a confirmed account deletion. Below 640px it is one column with a strip of panel buttons." keywords="settings, preferences, dialog, side navigation, search, keyboard shortcuts, appearance, theme picker, account settings, inline dialog" %>
+<%# Adapted from Astryx's template-settings-dialog (MIT, Copyright (c)
+    2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.tsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the panels, the
+    search catalog, the settings, the shortcuts and the words below with
+    your own, and each demo button's data-action with your own. The panel
+    is the original's dialog drawn in place, with no backdrop and no modal
+    behaviour, as its page draws it. Every panel renders once; the
+    navigation renders twice, a side navigation and, when the block is
+    640px wide or less, a strip of buttons, and its stylesheet shows one.
+    Controls keep their values in the browser only. It centres the panel
+    in its container's height: render it in a box that has one.
+
+    Locals: id (unique on the page; "settings" by default). %>
+<%
+  id = local_assigns.fetch(:id, "settings")
+
+  # The one list both navigations read: the side navigation's sections and
+  # the strip's order.
+  panel_groups = [
+    { label: "Account", panels: [
+      { id: "profile", label: "Profile", description: "How you appear to everyone else in the workspace.", icon: :"circle-user-round" },
+      { id: "security", label: "Login & security", description: "Sign-in methods and the devices signed in right now.", icon: :lock },
+      { id: "billing", label: "Billing", description: "Your plan, seats, and where invoices are sent.", icon: :"credit-card" }
+    ] },
+    { label: "Workspace", panels: [
+      { id: "appearance", label: "Appearance", description: "Theme and density for this browser.", icon: :paintbrush },
+      { id: "notifications", label: "Notifications", description: "What reaches you, and where it arrives.", icon: :bell },
+      { id: "shortcuts", label: "Keyboard shortcuts", description: "Rebind or switch off any shortcut on this surface.", icon: :"square-terminal" },
+      { id: "language", label: "Language & region", description: "Language, formats, and time zone.", icon: :globe }
+    ] },
+    { label: "Advanced", panels: [
+      { id: "privacy", label: "Privacy", description: "What you share, and what we keep.", icon: :"shield-check" },
+      { id: "integrations", label: "Connected apps", description: "Services with access to this workspace.", icon: :puzzle },
+      { id: "developer", label: "Developer", description: "API access and pre-release features.", icon: :code }
+    ] }
+  ]
+  panels = panel_groups.flat_map { _1[:panels] }
+  active_panel = "profile"
+
+  # The search catalog: a setting is found by the words people reach for,
+  # its title, its description or its panel's name.
+  catalog = [
+    { title: "Display name", description: "The name shown on your posts and comments", panel: "profile", icon: :"circle-user-round" },
+    { title: "Two-factor authentication", description: "Require a second step when signing in", panel: "security", icon: :"key-round" },
+    { title: "Active sessions", description: "Devices currently signed in to this account", panel: "security", icon: :monitor },
+    { title: "Plan", description: "Your current subscription and seat count", panel: "billing", icon: :"credit-card" },
+    { title: "Color theme", description: "Light, dark, or follow the system", panel: "appearance", icon: :paintbrush },
+    { title: "Interface density", description: "How much breathing room rows and lists get", panel: "appearance", icon: :paintbrush },
+    { title: "Email notifications", description: "Mentions, comments, and the weekly digest", panel: "notifications", icon: :mail },
+    { title: "Quiet hours", description: "Hold desktop notifications until the morning", panel: "notifications", icon: :clock },
+    { title: "Keyboard shortcuts", description: "Rebind a shortcut, or switch one off", panel: "shortcuts", icon: :"square-terminal" },
+    { title: "Time zone", description: "Used for scheduling and timestamps", panel: "language", icon: :globe },
+    { title: "Read receipts", description: "Let people see when you have read a message", panel: "privacy", icon: :"shield-check" },
+    { title: "Export my data", description: "Download everything this account holds", panel: "privacy", icon: :download },
+    { title: "Connected apps", description: "Calendar, storage, and chat integrations", panel: "integrations", icon: :puzzle },
+    { title: "API access", description: "Personal access tokens and webhooks", panel: "developer", icon: :code }
+  ]
+
+  # The values at load. Nothing posts: a control keeps its value in the
+  # browser until you wire it to your own route.
+  settings = {
+    display_name: "Alex Johnson", job_title: "Product designer", pronouns: "they", show_local_time: true, presence: "available",
+    two_factor: true, billing_email: "billing@example.com", email_invoices: true,
+    theme: "system", accent: "blue", font: "system", density: "comfortable", reduce_motion: false,
+    email_mentions: true, email_comments: false, weekly_digest: true, desktop_alerts: true, notification_sounds: false, quiet_hours: "none",
+    language: "en-US", region: "US", timezone: "PT", week_start: "sun",
+    discoverable: true, read_receipts: true, activity_status: false, personalization: true,
+    api_access: false, webhook_url: "", early_access: false, verbose_logging: false
+  }
+
+  # The shortcuts and their bindings at load; the shortcuts panel rebinds,
+  # switches off and resets them in the browser.
+  shortcuts = [
+    { id: "search", label: "Search everything", icon: :search, binding: { mod: true, key: "k" } },
+    { id: "new", label: "New item", icon: :"square-pen", binding: { mod: true, key: "n" } },
+    { id: "save", label: "Save", icon: :import, binding: { mod: true, key: "s" } },
+    { id: "settings", label: "Open settings", icon: :settings, binding: { mod: true, key: "," } },
+    { id: "sidebar", label: "Toggle the sidebar", icon: :"text-align-start", binding: { mod: true, shift: true, key: "b" } },
+    { id: "help", label: "Shortcut cheat sheet", icon: :"circle-question-mark", binding: { shift: true, key: "?" } }
+  ]
+
+  # What each demo toast says. They stand for an action you wire.
+  toasts = {
+    "change-password" => "Demo: changing the password would start here",
+    "add-passkey" => "Demo: adding a passkey would start here",
+    "sign-out-iphone" => "Demo: iPhone 15 · Safari would be signed out here",
+    "sign-out-windows" => "Demo: Windows · Edge would be signed out here",
+    "upgrade" => "Demo: the plan upgrade would start here",
+    "manage-seats" => "Demo: seat management would open here",
+    "update-payment" => "Demo: updating the payment method would start here",
+    "request-export" => "Demo: a data export request would be sent here",
+    "delete-account" => "Demo: your account would be deleted here",
+    "disconnect-calendar" => "Demo: Calendar would be disconnected here",
+    "connect-file-storage" => "Demo: File storage would be connected here",
+    "connect-chat" => "Demo: Chat would be connected here"
+  }
+
+  # Everything the controller writes, %{...} filled in the browser.
+  words = {
+    change: "Click to change", switch_on: "Switch it on to rebind it", disable: "Disable", enable: "Enable",
+    no_shortcut: "No shortcut", reset: "Reset %{label} to its default",
+    mod: "Mod", shift: "Shift", alt: "Alt", space: "Space", joiner: " + "
+  }
+
+  # --- the parts built from the data ---------------------------------------
+
+  controller = "community--astryx-template-settings-dialog"
+  mark = ->(name, value = "") { { "astryx-template-settings-dialog-#{name}": value } }
+  demo = ->(key) { { action: "#{controller}#toast", astryx_template_settings_dialog_toast: key } }
+  icon = ->(name, css = "astryx-component-icon-secondary") { poetry_icon(name:, class: "astryx-component-icon-sm #{css}") }
+  label_text = ->(words_now) { astryx_component_text(type: :label) { words_now } }
+  supporting = ->(words_now) { astryx_component_text(type: :supporting, color: :secondary) { words_now } }
+  chord_keys = ->(chord) { [ ("mod" if chord[:mod]), ("shift" if chord[:shift]), ("alt" if chord[:alt]), chord[:key] == "+" ? "plus" : chord[:key] ].compact.join("+") }
+  chord_label = lambda do |chord|
+    parts = [ (words[:mod] if chord[:mod]), (words[:shift] if chord[:shift]), (words[:alt] if chord[:alt]) ].compact
+    (parts << (chord[:key] == " " ? words[:space] : chord[:key].upcase)).join(words[:joiner])
+  end
+
+  # One setting: its icon, name and explanation, the control at the row's
+  # end (under the text once the panel column is 480px or less) and a
+  # detail under both.
+  setting_row = lambda do |title:, icon_name:, description: nil, accessory: nil, control: nil, detail: nil, data: {}|
+    name = accessory ? tag.div(safe_join([ label_text.(title), accessory ]), class: "astryx-template-settings-dialog-name") : label_text.(title)
+    text = tag.div(safe_join([ name, (supporting.(description) if description) ].compact), class: "astryx-template-settings-dialog-text")
+    main = tag.div(safe_join([ tag.span(icon.(icon_name), class: "astryx-template-settings-dialog-row-icon"), text ]),
+                   class: "astryx-template-settings-dialog-main")
+    end_part = tag.div(control, class: "astryx-template-settings-dialog-control") if control
+    line = tag.div(safe_join([ main, end_part ].compact), class: "astryx-template-settings-dialog-line")
+    tag.div(safe_join([ line, detail ].compact), class: "astryx-template-settings-dialog-row", data:)
+  end
+
+  # A muted card of rows under its subject, a rule between rows. A row
+  # given as { row:, hidden: } starts hidden.
+  settings_card = lambda do |title, rows|
+    items = rows.each_with_index.map do |row, index|
+      entry = row.is_a?(Hash) ? row : { row: }
+      tag.li(safe_join([ (poetry_separator if index.positive?), entry[:row] ].compact), class: "astryx-template-settings-dialog-item",
+             hidden: entry[:hidden], data: entry[:data])
+    end
+    list = tag.ul(safe_join(items), role: "list", class: "astryx-template-settings-dialog-rows")
+    card = poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-0 w-full") { list }
+    title_tag = astryx_component_text(type: :supporting, weight: :semibold, color: :secondary) { title } if title
+    tag.div(safe_join([ title_tag, card ].compact), class: "astryx-template-settings-dialog-group")
+  end
+
+  # The controls a row ends with: one 192px column of fields and selectors.
+  field = ->(control) { tag.div(control, class: "astryx-template-settings-dialog-field") }
+  text_field = lambda do |key, label, **options|
+    field.(astryx_component_text_input(id: "#{id}-#{key.to_s.dasherize}", label:, label_hidden: true, size: :sm, value: settings[key], **options))
+  end
+  selector = lambda do |key, label, options|
+    field.(astryx_component_selector(id: "#{id}-#{key.to_s.dasherize}", label:, label_hidden: true, size: :sm, options:, value: settings[key]))
+  end
+  switch = ->(key, label) { astryx_component_switch(id: "#{id}-#{key.to_s.dasherize}", label:, label_hidden: true, checked: settings[key]) }
+  segments = lambda do |key, label, options|
+    astryx_component_segmented_control(label:, size: :sm, value: settings[key]) do |control|
+      options.each { control.item(value: _1[:value], label: _1[:label]) }
+      nil
+    end
+  end
+  demo_button = ->(label, key, variant = :secondary) { poetry_button(variant:, size: :sm, data: demo.(key)) { label } }
+  token = ->(label, color = :default) { astryx_component_token(label:, size: :sm, color:) }
+
+  # The theme swatches: this dialog drawn small, in a theme of its own mode,
+  # so a dark swatch stays dark on a light page.
+  bar = ->(wide = false) { tag.span(class: [ "astryx-template-settings-dialog-bar", ("astryx-template-settings-dialog-bar-wide" if wide) ].compact.join(" ")) }
+  canvas = lambda do |mode|
+    astryx_component_theme(mode:) do
+      tag.div(class: "astryx-template-settings-dialog-canvas") do
+        safe_join([ tag.div(safe_join([ bar.(true), bar.() ]), class: "astryx-template-settings-dialog-canvas-head"),
+                    tag.div(safe_join(Array.new(3) { bar.() }), class: "astryx-template-settings-dialog-canvas-body") ])
+      end
+    end
+  end
+  theme_choices = [
+    { value: "light", label: "Light", icon: :sun },
+    { value: "dark", label: "Dark", icon: :moon },
+    { value: "system", label: "System", icon: :monitor }
+  ]
+  theme_cards = lambda do
+    cards = theme_choices.map do |choice|
+      astryx_component_selectable_card(label: choice[:label], type: :radio, name: "#{id}-theme", value: choice[:value], selected: choice[:value] == settings[:theme],
+                                       detached: true, padding: 2, class: "astryx-template-settings-dialog-theme") do
+        picture = poetry_aspect_ratio(ratio: "3/2", class: "astryx-template-settings-dialog-picture") do
+          inner = choice[:value] == "system" ? safe_join([ canvas.(:light), canvas.(:dark) ]) : canvas.(choice[:value].to_sym)
+          tag.div(inner, class: "astryx-template-settings-dialog-clip", "aria-hidden": "true")
+        end
+        name = tag.div(safe_join([ icon.(choice[:icon]), astryx_component_text(type: :supporting, class: "astryx-template-settings-dialog-theme-name") { choice[:label] } ]),
+                       class: "astryx-template-settings-dialog-theme-label")
+        tag.div(safe_join([ picture, name ]), class: "astryx-template-settings-dialog-theme-body")
+      end
+    end
+    astryx_component_grid(columns: { min_width: 96, max: 3 }, gap: 2, role: "radiogroup", aria: { label: "Color theme" },
+                          class: "astryx-template-settings-dialog-themes") { safe_join(cards) }
+  end
+  font_preview = poetry_card(class: "astryx-component-card-padding-3 w-full astryx-template-settings-dialog-font", data: mark.("font", settings[:font])) do
+    tag.div(safe_join([ label_text.("Weekly digest"), supporting.("Eight threads moved while you were away, and three are waiting on you.") ]),
+            class: "astryx-template-settings-dialog-font-sample")
+  end
+
+  # The webhook field, held while API access is off; the controller swaps
+  # in the other form from its template when the switch flips.
+  webhook = lambda do |disabled|
+    astryx_component_text_input(id: "#{id}-webhook-url", label: "Webhook URL", label_hidden: true, size: :sm, value: settings[:webhook_url],
+                                placeholder: "https://example.com/hooks", disabled:)
+  end
+
+  # One keyboard shortcut: the reset button once it is rebound, the chord
+  # as keys (a press records a new one), the recorder that takes its
+  # place while recording, and the switch.
+  shortcut_row = lambda do |shortcut|
+    sid = shortcut[:id]
+    reset = poetry_button(variant: :ghost, size: :"icon-sm", label: format(words[:reset], label: shortcut[:label]), hidden: true,
+                          data: mark.("reset", sid)) { icon.(:"undo-2", "astryx-template-settings-dialog-mirror") }
+    chord = poetry_tooltip(id: "#{id}-shortcut-#{sid}-chord", side_offset: 4, content_class: "astryx-component-tooltip") do |chord_tip|
+      keys = tag.span(astryx_component_kbd(keys: chord_keys.(shortcut[:binding])), class: "astryx-template-settings-dialog-keys", data: mark.("keys", sid))
+      chord_tip.with_trigger(variant: :ghost, size: :sm, label: chord_label.(shortcut[:binding]), data: mark.("chord", sid)) { keys }
+      tag.span(words[:change], data: mark.("chord-tip", sid))
+    end
+    recorder = tag.div(astryx_component_text_input(id: "#{id}-shortcut-#{sid}-recorder", label: "Type a shortcut", label_hidden: true,
+                                                   placeholder: "Type it", size: :sm),
+                       class: "astryx-template-settings-dialog-recorder", hidden: true, data: mark.("recorder", sid))
+    toggle = poetry_tooltip(id: "#{id}-shortcut-#{sid}-toggle", side_offset: 4, content_class: "astryx-component-tooltip") do |toggle_tip|
+      toggle_tip.with_trigger(compose: true) do |wiring|
+        # The switch takes focus inside the trigger, so the tooltip opens on focusin.
+        wiring[:data][:action] = wiring[:data][:action].to_s.gsub("focus->", "focusin->").gsub("blur->", "focusout->")
+        tag.span(astryx_component_switch(id: "#{id}-shortcut-#{sid}-switch", label: "#{shortcut[:label]} shortcut", label_hidden: true, size: :sm,
+                                         checked: true, data: mark.("switch", sid)),
+                 class: "astryx-template-settings-dialog-toggle", **wiring)
+      end
+      tag.span(words[:disable], data: mark.("toggle-tip", sid))
+    end
+    setting_row.(title: shortcut[:label], icon_name: shortcut[:icon], data: mark.("shortcut", sid),
+                 control: tag.div(safe_join([ reset, chord, recorder, toggle ]), class: "astryx-template-settings-dialog-chord"))
+  end
+  reset_all = tag.div(class: "astryx-template-settings-dialog-row") do
+    tag.div(poetry_button(variant: :ghost, size: :sm, data: mark.("reset-all")) { |button| button.with_leading { icon.(:"undo-2", "astryx-template-settings-dialog-mirror") }; "Reset all to defaults" })
+  end
+
+  # Each panel's body, in the order of the navigation.
+  bodies = {
+    "profile" => lambda do
+      safe_join([
+        settings_card.("Identity", [
+          setting_row.(title: "Display name", icon_name: :user, description: "Shown on your posts, comments, and mentions.",
+                       control: text_field.(:display_name, "Display name")),
+          setting_row.(title: "Job title", icon_name: :briefcase, description: "Appears under your name on your profile card.",
+                       control: text_field.(:job_title, "Job title")),
+          setting_row.(title: "Pronouns", icon_name: :tag, control: selector.(:pronouns, "Pronouns", [
+            { value: "none", label: "Not specified" }, { value: "they", label: "they/them" },
+            { value: "she", label: "she/her" }, { value: "he", label: "he/him" }
+          ]))
+        ]),
+        settings_card.("Availability", [
+          setting_row.(title: "Show my local time", icon_name: :clock, description: "Helps people across time zones pick a sane hour.",
+                       control: switch.(:show_local_time, "Show my local time")),
+          setting_row.(title: "Presence", icon_name: :radio, control: selector.(:presence, "Presence", [
+            { value: "available", label: "Available" }, { value: "busy", label: "Busy" }, { value: "away", label: "Away" }
+          ]))
+        ])
+      ])
+    end,
+    "security" => lambda do
+      safe_join([
+        settings_card.("Sign-in", [
+          setting_row.(title: "Password", icon_name: :"key-round", description: "Last changed 4 months ago.",
+                       control: demo_button.("Change", "change-password")),
+          setting_row.(title: "Two-factor authentication", icon_name: :"shield-check", accessory: token.("Recommended", :green),
+                       description: "Ask for a code from your authenticator app at sign-in.",
+                       control: switch.(:two_factor, "Two-factor authentication")),
+          setting_row.(title: "Passkeys", icon_name: :"fingerprint-pattern", description: "No passkeys yet.",
+                       control: demo_button.("Add passkey", "add-passkey"))
+        ]),
+        settings_card.("Active sessions", [
+          setting_row.(title: "MacBook Pro · Chrome", icon_name: :monitor, accessory: token.("This device"),
+                       description: "San Francisco, California · Active now"),
+          setting_row.(title: "iPhone 15 · Safari", icon_name: :smartphone, description: "San Francisco, California · 2 hours ago",
+                       control: demo_button.("Sign out", "sign-out-iphone", :ghost)),
+          setting_row.(title: "Windows · Edge", icon_name: :monitor, description: "Austin, Texas · March 30 at 19:31",
+                       control: demo_button.("Sign out", "sign-out-windows", :ghost))
+        ])
+      ])
+    end,
+    "billing" => lambda do
+      safe_join([
+        settings_card.("Plan", [
+          setting_row.(title: "Current plan", icon_name: :box, accessory: token.("Team", :blue), description: "$12 per seat, per month. Renews on April 1.",
+                       control: demo_button.("Upgrade", "upgrade", :default)),
+          setting_row.(title: "Seats", icon_name: :users, description: "18 of 25 seats in use.", control: demo_button.("Manage seats", "manage-seats"))
+        ]),
+        settings_card.("Invoices", [
+          setting_row.(title: "Billing email", icon_name: :mail, description: "Where receipts and payment failures are sent.",
+                       control: text_field.(:billing_email, "Billing email", type: :email)),
+          setting_row.(title: "Email invoices", icon_name: :receipt, description: "Send a PDF copy every time we charge the card.",
+                       control: switch.(:email_invoices, "Email invoices")),
+          setting_row.(title: "Payment method", icon_name: :"credit-card", description: "Visa ending 4242 · Expires 09/28",
+                       control: demo_button.("Update", "update-payment"))
+        ])
+      ])
+    end,
+    "appearance" => lambda do
+      safe_join([
+        settings_card.(nil, [
+          setting_row.(title: "Color theme", icon_name: :paintbrush, description: "Applies to this browser only.", detail: theme_cards.()),
+          setting_row.(title: "Accent color", icon_name: :"swatch-book", description: "Used for links, selection, and primary buttons.",
+                       control: selector.(:accent, "Accent color", [
+                         { value: "blue", label: "Blue" }, { value: "teal", label: "Teal" },
+                         { value: "purple", label: "Purple" }, { value: "orange", label: "Orange" }
+                       ]))
+        ]),
+        settings_card.("Typography", [
+          setting_row.(title: "Interface font", icon_name: :"file-text", description: "Menus, labels, and message text.",
+                       control: selector.(:font, "Interface font", [
+                         { value: "system", label: "System" }, { value: "serif", label: "Serif" }, { value: "mono", label: "Monospace" }
+                       ]), detail: font_preview)
+        ]),
+        settings_card.("Layout", [
+          setting_row.(title: "Interface density", icon_name: :menu, description: "How much breathing room rows and lists get.",
+                       control: segments.(:density, "Interface density", [ { value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" } ])),
+          setting_row.(title: "Reduce motion", icon_name: :hand, description: "Skip transitions and animated transforms.",
+                       control: switch.(:reduce_motion, "Reduce motion"))
+        ])
+      ])
+    end,
+    "notifications" => lambda do
+      safe_join([
+        settings_card.("Email", [
+          setting_row.(title: "Mentions", icon_name: :"at-sign", description: "Someone types your name.", control: switch.(:email_mentions, "Email me about mentions")),
+          setting_row.(title: "Comments", icon_name: :"messages-square", description: "Replies on threads you are part of.",
+                       control: switch.(:email_comments, "Email me about comments")),
+          setting_row.(title: "Weekly digest", icon_name: :mail, description: "One summary every Monday morning.", control: switch.(:weekly_digest, "Send the weekly digest"))
+        ]),
+        settings_card.("Desktop", [
+          setting_row.(title: "Desktop notifications", icon_name: :monitor, description: "Requires permission from your browser.",
+                       control: switch.(:desktop_alerts, "Desktop notifications")),
+          setting_row.(title: "Play a sound", icon_name: :"volume-2", control: switch.(:notification_sounds, "Play a sound")),
+          setting_row.(title: "Quiet hours", icon_name: :clock, description: "Hold notifications and deliver them in the morning.",
+                       control: selector.(:quiet_hours, "Quiet hours", [
+                         { value: "none", label: "Off" }, { value: "evening", label: "18:00 – 09:00" }, { value: "night", label: "22:00 – 07:00" }
+                       ]))
+        ])
+      ])
+    end,
+    "shortcuts" => lambda do
+      rows = shortcuts.map { |shortcut| shortcut_row.(shortcut) }
+      settings_card.("Shortcuts", rows + [ { row: reset_all, hidden: true, data: mark.("reset-all-row") } ])
+    end,
+    "language" => lambda do
+      settings_card.("Language & region", [
+        setting_row.(title: "Language", icon_name: :languages, description: "Used across menus, buttons, and email.",
+                     control: selector.(:language, "Language", [
+                       { value: "en-US", label: "English (US)" }, { value: "en-GB", label: "English (UK)" }, { value: "fr", label: "Français" },
+                       { value: "de", label: "Deutsch" }, { value: "ja", label: "日本語" }
+                     ])),
+        setting_row.(title: "Region format", icon_name: :"map-pin", description: "Dates, numbers, and currency.",
+                     control: selector.(:region, "Region format", [
+                       { value: "US", label: "United States" }, { value: "GB", label: "United Kingdom" }, { value: "DE", label: "Germany" }, { value: "JP", label: "Japan" }
+                     ])),
+        setting_row.(title: "Time zone", icon_name: :globe, description: "Used for scheduling and every timestamp you see.",
+                     control: selector.(:timezone, "Time zone", [
+                       { value: "PT", label: "Pacific (GMT-08:00)" }, { value: "MT", label: "Mountain (GMT-07:00)" }, { value: "CT", label: "Central (GMT-06:00)" },
+                       { value: "ET", label: "Eastern (GMT-05:00)" }, { value: "UTC", label: "UTC (GMT+00:00)" }
+                     ])),
+        setting_row.(title: "Start the week on", icon_name: :"calendar-days",
+                     control: segments.(:week_start, "Start the week on", [ { value: "sun", label: "Sunday" }, { value: "mon", label: "Monday" } ]))
+      ])
+    end,
+    "privacy" => lambda do
+      delete = poetry_alert_dialog(id: "#{id}-delete-account") do |dialog|
+        dialog.with_trigger(variant: :destructive, size: :sm) { "Delete" }
+        dialog.with_title { "Delete your account?" }
+        dialog.with_description { "This demo won't delete anything. In your app, this would permanently delete your account and the workspace with it." }
+        dialog.with_cancel(variant: :ghost) { "Cancel" }
+        dialog.with_action(variant: :destructive, data: { astryx_template_settings_dialog_toast: "delete-account" }) { "Delete account" }
+        nil
+      end
+      safe_join([
+        settings_card.("Visibility", [
+          setting_row.(title: "Discoverable by email", icon_name: :search, description: "Let people find your profile by searching your address.",
+                       control: switch.(:discoverable, "Discoverable by email")),
+          setting_row.(title: "Read receipts", icon_name: :eye, description: "Show people when you have read their message.",
+                       control: switch.(:read_receipts, "Read receipts")),
+          setting_row.(title: "Activity status", icon_name: :radio, description: "Show a green dot while you are online.",
+                       control: switch.(:activity_status, "Activity status"))
+        ]),
+        settings_card.("Your data", [
+          setting_row.(title: "Personalized suggestions", icon_name: :sparkles, description: "Use your activity to rank what you see first.",
+                       control: switch.(:personalization, "Personalized suggestions")),
+          setting_row.(title: "Export my data", icon_name: :download, description: "We will email a download link within 24 hours.",
+                       control: demo_button.("Request export", "request-export")),
+          setting_row.(title: "Delete my account", icon_name: :trash, description: "Permanent, and it takes the workspace with it.", control: delete)
+        ])
+      ])
+    end,
+    "integrations" => lambda do
+      settings_card.("Connected apps", [
+        setting_row.(title: "Calendar", icon_name: :"calendar-days", description: "Connected as alex@example.com",
+                     control: demo_button.("Disconnect", "disconnect-calendar", :ghost)),
+        setting_row.(title: "File storage", icon_name: :folder, description: "Attach files straight from your drive.",
+                     control: demo_button.("Connect", "connect-file-storage")),
+        setting_row.(title: "Chat", icon_name: :"messages-square", description: "Post updates to a channel when work ships.",
+                     control: demo_button.("Connect", "connect-chat"))
+      ])
+    end,
+    "developer" => lambda do
+      safe_join([
+        settings_card.("API", [
+          setting_row.(title: "API access", icon_name: :code, description: "Issue tokens that act on your behalf.", control: switch.(:api_access, "API access")),
+          setting_row.(title: "Webhook URL", icon_name: :link, description: "We POST an event here whenever something changes.",
+                       control: field.(tag.div(webhook.(!settings[:api_access]), data: mark.("webhook"))))
+        ]),
+        settings_card.("Pre-release", [
+          setting_row.(title: "Early access features", icon_name: :"flask-conical", accessory: token.("Beta", :purple),
+                       description: "Unfinished work, turned on for your account only.", control: switch.(:early_access, "Early access features")),
+          setting_row.(title: "Verbose logging", icon_name: :"file-search", description: "Write a detailed trace to the browser console.",
+                       control: switch.(:verbose_logging, "Verbose logging"))
+        ])
+      ])
+    end
+  }
+
+  # The search box, in both navigations; the controller makes it the
+  # results' combobox.
+  search_box = lambda do |input_id|
+    astryx_component_text_input(id: input_id, label: "Search settings", label_hidden: true, placeholder: "Search settings", size: :sm,
+                                start_icon: :search, clear: true, autocomplete: "off", data: mark.("search"))
+  end
+
+  # The results: every setting rendered once, hidden until a query finds it.
+  results = lambda do |prefix|
+    list = astryx_component_list(id: "#{prefix}-results", role: "listbox", aria: { label: "Search results" },
+                                 class: "astryx-template-settings-dialog-listbox", data: mark.("listbox")) do |rows|
+      safe_join(catalog.each_with_index.map do |setting, index|
+        panel = panels.find { _1[:id] == setting[:panel] }
+        rows.item(id: "#{prefix}-result-#{index}", role: "option", label: setting[:title], description: "#{panel[:label]} · #{setting[:description]}",
+                  hidden: true, class: "astryx-template-settings-dialog-result", data: mark.("result", index)) do |row|
+          row.with_start_content { icon.(setting[:icon]) }
+          row.with_end_content { icon.(:"chevron-right", "astryx-component-icon-secondary astryx-template-settings-dialog-mirror") }
+        end
+      end)
+    end
+    empty = tag.div(safe_join([ label_text.("No settings found"), supporting.("Try theme, notifications, or sessions.") ]),
+                    class: "astryx-template-settings-dialog-empty")
+    tag.div(safe_join([ list, empty ]), class: "astryx-template-settings-dialog-results")
+  end
+
+  close_button = lambda do
+    poetry_button(variant: :ghost, size: :"icon-sm", label: "Close", data: mark.("close")) { icon.(:x, "astryx-component-icon-primary") }
+  end
+
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-panel-value": active_panel,
+    "#{controller}-catalog-value": catalog.map { |setting| { title: setting[:title], description: setting[:description],
+                                                             panel: setting[:panel], panel_label: panels.find { _1[:id] == setting[:panel] }[:label] } }.to_json,
+    "#{controller}-shortcuts-value": shortcuts.map { _1.slice(:id, :label, :binding) }.to_json,
+    "#{controller}-words-value": words.to_json
+  }
+  actions = [
+    "click->#{controller}#press", "keydown->#{controller}#key", "focusout->#{controller}#left", "mouseover->#{controller}#hover",
+    "community--astryx-component-text-input:change->#{controller}#typed", "poetry:switch:change->#{controller}#switched",
+    "community--astryx-component-selector:change->#{controller}#chose"
+  ].join(" ")
+%>
+<%= tag.div(class: "astryx-template-settings-dialog astryx-component-button astryx-component-icon astryx-component-card astryx-component-divider astryx-component-alert-dialog astryx-component-aspect-ratio flex h-full w-full min-w-0 items-center justify-center",
+            data: { slot: "astryx-template-settings-dialog", controller:, action: actions, **values }) do %>
+  <%# The dialog drawn in place: the original's page renders it inline, with no backdrop and no modal behaviour. %>
+  <%= tag.div(class: "astryx-template-settings-dialog-panel", data: mark.("box")) do %>
+    <%= astryx_component_layout(height: :fill) do |layout| %>
+      <%# At 640px and less: the title row with its close button, the search and the strip of panels. %>
+      <% layout.with_header do %>
+        <%= tag.div(class: "astryx-template-settings-dialog-narrow") do %>
+          <div class="astryx-template-settings-dialog-narrow-title">
+            <%= astryx_component_text(type: :label, as: :h1, id: "#{id}-narrow-title", class: "astryx-template-settings-dialog-narrow-heading") { "Settings" } %>
+            <%= close_button.() %>
+          </div>
+          <%= poetry_separator %>
+          <div class="astryx-template-settings-dialog-narrow-search"><%= search_box.("#{id}-narrow-search") %></div>
+          <%= tag.div(results.("#{id}-narrow"), class: "astryx-template-settings-dialog-narrow-results") %>
+          <%= tag.nav(class: "astryx-template-settings-dialog-strip", aria: { label: "Settings sections" }) do %>
+            <% panels.each do |panel| %>
+              <%= poetry_button(variant: panel[:id] == active_panel ? :secondary : :ghost, size: :sm, data: mark.("tab", panel[:id])) { |button| button.with_leading { poetry_icon(name: panel[:icon], class: "astryx-component-icon-sm") }; tag.span(panel[:label], class: "astryx-template-settings-dialog-tab-label") } %>
+            <% end %>
+          <% end %>
+          <%= poetry_separator(class: "astryx-template-settings-dialog-strip-rule") %>
+        <% end %>
+      <% end %>
+
+      <%# Wider: the side navigation, its title the dialog's name, the search held under it. %>
+      <% layout.with_start do %>
+        <%= astryx_component_side_nav(label: "Settings sections", class: "astryx-template-settings-dialog-nav") do |nav| %>
+          <% nav.with_header do %>
+            <div class="astryx-template-settings-dialog-nav-title">
+              <%= astryx_component_heading(level: 4, accessibility_level: 1, id: "#{id}-title") { "Settings" } %>
+            </div>
+          <% end %>
+          <% nav.with_top_content { search_box.("#{id}-search") } %>
+          <%= results.(id) %>
+          <% panel_groups.each do |group| %>
+            <%= nav.section(title: group[:label], class: "astryx-template-settings-dialog-section") do %>
+              <% group[:panels].each do |panel| %>
+                <%= nav.item(label: panel[:label], icon: poetry_icon(name: panel[:icon], class: "astryx-component-icon-sm astryx-component-icon-primary"),
+                             selected: panel[:id] == active_panel, data: mark.("link", panel[:id])) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= astryx_component_layout_content(padding: 4, class: "astryx-template-settings-dialog-pane") do %>
+        <%# The close button stays in the pane's corner while the panel scrolls under it. %>
+        <div class="astryx-template-settings-dialog-close">
+          <div class="astryx-template-settings-dialog-close-backing"><%= close_button.() %></div>
+        </div>
+        <div class="astryx-template-settings-dialog-panels">
+          <% panels.each do |panel| %>
+            <%= tag.div(class: "astryx-template-settings-dialog-page", hidden: panel[:id] != active_panel, data: mark.("panel", panel[:id])) do %>
+              <div class="astryx-template-settings-dialog-heading">
+                <div class="astryx-template-settings-dialog-heading-text">
+                  <%= astryx_component_heading(level: 2, id: "#{id}-panel-#{panel[:id]}") { panel[:label] } %>
+                  <%= supporting.(panel[:description]) %>
+                </div>
+                <div class="astryx-template-settings-dialog-heading-room" aria-hidden="true"></div>
+              </div>
+              <div class="astryx-template-settings-dialog-body"><%= bodies.fetch(panel[:id]).() %></div>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The webhook field in both forms, swapped in when API access flips. %>
+  <%= tag.template(id: "#{id}-webhook-on") { webhook.(false) } %>
+  <%= tag.template(id: "#{id}-webhook-off") { webhook.(true) } %>
+
+  <%# The keys a rebound shortcut shows: one model for each set of
+      modifiers (the key a placeholder X) and one for each key with a name
+      of its own. The controller copies the model and writes the key in. %>
+  <%= tag.template(id: "#{id}-kbd-models") do %>
+    <% [ [], %w[mod], %w[shift], %w[alt], %w[mod shift], %w[mod alt], %w[shift alt], %w[mod shift alt] ].each do |mods| %>
+      <%= tag.span(astryx_component_kbd(keys: (mods + %w[x]).join("+")), data: mark.("kbd-model", (mods + %w[x]).join("+"))) %>
+    <% end %>
+    <% %w[enter backspace tab up down left right plus].each do |key| %>
+      <%= tag.span(astryx_component_kbd(keys: key), data: mark.("kbd-key", key)) %>
+    <% end %>
+  <% end %>
+
+  <%# The toasts the demo buttons show; the controller stamps one of each kind at a time. %>
+  <% toasts.each do |key, toast_words| %>
+    <%= tag.template(id: "#{id}-toast-#{key}") do %>
+      <%= poetry_toast(data: { astryx_template_settings_dialog_toast_key: "#{id}-#{key}" }) { |toast| toast.with_title { toast_words } } %>
+    <% end %>
+  <% end %>
+<% end %>

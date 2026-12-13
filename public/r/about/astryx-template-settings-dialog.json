@@ -1,0 +1,71 @@
+{
+  "name": "astryx-template-settings-dialog",
+  "type": "registry:block",
+  "title": "Settings Dialog",
+  "description": "Preferences inside a modal container with searchable section navigation, so configuration happens without leaving whatever is underneath. Grouped toggles, live preview of appearance choices, rebindable shortcuts.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-content",
+    "astryx-component-side-nav",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-text-input",
+    "astryx-component-selector",
+    "astryx-component-switch",
+    "astryx-component-segmented-control",
+    "astryx-component-selectable-card",
+    "astryx-component-grid",
+    "astryx-component-theme",
+    "astryx-component-token",
+    "astryx-component-kbd",
+    "astryx-component-list",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-card",
+    "astryx-component-divider",
+    "astryx-component-aspect-ratio",
+    "astryx-component-alert-dialog",
+    "astryx-component-tooltip",
+    "astryx-component-toast",
+    "alert-dialog",
+    "aspect-ratio",
+    "button",
+    "card",
+    "icon",
+    "separator",
+    "toast",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "58414b9197bc",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-settings-dialog",
+      "url": "https://astryx.atmeta.com/shadcn/template-settings-dialog.json",
+      "sha256": "de693f8f35639f73c55dee712ad1dcd042ee1127aae42213325dafccd74134a5",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-settings-dialog.webp",
+      "width": 2304,
+      "height": 1536
+    },
+    "demo": "<%# The original's settings dialog, drawn in place and framed at a fixed height as a page would give it, with the toaster its toasts land in. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[720px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_settings_dialog\", id: \"settings\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_settings_dialog_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_settings_dialog_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_settings_dialog.html.erb",
+      "target": "app/views/blocks/_astryx_template_settings_dialog.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the panels, the search catalog, the settings, the shortcuts, the toasts and the words at the top of app/views/blocks/_astryx_template_settings_dialog.html.erb with your own, give each control a name: and wrap the panels in your form to post them, and replace each demo button's data-action (which shows the original's toast) with your own. Render it inside a box with a height, render \"blocks/astryx_template_settings_dialog\", id: \"settings\" (unique on the page), and render a poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") once on the page for its toasts. The block centres a panel 1120px wide and min(800px, 100dvh - 2rem) tall, never wider or taller than its box less 16px a side: the original's form dialog drawn in place (isInline), with no backdrop and no modal behaviour, because a template preview cannot hold a modal. Wider than 640px (a container query on the block's own width) it is astryx_component_layout with astryx_component_side_nav at its start (the Settings heading, h4 size at outline level 1, the panel's name; the search box under it; the Account, Workspace and Advanced sections of ten panels) and astryx_component_layout_content as the scrolling pane, its ghost Close button held in the corner. At 640px and less the side navigation gives way to one column: the title row with Close, a rule, the search box, a strip of panel buttons (secondary for the shown panel, ghost otherwise; each shrinks, its name cut before its icon, and the strip scrolls when even the icons do not fit), a rule and the panel. Every panel renders once and shows its heading and its muted cards of rows (an icon, a name, a token, an explanation, the control at the row's end in one 192px column, or under the text once the panel column is 480px or less). The search box finds a setting by its title, its description or its panel's name: its results replace the navigation as a listbox it controls (role combobox, aria-activedescendant), ArrowDown and ArrowUp wrap, Enter or a click opens that panel and empties the box, Escape with a query empties it first, and nothing found says \"No settings found\". The Appearance panel's theme cards are astryx_component_selectable_card radios holding a picture drawn in astryx_component_theme(mode: :light), (mode: :dark) or both; the interface font sets the preview's face. A keyboard shortcut's keys are a ghost button (\"Click to change\") that records the next key with its modifiers in a field (a modifier alone waits, Escape or leaving the field cancels); a rebound shortcut gains a reset button, and its switch (\"Disable\" / \"Enable\") turns it off, its button then reading \"No shortcut\"; Reset all to defaults shows once anything differs. Delete my account asks in poetry_alert_dialog first. The Close buttons do nothing here, as in the original's page: to make it the modal the original's comment describes, move the panel's layout into poetry_dialog (dismissible: false for the original's purpose form, content_class: \"w-280 max-w-full p-0\" for its width, aria: { labelledby: \"<id>-title\" } for its name) inside an element wearing astryx-component-dialog, wire both Close buttons to close it, and render the trigger that opens it; never render the page with it open. Its landmarks are a section's: nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_settings_dialog_controller.js (identifier community--astryx-template-settings-dialog). From the original's registry/template-settings-dialog/page.tsx as @astryxdesign/cli 0.7.23 ships it."
+}

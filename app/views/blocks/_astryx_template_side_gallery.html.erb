@@ -1,0 +1,87 @@
+<%# poetry:block title="Side Gallery" description="A two-column opening: on one side a small label, a headline, a paragraph, an Explore link and a row of three statistics under a rule; on the other a three-by-three grid of square pictures with rounded corners. The columns stack when the width narrows." %>
+<%# Adapted from Astryx's template-side-gallery (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the words, the link's
+    address, the statistics and the pictures below with your own. It fills
+    its container's height and scrolls inside it: render it in a box that
+    has one, inside your page's main.
+
+    Locals: id (unique on the page; "side-gallery" by default). %>
+<%
+  id = local_assigns.fetch(:id, "side-gallery")
+
+  eyebrow = "COLORFUL"
+  heading = "Make every day a little more delightful, one small detail at a time."
+  blurb = "The smallest details are the ones that matter most. A little color that catches your eye and makes you pause; " \
+          "that's what turns an ordinary day into something worth remembering."
+
+  # The call to action, a link.
+  explore = { label: "Explore", url: "#" }
+
+  stats = [
+    { value: "12k+", label: "Photos" },
+    { value: "350+", label: "Projects" },
+    { value: "8yrs", label: "Experience" }
+  ]
+
+  # A soft grey picture with a frame mark, drawn inline so nothing loads:
+  # every picture shows it until you give its src a photo's address. A
+  # picture fills its square and is cropped to it.
+  placeholder = "data:image/svg+xml," + ERB::Util.url_encode(
+    %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">) +
+    %(<rect width="400" height="300" fill="#808080" fill-opacity="0.12"/>) +
+    %(<g transform="translate(200 150)" fill="none" stroke="#808080" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">) +
+    %(<rect x="-44" y="-44" width="88" height="88" rx="16"/>) +
+    %(<circle cx="18" cy="-18" r="2.5" fill="#808080" fill-opacity="0.55" stroke="none"/>) +
+    %(<path d="M-34 30 L-8 0 L10 18 L20 8 L34 24"/></g></svg>)
+  )
+
+  # The pictures, in the order the grid shows them, three to a row.
+  images = [
+    "Colorful lifestyle scene", "Colorful lifestyle horizontal", "Colorful lifestyle vertical",
+    "Colorful home interior", "Colorful home scene", "Colorful home vertical",
+    "Colorful lifestyle wide", "Colorful lifestyle detail", "Colorful lifestyle portrait"
+  ].map { |alt| { src: placeholder, alt: alt } }
+%>
+<%= tag.div(id: id, class: "astryx-template-side-gallery astryx-component-button astryx-component-divider astryx-component-aspect-ratio flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-side-gallery" }) do %>
+  <%= astryx_component_layout(height: :fill, content_width: 1400) do %>
+    <%= astryx_component_layout_content(padding: 6) do %>
+      <%= astryx_component_grid(columns: { min_width: 360, max: 2, repeat: :fit }, gap: 8, align: :center) do %>
+        <%# The text side: label, headline and paragraph, the link, then the statistics under a rule. %>
+        <%= astryx_component_v_stack(gap: 6, v_align: :center) do %>
+          <%= astryx_component_v_stack(gap: 3) do %>
+            <%= astryx_component_text(type: :supporting, color: :secondary, weight: :semibold) { eyebrow } %>
+            <%= astryx_component_heading(level: 1) { heading } %>
+            <%= astryx_component_text(type: :body, color: :secondary) { blurb } %>
+          <% end %>
+          <%= astryx_component_h_stack(gap: 3, v_align: :center) do %>
+            <%= poetry_button(href: explore[:url]) { explore[:label] } %>
+          <% end %>
+          <%= astryx_component_v_stack(gap: 4) do %>
+            <%= poetry_separator(class: "w-full") %>
+            <%= astryx_component_h_stack(gap: 6) do %>
+              <% stats.each do |stat| %>
+                <%= astryx_component_v_stack(gap: 0) do %>
+                  <%= astryx_component_text(type: :large, weight: :bold) { stat[:value] } %>
+                  <%= astryx_component_text(type: :supporting, color: :secondary) { stat[:label] } %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%# The picture side: three columns of squares, each cropped to its corner. %>
+        <%= astryx_component_grid(columns: 3, gap: 3) do %>
+          <% images.each do |image| %>
+            <%= poetry_aspect_ratio(ratio: "1/1", class: "astryx-component-aspect-ratio-cover astryx-template-side-gallery-picture") do %>
+              <%= tag.img(src: image[:src], alt: image[:alt]) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

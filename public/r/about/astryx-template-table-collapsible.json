@@ -1,0 +1,69 @@
+{
+  "name": "astryx-template-table-collapsible",
+  "type": "registry:block",
+  "title": "Collapsible Table",
+  "description": "Several tables on one page, each in a collapsible card with its own columns — for groups that do not share a schema, where one table would stand full of empty cells. One time range drives them all, and rows expand into a history chart. Accounts, integrations, sections, sort, expand, or collapse.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-button",
+    "astryx-component-segmented-control",
+    "astryx-component-card",
+    "astryx-component-collapsible",
+    "astryx-component-icon",
+    "astryx-component-badge",
+    "astryx-component-table",
+    "astryx-component-token",
+    "astryx-component-progress-bar",
+    "astryx-component-skeleton",
+    "badge",
+    "button",
+    "card",
+    "collapsible",
+    "icon",
+    "skeleton"
+  ],
+  "dependencies": [
+    "poetry-charts"
+  ],
+  "meta": {
+    "community": true,
+    "version": "f080b61a6003",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-table-collapsible",
+      "url": "https://astryx.atmeta.com/shadcn/template-table-collapsible.json",
+      "sha256": "5026963e8b1821f21c5b4244f4821eb51a8100f759a9fe3d430eb55b6fba3022",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-template-table-collapsible.webp",
+      "width": 2304,
+      "height": 2506
+    },
+    "demo": "<%# The original's connected-accounts page, at its own height as its height=\"auto\" layout grows: four groups open, every row closed, the YTD range. A frame narrower than 720px of content shows the compact columns. %>\n<div class=\"w-full min-w-0 overflow-hidden rounded-xl border\">\n  <%= render \"blocks/astryx_template_table_collapsible\", id: \"table-collapsible\" %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_table_collapsible_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_table_collapsible_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_table_collapsible.html.erb",
+      "target": "app/views/blocks/_astryx_template_table_collapsible.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the four groups at the top of app/views/blocks/_astryx_template_table_collapsible.html.erb with your own accounts (amounts in cents; each group's columns are text, money or utilization cells, its headline the figure it totals and charts) and history_for with your own daily records, then render \"blocks/astryx_template_table_collapsible\", id: \"accounts\" (unique on the page) where the page scrolls: it grows with its content, as the original's height=\"auto\" layout does. Each group is a poetry_card (the astryx-component-card restyle, 8px of padding) holding poetry_collapsible in the astryx-component-collapsible restyle, open at load, whose trigger carries the icon tile, the name, the count badge and the running total, around astryx_component_table (density: :compact, dividers: :rows). Each table carries the original's sortable and row-expansion plugins through the table port's seams: its headings are sort rows (the label, hidden from assistive tech, and a ghost poetry_button named by the label and described by what its next press does: Sort ascending, Sort descending, Clear sort), a press on the label or the button cycling ascending, descending and the rows' own order, with aria-sort on the sorted heading; the first column is the row toggle (a 24px button named Expand row or Collapse row, its chevron turning a quarter turn), and table.custom_row draws each account's detail panel after its row, hidden until the row opens, the open row's rule moved under its panel. A panel holds poetry_area_chart (live: true, fit: true) with a skeleton of its height until the chart is laid out at its size; its values run 0 to 1000 between the window's low and high (the original's dataMin to dataMax axis), a dashed line in an SVG laid over the plot marks where the window opened, the five dates are the evenly spaced ones the original writes, and hovering shows the day and its whole-dollar amount, the charts of one group following each other (sync:). The header's ghost Expand all opens every group and every row and then reads Collapse all; the Time range astryx_component_segmented_control (1W, 1M, 3M, YTD, 1Y; YTD at load) swaps every Change token, every compact change line and every chart's window, and sorts again a table sorted by its change. Every change figure is drawn once per range on the server, naming its range in data-astryx-template-table-collapsible-when-range, and those of the other ranges are hidden. Below 720px of the content column (a container query, no measuring) every table hides its figure columns and shows its compact column, the headline figure over the change's arrow and size, sorting by the headline; both column sets are in each table, the one not in use not drawn. The history is the original's seeded walk (FNV-1a and xorshift in 32-bit arithmetic) ending on 2025-09-30, so every load draws the same figures. The charts wear the original's data green and red under own-colors, the same in both schemes, as --astryx-template-table-collapsible-green and -red on the block; tokens and text wear the theme's. Its landmarks are a section's: the visible heading stays an h1, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_table_collapsible_controller.js (identifier community--astryx-template-table-collapsible) for the sort, the rows, Expand all, the range, the charts' date ticks and tooltip amounts. From the original's registry/template-table-collapsible/page.jsx as @astryxdesign/cli 0.7.23 ships it, with packages/core/src/Table/plugins/sortable/useTableSortable.tsx, useTableSortableState.tsx, plugins/rowExpansion/useTableRowExpansion.tsx and Table/tableHeaderControl.stylex.ts at v0.7.22."
+}

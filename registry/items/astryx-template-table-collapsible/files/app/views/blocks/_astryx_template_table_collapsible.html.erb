@@ -1,0 +1,399 @@
+<%# poetry:block title="Connected Accounts" description="Four kinds of financial account on one page, each in a collapsible card with a table of its own columns: a count and a running total on every card, sortable headings, and rows that open into a history chart. One time range drives every change figure, every chart and the change sort; below 720px of content each table keeps its name and headline figure, the change folded under it." keywords="table, collapsible, accounts, finance, banking, dashboard, sort, sortable, expand, expandable rows, detail panel, area chart, time range, segmented control, cards, grouped, net position" %>
+<%# Adapted from Astryx's template-table-collapsible (MIT, Copyright (c)
+    2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.jsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22, with the Table's sortable
+    and row-expansion plugins (Table/plugins/sortable/useTableSortable.tsx,
+    useTableSortableState.tsx, plugins/rowExpansion/useTableRowExpansion.tsx
+    and tableHeaderControl.stylex.ts) carried here.
+
+    A block is a template to adapt in place: replace the four groups below
+    with your own accounts (amounts in cents), their columns and their
+    history. It grows with its content: render it where the page scrolls.
+
+    Locals: id (unique on the page; "table-collapsible" by default). %>
+<%
+  id = local_assigns.fetch(:id, "table-collapsible")
+
+  # The page's heading, and the time range every change figure and chart
+  # reads: its windows in days, and the one chosen at load. today pins the
+  # history's last day, so the dates and figures are the same on every load.
+  title = "Connected accounts"
+  ranges = { "1W" => 7, "1M" => 30, "3M" => 90, "YTD" => 273, "1Y" => 365 }
+  range = "YTD"
+  today = Date.new(2025, 9, 30)
+  history_days = 365
+
+  # The words the browser writes (the original's en.json defaults).
+  words = {
+    sortAscending: "Sort ascending", sortDescending: "Sort descending", sortClear: "Clear sort",
+    expandRow: "Expand row", collapseRow: "Collapse row", expandAll: "Expand all", collapseAll: "Collapse all"
+  }
+  expansion_heading = "Row expansion"
+
+  # The four groups. headline: is the figure a group totals in its trigger,
+  # shows in its compact column and follows in its history; liability: true
+  # reads a rise as bad (a card balance that grew is a debt that grew).
+  # Each column after the name is a text, money or utilization cell 150px
+  # wide; every table ends with the change over the range, 110px wide.
+  # trend: and volatility: seed each account's year of history.
+  groups = [
+    {
+      key: "bank", title: "Bank accounts", icon: :landmark, summary: "Available", headline: :available, volatility: 0.014,
+      name_header: "Account",
+      columns: [
+        { key: :kind, header: "Type", cell: :text },
+        { key: :available, header: "Available", cell: :money }
+      ],
+      rows: [
+        { id: "bank-1", name: "Operating", detail: "First Meridian Bank · ••4417", kind: "Checking", available: 84_215_600, trend: 0.00022 },
+        { id: "bank-2", name: "Payroll", detail: "First Meridian Bank · ••8830", kind: "Checking", available: 21_940_800, trend: 0.00004 },
+        { id: "bank-3", name: "Tax reserve", detail: "Harborline Credit Union · ••1265", kind: "Savings", available: 47_500_000, trend: 0.00009 },
+        { id: "bank-4", name: "Treasury sweep", detail: "Northgate Financial · ••7702", kind: "Money market", available: 132_800_000, trend: 0.00033 }
+      ]
+    },
+    {
+      key: "cards", title: "Credit cards", icon: :"credit-card", summary: "Outstanding", headline: :balance, volatility: 0.016, liability: true,
+      name_header: "Card",
+      columns: [
+        { key: :utilization, header: "Utilization", cell: :utilization },
+        { key: :balance, header: "Balance", cell: :money },
+        { key: :limit, header: "Limit", cell: :money }
+      ],
+      rows: [
+        { id: "card-1", name: "Corporate — Engineering", detail: "Meridian Business Card · ••2041", balance: 4_182_300, limit: 15_000_000, trend: 0.00042 },
+        { id: "card-2", name: "Corporate — Travel", detail: "Meridian Business Card · ••6688", balance: 9_640_500, limit: 12_000_000, trend: 0.00071 },
+        { id: "card-3", name: "Vendor payments", detail: "Northgate Commercial · ••3319", balance: 1_205_000, limit: 25_000_000, trend: -0.00018 }
+      ]
+    },
+    {
+      key: "processors", title: "Payment processors", icon: :"arrow-right-left", summary: "Pending payout", headline: :pending_payout, volatility: 0.04,
+      name_header: "Processor",
+      columns: [
+        { key: :pending_payout, header: "Pending payout", cell: :money },
+        { key: :fees_mtd, header: "Fees (MTD)", cell: :money }
+      ],
+      rows: [
+        { id: "proc-1", name: "Stripe", detail: "acct_1Qf82LmR", pending_payout: 18_442_900, fees_mtd: 612_400, trend: 0.00058 },
+        { id: "proc-2", name: "PayPal Commerce", detail: "MRC-88214-XT", pending_payout: 3_218_650, fees_mtd: 148_900, trend: -0.00024 },
+        { id: "proc-3", name: "Adyen", detail: "AD-NORTHWIND-01", pending_payout: 7_905_100, fees_mtd: 233_050, trend: 0.00031 }
+      ]
+    },
+    {
+      key: "investments", title: "Investment accounts", icon: :presentation, summary: "Market value", headline: :market_value, volatility: 0.008,
+      name_header: "Account",
+      columns: [
+        { key: :market_value, header: "Market value", cell: :money },
+        { key: :cost_basis, header: "Cost basis", cell: :money }
+      ],
+      rows: [
+        { id: "inv-1", name: "Short-duration treasuries", detail: "Northgate Asset Management", market_value: 245_180_000, cost_basis: 240_000_000, trend: 0.00012 },
+        { id: "inv-2", name: "Corporate bond ladder", detail: "Northgate Asset Management", market_value: 98_420_000, cost_basis: 100_000_000, trend: -0.00006 },
+        { id: "inv-3", name: "Money market fund", detail: "Harborline Capital", market_value: 61_050_000, cost_basis: 61_000_000, trend: 0.00003 }
+      ]
+    }
+  ]
+
+  # A year of daily values per account, ending at its current figure:
+  # the original's walk, built backwards from today with an FNV-1a seed and
+  # a xorshift generator in JavaScript's 32-bit arithmetic, so every load
+  # draws the same history. Replace history_for with your own records.
+  int32 = ->(value) { (value &= 0xffffffff) >= 0x80000000 ? value - 0x100000000 : value }
+  history_for = lambda do |row_id, current, trend, volatility|
+    hash = 2_166_136_261
+    row_id.each_char { |char| hash = int32.(int32.(hash) ^ char.ord) * 16_777_619 }
+    state = int32.((hash & 0xffffffff).nonzero? || 1)
+    random = lambda do
+      state = int32.(state ^ int32.(state << 13))
+      state = int32.(state ^ ((state & 0xffffffff) >> 17))
+      state = int32.(state ^ int32.(state << 5))
+      ((state & 0xffffffff) % 10_000 / 10_000.0) - 0.5
+    end
+    value = current.to_f
+    series = Array.new(history_days)
+    series[-1] = current
+    (history_days - 2).downto(0) do |day|
+      value /= 1 + trend + (random.() * volatility)
+      series[day] = [ 1, (value + 0.5).floor ].max
+    end
+    series
+  end
+  labels = (0...history_days).map { |day| (today - (history_days - 1 - day)).strftime("%b %-d") }
+
+  # --- what the page derives -------------------------------------------------
+
+  controller = "community--astryx-template-table-collapsible"
+  key = "astryx_template_table_collapsible"
+  data = "data-astryx-template-table-collapsible"
+
+  money = ->(cents) { number_to_currency(cents / 100.0) }
+  totals = groups.to_h { |group| [ group[:key], group[:rows].sum { |row| row[group[:headline]] } ] }
+  net = groups.sum { |group| group[:liability] ? -totals[group[:key]] : totals[group[:key]] }
+  account_count = groups.sum { |group| group[:rows].size }
+
+  groups.each do |group|
+    group[:rows].each_with_index do |row, index|
+      row[:index] = index
+      row[:history] = history_for.(row[:id], row[group[:headline]], row[:trend], group[:volatility])
+      row[:change] = ranges.transform_values do |days|
+        points = row[:history].last(days)
+        points.first.zero? ? 0.0 : (points.last - points.first) * 100.0 / points.first.abs
+      end
+    end
+  end
+
+  # A piece drawn once per range, hidden at load unless its range is chosen.
+  when_range = ->(value) { { **(value == range ? {} : { hidden: true }), data: { "#{key}_when_range": value } } }
+  percent = ->(value) { format("%.1f", value.abs.round(1)) }
+  # Whether a move is good: the cells read a rise (or none) as up, the
+  # chart a window that closed at or above where it opened; a liability
+  # reads both the other way.
+  good = ->(group, change) { group[:liability] ? change.negative? : !change.negative? }
+  good_window = ->(group, delta) { group[:liability] ? delta <= 0 : delta >= 0 }
+
+  # --- the cells ----------------------------------------------------------------
+
+  figure = ->(text) { astryx_component_text(tabular_numbers: true) { text } }
+  name_cell = lambda do |row|
+    astryx_component_v_stack(gap: 0) do
+      safe_join([ astryx_component_text { row[:name] }, astryx_component_text(type: :supporting) { row[:detail] } ])
+    end
+  end
+  # Bar and reading on one line, neutral for every card.
+  utilization_cell = lambda do |row|
+    used = (row[:balance] * 100.0 / row[:limit]).round
+    astryx_component_h_stack(gap: 2, v_align: :center) do
+      safe_join([
+        astryx_component_stack_item(size: :fill) do
+          astryx_component_progress_bar(value: used, label: "#{row[:name]} utilization", label_hidden: true, variant: :neutral)
+        end,
+        astryx_component_text(tabular_numbers: true) { "#{used}%" }
+      ])
+    end
+  end
+  # The change over each range as a token, green where the move is good.
+  change_cell = lambda do |group, row|
+    safe_join(ranges.keys.map do |value|
+      change = row[:change][value]
+      astryx_component_h_stack(h_align: :end, **when_range.(value)) do
+        astryx_component_token(size: :sm, color: good.(group, change) ? :green : :red,
+                               label: "#{change.negative? ? "−" : "+"}#{percent.(change)}%")
+      end
+    end)
+  end
+  # The compact column: the headline figure, and under it the change's
+  # direction and size, in the colour that says whether it is good.
+  compact_cell = lambda do |group, row|
+    astryx_component_v_stack(gap: 0, h_align: :end) do
+      safe_join([
+        figure.(money.(row[group[:headline]])),
+        safe_join(ranges.keys.map do |value|
+          change = row[:change][value]
+          tone = good.(group, change) ? "text-success" : "text-destructive"
+          astryx_component_h_stack(gap: 0.5, v_align: :center, class: tone, **when_range.(value)) do
+            safe_join([ poetry_icon(name: change.negative? ? :"arrow-down" : :"arrow-up", class: "astryx-component-icon-xsm"),
+                        astryx_component_text(type: :supporting, color: :inherit) { "#{percent.(change)}%" } ])
+          end
+        end)
+      ])
+    end
+  end
+  cell_for = lambda do |column, row|
+    case column[:cell]
+    when :money then figure.(money.(row[column[:key]]))
+    when :utilization then utilization_cell.(row)
+    else astryx_component_text { row[column[:key]].to_s }
+    end
+  end
+  # What a column sorts by: its text, its cents, or a card's share of its limit.
+  sort_value = lambda do |column, row|
+    case column[:cell]
+    when :utilization then row[:balance].to_f / row[:limit]
+    else row[column[:key]]
+    end
+  end
+
+  # A sortable heading: the label and the Sort button on one line, the
+  # button named by the label and described by what a press does next.
+  # The label is hidden from assistive tech, so the heading's name is the
+  # button's alone.
+  sort_heading = lambda do |group, column_key, sort_key, header, align|
+    next_id = "#{id}-#{group[:key]}-#{column_key}-sort-next"
+    tag.div(class: "astryx-template-table-collapsible-sort", data: { "#{key}_sort": sort_key, align: align, action: "click->#{controller}#sort" }) do
+      safe_join([
+        tag.span(words[:sortAscending], id: next_id, hidden: true),
+        tag.span(header, class: "astryx-template-table-collapsible-sort-label", aria: { hidden: true }),
+        poetry_button(variant: :ghost, size: :"icon-sm", label: header, class: "astryx-template-table-collapsible-sort-button",
+                      aria: { describedby: next_id }) do
+          safe_join([ poetry_icon(name: :"arrow-up-down", class: "astryx-template-table-collapsible-sort-none"),
+                      poetry_icon(name: :"arrow-up", class: "astryx-template-table-collapsible-sort-ascending"),
+                      poetry_icon(name: :"arrow-down", class: "astryx-template-table-collapsible-sort-descending") ])
+        end
+      ])
+    end
+  end
+
+  # The detail panel: the account's area chart over the range, a skeleton
+  # of its height until the chart is laid out at its size. Its values run
+  # 0 to 1000 between the window's low and high, as the original's axis
+  # runs from dataMin to dataMax. The reference line where the window
+  # opened is a dashed line in an SVG laid over the plot on the same
+  # 0 to 1000 scale. The controller writes the money into the tooltip.
+  scale_window = lambda do |points|
+    low, high = points.minmax
+    span = [ high - low, 1 ].max
+    ->(value) { ((value - low) * 1000.0 / span).round(1) }
+  end
+  chart_rows = lambda do |row, days|
+    points = row[:history].last(days)
+    scaled = scale_window.(points)
+    points.each_with_index.map { |value, day| { label: labels[history_days - days + day], value: scaled.(value) } }
+  end
+  detail = lambda do |group, row|
+    points = row[:history].last(ranges.fetch(range))
+    opened = 1000 - scale_window.(points).(points.first)
+    tag.div(class: "astryx-template-table-collapsible-detail",
+            data: { "#{key}_plot": row[:id], "#{key}_tone": good_window.(group, points.last - points.first) ? "up" : "down",
+                    "#{key}_history": { values: row[:history], liability: group[:liability] == true }.to_json }) do
+      safe_join([
+        poetry_skeleton(class: "astryx-component-skeleton-radius-2 astryx-template-table-collapsible-skeleton h-33", "aria-hidden": "true"),
+        tag.div(class: "astryx-template-table-collapsible-plot") do
+          safe_join([
+            tag.svg(tag.line(x1: 0, x2: 1000, y1: opened, y2: opened), class: "astryx-template-table-collapsible-baseline",
+                                                                       viewBox: "0 0 1000 1000", preserveAspectRatio: "none", aria: { hidden: true }),
+            poetry_area_chart(data: chart_rows.(row, ranges.fetch(range)), id: "#{id}-#{row[:id]}-chart",
+                              config: { value: { label: row[:name], color: "var(--astryx-template-table-collapsible-tone)" } },
+                              width: 1100, height: 132, margin: { top: 4, right: 4, bottom: 0, left: 0 },
+                              live: true, fit: true, animation_duration: 0, sync: "#{id}-#{group[:key]}",
+                              label: "#{row[:name]} over the time range",
+                              class: "aspect-auto h-33 min-h-0 w-full") do |chart|
+              chart.with_x_axis(data_key: :label)
+              chart.with_area(data_key: :value, curve: :linear, gradient: true, fill_opacity: 0.6, stroke_width: 1.5)
+              chart.with_tooltip
+            end
+          ])
+        end
+      ])
+    end
+  end
+
+  # One group's table: the expansion column, the name, the group's own
+  # columns, the change and the compact column (shown below 720px of
+  # content, when every other figure column hides), with each account's
+  # detail panel after its row, hidden until the row opens.
+  declare_table = lambda do |table, group|
+    toggle_label = words[:expandRow]
+    table.column(key: :__expansion, header: tag.span(expansion_heading, class: "sr-only"), width: table.pixel(40)) do |row|
+      tag.button(type: "button", class: "astryx-template-table-collapsible-toggle", aria: { label: toggle_label, expanded: false },
+                 data: { "#{key}_toggle": row[:id], action: "click->#{controller}#toggle" }) do
+        poetry_icon(name: :"chevron-right")
+      end
+    end
+    table.column(key: :name, header: sort_heading.(group, "name", "name", group[:name_header], "start"), width: table.proportional(2)) do |row|
+      name_cell.(row)
+    end
+    group[:columns].each do |column|
+      align = column[:cell] == :money ? :end : nil
+      table.column(key: column[:key], header: sort_heading.(group, column[:key], column[:key], column[:header], align || "start"),
+                   width: table.pixel(150), align:) { |row| cell_for.(column, row) }
+    end
+    table.column(key: :change, header: sort_heading.(group, "change", "change", "Change", :end), width: table.pixel(110), align: :end) do |row|
+      change_cell.(group, row)
+    end
+    headline = group[:columns].find { |column| column[:key] == group[:headline] }
+    table.column(key: :compact, header: sort_heading.(group, "compact", headline[:key], headline[:header], :end), width: table.pixel(150), align: :end) do |row|
+      compact_cell.(group, row)
+    end
+    table.custom_row(->(row) { row[:panel] }) do |row|
+      table.cell(colspan: table.column_count) { detail.(group, row[:panel]) }
+    end
+    table.row_attributes do |row, _index|
+      if row[:panel]
+        { hidden: true, data: { expansion_panel: "", "#{key}_panel": row[:panel][:id] } }
+      else
+        sorts = { index: row[:index], name: row[:name], change: row[:change] }
+        group[:columns].each { |column| sorts[column[:key]] = sort_value.(column, row) }
+        { data: { "#{key}_row": sorts.to_json } }
+      end
+    end
+  end
+  table_rows = ->(group) { group[:rows].flat_map { |row| [ row, { panel: row } ] } }
+
+  # One group: a card whose collapsible trigger carries the icon tile, the
+  # name, the count and the running total, open at load, around its table.
+  group_card = lambda do |group|
+    count = group[:rows].size.to_s
+    poetry_card(class: "astryx-component-card-padding-2 shrink-0", data: { "#{key}_group": group[:key] }) do
+      poetry_collapsible(open: true) do |collapsible|
+        collapsible.with_trigger(variant: :ghost) do
+          safe_join([
+            astryx_component_h_stack(as: :span, gap: 2, v_align: :center, h_align: :between, padding_block: 2, padding_inline: 2) do
+              safe_join([
+                astryx_component_h_stack(as: :span, gap: 2, v_align: :center) do
+                  safe_join([
+                    tag.span(poetry_icon(name: group[:icon], class: "astryx-component-icon-sm"), class: "astryx-template-table-collapsible-tile"),
+                    astryx_component_text(weight: :semibold) { group[:title] },
+                    poetry_badge(variant: :secondary, title: count) { tag.span(count, class: "astryx-component-badge-label") }
+                  ])
+                end,
+                astryx_component_h_stack(as: :span, gap: 2, v_align: :center) do
+                  safe_join([ astryx_component_text(color: :secondary) { group[:summary] },
+                              astryx_component_text(weight: :semibold, tabular_numbers: true) { money.(totals[group[:key]]) } ])
+                end
+              ])
+            end,
+            poetry_icon(name: :"chevron-down")
+          ])
+        end
+        astryx_component_v_stack(padding_block_start: 3, class: "astryx-template-table-collapsible-table", data: { "#{key}_table": group[:key] }) do
+          astryx_component_table(rows: table_rows.(group), label: group[:title], density: :compact, dividers: :rows,
+                                 id_key: ->(row) { row[:panel] ? "#{row[:panel][:id]}-panel" : row[:id] }) do |table|
+            declare_table.(table, group)
+          end
+        end
+      end
+    end
+  end
+
+  # What the controller reads: the chosen range, each range's days, the
+  # history's day labels and the words it writes.
+  values = {
+    "#{controller}-range-value": range,
+    "#{controller}-days-value": ranges.to_json,
+    "#{controller}-labels-value": labels.to_json,
+    "#{controller}-words-value": words.to_json
+  }
+  actions = [
+    "poetry:toggle-group:change->#{controller}#choose",
+    "poetry:state-change->#{controller}#changed",
+    "poetry--charts--live:updated->#{controller}#mark",
+    "poetry--charts--fit:fitted->#{controller}#mark",
+    "poetry--charts--tooltip:show->#{controller}#tip"
+  ].join(" ")
+%>
+<%= tag.div(class: "astryx-template-table-collapsible astryx-component-card astryx-component-collapsible astryx-component-badge astryx-component-button astryx-component-icon astryx-component-skeleton w-full min-w-0",
+            data: { slot: "astryx-template-table-collapsible", controller:, action: actions, **values }) do %>
+  <%= astryx_component_layout(height: :auto, content_width: 1200, class: "bg-muted dark:bg-background") do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(padding: 4, divider: false) do %>
+        <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap) do %>
+          <%= astryx_component_stack_item(size: :fill) do %>
+            <%= astryx_component_v_stack(gap: 0.5) do %>
+              <%= astryx_component_heading(level: 1) { title } %>
+              <%= astryx_component_text(type: :supporting) { "Net position #{money.(net)} across #{account_count} accounts" } %>
+            <% end %>
+          <% end %>
+          <%= poetry_button(variant: :ghost, data: { "#{key}_expand_all": "", action: "click->#{controller}#toggleAll" }) { words[:expandAll] } %>
+          <%= astryx_component_segmented_control(label: "Time range", value: range, data: { "#{key}_range_control": "" }) do |control| %>
+            <% ranges.each_key { |value| control.item(value:, label: value) } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= astryx_component_layout_content(padding: 4, scrollable: false) do %>
+      <%= astryx_component_v_stack(gap: 4, class: "astryx-template-table-collapsible-groups") do %>
+        <%= safe_join(groups.map { |group| group_card.(group) }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

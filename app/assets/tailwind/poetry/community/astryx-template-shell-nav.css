@@ -1,0 +1,79 @@
+/* astryx-template-shell-nav - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-shell-nav (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: registry/template-shell-nav/page.jsx as
+   @astryxdesign/cli 0.7.23 ships it. */
+
+/* The search asks for 240px and is the one bar item that narrows on a
+   phone, so the actions and the menu button stay in view. */
+.astryx-template-shell-nav .astryx-template-shell-nav-search {
+  width: 240px;
+}
+/* The field's control column narrows with it. */
+.astryx-template-shell-nav-search [data-slot="astryx-component-field-control"] {
+  min-width: 0;
+}
+
+/* Each menu's panel is at least 280px wide (the original's menuWidth),
+   a row's key cap at its end. A small trigger gives its menu small
+   rows, 4px by 8px (28px tall), and the groups are split by a plain
+   rule with no margin of its own, 2px from the rows on either side. */
+.astryx-template-shell-nav-menu {
+  --astryx-component-dropdown-menu-width: 280px;
+}
+.astryx-template-shell-nav-menu [data-slot="astryx-component-kbd"] {
+  margin-inline-start: auto;
+}
+[data-slot="dropdown-menu-content"].astryx-template-shell-nav-menu [data-slot="dropdown-menu-item"] {
+  padding-block: var(--spacing);
+}
+[data-slot="dropdown-menu-content"].astryx-template-shell-nav-menu [data-slot="dropdown-menu-separator"] {
+  margin-block: calc(var(--spacing) * 0);
+}
+
+/* The original's neutral fill is a tint that darkens what it sits on.
+   Poetry's --secondary is opaque and equals the light wash the bar
+   sits on, so there Share mixes 6% of the foreground in. */
+@layer base {
+  html:not(.dark) .astryx-template-shell-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="button"][data-variant="secondary"] {
+    --astryx-component-button-fill: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+  }
+}
+
+/* The side navigation's resize handle lies over the nav's end edge, its
+   16px grab zone inside the panel, as the original's overlay handle
+   does; its focus ring stays inside the panel's clip. */
+.astryx-template-shell-nav .astryx-template-shell-nav-nav-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: calc(var(--spacing) * 4);
+  height: auto;
+  background-color: transparent;
+}
+.astryx-template-shell-nav .astryx-template-shell-nav-nav-handle:focus-visible {
+  outline-offset: -2px;
+}
+/* Below the app shell's breakpoint the navigation is the drawer's, at its
+   own width, with no handle. */
+@media (width < 768px) {
+  .astryx-template-shell-nav .astryx-template-shell-nav-nav-handle {
+    display: none;
+  }
+  .astryx-template-shell-nav .astryx-component-side-nav {
+    width: auto !important;
+  }
+  /* The phone bar keeps its end content and the menu button on one row:
+     the end content never wraps and is never wider than the bar, so the
+     search, the one fluid item, narrows (the original's mobile bar). */
+  @layer base {
+    .astryx-template-shell-nav [data-slot="astryx-component-app-shell-bar"] .astryx-component-top-nav[data-slot="astryx-component-top-nav"] {
+      flex-wrap: nowrap;
+    }
+    .astryx-template-shell-nav [data-slot="astryx-component-app-shell-bar"] .astryx-component-top-nav [data-slot="astryx-component-top-nav-end"] {
+      flex-wrap: nowrap;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+  }
+}
+

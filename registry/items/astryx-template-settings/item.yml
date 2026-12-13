@@ -1,0 +1,99 @@
+name: astryx-template-settings
+type: registry:block
+title: Settings Form
+description: "Preferences in three scrolling sections that each save on their own, beside a rail of settings pages, with a settings search in the header. The rail becomes tabs on narrow screens, and only the Profile page has its sections."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-panel
+  - astryx-component-layout-content
+  - astryx-component-v-stack
+  - astryx-component-h-stack
+  - astryx-component-stack-item
+  - astryx-component-grid
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-list
+  - astryx-component-tab-list
+  - astryx-component-text-input
+  - astryx-component-checkbox-input
+  - astryx-component-typeahead
+  - astryx-component-button
+  - astryx-component-divider
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the navigation, the
+  search entries, the sections' fields and the toasts at the top of
+  app/views/blocks/_astryx_template_settings.html.erb with your own, give
+  each Save a form to post (nothing posts here), and point each
+  navigation entry without a page (its data-astryx-template-settings-toast
+  shows the original's demo toast) at your own route. Render it inside a
+  box with a height, render "blocks/astryx_template_settings", id:
+  "settings" (unique on the page): it fills that height, as the original
+  fills the window. Render a poetry_toaster(class: "astryx-component-toast
+  astryx-component-button", position: :"bottom-right", limit: 5, hotkey:
+  "F6") once on the page for its toasts. It is astryx_component_layout
+  with content_width: 1440: an astryx_component_layout_header with a
+  divider holding the h1 "Settings" and an astryx_component_typeahead
+  (label "Search" hidden, entries shown on focus, start icon search) that
+  wraps under the title when the row is narrow; an
+  astryx_component_layout_panel (260px, no divider, padding 2) holding a
+  balanced astryx_component_list of the six pages, the current one
+  selected with aria-current="page"; and an astryx_component_layout_content
+  holding a centred astryx_component_tab_list of the same pages and three
+  astryx_component_grid sections (columns of at least 320px, at most 3,
+  gap 10) split by separators: Basic information and Change password
+  (astryx_component_text_inputs, the passwords with type: :password) and
+  Advanced settings (astryx_component_checkbox_inputs with descriptions),
+  each with its own primary Save. Each section's h3 reads as level 2. A
+  container query on the block's own width (768px) shows the list wider and
+  the tabs at 768px and less; the navigation renders twice with distinct
+  ids. Its landmarks are a section's: nothing is role="main" (put the block
+  in your page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_settings_controller.js
+  (identifier community--astryx-template-settings) that stamps the demo
+  toasts, one of each kind at a time. From the original's
+  registry/template-settings/page.tsx as @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-settings (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: registry/template-settings/page.tsx as
+     @astryxdesign/cli 0.7.23 ships it (its 768px media query). The block
+     is its own size container, so the narrow form follows the block's
+     width, not the window's. */
+  .astryx-template-settings {
+    container-type: inline-size;
+    container-name: astryx-template-settings;
+  }
+
+  /* The search is as wide as the original's: 184px, wrapping under the
+     title when the row is narrower. */
+  .astryx-template-settings-search {
+    flex: 0 0 auto;
+    width: min(184px, 100%);
+  }
+
+  /* A field in a narrow column keeps its control inside the column. */
+  .astryx-template-settings [data-slot="astryx-component-field-control"] {
+    min-width: 0;
+  }
+
+  /* Wider than 768px the list shows and the tabs give way; at 768px and
+     less the list gives way and the tabs show. */
+  @container astryx-template-settings (width > 768px) {
+    .astryx-template-settings-tabs {
+      display: none;
+    }
+  }
+  @container astryx-template-settings (max-width: 768px) {
+    .astryx-template-settings-panel {
+      display: none;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-settings
+  url: https://astryx.atmeta.com/shadcn/template-settings.json
+  sha256: dfa1c4f2079551fae9bd63074a19f58bdc895d0cec27767b73c7c9899df71184
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -1,0 +1,65 @@
+{
+  "name": "astryx-template-table",
+  "type": "registry:block",
+  "title": "Simple Table",
+  "description": "Flat row collection where columns sort, rows select into a bulk-action toolbar, and each row carries an overflow menu. Sortable but ungrouped, with no detail pane, the baseline shape.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-avatar",
+    "astryx-component-status-dot",
+    "astryx-component-checkbox-input",
+    "astryx-component-visually-hidden",
+    "astryx-component-table",
+    "astryx-component-toolbar",
+    "astryx-component-more-menu",
+    "astryx-component-dropdown-menu",
+    "astryx-component-alert-dialog",
+    "astryx-component-toast",
+    "alert-dialog",
+    "button",
+    "dropdown-menu",
+    "icon",
+    "toast"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "3e50c356dad5",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-table",
+      "url": "https://astryx.atmeta.com/shadcn/template-table.json",
+      "sha256": "a2a9ad3385cb71f4796db9a20828ef2e38d96edadc7e1c898945d91f43bdf7a1",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-table.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's members page, framed at a fixed height as a page would give it, with the toaster its toasts land in: sixteen members sorted by name, nothing selected. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_table\", id: \"table\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_table_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_table_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_table.html.erb",
+      "target": "app/views/blocks/_astryx_template_table.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the members (each one's id, name, email, role, team, status and last activity, shown and as an ISO date to sort by), the roles and the statuses at the top of app/views/blocks/_astryx_template_table.html.erb with your own, and give each demo action its own work: Invite member carries a data-action, and the rows of the member menus and the bulk menu a plain data-astryx-template-table-act (edit, copy, resend, suspend, remove, export) or data-astryx-template-table-role, read from poetry:menu:select. Render it inside a box with a height, render \"blocks/astryx_template_table\", id: \"members\" (unique on the page): it fills that height, as the original fills the window, and the table scrolls inside it. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The header is a ruled layout header holding the h1 and the large primary Invite member button (user-plus icon), then the member count (\"16 members\") in the supporting type, which an astryx_component_toolbar(size: :sm, variant: :muted, label: \"Bulk actions\") replaces while any row is selected: Remove (ghost, trash icon) and astryx_component_more_menu(label: \"More bulk actions\") with a Change role flyout (Owner, Admin, Editor, Viewer) and Export at its start, and at its end the \"N selected\" count, announced politely, and a ghost Unselect All; the toolbar meets the header's edges and its rule. The table is astryx_component_table (density: :balanced, dividers: :rows, text_overflow: :truncate, hover: true) named by the heading, carrying the original's sortable and selection plugins through the table port's seams. Its first column (36px) is the selection: the heading's astryx_component_checkbox_input \"Select all rows\" (checked, mixed or clear) and each row's \"Select <name>\", sm boxes with hidden labels; a checked row wears the table's selection wash (data-selected) and aria-selected. Then Name (an sm astryx_component_avatar and the name), Email (secondary), Role (112px), Team (128px), Status (128px, astryx_component_status_dot and its label), Last active (112px, supporting and secondary) and a 56px column, headed \"Actions\" for assistive tech only, holding each member's poetry_dropdown_menu: a ghost icon-only trigger \"Actions for <name>\" with no tooltip, its panel aligned to the trigger's end in the dropdown menu restyle, with Edit member, Copy email, Resend invite (an invited member's only), Suspend member or Reactivate member (never for an invited member), a rule and the destructive Remove member. Every heading but the last sorts: a press on its label or its ghost Sort button cycles ascending, descending and the members' own order (ties kept in it), aria-sort on the sorted heading and the button described by what its next press does (Sort ascending, Sort descending, Clear sort); the table loads sorted by name, roles sort by the access they grant, statuses by their rank and the last activity by its date. Suspend and Reactivate flip the status dot, its label and the menu row's words in place; Change role writes the role into the selected rows; either sorts again a table sorted by that column. Remove member and the toolbar's Remove open one poetry_alert_dialog, \"Remove <name>?\" or \"Remove N members?\", whose destructive Remove takes the members out of the table and the selection. Copy email copies the address and says \"Copied <email>\" or \"Could not copy <email>\"; the other demo actions keep the original's toasts, and a repeat of one replaces it. Its landmarks are a section's: the heading stays an h1, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_table_controller.js (identifier community--astryx-template-table) for the sort, the selection, the menus, the confirmation and the toasts. From the original's registry/template-table/page.tsx as @astryxdesign/cli 0.7.23 ships it, with packages/core/src/Table/plugins/sortable/useTableSortable.tsx, useTableSortableState.tsx, plugins/selection/useTableSelection.tsx, useTableSelectionState.tsx, TableSelectionToolbar.tsx and Table/tableHeaderControl.stylex.ts at v0.7.22."
+}

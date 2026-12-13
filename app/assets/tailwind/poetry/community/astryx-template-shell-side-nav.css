@@ -1,0 +1,96 @@
+/* astryx-template-shell-side-nav - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-shell-side-nav (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx:
+   registry/template-shell-side-nav/page.tsx as @astryxdesign/cli 0.7.23
+   ships it, its row reveal from packages/core/src/hooks/useContainerReveal.ts
+   and containerReveal.stylex.ts at v0.7.22. */
+
+/* A conversation's options button stays in the tab order. At rest it is
+   out of the row's flow and transparent, so the status dot sits at the
+   row's end; it shows while the row is hovered (a pointer that hovers),
+   while focus is anywhere in the row, under a coarse pointer and while
+   its menu is open. It fades out before it leaves the flow. Out of the
+   flow it waits at the row's end, inside the row, so it scrolls with the
+   row and never widens the navigation's scroller. */
+.astryx-template-shell-side-nav-chat {
+  position: relative;
+}
+.astryx-template-shell-side-nav-reveal {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  opacity: 0;
+  transition-property: opacity, position;
+  transition-duration: 175ms, 0s;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  transition-behavior: allow-discrete;
+  transition-delay: 0s, 175ms;
+}
+@media (hover: hover) {
+  .astryx-template-shell-side-nav-chat:hover .astryx-template-shell-side-nav-reveal {
+    position: static;
+    opacity: 1;
+    transition-delay: 0s, 0s;
+  }
+}
+.astryx-template-shell-side-nav-chat:focus-within .astryx-template-shell-side-nav-reveal,
+.astryx-template-shell-side-nav-chat:has([data-slot="dropdown-menu-trigger"][aria-expanded="true"]) .astryx-template-shell-side-nav-reveal {
+  position: static;
+  opacity: 1;
+  transition-delay: 0s, 0s;
+}
+@media (pointer: coarse) {
+  .astryx-template-shell-side-nav-reveal {
+    position: static;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-template-shell-side-nav-reveal {
+    transition-duration: 0s, 0s;
+    transition-delay: 0s, 0s;
+  }
+}
+
+/* A small options button's menu has small rows, 4px by 8px and 28px
+   tall (the original's menu takes its button's size). Poetry moves the
+   open panel to body, so the rule finds it by the block's own rows. */
+[data-slot="dropdown-menu-content"]:has([data-astryx-template-shell-side-nav-verb]) [data-slot="dropdown-menu-item"] {
+  padding-block: var(--spacing);
+}
+
+/* The side navigation's resize handle lies over the nav's end edge, its
+   16px grab zone inside the panel, as the original's overlay handle
+   does; its focus ring stays inside the panel's clip. */
+.astryx-template-shell-side-nav .astryx-template-shell-side-nav-nav-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: calc(var(--spacing) * 4);
+  height: auto;
+  background-color: transparent;
+}
+.astryx-template-shell-side-nav .astryx-template-shell-side-nav-nav-handle:focus-visible {
+  outline-offset: -2px;
+}
+/* The rail is 48px whatever width the handle wrote, and has no handle. */
+.astryx-template-shell-side-nav .astryx-component-side-nav[data-collapsed] {
+  width: calc(var(--spacing) * 12) !important;
+}
+.astryx-template-shell-side-nav .astryx-component-side-nav[data-collapsed] ~ .astryx-template-shell-side-nav-nav-handle {
+  display: none;
+}
+/* Below the app shell's breakpoint the navigation is the bar and the
+   drawer's, at their own width, with no handle. */
+@media (width < 768px) {
+  .astryx-template-shell-side-nav .astryx-template-shell-side-nav-nav-handle {
+    display: none;
+  }
+  .astryx-template-shell-side-nav .astryx-component-side-nav,
+  .astryx-template-shell-side-nav .astryx-component-side-nav[data-collapsed] {
+    width: auto !important;
+  }
+}
+

@@ -1,0 +1,201 @@
+<%# poetry:block title="Shell Nav" description="An application frame with both navigation axes: a menu bar of File, Edit, View, Window and Help menus with their shortcuts, a search field that opens a command palette, Run and Share, over a resizable file tree, around placeholder editor content. Below the app shell's breakpoint the menus and the tree move into the shell's drawer." keywords="app shell, menu bar, top navigation, side navigation, file tree, tree list, command palette, search, dropdown menu, keyboard shortcuts, kbd, resizable, editor, ide" %>
+<%# Adapted from Astryx's template-shell-nav (MIT, Copyright (c) 2026 Meta
+    Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.jsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the menus, the
+    commands, the file tree and the placeholder editor below with your own,
+    and give each demo control its own action. It fills its container's
+    height: render it in a box that has one. The page's toaster shows its
+    toasts.
+
+    Locals: id (unique on the page; "shell-nav" by default). %>
+<%
+  id = local_assigns.fetch(:id, "shell-nav")
+  raise ArgumentError, "id must be a CSS identifier" unless id.to_s.match?(/\A[A-Za-z][\w-]*\z/)
+
+  # The menu bar's name and its menus. Each menu is a list of groups, a
+  # rule between them; a row is [label, keys], the keys written as they
+  # read ("⌘N", "⇧⌘N") and shown as one key cap at the row's end ("" shows
+  # none).
+  menu_bar = "Astryx Studio menu bar"
+  menus = [
+    { label: "File", groups: [
+      [ [ "New File", "⌘N" ], [ "New Window", "⇧⌘N" ] ],
+      [ [ "Open...", "⌘O" ], [ "Save", "⌘S" ], [ "Save As...", "⇧⌘S" ] ],
+      [ [ "Close Editor", "⌘W" ] ]
+    ] },
+    { label: "Edit", groups: [
+      [ [ "Undo", "⌘Z" ], [ "Redo", "⇧⌘Z" ] ],
+      [ [ "Cut", "⌘X" ], [ "Copy", "⌘C" ], [ "Paste", "⌘V" ] ],
+      [ [ "Find", "⌘F" ] ]
+    ] },
+    { label: "View", groups: [
+      [ [ "Command Palette", "⇧⌘P" ] ],
+      [ [ "Explorer", "⇧⌘E" ], [ "Search", "⇧⌘F" ] ],
+      [ [ "Toggle Terminal", "⌃`" ], [ "Zen Mode", "⌘K" ] ]
+    ] },
+    { label: "Window", groups: [
+      [ [ "Minimize", "⌘M" ], [ "Zoom", "" ] ],
+      [ [ "Next Tab", "⌃⇥" ], [ "Previous Tab", "⌃⇧⇥" ] ],
+      [ [ "Bring All to Front", "" ] ]
+    ] },
+    { label: "Help", groups: [
+      [ [ "Documentation", "" ], [ "Release Notes", "" ], [ "Report Issue", "" ], [ "About", "" ] ]
+    ] }
+  ]
+
+  # The search field's name and hint, and what its palette lists. A click
+  # in the field, or Cmd+K or Ctrl+K anywhere, opens the palette; choosing
+  # a command closes it.
+  search_label = "Search files and commands"
+  search_placeholder = "Search files and commands…"
+  commands = [
+    { id: "new-file", label: "New File" },
+    { id: "open-file", label: "Open File…" },
+    { id: "save-all", label: "Save All" },
+    { id: "find-in-files", label: "Find in Files" },
+    { id: "toggle-terminal", label: "Toggle Terminal" },
+    { id: "go-to-symbol", label: "Go to Symbol…" },
+    { id: "appshell", label: "AppShell.tsx" },
+    { id: "topnav", label: "TopNav.tsx" },
+    { id: "sidenav", label: "SideNav.tsx" },
+    { id: "use-theme", label: "useTheme.ts" },
+    { id: "theme", label: "theme.ts" }
+  ]
+
+  # The file tree: a folder is { name:, children: } (open unless
+  # expanded: false), a file { name: } (selected: true marks the open one).
+  files = [
+    { name: "src", children: [
+      { name: "components", children: [ { name: "AppShell.tsx", selected: true }, { name: "TopNav.tsx" }, { name: "SideNav.tsx" } ] },
+      { name: "hooks", children: [ { name: "useTheme.ts" }, { name: "useResizable.ts" } ] },
+      { name: "index.tsx" },
+      { name: "App.tsx" }
+    ] },
+    { name: "public", expanded: false, children: [ { name: "favicon.ico" }, { name: "robots.txt" } ] },
+    { name: "package.json" },
+    { name: "tsconfig.json" },
+    { name: "README.md" }
+  ]
+
+  # The placeholder editor: a muted card for each tab, and for each code
+  # line its width as a width class (nil is a blank line, a 1px mark).
+  editor_tabs = [ "AppShell.tsx", "TopNav.tsx", "theme.ts" ]
+  code_lines = [ "w-[38%]", "w-[62%]", "w-[54%]", nil, "w-[46%]", "w-[70%]", "w-[58%]", "w-[34%]", nil,
+                 "w-[50%]", "w-[66%]", "w-[42%]", "w-[60%]", "w-[28%]" ]
+
+  # What each demo toast says. They stand for the actions you wire.
+  toasts = { "run" => "Demo: the project would run here", "share" => "Demo: sharing would start here" }
+
+  # --- the pieces the page shares -------------------------------------------
+
+  scope = "astryx-template-shell-nav"
+  controller = "community--#{scope}"
+  icon = ->(name, css = "astryx-component-icon-xsm") { poetry_icon(name: name, class: css) }
+  demo = ->(key) { { astryx_template_shell_nav_toast: key } }
+
+  # The tree's rows: a folder icon or a document icon, the name cut to one
+  # line.
+  tree_rows = lambda do |entries|
+    entries.map do |entry|
+      row = { id: entry[:name], label: astryx_component_text(max_lines: 1) { entry[:name] } }
+      if entry[:children]
+        row.merge(start_content: icon.(:folder), expanded: entry.fetch(:expanded, true), children: tree_rows.(entry[:children]))
+      else
+        row.merge(start_content: icon.(:"file-text"), selected: entry[:selected])
+      end
+    end
+  end
+
+  # One menu: a ghost trigger with no chevron, its rows in groups split by
+  # rules, a row's keys at its end. The rows stand for actions you wire.
+  bar_menu = lambda do |menu|
+    poetry_dropdown_menu(align: :start, content_class: "astryx-component-dropdown-menu #{scope}-menu") do |dropdown|
+      dropdown.with_trigger(variant: :ghost, size: :sm) { menu[:label] }
+      menu[:groups].each_with_index do |group, index|
+        dropdown.with_separator if index.positive?
+        group.each do |label, keys|
+          dropdown.with_item do
+            keys.present? ? safe_join([ tag.span(label, class: "#{scope}-menu-label"), astryx_component_kbd(keys: keys) ]) : label
+          end
+        end
+      end
+    end
+  end
+
+  # A muted placeholder card with no padding, sized by its classes.
+  placeholder = ->(css) { poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-0 shrink-0 #{css}") }
+%>
+<%= tag.div(class: "#{scope} astryx-component-button astryx-component-icon astryx-component-card astryx-component-dropdown-menu flex h-full w-full min-w-0 flex-col",
+            data: { slot: scope, controller: controller, action: "click->#{controller}#command input->#{controller}#hold",
+                    "#{controller}-id-value": id }) do %>
+  <%= astryx_component_app_shell(content_padding: 0, class: "h-full min-h-0") do |shell| %>
+    <% shell.with_top_nav do %>
+      <%= astryx_component_top_nav(label: menu_bar) do |nav| %>
+        <% nav.with_start_content do %>
+          <%= safe_join(menus.map { |menu| bar_menu.(menu) }) %>
+        <% end %>
+        <% nav.with_end_content do %>
+          <%# The search asks for 240px and is the one bar item that narrows on a phone, so the actions and the menu button stay in view. %>
+          <%= astryx_component_stack_item(size: :fill, class: "#{scope}-search", data: { astryx_template_shell_nav_search: "" }) do %>
+            <%= astryx_component_text_input(id: "#{id}-search", label: search_label, label_hidden: true, size: :sm, start_icon: :search,
+                                             placeholder: search_placeholder, autocomplete: "off") %>
+          <% end %>
+          <%= poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip| %>
+            <% tooltip.with_trigger(variant: :ghost, size: :icon, label: "Run project", data: demo.("run")) { icon.(:play, "astryx-component-icon-sm") } %>
+            Run
+          <% end %>
+          <%= astryx_component_stack_item do %>
+            <%= poetry_button(variant: :secondary, data: demo.("share")) { "Share" } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% shell.with_side_nav do %>
+      <%= astryx_component_side_nav(id: "#{id}-nav") do %>
+        <%= astryx_component_tree_list(id: "#{id}-tree", density: :compact, items: tree_rows.(files)) %>
+      <% end %>
+      <%# The original's resizable side navigation: 240px, 180 to 400. %>
+      <%= astryx_component_resize_handle(controls: "#{id}-nav", id: "#{id}-nav-handle", default_size: 240, min_size: 180, max_size: 400,
+                                         always_visible: false, pill_placement: :end, label: "Resize sidebar", class: "#{scope}-nav-handle") %>
+    <% end %>
+
+    <%= astryx_component_layout(height: :fill) do |layout| %>
+      <% layout.with_header do %>
+        <%= astryx_component_layout_header(divider: true, padding: 6) do %>
+          <%= astryx_component_h_stack(gap: 2) do %>
+            <%= safe_join(editor_tabs.map { placeholder.("h-9 w-33") }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= astryx_component_layout_content(padding: 6) do %>
+        <%= astryx_component_v_stack(gap: 2) do %>
+          <% code_lines.each do |width| %>
+            <% if width %>
+              <%= astryx_component_h_stack(gap: 3, v_align: :center) do %>
+                <%= placeholder.("h-3.5 w-5") %>
+                <%= placeholder.("h-3.5 #{width}") %>
+              <% end %>
+            <% else %>
+              <%= placeholder.("h-3.5 w-px") %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_command_palette(label: search_label, content_class: "#{scope}-palette") do |palette| %>
+    <% commands.each do |command| %>
+      <% palette.with_item(value: command[:id]) { command[:label] } %>
+    <% end %>
+  <% end %>
+
+  <% toasts.each do |key, words| %>
+    <%= tag.template(id: "#{id}-toast-#{key}") do %>
+      <%= poetry_toast(data: { astryx_template_shell_nav_toast_key: "#{id}-#{key}" }) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

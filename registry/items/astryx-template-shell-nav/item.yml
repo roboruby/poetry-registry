@@ -1,0 +1,157 @@
+name: astryx-template-shell-nav
+type: registry:block
+title: Shell Nav
+description: "Application frame combining both navigation axes: a top menu bar with command-palette search over a resizable hierarchy rail, wrapping placeholder content. For when one axis is not enough."
+registryDependencies:
+  - astryx-component-app-shell
+  - astryx-component-top-nav
+  - astryx-component-side-nav
+  - astryx-component-resize-handle
+  - astryx-component-tree-list
+  - astryx-component-text
+  - astryx-component-text-input
+  - astryx-component-stack-item
+  - astryx-component-command-palette
+  - astryx-component-kbd
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-card
+  - astryx-component-dropdown-menu
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-tooltip
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the menus, the palette's
+  commands, the file tree and the placeholder editor at the top of
+  app/views/blocks/_astryx_template_shell_nav.html.erb with your own, wire
+  each menu row and each command (the rows do nothing and a command only
+  closes the palette, as the original's do; listen for poetry:command:select
+  for the command's value), and replace Run's and Share's
+  data-astryx-template-shell-nav-toast with your own action. Render it in a
+  box with a height, render "blocks/astryx_template_shell_nav", id:
+  "shell-nav" (unique on the page): it fills that height, as the original
+  fills the window. The page's poetry_toaster(class: "astryx-component-toast
+  astryx-component-button", position: :"bottom-right", limit: 5, hotkey:
+  "F6") shows its toasts. The frame is astryx_component_app_shell
+  (content_padding: 0). Its bar is astryx_component_top_nav, named "Astryx
+  Studio menu bar": at the start five poetry_dropdown_menus (File, Edit,
+  View, Window, Help) with ghost small triggers and no chevron, each panel
+  at least 280px wide in the dropdown restyle, its rows in groups split by
+  rules and a row's shortcut shown as one astryx_component_kbd key cap at
+  its end (written as it reads, "⌘N"; the keys are a picture, not a
+  binding); at the end a small search field (240px, the one bar item that
+  narrows on a phone) whose click opens the command palette, Run (a ghost
+  icon button named "Run project" with a Run tooltip) and Share (secondary).
+  The side navigation is astryx_component_side_nav holding a compact
+  astryx_component_tree_list of folders and documents, labels cut to one
+  line, sized 240px by astryx_component_resize_handle (180 to 400, its grip
+  shown on hover and focus, laid over the nav's end edge). The page is an
+  astryx_component_layout: a header with a rule holding three muted cards
+  where the editor's tabs go, and the content holding the code lines as
+  muted cards (a 20px gutter mark and a line of its width, a blank line a
+  1px mark). The palette is astryx_component_command_palette named "Search
+  files and commands"; a click in the search field opens it, and so do
+  Cmd+K and Ctrl+K on every platform, inside a field too, as the original's
+  two hotkeys; typing filters it and choosing a command closes it. The
+  search field itself holds no text, as the original's empty, unchanging
+  field. Below the app shell's breakpoint (768px of the window) the menus
+  and the tree move into the shell's drawer behind its toggle, as
+  astryx-component-app-shell does, and the resize handle hides. Landmarks:
+  the app shell renders a skip link and a <main> landmark round the page,
+  so the block is a page's whole body, not content inside another main.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_shell_nav_controller.js
+  (identifier community--astryx-template-shell-nav) for opening the
+  palette, the empty field and the demo toasts. From the original's
+  registry/template-shell-nav/page.jsx as @astryxdesign/cli 0.7.23 ships
+  it.
+css: |
+  /* Adapted from Astryx's template-shell-nav (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: registry/template-shell-nav/page.jsx as
+     @astryxdesign/cli 0.7.23 ships it. */
+
+  /* The search asks for 240px and is the one bar item that narrows on a
+     phone, so the actions and the menu button stay in view. */
+  .astryx-template-shell-nav .astryx-template-shell-nav-search {
+    width: 240px;
+  }
+  /* The field's control column narrows with it. */
+  .astryx-template-shell-nav-search [data-slot="astryx-component-field-control"] {
+    min-width: 0;
+  }
+
+  /* Each menu's panel is at least 280px wide (the original's menuWidth),
+     a row's key cap at its end. A small trigger gives its menu small
+     rows, 4px by 8px (28px tall), and the groups are split by a plain
+     rule with no margin of its own, 2px from the rows on either side. */
+  .astryx-template-shell-nav-menu {
+    --astryx-component-dropdown-menu-width: 280px;
+  }
+  .astryx-template-shell-nav-menu [data-slot="astryx-component-kbd"] {
+    margin-inline-start: auto;
+  }
+  [data-slot="dropdown-menu-content"].astryx-template-shell-nav-menu [data-slot="dropdown-menu-item"] {
+    padding-block: var(--spacing);
+  }
+  [data-slot="dropdown-menu-content"].astryx-template-shell-nav-menu [data-slot="dropdown-menu-separator"] {
+    margin-block: calc(var(--spacing) * 0);
+  }
+
+  /* The original's neutral fill is a tint that darkens what it sits on.
+     Poetry's --secondary is opaque and equals the light wash the bar
+     sits on, so there Share mixes 6% of the foreground in. */
+  @layer base {
+    html:not(.dark) .astryx-template-shell-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="button"][data-variant="secondary"] {
+      --astryx-component-button-fill: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+    }
+  }
+
+  /* The side navigation's resize handle lies over the nav's end edge, its
+     16px grab zone inside the panel, as the original's overlay handle
+     does; its focus ring stays inside the panel's clip. */
+  .astryx-template-shell-nav .astryx-template-shell-nav-nav-handle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: calc(var(--spacing) * 4);
+    height: auto;
+    background-color: transparent;
+  }
+  .astryx-template-shell-nav .astryx-template-shell-nav-nav-handle:focus-visible {
+    outline-offset: -2px;
+  }
+  /* Below the app shell's breakpoint the navigation is the drawer's, at its
+     own width, with no handle. */
+  @media (width < 768px) {
+    .astryx-template-shell-nav .astryx-template-shell-nav-nav-handle {
+      display: none;
+    }
+    .astryx-template-shell-nav .astryx-component-side-nav {
+      width: auto !important;
+    }
+    /* The phone bar keeps its end content and the menu button on one row:
+       the end content never wraps and is never wider than the bar, so the
+       search, the one fluid item, narrows (the original's mobile bar). */
+    @layer base {
+      .astryx-template-shell-nav [data-slot="astryx-component-app-shell-bar"] .astryx-component-top-nav[data-slot="astryx-component-top-nav"] {
+        flex-wrap: nowrap;
+      }
+      .astryx-template-shell-nav [data-slot="astryx-component-app-shell-bar"] .astryx-component-top-nav [data-slot="astryx-component-top-nav-end"] {
+        flex-wrap: nowrap;
+        flex-shrink: 1;
+        min-width: 0;
+      }
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-shell-nav
+  url: https://astryx.atmeta.com/shadcn/template-shell-nav.json
+  sha256: 4121ec80c57bae1c50826f4cc1cfb802eca5da26618f8df904a2ac86e4864d5d
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
