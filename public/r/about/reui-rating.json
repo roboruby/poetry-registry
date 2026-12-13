@@ -1,0 +1,126 @@
+{
+  "name": "reui-rating",
+  "type": "registry:component",
+  "title": "Rating",
+  "description": "A row of stars showing a rating, decimals as a partly filled star, with its value printed beside it and an editable mode a person sets by click or arrow keys.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e9d04e2889f3",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@reui",
+      "item": "rating",
+      "url": "https://reui.io/r/styles/radix-vega/rating.json",
+      "sha256": "1a5604eb6151f1871deda71ca71d189549f6919a0fb67e105c4ea5876586cda0",
+      "repository": "https://github.com/keenthemes/reui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Keenthemes Inc"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/reui-rating.webp",
+      "width": 1344,
+      "height": 1112
+    },
+    "demo": "<%# The original's five examples in its page order: the default, a decimal\n    rating, the value printed beside it, an editable rating starting from\n    none with its value printed (a hover previews, a click or an arrow key\n    sets it), and the three sizes. %>\n<% examples = [\n     [ \"Default\", { value: 4, id: \"reui-rating-default\" } ],\n     [ \"Decimal\", { value: 3.5, id: \"reui-rating-decimal\" } ],\n     [ \"Show value\", { value: 4.5, show_value: true, id: \"reui-rating-show-value\" } ],\n     [ \"Editable\", { value: 0, editable: true, show_value: true, name: \"rating\", id: \"reui-rating-editable\" } ]\n   ] %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-sm flex-col items-center gap-8 py-6\">\n  <% examples.each do |title, options| %>\n    <div class=\"flex flex-col items-center gap-3\">\n      <p class=\"text-sm text-muted-foreground\"><%= title %></p>\n      <%= reui_rating(**options) %>\n    </div>\n  <% end %>\n  <div class=\"flex flex-col items-center gap-3\">\n    <p class=\"text-sm text-muted-foreground\">Size</p>\n    <div class=\"flex flex-col items-center gap-4\">\n      <%= reui_rating(value: 4, size: :sm, id: \"reui-rating-sm\") %>\n      <%= reui_rating(value: 4, id: \"reui-rating-size-default\") %>\n      <%= reui_rating(value: 4, size: :lg, id: \"reui-rating-lg\") %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "reui_rating",
+      "options": [
+        {
+          "name": "color",
+          "type": "string",
+          "default": "oklch(0.852 0.199 91.936)",
+          "description": "The filled stars' colour: any CSS colour, a theme token included."
+        },
+        {
+          "name": "editable",
+          "type": "boolean",
+          "default": false,
+          "description": "Makes the stars radios a person sets by click or arrow keys."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The accessible name: the group's when editable (\"Rating\"), else the picture's (\"4.5 out of 5 stars\")."
+        },
+        {
+          "name": "max_rating",
+          "type": "integer",
+          "default": 5,
+          "description": "The number of stars."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form parameter a hidden input submits the value as."
+        },
+        {
+          "name": "show_value",
+          "type": "boolean",
+          "default": false,
+          "description": "Prints the rating beside the stars, with one decimal."
+        },
+        {
+          "name": "value",
+          "type": "float",
+          "default": 0,
+          "description": "The rating: how many stars are filled, a decimal filling part of a star."
+        },
+        {
+          "name": "value_class",
+          "type": "string",
+          "description": "Classes for the printed value (the original's starClassName)."
+        }
+      ],
+      "styles": [
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "default": "default",
+          "description": "sm, default or lg: stars of 16, 20 or 24px, and the value's text."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "value: is the rating, a decimal included (3.5 fills half the fourth star); max_rating: is the number of stars.",
+        "Read-only by default; editable: true makes the stars radios a click or the arrow keys set.",
+        "Listen for community--reui-rating:change (detail { value }) to act on a person's pick; inside a form give it name: and the value submits from a hidden input.",
+        "color: is the filled stars' colour, any CSS colour (var(--warning)); the original's yellow by default."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/reui_rating/component.html.erb",
+      "target": "app/components/community/reui_rating/component.html.erb"
+    },
+    {
+      "path": "app/components/community/reui_rating/component.rb",
+      "target": "app/components/community/reui_rating/component.rb"
+    },
+    {
+      "path": "app/components/community/reui_rating/preview.rb",
+      "target": "app/components/community/reui_rating/preview.rb"
+    },
+    {
+      "path": "app/components/community/reui_rating/style.rb",
+      "target": "app/components/community/reui_rating/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/reui_rating_controller.js",
+      "target": "app/javascript/controllers/community/reui_rating_controller.js"
+    }
+  ],
+  "docs": "reui_rating(value: 4.5) renders five stars on the server, four filled and half of the fifth, as one picture named \"4.5 out of 5 stars\". max_rating: sets the number of stars, size: is :sm, :default or :lg (16, 20 or 24px stars), show_value: prints the rating with one decimal (\"4.5\") in muted text, value_class: styles that printed value (the original's starClassName), and color: is the filled stars' colour, any CSS colour (\"var(--warning)\"; the original's yellow by default). With editable: true the stars are radios named \"1 star\" to \"5 stars\" in a group named by label: (\"Rating\"): hovering a star previews it and the printed value follows, a click sets it, and ArrowRight and ArrowLeft move it by one. A pick that changes the value updates data-community--reui-rating-value-value and dispatches community--reui-rating:change with detail { value }; a value written by a script or a morph dispatches nothing. With name: a hidden input submits it in a form. Editable, it includes a Stimulus controller at app/javascript/controllers/community/reui_rating_controller.js."
+}

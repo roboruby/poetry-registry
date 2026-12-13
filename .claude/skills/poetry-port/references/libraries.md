@@ -1450,3 +1450,100 @@ Settled by n10-kibo-ui-00 (announcement, code-block, rating) against the running
   - a composite over several primitives with a data list, a Select switch and a copy (snippet over Poetry's Tabs): `kibo-ui-code-block`;
   - data drawn on the server from dates: `kibo-ui-contribution-graph`;
   - a popover over a command (combobox, tags): Poetry's combobox or command, as in `cult-ui-ai-instructions`.
+
+## Families and parts over shadcn and Base UI (@reui)
+
+Settled by n10-reui-00 (badge, rating, stepper) against the originals on reui.io. The batch's `orch/n10-reui-00/notes/common.md` is the brief these rules came from.
+
+- **Where the look is.** Each item's whole look is Tailwind classes on shadcn tokens, in its own file. ReUI adds `cssVars` (success, info, warning, invert, the `-foreground` text shades), which the token map below sends to Poetry's tokens. The registry URL is the `radix-vega` style, and the docs pages render the `radix-nova` examples. The site emits per-style classes on the live element (`style-vega:rounded-sm style-maia:rounded-4xl style-lyra:rounded-none ...`). Port the served (vega) value.
+  - Poetry gap: an item cannot read which theme the host wears, so per-style values are the vega ones under every theme.
+- **Shape: one component per item** (`registry:component`, helper `reui_<item>`). No ReUI item so far is a restyle.
+  - **An item that replaces a shadcn primitive Poetry ships** (badge; later alert, number-field, autocomplete, code-block, timeline, tree) is a component with options over Poetry's component. It renders Poetry's at the root with `root_attributes.except("data-component")` merged in, as `kibo-ui-announcement` does, so it is re-slotted to `reui-<item>`. Use a component, not a restyle, because ReUI's class-variance-authority axes add variants, sizes and radii that Poetry's closed lists lack, and a restyle cannot add options.
+    - The axes are the item's own `style` axes with ReUI's names as snake_case symbols (`:primary_light`, `:warning_outline`) and ReUI's defaults.
+    - Pass Poetry's component the variant whose theme rules leak least. Badge's `:default` sets only border colour, fill and text, and every item variant sets those again.
+    - Override the primitive's own utilities the original lacks in the class merge: Badge's `overflow-hidden` (it clipped a child's ring), its 3px half-opacity ring (ReUI's is 2px with a 1px offset), and `focus-visible:border-ring`.
+    - Set every geometry ReUI sets (height, min-width, padding, type size and leading, gap, corner, border). ReUI's classes are utilities and beat the nine themes' `cn-*` rules in `layer(base)` with no `!`. Check them with the themes' rules injected in a probe (`reui-badge`'s notes).
+  - **An item with no Poetry twin** (rating; later frame, icon-tile, icon-stack, file-type, signature-pad, scrollspy) is a component with options whose look is utilities in its `style.rb`, with a controller only where the browser changes something. `reui-rating` wires its controller only when `editable: true`.
+  - **A compound** (Stepper, its Nav, Item, Trigger, Indicator, Separator, Title, Description, Panel, Content) is one component whose block yields part helpers, not slots: `reui_stepper(value:) { |stepper| stepper.nav { stepper.item(step: 1) { stepper.trigger { stepper.indicator { "1" } } } } }`.
+    - Use helpers because ReUI's docs examples arrange the parts freely: titles under or beside, absolute separators, badges in a trigger, buttons between the nav and the panel. Fixed slots would allow one layout.
+    - Each helper renders where it is written and takes `class:`, merged after its own as `cn` merges.
+    - A helper that needs its parent (`trigger` inside `item`) reads an instance variable the parent sets and clears in an `ensure`. Outside its parent it raises.
+    - A part named `content` collides with the block, so it is `step_content`.
+    - `data-state`, `data-orientation` and the `group/<name>` names sit on the same elements as the original, so every example's `group-data-[state=*]/step:` classes port verbatim.
+    - Content that swaps by state (the indicators map) renders every view on the server, shown by `:has()` and `data-state` rules in the item's `css:`, so the controller only writes attributes. A replaced number is clipped, not removed, so the tab keeps its name.
+    - Copy `reui-stepper`.
+- **Controlled state** follows the @kibo-ui section: `value:` (ReUI's `rating`, `value`/`defaultValue`), a Stimulus value kept current, `community--reui-<item>:change` with `{ value }` only on a person's change, `name:` with a hidden input, and a repaint with no event on a script write or a morph. ReUI's `on<X>Change` props become that event.
+- **Accessibility the original lacks** (rating's clickable divs, the stepper's dangling `aria-controls`): give each widget its role's contract, as the @kibo-ui section says, and name each departure in the notes. A read-only picture of a value is `role="img"` with a localized name ("4.5 out of 5 stars").
+- **No `style=` attribute.** ReUI writes computed widths inline (the rating's partial star). Use an SVG presentation attribute instead (`<svg width="50%">`, a `fill=` that takes `var(--token)`), which a controller can also rewrite.
+- **Token map.** Every ReUI cssVar Poetry also defines goes to Poetry's, so the host theme's hues win.
+
+  | In the original | In the port |
+  |---|---|
+  | `primary`, `secondary`, `muted`, `accent`, `border`, `input`, `ring`, `background`, `foreground` and their `-foreground` | The same tokens |
+  | Solid `bg-success`, `bg-info`, `bg-warning`, `bg-destructive` | The same tokens. Poetry's info is blue where ReUI's is violet-500, and its warning amber where ReUI's is yellow-500 |
+  | `text-white` on a solid status fill | `text-background`. Poetry's dark status tokens are light, so the text darkens in dark where ReUI keeps white |
+  | `text-<status>-foreground`, the deep text on a tint or an outline | `text-<status>`, the `-strong` companion in light. Destructive: `text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive`, as Poetry's own badge writes it |
+  | `invert` / `invert-foreground` (zinc-900 / zinc-50; dark zinc-700) | `foreground` / `background` in light; `dark:` `accent` / `accent-foreground` |
+  | `focus` / `focus-foreground` | Defined nowhere, not in any cssVars and not on reui.io. Leave the focus variants out |
+  | An item's own colour (the rating's `fill-yellow-400`) | The original's value as the default of a colour option, with `own-colors`. `text-warning` is amber, not gold |
+  | An example's raw sample colour (`green-500`, `gray-500`) | The token that does the job (`success`, `muted-foreground`) |
+
+  `rounded-sm` is 6px on reui.io (`--radius` 0.625rem), as in Poetry's default theme: both follow `--radius`.
+- **Icons.** `IconPlaceholder` is `poetry_icon` with the original's Lucide name. ReUI's `[&_svg:not([class*=size-])]:size-3` still reaches `poetry_icon`'s svg.
+- **Motion.** No motion library anywhere in the registry: Tailwind transitions (colors, opacity, transform, shadow, 100 to 200ms), `animate-spin` and `animate-pulse`, popups' enter and exit (Poetry's popups own them), and `requestAnimationFrame` for drag and scroll work. Port the transitions as written, and stop `animate-spin` under reduced motion.
+
+- **Families.** data-grid, event-calendar, gantt, cascader and filters each have ONE docs page, and the family's main item bundles every sibling's file byte for byte (filters imports cascader without bundling it). The siblings are install subsets of one React library, not looks of their own. The docs examples (`orch/n10-reui-00/upstream/family-examples/`, tallied by `bin/family_examples.rb`) show what a host actually composes:
+
+  | Family | Every example uses | Some examples add |
+  |---|---|---|
+  | data-grid (34) | DataGrid, DataGridScrollArea; DataGridPagination 31, DataGridTable 29, DataGridColumnHeader 23 | DataGridTableVirtual 3, row select 5; dnd, dnd rows, column visibility and cell selection 1 each. 24 show `@reui/badge` |
+  | event-calendar (5) | EventCalendar, EventCalendarContent, EventCalendarNav (its toolbar) | nothing |
+  | gantt (7) | Gantt, GanttNav, GanttView | nothing |
+  | cascader (21) | Cascader with its trigger, content, panel, list and status; CascaderNav (input, breadcrumb); CascaderItems 19 | CascaderFooter 4, CascaderColumns 1, CascaderVirtualItems 1 |
+  | filters (12) | Filters (it renders chip, builder, editors and advanced itself) and the query helpers | data-grid 2 and badge 4, in demos only |
+
+- **Family shape.** One component per family, named after the family's main item (`reui-data-grid`, `reui-event-calendar`, `reui-gantt`, `reui-cascader`, `reui-filters`). It holds the root and every part in the "every example uses" column. Its port goes first in its batch, on opus, and settles the family's API.
+  - **Parts**, the siblings in that column, are never ported alone: `Verdict: skip - part of reui-<family> (its main item carries it)`. For example data-grid-table, -scroll-area, -pagination and -column-header; every event-calendar view, its event, nav and content; gantt-bar, -nav and -view; cascader-item and -nav; filters-chip, -builder, -editors and -advanced.
+  - **Add-ons**, the "some examples add" column, are items over the core (`registryDependencies: [reui-<family>]`): data-grid-table-virtual, -table-dnd, -table-dnd-rows, -column-visibility, -column-filter and -cell-selection; cascader-footer, -columns and -virtual. The core's port may instead make one an option of the core. Then it says so, and that sibling becomes a part.
+  - **Internals** draw no markup and are never ported alone: `-types`, `-lib`, `-context`, `-i18n`, the markup-free `-dnd` (event-calendar, gantt and filters; data-grid-table-dnd and -dnd-rows draw tables and are add-ons), and by the same test `-recurrence`, `cascader-async`, `filters-draft`, `-operators`, `-query` and `-date`. Their verdict is `skip - internal of reui-<family>, carried by its port`. The core carries them as:
+    - types: options and plain hashes;
+    - lib, recurrence, query, operators and date: Ruby in the core, plus a module of its controller only for what runs in the browser;
+    - context: the controller's state;
+    - i18n: `t("community.reui_<family>.<key>", default:)`;
+    - dnd: the drag rule below;
+    - async: a `url:` the component loads (a Turbo frame).
+  - **Order.** Parts and internals are skips, so the plan's order does not matter for them. Add-ons need their core landed: cascader-footer and -columns (batch 4) come before cascader (batch 5), so hold them (`hold - needs reui-cascader`) or move cascader up. reui-filters names reui-cascader under `registryDependencies:`, and the data-grid and filters demos show reui-badge (`demoDependencies:`), which lands in n10-reui-00.
+- **npm dependencies:**
+  - **@tanstack/react-table:** Poetry's data table (`poetry_data_table`). Columns are `with_column(header, key:, sortable:)`, sort, filter and page are URL state through `State.from_params`, and rows are `selectable:`.
+    - What the data table has no seam for (column resize, pin, move and visibility, cell selection, expansion) is the item's controller over the rendered table, or is left out with a `Poetry gap:` line.
+    - Read astryx-component-table's sort, selection and expansion seams before writing a table controller.
+  - **@tanstack/react-virtual:** no virtualization. The server pages long data (the data table's pagination), and very long lists take `content-visibility: auto` on rows.
+  - **date-fns, @date-fns/tz:** Ruby on the server (`Date`, `ActiveSupport::TimeZone`, `I18n.l`). Calendar and timeline grids are computed in Ruby, as `kibo-ui-contribution-graph` computes its weeks.
+  - **@dnd-kit:** poetry-motion's drag behaviour behind its `draggable` controller (the @kibo-ui section's rule). The sorting and the landing are the item's controller, with 5px of travel, a landing slot, and "Move to" rows as the keyboard path (`astryx-template-kanban-board`).
+  - **shiki:** Poetry's CodeBlock, highlighted by rouge on the server. Notation comments are read in Ruby (`kibo-ui-code-block`'s `notation.rb`).
+  - **@base-ui/react, radix-ui:** Poetry's own popover, dropdown menu, context menu, scroll area, tooltip and dialog.
+  - **@headless-tree/core** (tree): Poetry's Tree.
+  - **react-day-picker** (date-selector): Poetry's Calendar and date picker.
+- **Page code in examples.** ReUI's examples drive a component from page state: Previous and Next, a "1 / 4" counter, a button disabled at the ends.
+  - Buttons are invoker commands (`command: "--next"`, `commandfor: <id>`). The component disables a command button that has nowhere to go.
+  - A readout is an element with `data-reui-<item>-for="<id>"`, the @kibo-ui page-control convention.
+  - The saved demo then runs with no script of its own.
+- **Demos.** Build each demo from the docs examples in page order (`content/docs/(components)/radix/<item>.mdx` names them; the code is `public/r/styles/radix-nova/c-<item>-N.json` in keenthemes/reui), each under its docs heading.
+  - A ReUI part an example shows that is not landed (the stepper's badges before reui-badge) is Poetry's component, with ReUI's size classes. Say so in the notes; it is not held.
+  - A state no example shows but a probe needs (a disabled step) may be one more section at the end, named in the notes.
+- **Shooting the original:** `cd <checkout> && bundle exec ruby orch/n10-reui-00/bin/shoot_reui.rb ITEM OUT.png WIDTH light|dark N [click:|hover:|focus:CSS] [press:KEY] [tab] [wait:S] [dump:CSS] [html]` for one preview. `bin/shoot_all.rb ITEM PREFIX WIDTH light|dark [html]` shoots every preview of a page in one browser; `bin/sheet.rb` makes a contact sheet.
+  - The theme is `localStorage.theme`, and the site defaults to dark in a headless browser.
+  - Previews are `[data-slot="preview"]` in page order, cropped to their first child (the example without its code).
+  - A sign-up dialog with a blurred backdrop appears after about 20 seconds, so both scripts hide fixed layers again before each picture.
+  - `bin/site_vars.rb` prints the site's tokens in both schemes.
+- **Traps met:**
+  - The Radix stepper docs page crashes (`React.Children.only`) when its fifth example scrolls into view, and the page empties. Shoot `base/stepper`: the Base UI page has the same classes. Expect this on other Radix pages with `asChild` examples.
+  - The docs headings are not always the examples' own. "Invert Light" previews c-badge-17 (warning-light) again, and the stepper's headings run one off ("Title & Bar" is the badge example). Port the example's code, show what its name says, and keep the page's heading.
+  - `--focus` is used by four badge variants and defined nowhere.
+  - `invert_outline` is background-coloured text on the background in light, invisible on reui.io too. It is ported as the original's.
+  - The original's ids repeat across every instance on a page (`stepper-tab-1`), and its `aria-controls` names panels no element carries. Ids come from `poetry_instance_id`.
+- **Copy:**
+  - an item replacing a Poetry primitive, with variant, size and radius axes (alert, number-field, autocomplete): `reui-badge`;
+  - a control with a value, change events, a form field, an own colour and a display-only mode (time-picker, color-picker, signature-pad): `reui-rating`;
+  - a compound whose examples arrange its parts freely, with tab or list semantics (timeline, scrollspy, tree, kanban, sortable): `reui-stepper`;
+  - a family's core: no port yet. The first one copies `reui-stepper`'s part helpers for its parts, and `kibo-ui-contribution-graph` for dates on the server.

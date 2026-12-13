@@ -1,0 +1,372 @@
+<%# The original's docs examples in its page order, each under its heading.
+    The raw sample colours are tokens (green-500 is success, gray-500 is
+    the muted foreground, white on a status fill is the background). The
+    Previous, Next and Back buttons move their stepper by command, and the
+    "1 / 4" counter names its stepper, so the page needs no script of its
+    own. The last section adds a disabled step, which the docs never show. %>
+<% marks = { completed: :check, loading: :"loader-circle" } %>
+<% numbers = [ 1, 2, 3, 4 ] %>
+<% four = [ "User Details", "Payment Info", "Auth OTP", "Preview Form" ] %>
+<% state_colors = "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=completed]:bg-success " \
+                  "data-[state=completed]:text-background data-[state=inactive]:text-muted-foreground" %>
+<% numbered = lambda do |stepper, steps, indicator_class: nil, separator_class: "group-data-[state=completed]/step:bg-primary", disabled: nil| %>
+  <%= stepper.nav do %>
+    <% steps.each do |step| %>
+      <%= stepper.item(step: step, disabled: step == disabled) do %>
+        <%= stepper.trigger do %>
+          <%= stepper.indicator(class: indicator_class) { step.to_s } %>
+        <% end %>
+        <% if step < steps.size %>
+          <%= stepper.separator(class: separator_class) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<% panels = lambda do |stepper, labels, panel_class: "text-sm", content_class: "flex w-full items-center justify-center"| %>
+  <%= stepper.panel(class: panel_class) do %>
+    <% labels.each.with_index(1) do |label, step| %>
+      <%= stepper.step_content(value: step, class: content_class) { label } %>
+    <% end %>
+  <% end %>
+<% end %>
+<div class="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-12 py-6">
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Default</h2>
+    <div class="flex w-full justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-default", class: "w-full max-w-md space-y-8") do |stepper| %>
+        <% numbered.call(stepper, numbers) %>
+        <% panels.call(stepper, numbers.map { |step| "Step #{step} content" }) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">States</h2>
+    <div class="flex w-full justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-states", class: "w-full max-w-md space-y-8") do |stepper| %>
+        <% numbered.call(stepper, numbers, indicator_class: state_colors, separator_class: "group-data-[state=completed]/step:bg-success") %>
+        <% panels.call(stepper, numbers.map { |step| "Step #{step} content" }) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Indicators</h2>
+    <div class="flex w-full justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-indicators", indicators: marks, class: "w-full max-w-md") do |stepper| %>
+        <%= stepper.nav(class: "mb-5") do %>
+          <% [ 1, 2, 3 ].each do |step| %>
+            <%= stepper.item(step: step, loading: step == 2) do %>
+              <%= stepper.trigger do %>
+                <%= stepper.indicator(class: "size-5 border-2 data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground " \
+                                             "data-[state=completed]:border-success data-[state=completed]:bg-success data-[state=completed]:text-background " \
+                                             "data-[state=inactive]:border-muted") do %>
+                  <span class="hidden size-1.5 rounded-full bg-primary-foreground group-data-[state=active]/step:block"></span>
+                  <span class="sr-only"><%= step %></span>
+                <% end %>
+              <% end %>
+              <% if step < 3 %>
+                <%= stepper.separator(class: "group-data-[state=completed]/step:bg-success") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% panels.call(stepper, [ 1, 2, 3 ].map { |step| "Step #{step} content" }) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Controlled</h2>
+    <div class="flex w-full justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-controlled", class: "w-full max-w-md space-y-8") do |stepper| %>
+        <% numbered.call(stepper, numbers, indicator_class: state_colors, separator_class: "group-data-[state=completed]/step:bg-success") %>
+        <% panels.call(stepper, numbers.map { |step| "Step #{step} content" }) %>
+        <div class="flex items-center justify-between gap-2.5">
+          <%= poetry_button(variant: :outline, command: "--previous", commandfor: "reui-stepper-controlled") { "Previous" } %>
+          <%= poetry_button(variant: :outline, command: "--next", commandfor: "reui-stepper-controlled") { "Next" } %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Progress</h2>
+    <div class="flex w-full justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-progress", indicators: marks, class: "w-full max-w-md space-y-8") do |stepper| %>
+        <%= stepper.nav do %>
+          <% [ 1, 2, 3 ].each do |step| %>
+            <%= stepper.item(step: step, class: "relative flex-1 items-start") do %>
+              <%= stepper.trigger(class: "flex flex-col gap-2.5") do %>
+                <%= stepper.indicator { step.to_s } %>
+                <%= stepper.title { "Step #{step}" } %>
+              <% end %>
+              <% if step < 3 %>
+                <%= stepper.separator(class: "absolute inset-x-0 top-3 left-[calc(50%+0.875rem)] m-0 group-data-[state=completed]/step:bg-primary " \
+                                             "group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem+0.225rem)] " \
+                                             "group-data-[orientation=horizontal]/stepper-nav:flex-none") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% panels.call(stepper, [ 1, 2, 3 ].map { |step| "Step Step #{step} content" }, content_class: "flex items-center justify-center") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Title</h2>
+    <div class="flex w-full justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-title", indicators: marks, class: "w-full max-w-lg space-y-8") do |stepper| %>
+        <%= stepper.nav(class: "gap-3") do %>
+          <% four.each.with_index(1) do |title, step| %>
+            <%= stepper.item(step: step, class: "relative flex-1 items-start") do %>
+              <%= stepper.trigger(class: "flex grow flex-col items-start justify-center gap-3") do %>
+                <%= stepper.indicator { step.to_s } %>
+                <%= stepper.title(class: "text-start font-semibold group-data-[state=inactive]/step:text-muted-foreground") { title } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% panels.call(stepper, four.map { |title| "#{title} content" }, content_class: "flex items-center justify-center") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Title &amp; Bar</h2>
+    <div class="flex w-full justify-center">
+      <% bar_steps = [ [ "User Details", :"book-user" ], [ "Payment Info", :"credit-card" ], [ "Auth OTP", :lock ] ] %>
+      <%= reui_stepper(value: 2, id: "reui-stepper-status", indicators: marks, class: "w-full max-w-xl space-y-8") do |stepper| %>
+        <%= stepper.nav(class: "gap-3") do %>
+          <% bar_steps.each.with_index(1) do |(title, icon), step| %>
+            <%= stepper.item(step: step, class: "relative flex-1 items-start") do %>
+              <%= stepper.trigger(class: "flex grow flex-col items-start justify-center gap-2.5") do %>
+                <%= stepper.indicator(class: "size-8 border-2 data-[state=completed]:bg-success data-[state=completed]:text-background " \
+                                             "data-[state=inactive]:border-border data-[state=inactive]:bg-transparent data-[state=inactive]:text-muted-foreground") do %>
+                  <%= poetry_icon(name: icon, class: "size-4") %>
+                <% end %>
+                <div class="flex flex-col items-start gap-1">
+                  <div class="text-[10px] font-semibold text-muted-foreground uppercase">Step <%= step %></div>
+                  <%= stepper.title(class: "text-start text-base font-semibold group-data-[state=inactive]/step:text-muted-foreground") { title } %>
+                  <div>
+                    <%= poetry_badge(variant: :secondary, class: "hidden h-4.5 min-w-4.5 gap-1 rounded-sm border-primary/10 bg-primary/10 px-1 py-0.25 text-[0.625rem] " \
+                                                               "leading-none text-primary dark:border-primary/25 dark:bg-primary/15 group-data-[state=active]/step:inline-flex") { "In Progress" } %>
+                    <%= poetry_badge(variant: :success, class: "hidden h-4.5 min-w-4.5 gap-1 rounded-sm border-success/15 px-1 py-0.25 text-[0.625rem] leading-none " \
+                                                             "dark:border-success/25 group-data-[state=completed]/step:inline-flex") { "Completed" } %>
+                    <%= poetry_badge(variant: :secondary, class: "hidden h-4.5 min-w-4.5 gap-1 rounded-sm px-1 py-0.25 text-[0.625rem] leading-none " \
+                                                               "text-muted-foreground group-data-[state=inactive]/step:inline-flex") { "Pending" } %>
+                  </div>
+                </div>
+              <% end %>
+              <% if step < bar_steps.size %>
+                <%= stepper.separator(class: "absolute inset-x-0 start-9 top-4 m-0 group-data-[state=completed]/step:bg-success " \
+                                             "group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem)] " \
+                                             "group-data-[orientation=horizontal]/stepper-nav:flex-none") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% panels.call(stepper, bar_steps.map { |(title, _)| "#{title} content" }, content_class: "flex items-center justify-center") %>
+        <div class="flex items-center justify-between gap-2.5">
+          <%= poetry_button(variant: :outline, command: "--previous", commandfor: "reui-stepper-status") { "Previous" } %>
+          <%= poetry_button(variant: :outline, command: "--next", commandfor: "reui-stepper-status") { "Next" } %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Title &amp; Status</h2>
+    <div class="flex w-full justify-center">
+      <% described = [ [ "Account", "Create your account" ], [ "Profile", "Set up your profile" ], [ "Complete", "Review and finish" ] ] %>
+      <%= reui_stepper(value: 2, id: "reui-stepper-described", indicators: marks, class: "w-full max-w-md space-y-8") do |stepper| %>
+        <%= stepper.nav do %>
+          <% described.each.with_index(1) do |(title, words), step| %>
+            <%= stepper.item(step: step, class: "relative flex-1 items-start") do %>
+              <%= stepper.trigger(class: "flex flex-col gap-2.5") do %>
+                <%= stepper.indicator { step.to_s } %>
+                <%= stepper.title { title } %>
+                <%= stepper.description { words } %>
+              <% end %>
+              <% if step < described.size %>
+                <%= stepper.separator(class: "absolute inset-x-0 top-2.5 left-[calc(50%+0.875rem)] m-0 group-data-[state=completed]/step:bg-primary " \
+                                             "group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem+0.225rem)] " \
+                                             "group-data-[orientation=horizontal]/stepper-nav:flex-none") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% panels.call(stepper, described.map { |(title, _)| "#{title} content" }, content_class: "flex items-center justify-center") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Title &amp; Description</h2>
+    <div class="flex w-full justify-center">
+      <% three = [ "Account", "Profile", "Review" ] %>
+      <%= reui_stepper(value: 2, id: "reui-stepper-inline", indicators: marks, class: "w-full max-w-md space-y-8") do |stepper| %>
+        <%= stepper.nav do %>
+          <% three.each.with_index(1) do |title, step| %>
+            <%= stepper.item(step: step, class: "relative") do %>
+              <%= stepper.trigger(class: "flex justify-start gap-1.5") do %>
+                <%= stepper.indicator { step.to_s } %>
+                <%= stepper.title { title } %>
+              <% end %>
+              <% if step < three.size %>
+                <%= stepper.separator(class: "group-data-[state=completed]/step:bg-primary md:mx-2.5") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% panels.call(stepper, three.map { |title| "#{title} content" }, content_class: "flex items-center justify-center") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Inline Title</h2>
+    <div class="flex w-full justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-inline-described", indicators: marks, class: "w-full max-w-lg space-y-8") do |stepper| %>
+        <%# Three steps that cannot shrink: a phone scrolls them sideways. %>
+        <div class="overflow-x-auto py-1" tabindex="0" role="region" aria-label="Inline Title steps">
+          <%= stepper.nav do %>
+            <% [ 1, 2, 3 ].each do |step| %>
+              <%= stepper.item(step: step, class: "relative") do %>
+                <%= stepper.trigger(class: "flex justify-start gap-1.5") do %>
+                  <%= stepper.indicator { step.to_s } %>
+                  <div class="flex flex-col items-start gap-0.5">
+                    <%= stepper.title { "Step #{step}" } %>
+                    <%= stepper.description { "Description" } %>
+                  </div>
+                <% end %>
+                <% if step < 3 %>
+                  <%= stepper.separator(class: "md:mx-2.5") %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+        <% panels.call(stepper, [ 1, 2, 3 ].map { |step| "Step #{step} content" }, content_class: "flex items-center justify-center") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Inline Title &amp; Description</h2>
+    <div class="flex w-full justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-lines", class: "w-full max-w-lg space-y-8") do |stepper| %>
+        <%= stepper.nav(class: "mb-10 gap-5") do %>
+          <% four.each.with_index(1) do |title, step| %>
+            <%= stepper.item(step: step, class: "relative flex-1 items-start") do %>
+              <%= stepper.trigger(class: "flex grow flex-col items-start justify-center gap-3.5") do %>
+                <%= stepper.indicator(class: "h-1 w-full rounded-full bg-border data-[state=active]:bg-primary data-[state=completed]:bg-primary") do %>
+                  <span class="sr-only"><%= step %></span>
+                <% end %>
+                <%= stepper.title(class: "text-start font-semibold group-data-[state=inactive]/step:text-muted-foreground") { title } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% panels.call(stepper, four.map { |title| "#{title} content" }, content_class: "flex items-center justify-center") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Vertical</h2>
+    <div class="flex w-full justify-center">
+      <div class="w-full max-w-md">
+        <%= reui_stepper(value: 1, id: "reui-stepper-bar") do |stepper| %>
+          <%= stepper.nav do %>
+            <% numbers.each do |step| %>
+              <%= stepper.item(step: step, class: "flex-1 overflow-hidden transition-all duration-300 first:rounded-s-full last:rounded-e-full") do %>
+                <%= stepper.trigger(class: "w-full flex-col items-start gap-2") do %>
+                  <%= stepper.indicator(class: "h-2 w-full rounded-none! bg-border") do %>
+                    <span class="sr-only"><%= step %></span>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <div class="flex items-center justify-between gap-2.5 py-1">
+            <%= poetry_button(variant: :link, command: "--previous", commandfor: "reui-stepper-bar", disabled: true, class: "px-0 disabled:opacity-0") do |button| %>
+              <% button.with_leading { poetry_icon(name: :"arrow-left", class: "size-4") } %>
+              Back
+            <% end %>
+            <div class="text-sm font-medium">
+              <span class="text-foreground" data-reui-stepper-for="reui-stepper-bar">1</span>
+              <span class="text-muted-foreground/60">/ <%= numbers.size %></span>
+            </div>
+          </div>
+          <% panels.call(stepper, numbers.map { |step| "Step #{step} content" }, panel_class: "py-6 text-sm") %>
+          <div class="flex items-center justify-end gap-2.5">
+            <%= poetry_button(variant: :outline, command: "--next", commandfor: "reui-stepper-bar") { "Next" } %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Vertical Title</h2>
+    <div class="flex items-center justify-center">
+      <% review = [ [ "Account", "Create your account" ], [ "Profile", "Set up your profile" ], [ "Review", "Confirm your details" ] ] %>
+      <%= reui_stepper(value: 2, id: "reui-stepper-vertical-described", orientation: :vertical, indicators: marks,
+                       class: "flex flex-col items-center justify-center gap-10") do |stepper| %>
+        <%= stepper.nav do %>
+          <% review.each.with_index(1) do |(title, words), step| %>
+            <%= stepper.item(step: step, class: "relative items-start not-last:flex-1") do %>
+              <%= stepper.trigger(class: "items-start gap-2.5 pb-12 last:pb-0") do %>
+                <%= stepper.indicator(class: "data-[state=completed]:bg-success data-[state=completed]:text-background") { step.to_s } %>
+                <div class="mt-0.5 text-left">
+                  <%= stepper.title { title } %>
+                  <%= stepper.description { words } %>
+                </div>
+              <% end %>
+              <% if step < review.size %>
+                <%= stepper.separator(class: "absolute inset-y-0 top-7 left-3 -order-1 m-0 -translate-x-1/2 group-data-[state=completed]/step:bg-success " \
+                                             "group-data-[orientation=vertical]/stepper-nav:h-[calc(100%-2rem)]") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% panels.call(stepper, review.map { |(title, _)| "#{title} content" }, panel_class: "w-56 text-center text-sm", content_class: nil) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Vertical Title &amp; Description</h2>
+    <div class="flex items-center justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-vertical", orientation: :vertical, indicators: marks,
+                       class: "flex flex-col items-center justify-center gap-10") do |stepper| %>
+        <%= stepper.nav do %>
+          <% [ 1, 2, 3 ].each do |step| %>
+            <%= stepper.item(step: step, loading: step == 2) do %>
+              <%= stepper.trigger do %>
+                <%= stepper.indicator(class: "data-[state=completed]:bg-success data-[state=completed]:text-background") { step.to_s } %>
+              <% end %>
+              <% if step < 3 %>
+                <%= stepper.separator(class: "group-data-[state=completed]/step:bg-success") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% panels.call(stepper, [ 1, 2, 3 ].map { |step| "Step #{step} content" }, panel_class: "w-56 text-center text-sm", content_class: nil) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Disabled step</h2>
+    <div class="flex w-full justify-center">
+      <%= reui_stepper(value: 2, id: "reui-stepper-disabled", class: "w-full max-w-md space-y-8") do |stepper| %>
+        <% numbered.call(stepper, numbers, disabled: 3) %>
+        <% panels.call(stepper, numbers.map { |step| "Step #{step} content" }) %>
+      <% end %>
+    </div>
+  </section>
+</div>

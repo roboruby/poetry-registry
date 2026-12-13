@@ -1,0 +1,69 @@
+name: reui-stepper
+type: registry:component
+title: Stepper
+description: Numbered steps as tabs over the current step's panel, horizontal or vertical, each step completed, active or inactive by the current one, with titles, descriptions, separators and icons in place of the number.
+docs: >-
+  reui_stepper(value: 2) do |stepper| ... end renders the steps from the
+  parts the block writes: stepper.nav (the tablist) holding a
+  stepper.item(step:) for each step, and inside each item its
+  stepper.trigger (the tab button), stepper.indicator (the round badge, the
+  number as its block), stepper.separator, stepper.title and
+  stepper.description; then stepper.panel holding a
+  stepper.step_content(value:) for each step, only the current one shown.
+  Every part takes class:, merged after its own. value: is the current
+  step: an item before it reads data-state="completed" (or with
+  completed: true), on it "active", after it "inactive", on the item and on
+  its trigger, indicator, separator, title and description, so classes such
+  as group-data-[state=completed]/step:bg-primary or
+  data-[state=active]:bg-primary style a part by its step. disabled: true
+  on an item keeps its tab from being chosen; loading: true marks the
+  current step data-loading. orientation: :vertical stacks the steps.
+  indicators: { completed: :check, loading: :"loader-circle" } puts a view
+  in place of an indicator's children for each state named (completed,
+  active, inactive, loading): a Lucide name draws a 14px icon, the loading
+  one spinning; markup is used as given. A click, Enter or Space on a tab
+  makes its step current; the arrows move focus along the tabs and Home and
+  End go to the ends, without choosing. A person's pick updates
+  data-community--reui-stepper-value-value and dispatches
+  community--reui-stepper:change with detail { value }; a value written by
+  a script or a morph repaints with no event. Give the stepper an id: and a
+  button command: "--next" or "--previous" with commandfor: that id moves
+  it one step (and is disabled where there is no step to go to); an element
+  with data-reui-stepper-for: that id shows the current step. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/reui_stepper_controller.js.
+css: |
+  /* Adapted from ReUI's stepper (MIT, Copyright (c) 2025 Keenthemes Inc),
+     https://github.com/keenthemes/reui. An indicator holds its children
+     and a view for each state its stepper's indicators name. The view for
+     the indicator's state shows (the loading one while its step loads),
+     and the children step aside while a view stands in for them, still
+     read to a screen reader so the tab keeps its name. */
+  [data-slot="reui-stepper-indicator-view"] {
+    display: none;
+  }
+  [data-slot="reui-stepper-indicator"][data-loading] > [data-slot="reui-stepper-indicator-view"][data-view="loading"],
+  [data-slot="reui-stepper-indicator"][data-state="completed"]:not([data-loading]:has(> [data-view="loading"])) > [data-slot="reui-stepper-indicator-view"][data-view="completed"],
+  [data-slot="reui-stepper-indicator"][data-state="active"]:not([data-loading]:has(> [data-view="loading"])) > [data-slot="reui-stepper-indicator-view"][data-view="active"],
+  [data-slot="reui-stepper-indicator"][data-state="inactive"] > [data-slot="reui-stepper-indicator-view"][data-view="inactive"] {
+    display: block;
+  }
+  [data-slot="reui-stepper-indicator"][data-loading]:has(> [data-view="loading"]) > [data-slot="reui-stepper-indicator-children"],
+  [data-slot="reui-stepper-indicator"][data-state="completed"]:has(> [data-view="completed"]) > [data-slot="reui-stepper-indicator-children"],
+  [data-slot="reui-stepper-indicator"][data-state="active"]:has(> [data-view="active"]) > [data-slot="reui-stepper-indicator-children"],
+  [data-slot="reui-stepper-indicator"][data-state="inactive"]:has(> [data-view="inactive"]) > [data-slot="reui-stepper-indicator-children"] {
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+source:
+  registry: "@reui"
+  item: stepper
+  url: https://reui.io/r/styles/radix-vega/stepper.json
+  sha256: 37a4ee110fa57b1ef3cb47f595acdcc30a0b285c303b8c36e3082ad29066d392
+  repository: keenthemes/reui
+  license: MIT
+  copyright: Copyright (c) 2025 Keenthemes Inc
