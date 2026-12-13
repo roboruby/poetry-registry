@@ -1,0 +1,214 @@
+<%# poetry:block title="Product Detail" description="One product's page in two columns: a 4:5 hero picture over a grid of six thumbnails that choose it, beside a sticky column with the name, the star rating, the sale price, the description, Glaze and Finish segmented controls, a quantity stepper, Add to Cart and Buy it now, and three collapsible sections (Composition, Delivery & Returns, Dimensions). On a phone the gallery sits above the column." keywords="product, product page, product detail, shop, store, ecommerce, cart, add to cart, buy, checkout, gallery, thumbnails, variants, quantity, stepper, price, sale, rating, stars, collapsible, sticky" %>
+<%# Adapted from Astryx's template-product-detail (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the product below with
+    your own, put your own pictures where the placeholders are, and replace
+    the data-action on Add to Cart and Buy it now with your own. It fills
+    its container's height and scrolls inside it: render it in a box that
+    has one. The page's toaster shows its toasts.
+
+    Locals: id (unique on the page; "product-detail" by default). %>
+<%
+  id = local_assigns.fetch(:id, "product-detail")
+
+  # The pictures: the registry's grey placeholder. Put your own addresses
+  # in each src. A thumbnail shows its picture in the hero; the first is
+  # chosen when the page loads.
+  placeholder = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+  pictures = Array.new(6) { |index| { src: placeholder, label: "Product image #{index + 1}" } }
+
+  product = {
+    name: "Solstice Mug & Plate Set",
+    price: 89.0,
+    compare_at: 119.0,
+    rating: 4.3,
+    rating_count: 128,
+    description: "A hand-thrown mug and plate set that brings quiet warmth to every meal. The mug sits easy in the hand with a generous 12 oz capacity, while the 8-inch plate works for everything from toast to tapas. Each piece is kiln-fired at 2,300°F for a finish that resists chips and stains. Subtle variations in the reactive glaze mean no two sets are exactly alike. Dishwasher and microwave safe."
+  }
+
+  glazes = [
+    { value: "snow", label: "Snow" },
+    { value: "sage", label: "Sage" },
+    { value: "charcoal", label: "Charcoal" }
+  ]
+  finishes = [
+    { value: "matte", label: "Matte" },
+    { value: "satin", label: "Satin" },
+    { value: "speckled", label: "Speckled" }
+  ]
+  glaze = "snow"
+  finish = "matte"
+
+  # The quantity the stepper starts at and its bounds.
+  quantity = 1
+  quantity_min = 1
+  quantity_max = 10
+
+  # The sections under the buttons, a collapsible each; the ones in
+  # open_sections start open.
+  sections = [
+    { value: "composition", title: "Composition",
+      body: "High-fire stoneware clay, wheel-thrown and trimmed by hand. Reactive glaze applied by dipping — color pools and breaks naturally over the clay body. Lead-free and food-safe. Unglazed foot ring reveals the raw clay underneath. Each piece is bisque-fired, glazed, then fired again to cone 10 in a gas reduction kiln." },
+    { value: "delivery", title: "Delivery & Returns",
+      body: "Free shipping on all ceramics orders over $75. Each piece is individually wrapped in recycled kraft paper and cushioned for transit. Returns accepted within 30 days — items must be unused and in original packaging. Replacement pieces available individually." },
+    { value: "dimensions", title: "Dimensions",
+      body: "Mug height: 9.5 cm / 3.75 in. Mug diameter: 8.5 cm / 3.35 in. Capacity: 350 ml / 12 oz. Plate diameter: 20 cm / 8 in. Plate height: 2 cm / 0.75 in. Weight: 680 g / 1.5 lb (set)." }
+  ]
+  open_sections = [ "composition" ]
+
+  # What each toast says. They stand for an action you wire. Add to Cart's
+  # words take the quantity and the glaze chosen when it is pressed.
+  cart_words = "Demo: %{quantity} × #{product[:name]} (%{glaze}) would be added to the cart here"
+  toasts = {
+    "add-to-cart" => format(cart_words, quantity:, glaze: glazes.find { _1[:value] == glaze }[:label]),
+    "buy-now" => "Demo: checkout for #{product[:name]} would start here"
+  }
+
+  # --- the pieces the page shares --------------------------------------------
+
+  controller = "community--astryx-template-product-detail"
+  key = "astryx_template_product_detail"
+  nonce = begin
+    content_security_policy_nonce if respond_to?(:content_security_policy_nonce) && try(:request)
+  rescue StandardError
+    nil
+  end
+
+  icon = ->(name, css = nil) { poetry_icon(name: name, class: [ "astryx-component-icon-sm", css ].compact.join(" ")) }
+  money = ->(amount) { number_to_currency(amount, precision: 2) }
+
+  # Filled stars for the rounded rating, outlined ones for the rest, then
+  # the rating and its count.
+  stars = lambda do
+    filled = product[:rating].round
+    astryx_component_h_stack(gap: 1, v_align: :center) do
+      safe_join([
+        *Array.new(filled) { icon.(:star, "astryx-template-product-detail-star-filled") },
+        *Array.new(5 - filled) { icon.(:star) },
+        astryx_component_text(color: :secondary) { "#{product[:rating]} (#{number_with_delimiter(product[:rating_count])})" }
+      ])
+    end
+  end
+
+  # The hero shows the picture whose thumbnail is chosen: one rule for
+  # each picture, scoped to the gallery the style sits in. A picture's
+  # name is "picture-<n>", so the rules need no quotes.
+  picture_name = ->(index) { "picture-#{index + 1}" }
+  hero_rules = pictures.each_index.map do |index|
+    ":scope:has(.astryx-template-product-detail-thumbs input[value=#{picture_name.(index)}]:checked) " \
+      "[data-astryx-template-product-detail-hero=#{picture_name.(index)}] { display: block; }"
+  end
+
+  thumbnail = lambda do |picture, index|
+    poetry_aspect_ratio(ratio: "1", class: "astryx-component-aspect-ratio-cover") do
+      astryx_component_selectable_card(label: picture[:label], type: :radio, name: "#{id}-picture", value: picture_name.(index),
+                                       selected: index.zero?, detached: true, variant: :transparent, padding: 0) do
+        tag.img(src: picture[:src], alt: picture[:label], class: "astryx-template-product-detail-thumb")
+      end
+    end
+  end
+
+  # A labelled segmented control, hugging its segments at the column's start.
+  # The controller reads the glaze's choice for Add to Cart's words.
+  choice = lambda do |label, options, value, target = nil|
+    astryx_component_v_stack(gap: 2, data: target ? { "#{controller}-target": target } : {}) do
+      safe_join([
+        astryx_component_text(type: :label) { label },
+        astryx_component_v_stack(h_align: :start) do
+          astryx_component_segmented_control(label: label, value: value) do |control|
+            options.each { control.item(value: _1[:value], label: _1[:label]) }
+            nil
+          end
+        end
+      ])
+    end
+  end
+
+  step_button = lambda do |label, glyph, target, disabled|
+    poetry_button(variant: :ghost, size: :icon, label: label, aria: { disabled: ("true" if disabled) }.compact,
+                  data: { action: "#{controller}##{target}", "#{controller}-target": target }) { icon.(glyph) }
+  end
+
+  divider = -> { poetry_separator(decorative: false) }
+
+  # The sections, a rule above and below each.
+  section_rows = lambda do |group|
+    safe_join([
+      divider.(),
+      *sections.flat_map do |section|
+        heading = astryx_component_heading(level: 3, accessibility_level: 2) { section[:title] }
+        [ group.collapsible(value: section[:value], label: heading) { astryx_component_text { section[:body] } }, divider.() ]
+      end
+    ])
+  end
+%>
+<%= tag.div(class: "astryx-template-product-detail astryx-component-button astryx-component-icon astryx-component-badge astryx-component-divider astryx-component-aspect-ratio flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-product-detail", controller: controller,
+                    action: "community--astryx-component-number-input:change->#{controller}#follow",
+                    "#{controller}-id-value": id, "#{controller}-quantity-value": quantity,
+                    "#{controller}-min-value": quantity_min, "#{controller}-max-value": quantity_max,
+                    "#{controller}-glazes-value": glazes.to_h { [ _1[:value], _1[:label] ] }.to_json,
+                    "#{controller}-cart-words-value": cart_words }) do %>
+  <%= astryx_component_layout(height: :fill, content_width: 1200) do %>
+    <%= astryx_component_layout_content(padding: 6) do %>
+      <%= astryx_component_grid(columns: { min_width: 320, max: 2, repeat: :fit }, gap: 5) do %>
+        <%# The gallery: the chosen picture over the thumbnails that choose it. %>
+        <%= astryx_component_v_stack(gap: 3, class: "astryx-template-product-detail-gallery") do %>
+          <%= tag.style("@scope {\n#{hero_rules.join("\n")}\n}", nonce:) %>
+          <%= poetry_aspect_ratio(ratio: "4/5", class: "astryx-component-aspect-ratio-cover") do %>
+            <% pictures.each_with_index do |picture, index| %>
+              <%= tag.img(src: picture[:src], alt: product[:name], class: "astryx-template-product-detail-hero",
+                          data: { "#{key.dasherize}-hero": picture_name.(index) }) %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_grid(columns: 3, gap: 2, class: "astryx-template-product-detail-thumbs") do %>
+            <% pictures.each_with_index do |picture, index| %>
+              <%= thumbnail.(picture, index) %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%# The product, held in view as the gallery scrolls. %>
+        <%= astryx_component_v_stack(gap: 5, class: "astryx-template-product-detail-info") do %>
+          <%= astryx_component_v_stack(gap: 2) do %>
+            <%= astryx_component_text(type: :display_2, as: :h1) { product[:name] } %>
+            <%= stars.() %>
+            <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+              <%= astryx_component_text(type: :large, weight: :bold) { money.(product[:price]) } %>
+              <%= astryx_component_text(color: :secondary, strikethrough: true) { money.(product[:compare_at]) } %>
+              <%= poetry_badge(variant: :destructive) { tag.span("Sale", class: "astryx-component-badge-label") } %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_text(type: :large, weight: :normal) { product[:description] } %>
+          <%= choice.("Glaze", glazes, glaze, "glaze") %>
+          <%= choice.("Finish", finishes, finish) %>
+          <%= astryx_component_v_stack(gap: 2) do %>
+            <%= astryx_component_text(type: :label) { "Quantity" } %>
+            <%= astryx_component_h_stack(gap: 1, v_align: :center) do %>
+              <%= step_button.("Decrease quantity", :minus, "decrease", quantity <= quantity_min) %>
+              <%= astryx_component_center(class: "w-25") do %>
+                <%= astryx_component_number_input(id: "#{id}-quantity", name: "quantity", label: "Quantity", label_hidden: true,
+                                                  value: quantity, min: quantity_min, max: quantity_max, integer_only: true, class: "w-full") %>
+              <% end %>
+              <%= step_button.("Increase quantity", :plus, "increase", quantity >= quantity_max) %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_v_stack(gap: 2) do %>
+            <%= poetry_button(size: :lg, data: { action: "#{controller}#cart" }) { "Add to Cart" } %>
+            <%= poetry_button(variant: :secondary, size: :lg, data: { action: "#{controller}#toast", "#{key.dasherize}-toast": "buy-now" }) { "Buy it now" } %>
+          <% end %>
+          <%= astryx_component_collapsible_group(type: :multiple, value: open_sections) { |group| section_rows.(group) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% toasts.each do |name, words| %>
+    <%= tag.template(id: "#{id}-toast-#{name}") do %>
+      <%= poetry_toast(data: { "#{key.dasherize}-toast-key": "#{id}-#{name}" }) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

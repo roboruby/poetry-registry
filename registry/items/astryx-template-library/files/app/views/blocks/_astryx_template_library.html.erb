@@ -1,0 +1,201 @@
+<%# poetry:block title="Card Grid" description="A searchable library of uniform cards, each a 16:9 picture over a name and a line of description, grouped under category headings. A search field narrows them as you type, a row of category toggles shows one category (the ones that do not fit fold into a +N menu), and a sort menu orders them A-Z, Z-A or newest first. No match says so." keywords="library, catalog, cards, grid, search, filter, categories, toggle buttons, sort, browse, collection, directory" %>
+<%# Adapted from Astryx's template-library (MIT, Copyright (c) 2026 Meta
+    Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the categories and
+    the items below with your own, each item's category being one of the
+    categories. Every card is drawn once, in its category's section; the
+    search, the category toggles and the sort menu hide, show and reorder
+    them in the browser. It fills its container's height and its content
+    scrolls inside it: render it in a box that has one.
+
+    Locals: id (unique on the page; "library" by default). %>
+<%
+  id = local_assigns.fetch(:id, "library")
+  controller = "community--astryx-template-library"
+
+  title = "Library"
+  search_label = "Search"
+  search_placeholder = "Search..."
+  filter_label = "Filter by category"
+  # The overflow menu's button: %{count} is the number of hidden toggles.
+  more = "+%{count}"
+  empty = "No results found."
+
+  # The toggle that shows every category, then the categories in the
+  # order their sections stand.
+  all = "All"
+  categories = %w[Layout Forms Navigation Feedback Data]
+
+  # The sort menu's orders: A-Z and Z-A by name, Newest by id, highest
+  # first. The first is the order on load.
+  sorts = %w[A-Z Z-A Newest]
+  sort = sorts.first
+
+  # A soft grey picture with a frame mark, drawn inline so nothing loads:
+  # every card shows it until you give it a picture's address.
+  placeholder = "data:image/svg+xml," + ERB::Util.url_encode(
+    %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">) +
+    %(<rect width="400" height="300" fill="#808080" fill-opacity="0.12"/>) +
+    %(<g transform="translate(200 150)" fill="none" stroke="#808080" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">) +
+    %(<rect x="-44" y="-44" width="88" height="88" rx="16"/>) +
+    %(<circle cx="18" cy="-18" r="2.5" fill="#808080" fill-opacity="0.55" stroke="none"/>) +
+    %(<path d="M-34 30 L-8 0 L10 18 L20 8 L34 24"/></g></svg>)
+  )
+
+  # The items. id orders Newest; image is the card's picture.
+  items = [
+    { id: 1, name: "Stack", description: "Vertical and horizontal stack layouts with configurable gap and alignment.", category: "Layout" },
+    { id: 2, name: "Grid", description: "Responsive grid container with auto-fit columns and gap control.", category: "Layout" },
+    { id: 3, name: "Card", description: "Surface container with optional padding, border, and shadow variants.", category: "Layout" },
+    { id: 4, name: "Center", description: "Centers its child both horizontally and vertically.", category: "Layout" },
+    { id: 5, name: "Section", description: "Semantic page section with optional heading and divider.", category: "Layout" },
+    { id: 6, name: "Collapsible", description: "Expandable region with animated height transition.", category: "Layout" },
+    { id: 7, name: "TextInput", description: "Single-line text field with label, placeholder, and validation states.", category: "Forms" },
+    { id: 8, name: "TextArea", description: "Multi-line text field with auto-resize and character count.", category: "Forms" },
+    { id: 9, name: "CheckboxInput", description: "Checkbox with label, indeterminate state, and group support.", category: "Forms" },
+    { id: 10, name: "RadioList", description: "Group of radio buttons with accessible fieldset wrapper.", category: "Forms" },
+    { id: 11, name: "Switch", description: "Toggle switch for binary on/off settings.", category: "Forms" },
+    { id: 12, name: "Selector", description: "Dropdown or inline option selector with single and multi-select modes.", category: "Forms" },
+    { id: 13, name: "TabList", description: "Horizontal tab navigation with underline indicator and keyboard support.", category: "Navigation" },
+    { id: 14, name: "TopNav", description: "Application top bar with logo, nav links, and action slots.", category: "Navigation" },
+    { id: 15, name: "SideNav", description: "Vertical sidebar navigation with collapsible groups and active states.", category: "Navigation" },
+    { id: 16, name: "Breadcrumbs", description: "Path trail navigation with separator and truncation support.", category: "Navigation" },
+    { id: 17, name: "Pagination", description: "Page navigation with prev/next controls and page count display.", category: "Navigation" },
+    { id: 18, name: "MobileNav", description: "Slide-out navigation drawer for mobile viewports.", category: "Navigation" },
+    { id: 19, name: "Badge", description: "Compact label for status, count, or category with semantic color variants.", category: "Feedback" },
+    { id: 20, name: "Banner", description: "Full-width alert bar for info, success, warning, and error messages.", category: "Feedback" },
+    { id: 21, name: "Spinner", description: "Animated loading indicator with size and color variants.", category: "Feedback" },
+    { id: 22, name: "ProgressBar", description: "Horizontal bar indicating task completion percentage.", category: "Feedback" },
+    { id: 23, name: "StatusDot", description: "Small dot indicator for presence, health, or pipeline status.", category: "Feedback" },
+    { id: 24, name: "Tooltip", description: "Contextual label that appears on hover with configurable placement.", category: "Feedback" },
+    { id: 25, name: "Table", description: "Feature-rich data table with sorting, selection, and column resizing.", category: "Data" },
+    { id: 26, name: "Avatar", description: "User profile image with fallback initials and status dot support.", category: "Data" },
+    { id: 27, name: "Skeleton", description: "Pulsing placeholder for loading states matching content shapes.", category: "Data" },
+    { id: 28, name: "HoverCard", description: "Rich popover that appears on hover with arbitrary content.", category: "Data" },
+    { id: 29, name: "PowerSearch", description: "Command-palette style search with grouped results and keyboard nav.", category: "Data" },
+    { id: 30, name: "Typeahead", description: "Autocomplete input with async suggestion loading and selection.", category: "Data" }
+  ].map { |item| { image: placeholder, **item } }
+
+  # On load every section shows, its cards A-Z by name, letter case aside,
+  # as the browser's sort compares them.
+  sections = categories.map { |category| [ category, items.select { _1[:category] == category }.sort_by { _1[:name].downcase } ] }
+
+  target = ->(name) { { "#{controller}-target": name } }
+
+  # One card: the picture, then the name and the description.
+  card = lambda do |item|
+    poetry_card(class: "astryx-component-card-padding-0",
+                data: { **target.("card"), astryx_template_library_id: item[:id], astryx_template_library_name: item[:name],
+                        astryx_template_library_description: item[:description] }) do
+      safe_join([
+        poetry_aspect_ratio(ratio: "16/9", class: "astryx-component-aspect-ratio-cover") { tag.img(src: item[:image], alt: item[:name]) },
+        astryx_component_section(variant: :transparent, padding: 4) do
+          astryx_component_v_stack(gap: 1) do
+            safe_join([
+              astryx_component_heading(level: 3) { item[:name] },
+              astryx_component_text(type: :body, size: :sm, color: :secondary) { item[:description] }
+            ])
+          end
+        end
+      ])
+    end
+  end
+
+  # One category toggle, in the toggle button restyle at the large size.
+  toggle = lambda do |category|
+    poetry_toggle(size: :lg, pressed: category == all, label: category, data: { value: category }) do
+      tag.span(category, class: "astryx-component-toggle-button-label", data: { text: category })
+    end
+  end
+
+  menu_panel = "astryx-component-dropdown-menu astryx-template-library-menu"
+  # The overflow button's words before the row is measured: its widest,
+  # every toggle hidden, so the row keeps room for any count.
+  widest = format(more, count: categories.size + 1)
+  chevron = -> { poetry_icon(name: :"chevron-down") }
+
+  actions = [
+    "input->#{controller}#search",
+    "community--astryx-component-toggle-button-group:change->#{controller}#filter",
+    "poetry:menu:select->#{controller}#choose",
+    "community--astryx-component-overflow-list:overflow-change->#{controller}#overflowed",
+    "turbo:morph-element->#{controller}#morphed"
+  ].join(" ")
+%>
+<%= tag.div(id: id, class: "astryx-template-library astryx-component-button astryx-component-icon astryx-component-toggle-button astryx-component-dropdown-menu " \
+                           "astryx-component-card astryx-component-aspect-ratio astryx-component-divider flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-library", controller:, action: actions, "#{controller}-all-value": all, "#{controller}-sort-value": sort,
+                    "#{controller}-more-value": more }) do %>
+  <%= astryx_component_layout(height: :fill) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(divider: true, padding: 6) do %>
+        <%= astryx_component_heading(level: 1) { title } %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content(padding: 6) do %>
+      <%= astryx_component_v_stack(gap: 6) do %>
+        <%= astryx_component_v_stack(gap: 4) do %>
+          <%= astryx_component_text_input(id: "#{id}-search", label: search_label, label_hidden: true, placeholder: search_placeholder,
+                                          start_icon: :search, size: :lg, data: target.("search")) %>
+
+          <%# The category toggles, one value among them, and the sort menu at the row's end. %>
+          <%= astryx_component_h_stack(v_align: :center, gap: 4) do %>
+            <%= astryx_component_stack_item(size: :fill) do %>
+              <%= astryx_component_v_stack do %>
+                <%# The toggle button group's root, with its own controller and look, round an overflow list of the toggles. %>
+                <%= tag.div(role: "group", aria: { label: filter_label }, class: "astryx-component-toggle-button-group",
+                            data: { slot: "astryx-template-library-filters", type: "single", orientation: "horizontal",
+                                    controller: "community--astryx-component-toggle-button-group", **target.("filters") }) do %>
+                  <%= astryx_component_overflow_list(gap: 1, behavior: :observe_parent, id: "#{id}-filters") do |list| %>
+                    <% [ all, *categories ].each do |category| %>
+                      <% list.item { toggle.(category) } %>
+                    <% end %>
+                    <% list.with_overflow do %>
+                      <%= poetry_dropdown_menu(id: "#{id}-more", align: :start, content_class: menu_panel) do |menu| %>
+                        <%# The count is drawn from an attribute, so the row's words stay the same at every width. %>
+                        <% menu.with_trigger(variant: :ghost, size: :lg, label: widest) do %><%= tag.span(class: "astryx-template-library-count", data: { **target.("count"), astryx_template_library_count: widest }) %><%= chevron.() %><% end %>
+                        <% [ all, *categories ].each_with_index do |category, index| %>
+                          <% menu.with_item(**list.row_attributes(index).merge("data-astryx-template-library-category" => category)) { category } %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+            <%= poetry_dropdown_menu(id: "#{id}-sort", align: :start, content_class: menu_panel) do |menu| %>
+              <% menu.with_trigger(variant: :secondary, size: :lg) do %><%= tag.span(sort, data: target.("sortLabel")) %><%= chevron.() %><% end %>
+              <% sorts.each do |order| %>
+                <% menu.with_item(data: { astryx_template_library_sort: order }) { order } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%# No match: the message alone, in place of the sections. %>
+        <%= astryx_component_center(hidden: true, data: target.("empty")) do %>
+          <%= astryx_component_text(type: :supporting, color: :secondary) { empty } %>
+        <% end %>
+
+        <%# The sections, one for each category, each a rule, a heading and the grid of its cards. %>
+        <%= astryx_component_v_stack(gap: 6, data: target.("results")) do %>
+          <% sections.each do |category, cards| %>
+            <%= astryx_component_v_stack(gap: 6, data: { **target.("section"), astryx_template_library_category: category }) do %>
+              <%= poetry_separator(decorative: false) %>
+              <%= astryx_component_v_stack(gap: 6) do %>
+                <%= astryx_component_heading(level: 2) { category } %>
+                <%= astryx_component_grid(columns: { min_width: 320, max: 6 }, gap: 4, data: target.("grid")) do %>
+                  <%= safe_join(cards.map { card.(_1) }) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

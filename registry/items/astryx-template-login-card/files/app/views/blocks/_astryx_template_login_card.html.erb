@@ -1,0 +1,142 @@
+<%# poetry:block title="Login Card" description="A sign-in page: the product's mark and name over a centred card holding Welcome back, the email and password, a full-width Login, a divider, Apple and Google sign-in and a sign-up link, with the terms line under the card. Login with a field empty shows the password's error and a Forgot password link; typing a new password clears them." keywords="login, log in, sign in, signin, auth, authentication, password, email, credentials, social login, oauth, apple, google, card, form, forgot password, sign up" %>
+<%# Adapted from Astryx's template-login-card (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the words and the
+    links below with your own, point login_url at the route the form
+    posts to (its fields post under session[...]), and give each provider
+    button its own action. It takes its content's height and at least the
+    height of a box that has one: put it in your page's main. The page's
+    toaster shows its toasts.
+
+    Locals: id (unique on the page; "login-card" by default). %>
+<%
+  id = local_assigns.fetch(:id, "login-card")
+
+  # Where the form posts session[email] and session[password]. While it is
+  # nil, Login plays the original's demo: with a field empty it fails at
+  # once; with both filled it is busy for two seconds, then fails.
+  login_url = nil
+
+  product = "Product Inc."
+  heading = "Welcome back"
+  subheading = "Sign in to your account"
+  email = { label: "Email", placeholder: "name@company.com" }
+  password = { label: "Password", placeholder: "Enter your password" }
+  login_label = "Login"
+
+  # What a failed sign-in shows: the password's error, and under it a link.
+  failure = "Incorrect password. Try again."
+  forgot = { label: "Forgot password?", href: "#" }
+
+  divider_label = "Or continue with"
+
+  # A provider button shows its toast (key is the original's uniqueID):
+  # replace its data-action with the call that starts that sign-in.
+  providers = [
+    { key: "sign-in-apple", label: "Login with Apple", mark: :apple, toast: "Demo: Apple sign-in would start here" },
+    { key: "sign-in-google", label: "Login with Google", mark: :google, toast: "Demo: Google sign-in would start here" }
+  ]
+
+  sign_up = { before: "Don't have an account?", label: "Sign up", href: "#" }
+  terms = { before: "By clicking continue, you agree to our", between: "and", after: ".",
+            links: [ { label: "Terms of Service", href: "#" }, { label: "Privacy Policy", href: "#" } ] }
+
+  # --- the pieces the page shares ---------------------------------------------
+
+  controller = "community--astryx-template-login-card"
+
+  # The providers' 16px marks: Apple's glyph in the text colour, Google's
+  # G in its own four colours (a logo, kept as the original draws it).
+  mark = lambda do |name|
+    paths =
+      if name == :apple
+        [ { d: "M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" } ]
+      else
+        [ { d: "M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z", fill: "#4285F4" },
+          { d: "M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z", fill: "#34A853" },
+          { d: "M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z", fill: "#FBBC05" },
+          { d: "M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z", fill: "#EA4335" } ]
+      end
+    tag.svg(safe_join(paths.map { |path| tag.path(**path) }), "viewBox" => "0 0 24 24", fill: "currentColor", width: 16, height: 16,
+                                                              class: "size-4", aria: { hidden: true }, focusable: "false")
+  end
+
+  provider_button = lambda do |provider|
+    poetry_button(variant: :secondary, size: :lg, data: { action: "#{controller}#toast", astryx_template_login_card_toast: provider[:key] }) do |button|
+      button.with_leading { mark.(provider[:mark]) }
+      provider[:label]
+    end
+  end
+
+  link = ->(entry) { astryx_component_link(href: entry[:href], type: :supporting) { entry[:label] } }
+%>
+<%= astryx_component_center(axis: :both, padding: 6, as: :section,
+                            class: "astryx-template-login-card astryx-component-button astryx-component-icon astryx-component-card astryx-component-divider min-h-full w-full min-w-0 bg-muted dark:bg-background",
+                            aria: { labelledby: "#{id}-heading" },
+                            data: { slot: "astryx-template-login-card", controller: controller,
+                                    action: "submit->#{controller}#submit input->#{controller}#typed turbo:submit-end->#{controller}#ended",
+                                    "#{controller}-id-value": id, "#{controller}-demo-value": login_url.nil?,
+                                    "#{controller}-message-value": failure }) do %>
+  <%= astryx_component_v_stack(gap: 4, h_align: :center, class: "w-full max-w-100") do %>
+    <%= astryx_component_v_stack(gap: 2, h_align: :center) do %>
+      <%= poetry_icon(name: :box, class: "astryx-component-icon-lg") %>
+      <%= astryx_component_text(weight: :bold, size: :lg) { product } %>
+    <% end %>
+
+    <%= poetry_card(class: "astryx-component-card-padding-8 w-full") do %>
+      <%= astryx_component_v_stack(gap: 4, h_align: :stretch) do %>
+        <%= astryx_component_v_stack(gap: 1, h_align: :center) do %>
+          <%= astryx_component_text(as: :h1, size: :xl, weight: :semibold, id: "#{id}-heading") { heading } %>
+          <%= astryx_component_text(color: :secondary, size: :sm) { subheading } %>
+        <% end %>
+
+        <%= form_with(url: login_url || "#", method: :post, id: "#{id}-form", class: "contents") do %>
+          <%= astryx_component_v_stack(gap: 2) do %>
+            <%= astryx_component_text_input(id: "#{id}-email", name: "session[email]", label: email[:label], label_hidden: true, type: :email,
+                                            placeholder: email[:placeholder], size: :lg, autocomplete: "username") %>
+            <%= astryx_component_v_stack(gap: 1) do %>
+              <%= astryx_component_text_input(id: "#{id}-password", name: "session[password]", label: password[:label], label_hidden: true, type: :password,
+                                              placeholder: password[:placeholder], size: :lg, autocomplete: "current-password", live_status: true) %>
+              <%= astryx_component_v_stack(h_align: :end, hidden: true, data: { "#{controller}-target": "forgot" }) do %>
+                <%= astryx_component_link(href: forgot[:href], size: :sm, color: :secondary, type: :supporting) { forgot[:label] } %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= poetry_button(type: :submit, size: :lg, data: { "#{controller}-target": "login" }) { login_label } %>
+          <%# The busy look the controller copies onto Login while it waits. %>
+          <%= tag.template(data: { "#{controller}-target": "busy" }) do %>
+            <%= poetry_button(type: :submit, size: :lg, loading: true) { login_label } %>
+          <% end %>
+        <% end %>
+
+        <%= poetry_field_separator { divider_label } %>
+
+        <%= astryx_component_v_stack(gap: 3, h_align: :stretch) do %>
+          <%= safe_join(providers.map { provider_button.(_1) }) %>
+        <% end %>
+
+        <%= astryx_component_v_stack(h_align: :center) do %>
+          <%= astryx_component_text(type: :supporting, color: :secondary) do %>
+            <%= sign_up[:before] %> <%= link.(sign_up) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_v_stack(h_align: :center, class: "w-full") do %>
+      <%= astryx_component_text(type: :supporting, color: :secondary, justify: :center) do %>
+        <%= terms[:before] %> <%= link.(terms[:links].first) %> <%= terms[:between] %> <%= link.(terms[:links].last) %><%= terms[:after] %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% providers.each do |provider| %>
+    <%= tag.template(id: "#{id}-toast-#{provider[:key]}") do %>
+      <%= poetry_toast(data: { astryx_template_login_card_toast_key: "#{id}-#{provider[:key]}" }) { |toast| toast.with_title { provider[:toast] } } %>
+    <% end %>
+  <% end %>
+<% end %>

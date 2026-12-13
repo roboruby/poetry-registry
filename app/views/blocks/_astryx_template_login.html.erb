@@ -1,0 +1,72 @@
+<%# poetry:block title="Basic Login" description="A minimal sign-in page: the product's mark and name over a centred card holding Sign in, the email and password and a full-width Sign in button. Sign in with a field empty shows an error banner above the fields; with both filled the button is busy for two seconds." keywords="login, log in, sign in, signin, auth, authentication, password, email, credentials, card, form, banner, error" %>
+<%# Adapted from Astryx's template-login (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the words below with
+    your own and point login_url at the route the form posts to (its
+    fields post under session[...]). It takes its content's height and at
+    least the height of a box that has one: put it in your page's main.
+
+    Locals: id (unique on the page; "login" by default). %>
+<%
+  id = local_assigns.fetch(:id, "login")
+
+  # Where the form posts session[email] and session[password]. While it is
+  # nil, Sign in plays the original's demo: with a field empty it shows the
+  # banner; with both filled it is busy for two seconds, then ready again.
+  login_url = nil
+
+  product = "Product Inc."
+  heading = "Sign in"
+  subheading = "Enter your credentials to continue"
+  email = { label: "Email", placeholder: "you@example.com" }
+  password = { label: "Password", placeholder: "Enter your password" }
+  submit_label = "Sign in"
+
+  # The banner shown above the fields when either one is empty.
+  failure = "Please enter both email and password."
+
+  controller = "community--astryx-template-login"
+%>
+<%= astryx_component_center(axis: :both, padding: 6, as: :section,
+                            class: "astryx-template-login astryx-component-button astryx-component-icon astryx-component-card min-h-full w-full min-w-0 bg-muted dark:bg-background",
+                            aria: { labelledby: "#{id}-heading" },
+                            data: { slot: "astryx-template-login", controller: controller,
+                                    action: "submit->#{controller}#submit turbo:submit-end->#{controller}#ended",
+                                    "#{controller}-id-value": id, "#{controller}-demo-value": login_url.nil? }) do %>
+  <%= astryx_component_v_stack(gap: 4, h_align: :center, class: "w-full max-w-100") do %>
+    <%= astryx_component_v_stack(gap: 2, h_align: :center) do %>
+      <%= poetry_icon(name: :box, class: "astryx-component-icon-lg") %>
+      <%= astryx_component_text(weight: :bold, size: :lg) { product } %>
+    <% end %>
+
+    <%= poetry_card(class: "astryx-component-card-padding-8 w-full") do %>
+      <%= astryx_component_v_stack(gap: 4, h_align: :stretch) do %>
+        <%= astryx_component_v_stack(gap: 1, h_align: :center) do %>
+          <%= astryx_component_text(as: :h1, size: :xl, weight: :semibold, id: "#{id}-heading") { heading } %>
+          <%= astryx_component_text(color: :secondary, size: :sm, justify: :center) { subheading } %>
+        <% end %>
+
+        <%= form_with(url: login_url || "#", method: :post, id: "#{id}-form", class: "contents") do %>
+          <%# Drawn once; the controller shows it while a field is empty. %>
+          <%= astryx_component_v_stack(h_align: :stretch, hidden: true, data: { "#{controller}-target": "banner" }) do %>
+            <%= astryx_component_banner(status: :error, title: failure, container: :card) %>
+          <% end %>
+
+          <%= astryx_component_text_input(id: "#{id}-email", name: "session[email]", label: email[:label], type: :email,
+                                          placeholder: email[:placeholder], size: :lg, autocomplete: "username") %>
+          <%= astryx_component_text_input(id: "#{id}-password", name: "session[password]", label: password[:label], type: :password,
+                                          placeholder: password[:placeholder], size: :lg, autocomplete: "current-password") %>
+
+          <%= poetry_button(type: :submit, size: :lg, data: { "#{controller}-target": "submit" }) { submit_label } %>
+          <%# The busy look the controller copies onto Sign in while it waits. %>
+          <%= tag.template(data: { "#{controller}-target": "busy" }) do %>
+            <%= poetry_button(type: :submit, size: :lg, loading: true) { submit_label } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

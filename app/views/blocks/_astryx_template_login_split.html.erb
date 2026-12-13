@@ -1,0 +1,172 @@
+<%# poetry:block title="Login Split" description="A sign-in page in two panes: the product's mark and name over Welcome back, the email and password, a full-width Login, a divider, Apple and Google sign-in and a sign-up link on one side, a cover picture on the other, with the terms line under the card. Login with a field empty shows the password's error and a Forgot your password link; with both filled it waits, then shows a signed-in state. The cover moves above the form when the card is narrow." keywords="login, log in, sign in, signin, auth, authentication, password, email, credentials, social login, oauth, apple, google, split, two column, cover image, form, forgot password, sign up" %>
+<%# Adapted from Astryx's template-login-split (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the words, the links
+    and the three pictures below with your own, point login_url at the
+    route the form posts to (its fields post under session[...]), and give
+    each provider button its own action. It takes its content's height and
+    at least the height of a box that has one: put it in your page's main.
+    The page's toaster shows its toasts.
+
+    Locals: id (unique on the page; "login-split" by default). %>
+<%
+  id = local_assigns.fetch(:id, "login-split")
+
+  # Where the form posts session[email] and session[password]. While it is
+  # nil, Login plays the original's demo: with a field empty it fails at
+  # once; with both filled it is busy for two seconds, then shows the
+  # signed-in state.
+  login_url = nil
+
+  product = "Product Inc."
+  heading = "Welcome back"
+  subheading = "Login to your Product Inc. account"
+  email = { label: "Email", placeholder: "name@company.com" }
+  password = { label: "Password", placeholder: "Enter your password" }
+  login_label = "Login"
+
+  # What a failed sign-in shows: the password's error, and under it a link.
+  failure = "Incorrect password. Try again."
+  forgot = { label: "Forgot your password?", href: "#" }
+
+  # What a signed-in visitor sees in place of the form.
+  signed_in = { title: "You're signed in", description: "Redirecting to your dashboard…" }
+
+  divider_label = "Or continue with"
+
+  # The pictures: grey placeholders, as the original ships them. Replace
+  # each with your own address.
+  placeholder = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+  cover = { src: placeholder, alt: "Two people working at a desk" }
+  apple_logo = placeholder
+  google_logo = placeholder
+
+  # A provider button shows its toast (key is the original's uniqueID):
+  # replace its data-action with the call that starts that sign-in.
+  providers = [
+    { key: "sign-in-apple", label: "Apple", logo: apple_logo, toast: "Demo: Apple sign-in would start here" },
+    { key: "sign-in-google", label: "Google", logo: google_logo, toast: "Demo: Google sign-in would start here" }
+  ]
+
+  sign_up = { before: "Don't have an account?", label: "Sign up", href: "#" }
+  terms = { before: "By clicking continue, you agree to our", between: "and", after: ".",
+            links: [ { label: "Terms of Service", href: "#" }, { label: "Privacy Policy", href: "#" } ] }
+
+  # --- the pieces the page shares ---------------------------------------------
+
+  controller = "community--astryx-template-login-split"
+  # The cover is drawn twice, since it holds no ids and no controls: one
+  # copy above the form, shown only when the card is narrow, and one
+  # beside it, shown only when it is wide. The block's css swaps them.
+  cover_picture = lambda do |position|
+    tag.div(class: "astryx-template-login-split-cover astryx-template-login-split-cover-#{position} h-full w-full") do
+      poetry_card(class: "astryx-component-card-transparent astryx-component-card-padding-0 h-full w-full overflow-clip") do
+        tag.img(src: cover[:src], alt: cover[:alt], class: "h-full w-full object-cover")
+      end
+    end
+  end
+
+  provider_button = lambda do |provider|
+    poetry_button(variant: :secondary, size: :lg, data: { action: "#{controller}#toast", astryx_template_login_split_toast: provider[:key] }) do |button|
+      button.with_leading { tag.img(src: provider[:logo], alt: "", width: 16, height: 16, class: "size-4") }
+      provider[:label]
+    end
+  end
+
+  link = ->(entry) { astryx_component_link(href: entry[:href], type: :supporting) { entry[:label] } }
+%>
+<%= astryx_component_center(axis: :both, padding: 6, as: :section,
+                            class: "astryx-template-login-split astryx-component-button astryx-component-icon astryx-component-card astryx-component-divider astryx-component-empty-state min-h-full w-full min-w-0 bg-muted dark:bg-background",
+                            aria: { labelledby: "#{id}-heading" },
+                            data: { slot: "astryx-template-login-split", controller: controller,
+                                    action: "submit->#{controller}#submit input->#{controller}#typed turbo:submit-end->#{controller}#ended",
+                                    "#{controller}-id-value": id, "#{controller}-demo-value": login_url.nil?,
+                                    "#{controller}-message-value": failure }) do %>
+  <%= astryx_component_v_stack(gap: 4, class: "w-full") do %>
+    <div class="mx-auto w-full max-w-250">
+      <%= poetry_card(class: "astryx-component-card-padding-0 w-full") do %>
+        <div class="astryx-template-login-split-frame w-full">
+          <%= astryx_component_grid(columns: { min_width: 240, repeat: :fit }, gap: 8, align: :stretch, class: "astryx-template-login-split-grid p-8") do %>
+            <%= cover_picture.(:narrow) %>
+
+            <%= astryx_component_section(variant: :transparent, padding: 0, class: "h-full") do %>
+              <%= astryx_component_v_stack(gap: 4, class: "h-full") do %>
+                <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+                  <%= poetry_icon(name: :"layout-grid") %>
+                  <%= astryx_component_text(weight: :bold) { product } %>
+                <% end %>
+
+                <%= astryx_component_stack_item(size: :fill) do %>
+                  <%= astryx_component_center(axis: :vertical, class: "h-full") do %>
+                    <%= astryx_component_v_stack(gap: 4, h_align: :stretch, class: "w-full", data: { "#{controller}-target": "form" }) do %>
+                      <%= astryx_component_v_stack(gap: 1) do %>
+                        <%= astryx_component_text(as: :h1, type: :display_1, id: "#{id}-heading") { heading } %>
+                        <%= astryx_component_text(color: :secondary, size: :sm) { subheading } %>
+                      <% end %>
+
+                      <%= form_with(url: login_url || "#", method: :post, id: "#{id}-form", class: "contents") do %>
+                        <%= astryx_component_v_stack(gap: 2) do %>
+                          <%= astryx_component_text_input(id: "#{id}-email", name: "session[email]", label: email[:label], label_hidden: true, type: :email,
+                                                          placeholder: email[:placeholder], size: :lg, autocomplete: "username") %>
+                          <%= astryx_component_v_stack(gap: 1) do %>
+                            <%= astryx_component_text_input(id: "#{id}-password", name: "session[password]", label: password[:label], label_hidden: true, type: :password,
+                                                            placeholder: password[:placeholder], size: :lg, autocomplete: "current-password", live_status: true) %>
+                            <%= astryx_component_v_stack(h_align: :end, hidden: true, data: { "#{controller}-target": "forgot" }) do %>
+                              <%= astryx_component_link(href: forgot[:href], size: :sm, color: :secondary, type: :supporting) { forgot[:label] } %>
+                            <% end %>
+                          <% end %>
+                        <% end %>
+
+                        <%= poetry_button(type: :submit, size: :lg, data: { "#{controller}-target": "login" }) { login_label } %>
+                        <%# The busy look the controller copies onto Login while it waits. %>
+                        <%= tag.template(data: { "#{controller}-target": "busy" }) do %>
+                          <%= poetry_button(type: :submit, size: :lg, loading: true) { login_label } %>
+                        <% end %>
+                      <% end %>
+
+                      <%= poetry_field_separator { divider_label } %>
+
+                      <%= astryx_component_grid(columns: 2, gap: 3, justify: :stretch) do %>
+                        <%= safe_join(providers.map { provider_button.(_1) }) %>
+                      <% end %>
+                    <% end %>
+
+                    <%# The signed-in state: drawn once, shown in place of the form. %>
+                    <%= tag.div(class: "w-full", hidden: true, data: { "#{controller}-target": "success" }) do %>
+                      <%= poetry_empty(title_tag: :h1, class: "w-full") do |empty| %>
+                        <% empty.with_media { poetry_icon(name: :"circle-check", class: "astryx-component-icon-lg") } %>
+                        <% empty.with_title { signed_in[:title] } %>
+                        <% empty.with_description { signed_in[:description] } %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+
+                <%= astryx_component_text(type: :supporting, color: :secondary, data: { "#{controller}-target": "signup" }) do %>
+                  <%= sign_up[:before] %> <%= link.(sign_up) %>
+                <% end %>
+              <% end %>
+            <% end %>
+
+            <%= cover_picture.(:wide) %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <%= astryx_component_v_stack(h_align: :center, class: "w-full") do %>
+      <%= astryx_component_text(type: :supporting, color: :secondary, justify: :center) do %>
+        <%= terms[:before] %> <%= link.(terms[:links].first) %> <%= terms[:between] %> <%= link.(terms[:links].last) %><%= terms[:after] %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% providers.each do |provider| %>
+    <%= tag.template(id: "#{id}-toast-#{provider[:key]}") do %>
+      <%= poetry_toast(data: { astryx_template_login_split_toast_key: "#{id}-#{provider[:key]}" }) { |toast| toast.with_title { provider[:toast] } } %>
+    <% end %>
+  <% end %>
+<% end %>

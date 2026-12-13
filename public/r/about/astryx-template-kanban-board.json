@@ -1,0 +1,67 @@
+{
+  "name": "astryx-template-kanban-board",
+  "type": "registry:block",
+  "title": "Kanban Board",
+  "description": "Horizontal lanes of draggable cards where the column itself is the status, so drag and drop between lanes is the state change. Fixed columns, variable-height cards.",
+  "registryDependencies": [
+    "astryx-component-section",
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-toolbar",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-heading",
+    "astryx-component-text",
+    "astryx-component-badge",
+    "astryx-component-selector",
+    "astryx-component-divider",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-card",
+    "astryx-component-status-dot",
+    "astryx-component-info-tip",
+    "astryx-component-empty-state",
+    "astryx-component-more-menu",
+    "astryx-component-toast",
+    "badge",
+    "button",
+    "card",
+    "empty",
+    "icon",
+    "separator",
+    "toast"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "3e74980e618d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-kanban-board",
+      "url": "https://astryx.atmeta.com/shadcn/template-kanban-board.json",
+      "sha256": "938bb38db79dc6360eaf210714b2b9816e816daac0b22a4dc71e40e01d9126e4",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-kanban-board.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's sprint board, framed at a fixed height as a page would give it, with the toaster its toasts land in. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_kanban_board\", id: \"kanban-board\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_kanban_board_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_kanban_board_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_kanban_board.html.erb",
+      "target": "app/views/blocks/_astryx_template_kanban_board.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the lanes (each one's title, status dot, info tip and empty words), the priorities, the cards and the sprints at the top of app/views/blocks/_astryx_template_kanban_board.html.erb with your own, and give each demo control its own action: Sort, Filter, Search and Add task carry a data-action, and a card menu's Open and Assign to me rows a data-astryx-template-kanban-board-toast read from poetry:menu:select. Render it inside a box with a height, render \"blocks/astryx_template_kanban_board\", id: \"kanban-board\" (unique on the page): it fills that height, as the original fills the window. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The header is a layout header holding astryx_component_toolbar (label \"Board actions\"): the title, an h3 read as the page's level 1, and a badge counting every card; the Sprint selector, a strong rule, Sort, Filter and Search, and the primary Add task. Each lane is a muted card holding a layout: a ruled header with the status dot, the lane's heading (an h4 read as level 2), an info tip and the count, over a content region that scrolls its cards. A card is an Astryx card with the reference and priority badges, a \"Work item actions\" more menu (Open, Assign to me, then Move to each other lane), the title (an h4 read as level 3), the description cut at two lines and the dates. Drag: a press on a card, not on its menu button, lifts it once a mouse or pen travels 5px, or after a finger holds 500ms (a finger that moves 10px first scrolls the board instead); a copy follows the pointer with the high shadow while the card hides in its lane, a landing slot of its height shows in the lane under the pointer, and letting go over a lane drops it there; anywhere else it goes back. Move to keeps the card's place in the board's one order of cards. Either way the lane counts follow, each card's menu offers the other lanes, and the block dispatches community--astryx-template-kanban-board:move with { id, column, index } (the card's id from the data, its new lane and its place there) for the page to keep; the root carries data-dragging while a card is in hand. A lane with no card shows its compact empty state. When the block's own width is under 768px a container query stacks the lanes at full width and the board scrolls down; from 768px they sit side by side, 300px wide, and the board scrolls across. Its landmarks are a section's: the board is a region named by the title, a keyboard stop, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_kanban_board_controller.js (identifier community--astryx-template-kanban-board) for the drag, the moves and the demo toasts. From the original's registry/template-kanban-board/page.jsx as @astryxdesign/cli 0.7.23 ships it."
+}

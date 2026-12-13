@@ -1,0 +1,184 @@
+name: astryx-template-kanban-board
+type: registry:block
+title: Kanban Board
+description: "Horizontal lanes of draggable cards where the column itself is the status, so drag and drop between lanes is the state change. Fixed columns, variable-height cards."
+registryDependencies:
+  - astryx-component-section
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-toolbar
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-badge
+  - astryx-component-selector
+  - astryx-component-divider
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-card
+  - astryx-component-status-dot
+  - astryx-component-info-tip
+  - astryx-component-empty-state
+  - astryx-component-more-menu
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the lanes (each one's
+  title, status dot, info tip and empty words), the priorities, the cards
+  and the sprints at the top of
+  app/views/blocks/_astryx_template_kanban_board.html.erb with your own, and
+  give each demo control its own action: Sort, Filter, Search and Add task
+  carry a data-action, and a card menu's Open and Assign to me rows a
+  data-astryx-template-kanban-board-toast read from poetry:menu:select. Render
+  it inside a box with a height, render "blocks/astryx_template_kanban_board",
+  id: "kanban-board" (unique on the page): it fills that height, as the
+  original fills the window. The page's poetry_toaster(class:
+  "astryx-component-toast astryx-component-button", position:
+  :"bottom-right", limit: 5, hotkey: "F6") shows its toasts. The header is a
+  layout header holding astryx_component_toolbar (label "Board actions"):
+  the title, an h3 read as the page's level 1, and a badge counting every
+  card; the Sprint selector, a strong rule, Sort, Filter and Search, and the
+  primary Add task. Each lane is a muted card holding a layout: a ruled
+  header with the status dot, the lane's heading (an h4 read as level 2), an
+  info tip and the count, over a content region that scrolls its cards. A
+  card is an Astryx card with the reference and priority badges, a "Work item
+  actions" more menu (Open, Assign to me, then Move to each other lane), the
+  title (an h4 read as level 3), the description cut at two lines and the
+  dates. Drag: a press on a card, not on its menu button, lifts it once a
+  mouse or pen travels 5px, or after a finger holds 500ms (a finger that
+  moves 10px first scrolls the board instead); a copy follows the pointer
+  with the high shadow while the card hides in its lane, a landing slot of
+  its height shows in the lane under the pointer, and letting go over a lane
+  drops it there; anywhere else it goes back. Move to keeps the card's place
+  in the board's one order of cards. Either way the lane counts follow, each
+  card's menu offers the other lanes, and the block dispatches
+  community--astryx-template-kanban-board:move with { id, column, index }
+  (the card's id from the data, its new lane and its place there) for the
+  page to keep; the root carries data-dragging while a card is in hand. A
+  lane with no card shows its compact empty state. When the block's own
+  width is under 768px a container query stacks the lanes at full width and
+  the board scrolls down; from 768px they sit side by side, 300px wide, and
+  the board scrolls across. Its landmarks are a section's: the board is a
+  region named by the title, a keyboard stop, and nothing is role="main"
+  (put the block in your page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_kanban_board_controller.js
+  (identifier community--astryx-template-kanban-board) for the drag, the
+  moves and the demo toasts. From the original's
+  registry/template-kanban-board/page.jsx as @astryxdesign/cli 0.7.23 ships
+  it.
+css: |
+  /* Adapted from Astryx's template-kanban-board (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-kanban-board/
+     page.jsx (its StyleX rules) as @astryxdesign/cli 0.7.23 ships it. The
+     page's section is its own size container, so the lanes follow the
+     block's width, not the window's. */
+  .astryx-template-kanban-board-page {
+    container-type: inline-size;
+    container-name: astryx-template-kanban-board;
+  }
+
+  /* The header: a 200px sprint selector and a strong rule 4px short of
+     the row at each end. */
+  .astryx-template-kanban-board-sprint {
+    width: 200px;
+    max-width: 100%;
+  }
+  .astryx-template-kanban-board-rule {
+    height: auto;
+    margin-block: calc(var(--spacing) * 1);
+    align-self: stretch;
+  }
+
+  /* The board: lanes stacked at full width, the board scrolling down;
+     from 768px side by side at 300px, the board scrolling across and each
+     lane scrolling its own cards. */
+  .astryx-template-kanban-board-board {
+    box-sizing: border-box;
+    height: 100%;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: calc(var(--spacing) * 4);
+  }
+  .astryx-template-kanban-board-board:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .astryx-template-kanban-board-lane {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+  }
+  @container astryx-template-kanban-board (min-width: 768px) {
+    .astryx-template-kanban-board-board {
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .astryx-template-kanban-board-lane {
+      flex-basis: 300px;
+      height: 100%;
+    }
+  }
+
+  /* A lane shows its empty state, 40px above and below, while it holds
+     no card but the carried one and no landing slot. */
+  .astryx-template-kanban-board-empty {
+    padding-block: calc(var(--spacing) * 10);
+  }
+  .astryx-template-kanban-board-lane:has(.astryx-template-kanban-board-card:not([data-carried]), .astryx-template-kanban-board-slot) .astryx-template-kanban-board-empty,
+  .astryx-template-kanban-board-list:not(:has(> *)) {
+    display: none;
+  }
+
+  /* A card: grabbed anywhere but its menu, raised to the medium shadow
+     on hover over 120ms; hidden in its lane while carried. */
+  .astryx-template-kanban-board-card {
+    flex-shrink: 0;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    transition: box-shadow 120ms ease;
+  }
+  @media (hover: hover) {
+    .astryx-template-kanban-board-card:hover {
+      --astryx-component-card-elevation: 0 1px 2px var(--astryx-component-card-ink), 0 2px 12px var(--astryx-component-card-ink);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-template-kanban-board-card {
+      transition: none;
+    }
+  }
+  .astryx-template-kanban-board-card[data-carried] {
+    display: none;
+  }
+
+  /* The copy in hand, at the card's width, following the pointer above
+     everything; and the slot it would land in, the card's height in a
+     fill one step deeper than the lane's. */
+  .astryx-template-kanban-board-floating {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    margin: 0;
+    pointer-events: none;
+    cursor: grabbing;
+    transition: none;
+  }
+  .astryx-template-kanban-board-slot {
+    flex-shrink: 0;
+    border-radius: var(--radius-xl);
+    background-color: color-mix(in oklab, var(--muted), var(--foreground) 6%);
+  }
+source:
+  registry: "@astryx"
+  item: template-kanban-board
+  url: https://astryx.atmeta.com/shadcn/template-kanban-board.json
+  sha256: 938bb38db79dc6360eaf210714b2b9816e816daac0b22a4dc71e40e01d9126e4
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -1,0 +1,175 @@
+<%# poetry:block title="Login SSO" description="A two-step sign-in on a picture: one centred card asks for a work email first, then branches on its domain. A known domain shows its identity provider (avatar, the email in a muted card, Continue with the provider); any other address falls back to a password step with its error and a Forgot password link. Use a different email goes back." keywords="login, log in, sign in, signin, sso, single sign-on, identity provider, idp, saml, oidc, work email, email first, progressive, two-step, password, fallback, auth, authentication, forgot password, request access" %>
+<%# Adapted from Astryx's template-login-sso (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the words, the
+    picture, the providers and the links below with your own, point
+    login_url at the route the password step posts to (its fields post
+    under session[...]), and give Continue with <provider> its own action.
+    It takes its content's height and at least the height of a box that
+    has one: put it in your page's main.
+
+    Locals: id (unique on the page; "login-sso" by default). %>
+<%
+  id = local_assigns.fetch(:id, "login-sso")
+
+  # Where the password step posts session[email] and session[password].
+  # While it is nil, Sign in plays the original's demo: with the password
+  # empty it fails at once; filled, it is busy for two seconds, then fails.
+  login_url = nil
+
+  # The page's picture, drawn behind the card and cropped to fill the
+  # page: the registry's grey placeholder. Put your own address here.
+  background_url = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+
+  # The email step. Sign in and Continue with SSO both continue, and only
+  # once the email is a valid address.
+  heading = "Welcome back"
+  subheading = "Enter your details to sign in to your account"
+  email = { label: "Work email", placeholder: "you@company.com" }
+  password = { label: "Password", placeholder: "Password" }
+  trouble = { label: "Having trouble signing in?", href: "#" }
+  sign_in_label = "Sign in"
+  divider_label = "Or sign in with"
+  sso_label = "Continue with SSO"
+  request_access = { before: "Don't have an account?", label: "Request access", href: "#" }
+
+  # The identity providers, by the email's domain (lower-cased): an address
+  # at one of these goes to that provider's step, any other to the
+  # password step.
+  providers = {
+    "google.com" => "Google Workspace",
+    "microsoft.com" => "Microsoft Entra ID",
+    "okta.com" => "Okta",
+    "meta.com" => "Meta SSO",
+    "apple.com" => "Apple Business"
+  }
+
+  # The provider's step. Continue turns busy and stays busy: replace its
+  # data-action with the call that starts that provider's sign-in.
+  sso_heading = "Sign in with %{provider}"
+  sso_note = "You will be redirected back after signing in."
+  sso_continue = "Continue with %{provider}"
+
+  # The password step: the email as its subtitle, and what a failed
+  # sign-in shows (the password's error, and under it a link).
+  failure = "Incorrect password. Try again."
+  forgot = { label: "Forgot password?", href: "#" }
+
+  back_label = "Use a different email"
+
+  # --- the pieces the page shares ---------------------------------------------
+
+  controller = "community--astryx-template-login-sso"
+  target = "#{controller}-target"
+
+  back_button = lambda do
+    poetry_button(variant: :ghost, size: :lg, data: { action: "#{controller}#back" }) { back_label }
+  end
+
+  # Where the controller writes the email a person typed.
+  address = lambda do |**options|
+    astryx_component_text(color: :secondary, **options, data: { target => "address" }) { "" }
+  end
+%>
+<%= astryx_component_center(axis: :both, padding: 6, as: :section,
+                            class: "astryx-template-login-sso astryx-component-button astryx-component-icon astryx-component-card astryx-component-divider relative isolate min-h-full w-full min-w-0 overflow-hidden bg-background",
+                            aria: { labelledby: "#{id}-heading" },
+                            data: { slot: "astryx-template-login-sso", controller: controller,
+                                    action: "submit->#{controller}#submit input->#{controller}#typed turbo:submit-end->#{controller}#ended",
+                                    "#{controller}-id-value": id, "#{controller}-demo-value": login_url.nil?,
+                                    "#{controller}-message-value": failure }) do %>
+  <%= tag.img(src: background_url, alt: "", class: "pointer-events-none absolute inset-0 -z-10 size-full object-cover object-center select-none") %>
+
+  <%= poetry_card(class: "astryx-component-card-padding-8 w-full max-w-100") do %>
+    <%= form_with(url: login_url || "#", method: :post, id: "#{id}-form", class: "contents", html: { novalidate: true }) do %>
+      <%# The email step. %>
+      <%= astryx_component_v_stack(gap: 4, h_align: :stretch, data: { target => "panel", astryx_template_login_sso_step: "email" }) do %>
+        <%= astryx_component_v_stack(gap: 1, h_align: :center) do %>
+          <%= astryx_component_text(type: :display_1, as: :h1, id: "#{id}-heading", tabindex: -1, class: "outline-none") { heading } %>
+          <%= astryx_component_text(color: :secondary, size: :sm) { subheading } %>
+        <% end %>
+
+        <%= astryx_component_v_stack(gap: 2) do %>
+          <%= astryx_component_text_input(id: "#{id}-email", name: "session[email]", label: email[:label], label_hidden: true, type: :email,
+                                          placeholder: email[:placeholder], size: :lg, autocomplete: "username") %>
+          <%= astryx_component_text_input(id: "#{id}-password", label: password[:label], label_hidden: true, type: :password,
+                                          placeholder: password[:placeholder], size: :lg, autocomplete: "current-password") %>
+        <% end %>
+
+        <%= astryx_component_link(href: trouble[:href], size: :sm, color: :secondary, type: :supporting) { trouble[:label] } %>
+
+        <%= poetry_button(type: :submit, size: :lg, aria: { disabled: true }, data: { target => "continue" }) { sign_in_label } %>
+
+        <%= poetry_field_separator { divider_label } %>
+
+        <%= poetry_button(type: :submit, variant: :secondary, size: :lg, aria: { disabled: true }, data: { target => "continue" }) { sso_label } %>
+
+        <%= astryx_component_v_stack(h_align: :center) do %>
+          <%= astryx_component_text(type: :supporting, color: :secondary) do %>
+            <%= request_access[:before] %> <%= astryx_component_link(href: request_access[:href], type: :supporting) { request_access[:label] } %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%# One step per provider, picked by the email's domain. %>
+      <% providers.each_with_index do |(domain, provider), index| %>
+        <%= astryx_component_v_stack(gap: 4, h_align: :stretch, hidden: true,
+                                     data: { target => "panel", astryx_template_login_sso_step: "sso", astryx_template_login_sso_domain: domain }) do %>
+          <%= astryx_component_v_stack(gap: 2, h_align: :center) do %>
+            <%= astryx_component_avatar(name: provider, size: 48) %>
+            <%= astryx_component_text(type: :display_3, as: :h1, id: "#{id}-sso-#{index}-heading", tabindex: -1, class: "outline-none") do %>
+              <%= format(sso_heading, provider:) %>
+            <% end %>
+            <%= astryx_component_text(color: :secondary, size: :sm) { sso_note } %>
+          <% end %>
+
+          <%= poetry_card(class: "astryx-component-card-padding-0") do %>
+            <%= astryx_component_section(variant: :muted, padding: 4) do %>
+              <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+                <%= poetry_icon(name: :"shield-check", class: "astryx-component-icon-secondary shrink-0") %>
+                <%= astryx_component_v_stack(gap: 0, class: "min-w-0") do %>
+                  <%= astryx_component_text(type: :label) { provider } %>
+                  <%= address.(type: :supporting) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= astryx_component_v_stack(gap: 3) do %>
+            <%= poetry_button(size: :lg, data: { action: "#{controller}#redirect" }) { format(sso_continue, provider:) } %>
+            <%= back_button.() %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%# The password step, for an address no provider claims. %>
+      <%= astryx_component_v_stack(gap: 4, h_align: :stretch, hidden: true, data: { target => "panel", astryx_template_login_sso_step: "password" }) do %>
+        <%= astryx_component_v_stack(gap: 1, h_align: :center) do %>
+          <%= astryx_component_text(type: :display_1, as: :h1, id: "#{id}-password-heading", tabindex: -1, class: "outline-none") { heading } %>
+          <%= address.(size: :sm) %>
+        <% end %>
+
+        <%= astryx_component_v_stack(gap: 4) do %>
+          <%= astryx_component_v_stack(gap: 1) do %>
+            <%= astryx_component_text_input(id: "#{id}-fallback-password", name: "session[password]", label: password[:label], type: :password,
+                                            size: :lg, autocomplete: "current-password", live_status: true) %>
+            <%= astryx_component_v_stack(h_align: :end, hidden: true, data: { target => "forgot" }) do %>
+              <%= astryx_component_link(href: forgot[:href], size: :sm, color: :secondary, type: :supporting) { forgot[:label] } %>
+            <% end %>
+          <% end %>
+
+          <%= poetry_button(type: :submit, size: :lg, data: { target => "signIn" }) { sign_in_label } %>
+          <%= back_button.() %>
+        <% end %>
+      <% end %>
+
+      <%# The busy look the controller copies onto a button while it waits. %>
+      <%= tag.template(data: { target => "busy" }) do %>
+        <%= poetry_button(type: :submit, size: :lg, loading: true) { sign_in_label } %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

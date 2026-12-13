@@ -1,0 +1,55 @@
+{
+  "name": "astryx-template-login-card",
+  "type": "registry:block",
+  "title": "Login Card",
+  "description": "Credential form inside an elevated centered card, third-party provider buttons separated from the fields by a divider, secondary sign-up and legal links beneath.",
+  "registryDependencies": [
+    "astryx-component-center",
+    "astryx-component-v-stack",
+    "astryx-component-text",
+    "astryx-component-icon",
+    "astryx-component-card",
+    "astryx-component-text-input",
+    "astryx-component-link",
+    "astryx-component-divider",
+    "astryx-component-button",
+    "astryx-component-toast",
+    "button",
+    "card",
+    "field-separator",
+    "icon",
+    "toast"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4b5017aa24d4",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-login-card",
+      "url": "https://astryx.atmeta.com/shadcn/template-login-card.json",
+      "sha256": "f4816d18867313c6ca205cddbf9fee59288c8b51f0c161c42c6119cae2bdc196",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-login-card.webp",
+      "width": 2304,
+      "height": 1320
+    },
+    "demo": "<%# The original's sign-in page at its own height, framed as a page would hold it, with the toaster its toasts land in. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_login_card\", id: \"login-card\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_login_card_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_login_card_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_login_card.html.erb",
+      "target": "app/views/blocks/_astryx_template_login_card.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the words and the links at the top of app/views/blocks/_astryx_template_login_card.html.erb with your own, point login_url there at the route the form posts to (while it is nil, Login plays the original's demo), and replace each provider button's data-action (it reads data-astryx-template-login-card-toast) with the call that starts that sign-in. Render it with render \"blocks/astryx_template_login_card\", id: \"login-card\" (unique on the page) inside your page's main: it takes its content's height and at least the height of a box that has one, and its landmark is a section named by its h1, not role=\"main\". The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The page is astryx_component_center on both axes with padding 6 on the app shell's wash (--muted in light, --background in dark), holding a column of at most 400px: the cube mark (Lucide box) and the product's name, a poetry_card in the card restyle (padding 8), and the terms line with its two links. The card holds the h1 \"Welcome back\" in the level-2 heading size, the email and password as astryx_component_text_input (lg, labels hidden), a full-width Login, a poetry_field_separator labelled \"Or continue with\", the Apple and Google buttons (secondary, lg, each with its 16px mark; Google's G keeps its own four colours) and the sign-up line. The fields post under session[email] and session[password]. Login with either field empty fails at once: the password field shows \"Incorrect password. Try again.\" and the \"Forgot password?\" link shows right-aligned under it; typing in the password clears both, typing in the email does not. Login with both filled clears a failure and turns busy (Poetry's loading look: the words hidden, the width held, a spinner); in the demo it fails after two seconds, and with login_url set the form posts and Login stays busy until Turbo's submission ends. The password takes live_status: true: the controller writes its status and message values on the field's root (data-community--astryx-component-field-status-value \"error\" and -message-value), and the field draws the error itself. A busy Login is natively disabled, so it leaves the tab order while it waits; the controller gives it focus back after. Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_login_card_controller.js (identifier community--astryx-template-login-card) for the check, the busy wait, the failure and the toasts. From the original's registry/template-login-card/page.tsx as @astryxdesign/cli 0.7.23 ships it."
+}

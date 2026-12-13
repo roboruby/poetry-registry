@@ -1,0 +1,191 @@
+name: astryx-template-messaging-shell
+type: registry:block
+title: Messaging Shell
+description: "Team messaging app frame: side navigation of channels and direct messages with presence and unread counts, a message stream with a composer, and a thread panel that opens from a message's replies. Dense rows, zero cards."
+registryDependencies:
+  - astryx-component-app-shell
+  - astryx-component-side-nav
+  - astryx-component-resize-handle
+  - astryx-component-text-input
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-layout-footer
+  - astryx-component-layout-panel
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-avatar
+  - astryx-component-status-dot
+  - astryx-component-badge
+  - astryx-component-chat-layout
+  - astryx-component-chat-message
+  - astryx-component-chat-message-bubble
+  - astryx-component-chat-message-metadata
+  - astryx-component-chat-composer
+  - astryx-component-timestamp
+  - astryx-component-empty-state
+  - astryx-component-divider
+  - astryx-component-drawer
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-tooltip
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the people, channels,
+  direct messages, message groups and threads at the top of
+  app/views/blocks/_astryx_template_messaging_shell.html.erb with your own,
+  point send_url and reply_url there at the routes the stream's and the
+  thread's composers post to (while they are nil, a send appends the
+  message in the page at the browser's time, as the original does), and
+  replace each demo button's data-astryx-template-messaging-shell-toast
+  (New message, Preferences, Members) with your own action. Render it in a
+  box with a height, render "blocks/astryx_template_messaging_shell", id:
+  "messaging-shell" (unique on the page): it fills that height, as the
+  original fills the window. The page's poetry_toaster(class:
+  "astryx-component-toast astryx-component-button", position:
+  :"bottom-right", limit: 5, hotkey: "F6") shows its toasts. The frame is
+  astryx_component_app_shell (content_padding: 0) holding
+  astryx_component_side_nav (the workspace heading with its avatar and a New
+  message button, a Jump to field that filters the rows by name as you type,
+  Channels rows with a hash and an unread badge, Direct messages rows with a
+  presence dot and a badge, and Preferences in the footer), sized 260px by
+  astryx_component_resize_handle (220 to 360, its grip shown on hover and
+  focus, laid over the nav's end edge). The page is an
+  astryx_component_layout: a header with the conversation's hash or avatar,
+  name, topic or presence and a Members button; the stream, an
+  astryx_component_chat_layout of balanced message groups (each group's last
+  bubble carries its time and, when the group has replies, an "N replies"
+  button) with the composer docked, and an empty state for a conversation
+  with no messages; and a 340px end panel holding the open thread (its
+  header and Close thread, the group's last bubble over a rule and the
+  replies, and a Reply in thread composer). Every conversation's header and
+  messages are drawn on the server; choosing a row shows its conversation,
+  sets the composer's hint, clears the row's unread badge and closes the
+  thread. When the block's own width is 1024px or less, a container query
+  hides the panel and "N replies" opens the thread in a 360px
+  astryx-component-drawer from the end edge, named Thread. Below the app
+  shell's breakpoint (768px of the window) the side navigation moves into
+  the shell's drawer behind its toggle, as astryx-component-app-shell does.
+  Landmarks: the app shell renders a skip link and a <main> landmark round
+  the page, so the block is a page's whole body, not content inside another
+  main; the headings are the original's, an h3 for the conversation and an
+  h4 for the thread. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_messaging_shell_controller.js
+  (identifier community--astryx-template-messaging-shell) for choosing a
+  conversation, the thread's panel and drawer, the two sends, Jump to and
+  the demo toasts. From the original's
+  registry/template-messaging-shell/page.tsx as @astryxdesign/cli 0.7.23
+  ships it.
+css: |
+  /* Adapted from Astryx's template-messaging-shell (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx:
+     registry/template-messaging-shell/page.tsx as @astryxdesign/cli 0.7.23
+     ships it. The block is its own size container, so the thread's panel
+     follows the block's width, not the window's. */
+  .astryx-template-messaging-shell {
+    container-type: inline-size;
+    container-name: astryx-template-messaging-shell;
+  }
+
+  /* The thread's panel shows while a thread is open, beside the stream
+     when the block is wider than 1024px. */
+  .astryx-template-messaging-shell[data-thread=""] .astryx-template-messaging-shell-panel {
+    display: none;
+  }
+  @container astryx-template-messaging-shell (max-width: 1024px) {
+    .astryx-template-messaging-shell .astryx-template-messaging-shell-panel {
+      display: none;
+    }
+  }
+
+  /* The open thread fills its panel, or the drawer's body. */
+  .astryx-template-messaging-shell-threads {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .astryx-template-messaging-shell-thread {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .astryx-template-messaging-shell-drawer {
+    --astryx-component-drawer-width: 360px;
+  }
+  .astryx-template-messaging-shell-drawer-home {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .astryx-template-messaging-shell-drawer-home > .astryx-template-messaging-shell-threads {
+    flex: 1 1 auto;
+    height: auto;
+  }
+  /* The drawer is named by its title, out of sight: the thread draws its
+     own header, as the original's labelled drawer does. */
+  .astryx-template-messaging-shell-drawer [data-slot="drawer-header"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
+
+  /* An empty conversation: the empty state centred over the stream, above
+     the composer. */
+  .astryx-template-messaging-shell-empty {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* The original's neutral badge and avatar plate are tints that darken
+     the wash they sit on. Poetry's --secondary is opaque and equals the
+     light wash, so in the side panel they mix 6% of the foreground in. */
+  @layer base {
+    .astryx-template-messaging-shell [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav :is([data-slot="badge"][data-variant="secondary"]:not([class*="astryx-component-badge-"]), .astryx-component-avatar-face [data-slot="avatar-fallback"]) {
+      background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+    }
+  }
+
+  /* The side navigation's resize handle lies over the nav's end edge, its
+     16px grab zone inside the panel, as the original's overlay handle
+     does; its focus ring stays inside the panel's clip. */
+  .astryx-template-messaging-shell .astryx-template-messaging-shell-nav-handle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: calc(var(--spacing) * 4);
+    height: auto;
+    background-color: transparent;
+  }
+  .astryx-template-messaging-shell .astryx-template-messaging-shell-nav-handle:focus-visible {
+    outline-offset: -2px;
+  }
+  /* Below the app shell's breakpoint the navigation is the bar and the
+     drawer's, at their own width, with no handle. */
+  @media (width < 768px) {
+    .astryx-template-messaging-shell .astryx-template-messaging-shell-nav-handle {
+      display: none;
+    }
+    .astryx-template-messaging-shell .astryx-component-side-nav {
+      width: auto !important;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-messaging-shell
+  url: https://astryx.atmeta.com/shadcn/template-messaging-shell.json
+  sha256: 48a393b33ad620e39e4597df963a2d2e8bf0ebac3a93276c3d04f1935110636d
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

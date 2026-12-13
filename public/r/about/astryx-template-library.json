@@ -1,0 +1,67 @@
+{
+  "name": "astryx-template-library",
+  "type": "registry:block",
+  "title": "Card Grid",
+  "description": "Searchable, browsable card grid with category toggle buttons and a no-results message: uniform tiles organized by topic, narrowing in place, with no detail surface behind them. Astryx replaced 30 demo media references with marked placeholders; put your own content there.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-v-stack",
+    "astryx-component-h-stack",
+    "astryx-component-stack-item",
+    "astryx-component-heading",
+    "astryx-component-text",
+    "astryx-component-text-input",
+    "astryx-component-toggle-button",
+    "astryx-component-toggle-button-group",
+    "astryx-component-overflow-list",
+    "astryx-component-dropdown-menu",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-center",
+    "astryx-component-divider",
+    "astryx-component-grid",
+    "astryx-component-card",
+    "astryx-component-aspect-ratio",
+    "astryx-component-section",
+    "aspect-ratio",
+    "card",
+    "dropdown-menu",
+    "icon",
+    "separator",
+    "toggle"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c2f96aed6275",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-library",
+      "url": "https://astryx.atmeta.com/shadcn/template-library.json",
+      "sha256": "7c23b104c7142cc81bcf0c10e0d8257a3816da48d23ce93d8659828497d8ad18",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-library.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's library page, framed at a fixed height as a page would give it: the header stays put while the search, the filters and the cards scroll inside it. %>\n<div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n  <%= render \"blocks/astryx_template_library\", id: \"library\" %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_library_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_library_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_library.html.erb",
+      "target": "app/views/blocks/_astryx_template_library.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the categories and the items at the top of app/views/blocks/_astryx_template_library.html.erb with your own (each item a hash of id:, name:, description:, category: and image:, every image a grey placeholder until you give it a picture's address). Render it inside a box with a height, render \"blocks/astryx_template_library\", id: \"library\" (unique on the page): it fills that height and its content scrolls under the \"Library\" header, as the original fills the window. Under the search field (astryx_component_text_input, large, its label hidden) a row holds the category toggles and the sort menu. The toggles are poetry_toggles in the toggle button restyle inside a role=\"group\" named \"Filter by category\", driven by astryx-component-toggle-button-group's own controller, and laid in astryx_component_overflow_list(gap: 1, behavior: :observe_parent): the toggles that do not fit fold into a ghost \"+N\" dropdown menu whose rows are the hidden categories (its words, more at the top, are drawn from an attribute the controller writes, with the button's name, so the block's text stays the same at every width). The sort is a secondary dropdown menu whose button reads the order (A-Z, Z-A or Newest). Every card is drawn once on the server, in its category's section (a rule, an h2 and astryx_component_grid(columns: { min_width: 320, max: 6 }, gap: 4)), A-Z. Typing narrows the cards to those whose name or description holds the text, letter case aside; a toggle shows only its category's section (All shows every section that has a match); the sort reorders the cards inside each section; a section left with no card hides, and with no match at all \"No results found.\" shows in place of the sections. A second press on the pressed toggle goes back to All. Each card is poetry_card in the card restyle at padding 0: a 16:9 poetry_aspect_ratio its picture covers, then a transparent astryx_component_section of padding 4 holding the name (an h3) and the description. Its landmarks are a section's, not a page's: nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_library_controller.js (identifier community--astryx-template-library) that hides, shows and orders the cards and relabels the sort button. From the original's registry/template-library/page.tsx as @astryxdesign/cli 0.7.23 ships it."
+}

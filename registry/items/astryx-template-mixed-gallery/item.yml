@@ -1,0 +1,73 @@
+name: astryx-template-mixed-gallery
+type: registry:block
+title: Mixed Gallery
+description: "Featured grid: one wide 3:1 hero beside a 3:2 tile, over a row of three 3:2 tiles, with no captions. Mixed tile sizes, unlike the uniform gallery. Astryx replaced 5 demo media references with marked placeholders; put your own content there."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-content
+  - astryx-component-v-stack
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-aspect-ratio
+docs: >-
+  A block is a template to adapt in place: replace the heading, the
+  paragraph and the five pictures at the top of
+  app/views/blocks/_astryx_template_mixed_gallery.html.erb with your own.
+  Each picture is a hash of src: and title:, the title being its alt text,
+  and shows a grey placeholder until you give it a photo's address. Render
+  it inside a box with a height, render "blocks/astryx_template_mixed_gallery",
+  id: "mixed-gallery" (unique on the page, it names the column): it fills
+  that height and its content scrolls, as the original fills the window.
+  The page is astryx_component_layout(content_width: 1400) holding
+  astryx_component_layout_content(padding: 6): a column of
+  astryx_component_v_stack(gap: 6) with a centred header (gap 2, the h1 as
+  astryx_component_heading(level: 1, justify: :center) over centred
+  astryx_component_text) and the grid. The grid is three equal columns with
+  a 12px gap: a hero at 3:1 two columns wide beside a 3:2 tile, then a row
+  of three 3:2 tiles, each a poetry_aspect_ratio in the
+  astryx-component-aspect-ratio restyle, its picture covering the box,
+  clipped to the theme's element radius. When the column is 720px wide or
+  narrower the grid is one column and the hero turns 3:2, so every stacked
+  tile is uniform. Its landmarks are a section's, not a page's: nothing is
+  role="main" (put the block in your page's main). From the original's
+  registry/template-mixed-gallery/page.tsx as @astryxdesign/cli 0.7.23
+  ships it.
+css: |
+  /* Adapted from Astryx's template-mixed-gallery (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-mixed-gallery/page.tsx
+     as @astryxdesign/cli 0.7.23 ships it. The column is a named size
+     container; the grid is three equal tracks with the hero two wide, and
+     at 720px or narrower one track, the hero's ratio overridden by this
+     unlayered rule so one element serves both shapes. */
+  .astryx-template-mixed-gallery-column {
+    container-type: inline-size;
+    container-name: astryx-template-mixed-gallery-column;
+  }
+  .astryx-template-mixed-gallery-grid {
+    display: grid;
+    gap: calc(var(--spacing) * 3);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .astryx-template-mixed-gallery-hero {
+    grid-column: span 2;
+  }
+  .astryx-template-mixed-gallery-tile {
+    border-radius: var(--radius-md);
+  }
+  @container astryx-template-mixed-gallery-column (max-width: 720px) {
+    .astryx-template-mixed-gallery-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .astryx-template-mixed-gallery-hero {
+      grid-column: 1 / -1;
+      aspect-ratio: 3 / 2;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-mixed-gallery
+  url: https://astryx.atmeta.com/shadcn/template-mixed-gallery.json
+  sha256: 843f8724c2b891695f42a5ec1059b1c0810ec9238915dbdb7843e93e7d5957cb
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

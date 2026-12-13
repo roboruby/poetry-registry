@@ -1,0 +1,83 @@
+name: astryx-template-login-sso
+type: registry:block
+title: Login SSO
+description: "Progressive credential flow that branches on input: the email domain resolves an identity provider and redirects, with a password path as fallback. Two-stage rather than one form. Astryx replaced 1 demo media reference with marked placeholders; put your own content there."
+registryDependencies:
+  - astryx-component-center
+  - astryx-component-v-stack
+  - astryx-component-h-stack
+  - astryx-component-text
+  - astryx-component-icon
+  - astryx-component-card
+  - astryx-component-section
+  - astryx-component-avatar
+  - astryx-component-text-input
+  - astryx-component-link
+  - astryx-component-divider
+  - astryx-component-button
+docs: >-
+  A block is a template to adapt in place: replace the words, the picture
+  (background_url) and the providers at the top of
+  app/views/blocks/_astryx_template_login_sso.html.erb with your own, point
+  login_url there at the route the password step posts to (while it is nil,
+  Sign in plays the original's demo), and replace each Continue with
+  <provider> button's data-action with the call that starts that provider's
+  sign-in. Render it with render "blocks/astryx_template_login_sso", id:
+  "login-sso" (unique on the page) inside your page's main: it takes its
+  content's height and at least the height of a box that has one, and its
+  landmark is a section named by the h1 showing, not role="main". The page
+  is astryx_component_center on both axes with padding 6, the picture
+  covering it behind one poetry_card in the card restyle (padding 8, full
+  width, at most 400px). The card holds three steps, each drawn once and
+  hidden but the first. The email step: the h1 "Welcome back" in the
+  display-1 type, the work email and the password as
+  astryx_component_text_input (lg, labels hidden), "Having trouble signing
+  in?", Sign in (primary), a poetry_field_separator labelled "Or sign in
+  with", Continue with SSO (secondary) and the request-access line. Both
+  buttons are aria-disabled (dimmed, still Tab stops) until the email
+  matches the original's address test, checked on every keystroke; either
+  one, or Enter in a field, continues. The providers map an email domain
+  (lower-cased) to a provider's name; an address at one of them shows that
+  provider's step (its 48px avatar, "Sign in with <provider>" in display-3,
+  a padding-0 card holding a muted astryx_component_section with the shield
+  icon, the provider and the email, then Continue with <provider>, which
+  turns busy and stays busy, and Use a different email), and any other
+  address shows the password step (Welcome back over the email, the
+  password with its label shown, Sign in, Use a different email). Its Sign
+  in with the password empty fails at once: the field shows "Incorrect
+  password. Try again." and the "Forgot password?" link shows right-aligned
+  under it; typing in the password clears both. Filled, it turns busy; in
+  the demo it fails after two seconds, and with login_url set the form
+  posts and Sign in stays busy until Turbo's submission ends. The fields
+  post under session[email] and session[password]; the email step's
+  password has no name and is copied into the password step's, as the two
+  hold one password. Use a different email goes back to the email step
+  with the email kept, clearing the failure and a busy button. The password
+  step's field takes live_status: true: the controller writes its status
+  and message values on the field's root
+  (data-community--astryx-component-field-status-value "error" and
+  -message-value), and the field draws the error itself. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/astryx_template_login_sso_controller.js
+  (identifier community--astryx-template-login-sso) for the check, the
+  steps, the busy waits and the failure. From the original's
+  registry/template-login-sso/page.tsx as @astryxdesign/cli 0.7.23 ships
+  it.
+css: |
+  /* Adapted from Astryx's template-login-sso (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-login-sso/page.tsx
+     as @astryxdesign/cli 0.7.23 ships it. Only what the composed ports do
+     not say: a field's control column may shrink below its content, so a
+     card narrowed by a phone's page padding still holds the password with
+     its error glyph inside its own width. */
+  .astryx-template-login-sso [data-slot="astryx-component-field-control"] {
+    min-width: 0;
+  }
+source:
+  registry: "@astryx"
+  item: template-login-sso
+  url: https://astryx.atmeta.com/shadcn/template-login-sso.json
+  sha256: ab4d3ae9b2ff371d0977a7e30773199176b0670a877c62632c721a1baf8169a8
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -1,0 +1,168 @@
+name: astryx-template-payment-form
+type: registry:block
+title: Checkout Form
+description: "Long sectioned form running beside a summary that stays visible while the fields scroll and recalculates as they change, ending on a terminal confirm of the total. Sections run contact, address, delivery choice, then card details. Astryx replaced 3 demo media references with marked placeholders; put your own content there."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-content
+  - astryx-component-center
+  - astryx-component-section
+  - astryx-component-v-stack
+  - astryx-component-h-stack
+  - astryx-component-stack-item
+  - astryx-component-grid
+  - astryx-component-text
+  - astryx-component-icon
+  - astryx-component-button
+  - astryx-component-text-input
+  - astryx-component-selector
+  - astryx-component-checkbox-input
+  - astryx-component-radio-list
+  - astryx-component-text-area
+  - astryx-component-number-input
+  - astryx-component-thumbnail
+  - astryx-component-badge
+  - astryx-component-link
+  - astryx-component-divider
+  - astryx-component-banner
+  - astryx-component-card
+  - astryx-component-collapsible
+  - astryx-component-alert-dialog
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the cart (each item's
+  picture is a grey placeholder until you give it a photo), the delivery
+  options, the states, the policy links and the words at the top of
+  app/views/blocks/_astryx_template_payment_form.html.erb with your own,
+  replace the data-action on Sign In, PayPal, Google Pay, Apply, Continue
+  Shopping and each item's Save with your own, and point order_url there at
+  the route the form posts to. While it is nil, Place Order only checks the
+  form and shows a demo toast, as the original does; with an address, Place
+  Order posts order[...] (email, the shipping address, phone, the boxes,
+  delivery, the billing address, the promo code and the gift message) once
+  nothing required is missing. The card fields carry no name and never post:
+  mount your payment provider's fields there. The quantities, Remove and
+  Save belong to your cart: Remove opens a confirmation (poetry_alert_dialog)
+  whose action carries data-astryx-template-payment-form-toast, which the
+  block's controller reads for the demo toast. Render it inside a box with a
+  height, render "blocks/astryx_template_payment_form", id: "payment-form"
+  (unique on the page): it fills that height and its content scrolls, as the
+  original fills the window, the summary held 16px from the top as the form
+  scrolls past. The page's poetry_toaster(class: "astryx-component-toast
+  astryx-component-button", position: :"bottom-right", limit: 5, hotkey:
+  "F6") shows its toasts, one of each kind at a time. It is
+  astryx_component_section (padding 6) held to 1100px and centred: the
+  "Payment Request" h1, which names the block's section (nothing is
+  role="main": put the block in your page's main), then the form column and
+  the summary column sharing the width, 32px apart. The form is text inputs
+  and selectors at size :lg (first and last name, city and ZIP, and the
+  billing city and ZIP two to a row; expiry month, year and CVC three to a
+  row), astryx_component_checkbox_input, astryx_component_radio_list for the
+  delivery with each price as end content, the express buttons in
+  astryx_component_grid (at least 140px a column, two at most), the promo
+  code, the gift options, Place Order and Continue Shopping. Unchecking "Use
+  shipping address as billing address" shows the billing address, and
+  checking "Add a gift message" shows To, From and the message: the
+  stylesheet reads each box, with no script. The summary is a poetry_card
+  holding poetry_collapsible (open: true) with each item's
+  astryx_component_thumbnail, name, LIMITED EDITION badge, price,
+  astryx_component_number_input (1 to 10) and the Remove and Save links,
+  then Subtotal, Shipping, Tax, Total and an info astryx_component_banner.
+  Choosing Expedited makes Shipping $9.95 and Total $258.35; the quantities
+  change no figure, as in the original. Place Order on a form with a
+  required field empty shows "Required" under each one and posts nothing;
+  from then on each error clears as its field is filled and comes back if it
+  is emptied. The billing fields are required only while the billing box is
+  unchecked. Each required field takes live_status: true and renders once:
+  the controller writes its status and message values on the field's root
+  (data-community--astryx-component-field-status-value "error" and
+  -message-value "Required"), and the field draws the error itself. When
+  the block is 767px wide or less (a container query on the block, the
+  original's window breakpoint), the columns stack and the summary is drawn
+  above the form, as the original's order: -1 does, while it stays after the
+  form in reading and Tab order. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_payment_form_controller.js
+  (identifier community--astryx-template-payment-form) for the check, the
+  delivery figures and the demo toasts. From the original's
+  registry/template-payment-form/page.tsx as @astryxdesign/cli 0.7.23 ships
+  it.
+css: |
+  /* Adapted from Astryx's template-payment-form (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-payment-form/page.tsx
+     as @astryxdesign/cli 0.7.23 ships it. The block is its own size
+     container, so the columns split at the block's 767px, not the
+     window's, as the original's useMediaQuery('(max-width: 767px)'). */
+  .astryx-template-payment-form {
+    container-type: inline-size;
+    container-name: astryx-template-payment-form;
+  }
+
+  /* Wide: the two columns share the width from a zero basis, and the
+     summary stays 16px from the top as the form scrolls past. */
+  @container astryx-template-payment-form (width > 767px) {
+    .astryx-template-payment-form-form {
+      flex-basis: 0;
+      min-width: min(100%, 320px);
+    }
+    .astryx-template-payment-form-summary {
+      flex-basis: 0;
+      min-width: min(100%, 300px);
+      position: sticky;
+      top: calc(var(--spacing) * 4);
+      align-self: flex-start;
+    }
+  }
+
+  /* Narrow: one column, the summary drawn above the form. It stays after
+     the form in the markup, so reading and Tab order reach it last, as in
+     the original, which moves it the same way. */
+  @container astryx-template-payment-form (width <= 767px) {
+    .astryx-template-payment-form-columns {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+    .astryx-template-payment-form-summary {
+      order: -1;
+    }
+  }
+
+  /* Fields in a row of two or three: the control column shrinks with its
+     track instead of holding the input's own width. */
+  .astryx-template-payment-form [data-slot="astryx-component-field-control"] {
+    min-width: 0;
+  }
+
+  /* A quantity field takes its input's own width, not the row's. */
+  .astryx-template-payment-form-qty [data-slot="field"] {
+    width: auto;
+  }
+  
+  /* An item's name and badge grow from no width into the row, so the price
+     stays beside them while they fit and moves under them, at the end,
+     only when the badge does not. */
+  .astryx-template-payment-form-item-name {
+    flex-basis: 0;
+    flex-grow: 1;
+    max-width: 100%;
+  }
+  .astryx-template-payment-form-item-price {
+    margin-inline-start: auto;
+  }
+
+  /* The billing address while its box is unchecked, the gift message while
+     its box is checked, read from each checkbox's own state. */
+  .astryx-template-payment-form-card:has(.astryx-template-payment-form-billing-same [role="checkbox"][aria-checked="true"]) .astryx-template-payment-form-billing {
+    display: none;
+  }
+  .astryx-template-payment-form-gift-options:not(:has(.astryx-template-payment-form-gift-toggle [role="checkbox"][aria-checked="true"])) .astryx-template-payment-form-gift {
+    display: none;
+  }
+source:
+  registry: "@astryx"
+  item: template-payment-form
+  url: https://astryx.atmeta.com/shadcn/template-payment-form.json
+  sha256: cceb1f59cd1400e3c5c0afbabcb317986846c77cfb9cae69eee0c591d1f7f2bd
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

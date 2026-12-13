@@ -1,0 +1,224 @@
+<%# poetry:block title="Kanban Board" description="A sprint board of four status lanes (To-do, In progress, In review, Done) holding cards with a reference, a priority, a title, a two-line description and dates. A card is dragged to another lane or place by pointer, a finger lifting it with a long press, or moved from its menu; the lane is the status, and each lane counts its cards. Lanes sit side by side and scroll inside themselves, and stack at full width when the block is under 768px." keywords="kanban, board, sprint, tasks, work items, lanes, columns, status, drag and drop, cards, project management, agile, toolbar" %>
+<%# Adapted from Astryx's template-kanban-board (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.jsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the lanes, the
+    priorities, the cards and the sprints below with your own, and give
+    each demo control its own action (the toolbar's buttons carry a
+    data-action, the card menu's Open and Assign to me rows a
+    data-astryx-template-kanban-board-toast). A move, by drag or from a
+    card's menu, dispatches community--astryx-template-kanban-board:move
+    for the page to keep. It fills its container's height: render it in a
+    box that has one. The page's toaster shows its toasts.
+
+    Locals: id (unique on the page; "kanban-board" by default). %>
+<%
+  id = local_assigns.fetch(:id, "kanban-board")
+
+  title = "Sprint Board"
+
+  # The lanes, in order. The lane is the status: a card's column: names
+  # one. The variant is the status dot's; the tooltip is the info tip's;
+  # the empty words and glyph show while a lane holds no card.
+  columns = [
+    { id: "todo", title: "To-do", variant: :neutral, tooltip: "Items assigned to this sprint, waiting to be picked up.",
+      empty_title: "To-do is empty", empty_description: "Items pulled into this sprint appear here.", empty_icon: :inbox },
+    { id: "in-progress", title: "In progress", variant: :accent, tooltip: "Items currently in progress.",
+      empty_title: "Nothing in progress", empty_description: "Items being worked on appear here.", empty_icon: :"refresh-cw" },
+    { id: "in-review", title: "In review", variant: :warning, tooltip: "Items waiting for your review.",
+      empty_title: "Nothing in review", empty_description: "Items awaiting your review appear here.", empty_icon: :"clipboard-check" },
+    { id: "done", title: "Done", variant: :success, tooltip: "Items that have been handled.",
+      empty_title: "Nothing done yet", empty_description: "Completed items appear here.", empty_icon: :"circle-check" }
+  ]
+
+  # A priority's badge: its words and look (a badge variant, or a palette
+  # hue on the neutral badge).
+  priorities = {
+    high: { label: "High", variant: :destructive },
+    medium: { label: "Medium", variant: :warning },
+    low: { label: "Low", variant: :secondary, hue: "teal" }
+  }
+
+  # The cards, in the board's one order: a lane shows its cards in this
+  # order, and a card moved from its menu keeps its place in it.
+  items = [
+    { id: "t1", column: "todo", ref: "Task 4821", priority: :low, title: "Draft project kickoff brief",
+      description: "Write a short brief outlining goals, scope, and success criteria for the upcoming project.", edited: "2h ago", due: "Jul 8" },
+    { id: "t2", column: "todo", ref: "Task 4842", priority: :low, title: "Collect feedback from stakeholders",
+      description: "Gather input from key stakeholders and summarize the main themes for the next review.", edited: "1d ago", due: "Jul 11" },
+    { id: "p1", column: "in-progress", ref: "Task 4825", priority: :high, title: "Design the landing page layout",
+      description: "Create a first-pass layout for the landing page and share it for early feedback.", edited: "18m ago", due: "Jul 3" },
+    { id: "p2", column: "in-progress", ref: "Task 4833", priority: :medium, title: "Set up the project workspace",
+      description: "Configure the shared workspace and invite the team so everyone has access.", edited: "5m ago", due: "Jul 4" },
+    { id: "r1", column: "done", ref: "Task 4788", priority: :low, title: "Write the weekly status update",
+      description: "Summarize progress, blockers, and next steps in a short update for the team.", edited: "Yesterday", due: "Jul 1" },
+    { id: "r2", column: "done", ref: "Task 4789", priority: :high, title: "Prepare the demo walkthrough",
+      description: "Put together a short walkthrough covering the main features for the demo.", edited: "3d ago", due: "Jun 30" },
+    { id: "r3", column: "done", ref: "Task 4790", priority: :medium, title: "Review and merge open changes",
+      description: "Go through the pending changes, leave comments, and merge the ones that are ready.", edited: "4d ago", due: "Jun 28" }
+  ]
+
+  # The sprint selector's choices, and the one chosen at load.
+  sprints = [ { value: "003", label: "Sprint 003" }, { value: "002", label: "Sprint 002" }, { value: "001", label: "Sprint 001" } ]
+  sprint = "003"
+
+  # What each toast says. The demo ones stand for an action you wire.
+  toasts = {
+    sort: "Demo: sort options would open here",
+    filter: "Demo: filters would open here",
+    search: "Demo: search across the board would open here",
+    "add-task": "Demo: a new task form would open here"
+  }
+  card_toasts = {
+    open: "Demo: %{ref} would open here",
+    assign: "Demo: %{ref} would be assigned to you here"
+  }
+
+  # --- the pieces the lanes share -----------------------------------------
+
+  controller = "community--astryx-template-kanban-board"
+  scope = "astryx-template-kanban-board"
+  target = ->(name) { { "#{controller}-target": name } }
+  card_id = ->(item) { "#{id}-item-#{item[:id]}" }
+  demo = ->(key) { { action: "#{controller}#toast", astryx_template_kanban_board_toast: key } }
+  icon_button = ->(label, glyph, key) { poetry_button(variant: :secondary, size: :icon, label: label, data: demo.(key)) { poetry_icon(name: glyph, class: "astryx-component-icon-sm") } }
+  count_of = ->(column) { items.count { _1[:column] == column[:id] } }
+
+  badge = lambda do |label, variant: :secondary, hue: nil|
+    poetry_badge(variant: variant, class: ("astryx-component-badge-#{hue}" if hue)) { tag.span(label, class: "astryx-component-badge-label") }
+  end
+
+  # A card's menu: Open, Assign to me, then a move to every other lane.
+  # The row for the card's own lane is drawn hidden, so a move only shows
+  # and hides rows.
+  card_menu = lambda do |rows, item|
+    ref = card_id.(item)
+    rows.with_item(data: { astryx_template_kanban_board_toast: "open-#{item[:id]}" }) { "Open" }
+    rows.with_item(data: { astryx_template_kanban_board_toast: "assign-#{item[:id]}" }) { "Assign to me" }
+    rows.with_separator
+    columns.each do |column|
+      own = column[:id] == item[:column]
+      rows.with_item(hidden: own, data: { astryx_template_kanban_board_card: ref, astryx_template_kanban_board_move: column[:id], disabled: ("" if own) }) do
+        "Move to #{column[:title]}"
+      end
+    end
+  end
+
+  card = lambda do |item, order|
+    priority = priorities.fetch(item[:priority])
+    poetry_card(id: card_id.(item), class: "astryx-component-card-padding-3 #{scope}-card",
+                data: { **target.("card"), astryx_template_kanban_board_item: item[:id], astryx_template_kanban_board_column: item[:column],
+                        astryx_template_kanban_board_order: order, action: "pointerdown->#{controller}#press touchmove->#{controller}#hold:!passive" }) do
+      astryx_component_v_stack(gap: 2) do
+        safe_join([
+          astryx_component_h_stack(h_align: :between, v_align: :start) do
+            safe_join([
+              astryx_component_h_stack(gap: 1, v_align: :center, wrap: :wrap) do
+                safe_join([ badge.(item[:ref]), badge.(priority[:label], variant: priority[:variant], hue: priority[:hue]) ])
+              end,
+              astryx_component_more_menu(label: "Work item actions", size: :sm) { |menu| card_menu.(menu, item) }
+            ])
+          end,
+          astryx_component_v_stack(gap: 1) do
+            safe_join([
+              astryx_component_heading(level: 4, accessibility_level: 3) { item[:title] },
+              astryx_component_text(type: :supporting, color: :secondary, max_lines: 2) { item[:description] }
+            ])
+          end,
+          astryx_component_text(type: :supporting, color: :secondary) { "Edited #{item[:edited]} · Due #{item[:due]}" }
+        ])
+      end
+    end
+  end
+
+  lane = lambda do |column|
+    poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-0 #{scope}-lane", content_class: "flex min-h-0 flex-1 flex-col",
+                data: { astryx_template_kanban_board_column: column[:id] }) do
+      astryx_component_layout(height: :fill) do |layout|
+        layout.with_header do
+          astryx_component_layout_header(divider: true, padding: 3) do
+            astryx_component_h_stack(h_align: :between, v_align: :center) do
+              safe_join([
+                astryx_component_h_stack(gap: 2, v_align: :center) do
+                  safe_join([
+                    astryx_component_status_dot(variant: column[:variant], label: "#{column[:title]} status"),
+                    astryx_component_heading(level: 4, accessibility_level: 2) { column[:title] },
+                    astryx_component_info_tip(label: "About #{column[:title]}", id: "#{id}-about-#{column[:id]}") { column[:tooltip] }
+                  ])
+                end,
+                astryx_component_text(type: :supporting, color: :secondary, tabular_numbers: true,
+                                      data: { **target.("count"), astryx_template_kanban_board_column: column[:id] }) { count_of.(column).to_s }
+              ])
+            end
+          end
+        end
+        astryx_component_layout_content(padding: 2, data: { **target.("region"), astryx_template_kanban_board_column: column[:id] }) do
+          safe_join([
+            poetry_empty(class: "astryx-component-empty-state-compact #{scope}-empty") do |empty|
+              empty.with_media { poetry_icon(name: column[:empty_icon], class: "astryx-component-icon-lg astryx-component-icon-secondary") }
+              empty.with_title { column[:empty_title] }
+              empty.with_description { column[:empty_description] }
+            end,
+            astryx_component_v_stack(gap: 2, class: "#{scope}-list", data: { **target.("list"), astryx_template_kanban_board_column: column[:id] }) do
+              safe_join(items.each_with_index.filter_map { |item, order| card.(item, order) if item[:column] == column[:id] })
+            end
+          ])
+        end
+      end
+    end
+  end
+%>
+<%= tag.div(id: id, class: "#{scope} astryx-component-button astryx-component-icon astryx-component-card astryx-component-badge astryx-component-divider astryx-component-empty-state flex h-full w-full min-w-0 flex-col",
+            data: { slot: scope, controller: controller, "#{controller}-id-value": id,
+                    action: "poetry:menu:select->#{controller}#choose turbo:morph-element->#{controller}#morphed" }) do %>
+  <%= astryx_component_section(class: "#{scope}-page h-full") do %>
+    <%= astryx_component_layout(height: :fill) do |layout| %>
+      <% layout.with_header do %>
+        <%= astryx_component_layout_header(divider: true, padding: 4) do %>
+          <%= astryx_component_toolbar(label: "Board actions", gap: 2) do |toolbar| %>
+            <% toolbar.with_start_content do %>
+              <%= astryx_component_heading(level: 3, accessibility_level: 1, id: "#{id}-title") { title } %>
+              <%= badge.(items.size.to_s) %>
+            <% end %>
+            <% toolbar.with_end_content do %>
+              <%= astryx_component_h_stack(gap: 2, wrap: :wrap) do %>
+                <%= tag.div(class: "#{scope}-sprint") do %>
+                  <%= astryx_component_selector(id: "#{id}-sprint", label: "Sprint", label_hidden: true, value: sprint, options: sprints) %>
+                <% end %>
+                <%= poetry_separator(orientation: :vertical, class: "astryx-component-divider-strong #{scope}-rule") %>
+                <%= astryx_component_h_stack(gap: 1, v_align: :center) do %>
+                  <%= icon_button.("Sort", :"arrow-up-down", "sort") %>
+                  <%= icon_button.("Filter", :funnel, "filter") %>
+                  <%= icon_button.("Search", :search, "search") %>
+                <% end %>
+                <%= poetry_button(data: demo.("add-task")) { |button| button.with_leading { poetry_icon(name: :plus) }; "Add task" } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= astryx_component_layout_content(padding: 0) do %>
+        <%= astryx_component_h_stack(gap: 4, class: "#{scope}-board", role: "region", tabindex: 0, aria: { labelledby: "#{id}-title" }) do %>
+          <% columns.each do |column| %>
+            <%= lane.(column) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% toasts.each do |key, words| %>
+    <%= tag.template(id: "#{id}-toast-#{key}") do %>
+      <%= poetry_toast(data: { astryx_template_kanban_board_toast_key: "#{id}-#{key}" }) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+  <% items.each do |item| %>
+    <% card_toasts.each do |kind, words| %>
+      <%= tag.template(id: "#{id}-toast-#{kind}-#{item[:id]}") do %>
+        <%= poetry_toast(data: { astryx_template_kanban_board_toast_key: "#{id}-#{kind}-#{item[:id]}" }) { |toast| toast.with_title { format(words, ref: item[:ref]) } } %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

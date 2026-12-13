@@ -1,0 +1,73 @@
+/* astryx-template-payment-form - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-payment-form (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx: registry/template-payment-form/page.tsx
+   as @astryxdesign/cli 0.7.23 ships it. The block is its own size
+   container, so the columns split at the block's 767px, not the
+   window's, as the original's useMediaQuery('(max-width: 767px)'). */
+.astryx-template-payment-form {
+  container-type: inline-size;
+  container-name: astryx-template-payment-form;
+}
+
+/* Wide: the two columns share the width from a zero basis, and the
+   summary stays 16px from the top as the form scrolls past. */
+@container astryx-template-payment-form (width > 767px) {
+  .astryx-template-payment-form-form {
+    flex-basis: 0;
+    min-width: min(100%, 320px);
+  }
+  .astryx-template-payment-form-summary {
+    flex-basis: 0;
+    min-width: min(100%, 300px);
+    position: sticky;
+    top: calc(var(--spacing) * 4);
+    align-self: flex-start;
+  }
+}
+
+/* Narrow: one column, the summary drawn above the form. It stays after
+   the form in the markup, so reading and Tab order reach it last, as in
+   the original, which moves it the same way. */
+@container astryx-template-payment-form (width <= 767px) {
+  .astryx-template-payment-form-columns {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  .astryx-template-payment-form-summary {
+    order: -1;
+  }
+}
+
+/* Fields in a row of two or three: the control column shrinks with its
+   track instead of holding the input's own width. */
+.astryx-template-payment-form [data-slot="astryx-component-field-control"] {
+  min-width: 0;
+}
+
+/* A quantity field takes its input's own width, not the row's. */
+.astryx-template-payment-form-qty [data-slot="field"] {
+  width: auto;
+}
+
+/* An item's name and badge grow from no width into the row, so the price
+   stays beside them while they fit and moves under them, at the end,
+   only when the badge does not. */
+.astryx-template-payment-form-item-name {
+  flex-basis: 0;
+  flex-grow: 1;
+  max-width: 100%;
+}
+.astryx-template-payment-form-item-price {
+  margin-inline-start: auto;
+}
+
+/* The billing address while its box is unchecked, the gift message while
+   its box is checked, read from each checkbox's own state. */
+.astryx-template-payment-form-card:has(.astryx-template-payment-form-billing-same [role="checkbox"][aria-checked="true"]) .astryx-template-payment-form-billing {
+  display: none;
+}
+.astryx-template-payment-form-gift-options:not(:has(.astryx-template-payment-form-gift-toggle [role="checkbox"][aria-checked="true"])) .astryx-template-payment-form-gift {
+  display: none;
+}
+
