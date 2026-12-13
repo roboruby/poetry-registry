@@ -1,0 +1,175 @@
+/* astryx-template-work-item-detail - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-work-item-detail (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx: registry/template-work-item-detail/page.jsx
+   as @astryxdesign/cli 0.7.23 ships it. The block is its own size
+   container, so the details move at the block's 1024px, not the window's,
+   as the original's useMediaQuery('(max-width: 1024px)'), and the subtasks'
+   due date moves at its 640px. */
+.astryx-template-work-item-detail {
+  container-type: inline-size;
+  container-name: astryx-template-work-item-detail;
+}
+
+/* The breadcrumb's rules are 12px tall. */
+.astryx-template-work-item-detail-rule {
+  height: calc(var(--spacing) * 3);
+  align-self: center;
+}
+
+/* An attachment's tile: a 40px square in the muted fill at the element corner. */
+.astryx-template-work-item-detail-tile {
+  width: calc(var(--spacing) * 10);
+  flex-shrink: 0;
+  background-color: var(--muted);
+  border-radius: var(--radius-md);
+}
+
+/* A labels control and a field that holds one stay inside the row. */
+.astryx-template-work-item-detail [data-slot="astryx-component-field-control"] {
+  min-width: 0;
+}
+
+/* Status and Assignee show their own mark where a selector draws an icon: a
+   status's 8px dot, a person's initials in a 20px circle. The colours and
+   the initials are the nonce'd rules the block writes from its data. */
+.astryx-template-work-item-detail [data-astryx-template-work-item-detail-field="status"] :is([data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-option-icon"]) svg,
+.astryx-template-work-item-detail [data-astryx-template-work-item-detail-field="assignee"] :is([data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-option-icon"]) svg {
+  display: none;
+}
+.astryx-template-work-item-detail [data-astryx-template-work-item-detail-field="status"] :is([data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-option-icon"])::before {
+  content: "";
+  display: block;
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  border-radius: 9999px;
+  background-color: var(--astryx-template-work-item-detail-dot, var(--muted-foreground));
+}
+.astryx-template-work-item-detail [data-astryx-template-work-item-detail-field="assignee"] :is([data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-option-icon"])::before {
+  content: var(--astryx-template-work-item-detail-initials, "");
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  border-radius: 9999px;
+  background-color: var(--secondary);
+  color: var(--foreground);
+  font-size: 0.5rem;
+  line-height: 1;
+  font-weight: 500;
+}
+
+/* Priority shows its value as a badge, in the trigger and in the rows. */
+.astryx-template-work-item-detail [data-astryx-template-work-item-detail-field="priority"] :is([data-slot="astryx-component-selector-value-text"], [data-slot="astryx-component-selector-option-label"]) {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  height: calc(var(--spacing) * 5);
+  padding-inline: calc(var(--spacing) * 2);
+  border-radius: 9999px;
+  background-color: var(--astryx-template-work-item-detail-fill, var(--secondary));
+  color: var(--astryx-template-work-item-detail-ink, var(--secondary-foreground));
+  font-size: var(--text-xs);
+  line-height: calc(var(--spacing) * 5);
+  font-weight: 500;
+  flex: 0 0 auto;
+}
+.dark .astryx-template-work-item-detail [data-astryx-template-work-item-detail-field="priority"] :is([data-slot="astryx-component-selector-value-text"], [data-slot="astryx-component-selector-option-label"]) {
+  color: var(--astryx-template-work-item-detail-ink-dark, var(--astryx-template-work-item-detail-ink, var(--secondary-foreground)));
+}
+
+/* Beside the content the details' heading only names the panel, and the
+   header's button hides the panel. */
+@container astryx-template-work-item-detail (width > 1024px) {
+  .astryx-template-work-item-detail-details-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .astryx-template-work-item-detail[data-details="closed"] .astryx-template-work-item-detail-panel {
+    display: none;
+  }
+  .astryx-template-work-item-detail[data-details="closed"] .astryx-template-work-item-detail-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] {
+    padding-inline-end: 0;
+  }
+  .astryx-template-work-item-detail[data-details="closed"] .astryx-template-work-item-detail-content {
+    padding-inline:
+      max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+      max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+  }
+}
+
+/* At 1024px or less the header's buttons go, and the row becomes one
+   column that scrolls as one: the content takes its own height and the
+   details follow it at the same inset, a rule and 24px under the activity,
+   whether or not the panel was hidden. */
+@container astryx-template-work-item-detail (width <= 1024px) {
+  .astryx-template-work-item-detail-actions {
+    display: none;
+  }
+  .astryx-template-work-item-detail-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] {
+    flex-direction: column;
+    overflow-y: auto;
+    padding-inline-end: 0;
+  }
+  .astryx-template-work-item-detail-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] {
+    flex: none;
+  }
+  .astryx-template-work-item-detail .astryx-template-work-item-detail-content {
+    height: auto;
+    overflow: visible;
+    --astryx-container-padding-block-end: 0px;
+    padding-inline:
+      max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+      max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+  }
+  .astryx-template-work-item-detail[data-details] .astryx-template-work-item-detail-panel {
+    display: block;
+    width: auto;
+    overflow: visible;
+    border-inline-start-width: 0;
+    padding-block-start: 0;
+    padding-inline:
+      max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+      max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+  }
+  .astryx-template-work-item-detail-panel::before {
+    content: "";
+    display: block;
+    margin-block: calc(var(--spacing) * 6);
+    border-top: 1px solid var(--border);
+  }
+  .astryx-template-work-item-detail-details-heading {
+    margin-block-end: calc(var(--spacing) * 6);
+  }
+}
+
+/* At 640px or less a subtask's due date and assignee sit under its title,
+   and the box lines up with the title's first line. */
+@container astryx-template-work-item-detail (width <= 640px) {
+  .astryx-template-work-item-detail-subtasks [data-slot="astryx-component-item"] {
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .astryx-template-work-item-detail-subtasks [data-slot="astryx-component-item"] > :is([data-slot="item-media"], [data-slot="item-actions"]) {
+    align-self: baseline;
+  }
+  .astryx-template-work-item-detail-subtasks [data-slot="astryx-component-item"] > [data-slot="item-media"]::before {
+    content: "\200B";
+    content: "\200B" / "";
+    inline-size: 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .astryx-template-work-item-detail-subtasks [data-slot="astryx-component-item"] > [data-slot="item-actions"] {
+    flex: 0 0 100%;
+    margin-inline-start: 0;
+    padding-inline-start: calc(var(--spacing) * 8);
+  }
+}
+

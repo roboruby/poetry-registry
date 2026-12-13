@@ -1,0 +1,85 @@
+{
+  "name": "astryx-template-table-filter",
+  "type": "registry:block",
+  "title": "Filterable Table",
+  "description": "Flat row collection built around progressive filtering: a token bar that escalates into full query syntax, saved views that persist a filter set, column and grouping options, and a resizable detail pane.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-layout-panel",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-section",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-link",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-badge",
+    "astryx-component-toggle-button",
+    "astryx-component-tooltip",
+    "astryx-component-divider",
+    "astryx-component-popover",
+    "astryx-component-bottom-sheet",
+    "astryx-component-empty-state",
+    "astryx-component-progress-bar",
+    "astryx-component-text-input",
+    "astryx-component-overflow-list",
+    "astryx-component-multi-selector",
+    "astryx-component-selector",
+    "astryx-component-complex-selector",
+    "astryx-component-slider",
+    "astryx-component-radio-list",
+    "astryx-component-table",
+    "astryx-component-avatar",
+    "astryx-component-status-dot",
+    "astryx-component-resize-handle",
+    "astryx-component-metadata-list",
+    "astryx-component-item",
+    "astryx-component-toast",
+    "badge",
+    "button",
+    "drawer",
+    "empty",
+    "icon",
+    "popover",
+    "separator",
+    "toast",
+    "toggle",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "654905024b8d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-table-filter",
+      "url": "https://astryx.atmeta.com/shadcn/template-table-filter.json",
+      "sha256": "42133f59a336cc6db5d0502b214f1c48b42921166ff6031cc05b6f06b9d2631d",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-table-filter.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's service jobs page, framed at a fixed height as a page would give it, with the toaster its toasts land in: open work grouped by customer and sorted by priority, nothing selected, no row open. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_table_filter\", id: \"table-filter\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_table_filter_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_table_filter_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_table_filter.html.erb",
+      "target": "app/views/blocks/_astryx_template_table_filter.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the jobs (the 25 authored ones, cycled back through the calendar into 125), the statuses and the priorities at the top of app/views/blocks/_astryx_template_table_filter.html.erb with your own, pin now to the moment the schedule is read against, and give each demo action its own work (New job, the bulk actions and the detail panel's two buttons carry a plain data-astryx-template-table-filter-toast the controller reads). Render it inside a box with a height, render \"blocks/astryx_template_table_filter\", id: \"jobs\" (unique on the page): it fills that height, as the original fills the window, the table scrolling inside it. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The header is a ruled layout header: the h1 and the New job button, then a toolbar. Its filter row is the search box (astryx_component_text_input, 120px, 240px while focused) and an astryx_component_overflow_list(behavior: :observe_parent) of the filter controls, each a chip that reads as its field unset and fills once set: Upcoming (a poetry_toggle in the toggle button restyle), Status, Customer and Technician (astryx_component_multi_selector with clear:, which then reads \"Scheduled, +3\"), Priority (astryx_component_selector with clear:, \"Priority is Urgent\") and Quote (astryx_component_complex_selector over a two-thumb astryx_component_slider, a range committed when a thumb is let go, with Clear and Done). What does not fit folds behind a \"+N\" poetry_popover holding those same controls, every one on a phone; then the result count and Clear all. View options is a poetry_popover with a rail of Density, Sticky Columns and Grouping, each an astryx_component_radio_list; the Saved views toggle swaps the filter row for chips (All, Needs dispatch, Luis's jobs, High value) that restore their filters, density, frozen columns and grouping. The table is astryx_component_table (dividers: :rows, hover: true, vertical_align: :top) with the table's own selection (selection_highlight: false, a 48px box column) and sort (every column but the boxes, multi_sort: true, sorted by priority at load). Its rows group under heading rows (table.custom_row: a 16px chevron button named \"Collapse group <name>\" or \"Expand group <name>\", the name and its count, the muted fill), a press anywhere on a heading folding its section; grouping by status, priority, technician, customer (the default) or none. The first column (with the boxes) is frozen while the table scrolls sideways, and the view options freeze none, one or two at either edge (none on a compact surface). A selection replaces the toolbar with a muted bulk bar: Assign, Reschedule and Cancel (each a demo toast naming the chosen jobs), \"N jobs selected\" and Unselect All. A press on a row, or Enter or Space on it, opens its details in an end panel the astryx_component_resize_handle sizes from 320 to 560px (380 at first): status, priority, the summary as an h2, the next action and Edit job (demo toasts), the job's fields in astryx_component_metadata_list and the site's other visits as astryx_component_item buttons that open them; on a compact surface ((max-width: 768px), or a touch tablet up to 1024px) the same details open in a tall bottom sheet. Its landmarks are a section's: nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_table_filter_controller.js (identifier community--astryx-template-table-filter) for the filters, the grouping, the view, the saved views, the selection bar, the details and the toasts. From the original's registry/template-table-filter/page.tsx as @astryxdesign/cli 0.7.23 ships it, with packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx and plugins/stickyColumns/useTableStickyColumns.tsx at v0.7.22."
+}

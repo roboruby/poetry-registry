@@ -984,6 +984,43 @@ docs pages default to dark under a sticky header).
 - **Hidden-until-hover row controls** follow useContainerReveal: `position: absolute` and opacity 0 at rest, still in the tab order; shown on `:hover` under `(hover: hover)`, `:focus-within`, `(pointer: coarse)`, and while the row's menu trigger is `aria-expanded` (`:has()`, no script). Keep the hidden control inside the row's box, or it widens the scroller (shell-side-nav).
 - **One confirm for many rows.** A template whose rows each open an alert dialog with the row's name (useImperativeAlertDialog) renders one `poetry_alert_dialog`. The controller writes the title and opens it a tick after `poetry:menu:closed`, so focus returns to the row's trigger (shell-side-nav, table).
 - **A dialog template's navigation that changes form when narrow** (side nav to a tab strip) renders both with distinct ids, one `display: none` by the container query. The panels render once (settings-dialog, settings). The "renders twice only with no ids and no controls" rule is for content copies, not for two different navigations.
+- **Table** (replaces "Table hooks come with the template" and "A row holding an open menu or disclosure"):
+  - **Sort:** `astryx_component_table` sorts with `table.column(..., sortable:, sort_value:)` and `sort:`, `allow_unsorted:` and `multi_sort:`. The server sorts the first paint, and `aria-sort` sits on the `<th>`.
+  - **Selection:** `selection: true`, `selected:`, `selectable:`, `selection_highlight:` and `row_label:`.
+  - **Expansion:** `table.expanded_row(predicate) { }` and `expanded:`.
+  - **Attributes:** `header_attributes:` reaches a `<th>`, and every body `<td>` carries `data-column-key`.
+  - **Events and commands:** the root dispatches `community--astryx-component-table:sort-change`, `:selection-change` and `:expansion-change`, and answers `commandfor` commands: `--clear-selection`, `--select-all`, `--expand-all`, `--collapse-all`, `--sort` and `--resort`.
+  - **Row fill:** it beats Poetry's open-disclosure tint.
+  - **What a template does:** it uses these and never draws a sort heading, box column or chevron column. Still the template's own: grouped rows, tree rows, sticky columns, filtering, row status and column resize.
+- **Table selection toolbar** (replaces the hold bullet): `astryx_component_table_selection_toolbar(table:, selected_count:, label:, clear_label:, count_label:) { |toolbar| toolbar.with_start_content { } }`.
+  - It reads the table from outside: the table's `selection-change` heard on the document and matched by id, and `data-selected-count` on connect.
+  - Unselect All is a `commandfor` button.
+  - A template with a bulk bar composes it.
+- **Tree rows on the table** (table-tree):
+  - Every entry goes in depth first, with closed rows `hidden`.
+  - The tree cell comes through `row_attributes`.
+  - Folders sort first through a `"0 "`/`"1 "` prefix on `sort_value:`.
+  - After `sort-change`, each folder's entries go back under it in the order the table chose. Unsorted is `data-row-order`.
+- **Rows a filter hides** (page): `hidden`, then re-stripe with `:nth-child(even of :not([hidden]))`. Until select-all skips hidden rows, a page whose selection must ignore them moves them to a hidden holder table (filter).
+- **Columns that come and go** (comparison):
+  - Declare every column, and keep off-screen cells in a hidden store that the controller moves in and out.
+  - Set the width floor per visible count in a nonce'd style, and the group rows' `colspan` to the visible count.
+- **`--color-background-blue`**, the selected-folder and best-in-row wash, is `--info` at 20%. It is not accent-muted, which is grey in Poetry's default theme (tree, comparison).
+- **`SizeProvider`** (`@astryxdesign/core/SizeContext`) is a context with no markup: pass the size to each control (tree).
+- **A fix that later items in the same batch build on.**
+  - Run the fix alone in one checkout.
+  - Once it is reviewed, copy it whole into the other checkouts, keeping the source's copy (`orch/n10-astryx-25/bin/copy_table.rb`).
+  - In each target, the orchestrator starts `script/prove --refresh --jobs 1 <fix>` (`bin/bg_prove.rb` prints the PID).
+  - The template worker is launched at once and waits on that PID before `port_start`. It never names the fix in its own proves.
+- **Prove a fix with many dependents with `--jobs 1`.** With several demos in the browser at once, ai-chat's stack item had not measured its overflow before axe ran, and failed scrollable-region-focusable twice. One demo at a time passed every step in the same 15 minutes.
+- **Template comments are not the code.** A template page's header comment, or a state it declares, can describe what the v0.7.22 code does not do:
+  - table-tree's `aria-level`;
+  - table-page's checklist and numeric filters;
+  - table-grouped's filter bar, whose `powerSearchFilters` and `search` are never applied.
+  Briefs and ports follow the code and the running original. A port adds no behaviour the original lacks, even when its docs line promises it.
+- **Many groupings of the same rows** (table-grouped): draw each row once, and move rows into the chosen grouping's order. Drawing each grouping once (the dashboards rule) cost 2.9MB for five groupings of 30 rich rows, and timed out the shots step.
+- **An original that drops its nav on a phone with no toggle** passes `mobile_nav: false` to the app shell, and hides the centre links below 768px (theme-showcase).
+- **Previews the templates page lacks:** add `template-theme-showcase` (`shoot_play.rb theme-showcase`).
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

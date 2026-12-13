@@ -1,0 +1,405 @@
+<%# poetry:block title="Grouped Issues Table" description="An issue tracker's list: thirty issues bundled into collapsible groups with counts, grouped by status, priority, project or assignee (or not at all) from a View Options popover, narrowed by a power-search filter bar whose count follows, a menu on every row ending in a confirmed Delete, a Create issue dialog, and a row that opens its details in a resizable panel at the end." keywords="table, grouped, group by, collapsible, issues, tasks, tracker, backlog, filter, power search, inspector, details panel, resizable, row menu, alert dialog, create dialog, status, priority" %>
+<%# Adapted from Astryx's template-table-grouped (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22, with the Table's grouped-rows plugin
+    (Table/plugins/groupedRows/useTableGroupedRows.tsx) carried here.
+
+    A block is a template to adapt in place: replace the issues below with
+    your own and give each demo action its own work (a menu row carries a
+    plain data-astryx-template-table-grouped-act, read from
+    poetry:menu:select; Create carries a data-action you replace). It fills
+    its container's height: render it in a box that has one. The page's
+    toaster shows its toasts.
+
+    Locals: id (unique on the page; "table-grouped" by default). %>
+<%
+  id = local_assigns.fetch(:id, "table-grouped")
+
+  title = "All Issues"
+
+  # The statuses in the order the original lists them, each with its dot.
+  statuses = {
+    in_progress: { label: "In Progress", variant: :accent },
+    todo: { label: "Todo", variant: :warning },
+    backlog: { label: "Backlog", variant: :neutral },
+    done: { label: "Done", variant: :success }
+  }
+  # The priorities, each with the tone of its three-bar glyph (urgent and
+  # high dark, medium grey, low and none faint), its name in a group's row
+  # and its name in the details.
+  priorities = {
+    urgent: { label: "Urgent", group: "Urgent", tone: :primary },
+    high: { label: "High", group: "High", tone: :primary },
+    medium: { label: "Medium", group: "Medium", tone: :secondary },
+    low: { label: "Low", group: "Low", tone: :disabled },
+    none: { label: "None", group: "No priority", tone: :disabled }
+  }
+
+  # What View Options groups by. A grouping is drawn once, hidden until it
+  # is chosen; drop one here and it is gone from the list and the page.
+  groupings = [
+    { key: :none, label: "None" },
+    { key: :status, label: "Status" },
+    { key: :priority, label: "Priority" },
+    { key: :project, label: "Project" },
+    { key: :assignee, label: "Assignee" }
+  ]
+  grouping = :status
+
+  # The issues, in their own order. subtitle is the line after the title
+  # ("› ..."), tags the labels the details list.
+  issues = [
+    { id: "1", task_id: "TASK-1001", title: "Update user interface", subtitle: "Update payment gateway integration", status: :in_progress, priority: :medium, project: "Payment gateway integration 2.0", tags: [], created: "Jul 3", updated: "Jul 3", assignee: "Olivia Martin" },
+    { id: "2", task_id: "TASK-1002", title: "Use Projects to organize work for features or releases", subtitle: "", status: :in_progress, priority: :medium, project: "", tags: [], created: "Jul 1", updated: "Jul 3", assignee: "Jackson Lee" },
+    { id: "3", task_id: "TASK-1003", title: "Use Cycles to focus work over n-weeks", subtitle: "", status: :in_progress, priority: :medium, project: "", tags: [], created: "Jul 1", updated: "Jul 3", assignee: "Isabella Nguyen" },
+    { id: "4", task_id: "TASK-1004", title: "Testing code", subtitle: "Update payment gateway integration", status: :todo, priority: :medium, project: "Payment gateway integration 2.0", tags: [], created: "Jul 3", updated: "Jul 3", assignee: "William Kim" },
+    { id: "5", task_id: "TASK-1005", title: "Update backend code", subtitle: "Update payment gateway integration", status: :todo, priority: :medium, project: "Payment gateway integration 2.0", tags: [], created: "Jul 3", updated: "Jul 3", assignee: "Sofia Davis" },
+    { id: "6", task_id: "TASK-1006", title: "Update front end code", subtitle: "Update payment gateway integration", status: :todo, priority: :medium, project: "Payment gateway integration 2.0", tags: [], created: "Jul 3", updated: "Jul 3", assignee: "Mia Wilson" },
+    { id: "7", task_id: "TASK-1007", title: "Update payment gateway integration", subtitle: "", status: :todo, priority: :high, project: "Payment gateway integration 2.0", tags: [ "Improvement", "3rd Party" ], created: "Jul 3", updated: "Jul 3", assignee: "Lucas Brown" },
+    { id: "8", task_id: "TASK-1008", title: "Update payment gateway backend code", subtitle: "", status: :todo, priority: :medium, project: "", tags: [], created: "Jul 3", updated: "Jul 3", assignee: "Ethan Jones" },
+    { id: "9", task_id: "TASK-1009", title: "Invite your teammates", subtitle: "", status: :todo, priority: :low, project: "", tags: [], created: "Jul 1", updated: "Jul 1", assignee: "Ava Taylor" },
+    { id: "10", task_id: "TASK-1010", title: "Next steps", subtitle: "", status: :todo, priority: :none, project: "", tags: [], created: "Jul 1", updated: "Jul 3", assignee: "Noah Garcia" },
+    { id: "11", task_id: "TASK-1011", title: "Welcome to Linear", subtitle: "", status: :backlog, priority: :none, project: "", tags: [], created: "Jul 1", updated: "Jul 3", assignee: "Olivia Martin" },
+    { id: "12", task_id: "TASK-1012", title: "Connect GitHub or GitLab", subtitle: "", status: :backlog, priority: :none, project: "", tags: [], created: "Jul 1", updated: "Jul 3", assignee: "Jackson Lee" },
+    { id: "13", task_id: "TASK-1013", title: "Customize settings", subtitle: "", status: :backlog, priority: :none, project: "", tags: [], created: "Jul 1", updated: "Jul 3", assignee: "Isabella Nguyen" },
+    { id: "14", task_id: "TASK-1014", title: "Try 3 ways to navigate: Command menu, keyboard or mouse", subtitle: "", status: :done, priority: :none, project: "", tags: [], created: "Jul 1", updated: "Jul 3", assignee: "William Kim" },
+    { id: "15", task_id: "TASK-1015", title: "Connect to Slack", subtitle: "", status: :done, priority: :none, project: "", tags: [], created: "Jul 1", updated: "Jul 3", assignee: "Sofia Davis" },
+    { id: "16", task_id: "TASK-1016", title: "Migrate database schema to v2", subtitle: "Payment gateway integration", status: :in_progress, priority: :high, project: "Payment gateway integration 2.0", tags: [], created: "Jul 4", updated: "Jul 5", assignee: "Lucas Brown" },
+    { id: "17", task_id: "TASK-1017", title: "Write integration tests for checkout flow", subtitle: "", status: :in_progress, priority: :medium, project: "Payment gateway integration 2.0", tags: [], created: "Jul 4", updated: "Jul 5", assignee: "Ethan Jones" },
+    { id: "18", task_id: "TASK-1018", title: "Set up CI/CD pipeline for staging", subtitle: "", status: :in_progress, priority: :high, project: "", tags: [], created: "Jul 2", updated: "Jul 5", assignee: "Ava Taylor" },
+    { id: "19", task_id: "TASK-1019", title: "Add rate limiting to public API endpoints", subtitle: "", status: :todo, priority: :urgent, project: "", tags: [], created: "Jul 5", updated: "Jul 5", assignee: "Noah Garcia" },
+    { id: "20", task_id: "TASK-1020", title: "Refactor auth middleware to support OAuth2", subtitle: "", status: :todo, priority: :high, project: "", tags: [], created: "Jul 4", updated: "Jul 5", assignee: "Olivia Martin" },
+    { id: "21", task_id: "TASK-1021", title: "Design error pages for 404 and 500", subtitle: "", status: :todo, priority: :low, project: "", tags: [], created: "Jul 3", updated: "Jul 4", assignee: "Mia Wilson" },
+    { id: "22", task_id: "TASK-1022", title: "Audit third-party dependencies for vulnerabilities", subtitle: "", status: :todo, priority: :medium, project: "", tags: [], created: "Jul 5", updated: "Jul 5", assignee: "Jackson Lee" },
+    { id: "23", task_id: "TASK-1023", title: "Implement webhook retry logic with exponential backoff", subtitle: "Payment gateway integration", status: :todo, priority: :medium, project: "Payment gateway integration 2.0", tags: [], created: "Jul 4", updated: "Jul 5", assignee: "William Kim" },
+    { id: "24", task_id: "TASK-1024", title: "Add dark mode support to dashboard", subtitle: "", status: :backlog, priority: :low, project: "", tags: [], created: "Jul 2", updated: "Jul 3", assignee: "Sofia Davis" },
+    { id: "25", task_id: "TASK-1025", title: "Create onboarding flow for new team members", subtitle: "", status: :backlog, priority: :none, project: "", tags: [], created: "Jul 1", updated: "Jul 2", assignee: "Isabella Nguyen" },
+    { id: "26", task_id: "TASK-1026", title: "Set up error tracking with Sentry", subtitle: "", status: :backlog, priority: :medium, project: "", tags: [], created: "Jul 3", updated: "Jul 4", assignee: "Ethan Jones" },
+    { id: "27", task_id: "TASK-1027", title: "Improve search performance with indexing", subtitle: "", status: :backlog, priority: :low, project: "", tags: [], created: "Jul 2", updated: "Jul 3", assignee: "Ava Taylor" },
+    { id: "28", task_id: "TASK-1028", title: "Write API documentation for v2 endpoints", subtitle: "", status: :done, priority: :medium, project: "", tags: [], created: "Jun 28", updated: "Jul 3", assignee: "Noah Garcia" },
+    { id: "29", task_id: "TASK-1029", title: "Set up staging environment", subtitle: "", status: :done, priority: :high, project: "", tags: [], created: "Jun 25", updated: "Jul 1", assignee: "Lucas Brown" },
+    { id: "30", task_id: "TASK-1030", title: "Fix flaky end-to-end tests in CI", subtitle: "", status: :done, priority: :medium, project: "", tags: [], created: "Jun 30", updated: "Jul 2", assignee: "Mia Wilson" }
+  ]
+
+  # The words the browser writes: the filter bar's count, each group's
+  # toggle and the demo toasts (the original's; %{task} is the issue's id
+  # and %{action} what a row's menu would do).
+  words = {
+    issues: { one: "%{count} issue", other: "%{count} issues" },
+    expandGroup: "Expand group %{group}",
+    collapseGroup: "Collapse group %{group}",
+    deleteTitle: "Delete %{task}?",
+    toasts: {
+      edit: "Demo: editing %{task} would open here",
+      duplicate: "Demo: %{task} would be duplicated here",
+      demo: "Demo: %{action} %{task} would happen here",
+      delete: "Demo: %{task} would be deleted here"
+    }
+  }
+  delete_description = "This demo won't delete anything."
+
+  # The filter bar's fields (the original's IssueSearch).
+  enum_values = ->(map, key = :label) { map.map { |value, entry| { value: value.to_s, label: entry[key] } } }
+  contains = [ { key: "contains", i18n_key: "contains", value: { type: "string" } } ]
+  search_config = {
+    name: "IssueSearch",
+    fields: [
+      { key: "status", label: "Status", default_operator: "is", operators: [ { key: "is", i18n_key: "is", value: { type: "enum", values: enum_values.(statuses) } } ] },
+      { key: "priority", label: "Priority", default_operator: "is", operators: [ { key: "is", i18n_key: "is", value: { type: "enum", values: enum_values.(priorities) } } ] },
+      { key: "title", label: "Title", default_operator: "contains", operators: contains },
+      { key: "assignee", label: "Assignee", default_operator: "contains", operators: contains },
+      { key: "project", label: "Project", default_operator: "contains", operators: contains }
+    ]
+  }
+
+  # The Create dialog's fields.
+  create_statuses = %i[in_progress todo backlog].map { |status| { value: status.to_s, label: statuses[status][:label] } }
+  create_priorities = priorities.map { |priority, entry| { value: priority.to_s, label: priority == :none ? "No priority" : entry[:label] } }
+
+  # --- what the page derives -----------------------------------------------
+
+  controller = "community--astryx-template-table-grouped"
+  key = "astryx_template_table_grouped"
+  scope = "astryx-template-table-grouped"
+  menu_panel = "astryx-component-dropdown-menu"
+  pane_id = "#{id}-details"
+  handle_id = "#{id}-details-handle"
+  columns = 7
+
+  count_words = ->(count) { format(words[:issues][count == 1 ? :one : :other], count:) }
+  group_label = lambda do |issue, by|
+    case by
+    when :status then statuses.fetch(issue[:status])[:label]
+    when :priority then priorities.fetch(issue[:priority])[:group]
+    when :project then issue[:project].presence || "—"
+    when :assignee then issue[:assignee]
+    end
+  end
+
+  # Each grouping's groups, in the order they first appear, each with its
+  # issues in their own order. The browser regroups by moving the rows (an
+  # issue's row is drawn once) in these orders.
+  orders = groupings.to_h do |entry|
+    by = entry[:key]
+    groups = by == :none ? [ [ "", issues ] ] : issues.group_by { |issue| group_label.(issue, by) }.to_a
+    [ by, groups.map { |label, members| { group: label, ids: members.map { |issue| issue[:id] } } } ]
+  end
+
+  # The table's rows as the page opens: the chosen grouping's group rows
+  # each followed by its issues, then the other groupings' group rows,
+  # hidden, waiting for the browser to move them in.
+  issue_by_id = issues.index_by { |issue| issue[:id] }
+  table_rows = orders.fetch(grouping).flat_map do |entry|
+    [ *(grouping == :none ? [] : [ { kind: :heading, grouping:, group: entry[:group], count: entry[:ids].size, rid: "#{grouping}-heading-#{entry[:group]}" } ]),
+      *entry[:ids].map { |issue_id| { kind: :issue, group: entry[:group], issue: issue_by_id.fetch(issue_id), rid: "issue-#{issue_id}" } } ]
+  end
+  last_shown = table_rows.last
+  groupings.each do |entry|
+    by = entry[:key]
+    next if by == grouping || by == :none
+
+    orders.fetch(by).each { |group| table_rows << { kind: :heading, grouping: by, group: group[:group], count: group[:ids].size, rid: "#{by}-heading-#{group[:group]}" } }
+  end
+
+  # What the browser filters by: each issue's searchable fields.
+  records = issues.map do |issue|
+    { id: issue[:id], taskId: issue[:task_id], title: issue[:title], status: issue[:status], priority: issue[:priority],
+      project: issue[:project], assignee: issue[:assignee] }
+  end
+
+  icon = lambda do |name, tone = nil, size: :sm, label: nil, extra: nil|
+    poetry_icon(name:, label:, class: [ "astryx-component-icon-#{size}", ("astryx-component-icon-#{tone}" if tone), extra ].compact.join(" "))
+  end
+  priority_glyph = lambda do |issue|
+    entry = priorities.fetch(issue[:priority])
+    icon.(:"chart-no-axes-column-increasing", entry[:tone], label: "Priority: #{entry[:label]}", extra: "#{scope}-priority")
+  end
+
+  # An issue's menu: a ghost icon button with no tooltip, each row naming
+  # what it does in a plain data attribute.
+  menu_row = lambda do |menu, issue, act, glyph, label, extra = {}|
+    menu.with_item(data: { "#{key}_act": act, "#{key}_issue": issue[:id], **extra }) do
+      safe_join([ poetry_icon(name: glyph), tag.span(label) ])
+    end
+  end
+  row_menu = lambda do |issue|
+    poetry_dropdown_menu(align: :end, content_class: menu_panel) do |menu|
+      menu.with_trigger(variant: :ghost, size: :"icon-sm", label: "Actions for #{issue[:task_id]}") { poetry_icon(name: :ellipsis) }
+      menu_row.(menu, issue, "edit", :pencil, "Edit issue")
+      menu_row.(menu, issue, "demo", :user, "Assign to...", { "#{key}_action": "assigning" })
+      menu_row.(menu, issue, "demo", :tag, "Add label", { "#{key}_action": "labeling" })
+      menu_row.(menu, issue, "duplicate", :copy, "Duplicate")
+      menu_row.(menu, issue, "demo", :"arrow-right", "Move to project", { "#{key}_action": "moving" })
+      menu.with_separator
+      menu_row.(menu, issue, "delete", :trash, "Delete issue")
+    end
+  end
+
+  # A group's row: one cell across the table in the muted fill, its
+  # chevron, name and count.
+  group_cell = lambda do |row|
+    tag.div(class: "#{scope}-group") do
+      safe_join([
+        tag.button(poetry_icon(name: :"chevron-down", class: "astryx-component-icon-sm"), type: "button",
+                   class: "#{scope}-chevron", aria: { label: format(words[:collapseGroup], group: row[:group]), expanded: true },
+                   data: { "#{key}_chevron": "" }),
+        astryx_component_text(weight: :bold) { row[:group] },
+        poetry_badge(variant: :secondary, data: { "#{key}_count": "" }) { row[:count].to_s }
+      ])
+    end
+  end
+
+  # The cells.
+  status_cell = lambda do |issue|
+    entry = statuses.fetch(issue[:status])
+    tag.div(astryx_component_status_dot(variant: entry[:variant], label: entry[:label]), class: "#{scope}-status")
+  end
+  issue_cell = lambda do |issue|
+    astryx_component_h_stack(gap: 3, v_align: :center, class: "#{scope}-issue") do
+      safe_join([
+        priority_glyph.(issue),
+        astryx_component_text(type: :supporting, color: :secondary, class: "shrink-0") { issue[:task_id] },
+        astryx_component_text(max_lines: 1) { issue[:title] },
+        (astryx_component_text(color: :secondary, max_lines: 1) { "› #{issue[:subtitle]}" } if issue[:subtitle].present?)
+      ].compact)
+    end
+  end
+  project_cell = lambda do |issue|
+    if issue[:project].present?
+      astryx_component_text(max_lines: 1) { issue[:project] }
+    else
+      astryx_component_text(type: :supporting, color: :secondary) { "—" }
+    end
+  end
+  date_cell = ->(text) { astryx_component_text(type: :supporting, color: :secondary) { text } }
+
+  declare_table = lambda do |table|
+    table.column(key: :status, header: astryx_component_visually_hidden { "Status" }, width: table.pixel(44)) { |row| status_cell.(row[:issue]) }
+    table.column(key: :title, header: "Issue", width: table.proportional(1, min_width: 280)) { |row| issue_cell.(row[:issue]) }
+    table.column(key: :project, header: "Project", width: table.pixel(180)) { |row| project_cell.(row[:issue]) }
+    table.column(key: :created, header: "Created", width: table.pixel(88)) { |row| date_cell.(row[:issue][:created]) }
+    table.column(key: :updated, header: "Updated", width: table.pixel(88)) { |row| date_cell.(row[:issue][:updated]) }
+    table.column(key: :assignee, header: "Assignee", width: table.pixel(88)) { |row| astryx_component_avatar(name: row[:issue][:assignee], size: :sm) }
+    table.column(key: :actions, header: astryx_component_visually_hidden { "Actions" }, width: table.pixel(56)) { |row| row_menu.(row[:issue]) }
+    table.custom_row(->(row) { row[:kind] == :heading }) do |row|
+      table.cell(colspan: columns, class: "#{scope}-group-cell") { group_cell.(row) }
+    end
+    table.row_attributes do |row, _index|
+      last = ("" if row.equal?(last_shown))
+      if row[:kind] == :heading
+        { hidden: (true if row[:grouping] != grouping),
+          data: { "#{key}_grouping": row[:grouping], "#{key}_heading": row[:group], "#{key}_last": last, action: "click->#{controller}#toggle" }.compact }
+      else
+        { tabindex: 0, data: { "#{key}_row": row[:issue][:id], "#{key}_last": last, action: "click->#{controller}#open keydown->#{controller}#press" }.compact }
+      end
+    end
+  end
+
+  # One issue's details, drawn once and shown while it is chosen.
+  details = lambda do |issue|
+    status = statuses.fetch(issue[:status])
+    priority = priorities.fetch(issue[:priority])
+    tag.div(hidden: true, data: { "#{key}_pane_for": issue[:id] }) do
+      astryx_component_v_stack(gap: 4) do
+        safe_join([
+          astryx_component_h_stack(gap: 2, v_align: :center) do
+            safe_join([
+              astryx_component_stack_item(size: :fill) { astryx_component_text(type: :supporting, color: :secondary) { issue[:task_id] } },
+              poetry_button(variant: :ghost, size: :"icon-sm", label: "Close panel", data: { action: "#{controller}#close" }) { icon.(:x) }
+            ])
+          end,
+          astryx_component_v_stack(gap: 1) do
+            safe_join([
+              astryx_component_heading(level: 3, accessibility_level: 2) { issue[:title] },
+              (astryx_component_text(color: :secondary) { issue[:subtitle] } if issue[:subtitle].present?)
+            ].compact)
+          end,
+          astryx_component_metadata_list(label_position: :start, label: "Issue details") do |list|
+            list.item(label: "Status") do
+              astryx_component_h_stack(gap: 2, v_align: :center) do
+                safe_join([ astryx_component_status_dot(variant: status[:variant], label: status[:label]), astryx_component_text { status[:label] } ])
+              end
+            end
+            list.item(label: "Priority") do
+              astryx_component_h_stack(gap: 2, v_align: :center) do
+                safe_join([ icon.(:"chart-no-axes-column-increasing", priority[:tone], extra: "#{scope}-priority"), astryx_component_text { priority[:label] } ])
+              end
+            end
+            list.item(label: "Assignee") do
+              astryx_component_h_stack(gap: 2, v_align: :center) do
+                safe_join([ astryx_component_avatar(name: issue[:assignee], size: :sm), astryx_component_text { issue[:assignee] } ])
+              end
+            end
+            list.item(label: "Project") { issue[:project].presence || "—" }
+            list.item(label: "Created") { issue[:created] }
+            list.item(label: "Updated") { issue[:updated] }
+          end,
+          (if issue[:tags].any?
+             safe_join([
+               poetry_separator(decorative: false),
+               astryx_component_v_stack(gap: 2) do
+                 safe_join([
+                   astryx_component_text(type: :label) { "Labels" },
+                   astryx_component_h_stack(gap: 2, wrap: :wrap) { safe_join(issue[:tags].map { |label| poetry_badge(variant: :secondary) { label } }) }
+                 ])
+               end
+             ])
+           end)
+        ].compact)
+      end
+    end
+  end
+
+  # View Options' radio rows, one for each grouping.
+  grouping_rows = ->(list) { safe_join(groupings.map { |entry| list.item(label: entry[:label], value: entry[:key].to_s) }) }
+
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-issues-value": records.to_json,
+    "#{controller}-grouping-value": grouping,
+    "#{controller}-orders-value": orders.to_json,
+    "#{controller}-words-value": words.to_json
+  }
+  actions = [
+    "community--astryx-component-radio-list:change@document->#{controller}#group",
+    "poetry:menu:select->#{controller}#choose",
+    "poetry:menu:closed->#{controller}#closed",
+    "click->#{controller}#confirm",
+    "turbo:morph-element->#{controller}#morphed"
+  ].join(" ")
+  toast_kinds = words[:toasts].keys
+%>
+<%= tag.div(id:, class: "#{scope} astryx-component-button astryx-component-icon astryx-component-badge astryx-component-divider astryx-component-dropdown-menu astryx-component-alert-dialog astryx-component-dialog astryx-component-toast flex h-full w-full min-w-0 flex-col",
+            data: { slot: scope, controller:, action: actions, **values }) do %>
+  <%= astryx_component_layout(height: :fill) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(divider: true, padding: 4) do %>
+        <%= astryx_component_v_stack(gap: 4) do %>
+          <%# On a narrow screen the action moves under the title instead of squeezing it. %>
+          <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap) do %>
+            <%= astryx_component_stack_item(size: :fill) do %>
+              <%= astryx_component_heading(level: 1, id: "#{id}-title") { title } %>
+            <% end %>
+            <%= poetry_dialog(id: "#{id}-create", content_class: "astryx-component-dialog-footer-divider", data: { "#{key}_create": "" }) do |dialog| %>
+              <% dialog.with_trigger(variant: :default, size: :lg) { "Create issue" } %>
+              <% dialog.with_title { "Create Issue" } %>
+              <%= astryx_component_v_stack(gap: 4) do %>
+                <%= astryx_component_text_input(id: "#{id}-create-title", label: "Title", placeholder: "Issue title") %>
+                <%= astryx_component_selector(id: "#{id}-create-status", label: "Status", options: create_statuses, value: "todo") %>
+                <%= astryx_component_selector(id: "#{id}-create-priority", label: "Priority", options: create_priorities, value: "none") %>
+                <%= astryx_component_text_input(id: "#{id}-create-project", label: "Project", placeholder: "Project name") %>
+              <% end %>
+              <% dialog.with_footer do %>
+                <%= poetry_button(variant: :secondary, data: { action: "poetry--core--dialog#close" }) { "Cancel" } %>
+                <%= poetry_button(data: { action: "poetry--core--dialog#close" }) { "Create" } %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+            <%= astryx_component_stack_item(size: :fill) do %>
+              <%= astryx_component_power_search(id: "#{id}-search", config: search_config, placeholder: "Filter issues...", label: "Filter issues",
+                                                label_hidden: true, result_count: count_words.(issues.size)) %>
+            <% end %>
+            <%= poetry_popover(side: :bottom, align: :end, label: "Grouping options",
+                               content_class: "astryx-component-popover astryx-component-button astryx-component-popover-width-80") do |popover| %>
+              <% popover.with_trigger(variant: :secondary) { "View Options" } %>
+              <%= astryx_component_radio_list(id: "#{id}-group-by", name: "#{id}-group-by", label: "Group by", value: grouping.to_s) { |list| grouping_rows.(list) } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content(padding: 0) do %>
+      <%= tag.div(class: "#{scope}-table", data: { "#{key}_table": "" }) do %>
+        <%= astryx_component_table(rows: table_rows, labelled_by: "#{id}-title", density: :balanced, dividers: :rows, text_overflow: :truncate,
+                                   hover: true, id_key: ->(row) { row[:rid] }) { |table| declare_table.(table) } %>
+      <% end %>
+    <% end %>
+
+    <%# The details of the issue a row chose: a panel at the end with its
+        handle, folded under the table on a narrow block. %>
+    <% layout.with_end do %>
+      <%= astryx_component_resize_handle(controls: pane_id, id: handle_id, default_size: 360, min_size: 280, max_size: 500, reversed: true,
+                                         always_visible: false, label: "Resize task details", class: "#{scope}-handle") %>
+      <%= astryx_component_layout_panel(id: pane_id, divider: true, padding: 4, role: "complementary", label: "Task details", class: "#{scope}-pane") do %>
+        <%= safe_join(issues.map { |issue| details.(issue) }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The one confirmation every Delete issue opens, its title written by the controller. %>
+  <%= poetry_alert_dialog(id: "#{id}-delete", data: { "#{key}_dialog": "" }) do |dialog| %>
+    <% dialog.with_title { format(words[:deleteTitle], task: "") } %>
+    <% dialog.with_description { delete_description } %>
+    <% dialog.with_cancel(variant: :ghost) { "Cancel" } %>
+    <% dialog.with_action(variant: :destructive, data: { "#{key}_confirm": "" }) { "Delete issue" } %>
+  <% end %>
+
+  <% toast_kinds.each do |kind| %>
+    <%= tag.template(id: "#{id}-toast-#{kind}") do %>
+      <%= poetry_toast(data: { "#{key}_toast_key": "#{id}-#{kind}" }) { |toast| toast.with_title { tag.span(words[:toasts][kind], data: { "#{key}_toast_text": "" }) } } %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,77 @@
+{
+  "name": "astryx-template-table-grouped",
+  "type": "registry:block",
+  "title": "Grouped Table",
+  "description": "Row collection bundled into collapsible sections with per-group counts, so a long list reads as a handful of blocks that expand and collapse. Query filtering and a resizable inspector for the selected row.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-layout-panel",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-visually-hidden",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-button",
+    "astryx-component-badge",
+    "astryx-component-icon",
+    "astryx-component-avatar",
+    "astryx-component-status-dot",
+    "astryx-component-divider",
+    "astryx-component-metadata-list",
+    "astryx-component-power-search",
+    "astryx-component-popover",
+    "astryx-component-radio-list",
+    "astryx-component-text-input",
+    "astryx-component-selector",
+    "astryx-component-dialog",
+    "astryx-component-alert-dialog",
+    "astryx-component-dropdown-menu",
+    "astryx-component-resize-handle",
+    "astryx-component-toast",
+    "astryx-component-table",
+    "alert-dialog",
+    "badge",
+    "button",
+    "dialog",
+    "dropdown-menu",
+    "icon",
+    "popover",
+    "separator",
+    "toast"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "133695058cbc",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-table-grouped",
+      "url": "https://astryx.atmeta.com/shadcn/template-table-grouped.json",
+      "sha256": "b028cef93b45d67046a9b1cd8f2e17ee004c7aea661b8f1d6f07940d18c8287c",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-table-grouped.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's issue list, framed at a fixed height as a page would give it, with the toaster its toasts land in: thirty issues in four status groups, nothing chosen. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_table_grouped\", id: \"table-grouped\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_table_grouped_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_table_grouped_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_table_grouped.html.erb",
+      "target": "app/views/blocks/_astryx_template_table_grouped.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the issues (each one's id, task id, title, the subtitle that follows it, status, priority, project, labels, dates and assignee), the statuses and priorities (their names, the status dot's variant and the priority glyph's tone) and the groupings at the top of app/views/blocks/_astryx_template_table_grouped.html.erb with your own, and give each demo action its own work: a menu row carries a plain data-astryx-template-table-grouped-act (edit, duplicate, demo, delete) read from poetry:menu:select, and Create is a footer button whose data-action you replace. Render it inside a box that has a height, render \"blocks/astryx_template_table_grouped\", id: \"table-grouped\" (unique on the page): it fills that height, as the original fills the window, and the table scrolls inside it. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The header is a ruled layout header holding the h1 \"All Issues\" and the large primary Create issue button (a Poetry dialog with a title field, Status and Priority selectors and a project field, Cancel and Create in a ruled footer), then the filter bar and View Options. The filter bar is astryx_component_power_search (\"Filter issues...\") with the fields Status and Priority (is), Title, Assignee and Project (contains) and the count (\"30 issues\") at its end; as in the original, tokens can be added and removed but never narrow the rows or change the count. View Options is a popover with a \"Group by\" radio list (None, Status, Priority, Project, Assignee): each grouping is drawn once on the server and the browser shows the chosen one's rows, so a choice never builds markup. Under a grouping the table's rows follow their group's row, a muted band holding a chevron button (named \"Collapse group In Progress\" or \"Expand group In Progress\", with aria-expanded), the group's name in bold and a badge with its count; a press anywhere on the band folds the group, and choosing another grouping opens every group. The table is astryx_component_table (density: :balanced, dividers: :rows, text_overflow: :truncate, hover: true) named by the heading: a status dot (named by the status), the issue (a three-bar priority glyph in its tone, the task id, the title and the \"› subtitle\" after it, each cut to one line), the project (or a dash), Created, Updated, an assignee avatar and a ghost menu button \"Actions for TASK-1001\" holding Edit issue, Assign to..., Add label, Duplicate, Move to project and, after a rule, Delete issue. Each demo action says what it would do in a toast (\"Demo: editing TASK-1001 would open here\"), a repeat replacing the last; Delete issue asks first in one alert dialog that names the issue, and returns focus to the menu's button when it closes. A row (a click, or Enter or Space on the row, which is a tab stop) opens the issue in the panel at the end: an astryx_component_layout_panel with its task id, a Close panel button, the title as a heading, the subtitle, a metadata list (Status, Priority, Assignee, Project, Created, Updated) and the labels, beside an astryx_component_resize_handle (360px, 280 to 500) that drags and takes the arrow keys; every issue's details are drawn once and the browser shows the chosen one. Close shuts the panel and returns focus to the row. On a block 720px wide or less the panel folds under the table. The original's filter bar holds tokens and never filters; so does this port. Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_table_grouped_controller.js (identifier community--astryx-template-table-grouped) for the folds, the groupings, the filters, the panel, the confirmation and the toasts. From the original's registry/template-table-grouped/page.tsx as @astryxdesign/cli 0.7.23 ships it, with packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx at v0.7.22."
+}

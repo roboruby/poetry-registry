@@ -1,0 +1,390 @@
+/* astryx-template-table-inbox - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-table-inbox (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx: registry/template-table-inbox/page.jsx
+   as @astryxdesign/cli 0.7.23 ships it, with the row-status gutter of
+   packages/core/src/Table/plugins/rowStatus/useTableRowStatus.tsx and the
+   row reveal of hooks/useContainerReveal.ts and containerReveal.stylex.ts
+   at v0.7.22. The block measures nothing for its first paint: it is its
+   own size container (the original's surface), and the list is another
+   (the original's table width), so the forms follow the block's width and
+   the list's, not the window's. The container is the layout, not the
+   block's root, so the composer's sheet stays fixed to the window. */
+.astryx-template-table-inbox-surface {
+  container: astryx-template-table-inbox / inline-size;
+}
+.astryx-template-table-inbox :is([data-astryx-template-table-inbox-band], [data-astryx-template-table-inbox-tabs], [data-astryx-template-table-inbox-empty], [data-astryx-template-table-inbox-pane-for])[hidden] {
+  display: none;
+}
+
+/* The tabs sit 4px in, so the first label lands on the title's line. The
+   bulk band takes their 37px slot, its box sent up into the header's
+   padding, never over the first row; it rises in as it arrives. */
+.astryx-template-table-inbox-tabs {
+  padding-inline: var(--spacing);
+}
+.astryx-template-table-inbox-band {
+  display: flex;
+  height: 37px;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-block-end: calc(var(--spacing) * 0.5);
+}
+.astryx-template-table-inbox-band-box {
+  border-radius: var(--radius-md);
+  opacity: 1;
+  translate: 0 0;
+  transition-property: opacity, translate;
+  transition-duration: 410ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-template-table-inbox-band-box > [data-slot] {
+  border-radius: inherit;
+}
+@starting-style {
+  .astryx-template-table-inbox-band-box {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 3);
+  }
+}
+
+/* The list is the second container: its width picks the table's form. */
+.astryx-template-table-inbox-list {
+  container: astryx-template-table-inbox-list / inline-size;
+}
+
+/* The columns, wide: the gutter, the boxes, From, Subject (what the
+   others leave), Tags and Received; Conversation waits for the stacked
+   form. */
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table {
+  min-width: 724px;
+}
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th:is([data-column-key="__selection"], [data-column-key="status"]) {
+  width: 36px;
+  min-width: 36px;
+}
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="sender"] {
+  width: 190px;
+  min-width: 190px;
+}
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="subject"] {
+  width: auto;
+  min-width: 120px;
+}
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="tags"] {
+  width: 200px;
+  min-width: 200px;
+}
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="conversation"] {
+  width: auto;
+  min-width: 160px;
+}
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="received"] {
+  width: 142px;
+  min-width: 142px;
+}
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="conversation"] {
+  display: none;
+}
+
+/* The gutter leads, as the original's row-status column does: the table
+   puts its boxes first, so the two cells trade places on screen. Each is
+   36px with no padding; the dot sits on the content line (the container's
+   inline-start padding), the box centred in its cell. */
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is([data-column-key="__selection"], [data-column-key="status"]) {
+  padding-inline: 0;
+  overflow: visible;
+}
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="__selection"] > * {
+  position: relative;
+  inset-inline-start: 36px;
+}
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="status"] > * {
+  position: relative;
+  inset-inline-start: -36px;
+}
+.astryx-template-table-inbox-dot {
+  display: flex;
+  align-items: center;
+  padding-inline-start: max(var(--astryx-container-padding-inline-start, 0px), calc(var(--spacing) * 2));
+}
+
+/* Narrower than 900px of list, Tags go: the subject is what a queue is
+   scanned by. */
+@container astryx-template-table-inbox-list (width < 900px) {
+  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table {
+    min-width: 524px;
+  }
+  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="tags"] {
+    display: none;
+  }
+}
+
+/* Narrower than 560px, the rows stack: the gutter, the sender over the
+   subject, and the time with two actions. The boxes go with the columns.
+   The stacked column keeps 140px, not the original's 160, so the table
+   fits a 300px frame. */
+@container astryx-template-table-inbox-list (width < 560px) {
+  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table {
+    min-width: 296px;
+  }
+  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is([data-column-key="__selection"], [data-column-key="sender"], [data-column-key="subject"], [data-column-key="tags"]) {
+    display: none;
+  }
+  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="conversation"] {
+    display: table-cell;
+  }
+  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="conversation"] {
+    min-width: 140px;
+  }
+  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="status"] > * {
+    inset-inline-start: 0;
+  }
+  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="received"] {
+    width: 120px;
+    min-width: 120px;
+  }
+  .astryx-template-table-inbox-actions > :is([data-astryx-template-table-inbox-action="move"], [data-astryx-template-table-inbox-action="reply"]) {
+    display: none;
+  }
+}
+
+/* A name and a subject are cut at their cell's edge; the preview gives
+   way before the subject. */
+.astryx-template-table-inbox-person > :last-child,
+.astryx-template-table-inbox-subject > :last-child {
+  min-width: 0;
+}
+.astryx-template-table-inbox-subject > :first-child {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+/* A row opens its conversation: a pointer over it, its focus ring inside
+   its edge, and the open row painted on its cells (the accent at 20%,
+   25% in dark), which no other wash touches. */
+.astryx-template-table-inbox-list tbody > tr[data-astryx-template-table-inbox-row] {
+  cursor: pointer;
+}
+.astryx-template-table-inbox-list tbody > tr[data-astryx-template-table-inbox-row]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.astryx-template-table-inbox-list tbody > tr[aria-current="true"] > td {
+  background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+}
+.dark .astryx-template-table-inbox-list tbody > tr[aria-current="true"] > td {
+  background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+}
+
+/* Received: the time (and the clip) at rest; while the row is hovered
+   (after a 90ms dwell, with a pointer that hovers), holds focus or under
+   a coarse pointer, the actions enter the flow and claim the whole cell,
+   squeezing the time to nothing. At rest they wait out of the flow and
+   transparent, inside the cell, still in the tab order. They fade out
+   before they leave the flow. */
+.astryx-template-table-inbox-received {
+  position: relative;
+  display: flex;
+  height: calc(var(--spacing) * 7);
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing);
+}
+.astryx-template-table-inbox-actions {
+  display: flex;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 0.5);
+  opacity: 0;
+  transition-property: opacity, position;
+  transition-duration: 175ms, 0s;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  transition-behavior: allow-discrete;
+  transition-delay: 0s, 175ms;
+}
+.astryx-template-table-inbox-stamp {
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing);
+}
+.astryx-template-table-inbox-stamp > svg {
+  flex-shrink: 0;
+}
+@media (hover: hover) {
+  .astryx-template-table-inbox-list tbody > tr:hover .astryx-template-table-inbox-actions {
+    position: static;
+    flex: 0 0 100%;
+    opacity: 1;
+    transition-delay: 90ms, 90ms;
+  }
+}
+.astryx-template-table-inbox-list tbody > tr:focus-within .astryx-template-table-inbox-actions {
+  position: static;
+  flex: 0 0 100%;
+  opacity: 1;
+  transition-delay: 0s, 0s;
+}
+@media (pointer: coarse) {
+  .astryx-template-table-inbox-actions {
+    position: static;
+    opacity: 1;
+    transition-delay: 0s, 0s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-template-table-inbox-actions {
+    transition-duration: 0s, 0s;
+    transition-delay: 0s, 0s;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+  .astryx-template-table-inbox-list tbody > tr:hover .astryx-template-table-inbox-actions {
+    transition-delay: 90ms, 90ms;
+  }
+}
+/* Where nothing hovers, the actions sit beside the time, not over it, and
+   the column pays for both. */
+@media (hover: none) {
+  .astryx-template-table-inbox-list tbody > tr .astryx-template-table-inbox-actions {
+    flex: 0 0 auto;
+  }
+  .astryx-template-table-inbox-stamp {
+    flex: 0 0 auto;
+    min-width: 96px;
+  }
+  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="received"] {
+    width: 242px;
+    min-width: 242px;
+  }
+  @container astryx-template-table-inbox-list (width < 560px) {
+    .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="received"] {
+      width: 182px;
+      min-width: 182px;
+    }
+  }
+}
+
+/* The reading pane: beside the list, no wider than leaves the list its
+   300px; each conversation a column of its header over its scrolling
+   messages. */
+.astryx-template-table-inbox-pane {
+  max-width: calc(100% - 300px);
+}
+.astryx-template-table-inbox[data-astryx-template-table-inbox-pane="closed"] :is(.astryx-template-table-inbox-handle, .astryx-template-table-inbox-pane) {
+  display: none;
+}
+.astryx-template-table-inbox-conversation {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+/* The header's toolbar insets 16px where the original's insets 12px, so
+   the header pads 8px and 4px where the original pads 12px and 8px: the
+   subject lands 24px in and Close's glyph on the body's end line. The
+   hidden way back takes no edge pull while the subject leads. */
+.astryx-template-table-inbox-pane-head {
+  padding: calc(var(--spacing) * 4) var(--spacing) 0 calc(var(--spacing) * 2);
+}
+.astryx-template-table-inbox .astryx-template-table-inbox-pane-head [data-slot="astryx-component-toolbar"] > [data-slot="astryx-component-toolbar-start"]:has(> [hidden]:first-child) {
+  margin-inline-start: 0;
+}
+.astryx-template-table-inbox-pane-subject {
+  padding-block-end: calc(var(--spacing) * 3);
+}
+.astryx-template-table-inbox-pane-body {
+  padding: 0 calc(var(--spacing) * 6) calc(var(--spacing) * 6);
+}
+.astryx-template-table-inbox-gutter {
+  width: 36px;
+  flex-shrink: 0;
+}
+.astryx-template-table-inbox-message-body {
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 680px;
+}
+
+/* A message's trigger: the avatar, the sender over the address (cut to a
+   line each), the time at the end, clear of the chevron. */
+.astryx-template-table-inbox .astryx-template-table-inbox-message-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  padding-inline-end: calc(var(--spacing) * 2);
+  text-box-trim: none;
+}
+.astryx-template-table-inbox-message-who {
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 0.5);
+}
+.astryx-template-table-inbox [data-slot="collapsible-trigger"] > [data-slot="label"]:has(.astryx-template-table-inbox-message-head) {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.astryx-template-table-inbox [data-slot="collapsible-trigger"] > [data-slot="label"] > :has(> .astryx-template-table-inbox-message-head) {
+  min-width: 0;
+}
+
+/* Under 900px of block there is no room for the list and a pane: a
+   conversation nobody chose stays shut, and a chosen one takes the
+   block, the list and its tabs gone, the header ruled, the pane padded as
+   the list was and publishing that padding, so its toolbar reaches the
+   edges and its way back sits on the content line. */
+@container astryx-template-table-inbox (width < 900px) {
+  .astryx-template-table-inbox[data-astryx-template-table-inbox-pane="default"] :is(.astryx-template-table-inbox-handle, .astryx-template-table-inbox-pane) {
+    display: none;
+  }
+  .astryx-template-table-inbox[data-astryx-template-table-inbox-pane="default"] .astryx-template-table-inbox-list tbody > tr[aria-current="true"] > td {
+    background-color: transparent;
+  }
+  .astryx-template-table-inbox[data-astryx-template-table-inbox-pane="chosen"] :is([data-slot="astryx-component-layout-area"][data-area="content"], .astryx-template-table-inbox-handle) {
+    display: none;
+  }
+  .astryx-template-table-inbox[data-astryx-template-table-inbox-pane="chosen"] .astryx-template-table-inbox-pane {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0;
+    max-width: none;
+    padding: calc(var(--spacing) * 4);
+    --astryx-container-padding-inline-start: calc(var(--spacing) * 4);
+    --astryx-container-padding-inline-end: calc(var(--spacing) * 4);
+    --astryx-container-padding-block-start: calc(var(--spacing) * 4);
+  }
+  .astryx-template-table-inbox[data-astryx-template-table-inbox-pane="chosen"] .astryx-template-table-inbox-header {
+    border-block-end: 1px solid var(--border);
+  }
+  .astryx-template-table-inbox[data-astryx-template-table-inbox-pane="chosen"] :is(.astryx-template-table-inbox-pane-head, .astryx-template-table-inbox-pane-body) {
+    padding: 0;
+  }
+}
+
+/* The composer: the sheet's title names it for assistive technology and
+   the toolbar draws the heading, as the original's labelled sheet does.
+   A copy field's slot takes no room until the field joins. */
+.astryx-template-table-inbox-composer [data-slot="drawer-header"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+.astryx-template-table-inbox-field:empty {
+  display: none;
+}
+

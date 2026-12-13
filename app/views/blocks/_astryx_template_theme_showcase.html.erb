@@ -1,0 +1,587 @@
+<%# poetry:block title="Theme Showcase" description="One store's screens on one page, to review a theme across them: a top navigation with a sign-in dialog, a hero over three product cards, then a checkout form, a support chat, an inventory table with filters and row menus, and a revenue and activity card. Below 768px the navigation links go, and the cards stack." keywords="theme, showcase, theme preview, design system, storefront, store, product cards, checkout, chat, inventory, table, filters, activity, sign in, dialog, app shell, top navigation" %>
+<%# Adapted from Astryx's template-theme-showcase (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it (ThemeShowcase, its
+    default export), over the components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the store's words, the
+    products, the conversation, the activity and the inventory below with
+    your own, put your own pictures where the placeholders are, point
+    sign_in_url and send_url at your routes, and give each demo control its
+    own action. It is a page's whole body: the app shell holds the
+    navigation and the page's <main>, and grows with its content. The
+    page's toaster shows its toasts.
+
+    Locals: id (unique on the page; "theme-showcase" by default). %>
+<%
+  id = local_assigns.fetch(:id, "theme-showcase")
+  raise ArgumentError, "id must be a CSS identifier" unless id.to_s.match?(/\A[A-Za-z][\w-]*\z/)
+
+  # Where the sign-in form posts. While it is nil, Sign in only closes the
+  # dialog, as the original's does.
+  sign_in_url = nil
+  # Where the chat's composer posts message. While it is nil, a sent
+  # message joins the conversation in the browser, as the original's does.
+  send_url = nil
+
+  # The navigation: the store's name, its links (hidden below 768px, as
+  # the original drops them on a phone) and its icon links.
+  nav_label = "Theme preview navigation"
+  store = "Studio"
+  nav_links = [
+    { label: "Shop", href: "#", selected: true },
+    { label: "New In", href: "#" },
+    { label: "Stories", href: "#" },
+    { label: "Help", href: "#" }
+  ]
+  nav_icons = [
+    { label: "Search", icon: :search, href: "#" },
+    { label: "Account", icon: :user, href: "#" },
+    { label: "Cart", icon: :"shopping-bag", href: "#" }
+  ]
+
+  # The pictures: the registry's grey placeholder. Put your own addresses
+  # in each product's and each inventory row's image.
+  placeholder = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+
+  # The hero and the product cards. A badge's hue is one of the badge
+  # restyle's nine (blue, cyan, green, orange, pink, purple, red, teal,
+  # yellow).
+  hero = { title: [ "Little joys,", "everywhere you go" ],
+           text: "We believe the smallest details are the ones that matter most. Turn an ordinary day into something worth remembering." }
+  products = [
+    { name: "Minimalist Watch", description: "Clean design meets everyday durability.", badge: "New", hue: :blue, image: placeholder },
+    { name: "Wireless Headphones", description: "Immersive sound, all-day comfort.", badge: "Popular", hue: :green, image: placeholder },
+    { name: "Canvas Backpack", description: "Water-resistant canvas with a quiet, modern profile.", badge: "Limited", hue: :yellow, image: placeholder }
+  ]
+  cart_words = { add: "Add to cart", added: "Added to cart" }
+
+  # The checkout card. Nothing posts: Pay now shows its notice.
+  shipping = [
+    { value: "economy", label: "Economy Shipping", description: "Delivered in 5–7 business days", price: "$12.00" },
+    { value: "standard", label: "Standard Shipping", description: "Delivered in 3–5 business days", price: "$16.00" },
+    { value: "express", label: "Express Shipping", description: "Delivered in 1–2 business days", price: "$24.00" }
+  ]
+  payments = [
+    { value: "card", label: "Pay with card", text: "Card", icon: :"credit-card" },
+    { value: "apple", label: "Pay with Apple Pay", text: "Apple Pay", icon: :smartphone },
+    { value: "google", label: "Pay with Google Pay", text: "Google Pay", icon: :wallet }
+  ]
+  countries = [
+    { value: "us", label: "United States" }, { value: "ca", label: "Canada" }, { value: "uk", label: "United Kingdom" },
+    { value: "de", label: "Germany" }, { value: "jp", label: "Japan" }, { value: "au", label: "Australia" }
+  ]
+  checkout = { shipping: "economy", payment: "card", country: "us", save: true }
+
+  # The chat: its suggested questions, and the conversation so far.
+  suggestions = [ "Reschedule delivery", "Update shipping address", "Start a return" ]
+  conversation = [
+    { system: "Today" },
+    { sender: :user, text: "Where’s my order?" },
+    { sender: :assistant, paragraphs: [
+      "Your order #1043 — the Minimalist Watch and Linen Throw — shipped this morning from the Aisle 3 warehouse and is currently in transit with UPS. It’s on track to arrive at your address by end of day tomorrow.",
+      "Let me know if you’d like to reschedule the delivery, redirect it to a pickup point, or start a return once it arrives."
+    ] },
+    { sender: :user, text: "Can you show me the full details?" },
+    { sender: :assistant, paragraphs: [ "Here’s everything I have on order #1043:" ], details: [
+      { label: "Items", description: "Minimalist Watch · Linen Throw", amount: "$248" },
+      { label: "Shipping", description: "UPS Ground", amount: "$12" },
+      { label: "Estimated arrival", description: "Tomorrow by 8pm", badge: "On time", hue: :green },
+      { label: "Tracking", description: "UPS 1Z 999 AA1 0123 4567 84", link: "Track", href: "#" }
+    ] }
+  ]
+
+  # The revenue card: two figures and the latest activity. A negative
+  # amount is a refund.
+  figures = [ { value: "18K", label: "Monthly revenue" }, { value: "+12%", label: "Order growth" } ]
+  activity = [
+    { label: "Order #1043", detail: "Placed · 1:59 pm", amount: 248 },
+    { label: "Order #1041", detail: "Refunded · 12:40 pm", amount: -89 },
+    { label: "Order #1040", detail: "Placed · 10:30 am", amount: 156 },
+    { label: "Order #1038", detail: "Placed · 9:11 am", amount: 412 },
+    { label: "Order #1037", detail: "Placed · 8:42 am", amount: 95 }
+  ]
+
+  # The inventory. selected: is a row's box at load; a row under the
+  # threshold counts as running low.
+  inventory = [
+    { id: "a", name: "Minimalist Watch", meta: "Stainless steel, sapphire crystal", available: 42, location: "Aisle 3", category: "Wearables",
+      tags: [ { label: "New", hue: :blue } ], image: placeholder, selected: false },
+    { id: "b", name: "Wireless Headphones", meta: "ANC, 30hr battery", available: 128, location: "Aisle 1", category: "Audio",
+      tags: [ { label: "Popular", hue: :green } ], image: placeholder, selected: true },
+    { id: "c", name: "Canvas Backpack", meta: "Water-resistant, 25L", available: 63, location: "Aisle 2", category: "Bags",
+      tags: [ { label: "Limited", hue: :yellow } ], image: placeholder, selected: false },
+    { id: "d", name: "Leather Wallet", meta: "Full-grain, RFID blocking", available: 15, location: "Aisle 4", category: "Wearables",
+      tags: [ { label: "Leather", hue: :yellow } ], image: placeholder, selected: true },
+    { id: "e", name: "Travel Tumbler", meta: "Vacuum insulated, 16oz", available: 87, location: "Aisle 5", category: "Drinkware",
+      tags: [ { label: "Drinkware", hue: :green } ], image: placeholder, selected: false },
+    { id: "f", name: "Linen Throw", meta: "Heavyweight, oat", available: 24, location: "Aisle 6", category: "Home",
+      tags: [ { label: "Home", hue: :orange } ], image: placeholder, selected: true }
+  ]
+  low_stock = 25
+
+  # What each demo action says. They stand for an action you wire; a
+  # second press replaces the first.
+  toasts = {
+    "export-chat" => "Demo: the conversation would export here",
+    "close-chat" => "Demo: the chat would close here",
+    "attach" => "Demo: a file picker would open here",
+    "voice" => "Demo: voice input would start here",
+    "row-edit" => "Demo: edit would happen here",
+    "row-duplicate" => "Demo: duplicate would happen here",
+    "row-move-to" => "Demo: moving the item would happen here",
+    "row-delete" => "Demo: the item would be deleted here",
+    "add-item" => "Demo: a new item form would open here",
+    "list-view" => "Demo: the list view would show here",
+    "grid-view" => "Demo: the grid view would show here"
+  }
+  delete_confirm = { title: "Delete this item?", description: "This demo won't delete anything.", action: "Delete", cancel: "Cancel" }
+
+  # --- the pieces the cards share --------------------------------------------
+
+  scope = "astryx-template-theme-showcase"
+  controller = "community--#{scope}"
+  key = "astryx_template_theme_showcase"
+  mark = ->(name, value = "") { { "#{key}_#{name}": value } }
+  demo = ->(toast) { mark.("toast", toast) }
+  icon = ->(name, css = "astryx-component-icon-sm") { poetry_icon(name: name, class: css) }
+  badge = ->(label, hue) { poetry_badge(variant: :secondary, class: "astryx-component-badge-#{hue}") { tag.span(label, class: "astryx-component-badge-label") } }
+  muted = ->(words) { astryx_component_text(type: :supporting, color: :secondary) { words } }
+  bold = ->(words, color: nil) { astryx_component_text(type: :body, weight: :bold, color: color) { words } }
+  money = ->(amount) { "#{amount.negative? ? "−" : "+"}$#{number_with_delimiter(amount.abs)}" }
+  field_id = ->(name) { "#{id}-#{name}" }
+
+  # An icon-only ghost button with a tooltip, as the original's Button
+  # with tooltip: draws it.
+  tip_button = lambda do |label, glyph, size: :"icon-sm", href: nil, data: {}|
+    poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip|
+      tooltip.with_trigger(variant: :ghost, size: size, label: label, href: href, data: data) { glyph }
+      label
+    end
+  end
+
+  # A product card: its picture, badge, name and line, and the quantity
+  # beside Add to cart, which reads Added to cart once pressed and again
+  # Add to cart when the quantity changes.
+  product_card = lambda do |product, index|
+    poetry_card(class: "astryx-component-card-padding-0 h-full", content_class: "flex h-full flex-col", data: mark.("product")) do
+      safe_join([
+        poetry_aspect_ratio(ratio: "1", class: "astryx-component-aspect-ratio-cover") { tag.img(src: product[:image], alt: product[:name]) },
+        astryx_component_v_stack(padding: 4, gap: 2, h_align: :center, class: "flex-1") do
+          safe_join([
+            badge.(product[:badge], product[:hue]),
+            astryx_component_heading(level: 2, justify: :center) { product[:name] },
+            astryx_component_stack_item(size: :fill) do
+              astryx_component_text(type: :supporting, color: :secondary, justify: :center, display: :block) { product[:description] }
+            end,
+            astryx_component_h_stack(gap: 2, v_align: :center, h_align: :center, wrap: :wrap, class: "w-full") do
+              safe_join([
+                tag.div(class: "#{scope}-quantity", data: { action: "community--astryx-component-number-input:change->#{controller}#quantity" }) do
+                  astryx_component_number_input(id: field_id.("quantity-#{index + 1}"), label: "Quantity", label_hidden: true, value: 1,
+                                                min: 1, max: 99, size: :sm)
+                end,
+                poetry_button(variant: :secondary, size: :sm, data: { action: "#{controller}#addToCart" }) do
+                  safe_join([ tag.span(cart_words[:add], class: "#{scope}-add"), tag.span(cart_words[:added], class: "#{scope}-added") ])
+                end
+              ])
+            end
+          ])
+        end
+      ])
+    end
+  end
+
+  # A shipping row: its price at the end.
+  shipping_row = lambda do |list, option|
+    list.item(label: option[:label], value: option[:value], description: option[:description]) do |row|
+      row.with_end_content { bold.(option[:price]) }
+      nil
+    end
+  end
+
+  # The chat's rows: a date line, a user's bubble, an assistant's text and
+  # the order's details in a small card.
+  chat_row = lambda do |list, row|
+    next astryx_component_chat_system_message { row[:system] } if row[:system]
+    next list.message(sender: :user) { astryx_component_chat_message_bubble(variant: :filled) { row[:text] } } if row[:sender] == :user
+
+    list.message(sender: :assistant) do
+      astryx_component_v_stack(gap: 3, class: "min-w-0 max-w-full") do
+        details = if row[:details]
+                    poetry_card(class: "astryx-component-card-padding-3 #{scope}-details") do
+                      astryx_component_v_stack(gap: 1) do
+                        safe_join(row[:details].map do |detail|
+                          astryx_component_item(label: detail[:label], description: detail[:description]) do |item|
+                            item.with_end_content do
+                              if detail[:badge] then badge.(detail[:badge], detail[:hue])
+                              elsif detail[:link] then astryx_component_link(href: detail[:href]) { detail[:link] }
+                              else bold.(detail[:amount])
+                              end
+                            end
+                            nil
+                          end
+                        end)
+                      end
+                    end
+                  end
+        safe_join([ *row[:paragraphs].map { |words| astryx_component_text(type: :body) { words } }, details ].compact)
+      end
+    end
+  end
+
+  # A row of the activity list: a link, its glyph in a 32px box.
+  activity_row = lambda do |entry|
+    astryx_component_item(label: entry[:label], description: entry[:detail], href: "#") do |item|
+      item.with_start_content do
+        astryx_component_center(class: "size-8") do
+          icon.(entry[:amount].negative? ? :banknote : :"shopping-bag", "astryx-component-icon-sm astryx-component-icon-secondary")
+        end
+      end
+      item.with_end_content { bold.(money.(entry[:amount]), color: entry[:amount].negative? ? :secondary : :primary) }
+      nil
+    end
+  end
+
+  # The inventory's filters: what each selector offers, from the rows.
+  categories = inventory.filter_map { _1[:category] }.uniq
+  locations = inventory.map { _1[:location] }.uniq
+  tag_labels = inventory.flat_map { |row| row[:tags].map { _1[:label] } }.uniq
+  low_count = inventory.count { _1[:available] < low_stock }
+
+  filter = lambda do |name, label, glyph, options|
+    tag.div(data: mark.("filter", name)) do
+      astryx_component_selector(id: field_id.("filter-#{name}"), label: label, label_hidden: true, placeholder: label, size: :sm,
+                                start_icon: glyph, clear: true, options: options, disabled: options.empty?)
+    end
+  end
+
+  # A row's menu: three demo toasts, a rule, and Delete, which asks first.
+  # Each row carries its toast in a plain data attribute, read when the
+  # menu reports the choice.
+  row_menu = lambda do |menu|
+    menu.with_item(data: demo.("row-edit")) { "Edit" }
+    menu.with_item(data: demo.("row-duplicate")) { "Duplicate" }
+    menu.with_item(data: demo.("row-move-to")) { "Move to…" }
+    menu.with_separator
+    menu.with_item(data: mark.("delete")) { "Delete" }
+  end
+
+  # What a row is filtered by, read by the controller.
+  row_values = ->(row) { { search: "#{row[:name]} #{row[:meta]}".downcase, category: row[:category], location: row[:location], tags: row[:tags].map { _1[:label] } }.to_json }
+  empty_row = { id: "", empty: true }
+
+  declare_table = lambda do |table|
+    table.column(key: :select, header: astryx_component_visually_hidden { "Select" }, width: table.pixel(64)) do |row|
+      astryx_component_checkbox_input(id: field_id.("select-#{row[:id]}"), label: "Select #{row[:name]}", label_hidden: true, checked: row[:selected])
+    end
+    table.column(key: :item, header: "Item", width: table.proportional(3, min_width: 160)) do |row|
+      astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap) do
+        safe_join([
+          tag.div(class: "w-10 shrink-0") do
+            poetry_aspect_ratio(ratio: "1", class: "astryx-component-aspect-ratio-cover") { tag.img(src: row[:image], alt: "") }
+          end,
+          astryx_component_stack_item(size: :fill, class: "#{scope}-item-name") do
+            astryx_component_v_stack(gap: 0) { safe_join([ bold.(row[:name]), muted.(row[:meta]) ]) }
+          end
+        ])
+      end
+    end
+    table.column(key: :available, header: "Available", width: table.pixel(100)) { |row| astryx_component_text(type: :body) { row[:available].to_s } }
+    table.column(key: :location, header: "Location", width: table.pixel(100)) { |row| astryx_component_text(type: :body) { row[:location] } }
+    table.column(key: :tags, header: "Tags", width: table.proportional(2, min_width: 80), align: :end) do |row|
+      astryx_component_h_stack(gap: 1, wrap: :wrap, h_align: :end) { safe_join(row[:tags].map { badge.(_1[:label], _1[:hue]) }) }
+    end
+    table.column(key: :actions, header: astryx_component_visually_hidden { "Actions" }, width: table.pixel(64), align: :end) do
+      astryx_component_more_menu(label: "Row actions", size: :sm) { |rows| row_menu.(rows) }
+    end
+    # The row a filter that matches nothing shows, hidden at load.
+    table.custom_row(->(row) { row[:empty] }) do
+      table.cell(colspan: table.column_count) do
+        tag.div(class: "astryx-component-empty-state") do
+          poetry_empty(class: "astryx-component-empty-state-compact") { |state| state.with_title { "No data" } }
+        end
+      end
+    end
+    table.row_attributes { |row, _index| row[:empty] ? { hidden: true, data: mark.("empty") } : { data: mark.("row", row_values.(row)) } }
+  end
+
+  actions = [
+    "click->#{controller}#command",
+    "input->#{controller}#search",
+    "submit->#{controller}#submit",
+    "community--astryx-component-selector:change->#{controller}#filter",
+    "poetry:menu:select->#{controller}#choose",
+    "poetry:menu:closed->#{controller}#closed"
+  ].join(" ")
+%>
+<%= tag.div(id: id, class: "#{scope} astryx-component-button astryx-component-icon astryx-component-card astryx-component-badge astryx-component-divider astryx-component-aspect-ratio astryx-component-dialog astryx-component-alert-dialog astryx-component-dropdown-menu flex w-full min-w-0 flex-col",
+            data: { slot: scope, controller: controller, action: actions,
+                    "#{controller}-id-value": id,
+                    "#{controller}-demo-sign-in-value": sign_in_url.nil?,
+                    "#{controller}-demo-send-value": send_url.nil? }) do %>
+  <%= astryx_component_app_shell(variant: :surface, height: :auto, content_padding: 0, mobile_nav: false, class: "min-h-0") do |shell| %>
+    <% shell.with_top_nav do %>
+      <%= astryx_component_top_nav(label: nav_label) do |nav| %>
+        <% nav.with_heading(heading: store) %>
+        <% nav.with_center_content do %>
+          <% nav_links.each do |link| %>
+            <%= nav.item(label: link[:label], href: link[:href], selected: link[:selected] || false) %>
+          <% end %>
+        <% end %>
+        <% nav.with_end_content do %>
+          <%= astryx_component_h_stack(gap: 2, v_align: :center, class: "#{scope}-nav-end") do %>
+            <%= astryx_component_h_stack(gap: 0.5) do %>
+              <% nav_icons.each do |link| %>
+                <%= tip_button.(link[:label], icon.(link[:icon], "astryx-component-icon-md"), size: :icon, href: link[:href]) %>
+              <% end %>
+            <% end %>
+            <%# Sign in opens the form, emptied on every opening. %>
+            <%= poetry_dialog(id: field_id.("sign-in"), dismissible: false, data: mark.("sign_in")) do |dialog| %>
+              <% dialog.with_trigger(data: { action: "#{controller}#openSignIn" }) { "Sign in" } %>
+              <% dialog.with_title { "Sign in" } %>
+              <%= form_with(url: sign_in_url || "#", method: :post, id: field_id.("sign-in-form"), data: mark.("sign_in_form")) do %>
+                <%= astryx_component_v_stack(gap: 4) do %>
+                  <%= astryx_component_text_input(id: field_id.("sign-in-email"), name: "session[email]", label: "Email", placeholder: "you@studio.com",
+                                                  autocomplete: "email") %>
+                  <%= astryx_component_text_input(id: field_id.("sign-in-password"), name: "session[password]", label: "Password", type: :password,
+                                                  autocomplete: "current-password") %>
+                <% end %>
+              <% end %>
+              <% dialog.with_footer do %>
+                <%= poetry_button(variant: :secondary, data: { action: "poetry--core--dialog#close" }) { "Cancel" } %>
+                <%= poetry_button(type: :submit, form: field_id.("sign-in-form")) { "Sign in" } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%# The store: the hero over the three products. %>
+    <%= astryx_component_section(variant: :transparent, padding: 6) do %>
+      <%= astryx_component_center do %>
+        <%= astryx_component_v_stack(gap: 10, class: "w-full max-w-220") do %>
+          <%= astryx_component_center do %>
+            <%= astryx_component_v_stack(gap: 4, h_align: :center, class: "max-w-140") do %>
+              <%= astryx_component_heading(level: 1, type: :display_2, color: :accent, justify: :center) do %>
+                <% hero[:title].each do |line| %>
+                  <%= astryx_component_text(type: :inherit, display: :block) { line } %>
+                <% end %>
+              <% end %>
+              <%= astryx_component_text(type: :body, color: :secondary, justify: :center) { hero[:text] } %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_grid(columns: { min_width: 200, max: 3 }, gap: 4) do %>
+            <% products.each_with_index do |product, index| %>
+              <%= product_card.(product, index) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%# The cards: checkout beside the chat, then the inventory beside the revenue. %>
+    <%= astryx_component_section(variant: :transparent, padding: 6) do %>
+      <%= astryx_component_v_stack(gap: 8) do %>
+        <%= astryx_component_h_stack(gap: 4, wrap: :wrap) do %>
+          <%= astryx_component_stack_item(size: :fill, class: "#{scope}-checkout-column") do %>
+            <%= poetry_card(class: "astryx-component-card-padding-5 #{scope}-checkout h-full") do %>
+              <%= astryx_component_v_stack(gap: 4) do %>
+                <%= astryx_component_heading(level: 2) { "Checkout" } %>
+                <%= astryx_component_v_stack(gap: 3) do %>
+                  <%= astryx_component_text_input(id: field_id.("checkout-email"), name: "checkout[email]", label: "Email", placeholder: "you@studio.com",
+                                                  size: :lg, autocomplete: "email") %>
+                  <%= astryx_component_radio_list(id: field_id.("shipping"), name: "checkout[shipping]", label: "Shipping method",
+                                                  description: "Delivery time may vary based on location and availability.", value: checkout[:shipping]) do |list| %>
+                    <% shipping.each do |option| %>
+                      <%= shipping_row.(list, option) %>
+                    <% end %>
+                  <% end %>
+                  <%= astryx_component_v_stack(gap: 2) do %>
+                    <%= astryx_component_text(type: :supporting, weight: :bold, id: field_id.("payment-label")) { "Payment method" } %>
+                    <%= astryx_component_grid(columns: { min_width: 80, max: 3 }, gap: 2, class: "max-md:grid-cols-1", role: "radiogroup",
+                                              aria: { labelledby: field_id.("payment-label") }) do %>
+                      <% payments.each do |payment| %>
+                        <%= astryx_component_selectable_card(label: payment[:label], type: :radio, name: "checkout[payment]", value: payment[:value],
+                                                             selected: payment[:value] == checkout[:payment], padding: 3) do %>
+                          <%= astryx_component_v_stack(gap: 1, h_align: :center) do %>
+                            <%= icon.(payment[:icon], "astryx-component-icon-md") %>
+                            <%= astryx_component_text(type: :supporting, weight: :bold, justify: :center) { payment[:text] } %>
+                          <% end %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                  <%= tag.div(class: "#{scope}-card-number") do %>
+                    <%= astryx_component_text_input(id: field_id.("card-number"), label: "Card number", placeholder: "1234 1234 1234 1234",
+                                                    start_icon: :"credit-card", size: :lg, autocomplete: "cc-number") %>
+                  <% end %>
+                  <%= astryx_component_grid(columns: { min_width: 90, max: 2 }, gap: 2, class: "max-md:grid-cols-1") do %>
+                    <%= astryx_component_text_input(id: field_id.("expiry"), label: "Expiry", placeholder: "MM / YY", size: :lg, autocomplete: "cc-exp") %>
+                    <%= astryx_component_text_input(id: field_id.("cvc"), label: "CVC", placeholder: "123", size: :lg, autocomplete: "cc-csc") %>
+                  <% end %>
+                  <%= astryx_component_selector(id: field_id.("country"), name: "checkout[country]", label: "Country", size: :lg,
+                                                value: checkout[:country], options: countries) %>
+                <% end %>
+                <%= astryx_component_checkbox_input(id: field_id.("save-information"), name: "checkout[save_information]",
+                                                    label: "Securely save my information for 1-click checkout",
+                                                    description: "Pay faster on Studio and everywhere Link is accepted.", checked: checkout[:save]) %>
+                <%# Shown once Pay now is pressed. %>
+                <%= tag.div(hidden: true, data: mark.("payment_preview")) do %>
+                  <%= astryx_component_banner(status: :info, title: "Payment preview only", description: "No payment is submitted or saved.") %>
+                <% end %>
+                <%= poetry_button(size: :lg, data: { action: "#{controller}#payNow" }) do |button| %>
+                  <% button.with_leading { icon.(:lock) } %>
+                  Pay now
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= astryx_component_stack_item(size: :fill, class: "#{scope}-chat-column") do %>
+            <%= poetry_card(class: "astryx-component-card-padding-0 #{scope}-chat h-full", content_class: "flex min-h-0 flex-1 flex-col") do %>
+              <%= astryx_component_layout(height: :fill, padding: 4) do |layout| %>
+                <% layout.with_header do %>
+                  <%= astryx_component_layout_header(divider: true) do %>
+                    <%= astryx_component_h_stack(h_align: :between, v_align: :center, gap: 3) do %>
+                      <%= astryx_component_heading(level: 2) { "Studio AI" } %>
+                      <%= astryx_component_h_stack(gap: 1, v_align: :center) do %>
+                        <%= tip_button.("Export conversation", icon.(:download), data: demo.("export-chat")) %>
+                        <%= tip_button.("Close chat", icon.(:x), data: demo.("close-chat")) %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+                <% layout.with_footer do %>
+                  <%= astryx_component_layout_footer do %>
+                    <%= astryx_component_v_stack(gap: 2) do %>
+                      <%= astryx_component_h_stack(gap: 1, h_align: :center, wrap: :wrap) do %>
+                        <% suggestions.each do |question| %>
+                          <%= poetry_button(variant: :secondary, size: :sm, data: mark.("suggestion", question)) { question } %>
+                        <% end %>
+                      <% end %>
+                      <%= astryx_component_chat_composer(id: field_id.("composer"), url: send_url || "#", placeholder: "Ask Studio AI…") do |composer| %>
+                        <% composer.with_footer_actions do %>
+                          <%= tip_button.("Attach", icon.(:plus), size: :icon, data: demo.("attach")) %>
+                        <% end %>
+                        <% composer.with_send_actions do %>
+                          <%= tip_button.("Voice input", icon.(:mic), size: :icon, data: demo.("voice")) %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+                <%= astryx_component_layout_content(padding: 0, scrollable: false, class: "#{scope}-chat-content") do %>
+                  <%= astryx_component_chat_message_list(id: field_id.("conversation"), aria: { label: "Studio AI conversation" },
+                                                         class: "#{scope}-conversation", data: mark.("conversation")) do |list| %>
+                    <% conversation.each do |row| %>
+                      <%= chat_row.(list, row) %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%= astryx_component_h_stack(class: "#{scope}-inventory-row") do %>
+          <%= astryx_component_stack_item(size: :fill, class: "min-w-0") do %>
+            <%= poetry_card(class: "astryx-component-card-padding-0") do %>
+              <%= astryx_component_v_stack(gap: 0) do %>
+                <%= astryx_component_h_stack(h_align: :between, v_align: :center, padding: 6) do %>
+                  <%= astryx_component_heading(level: 2) { "Inventory" } %>
+                  <%= poetry_button(size: :sm, data: demo.("add-item")) do |button| %>
+                    <% button.with_leading { icon.(:plus) } %>
+                    Add item
+                  <% end %>
+                <% end %>
+                <%= poetry_separator %>
+                <%= astryx_component_scrollable_area(label: "Inventory filters", axis: :inline, padding_block: 4, padding_inline: 6) do %>
+                  <%= astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between) do %>
+                    <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+                      <%= tag.div(class: "w-60 shrink-0", data: mark.("search_field")) do %>
+                        <%= astryx_component_text_input(id: field_id.("search"), label: "Search inventory", label_hidden: true,
+                                                        placeholder: "Type and hit enter…", start_icon: :search, autocomplete: "off") %>
+                      <% end %>
+                      <%= astryx_component_h_stack(gap: 2, wrap: :wrap, v_align: :center) do %>
+                        <%= filter.("category", "Categories", :folder, categories) %>
+                        <%= filter.("location", "Locations", :"map-pin", locations) %>
+                        <%= filter.("tag", "Tags", :tag, tag_labels) %>
+                      <% end %>
+                    <% end %>
+                    <%= astryx_component_h_stack(gap: 1, v_align: :center) do %>
+                      <%= tip_button.("List view", icon.(:list, "size-4.5"), data: demo.("list-view")) %>
+                      <%= tip_button.("Grid view", icon.(:"layout-grid", "size-4.5"), data: demo.("grid-view")) %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+                <% if low_count.positive? %>
+                  <%= astryx_component_v_stack(padding_inline: 6, padding_block_end: 4) do %>
+                    <%= astryx_component_banner(status: :warning, title: "#{low_count} items are running low") %>
+                  <% end %>
+                <% end %>
+                <%= astryx_component_v_stack(padding_inline: 6, padding_block_end: 2, class: "#{scope}-table") do %>
+                  <%= astryx_component_table(rows: inventory + [ empty_row ], density: :spacious, dividers: :rows, hover: true, id_key: :id) do |table| %>
+                    <% declare_table.(table) %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_stack_item(class: "#{scope}-activity") do %>
+            <%= poetry_card(class: "astryx-component-card-padding-5 h-full", content_class: "flex h-full min-h-0 flex-col") do %>
+              <%= astryx_component_v_stack(gap: 4, class: "h-full min-h-0") do %>
+                <%= astryx_component_heading(level: 2) { "Revenue" } %>
+                <%= astryx_component_grid(columns: { min_width: 80, max: 2 }, gap: 3, class: "max-md:grid-cols-1") do %>
+                  <% figures.each do |figure| %>
+                    <%= astryx_component_v_stack(gap: 0) do %>
+                      <%= astryx_component_text(type: :large, weight: :bold, tabular_numbers: true) { figure[:value] } %>
+                      <%= muted.(figure[:label]) %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+                <%= poetry_separator %>
+                <%= astryx_component_h_stack(h_align: :between, v_align: :center) do %>
+                  <%= astryx_component_heading(level: 3) { "Activity" } %>
+                  <%= astryx_component_link(href: "#") { "See all" } %>
+                <% end %>
+                <%= astryx_component_stack_item(size: :fill, class: "min-h-0") do %>
+                  <%= astryx_component_scrollable_area(label: "Recent order activity", height: "100%") do %>
+                    <%= astryx_component_v_stack(gap: 1) do %>
+                      <% activity.each do |entry| %>
+                        <%= activity_row.(entry) %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# One confirmation for every row's Delete: its action shows the delete toast. %>
+  <%= tag.div(data: { action: "click->#{controller}#confirm" }) do %>
+    <%= poetry_alert_dialog(id: field_id.("delete"), data: mark.("dialog")) do |dialog| %>
+      <% dialog.with_title { delete_confirm[:title] } %>
+      <% dialog.with_description { delete_confirm[:description] } %>
+      <% dialog.with_cancel(variant: :ghost) { delete_confirm[:cancel] } %>
+      <% dialog.with_action(variant: :destructive, data: mark.("confirm")) { delete_confirm[:action] } %>
+    <% end %>
+  <% end %>
+
+  <%# A message the reader sends, copied into the conversation. %>
+  <%= tag.template(id: field_id.("message")) do %>
+    <%= astryx_component_chat_message(sender: :user) do %>
+      <%= astryx_component_chat_message_bubble(variant: :filled) { tag.span("", data: mark.("message_text")) } %>
+    <% end %>
+  <% end %>
+
+  <% toasts.each do |kind, words| %>
+    <%= tag.template(id: "#{id}-toast-#{kind}") do %>
+      <%= poetry_toast(data: mark.("toast_key", "#{id}-#{kind}")) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

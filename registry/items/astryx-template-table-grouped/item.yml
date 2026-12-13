@@ -1,0 +1,254 @@
+name: astryx-template-table-grouped
+type: registry:block
+title: Grouped Table
+description: "Row collection bundled into collapsible sections with per-group counts, so a long list reads as a handful of blocks that expand and collapse. Query filtering and a resizable inspector for the selected row."
+source:
+  registry: "@astryx"
+  item: template-table-grouped
+  url: https://astryx.atmeta.com/shadcn/template-table-grouped.json
+  sha256: b028cef93b45d67046a9b1cd8f2e17ee004c7aea661b8f1d6f07940d18c8287c
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-layout-panel
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-visually-hidden
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-button
+  - astryx-component-badge
+  - astryx-component-icon
+  - astryx-component-avatar
+  - astryx-component-status-dot
+  - astryx-component-divider
+  - astryx-component-metadata-list
+  - astryx-component-power-search
+  - astryx-component-popover
+  - astryx-component-radio-list
+  - astryx-component-text-input
+  - astryx-component-selector
+  - astryx-component-dialog
+  - astryx-component-alert-dialog
+  - astryx-component-dropdown-menu
+  - astryx-component-resize-handle
+  - astryx-component-toast
+  - astryx-component-table
+docs: >-
+  A block is a template to adapt in place: replace the issues (each one's
+  id, task id, title, the subtitle that follows it, status, priority,
+  project, labels, dates and assignee), the statuses and priorities (their
+  names, the status dot's variant and the priority glyph's tone) and the
+  groupings at the top of
+  app/views/blocks/_astryx_template_table_grouped.html.erb with your own,
+  and give each demo action its own work: a menu row carries a plain
+  data-astryx-template-table-grouped-act (edit, duplicate, demo, delete)
+  read from poetry:menu:select, and Create is a footer button whose
+  data-action you replace. Render it inside a box that has a height,
+  render "blocks/astryx_template_table_grouped", id: "table-grouped"
+  (unique on the page): it fills that height, as the original fills the
+  window, and the table scrolls inside it. The page's
+  poetry_toaster(class: "astryx-component-toast astryx-component-button",
+  position: :"bottom-right", limit: 5, hotkey: "F6") shows its toasts.
+  The header is a ruled layout header holding the h1 "All Issues" and the
+  large primary Create issue button (a Poetry dialog with a title field,
+  Status and Priority selectors and a project field, Cancel and Create in
+  a ruled footer), then the filter bar and View Options. The filter bar is
+  astryx_component_power_search ("Filter issues...") with the fields
+  Status and Priority (is), Title, Assignee and Project (contains) and
+  the count ("30 issues") at its end; as in the original, tokens can be
+  added and removed but never narrow the rows or change the count. View Options is a popover with a "Group by"
+  radio list (None, Status, Priority, Project, Assignee): each grouping is
+  drawn once on the server and the browser shows the chosen one's rows, so
+  a choice never builds markup. Under a grouping the table's rows follow
+  their group's row, a muted band holding a chevron button (named
+  "Collapse group In Progress" or "Expand group In Progress", with
+  aria-expanded), the group's name in bold and a badge with its count; a
+  press anywhere on the band folds the group, and choosing another
+  grouping opens every group. The table is astryx_component_table
+  (density: :balanced, dividers: :rows, text_overflow: :truncate, hover:
+  true) named by the heading: a status dot (named by the status), the
+  issue (a three-bar priority glyph in its tone, the task id, the title
+  and the "› subtitle" after it, each cut to one line), the project (or a
+  dash), Created, Updated, an assignee avatar and a ghost menu button
+  "Actions for TASK-1001" holding Edit issue, Assign to..., Add label,
+  Duplicate, Move to project and, after a rule, Delete issue. Each demo
+  action says what it would do in a toast ("Demo: editing TASK-1001 would
+  open here"), a repeat replacing the last; Delete issue asks first in one
+  alert dialog that names the issue, and returns focus to the menu's
+  button when it closes. A row (a click, or Enter or Space on the row,
+  which is a tab stop) opens the issue in the panel at the end: an
+  astryx_component_layout_panel with its task id, a Close panel button,
+  the title as a heading, the subtitle, a metadata list (Status, Priority,
+  Assignee, Project, Created, Updated) and the labels, beside an
+  astryx_component_resize_handle (360px, 280 to 500) that drags and takes
+  the arrow keys; every issue's details are drawn once and the browser
+  shows the chosen one. Close shuts the panel and returns focus to the
+  row. On a block 720px wide or less the panel folds under the table. The
+  original's filter bar holds tokens and never filters; so does this port. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_table_grouped_controller.js
+  (identifier community--astryx-template-table-grouped) for the folds, the
+  groupings, the filters, the panel, the confirmation and the toasts. From
+  the original's registry/template-table-grouped/page.tsx as
+  @astryxdesign/cli 0.7.23 ships it, with
+  packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx at
+  v0.7.22.
+css: |
+  /* Adapted from Astryx's template-table-grouped (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-table-grouped/page.tsx
+     as @astryxdesign/cli 0.7.23 ships it, with the Table's grouped-rows
+     plugin (packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx
+     at v0.7.22). Colours are Poetry tokens: background-muted (a group's
+     band) -> muted, icon-secondary -> muted-foreground. */
+
+  .astryx-template-table-grouped {
+    container-type: inline-size;
+    container-name: astryx-template-table-grouped;
+  }
+  .astryx-template-table-grouped [hidden] {
+    display: none;
+  }
+  .astryx-template-table-grouped-table {
+    min-width: 0;
+  }
+
+  /* A row whose menu is open takes no wash: Poetry's table row tints
+     itself while a cell holds an open disclosure (a utility the table
+     port's layered fill loses to), and the original's row stays as it
+     was. This repeats the table's own fill outside the layer, so the
+     hover wash still shows. */
+  .astryx-template-table-grouped-table tbody > tr[data-slot="table-row"] {
+    background-color: var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent)));
+  }
+  /* No rule under the last row shown (the table's own rule reaches only
+     the last row drawn, and the other groupings' rows follow it). */
+  .astryx-template-table-grouped-table tbody > tr[data-astryx-template-table-grouped-last] > td {
+    border-bottom-width: 0;
+  }
+
+  /* An issue's row is a press target and a tab stop. */
+  .astryx-template-table-grouped-table tbody > tr[data-astryx-template-table-grouped-row] {
+    cursor: pointer;
+  }
+  .astryx-template-table-grouped-table tbody > tr[data-astryx-template-table-grouped-row]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  /* The status dot, centred in its 44px cell. */
+  .astryx-template-table-grouped-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* The issue: the glyph and the task id keep their size, the title and
+     its subtitle give way, each cut to one line. */
+  .astryx-template-table-grouped-issue {
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+  .astryx-template-table-grouped-issue > * {
+    min-width: 0;
+  }
+  .astryx-template-table-grouped-issue > :nth-child(-n + 2) {
+    flex-shrink: 0;
+  }
+
+  /* A group's row: one cell across the table in the muted fill, the
+     chevron, the name and the count in a line. */
+  .astryx-template-table-grouped-table tbody > tr[data-astryx-template-table-grouped-heading] {
+    cursor: pointer;
+    user-select: none;
+  }
+  .astryx-template-table-grouped-table .astryx-component-table > [data-slot="table-container"] > table > tbody > tr > td.astryx-template-table-grouped-group-cell {
+    padding-block: calc(var(--spacing) * 2);
+    padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    overflow: visible;
+    background-color: var(--muted);
+  }
+  .astryx-template-table-grouped-group {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+  .astryx-template-table-grouped-chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .astryx-template-table-grouped-chevron:hover {
+    color: var(--foreground);
+  }
+  .astryx-template-table-grouped-chevron:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .astryx-template-table-grouped-chevron svg {
+    transition: transform 150ms;
+  }
+  .astryx-template-table-grouped-chevron[aria-expanded="false"] svg {
+    transform: rotate(-90deg);
+  }
+  .astryx-template-table-grouped-chevron[aria-expanded="false"]:dir(rtl) svg {
+    transform: rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-template-table-grouped-chevron svg {
+      transition-duration: 0s;
+    }
+  }
+
+  /* The count's badge, a neutral tint over the band's muted fill (the
+     secondary badge would vanish into it). */
+  .astryx-template-table-grouped-group [data-slot="badge"] {
+    background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+    color: var(--secondary-foreground);
+  }
+
+  /* The priority glyph's bars, drawn thick as the original's solid ones. */
+  .astryx-template-table-grouped-priority {
+    stroke-width: 3px;
+  }
+
+  /* The details panel and its handle exist only while an issue is
+     chosen. */
+  .astryx-template-table-grouped:not([data-astryx-template-table-grouped-open]) :is(.astryx-template-table-grouped-handle, .astryx-template-table-grouped-pane) {
+    display: none;
+  }
+
+  /* At 720px or less the panel folds under the table: the row becomes one
+     column, the table keeps the upper half and scrolls in it, and the
+     panel spans the width beneath it. */
+  @container astryx-template-table-grouped (width <= 720px) {
+    .astryx-template-table-grouped [data-slot="astryx-component-layout-middle"] {
+      flex-direction: column;
+    }
+    .astryx-template-table-grouped [data-slot="astryx-component-layout-middle"] > [data-area="content"] {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+    .astryx-template-table-grouped-handle {
+      display: none;
+    }
+    .astryx-template-table-grouped .astryx-template-table-grouped-pane[data-slot="astryx-component-layout-panel"] {
+      width: auto !important;
+      max-height: 50%;
+      flex: 0 0 auto;
+      border-inline-start-width: 0;
+      border-block-start-width: 1px;
+    }
+  }

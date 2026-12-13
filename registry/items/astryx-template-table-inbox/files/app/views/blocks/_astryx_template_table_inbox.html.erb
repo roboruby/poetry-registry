@@ -1,0 +1,585 @@
+<%# poetry:block title="Inbox Table" description="A two-pane support inbox: tabs that filter the queue, a table of conversations with an unread dot, a box on every row and four actions that take the received time's place while a row is hovered or focused, and the open conversation in a resizable reading pane beside it, its messages folding under their senders, its attachments opening in a viewer, with Reply opening a composer that leaves the list live. Rows stack under 560px of table, and under 900px of block the pane takes the whole block." keywords="inbox, mail, email, support, triage, queue, conversations, messages, table, tabs, unread, row actions, hover actions, reading pane, split pane, resizable, thread, collapsible, attachments, lightbox, bulk actions, reply, composer, recipients" %>
+<%# Adapted from Astryx's template-table-inbox (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.jsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22, with the Table's row-status plugin
+    (Table/plugins/rowStatus/useTableRowStatus.tsx) and the container
+    reveal (hooks/useContainerReveal.ts, containerReveal.stylex.ts)
+    carried here.
+
+    A block is a template to adapt in place: replace the conversations
+    below with your own, and give each demo action its own work (Refresh,
+    Send and the bulk band's buttons carry a data-action; the row, pane and
+    composer icon buttons, whose wiring is their tooltip's, a plain
+    data-astryx-template-table-inbox-act or -compose the controller reads
+    from its click listener). It fills its container's height: render it in
+    a box that has one. The page's toaster shows its toasts.
+
+    Locals: id (unique on the page; "table-inbox" by default). %>
+<%
+  id = local_assigns.fetch(:id, "table-inbox")
+
+  title = "Inbox"
+
+  # The grey frame the original draws where the docs site shows a photo.
+  placeholder = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+
+  # The tabs: where a thread stands. Inbox is the whole queue, the others
+  # are cuts through it.
+  categories = { inbox: "Inbox", escalations: "Escalations", waiting: "Waiting", resolved: "Resolved" }
+
+  # A priority worth a token; normal shows none.
+  priorities = { urgent: { label: "Urgent", color: :red }, high: { label: "High", color: :orange } }
+
+  # Addresses on the team's own domain are us: a reply never goes to them.
+  our_domain = "@support.example"
+
+  # The queue, newest first. replies are the earlier messages of a thread;
+  # the conversation's own sender, received_full, body and attachments are
+  # its newest message.
+  conversations = [
+    { id: "c-01", category: :escalations, sender: "Priya Raman", sender_email: "priya.raman@northwind.example",
+      subject: "Checkout returns 502 for EU customers",
+      preview: "Started around 09:40 UTC. Roughly one in five card payments fails at the confirm step…",
+      tags: [ "Billing", "Escalated" ], received_at: "9:52 AM", received_full: "Today at 9:52 AM", unread: true, priority: :urgent,
+      body: [ "Started around 09:40 UTC. Roughly one in five card payments fails at the confirm step, and only for customers billing to an EU address — US and APAC look untouched.",
+              "The response is a bare 502 with no body, so our retry logic treats it as transient and re-submits. Two customers have now been charged twice.",
+              "I have paused the retry worker as a stopgap, so the double charges should stop, but the underlying failures have not." ],
+      attachments: [ { id: "c-01-a1", name: "northwind-checkout-eu.png", src: placeholder } ],
+      replies: [
+        { id: "c-01-r1", sender: "Priya Raman", sender_email: "priya.raman@northwind.example", received_full: "Today at 9:44 AM",
+          body: [ "Flagging early — our payments dashboard has just lit up. No numbers yet, but the failures all look like they are on the confirm step rather than the authorisation." ] },
+        { id: "c-01-r2", sender: "Lucas Meyer", sender_email: "lucas.meyer@support.example", received_full: "Today at 9:47 AM",
+          body: [ "Acknowledged, paging the payments on-call. Nothing on our status page, so if this is regional it is sitting under our alerting threshold.",
+                  "Is it specific to one card network, or all of them?" ] }
+      ] },
+    { id: "c-02", category: :inbox, sender: "Marcus Feld", sender_email: "m.feld@harbourpoint.example",
+      subject: "SSO metadata rotation — need new certificate",
+      preview: "Our IdP certificate expires Friday. Can you confirm the fingerprint before we cut over?",
+      tags: [ "Identity" ], received_at: "9:31 AM", received_full: "Today at 9:31 AM", unread: true, priority: :high,
+      body: [ "Our IdP certificate expires Friday at 23:59 UTC. We have the replacement staged and can publish new metadata whenever you are ready.",
+              "Before we cut over, can you confirm the SHA-256 fingerprint you have on file matches the one we published? Last rotation we mismatched and locked out 400 people for an hour." ],
+      attachments: [], replies: [] },
+    { id: "c-03", category: :resolved, sender: "Dana Osei", sender_email: "dana@osei-consulting.example",
+      subject: "Re: Bulk export finished but the file is empty",
+      preview: "Thanks — re-running with the date filter cleared did produce rows this time.",
+      tags: [ "Exports" ], received_at: "8:58 AM", received_full: "Today at 8:58 AM", unread: true, priority: :normal,
+      body: [ "Thanks — re-running with the date filter cleared did produce rows this time, so it looks like the filter was the culprit rather than the export itself.",
+              "Worth noting the empty file still came back with a 200 and a success banner, which is what sent me down the wrong path. A warning when an export matches zero records would have saved a morning." ],
+      attachments: [],
+      replies: [
+        { id: "c-03-r1", sender: "Dana Osei", sender_email: "dana@osei-consulting.example", received_full: "Yesterday at 5:12 PM",
+          body: [ "Ran the full-account export this afternoon. It finished in about forty seconds and handed me a zero-byte CSV — no header row, nothing." ] },
+        { id: "c-03-r2", sender: "Marta Nowak", sender_email: "marta.nowak@support.example", received_full: "Today at 8:31 AM",
+          body: [ "A zero-byte file usually means the query matched no rows rather than that the export itself failed. Could you retry with the date filter cleared and tell me whether the file comes back with content?" ] }
+      ] },
+    { id: "c-04", category: :inbox, sender: "Tomás Ibarra", sender_email: "tomas.ibarra@meridian.example",
+      subject: "Webhook retries stopped after the 3rd attempt",
+      preview: "We expected five retries with backoff. Logs show three and then nothing for order 88214.",
+      tags: [ "Webhooks", "Bug" ], received_at: "8:14 AM", received_full: "Today at 8:14 AM", unread: false, priority: :high,
+      body: [ "We expected five retries with exponential backoff. Logs show three attempts and then nothing for order 88214.",
+              "The endpoint was returning 503 throughout, so this should have kept retrying to the documented limit. The gap in our delivery log after 08:02 is the part I cannot explain." ],
+      attachments: [], replies: [] },
+    { id: "c-05", category: :waiting, sender: "Hannah Lindqvist", sender_email: "h.lindqvist@varda.example",
+      subject: "Homepage refresh — three directions for your review",
+      preview: "Attached the three we shortlisted. We need a decision by Thursday to hold the schedule.",
+      tags: [ "Design", "Review" ], received_at: "Yesterday", received_full: "Yesterday at 4:22 PM", unread: false, priority: :high,
+      body: [ "Attached the three directions we shortlisted out of the eleven we explored. They differ in mood rather than structure, so the layout work carries over whichever one you pick.",
+              "Colourful is the boldest and the furthest from the current site. Light is the safest and reads closest to the product itself. Moody photographs best but needs art direction we do not have in-house yet.",
+              "We need a decision by Thursday to hold the build schedule." ],
+      attachments: [ { id: "a-1", name: "direction-1-colourful.png", src: placeholder },
+                     { id: "a-2", name: "direction-2-light.png", src: placeholder },
+                     { id: "a-3", name: "direction-3-moody.png", src: placeholder } ],
+      replies: [
+        { id: "c-05-r1", sender: "Hannah Lindqvist", sender_email: "h.lindqvist@varda.example", received_full: "Monday at 3:05 PM",
+          body: [ "Kicking off the homepage refresh. We have eleven explorations open; I will cut them to three before Thursday so you get something decidable rather than a mood board." ] },
+        { id: "c-05-r2", sender: "Elliot Nakamura", sender_email: "elliot.nakamura@support.example", received_full: "Tuesday at 10:18 AM",
+          body: [ "Three is the right number. One request: hold the hero structure identical across all of them, so the thing we are judging is treatment and not layout. Last round nobody could tell which of the two they were reacting to." ] },
+        { id: "c-05-r2b", sender: "Ines Duarte", sender_email: "i.duarte@varda.example", received_full: "Tuesday at 4:52 PM",
+          body: [ "Copy is written against the current hero, so holding the structure suits us — I will only need to reflow if the headline slot changes length." ] },
+        { id: "c-05-r3", sender: "Hannah Lindqvist", sender_email: "h.lindqvist@varda.example", received_full: "Yesterday at 11:40 AM",
+          body: [ "Structure is fixed across all three. Sending the moody direction on its own first — it is the one most likely to split the room, and it reads differently without the other two beside it." ],
+          attachments: [ { id: "c-05-r3-a1", name: "moody-direction-hero.png", src: placeholder } ] }
+      ] },
+    { id: "c-06", category: :waiting, sender: "Owen Baptiste", sender_email: "obaptiste@fieldstone.example",
+      subject: "Seat count says 145 but we only provisioned 120",
+      preview: "Finance flagged the discrepancy on the March invoice. Can we reconcile before the 30th?",
+      tags: [ "Billing" ], received_at: "Yesterday", received_full: "Yesterday at 11:07 AM", unread: false, priority: :high,
+      body: [ "Finance flagged the discrepancy on the March invoice. Our directory shows 120 provisioned seats; the invoice bills 145.",
+              "My guess is deactivated accounts are still counted until the end of the billing period, but I cannot find that stated anywhere. Can we reconcile before the 30th?" ],
+      attachments: [], replies: [] },
+    { id: "c-07", category: :inbox, sender: "Aiko Tanaka", sender_email: "aiko.tanaka@shorebird.example",
+      subject: "Docs: the rate-limit page contradicts the API response header",
+      preview: "Page says 600/min, header reports 300/min on our plan. One of them is wrong.",
+      tags: [ "Docs" ], received_at: "Yesterday", received_full: "Yesterday at 9:15 AM", unread: false, priority: :normal,
+      body: [ "The rate-limit page says 600 requests per minute on Scale. The X-RateLimit-Limit header on our responses reports 300.",
+              "One of them is wrong, and we have sized a batch job against the larger number." ],
+      attachments: [], replies: [] },
+    { id: "c-08", category: :resolved, sender: "Reuben Cole", sender_email: "r.cole@atlasgrid.example",
+      subject: "Re: Scheduled maintenance window confirmation",
+      preview: "Confirmed for Sunday 02:00–04:00 UTC. Nothing further needed.",
+      tags: [ "Ops" ], received_at: "Mon", received_full: "Monday at 2:40 PM", unread: false, priority: :normal,
+      body: [ "Confirmed for Sunday 02:00–04:00 UTC. We have notified our on-call and paused the nightly sync for that window.",
+              "Nothing further needed from your side." ],
+      attachments: [], replies: [] },
+    { id: "c-09", category: :inbox, sender: "Sofia Marchetti", sender_email: "sofia@marchetti-legal.example",
+      subject: "Feature request: per-workspace retention policy",
+      preview: "Our legal team needs 30-day retention on one workspace and 400 on another.",
+      tags: [ "Feature request" ], received_at: "Mon", received_full: "Monday at 10:02 AM", unread: false, priority: :normal,
+      body: [ "Our legal team needs 30-day retention on the client-intake workspace and 400 days on the matter-archive workspace.",
+              "Today retention is an account-level setting, so we are stuck applying the longer policy everywhere, which is the opposite of what our counsel wants." ],
+      attachments: [], replies: [] }
+  ]
+
+  # What a row and the pane can do to a conversation. Reply is the row's
+  # alone: the pane answers under the last message instead.
+  actions = [
+    { id: "archive", label: "Archive", icon: :archive },
+    { id: "move", label: "Move to folder", icon: :"folder-down" },
+    { id: "delete", label: "Delete", icon: :trash },
+    { id: "reply", label: "Reply", icon: :"undo-2", mirrored: true }
+  ]
+  thread_actions = actions.reject { |action| action[:id] == "reply" }
+
+  # The words the browser writes: the original's toasts and confirmations.
+  words = {
+    act: "Demo: %{action} would run on “%{subject}” here",
+    deleted: "Demo: “%{subject}” would be deleted here",
+    deleteOne: "Delete “%{subject}”?",
+    bulkAct: "Demo: %{action} would run on the selected conversations here",
+    bulkDeleted: "Demo: the selected conversations would be deleted here",
+    deleteMany: "Delete the selected conversations?",
+    selected: { one: "%{count} conversation selected", other: "%{count} conversations selected" },
+    refresh: "Demo: the inbox would refresh here",
+    send: "Demo: the message would send here",
+    tool: "Demo: %{tool} would open here"
+  }
+  delete_description = "This demo won't delete anything."
+
+  # --- what the page derives -----------------------------------------------
+
+  controller = "community--astryx-template-table-inbox"
+  key = "astryx_template_table_inbox"
+  scope = "astryx-template-table-inbox"
+  table_id = "#{id}-table"
+  pane_id = "#{id}-pane"
+  open_id = conversations.first&.dig(:id)
+  unread_total = conversations.count { |item| item[:unread] }
+  unread_in = ->(category) { conversations.count { |item| item[:unread] && (category == :inbox || item[:category] == category) } }
+
+  # A thread oldest first, the conversation's own message last.
+  thread_of = lambda do |item|
+    [ *item[:replies], { id: item[:id], sender: item[:sender], sender_email: item[:sender_email], received_full: item[:received_full],
+                         body: item[:body], attachments: item[:attachments] } ]
+  end
+
+  icon = ->(name, css = "astryx-component-icon-sm") { poetry_icon(name:, class: css) }
+
+  # An icon button with the original's tooltip; data names what it does.
+  tip_button = lambda do |label, tip, glyph, size:, data: {}, css: nil|
+    poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip|
+      tooltip.with_trigger(variant: :ghost, size:, label:, class: css, data:) { glyph }
+      tip
+    end
+  end
+
+  # An action on one conversation: its button names the subject, its tip
+  # the action alone.
+  act_button = lambda do |action, item, size|
+    glyph = icon.(action[:icon], [ "astryx-component-icon-sm", ("rtl:-scale-x-100" if action[:mirrored]) ].compact.join(" "))
+    tip_button.("#{action[:label]} — #{item[:subject]}", action[:label], glyph, size:,
+                data: { "#{key}_act": action[:id], "#{key}_conversation": item[:id], "#{key}_label": action[:label] })
+  end
+
+  # A priority and the tags, as tokens.
+  tokens_of = lambda do |item|
+    priority = priorities[item[:priority]]
+    list = []
+    list << astryx_component_token(size: :sm, color: priority[:color], label: priority[:label]) if priority
+    item[:tags].each { |tag| list << astryx_component_token(size: :sm, label: tag) }
+    list
+  end
+
+  # --- the table's cells ---------------------------------------------------
+
+  # The unread gutter: the dot, named, with its tooltip.
+  status_cell = lambda do |item|
+    next "" unless item[:unread]
+
+    tag.div(astryx_component_status_dot(variant: :accent, label: "Unread", tooltip: "Unread"), class: "#{scope}-dot")
+  end
+
+  sender_cell = lambda do |item|
+    astryx_component_h_stack(gap: 2, v_align: :center, class: "#{scope}-person") do
+      safe_join([ astryx_component_avatar(name: item[:sender], size: :sm, tooltip: false),
+                  astryx_component_text(max_lines: 1, weight: (:semibold if item[:unread]), truncate_tooltip: false) { item[:sender] } ])
+    end
+  end
+
+  subject_cell = lambda do |item|
+    astryx_component_h_stack(gap: 2, v_align: :center, class: "#{scope}-subject") do
+      safe_join([ astryx_component_text(max_lines: 1, weight: (:semibold if item[:unread]), truncate_tooltip: false) { item[:subject] },
+                  astryx_component_text(max_lines: 1, color: :secondary, truncate_tooltip: false) { "— #{item[:preview]}" } ])
+    end
+  end
+
+  tags_cell = lambda do |item|
+    astryx_component_overflow_list(gap: 1, behavior: :observe_parent) do |list|
+      tokens_of.(item).each { |token| list.item { token } }
+      list.with_overflow { astryx_component_token(size: :sm, label: list.overflow_count("+%{count}")) }
+    end
+  end
+
+  # Stacked: the sender over the subject.
+  conversation_cell = lambda do |item|
+    astryx_component_v_stack(gap: 0.5, class: "min-w-0") do
+      safe_join([ astryx_component_text(max_lines: 1, weight: (:semibold if item[:unread]), truncate_tooltip: false) { item[:sender] },
+                  astryx_component_text(max_lines: 1, color: :secondary, truncate_tooltip: false) { item[:subject] } ])
+    end
+  end
+
+  # The received time, and the actions that take its place while the row
+  # is hovered or holds focus. Stacked rows keep Archive and Delete.
+  received_cell = lambda do |item|
+    tag.div(class: "#{scope}-received") do
+      safe_join([
+        tag.div(class: "#{scope}-actions") do
+          safe_join(actions.map { |action| tag.span(act_button.(action, item, :"icon-sm"), class: "#{scope}-action", data: { "#{key}_action": action[:id] }) })
+        end,
+        tag.div(class: "#{scope}-stamp") do
+          safe_join([
+            (icon.(:paperclip, "astryx-component-icon-sm astryx-component-icon-gray") if item[:attachments].any?),
+            (astryx_component_visually_hidden { "Has attachments" } if item[:attachments].any?),
+            astryx_component_text(color: :secondary, tabular_numbers: true, justify: :end, max_lines: 1, truncate_tooltip: false,
+                                  weight: (:semibold if item[:unread])) { item[:received_at] }
+          ].compact)
+        end
+      ])
+    end
+  end
+
+  # --- the reading pane ----------------------------------------------------
+
+  avatar_gutter = -> { tag.div("", class: "#{scope}-gutter", aria: { hidden: true }) }
+
+  attachment_strip = lambda do |files|
+    next "" if files.blank?
+
+    astryx_component_v_stack(gap: 2) do
+      safe_join([
+        astryx_component_h_stack(gap: 1, v_align: :center) do
+          safe_join([ icon.(:paperclip, "astryx-component-icon-sm astryx-component-icon-gray"),
+                      astryx_component_text(type: :supporting, color: :secondary) { "#{files.size} #{files.size == 1 ? "attachment" : "attachments"}" } ])
+        end,
+        astryx_component_lightbox(media: files.map { |file| { src: file[:src], alt: "Attachment: #{file[:name]}", caption: file[:name] } }, zoom: true) do |lightbox|
+          astryx_component_h_stack(gap: 2, wrap: :wrap) do
+            safe_join(files.each_with_index.map do |file, index|
+              astryx_component_thumbnail(src: file[:src], alt: "Preview of #{file[:name]}", label: file[:name], open_attributes: lightbox.trigger_attributes(index))
+            end)
+          end
+        end
+      ])
+    end
+  end
+
+  # A message's header: the avatar, the sender over the address, the time.
+  message_trigger = lambda do |message|
+    tag.span(class: "#{scope}-message-head") do
+      safe_join([
+        astryx_component_avatar(name: message[:sender], tooltip: false),
+        tag.span(class: "#{scope}-message-who") do
+          safe_join([ astryx_component_text(max_lines: 1, weight: :semibold, truncate_tooltip: false) { message[:sender] },
+                      astryx_component_text(type: :supporting, color: :secondary, max_lines: 1, truncate_tooltip: false) { message[:sender_email] } ])
+        end,
+        astryx_component_text(type: :supporting, color: :secondary) { message[:received_full] }
+      ])
+    end
+  end
+
+  # --- the composer --------------------------------------------------------
+
+  # Everyone the inbox has heard from, offered as recipients.
+  directory = conversations.map { |item| { id: item[:sender_email], label: item[:sender] } }.uniq { |person| person[:id] }
+  known = directory.to_set { |person| person[:id] }
+
+  # Reply goes to the newest message's author; Reply all adds everyone else
+  # in the thread who is not on the team, once each.
+  recipients_of = lambda do |item, all|
+    author = { id: item[:sender_email], label: item[:sender] }
+    others = all ? item[:replies].reject { |message| message[:sender_email].end_with?(our_domain) || message[:sender_email] == item[:sender_email] } : []
+    [ author, *others.uniq { |message| message[:sender_email] }.map { |message| { id: message[:sender_email], label: message[:sender] } } ]
+  end
+
+  # A recipients field: To, with Cc and Bcc at its end until each is used,
+  # or a copy field. Typed text that matches nobody becomes a token.
+  recipient_field = lambda do |kind, people = []|
+    label = { to: "Recipient", cc: "Cc", bcc: "Bcc" }.fetch(kind)
+    value = people.map { |person| known.include?(person[:id]) ? person[:id] : person }
+    astryx_component_tokenizer(id: "#{id}-#{kind}", label:, label_hidden: true, placeholder: label, items: directory, value:, create: true) do |field|
+      next unless kind == :to
+
+      field.with_end_content do
+        safe_join(%w[cc bcc].map do |copy|
+          poetry_button(variant: :ghost, size: :sm, data: { action: "#{controller}#copy", "#{key}_copy": copy }) { copy.capitalize }
+        end)
+      end
+    end
+  end
+
+  # The formatting row holds a real editor's place; each button toasts.
+  compose_tools = [
+    { id: "attach", label: "Attach files", icon: :paperclip },
+    { id: "link", label: "Insert link", icon: :link },
+    { id: "image", label: "Insert image", icon: :image },
+    { id: "emoji", label: "Insert emoji", icon: :"face-slightly-smiling" }
+  ]
+
+  conversation_pane = lambda do |item|
+    tag.div(class: "#{scope}-conversation", hidden: item[:id] != open_id, data: { "#{key}_pane_for": item[:id] }) do
+      safe_join([
+        tag.div(class: "#{scope}-pane-head") do
+          safe_join([
+            astryx_component_toolbar(label: "Conversation") do |toolbar|
+              toolbar.with_start_content do
+                safe_join([
+                  poetry_button(variant: :ghost, hidden: true, data: { action: "#{controller}#close", "#{key}_narrow": "" }) do |button|
+                    button.with_leading { icon.(:"arrow-left", "astryx-component-icon-sm rtl:-scale-x-100") }
+                    "Inbox"
+                  end,
+                  astryx_component_heading(level: 2, max_lines: 2, class: "min-w-0", data: { "#{key}_wide": "" }) { item[:subject] }
+                ])
+              end
+              toolbar.with_end_content do
+                safe_join([
+                  *thread_actions.map { |action| act_button.(action, item, :icon) },
+                  tag.span(tip_button.("Close conversation", "Close", icon.(:x), size: :icon, data: { "#{key}_act": "close" }),
+                           class: "contents", data: { "#{key}_wide": "" })
+                ])
+              end
+            end,
+            tag.div(class: "#{scope}-pane-subject", hidden: true, data: { "#{key}_narrow": "" }) do
+              astryx_component_heading(level: 3, accessibility_level: 2, max_lines: 2) { item[:subject] }
+            end
+          ])
+        end,
+        astryx_component_stack_item(size: :fill, scrollable: true, class: "#{scope}-pane-body") do
+          astryx_component_v_stack(gap: 4) do
+            safe_join([
+              astryx_component_h_stack(gap: 2, v_align: :center, wrap: :wrap) { safe_join(tokens_of.(item)) },
+              astryx_component_v_stack(gap: 2) do
+                astryx_component_collapsible_group(type: :multiple, density: :spacious, value: [ item[:id] ]) do |group|
+                  safe_join(thread_of.(item).map do |message|
+                    group.collapsible(value: message[:id], label: message_trigger.(message)) do
+                      astryx_component_h_stack(gap: 3) do
+                        safe_join([
+                          avatar_gutter.(),
+                          astryx_component_v_stack(gap: 3, class: "#{scope}-message-body") do
+                            safe_join([ *message[:body].map { |paragraph| astryx_component_text(as: :p) { paragraph } },
+                                        attachment_strip.(message[:attachments]) ])
+                          end
+                        ])
+                      end
+                    end
+                  end)
+                end
+              end,
+              astryx_component_h_stack(gap: 3) do
+                safe_join([
+                  avatar_gutter.(),
+                  astryx_component_h_stack(gap: 2, wrap: :wrap) do
+                    safe_join([
+                      poetry_button(data: { action: "#{controller}#reply", "#{key}_reply": item[:id] }) do |button|
+                        button.with_leading { icon.(:"undo-2", "astryx-component-icon-sm rtl:-scale-x-100") }
+                        "Reply"
+                      end,
+                      poetry_button(variant: :secondary, data: { action: "#{controller}#reply", "#{key}_reply": item[:id], "#{key}_all": "" }) do |button|
+                        button.with_leading { icon.(:users) }
+                        "Reply all"
+                      end
+                    ])
+                  end
+                ])
+              end
+            ])
+          end
+        end
+      ])
+    end
+  end
+
+  # What the controller reads.
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-words-value": words.to_json,
+    "#{controller}-subjects-value": conversations.to_h { |item| [ item[:id], item[:subject] ] }.to_json
+  }
+  root_actions = [
+    "community--astryx-component-tab-list:change->#{controller}#filter",
+    "community--astryx-component-table:selection-change->#{controller}#selected",
+    "click->#{controller}#clicked",
+    "turbo:morph-element->#{controller}#morphed"
+  ].join(" ")
+%>
+<%= tag.div(id:, class: "#{scope} astryx-component-button astryx-component-icon astryx-component-badge astryx-component-collapsible astryx-component-alert-dialog astryx-component-empty-state flex h-full w-full min-w-0 flex-col",
+            data: { slot: scope, controller:, action: root_actions, "#{key}_pane": "default", "#{key}_category": "inbox", **values }) do %>
+  <%= astryx_component_layout(height: :fill, class: "#{scope}-surface") do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(padding: 0, divider: false, class: "#{scope}-header") do %>
+        <%= astryx_component_v_stack(gap: 0) do %>
+          <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap, padding: 4) do %>
+            <%= astryx_component_stack_item(size: :fill) do %>
+              <%= astryx_component_v_stack(gap: 0.5) do %>
+                <%= astryx_component_heading(level: 1, id: "#{id}-title") { title } %>
+                <%= astryx_component_text(type: :supporting) { "#{unread_total} unread of #{conversations.size} conversations" } %>
+              <% end %>
+            <% end %>
+            <%= poetry_button(variant: :ghost, data: { action: "#{controller}#refresh" }) do |button| %>
+              <% button.with_leading { icon.(:"refresh-cw") } %>
+              Refresh
+            <% end %>
+            <%= poetry_button(data: { action: "#{controller}#compose" }) do |button| %>
+              <% button.with_leading { icon.(:"square-pen") } %>
+              Compose
+            <% end %>
+          <% end %>
+
+          <%= tag.div(class: "#{scope}-tabs", data: { "#{key}_tabs": "" }) do %>
+            <%= astryx_component_tab_list(value: "inbox", divider: true) do |list| %>
+              <% categories.each do |category, label| %>
+                <% unread = unread_in.(category) %>
+                <%= list.tab(value: category.to_s, label:) do %>
+                  <% if unread.positive? %>
+                    <%= poetry_badge(variant: :secondary) { tag.span(safe_join([ unread.to_s, astryx_component_visually_hidden { " unread" } ]), class: "astryx-component-badge-label") } %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= tag.div(class: "#{scope}-band", hidden: true, data: { "#{key}_band": "" }) do %>
+            <%= astryx_component_section(variant: :muted, padding_inline: 3, padding_block: 2, class: "#{scope}-band-box") do %>
+              <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap, class: "min-h-7") do %>
+                <%= astryx_component_stack_item(size: :fill) do %>
+                  <%= astryx_component_h_stack(gap: 1, v_align: :center, wrap: :wrap) do %>
+                    <% thread_actions.each do |action| %>
+                      <%= poetry_button(variant: :ghost, size: :sm, data: { action: "#{controller}#bulk", "#{key}_bulk": action[:id] }) do |button| %>
+                        <% button.with_leading { icon.(action[:icon]) } %>
+                        <%= action[:label] %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+                <%= astryx_component_h_stack(gap: 3, v_align: :center) do %>
+                  <%= astryx_component_text(data: { "#{key}_count": "" }) { format(words[:selected][:other], count: 0) } %>
+                  <%= astryx_component_text(type: :supporting, color: :secondary, aria: { hidden: true }) { "•" } %>
+                  <%= poetry_button(variant: :ghost, size: :sm, command: "--clear-selection", commandfor: table_id) { "Unselect All" } %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content(class: "#{scope}-content") do %>
+      <%= tag.div(class: "#{scope}-list", data: { "#{key}_list": "" }) do %>
+        <%= astryx_component_table(rows: conversations, id: table_id, id_key: :id, density: :balanced, dividers: :none, hover: true,
+                                   text_overflow: :truncate, selection: true, selected: [], selection_highlight: false,
+                                   row_label: ->(item) { "conversation from #{item[:sender]}" }) do |table| %>
+          <% table.column(key: :status, header: astryx_component_visually_hidden { "Row status" }, width: table.pixel(36)) { |item| status_cell.(item) } %>
+          <% table.column(key: :sender, header: "From", width: table.pixel(190)) { |item| sender_cell.(item) } %>
+          <% table.column(key: :subject, header: "Subject", width: table.proportional(3)) { |item| subject_cell.(item) } %>
+          <% table.column(key: :tags, header: "Tags", width: table.pixel(200)) { |item| tags_cell.(item) } %>
+          <% table.column(key: :conversation, header: "Conversation", width: table.proportional(1, min_width: 160)) { |item| conversation_cell.(item) } %>
+          <% table.column(key: :received, header: "Received", width: table.pixel(142), align: :end) { |item| received_cell.(item) } %>
+          <% table.row_attributes do |item, _index|
+               { tabindex: 0, aria: { current: ("true" if item[:id] == open_id) },
+                 data: { "#{key}_row": item[:id], "#{key}_category": item[:category], action: "click->#{controller}#open keydown->#{controller}#press" } }
+             end %>
+        <% end %>
+        <%= tag.div(class: "#{scope}-empty", hidden: true, data: { "#{key}_empty": "" }) do %>
+          <%= poetry_empty do |empty| %>
+            <% empty.with_media { icon.(:inbox, "astryx-component-icon-lg") } %>
+            <% empty.with_title { "Nothing here" } %>
+            <% empty.with_description { "No conversations in this category." } %>
+            <%= poetry_button(variant: :secondary, data: { action: "#{controller}#home" }) { "Go to Inbox" } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% layout.with_end do %>
+      <%= astryx_component_resize_handle(controls: pane_id, container: id, id: "#{id}-pane-handle", default_size: "66.6667%", min_size: 440,
+                                         reversed: true, divider: true, pill_placement: :end, label: "Resize conversation pane",
+                                         class: "#{scope}-handle") %>
+      <%= astryx_component_layout_panel(id: pane_id, padding: 0, scrollable: false, role: "complementary", label: "Conversation", class: "#{scope}-pane") do %>
+        <% conversations.each do |item| %>
+          <%= conversation_pane.(item) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The one confirmation every Delete opens, its title written by the controller. %>
+  <%= poetry_alert_dialog(id: "#{id}-delete", data: { "#{key}_dialog": "" }) do |dialog| %>
+    <% dialog.with_title { tag.span(format(words[:deleteOne], subject: ""), data: { "#{key}_dialog_title": "" }) } %>
+    <% dialog.with_description { delete_description } %>
+    <% dialog.with_cancel(variant: :ghost) { "Cancel" } %>
+    <% dialog.with_action(variant: :destructive, data: { "#{key}_confirm": "" }) { "Delete" } %>
+  <% end %>
+
+  <%# The composer: a bottom sheet with no scrim, so the inbox behind it stays
+      live. Closing keeps the draft; Discard empties it. Reply stamps its
+      recipients from the templates after it. %>
+  <%= tag.div(class: "astryx-component-bottom-sheet #{scope}-composer") do %>
+    <%= poetry_drawer(direction: :down, modal: false, show_swipe_handle: true,
+                      class: "astryx-component-bottom-sheet-hug astryx-component-bottom-sheet-padding-0", data: { "#{key}_composer": "" }) do |drawer| %>
+      <% drawer.with_title { "New message" } %>
+      <%= astryx_component_layout(height: :auto, padding: 4, default_has_dividers: true) do |layout| %>
+        <% layout.with_header do %>
+          <%= astryx_component_toolbar(label: "Message") do |toolbar| %>
+            <% toolbar.with_start_content { astryx_component_heading(level: 2) { "New message" } } %>
+            <% toolbar.with_end_content { tip_button.("Close composer", "Close", icon.(:x), size: :icon, data: { "#{key}_compose": "close" }) } %>
+          <% end %>
+        <% end %>
+        <%= astryx_component_layout_content(padding: 3, scrollable: false) do %>
+          <%= astryx_component_v_stack(gap: 2) do %>
+            <%= tag.div(class: "#{scope}-field", data: { "#{key}_to": "" }) { recipient_field.(:to) } %>
+            <%= tag.div(class: "#{scope}-field", data: { "#{key}_copy_slot": "cc" }) %>
+            <%= tag.div(class: "#{scope}-field", data: { "#{key}_copy_slot": "bcc" }) %>
+            <%= astryx_component_text_input(id: "#{id}-subject", label: "Subject", label_hidden: true, placeholder: "Subject") %>
+            <%= astryx_component_text_area(id: "#{id}-message", label: "Message", label_hidden: true, placeholder: "Write your message…", rows: 8) %>
+          <% end %>
+        <% end %>
+        <% layout.with_footer do %>
+          <%= astryx_component_toolbar(label: "Message actions", dividers: [ :top ]) do |toolbar| %>
+            <% toolbar.with_start_content do %>
+              <%= poetry_button(data: { action: "#{controller}#send" }) do |button| %>
+                <% button.with_leading { icon.(:send, "astryx-component-icon-sm rtl:-scale-x-100") } %>
+                Send
+              <% end %>
+              <% compose_tools.each do |tool| %>
+                <%= tip_button.(tool[:label], tool[:label], icon.(tool[:icon]), size: :icon, data: { "#{key}_compose": tool[:id], "#{key}_label": tool[:label] }) %>
+              <% end %>
+            <% end %>
+            <% toolbar.with_end_content { tip_button.("Discard draft", "Discard draft", icon.(:trash), size: :icon, data: { "#{key}_compose": "discard" }) } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= tag.template(data: { "#{key}_to_template": "blank" }) { recipient_field.(:to) } %>
+  <% conversations.each do |item| %>
+    <%= tag.template(data: { "#{key}_to_template": "#{item[:id]}-reply" }) { recipient_field.(:to, recipients_of.(item, false)) } %>
+    <% if recipients_of.(item, true).size > 1 %>
+      <%= tag.template(data: { "#{key}_to_template": "#{item[:id]}-reply-all" }) { recipient_field.(:to, recipients_of.(item, true)) } %>
+    <% end %>
+  <% end %>
+  <% %i[cc bcc].each do |copy| %>
+    <%= tag.template(data: { "#{key}_copy_template": copy }) { recipient_field.(copy) } %>
+  <% end %>
+
+  <%= tag.template(id: "#{id}-toast") do %>
+    <%= poetry_toast(data: { "#{key}_toast_key": "" }) { |toast| toast.with_title { tag.span("", data: { "#{key}_toast_text": "" }) } } %>
+  <% end %>
+<% end %>

@@ -1,0 +1,53 @@
+name: astryx-component-table-selection-toolbar
+type: registry:component
+title: Table Selection Toolbar
+description: "The bulk-action bar of a table with selection: a small muted toolbar of the host's actions that shows while rows are selected, with the count, announced politely as it changes, and a ghost Unselect All button that clears the whole selection."
+registryDependencies:
+  - astryx-component-table
+  - astryx-component-toolbar
+  - astryx-component-button
+docs: >-
+  astryx_component_table_selection_toolbar(table: "members-table",
+  selected_count: 1) { |toolbar| toolbar.with_start_content { ... } }
+  renders a small muted astryx_component_toolbar named "Bulk actions"
+  that shows while rows of the table whose id: is table: are selected
+  and is hidden while none is. The host's actions go in
+  toolbar.with_start_content (sm ghost buttons; with_center_content too);
+  the end lane holds the count ("3 selected") and a ghost "Unselect All"
+  button. The bar is never inside the table: the page places it, in flow
+  or in a sticky wrapper of its own. It reads the table, an
+  astryx_component_table with selection: true and an id:, from the
+  document: its community--astryx-component-table:selection-change event
+  (matched by the table's id) and its data-selected-count on connect, and
+  Unselect All is a button with command: "--clear-selection" and
+  commandfor: the table's id, so the table clears and every box, the
+  heading's too, is cleared. Pass selected_count: the number of rows the
+  table starts with selected (the same selected: list's length), so the
+  first paint is right. A host button that should clear the selection
+  takes the same command and commandfor. label: names the toolbar
+  (default "Bulk actions"); clear_label: is the button's words (default
+  "Unselect All"); count_label: is the count's words with %{count} for the
+  number (default "%{count} selected"; "" shows no count), the number
+  grouped in the page's language; size: (:sm by default, :md, :lg), variant:
+  (:muted by default, :transparent, :section), gap: and dividers: are the
+  toolbar's. Pass the matching size to the buttons you add. The count is
+  spoken in a visually hidden polite status line when the selection
+  changes to a count that differs: never on load, only the latest count,
+  nothing when it clears. Translate
+  community.astryx_component_table_selection_toolbar.bulk_actions,
+  .clear_all and .selected_count for other words. The root carries the
+  button restyle's scope class (astryx-component-button), so its buttons
+  wear the original's look. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_table_selection_toolbar_controller.js.
+  From the original's packages/core/src/Table/TableSelectionToolbar.tsx at
+  v0.7.22 (with its tests and docs beside it, and the words from
+  packages/core/locales/en.json); the original takes the state its
+  useTableSelectionState hook returns, here the table's events carry it.
+source:
+  registry: "@astryx"
+  item: component-table-selection-toolbar
+  url: https://astryx.atmeta.com/shadcn/component-table-selection-toolbar.json
+  sha256: 1b59a816ddf1749beafbf681e034a3caa9ece1b4a865fdde9177747ab4a5871d
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

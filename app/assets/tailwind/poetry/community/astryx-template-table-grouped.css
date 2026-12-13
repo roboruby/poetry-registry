@@ -1,0 +1,155 @@
+/* astryx-template-table-grouped - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-table-grouped (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx: registry/template-table-grouped/page.tsx
+   as @astryxdesign/cli 0.7.23 ships it, with the Table's grouped-rows
+   plugin (packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx
+   at v0.7.22). Colours are Poetry tokens: background-muted (a group's
+   band) -> muted, icon-secondary -> muted-foreground. */
+
+.astryx-template-table-grouped {
+  container-type: inline-size;
+  container-name: astryx-template-table-grouped;
+}
+.astryx-template-table-grouped [hidden] {
+  display: none;
+}
+.astryx-template-table-grouped-table {
+  min-width: 0;
+}
+
+/* A row whose menu is open takes no wash: Poetry's table row tints
+   itself while a cell holds an open disclosure (a utility the table
+   port's layered fill loses to), and the original's row stays as it
+   was. This repeats the table's own fill outside the layer, so the
+   hover wash still shows. */
+.astryx-template-table-grouped-table tbody > tr[data-slot="table-row"] {
+  background-color: var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent)));
+}
+/* No rule under the last row shown (the table's own rule reaches only
+   the last row drawn, and the other groupings' rows follow it). */
+.astryx-template-table-grouped-table tbody > tr[data-astryx-template-table-grouped-last] > td {
+  border-bottom-width: 0;
+}
+
+/* An issue's row is a press target and a tab stop. */
+.astryx-template-table-grouped-table tbody > tr[data-astryx-template-table-grouped-row] {
+  cursor: pointer;
+}
+.astryx-template-table-grouped-table tbody > tr[data-astryx-template-table-grouped-row]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* The status dot, centred in its 44px cell. */
+.astryx-template-table-grouped-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The issue: the glyph and the task id keep their size, the title and
+   its subtitle give way, each cut to one line. */
+.astryx-template-table-grouped-issue {
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.astryx-template-table-grouped-issue > * {
+  min-width: 0;
+}
+.astryx-template-table-grouped-issue > :nth-child(-n + 2) {
+  flex-shrink: 0;
+}
+
+/* A group's row: one cell across the table in the muted fill, the
+   chevron, the name and the count in a line. */
+.astryx-template-table-grouped-table tbody > tr[data-astryx-template-table-grouped-heading] {
+  cursor: pointer;
+  user-select: none;
+}
+.astryx-template-table-grouped-table .astryx-component-table > [data-slot="table-container"] > table > tbody > tr > td.astryx-template-table-grouped-group-cell {
+  padding-block: calc(var(--spacing) * 2);
+  padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  overflow: visible;
+  background-color: var(--muted);
+}
+.astryx-template-table-grouped-group {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+.astryx-template-table-grouped-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.astryx-template-table-grouped-chevron:hover {
+  color: var(--foreground);
+}
+.astryx-template-table-grouped-chevron:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.astryx-template-table-grouped-chevron svg {
+  transition: transform 150ms;
+}
+.astryx-template-table-grouped-chevron[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+.astryx-template-table-grouped-chevron[aria-expanded="false"]:dir(rtl) svg {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-template-table-grouped-chevron svg {
+    transition-duration: 0s;
+  }
+}
+
+/* The count's badge, a neutral tint over the band's muted fill (the
+   secondary badge would vanish into it). */
+.astryx-template-table-grouped-group [data-slot="badge"] {
+  background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+  color: var(--secondary-foreground);
+}
+
+/* The priority glyph's bars, drawn thick as the original's solid ones. */
+.astryx-template-table-grouped-priority {
+  stroke-width: 3px;
+}
+
+/* The details panel and its handle exist only while an issue is
+   chosen. */
+.astryx-template-table-grouped:not([data-astryx-template-table-grouped-open]) :is(.astryx-template-table-grouped-handle, .astryx-template-table-grouped-pane) {
+  display: none;
+}
+
+/* At 720px or less the panel folds under the table: the row becomes one
+   column, the table keeps the upper half and scrolls in it, and the
+   panel spans the width beneath it. */
+@container astryx-template-table-grouped (width <= 720px) {
+  .astryx-template-table-grouped [data-slot="astryx-component-layout-middle"] {
+    flex-direction: column;
+  }
+  .astryx-template-table-grouped [data-slot="astryx-component-layout-middle"] > [data-area="content"] {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .astryx-template-table-grouped-handle {
+    display: none;
+  }
+  .astryx-template-table-grouped .astryx-template-table-grouped-pane[data-slot="astryx-component-layout-panel"] {
+    width: auto !important;
+    max-height: 50%;
+    flex: 0 0 auto;
+    border-inline-start-width: 0;
+    border-block-start-width: 1px;
+  }
+}
+

@@ -1,0 +1,390 @@
+name: astryx-template-table-tree
+type: registry:block
+title: Tree Table
+description: "Hierarchical table where every parent row rolls up from its children — a code repository whose folders show the newest commit beneath them, beside a detail sidebar and a rendered README. Columns resize, siblings sort within their own level, arrow keys walk the rows, and search prunes the tree to matching branches."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-content
+  - astryx-component-layout-panel
+  - astryx-component-toolbar
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-visually-hidden
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-link
+  - astryx-component-token
+  - astryx-component-avatar
+  - astryx-component-section
+  - astryx-component-table
+  - astryx-component-text-input
+  - astryx-component-tab-list
+  - astryx-component-markdown
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-badge
+  - astryx-component-card
+  - astryx-component-dropdown-menu
+  - astryx-component-breadcrumbs
+  - astryx-component-divider
+  - astryx-component-empty-state
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the repository at the
+  top of app/views/blocks/_astryx_template_table_tree.html.erb with your
+  own (a folder lists its entries; every entry's id is its full path, and a
+  folder's message and date are worked out from the newest commit beneath
+  it, so the two never disagree), the READMEs keyed by folder path, the
+  About panel's words and counts, and file_href with the address of each
+  file; replace each demo control's data-action (the Star, Watch and Fork
+  buttons, the ref counts, Code and the topics) and each menu row's
+  data-astryx-template-table-tree-toast with your own. Render it where the
+  page scrolls with render "blocks/astryx_template_table_tree", id:
+  "table-tree" (unique on the page): it grows with its content, as the
+  original's height="auto" layout does. The page's poetry_toaster(class:
+  "astryx-component-toast astryx-component-button", position:
+  :"bottom-right", limit: 5, hotkey: "F6") shows its toasts. The file list
+  is astryx_component_table (compact, no rules, striped, cells cut to one
+  line) holding every entry depth first, the rows under a closed folder
+  hidden; its Name, Last commit message and Last commit date headings sort
+  through the table's own sortable columns, and the controller then puts
+  the rows back in tree order, so a sort orders each folder's entries in
+  place (folders first by name, as the original's comparator). A folder's
+  chevron opens and closes it (aria-expanded, and aria-controls naming the
+  rows under it while open); the chevron in the Name heading opens every
+  folder, or closes them all when every one is open. Go to file keeps
+  every branch with a match in a name or a folder's newest message, opens
+  what is left, suspends the chevrons, works each folder's commit out
+  again from what is left and counts the matches beside the field;
+  clearing it brings back the folders that were open before, and a query
+  that finds nothing shows "No matching files" with Clear search in place
+  of the content. A folder's name chooses that folder: the header's
+  folder path follows (past three crumbs the middle folds into a menu),
+  the row is washed in the info colour and carries aria-selected, and the
+  README card shows when the folder holds a README.md. The arrow keys
+  walk the visible rows from anywhere in the table (Up, Down, Right opens
+  then goes in, Left closes then goes up, Home, End); the row they leave
+  off at is the table's one Tab stop. The Name and Last commit message
+  headings carry a resize handle on their end edge, a focusable vertical
+  separator ("Resize column Name", its value the width in pixels): a drag
+  or the arrow keys (10px, 50px with Shift) move the edge, giving width to
+  the next column and taking it back, never past a column's floor (240px
+  for Name, 200px for the message, the date's 160px), and Home takes the
+  column to its floor; the widths hold in pixels until the page reloads.
+  When the block's own width is under
+  1024px the About panel follows the README under a rule, and when the
+  header or the content column is 720px or less the Star, Watch and Fork
+  buttons and the ref counts become icon squares and Go to file a search
+  button that opens the field until it is left empty. Its landmarks are a
+  section's: the visually hidden repository name is an h2, the panel's
+  headings h3, the README's headings h3 and h4, and nothing is
+  role="main" (put the block in your page's main). Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/astryx_template_table_tree_controller.js
+  (identifier community--astryx-template-table-tree). From the original's
+  registry/template-table-tree/page.jsx as @astryxdesign/cli 0.7.23 ships
+  it, with packages/core/src/Table/plugins/tree/useTableTreeData.tsx and
+  useTableTreeState.tsx, and the column resize of
+  packages/core/src/Table/plugins/columnResize/useTableColumnResize.tsx at
+  v0.7.22.
+css: |
+  /* Adapted from Astryx's template-table-tree (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-table-tree/page.jsx
+     as @astryxdesign/cli 0.7.23 ships it, and the tree plugin's styles in
+     packages/core/src/Table/plugins/tree/useTableTreeData.tsx at v0.7.22.
+     The block is its own size container, so the About panel follows the
+     README at the block's 1024px, not the window's, and the header's
+     buttons fold at its 720px; the branch bar folds at 720px of the
+     content column, which is its own container. */
+  .astryx-template-table-tree {
+    container-type: inline-size;
+    container-name: astryx-template-table-tree;
+  }
+  .astryx-template-table-tree-body {
+    container-type: inline-size;
+    container-name: astryx-template-table-tree-body;
+  }
+
+  /* The tree column: the per-level indent (16px a level), the 24px
+     chevron or a 24px spacer on a file, 4px from the entry. */
+  .astryx-template-table-tree-tree {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+  }
+  .astryx-template-table-tree-tree[data-level="1"] { padding-inline-start: calc(var(--spacing) * 4); }
+  .astryx-template-table-tree-tree[data-level="2"] { padding-inline-start: calc(var(--spacing) * 8); }
+  .astryx-template-table-tree-tree[data-level="3"] { padding-inline-start: calc(var(--spacing) * 12); }
+  .astryx-template-table-tree-tree[data-level="4"] { padding-inline-start: calc(var(--spacing) * 16); }
+  .astryx-template-table-tree-tree[data-level="5"] { padding-inline-start: calc(var(--spacing) * 20); }
+  .astryx-template-table-tree-tree[data-level="6"] { padding-inline-start: calc(var(--spacing) * 24); }
+  .astryx-template-table-tree-leaf {
+    display: inline-block;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+  }
+  /* A folder is filled, so it weighs more than a file. */
+  .astryx-template-table-tree-folder {
+    fill: currentColor;
+  }
+  .astryx-template-table-tree-glyph {
+    flex-shrink: 0;
+  }
+
+  /* The chevrons, a row's and the heading's: 24px, the muted colour, the
+     ghost hover tint; a quarter turn while open, at once with motion
+     reduced; the ring inside, as a compact row is shorter than it. */
+  .astryx-template-table-tree-expander {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition-property: color, background-color;
+    transition-duration: 150ms;
+  }
+  @media (hover: hover) {
+    .astryx-template-table-tree-expander:hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      color: var(--foreground);
+    }
+  }
+  .astryx-template-table-tree-expander:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .astryx-template-table-tree-expander svg {
+    transition: transform 150ms;
+  }
+  .astryx-template-table-tree-expander[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+  [dir="rtl"] .astryx-template-table-tree-expander svg {
+    transform: scaleX(-1);
+  }
+  [dir="rtl"] .astryx-template-table-tree-expander[aria-expanded="true"] svg {
+    transform: scaleX(-1) rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-template-table-tree-expander svg {
+      transition: none;
+    }
+  }
+  /* The Name heading: the chevron to the left of its words, one row. */
+  .astryx-template-table-tree-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    vertical-align: middle;
+  }
+
+  /* The resize handle: an 8px strip on a heading's end edge reaching down
+     the whole table (the controller writes its height), its 1px line on
+     the edge: every line shows in the border colour while the heading row
+     is hovered, the one under the pointer or with keyboard focus in the
+     primary colour, 2px while it is dragged. Touch cannot drag it; the
+     keyboard still can. */
+  .astryx-template-table-tree-table > [data-slot="table-container"] > table > thead > tr > th.astryx-template-table-tree-resizable {
+    position: relative;
+  }
+  .astryx-template-table-tree-resize {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    z-index: 1;
+    width: calc(var(--spacing) * 2);
+    height: var(--astryx-template-table-tree-resize-height, 100%);
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+    --astryx-template-table-tree-indicator: var(--astryx-template-table-tree-hint, transparent);
+  }
+  .astryx-template-table-tree-resize::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--astryx-template-table-tree-indicator-width, 1px);
+    background-color: var(--astryx-template-table-tree-indicator);
+    transition: background-color 150ms ease, width 150ms ease;
+  }
+  @media (hover: hover) {
+    .astryx-template-table-tree-table > [data-slot="table-container"] > table > thead > tr:hover {
+      --astryx-template-table-tree-hint: var(--border);
+    }
+    .astryx-template-table-tree-resize:hover {
+      --astryx-template-table-tree-indicator: var(--primary);
+    }
+  }
+  .astryx-template-table-tree-resize:focus-visible {
+    --astryx-template-table-tree-indicator: var(--primary);
+    --astryx-template-table-tree-indicator-width: 2px;
+  }
+  .astryx-template-table-tree-resize[data-resizing] {
+    --astryx-template-table-tree-indicator: var(--primary);
+    --astryx-template-table-tree-indicator-width: 2px;
+  }
+  @media (pointer: coarse) {
+    .astryx-template-table-tree-resize {
+      pointer-events: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-template-table-tree-resize::after {
+      transition: none;
+    }
+  }
+
+  /* The stripes count only the rows that show. */
+  .astryx-template-table-tree-table[data-striped] > [data-slot="table-container"] > table > tbody > tr[data-slot="table-row"] {
+    --astryx-component-table-row-stripe: initial;
+  }
+  .astryx-template-table-tree-table[data-striped] > [data-slot="table-container"] > table > tbody > tr[data-slot="table-row"]:nth-child(even of :not([hidden])) {
+    --astryx-component-table-row-stripe: var(--muted);
+  }
+  /* The chosen folder is washed rather than outlined: a 20% tint of the
+     info colour laid over the row's own fill. The arrow keys' row takes
+     the ring inside its edge. */
+  .astryx-template-table-tree-table > [data-slot="table-container"] > table > tbody > tr[data-slot="table-row"][aria-selected="true"] {
+    box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--info) 20%, transparent);
+  }
+  .astryx-template-table-tree-table > [data-slot="table-container"] > table > tbody > tr[data-slot="table-row"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  /* The README's tab strip sits 4px in, its rule across the card. */
+  .astryx-template-table-tree-tabs {
+    padding-inline: calc(var(--spacing) * 1);
+  }
+
+  /* The Star, Watch and Fork counts sit in a neutral badge a step darker
+     than the button's fill, as the original's tint is over its neutral. */
+  .astryx-template-table-tree-stat [data-slot="badge"] {
+    background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+  }
+  .astryx-template-table-tree-stat-name,
+  .astryx-template-table-tree-ref-icon,
+  .astryx-template-table-tree .astryx-template-table-tree-search-open {
+    display: none;
+  }
+  .astryx-template-table-tree-search {
+    display: flex;
+    min-width: 0;
+  }
+  .astryx-template-table-tree-search-field {
+    flex: 0 1 auto;
+    width: calc(var(--spacing) * 47);
+    min-width: 0;
+  }
+  /* The field's control column shrinks to the field's width, so the box
+     and its clear button stay inside it. */
+  .astryx-template-table-tree-search-field [data-slot="astryx-component-field-control"] {
+    min-width: 0;
+  }
+
+  /* 720px of header or less: the counts are icon squares named by them. */
+  @container astryx-template-table-tree (width <= 720px) {
+    .astryx-template-table-tree-stat :is(.astryx-template-table-tree-stat-label, .astryx-template-table-tree-stat-count) {
+      display: none;
+    }
+    .astryx-template-table-tree-stat-name {
+      display: inline;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .astryx-template-table-tree .astryx-template-table-tree-stat[data-slot="button"] {
+      width: calc(var(--spacing) * 7);
+      min-width: calc(var(--spacing) * 7);
+      padding-inline: 0;
+    }
+  }
+
+  /* 720px of content or less: the ref counts are icon squares, and Go to
+     file a search button until it is opened (and while it holds text). */
+  @container astryx-template-table-tree-body (width <= 720px) {
+    .astryx-template-table-tree-ref-icon {
+      display: inline-block;
+    }
+    .astryx-template-table-tree-ref-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .astryx-template-table-tree .astryx-template-table-tree-ref[data-slot="button"] {
+      width: calc(var(--spacing) * 7);
+      min-width: calc(var(--spacing) * 7);
+      padding-inline: 0;
+    }
+    .astryx-template-table-tree:not([data-astryx-template-table-tree-search-open]) .astryx-template-table-tree-search-open {
+      display: inline-flex;
+    }
+    .astryx-template-table-tree:not([data-astryx-template-table-tree-search-open]) .astryx-template-table-tree-search-field {
+      display: none;
+    }
+    /* An open field takes what the row leaves, at least 120px; Add file
+       and Code wrap under it before the field would leave the frame. */
+    .astryx-template-table-tree-actions {
+      flex-wrap: wrap;
+    }
+    .astryx-template-table-tree[data-astryx-template-table-tree-search-open] .astryx-template-table-tree-search {
+      flex: 1 1 calc(var(--spacing) * 30);
+    }
+    .astryx-template-table-tree[data-astryx-template-table-tree-search-open] .astryx-template-table-tree-search-field {
+      flex: 1 1 auto;
+      width: auto;
+    }
+  }
+
+  /* Under 1024px of block: the row becomes one column and the About panel
+     follows the README, a rule 24px under it and the panel 24px under
+     the rule, at the content's inset; while a search finds nothing it
+     goes with the rest of the content. */
+  @container astryx-template-table-tree (width < 1024px) {
+    .astryx-template-table-tree-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] {
+      flex-direction: column;
+    }
+    .astryx-template-table-tree-layout > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] {
+      flex: none;
+    }
+    .astryx-template-table-tree .astryx-template-table-tree-about {
+      width: auto;
+      margin: 0;
+      padding-block-start: calc(var(--spacing) * 2);
+    }
+    .astryx-template-table-tree-about > :first-child {
+      padding-block-start: calc(var(--spacing) * 6);
+      border-block-start: 1px solid var(--border);
+    }
+    .astryx-template-table-tree[data-astryx-template-table-tree-empty] .astryx-template-table-tree-about {
+      display: none;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-table-tree
+  url: https://astryx.atmeta.com/shadcn/template-table-tree.json
+  sha256: b4fdb5acdb0cc82df9ce62d8555dfd91084c173a5753ce495035b5433b511d5e
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

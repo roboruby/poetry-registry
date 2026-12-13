@@ -1,0 +1,234 @@
+name: astryx-template-theme-showcase
+type: registry:block
+title: Theme Showcase
+description: "Multi-surface comparison shell: sample product screens (a storefront with an account dialog, checkout, chat, activity and inventory) rendered in the active theme on one responsive canvas, a theme preview and design-system showcase. Astryx replaced 6 demo media references with marked placeholders; put your own content there."
+registryDependencies:
+  - astryx-component-app-shell
+  - astryx-component-top-nav
+  - astryx-component-section
+  - astryx-component-center
+  - astryx-component-v-stack
+  - astryx-component-h-stack
+  - astryx-component-stack-item
+  - astryx-component-grid
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-link
+  - astryx-component-item
+  - astryx-component-number-input
+  - astryx-component-text-input
+  - astryx-component-radio-list
+  - astryx-component-selectable-card
+  - astryx-component-selector
+  - astryx-component-checkbox-input
+  - astryx-component-banner
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-footer
+  - astryx-component-layout-content
+  - astryx-component-chat-composer
+  - astryx-component-chat-message-list
+  - astryx-component-chat-message
+  - astryx-component-chat-message-bubble
+  - astryx-component-chat-system-message
+  - astryx-component-scrollable-area
+  - astryx-component-table
+  - astryx-component-visually-hidden
+  - astryx-component-more-menu
+  - astryx-component-empty-state
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-card
+  - astryx-component-badge
+  - astryx-component-divider
+  - astryx-component-aspect-ratio
+  - astryx-component-tooltip
+  - astryx-component-dialog
+  - astryx-component-alert-dialog
+  - astryx-component-dropdown-menu
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the store's words, the
+  three products, the checkout's choices, the conversation, the revenue
+  figures, the activity and the inventory rows at the top of
+  app/views/blocks/_astryx_template_theme_showcase.html.erb with your own,
+  put your own pictures where the grey placeholders are, point sign_in_url
+  at the route the sign-in form posts to (while it is nil, Sign in only
+  closes the dialog, as the original's does) and send_url at the route the
+  chat's composer posts message to (while it is nil, a sent message joins
+  the conversation in the browser), and replace each demo control's
+  data-astryx-template-theme-showcase-toast with your own action (the row
+  menus' rows carry it as a plain data attribute, read from
+  poetry:menu:select). Render it as a page's whole body, render
+  "blocks/astryx_template_theme_showcase", id: "theme-showcase" (unique on
+  the page): it is astryx_component_app_shell (variant: :surface, height:
+  :auto, content_padding: 0, mobile_nav: false), which renders a skip link
+  and the page's <main>, holds the bar at the top and grows with the page.
+  The page's poetry_toaster(class: "astryx-component-toast
+  astryx-component-button", position: :"bottom-right", limit: 5, hotkey:
+  "F6") shows its toasts. The bar is astryx_component_top_nav named "Theme
+  preview navigation": the Studio heading, the Shop (current), New In,
+  Stories and Help links at its middle, and at its end the Search, Account
+  and Cart icon links (each with its tooltip) and a primary Sign in that
+  opens a 400px form dialog named "Sign in" (Email, Password, Cancel and
+  Sign in; Escape and the close button close it, a click outside does not),
+  emptied on every opening. Then a 24px section centres an h1, "Little
+  joys, everywhere you go", in the display-2 size and the accent colour,
+  over a line and three product cards (a square picture, a palette badge,
+  an h2, a line, a 72px quantity and Add to cart, which reads Added to cart
+  once pressed and again Add to cart when the quantity changes), as many
+  columns of at least 200px as fit, three at most, 880px wide at most.
+  Another 24px section holds the checkout card (grows from 300px) beside
+  the Studio AI chat card (twice as much from 520px), wrapping when they do
+  not fit; the checkout's email, shipping radio list, Card, Apple Pay and
+  Google Pay radio cards, card number, expiry, CVC, country selector and
+  save box post nothing, and Pay now shows an info banner, "Payment
+  preview only". The chat's conversation (a log, at most 720px, scrolling
+  past that) holds a date line, two of the reader's bubbles and two
+  answers, the second with the order's details in a small card; the three
+  suggested questions write themselves into the composer, and a sent
+  message joins the conversation as the reader's bubble. Below them the
+  inventory card (Add item, a search field, the Categories, Locations and
+  Tags selectors, each with a clear button, the List and Grid view
+  buttons, a warning banner counting the rows under 25 available, and an
+  astryx_component_table of six rows: a box, the item's thumbnail, name and
+  line, Available, Location, palette badges and a Row actions menu of Edit,
+  Duplicate, Move to… and Delete, which asks in one alert dialog) sits
+  beside the 280px Revenue card (two figures, a rule, Activity with See
+  all, and five order links in a scroll region). The search filters the
+  rows at each keystroke by name and line, each selector by its value, and
+  "No data" shows when no row matches. Below 768px of the window (the app
+  shell's breakpoint) the bar's links hide and the bar stays one row, the
+  payment cards, the expiry and CVC and the revenue figures go one to a
+  row, the card number loses its icon, the checkout pads 16px, and the
+  revenue card goes under the inventory. Landmarks: the app shell's skip
+  link and <main>, so the block is the page's body, not content inside
+  another main. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_theme_showcase_controller.js
+  (identifier community--astryx-template-theme-showcase) for what changes in
+  the browser. From the original's registry/template-theme-showcase/page.tsx
+  as @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-theme-showcase (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-theme-showcase/page.tsx
+     as @astryxdesign/cli 0.7.23 ships it. Below 768px is the app shell's
+     phone width, where the original's useAppShellMobile turns true. */
+
+  /* Add to cart reads Added to cart once pressed. */
+  .astryx-template-theme-showcase .astryx-template-theme-showcase-added,
+  .astryx-template-theme-showcase [data-astryx-template-theme-showcase-added="true"] .astryx-template-theme-showcase-add {
+    display: none;
+  }
+  .astryx-template-theme-showcase [data-astryx-template-theme-showcase-added="true"] .astryx-template-theme-showcase-added {
+    display: inline;
+  }
+  /* The quantity field is 72px wide. */
+  .astryx-template-theme-showcase-quantity {
+    width: calc(var(--spacing) * 18);
+  }
+
+  /* The first row: checkout grows from 300px, the chat twice as much from
+     520px, and they wrap when both do not fit. */
+  .astryx-template-theme-showcase-checkout-column {
+    flex: 1 1 300px;
+    min-width: 0;
+  }
+  .astryx-template-theme-showcase-chat-column {
+    flex: 2 1 520px;
+    min-width: 0;
+  }
+  /* The conversation is at most 720px and fills what the card leaves. */
+  .astryx-template-theme-showcase-chat-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 720px;
+  }
+  .astryx-template-theme-showcase-conversation {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .astryx-template-theme-showcase-details {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+  /* Fields in a grid track or a narrow card: the control column shrinks
+     with its track instead of holding the input's own width. */
+  .astryx-template-theme-showcase [data-slot="astryx-component-field-control"] {
+    min-width: 0;
+  }
+
+  /* The second row: the inventory, then the 280px revenue card 16px after
+     it. A name holds its longest word, so in a narrow column it moves under
+     the thumbnail instead of breaking inside a word. */
+  .astryx-template-theme-showcase-inventory-row {
+    flex-wrap: nowrap;
+  }
+  .astryx-template-theme-showcase-activity {
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    flex-shrink: 0;
+    padding-inline-start: calc(var(--spacing) * 4);
+  }
+  .astryx-template-theme-showcase-item-name {
+    flex-basis: 7em;
+    min-width: 0;
+  }
+
+  @media (width < 768px) {
+    .astryx-template-theme-showcase-inventory-row {
+      flex-wrap: wrap;
+      gap: calc(var(--spacing) * 4);
+    }
+    .astryx-template-theme-showcase-activity {
+      width: 100%;
+      padding-inline-start: 0;
+    }
+    .astryx-template-theme-showcase [data-slot="card"].astryx-template-theme-showcase-checkout {
+      --astryx-component-card-step: calc(var(--spacing) * 4);
+    }
+    .astryx-template-theme-showcase-card-number [data-slot="astryx-component-text-input-icon"] {
+      display: none;
+    }
+
+    /* The phone bar: no links, one row that never wraps. The heading
+       yields first, cut to one line, while the end buttons keep their
+       width. */
+    @layer base {
+      .astryx-template-theme-showcase [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-center"] {
+        display: none;
+      }
+      .astryx-template-theme-showcase [data-slot="astryx-component-app-shell-bar"] .astryx-component-top-nav[data-slot="astryx-component-top-nav"] {
+        flex-wrap: nowrap;
+      }
+      .astryx-template-theme-showcase [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-left"] {
+        flex: 0 1 auto;
+        min-width: 0;
+      }
+      .astryx-template-theme-showcase [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-heading"],
+      .astryx-template-theme-showcase [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-heading-content"],
+      .astryx-template-theme-showcase [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-heading-text"] {
+        min-width: 0;
+      }
+      .astryx-template-theme-showcase [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-heading-title"] {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .astryx-template-theme-showcase [data-slot="astryx-component-app-shell-bar"] [data-slot="astryx-component-top-nav-end"] {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        margin-inline-start: auto;
+        max-width: 100%;
+      }
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-theme-showcase
+  url: https://astryx.atmeta.com/shadcn/template-theme-showcase.json
+  sha256: 533714289115b19d48cc8f2c47e70d1743f1d4d2e654adc5f44258322be285fc
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

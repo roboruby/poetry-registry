@@ -17,6 +17,30 @@ module Community
       # Columns read from the rows' keys.
       def generated = render_component(rows: USERS)
 
+      # Sortable columns, sorted by age, oldest first, at load.
+      def sortable
+        render_component(rows: USERS, id_key: :id, sort: { key: :age, direction: :descending }) do |table|
+          table.column(key: :name, header: "Name", sortable: true)
+          table.column(key: :role, header: "Role", sortable: true)
+          table.column(key: :age, header: "Age", width: table.pixel(80), sortable: true, align: :end)
+          nil
+        end
+      end
+
+      # A box on every row, Bob selected at load.
+      def selection
+        render_component(rows: USERS, id_key: :id, selection: true, selected: [ "2" ], row_label: :name) { |table| columns(table) }
+      end
+
+      # Rows that open a detail panel, Alice's open at load.
+      def expansion
+        render_component(rows: USERS, id_key: :id, expanded: [ "1" ], row_label: :name) do |table|
+          columns(table)
+          table.expanded_row { |user| "#{user[:name]} has been a #{user[:role]} for #{user[:age] - 22} years." }
+          nil
+        end
+      end
+
       # No rows: the compact "No data" empty state across the columns.
       def empty = render_component(rows: []) { |table| columns(table) }
 

@@ -1,7 +1,7 @@
 name: astryx-component-table
 type: registry:component
 title: Table
-description: A data table on Poetry's table parts, its columns declared with widths, alignment and cell blocks, in three densities with row, column or grid dividers, striped rows and a hover wash, inside a named scroll region that bleeds to a card's edges.
+description: A data table on Poetry's table parts, its columns declared with widths, alignment and cell blocks, in three densities with row, column or grid dividers, striped rows and a hover wash, inside a named scroll region that bleeds to a card's edges; its columns sort, and its rows select and open detail panels.
 source:
   registry: "@astryx"
   item: component-table
@@ -13,9 +13,13 @@ source:
 registryDependencies:
   - astryx-component-text
   - astryx-component-empty-state
+  - astryx-component-checkbox-input
+  - astryx-component-button
 demoDependencies:
   - astryx-component-link
   - astryx-component-heading
+  - astryx-component-v-stack
+  - astryx-component-h-stack
 docs: >-
   astryx_component_table(rows: @users, id_key: :id, hover: true) { |table|
   table.column(key: :name, header: "Name", width: table.proportional(1));
@@ -69,13 +73,82 @@ docs: >-
   TableBody.tsx, TableFooter.tsx, TableRow.tsx, TableCell.tsx,
   TableHeaderCell.tsx, columnUtils.ts, table.stylex.ts, rowPaint.ts and
   useTableCellStyles.ts at v0.7.22.
+  The original's sort, selection and row-expansion plugins come with it,
+  each wired only when used. Sort: table.column(key: :age, header: "Age",
+  sortable: true) puts the sortable header control in the <th> (the label,
+  then a 20px ghost Sort button whose glyph is arrow-up-down at 35% until
+  hovered, arrow-up or arrow-down in the primary colour while it sorts,
+  named by the label and described by what its next press does: "Sort
+  ascending", "Sort descending" or "Clear sort"); sortable: "other_key"
+  sorts by another key. A press on the heading cycles ascending,
+  descending and, unless allow_unsorted: false, back to the rows' own order
+  (the order of rows:). sort: { key: :name, direction: :ascending } (or a
+  list, the first sorting and the rest breaking ties) is the sort at load:
+  the rows are sorted on the server and the <th> carries aria-sort.
+  sort_value: ->(row) { } is what a column's rows compare by, the
+  comparator's server form (a number, text, a date; nil sorts last going
+  up); without it, the row's value at the sort key. Two numbers compare by
+  size, text with its digits read as numbers (the page language's collator
+  in the browser, case and accents set aside on the server), ties keep the
+  rows' own order. multi_sort: true lets Shift and a press add a column as a
+  tie-breaker, with its rank beside the glyph. Each sortable <td> carries
+  its value as data-sort-value (a custom row its values as JSON in
+  data-astryx-component-table-sort-values) and each row its own place as
+  data-row-order; the browser sorts from those. A host that changes a
+  data-sort-value sends --resort. Selection: selection: true adds a 36px
+  leading column of sm astryx_component_checkbox_input boxes, "Select
+  <row_label:>" ("Select row" without one), and the heading's "Select all
+  rows" box, checked, mixed or clear; selected: [keys] are checked at load;
+  selectable: ->(row) { } leaves a row without a box and out of
+  select-all. A checked row carries data-selected="true" and
+  aria-selected="true" and wears the selection wash (primary at 20%, 25% in
+  dark) unless selection_highlight: false. The root carries
+  data-selection and data-selected-count, kept current. Expansion:
+  table.expanded_row(->(row) { expandable? }) { |row| panel } adds a 40px
+  leading column (headed "Row expansion" for assistive technology) of 24px
+  chevron buttons, "Expand <row_label:>" or "Expand row", with
+  aria-expanded and aria-controls, and under each expandable row a panel
+  row (data-expansion-panel) holding the block's content in one cell across
+  every column, lined up with the first of the host's columns, 16px above
+  and below and 20px from the end, hidden until its chevron opens it; the
+  chevron turns a quarter in 175ms (at once under reduced motion), an open
+  row carries data-expanded and gives its rule to its panel, and the
+  stripes skip panels. expanded: [keys] are open at load. With both, the
+  boxes come first. Keys are id_key:'s values as strings (a row's place in
+  rows: without id_key:); row_label: is a key or a proc. Custom rows have
+  no box and no chevron. The controller dispatches, from the root,
+  community--astryx-component-table:sort-change with { sort: [{ sortKey,
+  direction }] }, :selection-change with { selected: [keys], count } and
+  :expansion-change with { expanded: [keys], key, open } (key null for
+  every row). Give the table id: and a button outside it commandfor that
+  id with command: "--clear-selection", "--select-all", "--expand-all",
+  "--collapse-all", "--sort" (its value: "name", "name:descending", or ""
+  to clear) or "--resort"; a script dispatches a "command" CustomEvent on
+  the root with { command, value } in its detail. Commands that change the
+  selection, the expansion or the sort dispatch its event. Every column
+  takes header_attributes: { } for its <th> (classes join, data and aria
+  merge, the host's over the table's) and every body <td> carries its
+  column's key as data-column-key (the plugins' columns are __selection and
+  __expansion). A row holding an open disclosure (an open chevron or menu)
+  keeps its stripe, hover and selection fill over Poetry's own tint.
+  Translate community.astryx_component_table.sort_ascending,
+  .sort_descending, .sort_clear, .sort_priority, .select_all_rows,
+  .select_row, .select_row_named, .row_expansion, .expand_row,
+  .expand_row_named, .collapse_row and .collapse_row_named for other
+  words. From packages/core/src/Table/plugins/sortable/useTableSortable.tsx,
+  useTableSortableState.tsx, plugins/selection/useTableSelection.tsx,
+  useTableSelectionState.tsx, plugins/rowExpansion/useTableRowExpansion.tsx
+  and tableHeaderControl.stylex.ts at v0.7.22.
 css: |
   /* Adapted from Astryx's Table (MIT, Copyright (c) 2026 Meta Platforms,
      Inc.), meta/astryx: packages/core/src/Table/Table.tsx, BaseTable.tsx,
      TableHeader.tsx, TableBody.tsx, TableFooter.tsx, TableRow.tsx,
      TableCell.tsx, TableHeaderCell.tsx, table.stylex.ts, rowPaint.ts and
-     useTableCellStyles.ts, its fades from hooks/scrollEdgeFade.ts, at
-     v0.7.22. The table, sections, rows and cells are Poetry's table parts
+     useTableCellStyles.ts, its fades from hooks/scrollEdgeFade.ts, and its
+     plugins' looks from plugins/sortable/useTableSortable.tsx,
+     tableHeaderControl.stylex.ts, plugins/selection/useTableSelection.tsx
+     and plugins/rowExpansion/useTableRowExpansion.tsx, at v0.7.22. The
+     table, sections, rows and cells are Poetry's table parts
      inside the root's class. Colours are Poetry tokens: text-primary ->
      foreground, text-secondary -> muted-foreground, border -> border,
      background-muted -> muted, overlay-hover -> the foreground at 5%,
@@ -103,6 +176,7 @@ css: |
       --astryx-component-table-word-break: break-word;
       --astryx-component-table-fade-start: 0px;
       --astryx-component-table-fade-end: 0px;
+      --astryx-component-table-lead: 0px;
       display: block;
       box-sizing: border-box;
       min-width: 0;
@@ -313,6 +387,186 @@ css: |
     .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"])[data-align="end"] {
       text-align: end;
     }
+
+    /* Sorting. A sortable heading does not clip: its label cuts its own
+       text before the Sort button, wrapping between words and cutting a
+       word that does not fit. The sort row holds the label and the
+       button on one line, at least as wide as the cell and growing into its
+       end padding before the label is cut; a press anywhere on it sorts. */
+    .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > thead > tr[data-slot="table-row"] > th[data-slot="table-head"][data-sort-key] {
+      overflow: visible;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"] {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      width: max-content;
+      min-width: 100%;
+      max-width: calc(100% + var(--astryx-component-table-pad-inline));
+      text-align: inherit;
+      cursor: pointer;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-align="center"] {
+      justify-content: center;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-align="end"] {
+      justify-content: flex-end;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort-label"] {
+      min-width: 0;
+      overflow: hidden;
+      overflow-wrap: normal;
+      word-break: normal;
+      text-overflow: ellipsis;
+    }
+    /* The Sort button: a ghost icon button 20px square, clear of the label
+       by the focus ring's reach, its 16px glyph the muted colour and the
+       button at 35% until the heading is hovered or the button has keyboard
+       focus; sorted, the accent colour at full strength. */
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"] > .astryx-component-table-sort-button[data-slot="button"] {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      width: 1.25rem;
+      min-width: 1.25rem;
+      height: 1.25rem;
+      padding: 0;
+      margin-inline-start: 5px;
+      border-radius: 9999px;
+      color: var(--muted-foreground);
+      opacity: 0.35;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] th:hover [data-slot="astryx-component-table-sort"] > .astryx-component-table-sort-button[data-slot="button"],
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"] > .astryx-component-table-sort-button[data-slot="button"]:focus-visible,
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction] > .astryx-component-table-sort-button[data-slot="button"] {
+      opacity: 1;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction] > .astryx-component-table-sort-button[data-slot="button"] {
+      color: var(--primary);
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"] > .astryx-component-table-sort-button[data-slot="button"] svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 2px;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"]:not([data-direction]) :is(.astryx-component-table-sort-ascending, .astryx-component-table-sort-descending),
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction] .astryx-component-table-sort-none,
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction="ascending"] .astryx-component-table-sort-descending,
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction="descending"] .astryx-component-table-sort-ascending {
+      display: none;
+    }
+    /* With multi_sort:, a sorted column's rank after its button. */
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort-rank"] {
+      flex-shrink: 0;
+      font-size: 10px;
+      line-height: 1;
+      color: var(--primary);
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort-rank"]:empty {
+      display: none;
+    }
+
+    /* Selection: each 20px box centred in its 36px column, reaching into
+       the cell's padding where the content box is narrower. With
+       selection_highlight: false a selected row keeps no wash. */
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-select"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-select"] > * {
+      flex-shrink: 0;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"][data-selection-highlight="false"] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"][data-selected] {
+      --astryx-component-table-row-wash: initial;
+    }
+
+    /* Expansion: the chevron column is 40px with no inline padding, its
+       24px chevron centred; its heading is for assistive technology only. */
+    .astryx-component-table[data-slot="astryx-component-table"][data-expansion] {
+      --astryx-component-table-lead: 40px;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"][data-expansion][data-selection] {
+      --astryx-component-table-lead: 76px;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"])[data-column-key="__expansion"] {
+      padding-inline: 0;
+      text-align: center;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: calc(var(--spacing) * 6);
+      height: calc(var(--spacing) * 6);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background-color: transparent;
+      color: var(--muted-foreground);
+      vertical-align: middle;
+      cursor: pointer;
+      transition: color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    @media (hover: hover) {
+      .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"]:hover {
+        background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+        color: var(--foreground);
+      }
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+    /* The glyph turns a quarter towards the panel when open; right to left
+       it is mirrored. */
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"] > svg {
+      width: calc(var(--spacing) * 3);
+      height: calc(var(--spacing) * 3);
+      stroke-width: 2px;
+      transition: transform 175ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"][aria-expanded="true"] > svg {
+      transform: rotate(90deg);
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"]:dir(rtl) > svg {
+      transform: scaleX(-1);
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"][aria-expanded="true"]:dir(rtl) > svg {
+      transform: scaleX(-1) rotate(90deg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"],
+      .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"] > svg {
+        transition-duration: 0s;
+      }
+    }
+    /* A detail panel spans the row, its content lined up with the first of
+       the host's columns, 16px above and below and 20px from the end. It
+       paints nothing and is no row for the stripes. An open row gives its
+       rule to its panel, and a row whose closed panel ends the body is the
+       last row seen. */
+    .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-expansion-panel] > td[data-slot="astryx-component-table-panel-cell"] {
+      box-sizing: border-box;
+      padding-block: calc(var(--spacing) * 4);
+      padding-inline: calc(var(--astryx-component-table-lead) + var(--astryx-component-table-pad-inline)) calc(var(--spacing) * 5);
+      border: 0 solid var(--border);
+      border-bottom-width: var(--astryx-component-table-row-divider);
+      vertical-align: top;
+      white-space: normal;
+      overflow-wrap: break-word;
+      color: inherit;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      text-align: start;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-expansion-panel]:last-child > td[data-slot="astryx-component-table-panel-cell"] {
+      border-bottom-width: 0;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-slot="table-row"]:has(+ tr[data-expansion-panel]:is(:not([hidden]), :last-child)) > :is(td[data-slot="table-cell"], th[data-slot="table-head"]) {
+      border-bottom-width: 0;
+    }
   }
 
   /* Poetry's rows carry a colour transition as a utility, so these stay
@@ -330,4 +584,12 @@ css: |
     .astryx-component-table[data-slot="astryx-component-table"][data-hover] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"] {
       transition-property: none;
     }
+  }
+
+  /* A row holding an open disclosure (an open chevron, an open menu)
+     keeps the table's fill: Poetry's row tints itself then with a utility,
+     which the layered fill loses to, and the original's row stays as it
+     was. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"]:has([aria-expanded="true"]) {
+    background-color: var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent)));
   }

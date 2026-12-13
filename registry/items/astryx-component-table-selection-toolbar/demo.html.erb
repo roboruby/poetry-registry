@@ -1,0 +1,58 @@
+<%# The original's two bulk-action examples at v0.7.22: the toolbar above a five-user table with selection (a ghost Export that shows a demo toast, a ghost Delete that clears the selection), and the floating one, sticking to the top of a scrolling region of users over its first rows. Both start with one row selected so the bar shows. The original's Button is poetry_button in the button restyle and its toast the toast restyle (their scope classes on the root). %>
+<% caption = "text-xs text-muted-foreground" %>
+<% users = [
+  { id: "1", name: "Alice", email: "alice@example.com", role: "Engineer" },
+  { id: "2", name: "Bob", email: "bob@example.com", role: "Designer" },
+  { id: "3", name: "Charlie", email: "charlie@example.com", role: "Manager" },
+  { id: "4", name: "Diana", email: "diana@example.com", role: "Engineer" },
+  { id: "5", name: "Eve", email: "eve@example.com", role: "Admin" }
+] %>
+<% base_users = users.map { |user| user.except(:id) } %>
+<% many = Array.new(24) { |index| base_users[index % 5].merge(id: (index + 1).to_s, name: "#{base_users[index % 5][:name]} #{index + 1}") } %>
+<div class="astryx-component-toast astryx-component-button flex w-full min-w-0 flex-col gap-8">
+  <div class="flex w-full min-w-0 flex-col gap-1.5">
+    <p class="<%= caption %>">Above the table</p>
+    <div class="flex w-full min-w-0 flex-col">
+      <%= astryx_component_table_selection_toolbar(table: "astryx-component-table-selection-toolbar-bulk", selected_count: 1,
+                                                   id: "astryx-component-table-selection-toolbar-bulk-bar") do |toolbar| %>
+        <% toolbar.with_start_content do %>
+          <%= poetry_toast_trigger(template: "astryx-component-table-selection-toolbar-export", variant: :ghost, size: :sm) { "Export" } %>
+          <%= poetry_button(variant: :ghost, size: :sm, command: "--clear-selection", commandfor: "astryx-component-table-selection-toolbar-bulk") { "Delete" } %>
+        <% end %>
+      <% end %>
+      <%= astryx_component_table(rows: users, id_key: :id, selection: true, selected: [ "1" ], row_label: :name, label: "Users",
+                                 id: "astryx-component-table-selection-toolbar-bulk") do |table| %>
+        <% table.column(key: :name, header: "Name", width: table.proportional(1)) %>
+        <% table.column(key: :email, header: "Email", width: table.proportional(2)) %>
+        <% table.column(key: :role, header: "Role", width: table.proportional(1)) %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex w-full min-w-0 flex-col gap-1.5">
+    <p class="<%= caption %>">Floating over a scrolling table</p>
+    <div class="max-h-80 w-full min-w-0 overflow-y-auto rounded-lg border p-4" tabindex="0" role="region" aria-label="Floating bulk actions example">
+      <div class="sticky top-0 z-10 mb-2 overflow-hidden rounded-lg shadow-md">
+        <%= astryx_component_table_selection_toolbar(table: "astryx-component-table-selection-toolbar-floating", selected_count: 1,
+                                                     id: "astryx-component-table-selection-toolbar-floating-bar") do |toolbar| %>
+          <% toolbar.with_start_content do %>
+            <%= poetry_button(variant: :ghost, size: :sm) { "Approve" } %>
+          <% end %>
+        <% end %>
+      </div>
+      <%= astryx_component_table(rows: many, id_key: :id, selection: true, selected: [ "1" ], row_label: :name, label: "Many users",
+                                 id: "astryx-component-table-selection-toolbar-floating") do |table| %>
+        <% table.column(key: :name, header: "Name", width: table.proportional(1)) %>
+        <% table.column(key: :email, header: "Email", width: table.proportional(1)) %>
+        <% table.column(key: :role, header: "Role", width: table.proportional(1)) %>
+      <% end %>
+    </div>
+  </div>
+
+  <template id="astryx-component-table-selection-toolbar-export">
+    <%= poetry_toast do |toast| %>
+      <% toast.with_title { "Demo: the selected rows would be exported here" } %>
+    <% end %>
+  </template>
+  <%= poetry_toaster(class: "astryx-component-toast astryx-component-button", position: :"bottom-right", limit: 5, hotkey: "F6") %>
+</div>

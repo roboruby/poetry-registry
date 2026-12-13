@@ -1,4 +1,4 @@
-<%# The original's showcase and its examples: the default table in a card, striped rows, grid dividers, a table in a card under a heading, rich cells, a custom row, and the core's truncation, empty state and composed sections. Its Card is poetry_card in the Astryx card restyle, its Badges poetry_badge in the badge restyle (their scope classes on the root), its Links astryx_component_link, its Heading astryx_component_heading. %>
+<%# The original's showcase and its examples: the default table in a card, striped rows, grid dividers, a table in a card under a heading, rich cells, a custom row, sortable columns, row selection and row expansion, and the core's truncation, empty state and composed sections. Its Card is poetry_card in the Astryx card restyle, its Badges poetry_badge in the badge restyle, its Buttons poetry_button in the button restyle (their scope classes on the root), its Links astryx_component_link, its Heading astryx_component_heading, its Stacks astryx_component_v_stack and astryx_component_h_stack. %>
 <% caption = "text-xs text-muted-foreground" %>
 <% users = [
   { id: "1", name: "Alice Johnson", email: "alice@example.com", role: "Engineer", age: 30 },
@@ -8,7 +8,7 @@
   { id: "5", name: "Eve Davis", email: "eve@example.com", role: "Designer", age: 32 }
 ] %>
 <% badge = ->(label, hue) { poetry_badge(variant: :secondary, class: "astryx-component-badge-#{hue}") { tag.span(label, class: "astryx-component-badge-label") } } %>
-<div class="astryx-component-card astryx-component-badge w-full min-w-0 flex flex-col gap-8">
+<div class="astryx-component-card astryx-component-badge astryx-component-button w-full min-w-0 flex flex-col gap-8">
   <%# The showcase: three users in a 600px card, the table reaching the card's edges, a hover wash. %>
   <div class="w-full min-w-0 flex flex-col gap-1.5">
     <p class="<%= caption %>">In a card, with a hover wash</p>
@@ -98,6 +98,95 @@
         <% end %>
       <% end %>
     <% end %>
+  </div>
+
+  <%# Sortable columns (useTableSortable with useTableSortableState): sorted by name at load; a press on a heading cycles ascending, descending and the rows' own order. The role sorts by seniority, not by its letters. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Sortable columns, a role sorted by seniority</p>
+    <% employees = [
+      { id: "1", name: "Alice", email: "alice@example.com", role: "Engineer", age: 32 },
+      { id: "2", name: "Bob", email: "bob@example.com", role: "Designer", age: 28 },
+      { id: "3", name: "Charlie", email: "charlie@example.com", role: "Manager", age: 45 },
+      { id: "4", name: "Diana", email: "diana@example.com", role: "Engineer", age: 37 },
+      { id: "5", name: "Eve", email: "eve@example.com", role: "Admin", age: 29 }
+    ] %>
+    <% seniority = %w[Admin Manager Engineer Designer] %>
+    <%= astryx_component_table(rows: employees, id_key: :id, sort: { key: :name, direction: :ascending }, label: "Employees", id: "astryx-component-table-sortable") do |table| %>
+      <% table.column(key: :name, header: "Name", width: table.proportional(1), sortable: true) %>
+      <% table.column(key: :email, header: "Email", width: table.proportional(2), sortable: true) %>
+      <% table.column(key: :role, header: "Role", width: table.proportional(1), sortable: true, sort_value: ->(employee) { seniority.index(employee[:role]) }) %>
+      <% table.column(key: :age, header: "Age", width: table.pixel(80), sortable: true) %>
+    <% end %>
+  </div>
+
+  <%# Multi-sort (useTableSortableState with isMultiSortEnabled): sorted by customer, then by the largest total, at load; Shift and a press adds a column as a tie-breaker, and each sorted heading shows its rank. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Multi-sort, by customer then the largest total</p>
+    <% orders_by = [
+      { id: "1042", customer: "Chen", total: 85 }, { id: "1043", customer: "Ana", total: 120 }, { id: "1044", customer: "Ben", total: 40 },
+      { id: "1045", customer: "Ana", total: 35 }, { id: "1046", customer: "Chen", total: 15 }, { id: "1047", customer: "Ben", total: 210 },
+      { id: "1048", customer: "Ana", total: 60 }
+    ] %>
+    <%= astryx_component_table(rows: orders_by, id_key: :id, multi_sort: true, sort: [ { key: :customer }, { key: :total, direction: :descending } ], label: "Orders by customer", id: "astryx-component-table-multi-sort") do |table| %>
+      <% table.column(key: :id, header: "Order") %>
+      <% table.column(key: :customer, header: "Customer", sortable: true) %>
+      <% table.column(key: :total, header: "Total ($)", sortable: true, align: :end) %>
+    <% end %>
+  </div>
+
+  <%# Row selection (useTableSelection with useTableSelectionState): a box on every row, select-all in the heading, Bob selected at load. The buttons outside send the table commands, as the selection toolbar does. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Row selection, with commands from outside</p>
+    <% people = [
+      { id: "1", name: "Alice", email: "alice@example.com", role: "Engineer" },
+      { id: "2", name: "Bob", email: "bob@example.com", role: "Designer" },
+      { id: "3", name: "Charlie", email: "charlie@example.com", role: "Manager" },
+      { id: "4", name: "Diana", email: "diana@example.com", role: "Engineer" },
+      { id: "5", name: "Eve", email: "eve@example.com", role: "Admin" }
+    ] %>
+    <%= astryx_component_table(rows: people, id_key: :id, selection: true, selected: [ "2" ], row_label: :name, label: "Team", id: "astryx-component-table-selection") do |table| %>
+      <% table.column(key: :name, header: "Name", width: table.proportional(1)) %>
+      <% table.column(key: :email, header: "Email", width: table.proportional(2)) %>
+      <% table.column(key: :role, header: "Role", width: table.proportional(1)) %>
+    <% end %>
+    <div class="flex flex-wrap gap-2">
+      <%= poetry_button(variant: :secondary, size: :sm, command: "--select-all", commandfor: "astryx-component-table-selection") { "Select all" } %>
+      <%= poetry_button(variant: :ghost, size: :sm, command: "--clear-selection", commandfor: "astryx-component-table-selection") { "Unselect All" } %>
+    </div>
+  </div>
+
+  <%# Row expansion (useTableRowExpansion): each order opens its line items under it; the first is open at load. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Row expansion, order details</p>
+    <% shipments = [
+      { id: "ord-1001", customer: "Ada Lovelace", status: "Shipped", total: "$248.00",
+        items: [ { name: "Mechanical keyboard", qty: 1, price: "$180.00" }, { name: "Wrist rest", qty: 2, price: "$34.00" } ] },
+      { id: "ord-1002", customer: "Alan Turing", status: "Processing", total: "$52.00",
+        items: [ { name: "USB-C cable", qty: 4, price: "$13.00" } ] },
+      { id: "ord-1003", customer: "Grace Hopper", status: "Delivered", total: "$1,200.00",
+        items: [ { name: "Standing desk", qty: 1, price: "$1,200.00" } ] }
+    ] %>
+    <%= astryx_component_table(rows: shipments, id_key: :id, hover: true, expanded: [ "ord-1001" ], row_label: :customer, label: "Orders", id: "astryx-component-table-expansion") do |table| %>
+      <% table.column(key: :customer, header: "Customer", width: table.proportional(2)) %>
+      <% table.column(key: :status, header: "Status", width: table.pixel(130)) %>
+      <% table.column(key: :total, header: "Total", width: table.pixel(110)) %>
+      <% table.expanded_row do |order| %>
+        <%= astryx_component_v_stack(gap: 2) do %>
+          <%= astryx_component_heading(level: 4) { "Line items" } %>
+          <% order[:items].each do |line| %>
+            <%= astryx_component_h_stack(gap: 3, v_align: :center) do %>
+              <%= poetry_badge(variant: :info, title: "x#{line[:qty]}") { tag.span("x#{line[:qty]}", class: "astryx-component-badge-label") } %>
+              <%= astryx_component_text { line[:name] } %>
+              <%= astryx_component_text(color: :secondary) { line[:price] } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <div class="flex flex-wrap gap-2">
+      <%= poetry_button(variant: :secondary, size: :sm, command: "--expand-all", commandfor: "astryx-component-table-expansion") { "Expand all rows" } %>
+      <%= poetry_button(variant: :ghost, size: :sm, command: "--collapse-all", commandfor: "astryx-component-table-expansion") { "Collapse all rows" } %>
+    </div>
   </div>
 
   <%# Truncation: one line with an ellipsis; a cut cell shows its full text in a tooltip. %>

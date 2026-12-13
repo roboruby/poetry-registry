@@ -1,0 +1,441 @@
+<%# poetry:block title="Work Item Detail" description="One tracked work item in two columns: a header with the title, a row of Watch, Share, Notify and Hide details buttons and Status, Priority, Assignee and Labels controls that update the item, over a main column of the description, a subtask checklist with its progress, the attachments with their menus, and the comments and activity with a comment box, beside a 340px details panel that the header's button hides and shows. At 1024px of its own width or less, the details follow the main column under their heading." keywords="work item, task, ticket, issue, detail, record, subtasks, checklist, attachments, comments, activity, status, priority, assignee, labels, details panel, side panel, project management" %>
+<%# Adapted from Astryx's template-work-item-detail (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.jsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the work item below
+    with your own and give each demo button its own action. It fills its
+    container's height: render it in a box that has one. The page's toaster
+    shows its toasts.
+
+    Locals: id (unique on the page; "work-item" by default). %>
+<%
+  id = local_assigns.fetch(:id, "work-item")
+
+  # The words of the demo toasts are below, in `toasts`. The page's links.
+  all_tasks_url = "#"
+  parent_url = "#"
+  reply_url = "#"
+
+  item = {
+    key: "PLT-247",
+    project: "Platform / Onboarding",
+    title: "Refresh onboarding flow for workspaces",
+    reporter: "Sofia Alvarez",
+    start: "2026-03-02",
+    due: "2026-03-18",
+    sprint: "Sprint 24 · Mar 2 – Mar 15",
+    parent: "PLT-192 · Activation initiative",
+    team: "Platform · Growth pod"
+  }
+
+  # The fields the header edits, and the value each starts at. A Status
+  # dot is a status dot variant; a Priority is a badge hue; a label's
+  # colour is a token hue.
+  statuses = [
+    { value: "todo", label: "To Do", dot: :neutral },
+    { value: "in_progress", label: "In Progress", dot: :accent },
+    { value: "in_review", label: "In Review", dot: :warning },
+    { value: "done", label: "Done", dot: :success }
+  ]
+  assignees = [ "Priya Shah", "Marcus Chen", "Sofia Alvarez" ].map { { value: _1.parameterize, label: _1 } }
+  priorities = [
+    { value: "high", label: "High", hue: :red },
+    { value: "mid", label: "Mid", hue: :orange },
+    { value: "low", label: "Low", hue: :yellow },
+    { value: "none", label: "None", hue: nil }
+  ]
+  labels = [
+    { id: "onboarding", label: "Onboarding", color: :purple },
+    { id: "q1-goal", label: "Q1 goal", color: :blue },
+    { id: "growth", label: "Growth", color: :green }
+  ]
+  fields = { status: "in_progress", priority: "high", assignee: "priya-shah", labels: labels.map { _1[:id] } }
+
+  description = [
+    "Reduce the drop-off between account creation and first meaningful action in a new workspace. Recent cohorts activate at 42 percent by day seven, and interview evidence points to an empty starting state and a long welcome sequence as the two largest contributors.",
+    "Ship a revised flow that shortens the sequence, seeds every new workspace with a sample project, and measures activation as the percentage of workspaces that reach three completed actions in the first three days."
+  ]
+  success_criteria = [
+    "Day-seven activation rises from 42 to 55 percent for new workspaces in the variant.",
+    "Median time to first completed action drops below eight minutes.",
+    "No regression in day-thirty retention."
+  ]
+
+  subtasks = [
+    { id: 1, title: "Audit current onboarding flow and note friction points", done: true, assignee: "Priya Shah", due: "2026-03-04" },
+    { id: 2, title: "Interview five recent sign-ups about their first-run experience", done: true, assignee: "Marcus Chen", due: "2026-03-06" },
+    { id: 3, title: "Draft revised welcome sequence with three variants", done: false, assignee: "Priya Shah", due: "2026-03-11" },
+    { id: 4, title: "Review copy with content design and legal", done: false, assignee: "Sofia Alvarez", due: "2026-03-13" },
+    { id: 5, title: "Ship variant A to 10% of new accounts and measure activation", done: false, assignee: "Marcus Chen", due: "2026-03-18" }
+  ]
+
+  attachments = [
+    { id: "audit-notes", kind: :link, title: "Onboarding audit notes", subtitle: "docs.example.com", href: "#" },
+    { id: "funnel-dashboard", kind: :link, title: "Sign-up funnel dashboard", subtitle: "analytics.example.com", href: "#" },
+    { id: "welcome-screen", kind: :image, title: "welcome-screen-v3.png", subtitle: "1.4 MB · Added 2 days ago", href: "#" },
+    { id: "transcripts", kind: :file, title: "Interview transcripts.pdf", subtitle: "820 KB · Added 3 days ago", href: "#" }
+  ]
+  attachment_icons = { link: :link, image: :image, file: :"file-text" }
+
+  header_actions = [
+    { key: "watch", label: "Watch", icon: :eye },
+    { key: "share", label: "Share", icon: :"share-2" },
+    { key: "notify", label: "Notify", icon: :bell }
+  ]
+  details_labels = { open: "Hide details", closed: "Show details" }
+
+  watchers = [ "Priya Shah", "Marcus Chen", "Sofia Alvarez", "Jordan Blake", "Lin Wei", "Aisha Okafor" ]
+  linked_items = [
+    { id: "PLT-238", title: "Track activation rate by acquisition channel" },
+    { id: "PLT-241", title: "Welcome email A/B test — copy variants" }
+  ]
+
+  # The activity is told as of this moment, so its relative words read the
+  # same on every load.
+  now = Time.utc(2026, 3, 5, 12, 0)
+  activity = [
+    { kind: :event, author: "Sofia Alvarez", time: "2026-03-02T14:12:00Z", body: "created this task" },
+    { kind: :comment, author: "Priya Shah", time: "2026-03-03T09:41:00Z",
+      body: "Finished the audit — three biggest friction points are the account form length, the empty first-run dashboard, and the tour tooltip cluster on step two. Full notes in the linked doc." },
+    { kind: :event, author: "Marcus Chen", time: "2026-03-03T15:20:00Z", body: "changed status from To Do to In Progress" },
+    { kind: :comment, author: "Marcus Chen", time: "2026-03-04T10:05:00Z",
+      body: "Interviews wrapped. A consistent theme: people expect a personalized starting workspace and get an empty one. Suggest we scope a template step into variant A." },
+    { kind: :event, author: "Sofia Alvarez", time: "2026-03-04T16:48:00Z", body: "assigned this task to Priya Shah" }
+  ]
+
+  # What each toast says. They stand for an action you wire. The ones that
+  # name an attachment are written for each.
+  toasts = header_actions.to_h { |action| [ "header-#{action[:key]}", "Demo: #{action[:label]} would happen here" ] }
+  toasts["add-subtask"] = "Demo: a new subtask would be added here"
+  toasts["add-attachment"] = "Demo: a file picker would open here"
+  attachments.each do |attachment|
+    toasts["edit-#{attachment[:id]}"] = "Demo: #{attachment[:title]} would open for editing here"
+    toasts["delete-#{attachment[:id]}"] = "Demo: #{attachment[:title]} would be deleted here"
+  end
+  toasts["comment"] = "Demo: the comment would be posted here"
+
+  delete_words = { title: "Delete %{title}?", description: "This demo won't delete anything.", action: "Delete" }
+  comment_words = { label: "Add a comment", placeholder: "Write a comment…" }
+
+  # --- what the page derives ---------------------------------------------------
+
+  controller = "community--astryx-template-work-item-detail"
+  key = "astryx_template_work_item_detail"
+  scope = "astryx-template-work-item-detail"
+  menu_panel = "astryx-component-dropdown-menu"
+  done_count = subtasks.count { _1[:done] }
+  count_words = "%{done} of %{total} complete"
+  status_of = ->(value) { statuses.find { _1[:value] == value } || statuses.first }
+  priority_of = ->(value) { priorities.find { _1[:value] == value } || priorities.first }
+  assignee_of = ->(value) { assignees.find { _1[:value] == value } || assignees.first }
+  demo = ->(toast) { { action: "#{controller}#toast", "#{key}_toast": toast } }
+
+  icon = ->(name, size = "sm", css = nil) { poetry_icon(name: name, class: [ "astryx-component-icon-#{size}", css ].compact.join(" ")) }
+  muted = ->(words, **options) { astryx_component_text(type: :supporting, color: :secondary, **options) { words } }
+  priority_badge = lambda do |priority|
+    poetry_badge(variant: :secondary, class: ("astryx-component-badge-#{priority[:hue]}" if priority[:hue])) { tag.span(priority[:label], class: "astryx-component-badge-label") }
+  end
+  person = lambda do |name|
+    astryx_component_h_stack(gap: 2, v_align: :center) { safe_join([ astryx_component_avatar(name: name, size: :xsm), astryx_component_text { name } ]) }
+  end
+  status_value = lambda do |status|
+    astryx_component_h_stack(gap: 2, v_align: :center) do
+      safe_join([ astryx_component_status_dot(variant: status[:dot], label: status[:label]), astryx_component_text { status[:label] } ])
+    end
+  end
+  # A value the header can change: one copy for each value, the chosen one
+  # showing.
+  variants = lambda do |field, options, chosen, &render|
+    safe_join(options.map do |option|
+      tag.div(render.call(option), hidden: (true unless option[:value] == chosen), data: { "#{key}_when_#{field}": option[:value] })
+    end)
+  end
+  section_header = lambda do |title, action = nil, level: 2|
+    astryx_component_h_stack(gap: 2, v_align: :center, h_align: :between, wrap: :wrap) { safe_join([ astryx_component_heading(level: level) { title }, action ].compact) }
+  end
+
+  # An attachment's menu: Edit and Delete, each naming what it does in a
+  # plain data attribute (read from poetry:menu:select).
+  attachment_menu = lambda do |menu, attachment|
+    menu.with_item(data: { "#{key}_act": "edit", "#{key}_attachment": attachment[:id] }) { safe_join([ icon.(:pencil, "sm"), "Edit" ]) }
+    menu.with_item(variant: :destructive, data: { "#{key}_act": "delete", "#{key}_attachment": attachment[:id], "#{key}_title": attachment[:title] }) { safe_join([ icon.(:"trash-2", "sm"), "Delete" ]) }
+  end
+
+  # The header's controls. Status and Assignee show an icon in the trigger
+  # and the rows: a dot in the status's colour, the person's initials.
+  status_options = statuses.map { { value: _1[:value], label: _1[:label], icon: :circle } }
+  assignee_options = assignees.map { { value: _1[:value], label: _1[:label], icon: :circle } }
+  priority_options = priorities.map { { value: _1[:value], label: _1[:label] } }
+  label_items = labels.map { { id: _1[:id], label: _1[:label] } }
+
+  # The rules that follow the data, in a nonce'd <style>: a status's dot
+  # colour, a person's initials, a priority's tint and a label's tint, each
+  # for the control's trigger and rows (a selector's own icon is an icon
+  # name, so the dot and the initials are drawn from these) and for the
+  # tokenizer's tokens. The tints are the original's badge and token hues:
+  # a fill, the text on it, and the text in dark.
+  nonce = begin
+    content_security_policy_nonce if respond_to?(:content_security_policy_nonce) && try(:request)
+  end
+  dot_colors = { neutral: "var(--muted-foreground)", accent: "var(--primary)", warning: "var(--warning-strong, var(--warning))", success: "var(--success-strong, var(--success))" }
+  hues = {
+    red: [ "#E3193B33", "#7B0210", "#FFB2B8" ], orange: [ "#F2790233", "#6B2203", "#FDB876" ], yellow: [ "#E2A40033", "#753F07", "#FBCE03" ],
+    green: [ "#24BB5E33", "#09441F", "#A5F690" ], blue: [ "#0171E333", "#042F97", "#AFD7FF" ], purple: [ "#7952FF33", "#3E0697", "#B3B0FE" ]
+  }
+  initials = ->(name) { name.split.map { _1[0] }.join }
+  selector = "community--astryx-component-selector"
+  field_rule = lambda do |field, value, css|
+    base = ".#{scope}[data-scope=\"#{id}\"] [data-#{key.dasherize}-field=\"#{field}\"]"
+    "#{base} :is([data-slot=\"astryx-component-selector-option\"][data-value=\"#{value}\"], .astryx-component-selector[data-#{selector}-value-value=\"#{value}\"]) { #{css} }"
+  end
+  rules = []
+  statuses.each { |status| rules << field_rule.("status", status[:value], "--#{scope}-dot: #{dot_colors[status[:dot]]};") }
+  assignees.each { |person| rules << field_rule.("assignee", person[:value], "--#{scope}-initials: \"#{initials.(person[:label])}\";") }
+  priorities.each do |priority|
+    fill, ink, dark = hues[priority[:hue]]
+    rules << field_rule.("priority", priority[:value], "--#{scope}-fill: #{fill}; --#{scope}-ink: #{ink}; --#{scope}-ink-dark: #{dark};") if fill
+  end
+  labels.each do |label|
+    fill, ink, dark = hues[label[:color]]
+    token = ".#{scope}[data-scope=\"#{id}\"] [data-#{key.dasherize}-field=\"labels\"] [data-slot=\"astryx-component-token\"][data-value=\"#{label[:id]}\"]"
+    rules << "#{token} { background-color: #{fill}; color: #{ink}; }" << ".dark #{token} { color: #{dark}; }"
+  end
+
+  controls = {
+    "#{controller}-id-value": id,
+    "#{controller}-details-labels-value": details_labels.to_json,
+    "#{controller}-toasts-value": toasts.to_json,
+    "#{controller}-delete-words-value": delete_words.to_json,
+    "#{controller}-count-words-value": count_words,
+    "#{controller}-total-value": subtasks.size
+  }
+  actions = [
+    "poetry:menu:select->#{controller}#choose",
+    "poetry:menu:closed->#{controller}#closed",
+    "community--astryx-component-selector:change->#{controller}#fieldChanged",
+    "community--astryx-component-tokenizer:change->#{controller}#fieldChanged",
+    "poetry:checkbox:change->#{controller}#checked",
+    "input->#{controller}#typed",
+    "turbo:morph-element->#{controller}#morphed"
+  ].join(" ")
+%>
+<%= tag.style(rules.join("\n").html_safe, nonce: nonce) %>
+<%= tag.div(class: "#{scope} astryx-component-button astryx-component-icon astryx-component-badge astryx-component-card astryx-component-divider astryx-component-alert-dialog astryx-component-dropdown-menu astryx-component-aspect-ratio flex h-full w-full min-w-0 flex-col",
+            data: { slot: scope, scope: id, details: "open", controller:, action: actions, **controls }) do %>
+  <%= astryx_component_layout(height: :fill, content_width: 1260, default_has_dividers: true, class: "#{scope}-layout") do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(divider: true, padding: 6) do %>
+        <%= astryx_component_v_stack(gap: 4) do %>
+          <%# The title with its actions beside it on a wide block; the actions go when it is narrow. %>
+          <%= astryx_component_h_stack(gap: 4, v_align: :start, h_align: :between) do %>
+            <%= astryx_component_v_stack(gap: 2, class: "min-w-0") do %>
+              <%= astryx_component_h_stack(gap: 4, v_align: :center, wrap: :wrap) do %>
+                <%= astryx_component_link(href: all_tasks_url, color: :secondary, type: :supporting) do %>
+                  <%= astryx_component_h_stack(gap: 1, v_align: :center, as: :span) { safe_join([ icon.(:"arrow-left", "sm", "rtl:-scale-x-100"), "All Tasks" ]) } %>
+                <% end %>
+                <%= poetry_separator(orientation: :vertical, class: "#{scope}-rule") %>
+                <%= muted.(item[:key]) %>
+                <%= poetry_separator(orientation: :vertical, class: "#{scope}-rule") %>
+                <%= muted.(item[:project]) %>
+              <% end %>
+              <%= astryx_component_heading(level: 1, max_lines: 2) { item[:title] } %>
+            <% end %>
+            <%= astryx_component_h_stack(gap: 1, class: "#{scope}-actions") do %>
+              <%= safe_join(header_actions.map { |action| poetry_button(variant: :secondary, size: :icon, label: action[:label], data: demo.("header-#{action[:key]}")) { icon.(action[:icon]) } }) %>
+              <%= poetry_button(variant: :secondary, id: "#{id}-details-toggle", data: { action: "#{controller}#toggleDetails", "#{controller}-target": "toggle" }) do |button| %>
+                <% button.with_leading { icon.(:"columns-3") } %>
+                <%= tag.span(details_labels[:open], data: { "#{key}_toggle_label": "" }) %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_h_stack(gap: 1, v_align: :center, wrap: :wrap) do %>
+            <%= tag.div(data: { "#{key}_field": "status" }) do %>
+              <%= astryx_component_selector(id: "#{id}-status", label: "Status", label_hidden: true, options: status_options, value: fields[:status]) %>
+            <% end %>
+            <%= tag.div(data: { "#{key}_field": "priority" }) do %>
+              <%= astryx_component_selector(id: "#{id}-priority", label: "Priority", label_hidden: true, options: priority_options, value: fields[:priority]) %>
+            <% end %>
+            <%= tag.div(data: { "#{key}_field": "assignee" }) do %>
+              <%= astryx_component_selector(id: "#{id}-assignee", label: "Assignee", label_hidden: true, search: true, search_placeholder: "Search assignees...", options: assignee_options, value: fields[:assignee]) %>
+            <% end %>
+            <%= tag.div(data: { "#{key}_field": "labels" }, class: "#{scope}-labels") do %>
+              <%= astryx_component_tokenizer(id: "#{id}-labels", label: "Labels", label_hidden: true, items: label_items, value: fields[:labels], entries_on_focus: true) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content(padding: 6, class: "#{scope}-content") do %>
+      <%= astryx_component_v_stack(gap: 6) do %>
+        <%= astryx_component_section(padding: 6) do %>
+          <%= astryx_component_v_stack(gap: 4) do %>
+            <%= section_header.("Description") %>
+            <%= astryx_component_v_stack(gap: 2) { safe_join(description.map { |paragraph| astryx_component_text { paragraph } }) } %>
+            <%= astryx_component_v_stack(gap: 2) do %>
+              <%= astryx_component_heading(level: 4, accessibility_level: 3) { "Success criteria" } %>
+              <%= astryx_component_list(list_style: :disc, density: :compact) { |list| safe_join(success_criteria.map { |criterion| list.item { criterion } }) } %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= poetry_separator %>
+
+        <%= astryx_component_section(padding: 6) do %>
+          <%= astryx_component_v_stack(gap: 4) do %>
+            <%= section_header.("Subtasks", poetry_button(variant: :secondary, data: demo.("add-subtask")) { "Add subtask" }) %>
+            <%= astryx_component_h_stack(gap: 3, v_align: :center) do %>
+              <%= muted.(format(count_words, done: done_count, total: subtasks.size), data: { "#{key}_count": "" }) %>
+              <%= astryx_component_stack_item(size: :fill) do %>
+                <%# One bar for each count of done subtasks; the count shows its own. %>
+                <%= safe_join((0..subtasks.size).map do |count|
+                      tag.div(hidden: (true unless count == done_count), data: { "#{key}_bar": count }) do
+                        astryx_component_progress_bar(value: count * 100.0 / subtasks.size, label: "Subtask progress", label_hidden: true, variant: :success)
+                      end
+                    end) %>
+              <% end %>
+            <% end %>
+            <%= astryx_component_checkbox_list(label: "Subtasks", label_hidden: true, value: subtasks.select { _1[:done] }.map { _1[:id].to_s }, density: :balanced, class: "#{scope}-subtasks") do |list| %>
+              <%= safe_join(subtasks.map do |task|
+                    due_and_assignee = astryx_component_h_stack(gap: 2, v_align: :center) do
+                      safe_join([ astryx_component_timestamp(value: task[:due], time_format: :date, timezone_id: "UTC", tooltip: false, type: :supporting, color: :secondary),
+                                  astryx_component_avatar(name: task[:assignee], size: :sm) ])
+                    end
+                    list.item(label: task[:title], value: task[:id].to_s, label_lines: 3, data: { "#{key}_subtask": task[:id] }) do |row|
+                      row.with_end_content { due_and_assignee }
+                    end
+                  end) %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= poetry_separator %>
+
+        <%= astryx_component_section(padding: 6) do %>
+          <%= astryx_component_v_stack(gap: 4) do %>
+            <%= section_header.("Attachments", poetry_button(variant: :secondary, data: demo.("add-attachment")) { "Add attachment" }) %>
+            <%= astryx_component_v_stack(gap: 1) do %>
+              <%= safe_join(attachments.map do |attachment|
+                    astryx_component_clickable_card(label: "Open #{attachment[:title]}", href: attachment[:href], padding: 3) do
+                      astryx_component_h_stack(gap: 4, v_align: :center) do
+                        safe_join([
+                          poetry_aspect_ratio(ratio: "1", class: "astryx-component-aspect-ratio-center #{scope}-tile") { icon.(attachment_icons[attachment[:kind]], "lg", "astryx-component-icon-secondary") },
+                          astryx_component_stack_item(size: :fill) do
+                            astryx_component_v_stack(gap: 0) do
+                              safe_join([ astryx_component_text(weight: :semibold) { attachment[:title] }, muted.(attachment[:subtitle]) ])
+                            end
+                          end,
+                          astryx_component_more_menu(label: "Actions for #{attachment[:title]}") { |menu| attachment_menu.(menu, attachment) }
+                        ])
+                      end
+                    end
+                  end) %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= poetry_separator %>
+
+        <%= astryx_component_section(padding: 6) do %>
+          <%= astryx_component_v_stack(gap: 10) do %>
+            <%= section_header.("Comments and activity", poetry_button(data: { action: "#{controller}#focusComment" }) { "Add comment" }) %>
+            <%= astryx_component_v_stack(gap: 6) do %>
+              <%= safe_join(activity.map do |entry|
+                    comment = entry[:kind] == :comment
+                    astryx_component_h_stack(gap: 3, v_align: :start) do
+                      safe_join([
+                        astryx_component_avatar(name: entry[:author], size: :sm),
+                        astryx_component_stack_item(size: :fill) do
+                          astryx_component_v_stack(gap: 1) do
+                            safe_join([
+                              astryx_component_h_stack(gap: 2, v_align: :center) do
+                                safe_join([
+                                  astryx_component_text(weight: :semibold) { entry[:author] },
+                                  (muted.(entry[:body]) unless comment),
+                                  astryx_component_stack_item(size: :fill) { "" },
+                                  astryx_component_timestamp(value: entry[:time], time_format: :relative, now: now, type: :supporting, color: :secondary)
+                                ].compact)
+                              end,
+                              (poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-3") { astryx_component_text { entry[:body] } } if comment),
+                              (astryx_component_link(href: reply_url, color: :secondary) { "Reply" } if comment)
+                            ].compact)
+                          end
+                        end
+                      ])
+                    end
+                  end) %>
+            <% end %>
+            <%= astryx_component_v_stack(gap: 2, h_align: :stretch) do %>
+              <%= astryx_component_text_area(id: "#{id}-comment", label: comment_words[:label], label_hidden: true, placeholder: comment_words[:placeholder], rows: 5, class: "w-full") %>
+              <%= astryx_component_h_stack(gap: 2, h_align: :end) do %>
+                <%= poetry_button(variant: :ghost, data: { action: "#{controller}#cancelComment" }) { "Cancel" } %>
+                <%= poetry_button(variant: :default, disabled: true, data: { action: "#{controller}#postComment", "#{controller}-target": "post" }) { "Comment" } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%# The details: the panel beside the content on a wide block, under the main column on a narrow one. %>
+    <% layout.with_end do %>
+      <%= astryx_component_layout_panel(width: 340, padding: 6, divider: true, role: "complementary", id: "#{id}-panel", class: "#{scope}-panel", "aria-labelledby": "#{id}-details-heading") do %>
+        <%= astryx_component_heading(level: 2, id: "#{id}-details-heading", class: "#{scope}-details-heading") { "Task details" } %>
+        <%= astryx_component_v_stack(gap: 10) do %>
+          <%= astryx_component_v_stack(gap: 4) do %>
+            <%= section_header.("Details", level: 3) %>
+            <%= astryx_component_metadata_list do |list| %>
+              <%= list.item(label: "Status") { variants.(:status, statuses, fields[:status]) { |status| status_value.(status) } } %>
+              <%= list.item(label: "Priority") { variants.(:priority, priorities, fields[:priority]) { |priority| priority_badge.(priority) } } %>
+              <%= list.item(label: "Assignee") { variants.(:assignee, assignees, fields[:assignee]) { |assignee| person.(assignee[:label]) } } %>
+              <%= list.item(label: "Reporter") { person.(item[:reporter]) } %>
+              <%= list.item(label: "Start date") { astryx_component_timestamp(value: item[:start], time_format: :date, timezone_id: "UTC", tooltip: false, type: :body, color: :primary) } %>
+              <%= list.item(label: "Due date") { astryx_component_timestamp(value: item[:due], time_format: :date, timezone_id: "UTC", tooltip: false, type: :body, color: :primary) } %>
+              <%= list.item(label: "Sprint") { astryx_component_text { item[:sprint] } } %>
+              <%= list.item(label: "Parent") { astryx_component_link(href: parent_url) { item[:parent] } } %>
+              <%= list.item(label: "Labels") do %>
+                <%= astryx_component_h_stack(gap: 1, wrap: :wrap) do %>
+                  <%= safe_join(labels.map { |label| tag.span(astryx_component_token(label: label[:label], color: label[:color], size: :sm), hidden: (true unless fields[:labels].include?(label[:id])), data: { "#{key}_label": label[:id] }) }) %>
+                <% end %>
+              <% end %>
+              <%= list.item(label: "Team") { astryx_component_text { item[:team] } } %>
+            <% end %>
+          <% end %>
+
+          <%= astryx_component_v_stack(gap: 4) do %>
+            <%= section_header.("Watchers", level: 3) %>
+            <%= astryx_component_avatar_group(size: :md, label: "Watchers") { |group| safe_join(watchers.map { |name| group.avatar(name: name) }) } %>
+          <% end %>
+
+          <%= astryx_component_v_stack(gap: 4) do %>
+            <%= section_header.("Linked items", level: 3) %>
+            <%= astryx_component_v_stack(gap: 1) do %>
+              <%= safe_join(linked_items.map do |linked|
+                    astryx_component_clickable_card(label: "Open #{linked[:id]}: #{linked[:title]}", href: "#", padding: 3) do
+                      astryx_component_v_stack(gap: 0) do
+                        safe_join([ muted.(linked[:id]), astryx_component_text(weight: :semibold) { linked[:title] } ])
+                      end
+                    end
+                  end) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# One question for every attachment's Delete; the controller writes its title. %>
+  <%= tag.div(data: { action: "click->#{controller}#confirm" }) do %>
+    <%= poetry_alert_dialog(id: "#{id}-delete", data: { "#{key}_dialog": "" }) do |dialog| %>
+      <% dialog.with_title { format(delete_words[:title], title: "") } %>
+      <% dialog.with_description { delete_words[:description] } %>
+      <% dialog.with_cancel(variant: :ghost) { "Cancel" } %>
+      <% dialog.with_action(variant: :destructive, data: { "#{key}_confirm": "" }) { delete_words[:action] } %>
+    <% end %>
+  <% end %>
+
+  <% toasts.each do |toast, words| %>
+    <%= tag.template(id: "#{id}-toast-#{toast}") do %>
+      <%= poetry_toast(data: { "#{key}_toast_key": "#{id}-#{toast}" }) { |toast_part| toast_part.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

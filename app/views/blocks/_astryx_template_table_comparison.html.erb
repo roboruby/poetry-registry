@@ -1,0 +1,378 @@
+<%# poetry:block title="Model Comparison Table" description="A comparison matrix with one language model in each column and one criterion in each row, grouped under collapsible headings: a selector in each column's heading swaps its model, Add model and a heading's clear control add and drop columns (never below two), and the best figure of every ranked row is marked over the models shown, behind a Highlight best switch. The label column stays pinned while the models scroll sideways; rows hold figures with units, modality glyphs, check and cross marks, score bars and a 30-day uptime strip." keywords="table, comparison, compare, matrix, spec sheet, feature grid, pricing table, benchmark, models, transposed, grouped rows, collapsible groups, sticky column, pinned column, frozen column, best in row, highlight, selector, switch, progress bar, uptime, side by side" %>
+<%# Adapted from Astryx's template-table-comparison (MIT, Copyright (c)
+    2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.jsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22, with the Table's
+    grouped-rows and sticky-columns plugins
+    (Table/plugins/groupedRows/useTableGroupedRows.tsx and
+    plugins/stickyColumns/useTableStickyColumns.tsx) carried here.
+
+    A block is a template to adapt in place: replace the models below with
+    your own catalog (each one's specs stated once), the criteria with
+    your own rows (a row that declares better: :higher or :lower is
+    ranked; the others never are) and the opening columns with your own.
+    It grows with its content: render it where the page scrolls.
+
+    Locals: id (unique on the page; "table-comparison" by default). %>
+<%
+  id = local_assigns.fetch(:id, "table-comparison")
+  title = "Compare models"
+
+  # The five modality slots, drawn in this order in every rail so the
+  # glyphs line up across the columns, with each glyph and its name.
+  modalities = {
+    "text" => { icon: :type, label: "Text" },
+    "image" => { icon: :image, label: "Image" },
+    "audio" => { icon: :"audio-lines", label: "Audio" },
+    "video" => { icon: :video, label: "Video" },
+    "document" => { icon: :"file-text", label: "Document" }
+  }
+
+  # The catalog: each model's specs, stated once. Every cell derives from
+  # here. Prices are per million tokens, speed in tokens a second, latency
+  # in seconds, the benchmarks out of 100 and the rate limit per minute.
+  models = [
+    { id: "atlas-4-flash", name: "Atlas 4 Flash", provider: "Northwind", context: 1_000_000, max_output: 65_536, cutoff: "Mar 2026",
+      input_modalities: %w[text image], output_modalities: %w[text], open_weights: false,
+      input_price: 0.1, output_price: 0.4, cached_price: 0.025, speed: 186, latency: 0.28,
+      mmlu: 78.4, human_eval: 84.1, math: 71.2, rate_limit: 4_000, streaming: true, tools: true, fine_tuning: true },
+    { id: "atlas-4-pro", name: "Atlas 4 Pro", provider: "Northwind", context: 2_000_000, max_output: 131_072, cutoff: "Mar 2026",
+      input_modalities: %w[text image audio document], output_modalities: %w[text audio], open_weights: false,
+      input_price: 1.25, output_price: 5.0, cached_price: 0.31, speed: 74, latency: 0.62,
+      mmlu: 88.7, human_eval: 93.4, math: 89.1, rate_limit: 1_000, streaming: true, tools: true, fine_tuning: false },
+    { id: "meridian-2-5-flash", name: "Meridian 2.5 Flash", provider: "Calder Labs", context: 1_048_576, max_output: 8_192, cutoff: "Jan 2026",
+      input_modalities: %w[text image video], output_modalities: %w[text], open_weights: false,
+      input_price: 0.075, output_price: 0.3, cached_price: 0.019, speed: 214, latency: 0.24,
+      mmlu: 76.9, human_eval: 81.7, math: 68.4, rate_limit: 2_000, streaming: true, tools: true, fine_tuning: true },
+    { id: "meridian-2-5-pro", name: "Meridian 2.5 Pro", provider: "Calder Labs", context: 2_097_152, max_output: 65_536, cutoff: "Jan 2026",
+      input_modalities: %w[text image audio video document], output_modalities: %w[text image audio], open_weights: false,
+      input_price: 1.25, output_price: 10.0, cached_price: 0.31, speed: 62, latency: 0.71,
+      mmlu: 89.3, human_eval: 92.8, math: 91.6, rate_limit: 360, streaming: true, tools: true, fine_tuning: false },
+    { id: "orion-mini-3", name: "Orion Mini 3", provider: "Halcyon", context: 262_144, max_output: 32_768, cutoff: "Nov 2025",
+      input_modalities: %w[text], output_modalities: %w[text], open_weights: true,
+      input_price: 0.05, output_price: 0.2, cached_price: 0.012, speed: 248, latency: 0.19,
+      mmlu: 71.2, human_eval: 74.6, math: 58.9, rate_limit: 8_000, streaming: true, tools: true, fine_tuning: true },
+    { id: "orion-3-ultra", name: "Orion 3 Ultra", provider: "Halcyon", context: 524_288, max_output: 65_536, cutoff: "Nov 2025",
+      input_modalities: %w[text image document], output_modalities: %w[text image], open_weights: true,
+      input_price: 0.9, output_price: 2.7, cached_price: 0.22, speed: 96, latency: 0.48,
+      mmlu: 85.1, human_eval: 89.2, math: 82.3, rate_limit: 1_200, streaming: true, tools: true, fine_tuning: true },
+    { id: "kestrel-v4-turbo", name: "Kestrel V4 Turbo", provider: "Sable AI", context: 400_000, max_output: 16_384, cutoff: "Feb 2026",
+      input_modalities: %w[text image document], output_modalities: %w[text], open_weights: false,
+      input_price: 0.3, output_price: 1.2, cached_price: 0.075, speed: 142, latency: 0.33,
+      mmlu: 82.6, human_eval: 87.3, math: 77.8, rate_limit: 3_000, streaming: true, tools: true, fine_tuning: false },
+    { id: "kestrel-v4-lite", name: "Kestrel V4 Lite", provider: "Sable AI", context: 128_000, max_output: 8_192, cutoff: "Feb 2026",
+      input_modalities: %w[text], output_modalities: %w[text], open_weights: false,
+      input_price: 0.04, output_price: 0.16, cached_price: 0.01, speed: 265, latency: 0.17,
+      mmlu: 68.4, human_eval: 70.1, math: 54.2, rate_limit: 10_000, streaming: true, tools: false, fine_tuning: false }
+  ]
+  # A mark per provider, so two models from one maker read as related.
+  provider_icons = { "Northwind" => :cpu, "Calder Labs" => :sparkles, "Halcyon" => :zap, "Sable AI" => :box }
+
+  # The columns the page opens on, and the fewest it keeps: below two there
+  # is nothing left to compare. Add model appends the first catalog model
+  # not shown; a column's clear control drops it.
+  slots = %w[atlas-4-flash meridian-2-5-flash kestrel-v4-turbo]
+  min_slots = 2
+  # The pinned label column's width, and the floor a model column may not
+  # shrink past before the models scroll sideways.
+  label_width = 220
+  model_min_width = 236
+
+  # The criteria, grouped in this order. kind: is how a cell draws:
+  # :text, :number (a figure and its unit), :score (a bar out of 100 and
+  # the figure), :boolean (a check or a cross), :modalities (the rail of
+  # five glyphs) or :uptime (the 30-day strip). better: ranks a numeric
+  # row; format: is :compact (1.05M), :price ($0.075), :whole (4,000) or
+  # :decimal (0.3).
+  groups = %w[Overview Pricing Performance Availability Benchmarks Limits]
+  spec_rows = [
+    { id: "provider", group: "Overview", label: "Provider", kind: :text, get: ->(model) { model[:provider] } },
+    { id: "context", group: "Overview", label: "Context window", kind: :number, unit: "tokens", better: :higher, format: :compact,
+      get: ->(model) { model[:context] } },
+    { id: "max-output", group: "Overview", label: "Max output", kind: :number, unit: "tokens", better: :higher, format: :compact,
+      get: ->(model) { model[:max_output] } },
+    { id: "cutoff", group: "Overview", label: "Knowledge cutoff", kind: :text, get: ->(model) { model[:cutoff] } },
+    { id: "input-modalities", group: "Overview", label: "Input modalities", kind: :modalities, get: ->(model) { model[:input_modalities] } },
+    { id: "output-modalities", group: "Overview", label: "Output modalities", kind: :modalities, get: ->(model) { model[:output_modalities] } },
+    { id: "open-weights", group: "Overview", label: "Open weights", kind: :boolean, get: ->(model) { model[:open_weights] } },
+    { id: "input-price", group: "Pricing", label: "Input", kind: :number, unit: "/1M", better: :lower, format: :price,
+      get: ->(model) { model[:input_price] } },
+    { id: "output-price", group: "Pricing", label: "Output", kind: :number, unit: "/1M", better: :lower, format: :price,
+      get: ->(model) { model[:output_price] } },
+    { id: "cached-price", group: "Pricing", label: "Cached input", kind: :number, unit: "/1M", better: :lower, format: :price,
+      get: ->(model) { model[:cached_price] } },
+    # Derived on the 3:1 read-to-write split of chat traffic, so it cannot
+    # fall out of step with the two prices above it.
+    { id: "blended-price", group: "Pricing", label: "Blended (3:1)", kind: :number, unit: "/1M", better: :lower, format: :price,
+      get: ->(model) { ((model[:input_price] * 3) + model[:output_price]) / 4 } },
+    { id: "speed", group: "Performance", label: "Output speed", kind: :number, unit: "tok/s", better: :higher, format: :whole,
+      get: ->(model) { model[:speed] } },
+    { id: "latency", group: "Performance", label: "Time to first token", kind: :number, unit: "sec", better: :lower, format: :decimal,
+      get: ->(model) { model[:latency] } },
+    { id: "mmlu", group: "Benchmarks", label: "MMLU-Pro", kind: :score, better: :higher, get: ->(model) { model[:mmlu] } },
+    { id: "human-eval", group: "Benchmarks", label: "HumanEval", kind: :score, better: :higher, get: ->(model) { model[:human_eval] } },
+    { id: "math", group: "Benchmarks", label: "MATH", kind: :score, better: :higher, get: ->(model) { model[:math] } },
+    { id: "rate-limit", group: "Limits", label: "Rate limit", kind: :number, unit: "/min", better: :higher, format: :whole,
+      get: ->(model) { model[:rate_limit] } },
+    { id: "streaming", group: "Limits", label: "Streaming", kind: :boolean, get: ->(model) { model[:streaming] } },
+    { id: "tools", group: "Limits", label: "Function calling", kind: :boolean, get: ->(model) { model[:tools] } },
+    { id: "fine-tuning", group: "Limits", label: "Fine-tuning", kind: :boolean, get: ->(model) { model[:fine_tuning] } },
+    { id: "usage", group: "Availability", label: "Uptime (30d)", kind: :uptime }
+  ]
+
+  # Each model's last 30 days of uptime, ending on a fixed day: the
+  # original's xorshift keyed on the model's id, in JavaScript's 32-bit
+  # arithmetic, so every load draws the same month. Replace uptime_for
+  # with your own daily records (percentages).
+  uptime_days = 30
+  uptime_end = Date.new(2026, 9, 7)
+  int32 = ->(value) { (value &= 0xffffffff) >= 0x80000000 ? value - 0x100000000 : value }
+  uptime_for = lambda do |model_id|
+    seed = 0
+    model_id.each_char { |char| seed = int32.(int32.(seed) << 5) - seed + char.ord }
+    state = seed.zero? ? 1 : seed
+    draw = lambda do
+      state = int32.(int32.(state) ^ int32.(int32.(state) << 13))
+      state = int32.(state ^ ((state & 0xffffffff) >> 17))
+      state = int32.(state ^ int32.(state << 5))
+      (state.abs % 1000) / 1000.0
+    end
+    rough = draw.()
+    outage = 0.01 + (rough * 0.05)
+    degraded = outage + 0.03 + (rough * 0.09)
+    Array.new(uptime_days) do
+      roll = draw.()
+      if roll < outage then 96.5 + (draw.() * 2.4)
+      elsif roll < degraded then 99.0 + (draw.() * 0.9)
+      else 99.95 + (draw.() * 0.05)
+      end
+    end
+  end
+
+  # The words, the original's (its en.json for the group chevrons).
+  words = { expandGroup: "Expand group %{group}", collapseGroup: "Collapse group %{group}" }
+
+  # --- what the page derives -------------------------------------------------
+
+  controller = "community--astryx-template-table-comparison"
+  key = "astryx_template_table_comparison"
+  data = "data-astryx-template-table-comparison"
+  model_by_id = models.index_by { |model| model[:id] }
+
+  # The original's pinned en-US formats, rounding the value's exact
+  # decimal half away from zero.
+  rounded = ->(value, digits) { Rational((value.to_r * (10**digits)).round(half: :up), 10**digits) }
+  trimmed = ->(value, digits) { format("%.#{digits}f", rounded.(value, digits)).then { |text| text.include?(".") ? text.sub(/0+\z/, "").delete_suffix(".") : text } }
+  formats = {
+    compact: lambda do |value|
+      unit, suffix = [ [ 1_000_000_000_000, "T" ], [ 1_000_000_000, "B" ], [ 1_000_000, "M" ], [ 1_000, "K" ] ].find { |step, _| value.abs >= step }
+      unit ? "#{trimmed.(value.to_r / unit, 2)}#{suffix}" : trimmed.(value, 2)
+    end,
+    price: ->(value) { "$#{format('%.3f', rounded.(value, 3)).delete_suffix('0')}" },
+    whole: ->(value) { number_with_delimiter(rounded.(value, 0).to_i) },
+    decimal: ->(value) { trimmed.(value, 1) }
+  }
+  percent = ->(value) { format("%.2f", rounded.(value, 2)) }
+
+  # The best value of each ranked row over the models shown: ties are all
+  # marked, and a row with no direction never is.
+  best_of = lambda do |row, shown|
+    next if row[:better].nil?
+
+    values = shown.map { |model| row[:get].(model) }.grep(Numeric)
+    next if values.empty?
+
+    row[:better] == :higher ? values.max : values.min
+  end
+  shown = slots.map { |model_id| model_by_id.fetch(model_id) }
+  bests = spec_rows.to_h { |row| [ row[:id], best_of.(row, shown) ] }
+
+  # --- the cells ------------------------------------------------------------------
+
+  # Every cell holds one 24px line, whatever it shows, so the rows of a
+  # section stay one height.
+  line = lambda do |content|
+    astryx_component_h_stack(gap: 1, v_align: :center, h_align: :end, class: "h-6") { content }
+  end
+  figure = ->(text) { astryx_component_text(type: :large, weight: :normal, tabular_numbers: true, class: "astryx-template-table-comparison-figure") { text } }
+
+  # The five slots, lit or dimmed, as one focusable group whose tooltip
+  # spells each one out.
+  rail = lambda do |supported|
+    explanation = modalities.map { |name, modality| "#{modality[:label]}: #{supported.include?(name) ? 'supported' : 'not supported'}" }.join("; ")
+    poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip|
+      tooltip.with_trigger(compose: true) do |wiring|
+        glyphs = modalities.map do |name, modality|
+          poetry_icon(name: modality[:icon], class: "astryx-component-icon-md astryx-component-icon-#{supported.include?(name) ? 'primary' : 'disabled'}")
+        end
+        tag.div(safe_join(glyphs), class: "astryx-template-table-comparison-rail", tabindex: 0, role: "group",
+                                   aria: { label: "Model modalities" }, **wiring)
+      end
+      explanation
+    end
+  end
+
+  # A month of daily bars under a line that reads the month's average at
+  # rest and the day under the pointer. The tally says the month in words.
+  strip = lambda do |model|
+    days = uptime_for.(model[:id]).each_with_index.map do |uptime, index|
+      status, tone = if uptime >= 99.95 then %w[Operational success] elsif uptime >= 99 then %w[Degraded warning] else %w[Outage error] end
+      { uptime:, status:, tone:, date: (uptime_end - (uptime_days - 1 - index)).strftime("%b %-d") }
+    end
+    average = "#{percent.(days.map { |day| day[:uptime] }.inject(0.0, :+) / days.size)}% average"
+    tally = %w[Operational Degraded Outage].filter_map do |status|
+      count = days.count { |day| day[:status] == status }
+      "#{count} #{status.downcase}" if count.positive?
+    end
+    astryx_component_v_stack(gap: 1, h_align: :end, class: "w-full") do
+      safe_join([
+        astryx_component_visually_hidden { "Last #{uptime_days} days: #{tally.join(', ')}." },
+        astryx_component_h_stack(v_align: :center, class: "h-6") do
+          astryx_component_text(color: :primary, data: { "#{key}_reading": average }) { average }
+        end,
+        tag.div(class: "astryx-template-table-comparison-strip", aria: { hidden: true },
+                data: { action: "pointerover->#{controller}#day pointerleave->#{controller}#month" }) do
+          safe_join(days.map do |day|
+            tag.span(class: "astryx-template-table-comparison-day",
+                     data: { "#{key}_tone": day[:tone], "#{key}_day": "#{day[:date]} · #{percent.(day[:uptime])}% · #{day[:status]}" })
+          end)
+        end
+      ])
+    end
+  end
+
+  # One model's cell for one criterion, wrapped so it can move between
+  # columns: it names its model and row, and a ranked row's value.
+  cell = lambda do |row, model|
+    value = row[:get]&.call(model)
+    ranked = row[:better] && value.is_a?(Numeric)
+    best = ranked && slots.include?(model[:id]) && value == bests[row[:id]]
+    inner = case row[:kind]
+    when :text then line.(astryx_component_text(type: :large, weight: :normal) { value })
+    when :boolean
+      line.(poetry_icon(name: value ? :"circle-check" : :"circle-x", label: value ? "Supported" : "Not supported",
+                        class: "astryx-component-icon-md astryx-component-icon-#{value ? 'success' : 'error'}"))
+    when :modalities then line.(rail.(value))
+    when :uptime then strip.(model)
+    when :score
+      text = formats[:decimal].(value)
+      line.(safe_join([
+        tag.div(astryx_component_progress_bar(value:, label: "Score #{text} out of 100", label_hidden: true, variant: :accent),
+                class: "flex w-14 shrink-0 items-center"),
+        figure.(text)
+      ]))
+    else
+      unit = astryx_component_text(type: :large, weight: :normal, color: :secondary, class: "astryx-template-table-comparison-unit") { row[:unit] } if row[:unit]
+      line.(safe_join([ figure.(formats.fetch(row[:format]).(value)), unit ].compact, " "))
+    end
+    tag.div(inner, data: { "#{key}_cell": "", "#{key}_model": model[:id], "#{key}_row": row[:id],
+                           "#{key}_value": (value.to_s if ranked), "#{key}_best": ("" if best) }.compact)
+  end
+
+  # A column's heading: its selector, whose clear control drops the
+  # column. A model in another column is shown in the list but cannot be
+  # chosen twice. Columns past the ones shown wait, empty and hidden.
+  heading = lambda do |index|
+    model_id = slots[index]
+    options = models.map do |model|
+      { value: model[:id], label: model[:name], description: model[:provider], icon: provider_icons[model[:provider]],
+        disabled: model[:id] != model_id && slots.include?(model[:id]) }
+    end
+    astryx_component_selector(id: "#{id}-model-#{index + 1}", label: "Model #{index + 1}", label_hidden: true, size: :lg,
+                              options:, value: model_id, clear: true)
+  end
+
+  # A group's row: one cell across the table, its chevron and heading
+  # pinned at the start while the models scroll.
+  group_row = lambda do |group|
+    tag.div(class: "astryx-template-table-comparison-group") do
+      safe_join([
+        tag.button(poetry_icon(name: :"chevron-right", class: "astryx-component-icon-sm"), type: "button",
+                   class: "astryx-template-table-comparison-chevron", aria: { label: format(words[:collapseGroup], group:), expanded: true },
+                   data: { "#{key}_chevron": "" }),
+        tag.div(astryx_component_heading(level: 3, accessibility_level: 2) { group }, class: "astryx-template-table-comparison-group-heading")
+      ])
+    end
+  end
+
+  # The table: the pinned label column, one column per model in the
+  # catalog (those past the ones shown wait, empty and undrawn), each
+  # group's row, and the data the controller reads on every criterion's
+  # row: its id, its group and its direction.
+  table_rows = groups.flat_map { |group| [ { heading: group }, *spec_rows.select { |row| row[:group] == group } ] }
+  declare_table = lambda do |table|
+    table.column(key: :spec, header: "Models", width: table.pixel(label_width)) do |row|
+      astryx_component_h_stack(v_align: :center, class: "h-6") { astryx_component_text(type: :label, color: :secondary) { row[:label] } }
+    end
+    models.size.times do |index|
+      table.column(key: "slot-#{index}", header: heading.(index), width: table.proportional(1, min_width: model_min_width), align: :end) do |row|
+        cell.(row, model_by_id.fetch(slots[index])) if slots[index]
+      end
+    end
+    # A group's cell spans the columns shown (the controller keeps it so):
+    # a span over the undrawn columns would lay them out empty.
+    table.custom_row(->(row) { row[:heading] }) do |row|
+      table.cell(colspan: slots.size + 1, class: "astryx-template-table-comparison-group-cell") { group_row.(row[:heading]) }
+    end
+    table.row_attributes do |row, _index|
+      if row[:heading]
+        { data: { "#{key}_heading": row[:heading], action: "click->#{controller}#toggle" } }
+      else
+        { data: { "#{key}_row": row[:id], "#{key}_group": row[:group], "#{key}_better": row[:better] }.compact }
+      end
+    end
+  end
+
+  # The block's floor at each column count, and the columns past the count
+  # undrawn: the table's own widths count every column it declares, shown
+  # or not. Built from numbers alone.
+  nonce = begin
+    content_security_policy_nonce if respond_to?(:content_security_policy_nonce) && try(:request)
+  rescue StandardError
+    nil
+  end
+  floors = (min_slots..models.size).map do |count|
+    scope = ".astryx-template-table-comparison[#{data}-count=\"#{count}\"] .astryx-component-table > [data-slot=\"table-container\"] > table"
+    "#{scope} { min-width: #{label_width + (count * model_min_width)}px; }\n" \
+      "#{scope} > :is(thead, tbody) > tr > :is(th, td):nth-child(n + #{count + 2}) { display: none; }"
+  end
+
+  values = {
+    "#{controller}-slots-value": slots.to_json,
+    "#{controller}-catalog-value": models.map { |model| model[:id] }.to_json,
+    "#{controller}-min-value": min_slots,
+    "#{controller}-words-value": words.to_json
+  }
+%>
+<%= tag.div(class: "astryx-template-table-comparison astryx-component-card astryx-component-button astryx-component-icon w-full min-w-0",
+            data: { slot: "astryx-template-table-comparison", controller:, "#{key}_count": slots.size,
+                    "#{key}_removable": ("" if slots.size > min_slots),
+                    action: "community--astryx-component-selector:change->#{controller}#choose", **values }.compact) do %>
+  <%= tag.style(floors.join("\n").html_safe, nonce:) %>
+  <%= astryx_component_layout(height: :auto, content_width: 1440) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(padding: 4) do %>
+        <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap) do %>
+          <%= astryx_component_stack_item(size: :fill) do %>
+            <%= astryx_component_heading(level: 1) { title } %>
+          <% end %>
+          <%= astryx_component_switch(id: "#{id}-highlight", label: "Highlight best", size: :sm, checked: true,
+                                      switch_attributes: { data: { "#{key}_highlight": "" } }) %>
+          <%= poetry_button(variant: :secondary, disabled: (models.map { |model| model[:id] } - slots).empty?,
+                            data: { "#{key}_add": "", action: "click->#{controller}#add" }) { |button| button.with_leading { poetry_icon(name: :plus) }; "Add model" } %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= astryx_component_layout_content(padding: 4, scrollable: false) do %>
+      <%= poetry_card(class: "astryx-component-card-padding-5 w-full max-w-full min-w-0") do %>
+        <%= astryx_component_table(rows: table_rows, id: "#{id}-table", density: :spacious, dividers: :grid,
+                                   id_key: ->(row) { row[:heading] ? "__group_#{row[:heading]}" : row[:id] }) { |table| declare_table.(table) } %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%# Each model's cells live once on the page: the models not shown wait
+      here, and a swap moves cells between the store and a column. %>
+  <%= tag.div(hidden: true, data: { "#{key}_store": "" }) do %>
+    <%= safe_join(models.reject { |model| slots.include?(model[:id]) }.flat_map { |model| spec_rows.map { |row| cell.(row, model) } }) %>
+  <% end %>
+<% end %>

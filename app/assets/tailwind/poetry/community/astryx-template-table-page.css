@@ -1,0 +1,123 @@
+/* astryx-template-table-page - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-table-page (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx: registry/template-table-page/page.tsx
+   as @astryxdesign/cli 0.7.23 ships it, and the filter trigger from
+   packages/core/src/Table/plugins/filtering/useTableFiltering.tsx and
+   Table/tableHeaderControl.stylex.ts at v0.7.22. Colours are Poetry
+   tokens: text-secondary -> muted-foreground, accent -> primary,
+   overlay-hover and -pressed -> the foreground at 5% and 10%, the focus
+   ring -> ring. */
+
+/* The table shares the content line with the facts above it: the first
+   column's cells start on the line and the last column's end on it (the
+   original's useFlushEdges). */
+.astryx-template-table-page .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+.astryx-template-table-page .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+/* The facts' 280px columns never pass a narrower box. */
+.astryx-template-table-page .astryx-component-metadata-list[data-columns="multi"] {
+  --astryx-component-metadata-list-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+
+/* A filtered heading: its words, cut with an ellipsis, then the funnel,
+   which is never cut. */
+.astryx-template-table-page [data-slot="astryx-component-table-sort-label"]:has(> .astryx-template-table-page-heading) {
+  overflow: visible;
+}
+.astryx-template-table-page-heading {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  min-width: 0;
+}
+.astryx-template-table-page-heading-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.astryx-template-table-page-filter {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* The funnel: a ghost icon button 20px square, its 16px glyph in the
+   muted colour and the button at 35% until the heading is hovered or
+   the button has keyboard focus; with a filter on, full strength in the
+   accent colour. */
+.astryx-template-table-page-filter-trigger {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--muted-foreground);
+  opacity: 0.35;
+  cursor: pointer;
+}
+.astryx-template-table-page th:hover .astryx-template-table-page-filter-trigger,
+.astryx-template-table-page-filter-trigger:focus-visible,
+.astryx-template-table-page-filter-trigger[data-astryx-template-table-page-active] {
+  opacity: 1;
+}
+.astryx-template-table-page-filter-trigger[data-astryx-template-table-page-active] {
+  color: var(--primary);
+}
+@media (hover: hover) {
+  .astryx-template-table-page-filter-trigger:hover {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+  }
+}
+.astryx-template-table-page-filter-trigger:active {
+  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+}
+.astryx-template-table-page-filter-trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.astryx-template-table-page-filter-trigger > svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 1.5px;
+}
+
+/* The panel: the control, then Reset at the start and Apply at the end,
+   8px under it. */
+.astryx-template-table-page-filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 2);
+}
+
+/* A row's hover card: a focusable layer over the whole row opens it, and
+   keyboard focus there rings the row inside its edge. */
+.astryx-template-table-page .astryx-component-table tbody > tr[data-astryx-template-table-page-line] {
+  position: relative;
+}
+.astryx-template-table-page-card-root {
+  display: contents;
+}
+.astryx-template-table-page-row-trigger {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+.astryx-template-table-page .astryx-component-table tbody > tr:has(.astryx-template-table-page-row-trigger:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+

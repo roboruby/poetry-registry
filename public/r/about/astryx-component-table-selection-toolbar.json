@@ -1,0 +1,137 @@
+{
+  "name": "astryx-component-table-selection-toolbar",
+  "type": "registry:component",
+  "title": "Table Selection Toolbar",
+  "description": "The bulk-action bar of a table with selection: a small muted toolbar of the host's actions that shows while rows are selected, with the count, announced politely as it changes, and a ghost Unselect All button that clears the whole selection.",
+  "registryDependencies": [
+    "astryx-component-table",
+    "astryx-component-toolbar",
+    "astryx-component-button",
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ebfada6b4fc9",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-table-selection-toolbar",
+      "url": "https://astryx.atmeta.com/shadcn/component-table-selection-toolbar.json",
+      "sha256": "1b59a816ddf1749beafbf681e034a3caa9ece1b4a865fdde9177747ab4a5871d",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-table-selection-toolbar.webp",
+      "width": 1344,
+      "height": 1418
+    },
+    "demo": "<%# The original's two bulk-action examples at v0.7.22: the toolbar above a five-user table with selection (a ghost Export that shows a demo toast, a ghost Delete that clears the selection), and the floating one, sticking to the top of a scrolling region of users over its first rows. Both start with one row selected so the bar shows. The original's Button is poetry_button in the button restyle and its toast the toast restyle (their scope classes on the root). %>\n<% caption = \"text-xs text-muted-foreground\" %>\n<% users = [\n  { id: \"1\", name: \"Alice\", email: \"alice@example.com\", role: \"Engineer\" },\n  { id: \"2\", name: \"Bob\", email: \"bob@example.com\", role: \"Designer\" },\n  { id: \"3\", name: \"Charlie\", email: \"charlie@example.com\", role: \"Manager\" },\n  { id: \"4\", name: \"Diana\", email: \"diana@example.com\", role: \"Engineer\" },\n  { id: \"5\", name: \"Eve\", email: \"eve@example.com\", role: \"Admin\" }\n] %>\n<% base_users = users.map { |user| user.except(:id) } %>\n<% many = Array.new(24) { |index| base_users[index % 5].merge(id: (index + 1).to_s, name: \"#{base_users[index % 5][:name]} #{index + 1}\") } %>\n<div class=\"astryx-component-toast astryx-component-button flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"flex w-full min-w-0 flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Above the table</p>\n    <div class=\"flex w-full min-w-0 flex-col\">\n      <%= astryx_component_table_selection_toolbar(table: \"astryx-component-table-selection-toolbar-bulk\", selected_count: 1,\n                                                   id: \"astryx-component-table-selection-toolbar-bulk-bar\") do |toolbar| %>\n        <% toolbar.with_start_content do %>\n          <%= poetry_toast_trigger(template: \"astryx-component-table-selection-toolbar-export\", variant: :ghost, size: :sm) { \"Export\" } %>\n          <%= poetry_button(variant: :ghost, size: :sm, command: \"--clear-selection\", commandfor: \"astryx-component-table-selection-toolbar-bulk\") { \"Delete\" } %>\n        <% end %>\n      <% end %>\n      <%= astryx_component_table(rows: users, id_key: :id, selection: true, selected: [ \"1\" ], row_label: :name, label: \"Users\",\n                                 id: \"astryx-component-table-selection-toolbar-bulk\") do |table| %>\n        <% table.column(key: :name, header: \"Name\", width: table.proportional(1)) %>\n        <% table.column(key: :email, header: \"Email\", width: table.proportional(2)) %>\n        <% table.column(key: :role, header: \"Role\", width: table.proportional(1)) %>\n      <% end %>\n    </div>\n  </div>\n\n  <div class=\"flex w-full min-w-0 flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Floating over a scrolling table</p>\n    <div class=\"max-h-80 w-full min-w-0 overflow-y-auto rounded-lg border p-4\" tabindex=\"0\" role=\"region\" aria-label=\"Floating bulk actions example\">\n      <div class=\"sticky top-0 z-10 mb-2 overflow-hidden rounded-lg shadow-md\">\n        <%= astryx_component_table_selection_toolbar(table: \"astryx-component-table-selection-toolbar-floating\", selected_count: 1,\n                                                     id: \"astryx-component-table-selection-toolbar-floating-bar\") do |toolbar| %>\n          <% toolbar.with_start_content do %>\n            <%= poetry_button(variant: :ghost, size: :sm) { \"Approve\" } %>\n          <% end %>\n        <% end %>\n      </div>\n      <%= astryx_component_table(rows: many, id_key: :id, selection: true, selected: [ \"1\" ], row_label: :name, label: \"Many users\",\n                                 id: \"astryx-component-table-selection-toolbar-floating\") do |table| %>\n        <% table.column(key: :name, header: \"Name\", width: table.proportional(1)) %>\n        <% table.column(key: :email, header: \"Email\", width: table.proportional(1)) %>\n        <% table.column(key: :role, header: \"Role\", width: table.proportional(1)) %>\n      <% end %>\n    </div>\n  </div>\n\n  <template id=\"astryx-component-table-selection-toolbar-export\">\n    <%= poetry_toast do |toast| %>\n      <% toast.with_title { \"Demo: the selected rows would be exported here\" } %>\n    <% end %>\n  </template>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>",
+    "component": {
+      "helper": "astryx_component_table_selection_toolbar",
+      "options": [
+        {
+          "name": "clear_label",
+          "type": "string",
+          "description": "The clear button's words. Default: \"Unselect All\"."
+        },
+        {
+          "name": "count_label",
+          "type": "string",
+          "description": "The count's words, with %{count} for the number (default \"%{count} selected\"); empty shows no count."
+        },
+        {
+          "name": "dividers",
+          "type": null,
+          "default": [],
+          "description": "The sides that draw a 1px rule: any of top, bottom, start, end."
+        },
+        {
+          "name": "gap",
+          "type": "float",
+          "default": 1,
+          "description": "The gap between the lanes and the controls: a step of the spacing scale."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The toolbar's accessible name. Default: \"Bulk actions\"."
+        },
+        {
+          "name": "selected_count",
+          "type": "integer",
+          "default": 0,
+          "description": "How many rows the table starts with selected; the bar is hidden at 0."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "sm",
+          "description": "sm, md or lg: the toolbar's size; pass the same size to the buttons you add."
+        },
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "description": "The id of the table whose selection the bar shows and clears."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "section",
+            "transparent",
+            "muted"
+          ],
+          "default": "muted",
+          "description": "The bar's fill: transparent, section or muted."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "start_content",
+          "many": false,
+          "description": "The host's bulk actions, at the start of the bar: sm ghost buttons."
+        },
+        {
+          "name": "center_content",
+          "many": false,
+          "description": "Content in the middle of the bar; switches the toolbar to three lanes."
+        }
+      ],
+      "agent_rules": [
+        "table: is the id of the astryx_component_table (selection: true) the bar belongs to; the table needs that id:.",
+        "Pass selected_count: the number of rows the table starts with selected, from the same selected: the table gets.",
+        "Put the actions in with_start_content, sized :sm. A button that clears the selection takes command: \"--clear-selection\" and commandfor: the table's id.",
+        "Place the bar yourself, above the table or in a sticky wrapper; it never goes inside the table."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_table_selection_toolbar/component.rb",
+      "target": "app/components/community/astryx_component_table_selection_toolbar/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_table_selection_toolbar/preview.rb",
+      "target": "app/components/community/astryx_component_table_selection_toolbar/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_table_selection_toolbar/style.rb",
+      "target": "app/components/community/astryx_component_table_selection_toolbar/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_table_selection_toolbar_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_table_selection_toolbar_controller.js"
+    }
+  ],
+  "docs": "astryx_component_table_selection_toolbar(table: \"members-table\", selected_count: 1) { |toolbar| toolbar.with_start_content { ... } } renders a small muted astryx_component_toolbar named \"Bulk actions\" that shows while rows of the table whose id: is table: are selected and is hidden while none is. The host's actions go in toolbar.with_start_content (sm ghost buttons; with_center_content too); the end lane holds the count (\"3 selected\") and a ghost \"Unselect All\" button. The bar is never inside the table: the page places it, in flow or in a sticky wrapper of its own. It reads the table, an astryx_component_table with selection: true and an id:, from the document: its community--astryx-component-table:selection-change event (matched by the table's id) and its data-selected-count on connect, and Unselect All is a button with command: \"--clear-selection\" and commandfor: the table's id, so the table clears and every box, the heading's too, is cleared. Pass selected_count: the number of rows the table starts with selected (the same selected: list's length), so the first paint is right. A host button that should clear the selection takes the same command and commandfor. label: names the toolbar (default \"Bulk actions\"); clear_label: is the button's words (default \"Unselect All\"); count_label: is the count's words with %{count} for the number (default \"%{count} selected\"; \"\" shows no count), the number grouped in the page's language; size: (:sm by default, :md, :lg), variant: (:muted by default, :transparent, :section), gap: and dividers: are the toolbar's. Pass the matching size to the buttons you add. The count is spoken in a visually hidden polite status line when the selection changes to a count that differs: never on load, only the latest count, nothing when it clears. Translate community.astryx_component_table_selection_toolbar.bulk_actions, .clear_all and .selected_count for other words. The root carries the button restyle's scope class (astryx-component-button), so its buttons wear the original's look. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_table_selection_toolbar_controller.js. From the original's packages/core/src/Table/TableSelectionToolbar.tsx at v0.7.22 (with its tests and docs beside it, and the words from packages/core/locales/en.json); the original takes the state its useTableSelectionState hook returns, here the table's events carry it."
+}

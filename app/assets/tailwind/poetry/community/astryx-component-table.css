@@ -3,8 +3,11 @@
    Inc.), meta/astryx: packages/core/src/Table/Table.tsx, BaseTable.tsx,
    TableHeader.tsx, TableBody.tsx, TableFooter.tsx, TableRow.tsx,
    TableCell.tsx, TableHeaderCell.tsx, table.stylex.ts, rowPaint.ts and
-   useTableCellStyles.ts, its fades from hooks/scrollEdgeFade.ts, at
-   v0.7.22. The table, sections, rows and cells are Poetry's table parts
+   useTableCellStyles.ts, its fades from hooks/scrollEdgeFade.ts, and its
+   plugins' looks from plugins/sortable/useTableSortable.tsx,
+   tableHeaderControl.stylex.ts, plugins/selection/useTableSelection.tsx
+   and plugins/rowExpansion/useTableRowExpansion.tsx, at v0.7.22. The
+   table, sections, rows and cells are Poetry's table parts
    inside the root's class. Colours are Poetry tokens: text-primary ->
    foreground, text-secondary -> muted-foreground, border -> border,
    background-muted -> muted, overlay-hover -> the foreground at 5%,
@@ -32,6 +35,7 @@
     --astryx-component-table-word-break: break-word;
     --astryx-component-table-fade-start: 0px;
     --astryx-component-table-fade-end: 0px;
+    --astryx-component-table-lead: 0px;
     display: block;
     box-sizing: border-box;
     min-width: 0;
@@ -242,6 +246,186 @@
   .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"])[data-align="end"] {
     text-align: end;
   }
+
+  /* Sorting. A sortable heading does not clip: its label cuts its own
+     text before the Sort button, wrapping between words and cutting a
+     word that does not fit. The sort row holds the label and the
+     button on one line, at least as wide as the cell and growing into its
+     end padding before the label is cut; a press anywhere on it sorts. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > thead > tr[data-slot="table-row"] > th[data-slot="table-head"][data-sort-key] {
+    overflow: visible;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    width: max-content;
+    min-width: 100%;
+    max-width: calc(100% + var(--astryx-component-table-pad-inline));
+    text-align: inherit;
+    cursor: pointer;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-align="center"] {
+    justify-content: center;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-align="end"] {
+    justify-content: flex-end;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort-label"] {
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-overflow: ellipsis;
+  }
+  /* The Sort button: a ghost icon button 20px square, clear of the label
+     by the focus ring's reach, its 16px glyph the muted colour and the
+     button at 35% until the heading is hovered or the button has keyboard
+     focus; sorted, the accent colour at full strength. */
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"] > .astryx-component-table-sort-button[data-slot="button"] {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 1.25rem;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    margin-inline-start: 5px;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    opacity: 0.35;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] th:hover [data-slot="astryx-component-table-sort"] > .astryx-component-table-sort-button[data-slot="button"],
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"] > .astryx-component-table-sort-button[data-slot="button"]:focus-visible,
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction] > .astryx-component-table-sort-button[data-slot="button"] {
+    opacity: 1;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction] > .astryx-component-table-sort-button[data-slot="button"] {
+    color: var(--primary);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"] > .astryx-component-table-sort-button[data-slot="button"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 2px;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"]:not([data-direction]) :is(.astryx-component-table-sort-ascending, .astryx-component-table-sort-descending),
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction] .astryx-component-table-sort-none,
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction="ascending"] .astryx-component-table-sort-descending,
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort"][data-direction="descending"] .astryx-component-table-sort-ascending {
+    display: none;
+  }
+  /* With multi_sort:, a sorted column's rank after its button. */
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort-rank"] {
+    flex-shrink: 0;
+    font-size: 10px;
+    line-height: 1;
+    color: var(--primary);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-sort-rank"]:empty {
+    display: none;
+  }
+
+  /* Selection: each 20px box centred in its 36px column, reaching into
+     the cell's padding where the content box is narrower. With
+     selection_highlight: false a selected row keeps no wash. */
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-select"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-select"] > * {
+    flex-shrink: 0;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-selection-highlight="false"] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"][data-selected] {
+    --astryx-component-table-row-wash: initial;
+  }
+
+  /* Expansion: the chevron column is 40px with no inline padding, its
+     24px chevron centred; its heading is for assistive technology only. */
+  .astryx-component-table[data-slot="astryx-component-table"][data-expansion] {
+    --astryx-component-table-lead: 40px;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-expansion][data-selection] {
+    --astryx-component-table-lead: 76px;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"])[data-column-key="__expansion"] {
+    padding-inline: 0;
+    text-align: center;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    vertical-align: middle;
+    cursor: pointer;
+    transition: color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"]:hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      color: var(--foreground);
+    }
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* The glyph turns a quarter towards the panel when open; right to left
+     it is mirrored. */
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"] > svg {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    stroke-width: 2px;
+    transition: transform 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"][aria-expanded="true"] > svg {
+    transform: rotate(90deg);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"]:dir(rtl) > svg {
+    transform: scaleX(-1);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"][aria-expanded="true"]:dir(rtl) > svg {
+    transform: scaleX(-1) rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"],
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-toggle"] > svg {
+      transition-duration: 0s;
+    }
+  }
+  /* A detail panel spans the row, its content lined up with the first of
+     the host's columns, 16px above and below and 20px from the end. It
+     paints nothing and is no row for the stripes. An open row gives its
+     rule to its panel, and a row whose closed panel ends the body is the
+     last row seen. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-expansion-panel] > td[data-slot="astryx-component-table-panel-cell"] {
+    box-sizing: border-box;
+    padding-block: calc(var(--spacing) * 4);
+    padding-inline: calc(var(--astryx-component-table-lead) + var(--astryx-component-table-pad-inline)) calc(var(--spacing) * 5);
+    border: 0 solid var(--border);
+    border-bottom-width: var(--astryx-component-table-row-divider);
+    vertical-align: top;
+    white-space: normal;
+    overflow-wrap: break-word;
+    color: inherit;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    text-align: start;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-expansion-panel]:last-child > td[data-slot="astryx-component-table-panel-cell"] {
+    border-bottom-width: 0;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-slot="table-row"]:has(+ tr[data-expansion-panel]:is(:not([hidden]), :last-child)) > :is(td[data-slot="table-cell"], th[data-slot="table-head"]) {
+    border-bottom-width: 0;
+  }
 }
 
 /* Poetry's rows carry a colour transition as a utility, so these stay
@@ -259,5 +443,13 @@
   .astryx-component-table[data-slot="astryx-component-table"][data-hover] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"] {
     transition-property: none;
   }
+}
+
+/* A row holding an open disclosure (an open chevron, an open menu)
+   keeps the table's fill: Poetry's row tints itself then with a utility,
+   which the layered fill loses to, and the original's row stays as it
+   was. */
+.astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"]:has([aria-expanded="true"]) {
+  background-color: var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent)));
 }
 

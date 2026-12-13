@@ -1,0 +1,76 @@
+{
+  "name": "astryx-template-table-tree",
+  "type": "registry:block",
+  "title": "Tree Table",
+  "description": "Hierarchical table where every parent row rolls up from its children — a code repository whose folders show the newest commit beneath them, beside a detail sidebar and a rendered README. Columns resize, siblings sort within their own level, arrow keys walk the rows, and search prunes the tree to matching branches.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-content",
+    "astryx-component-layout-panel",
+    "astryx-component-toolbar",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-visually-hidden",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-link",
+    "astryx-component-token",
+    "astryx-component-avatar",
+    "astryx-component-section",
+    "astryx-component-table",
+    "astryx-component-text-input",
+    "astryx-component-tab-list",
+    "astryx-component-markdown",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-badge",
+    "astryx-component-card",
+    "astryx-component-dropdown-menu",
+    "astryx-component-breadcrumbs",
+    "astryx-component-divider",
+    "astryx-component-empty-state",
+    "astryx-component-toast",
+    "badge",
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "empty",
+    "icon",
+    "separator",
+    "toast"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "cf294f758818",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-table-tree",
+      "url": "https://astryx.atmeta.com/shadcn/template-table-tree.json",
+      "sha256": "b4fdb5acdb0cc82df9ce62d8555dfd91084c173a5753ce495035b5433b511d5e",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-table-tree.webp",
+      "width": 2304,
+      "height": 3164
+    },
+    "demo": "<%# The original's repository page at its own height, as its height=\"auto\" layout grows: src open, nothing searched or sorted, the repository chosen. Under 1024px of block the About panel follows the README. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_table_tree\", id: \"table-tree\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_table_tree_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_table_tree_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_table_tree.html.erb",
+      "target": "app/views/blocks/_astryx_template_table_tree.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the repository at the top of app/views/blocks/_astryx_template_table_tree.html.erb with your own (a folder lists its entries; every entry's id is its full path, and a folder's message and date are worked out from the newest commit beneath it, so the two never disagree), the READMEs keyed by folder path, the About panel's words and counts, and file_href with the address of each file; replace each demo control's data-action (the Star, Watch and Fork buttons, the ref counts, Code and the topics) and each menu row's data-astryx-template-table-tree-toast with your own. Render it where the page scrolls with render \"blocks/astryx_template_table_tree\", id: \"table-tree\" (unique on the page): it grows with its content, as the original's height=\"auto\" layout does. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The file list is astryx_component_table (compact, no rules, striped, cells cut to one line) holding every entry depth first, the rows under a closed folder hidden; its Name, Last commit message and Last commit date headings sort through the table's own sortable columns, and the controller then puts the rows back in tree order, so a sort orders each folder's entries in place (folders first by name, as the original's comparator). A folder's chevron opens and closes it (aria-expanded, and aria-controls naming the rows under it while open); the chevron in the Name heading opens every folder, or closes them all when every one is open. Go to file keeps every branch with a match in a name or a folder's newest message, opens what is left, suspends the chevrons, works each folder's commit out again from what is left and counts the matches beside the field; clearing it brings back the folders that were open before, and a query that finds nothing shows \"No matching files\" with Clear search in place of the content. A folder's name chooses that folder: the header's folder path follows (past three crumbs the middle folds into a menu), the row is washed in the info colour and carries aria-selected, and the README card shows when the folder holds a README.md. The arrow keys walk the visible rows from anywhere in the table (Up, Down, Right opens then goes in, Left closes then goes up, Home, End); the row they leave off at is the table's one Tab stop. The Name and Last commit message headings carry a resize handle on their end edge, a focusable vertical separator (\"Resize column Name\", its value the width in pixels): a drag or the arrow keys (10px, 50px with Shift) move the edge, giving width to the next column and taking it back, never past a column's floor (240px for Name, 200px for the message, the date's 160px), and Home takes the column to its floor; the widths hold in pixels until the page reloads. When the block's own width is under 1024px the About panel follows the README under a rule, and when the header or the content column is 720px or less the Star, Watch and Fork buttons and the ref counts become icon squares and Go to file a search button that opens the field until it is left empty. Its landmarks are a section's: the visually hidden repository name is an h2, the panel's headings h3, the README's headings h3 and h4, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_table_tree_controller.js (identifier community--astryx-template-table-tree). From the original's registry/template-table-tree/page.jsx as @astryxdesign/cli 0.7.23 ships it, with packages/core/src/Table/plugins/tree/useTableTreeData.tsx and useTableTreeState.tsx, and the column resize of packages/core/src/Table/plugins/columnResize/useTableColumnResize.tsx at v0.7.22."
+}

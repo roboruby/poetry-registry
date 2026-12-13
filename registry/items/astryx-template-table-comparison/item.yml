@@ -1,0 +1,286 @@
+name: astryx-template-table-comparison
+type: registry:block
+title: Comparison Table
+description: "Transposed matrix that puts candidates in the columns and criteria in grouped rows, with a pinned label column that survives horizontal scroll, columns you can swap or add, and best-in-row marks you can toggle. Compare, comparison, matrix, spec sheet, feature grid, pricing table, benchmark, frozen column, sticky column, or side-by-side."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-visually-hidden
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-switch
+  - astryx-component-button
+  - astryx-component-card
+  - astryx-component-icon
+  - astryx-component-tooltip
+  - astryx-component-selector
+  - astryx-component-progress-bar
+  - astryx-component-table
+docs: >-
+  A block is a template to adapt in place: replace the models at the top of
+  app/views/blocks/_astryx_template_table_comparison.html.erb with your own
+  catalog (each model's specs stated once; every cell is worked out from
+  them), the criteria with your own rows (each row's kind: draws its cells
+  as text, a figure and its unit, a score bar out of 100, a check or a
+  cross, the five modality glyphs or the 30-day uptime strip; a row that
+  declares better: :higher or :lower is ranked, the others never are),
+  slots with the models the page opens on, and uptime_for with your own
+  daily records. Render it where the page scrolls with render
+  "blocks/astryx_template_table_comparison", id: "table-comparison"
+  (unique on the page): it grows with its content, as the original's
+  height="auto" layout does. Each model is a column and each criterion a
+  row of astryx_component_table (spacious, grid rules) in a card with 20px
+  of padding, under the original's six collapsible groups: a group's row
+  (a press anywhere on it, or its chevron, named "Collapse group
+  Overview" or "Expand group Overview" with aria-expanded) folds the rows
+  under it. The label column is pinned at the start, on the card's fill,
+  while the models scroll sideways in the table's region, with a soft
+  shadow at its edge once they have scrolled; the group rows' chevrons and
+  headings stay pinned too. Each model column's heading is
+  astryx_component_selector (lg, its label "Model 1" hidden) listing the
+  whole catalog with each provider's glyph; a model shown in another
+  column is in the list but disabled. Choosing a model moves that model's
+  cells into the column: each model's cells are drawn once on the server,
+  those of the models not shown in a hidden store, so a swap moves them
+  and never builds markup. Add model appends the first catalog model not
+  shown, and is disabled once every model shows; while more than two
+  columns show, a heading under the pointer or holding focus shows its
+  selector's clear control, which drops that column (Delete on the shut
+  selector does the same). Columns past the ones shown are drawn empty and
+  hidden, and a style element (carrying the page's Content Security Policy
+  nonce, built from numbers alone) sets the table's floor for each count:
+  the 220px label column and 236px a model, past which the models scroll.
+  The best figure of each ranked row over the models shown carries
+  data-astryx-template-table-comparison-best, worked out again after
+  every swap, add and removal, ties all marked; while the Highlight best
+  switch (astryx_component_switch, sm, on) is on, a marked cell is washed
+  in the info colour at 20% and its figure is semibold with its unit in the
+  foreground. The modality rail is a focusable group named "Model
+  modalities" whose tooltip spells out each slot; the uptime strip's line
+  reads the month's average, and the day under the pointer ("Sep 7 ·
+  99.98% · Operational"), with a visually hidden tally of the month. Its
+  landmarks are a section's: the visible heading stays an h1, the groups'
+  headings are h3 read as level 2, and nothing is role="main" (put the
+  block in your page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_table_comparison_controller.js
+  (identifier community--astryx-template-table-comparison) for the
+  columns, the marks, the groups and the strips' readings. From the
+  original's registry/template-table-comparison/page.jsx as
+  @astryxdesign/cli 0.7.23 ships it, with
+  packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx and
+  plugins/stickyColumns/useTableStickyColumns.tsx at v0.7.22.
+css: |
+  /* Adapted from Astryx's template-table-comparison (MIT, Copyright (c)
+     2026 Meta Platforms, Inc.), meta/astryx:
+     registry/template-table-comparison/page.jsx as @astryxdesign/cli
+     0.7.23 ships it, with the Table's grouped-rows and sticky-columns
+     plugins (packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx
+     and plugins/stickyColumns/useTableStickyColumns.tsx at v0.7.22).
+     Colours are Poetry tokens: background-blue (the best mark) -> info at
+     20%, background-muted (a group's row) -> muted, background-card (the
+     pinned column's base) -> card, icon-secondary -> muted-foreground,
+     text-success, -warning and -error (the uptime days) -> success,
+     warning and destructive, the shadow -> the foreground at 10% (black
+     at 30% in dark). */
+
+  /* The model columns share what the label column leaves, equally. The
+     table's own widths count every model column, shown or not, so each
+     one's width is left to the fixed layout; the block's style element
+     sets the floor for the columns shown and leaves the rest undrawn. */
+  .astryx-template-table-comparison .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key^="slot-"] {
+    width: auto;
+  }
+  /* A column's selector fills its heading. */
+  .astryx-template-table-comparison th[data-column-key^="slot-"] > [data-slot="field"] {
+    width: 100%;
+  }
+
+  /* The pinned label column, on the card's fill so the models scrolling
+     under it do not show through; its heading over the other headings.
+     A 6px shadow falls over the models once they have scrolled. */
+  .astryx-template-table-comparison .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is(th, td)[data-column-key="spec"] {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    overflow: visible;
+    background-color: var(--card);
+    background-clip: padding-box;
+  }
+  .astryx-template-table-comparison .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="spec"] {
+    z-index: 3;
+  }
+  .astryx-template-table-comparison .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is(th, td)[data-column-key="spec"]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 6px;
+    translate: 100% 0;
+    pointer-events: none;
+    opacity: 0;
+    background-image: linear-gradient(to right, var(--astryx-template-table-comparison-shadow), transparent);
+    transition: opacity 150ms ease;
+  }
+  .astryx-template-table-comparison .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is(th, td)[data-column-key="spec"]:dir(rtl)::after {
+    translate: -100% 0;
+    background-image: linear-gradient(to left, var(--astryx-template-table-comparison-shadow), transparent);
+  }
+  .astryx-template-table-comparison .astryx-component-table[data-scroll-start] > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is(th, td)[data-column-key="spec"]::after {
+    opacity: 1;
+  }
+  .astryx-template-table-comparison {
+    --astryx-template-table-comparison-shadow: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-template-table-comparison:where(.dark, .dark *) {
+    --astryx-template-table-comparison-shadow: rgb(0 0 0 / 0.3);
+  }
+  /* The pinned edge never fades on a touch screen. */
+  .astryx-template-table-comparison .astryx-component-table[data-slot="astryx-component-table"] {
+    --astryx-component-table-fade-start: 0px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-template-table-comparison .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is(th, td)[data-column-key="spec"]::after {
+      transition-duration: 0s;
+    }
+  }
+
+  /* A group's row: one cell across the table in the muted fill, a press
+     anywhere folding it. The chevron and the heading pin at the start
+     (4px and 24px in) while the models scroll. */
+  .astryx-template-table-comparison tr[data-astryx-template-table-comparison-heading] {
+    cursor: pointer;
+    user-select: none;
+  }
+  .astryx-template-table-comparison .astryx-component-table > [data-slot="table-container"] > table > tbody > tr > td.astryx-template-table-comparison-group-cell {
+    padding-block: calc(var(--spacing) * 2);
+    padding-inline: 0 calc(var(--spacing) * 3);
+    overflow: visible;
+    background-color: var(--muted);
+  }
+  .astryx-template-table-comparison-group {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing);
+    padding-inline-start: var(--spacing);
+  }
+  .astryx-template-table-comparison-chevron {
+    position: sticky;
+    inset-inline-start: var(--spacing);
+    z-index: 1;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .astryx-template-table-comparison-chevron:hover {
+    color: var(--foreground);
+  }
+  .astryx-template-table-comparison-chevron:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .astryx-template-table-comparison-chevron svg {
+    transition: transform 150ms;
+  }
+  .astryx-template-table-comparison-chevron[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+  .astryx-template-table-comparison-chevron:dir(rtl) svg {
+    transform: scaleX(-1);
+  }
+  .astryx-template-table-comparison-chevron[aria-expanded="true"]:dir(rtl) svg {
+    transform: scaleX(-1) rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-template-table-comparison-chevron svg {
+      transition-duration: 0s;
+    }
+  }
+  .astryx-template-table-comparison-group-heading {
+    position: sticky;
+    inset-inline-start: calc(var(--spacing) * 6);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    width: fit-content;
+  }
+
+  /* A column's clear control shows while its heading is under the pointer
+     or holds focus, and only while a column can go. */
+  .astryx-template-table-comparison th[data-column-key^="slot-"]:not(:hover, :focus-within) button[data-slot="astryx-component-selector-clear"],
+  .astryx-template-table-comparison:not([data-astryx-template-table-comparison-removable]) th[data-column-key^="slot-"] button[data-slot="astryx-component-selector-clear"] {
+    display: none;
+  }
+
+  /* The best figure of a ranked row, while Highlight best is on: the cell
+     washed in the info colour, the figure semibold and its unit in the
+     foreground to keep its contrast on the wash. */
+  .astryx-template-table-comparison:has([data-astryx-template-table-comparison-highlight][aria-checked="true"]) td:has(> [data-astryx-template-table-comparison-best]) {
+    background-color: color-mix(in oklab, var(--info) 20%, transparent);
+  }
+  .astryx-template-table-comparison:has([data-astryx-template-table-comparison-highlight][aria-checked="true"]) [data-astryx-template-table-comparison-best] .astryx-template-table-comparison-figure {
+    font-weight: 600;
+  }
+  .astryx-template-table-comparison:has([data-astryx-template-table-comparison-highlight][aria-checked="true"]) [data-astryx-template-table-comparison-best] .astryx-template-table-comparison-unit {
+    color: var(--foreground);
+  }
+
+  /* The modality rail: five 20px glyphs 12px apart, one focusable group. */
+  .astryx-template-table-comparison-rail {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 6);
+    border-radius: var(--radius-sm);
+  }
+  .astryx-template-table-comparison-rail:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* The uptime strip: one 28px bar a day, 2px apart, each day's pointer
+     target its whole slot so the gaps are never dead. */
+  .astryx-template-table-comparison-strip {
+    display: flex;
+    width: 100%;
+    height: calc(var(--spacing) * 7);
+  }
+  .astryx-template-table-comparison-day {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 4px;
+  }
+  .astryx-template-table-comparison-day::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 1px;
+    border-radius: 2px;
+    background-color: var(--success);
+  }
+  .astryx-template-table-comparison-day[data-astryx-template-table-comparison-tone="warning"]::before {
+    background-color: var(--warning);
+  }
+  .astryx-template-table-comparison-day[data-astryx-template-table-comparison-tone="error"]::before {
+    background-color: var(--destructive);
+  }
+source:
+  registry: "@astryx"
+  item: template-table-comparison
+  url: https://astryx.atmeta.com/shadcn/template-table-comparison.json
+  sha256: b4028a4428d3e6bc70a361e450ab9fc3b22cb52c64486fed162f31a2f71c208d
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

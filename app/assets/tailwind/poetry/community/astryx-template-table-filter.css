@@ -1,0 +1,485 @@
+/* astryx-template-table-filter - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-table-filter (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx: registry/template-table-filter/
+   page.jsx as @astryxdesign/cli 0.7.23 ships it, with the Table's
+   groupedRows and stickyColumns plugins
+   (packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx and
+   plugins/stickyColumns/useTableStickyColumns.tsx at v0.7.22). The
+   toolbar and the filter row are size containers, so they wrap at the
+   original's 860px and 355px of their own width. The panels Poetry moves
+   to body set the block's colours again, being out of its tree. */
+.astryx-template-table-filter,
+.astryx-template-table-filter-more-panel,
+.astryx-template-table-filter-quote-panel,
+.astryx-template-table-filter-view-panel {
+  --astryx-template-table-filter-strong: color-mix(in oklab, var(--foreground) 20%, transparent);
+  --astryx-template-table-filter-pressed: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --astryx-template-table-filter-ease: cubic-bezier(0.24, 1, 0.4, 1);
+}
+
+/* The header: the loading bar on its top edge, then the title row and
+   the toolbar, 16px in. */
+.astryx-template-table-filter-header {
+  position: relative;
+  padding: calc(var(--spacing) * 4);
+}
+.astryx-template-table-filter-progress {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  min-width: 0;
+}
+.astryx-template-table-filter-progress [data-slot="progress"] {
+  height: 2px;
+}
+
+/* The toolbar: the filter row takes the room, the view controls keep to
+   the end, and under 860px the row has a line to itself. */
+.astryx-template-table-filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  container-type: inline-size;
+  container-name: astryx-template-table-filter-toolbar;
+}
+.astryx-template-table-filter-toolbar-primary {
+  flex: 1 1 0;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: astryx-template-table-filter-row;
+}
+@container astryx-template-table-filter-toolbar (max-width: 860px) {
+  .astryx-template-table-filter-toolbar-primary {
+    flex-basis: 100%;
+  }
+}
+.astryx-template-table-filter-toolbar-end {
+  margin-inline-start: auto;
+}
+
+/* The filter row: the search box, then the controls and the readout in
+   one slot. The slot holds back 184px for the readout, so the list never
+   counts the readout's width as room for a control, and the readout
+   takes it back to sit right after the last control. */
+.astryx-template-table-filter-filter-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  row-gap: 6px;
+  flex-wrap: nowrap;
+  min-height: calc(var(--spacing) * 8);
+}
+.astryx-template-table-filter-filter-row[hidden] {
+  display: none;
+}
+@container astryx-template-table-filter-row (max-width: 355px) {
+  .astryx-template-table-filter-filter-row {
+    flex-wrap: wrap;
+  }
+}
+.astryx-template-table-filter-search {
+  flex-shrink: 100;
+  min-width: 120px;
+  width: 120px;
+  transition: width 175ms var(--astryx-template-table-filter-ease);
+}
+.astryx-template-table-filter-search:focus-within {
+  width: 240px;
+}
+.astryx-template-table-filter-search [data-slot="field"],
+.astryx-template-table-filter-search [data-slot="astryx-component-field-control"] {
+  min-width: 0;
+}
+
+/* A chip is as wide as its words: a many-of trigger reads its choice
+   at its own width, not its container's. */
+.astryx-template-table-filter-filter > [data-slot="field"] {
+  width: max-content;
+}
+.astryx-template-table-filter-filter [data-slot="astryx-component-multi-selector-value"] {
+  contain: none;
+}
+/* A set filter's chip takes the 10% fill over the surface. */
+.astryx-template-table-filter-filter[data-astryx-template-table-filter-set] :is(.astryx-component-multi-selector-box, [data-slot="astryx-component-selector-box"], [data-slot="astryx-component-complex-selector-box"]) {
+  background-color: color-mix(in oklab, var(--foreground) 10%, var(--background));
+}
+.astryx-template-table-filter-overflow-slot {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  flex-shrink: 100;
+  min-width: 228px;
+  padding-inline-end: 184px;
+}
+.astryx-template-table-filter-readout {
+  flex-shrink: 0;
+  margin-inline-start: calc(var(--spacing) * 2);
+  margin-inline-end: -184px;
+  white-space: nowrap;
+}
+.astryx-template-table-filter-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+.astryx-template-table-filter-clear[hidden] {
+  display: none;
+}
+
+/* The chips: a toggle in the filter chrome (the strong edge at the
+   element corner), on the surface while off, its label in the normal
+   weight; pressed it takes the 10% fill. The selectors keep their own
+   edge and fill once set. */
+.astryx-template-table-filter .astryx-template-table-filter-chip[data-slot="toggle"],
+.astryx-template-table-filter-more-panel .astryx-template-table-filter-chip[data-slot="toggle"],
+.astryx-template-table-filter .astryx-template-table-filter-more[data-slot="popover-trigger"] {
+  flex-shrink: 0;
+  border: 1px solid var(--astryx-template-table-filter-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--background);
+}
+.astryx-template-table-filter .astryx-template-table-filter-chip[data-slot="toggle"]:not([aria-pressed="true"]),
+.astryx-template-table-filter-more-panel .astryx-template-table-filter-chip[data-slot="toggle"]:not([aria-pressed="true"]) {
+  color: var(--muted-foreground);
+}
+.astryx-template-table-filter .astryx-template-table-filter-chip[data-slot="toggle"][aria-pressed="true"],
+.astryx-template-table-filter-more-panel .astryx-template-table-filter-chip[data-slot="toggle"][aria-pressed="true"] {
+  background-color: var(--astryx-template-table-filter-pressed);
+}
+.astryx-template-table-filter-chip .astryx-component-toggle-button-label {
+  font-weight: 400;
+}
+.astryx-template-table-filter-chip .astryx-component-toggle-button-label::after {
+  display: none;
+}
+
+/* The "+N": its count drawn from the attribute the controller writes. */
+.astryx-template-table-filter-more-count::before {
+  content: attr(data-astryx-template-table-filter-more-count);
+}
+.astryx-template-table-filter-more-panel {
+  --astryx-component-popover-width: 280px;
+  max-width: calc(100vw - 2rem);
+}
+.astryx-template-table-filter-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+}
+.astryx-template-table-filter-more-body > .astryx-template-table-filter-filter {
+  display: flex;
+  flex-direction: column;
+}
+.astryx-template-table-filter-more-body > .astryx-template-table-filter-filter > :is([data-slot="field"], [data-slot="toggle"]) {
+  width: 100%;
+}
+.astryx-template-table-filter-quote-panel {
+  --astryx-component-popover-width: 300px;
+  max-width: calc(100vw - 2rem);
+}
+
+/* Saved views: the label, then the chips in a strip that scrolls. */
+.astryx-template-table-filter-views {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-height: calc(var(--spacing) * 8);
+}
+.astryx-template-table-filter-views[hidden] {
+  display: none;
+}
+.astryx-template-table-filter-views-label {
+  flex-shrink: 0;
+}
+.astryx-template-table-filter-views-scroller {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+/* The bulk bar: the muted band at the element corner, rising in. */
+.astryx-template-table-filter-bulk {
+  border-radius: var(--radius-md);
+  animation: community-astryx-template-table-filter-rise 410ms var(--astryx-template-table-filter-ease);
+}
+.astryx-template-table-filter-bulk-row {
+  min-height: calc(var(--spacing) * 8);
+}
+@keyframes community-astryx-template-table-filter-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 3);
+  }
+}
+
+/* The view options: a 184px rail of sections beside the pane, 448px
+   tall; the chosen section's button wears the secondary fill. */
+.astryx-template-table-filter-view-panel {
+  --astryx-component-popover-width: 660px;
+  max-width: calc(100vw - 2rem);
+}
+.astryx-template-table-filter-view {
+  display: flex;
+  height: 448px;
+  max-height: calc(100dvh - 8rem);
+}
+.astryx-template-table-filter-view-rail {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  flex-shrink: 0;
+  width: 184px;
+  padding: calc(var(--spacing) * 1);
+  border-inline-end: 1px solid var(--border);
+}
+.astryx-template-table-filter-view-rail > .astryx-template-table-filter-rail-item[data-slot="button"] {
+  width: 100%;
+  justify-content: flex-start;
+}
+.astryx-template-table-filter-view-rail > .astryx-template-table-filter-rail-item[data-slot="button"][aria-current="true"] {
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.astryx-template-table-filter-view-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-y: auto;
+}
+.astryx-template-table-filter-view-title {
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+}
+.astryx-template-table-filter-view-body {
+  padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+}
+.astryx-template-table-filter-view-sticky:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+}
+
+/* The table meets the header's rule: it reaches over the content's top
+   padding, as it does over the sides. */
+.astryx-template-table-filter-table {
+  margin-top: calc(-1 * var(--astryx-container-padding-block-start, 0px));
+}
+
+/* The selection column is 48px, so its box lands on the content's 16px
+   gutter beside every first cell. */
+.astryx-template-table-filter-table [data-slot="astryx-component-table"] > [data-slot="table-container"] > table > thead > tr > th[data-column-key="__selection"] {
+  width: 48px;
+  min-width: 48px;
+}
+
+/* Job rows open their details. The open row takes the 10% fill. */
+.astryx-template-table-filter-table tbody > tr[data-astryx-template-table-filter-job] {
+  cursor: pointer;
+}
+.astryx-template-table-filter-table tbody > tr[data-astryx-template-table-filter-job][aria-current="true"] {
+  --astryx-component-table-row-wash: var(--astryx-template-table-filter-pressed);
+}
+.astryx-template-table-filter-table tbody > tr[data-astryx-template-table-filter-job]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* A section's heading row: the muted fill, its one cell padded only at
+   the end, the chevron and the name pinned to the start edge. */
+.astryx-template-table-filter-table tbody > tr[data-astryx-template-table-filter-group] {
+  --astryx-component-table-row-stripe: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.astryx-template-table-filter-table tbody > tr > td.astryx-template-table-filter-group-cell {
+  padding-block: calc(var(--spacing) * 2);
+  padding-inline: 0 calc(var(--spacing) * 3);
+}
+.astryx-template-table-filter-group {
+  position: sticky;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  width: fit-content;
+  padding-inline-start: calc(var(--spacing) * 1);
+}
+.astryx-template-table-filter-group-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.astryx-template-table-filter-group-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .astryx-template-table-filter-group-toggle:hover {
+    color: var(--foreground);
+  }
+}
+.astryx-template-table-filter-group-toggle > svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 1.5px;
+  rotate: 90deg;
+  transition: rotate 150ms var(--astryx-template-table-filter-ease);
+}
+.astryx-template-table-filter-group-toggle[aria-expanded="false"] > svg {
+  rotate: 0deg;
+}
+.astryx-template-table-filter-group-toggle:dir(rtl) > svg {
+  scale: -1 1;
+}
+.astryx-template-table-filter-group-label {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.astryx-template-table-filter-group-count {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+/* The Job cell: the summary over the id; spacious leads with a 4:3
+   picture tile, compact keeps one line. */
+.astryx-template-table-filter-job > .astryx-template-table-filter-job-text {
+  min-width: 0;
+}
+.astryx-template-table-filter-job-tile {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: calc(var(--spacing) * 12);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+}
+.astryx-template-table-filter-job-tile > svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 1.5px;
+}
+.astryx-template-table-filter[data-astryx-template-table-filter-density="spacious"] .astryx-template-table-filter-job-tile {
+  display: inline-flex;
+}
+.astryx-template-table-filter[data-astryx-template-table-filter-density="compact"] .astryx-template-table-filter-job-id {
+  display: none;
+}
+.astryx-template-table-filter[data-astryx-template-table-filter-density="compact"] [data-slot="astryx-component-table"] {
+  --astryx-component-table-cell-white-space: nowrap;
+  --astryx-component-table-cell-text-overflow: ellipsis;
+  --astryx-component-table-overflow-wrap: normal;
+  --astryx-component-table-word-break: normal;
+}
+.astryx-template-table-filter-person > :last-child {
+  min-width: 0;
+}
+
+/* Frozen columns: each pinned cell sticks at the width of those before
+   it (the controller measures them), over the surface with the row's
+   fill on top; the edge a scrolled table hides casts a 6px shadow. */
+.astryx-template-table-filter[data-astryx-template-table-filter-sticky-start="one"] .astryx-template-table-filter-table table > * > tr:not([data-astryx-template-table-filter-group]) > :is(th, td):nth-child(-n + 2),
+.astryx-template-table-filter[data-astryx-template-table-filter-sticky-start="two"] .astryx-template-table-filter-table table > * > tr:not([data-astryx-template-table-filter-group]) > :is(th, td):nth-child(-n + 3),
+.astryx-template-table-filter[data-astryx-template-table-filter-sticky-end="one"] .astryx-template-table-filter-table table > * > tr:not([data-astryx-template-table-filter-group]) > :is(th, td):nth-last-child(1),
+.astryx-template-table-filter[data-astryx-template-table-filter-sticky-end="two"] .astryx-template-table-filter-table table > * > tr:not([data-astryx-template-table-filter-group]) > :is(th, td):nth-last-child(-n + 2) {
+  position: sticky;
+  z-index: 1;
+  background-color: var(--background);
+  background-image: linear-gradient(var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent))), var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent))));
+}
+.astryx-template-table-filter-table table > thead > tr > th {
+  z-index: 2;
+}
+.astryx-template-table-filter-table table > * > tr > :is(th, td):nth-child(1) {
+  inset-inline-start: var(--astryx-template-table-filter-start-0, 0px);
+}
+.astryx-template-table-filter-table table > * > tr > :is(th, td):nth-child(2) {
+  inset-inline-start: var(--astryx-template-table-filter-start-1, 0px);
+}
+.astryx-template-table-filter-table table > * > tr > :is(th, td):nth-child(3) {
+  inset-inline-start: var(--astryx-template-table-filter-start-2, 0px);
+}
+.astryx-template-table-filter-table table > * > tr > :is(th, td):nth-last-child(1) {
+  inset-inline-end: var(--astryx-template-table-filter-end-0, 0px);
+}
+.astryx-template-table-filter-table table > * > tr > :is(th, td):nth-last-child(2) {
+  inset-inline-end: var(--astryx-template-table-filter-end-1, 0px);
+}
+.astryx-template-table-filter[data-astryx-template-table-filter-sticky-start="one"] .astryx-template-table-filter-table [data-scroll-start] table > * > tr:not([data-astryx-template-table-filter-group]) > :is(th, td):nth-child(2),
+.astryx-template-table-filter[data-astryx-template-table-filter-sticky-start="two"] .astryx-template-table-filter-table [data-scroll-start] table > * > tr:not([data-astryx-template-table-filter-group]) > :is(th, td):nth-child(3) {
+  box-shadow: 6px 0 6px -6px color-mix(in oklab, var(--foreground) 25%, transparent);
+}
+.astryx-template-table-filter[data-astryx-template-table-filter-sticky-end="one"] .astryx-template-table-filter-table [data-scroll-end] table > * > tr:not([data-astryx-template-table-filter-group]) > :is(th, td):nth-last-child(1),
+.astryx-template-table-filter[data-astryx-template-table-filter-sticky-end="two"] .astryx-template-table-filter-table [data-scroll-end] table > * > tr:not([data-astryx-template-table-filter-group]) > :is(th, td):nth-last-child(2) {
+  box-shadow: -6px 0 6px -6px color-mix(in oklab, var(--foreground) 25%, transparent);
+}
+
+/* The empty state centred in the content, and the loaded line under
+   the rows. */
+.astryx-template-table-filter-empty:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  padding-block: calc(var(--spacing) * 10);
+}
+.astryx-template-table-filter-loaded {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--spacing) * 14);
+}
+
+/* The details: the two actions share the row; the panel and its sheet
+   carry no padding of their own, each section its 16px. */
+.astryx-template-table-filter-detail-actions > [data-slot="button"] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.astryx-template-table-filter-detail-dot {
+  display: inline-flex;
+}
+.astryx-template-table-filter-detail-dot[hidden] {
+  display: none;
+}
+.astryx-template-table-filter-sheet .astryx-template-table-filter-detail-head {
+  padding-block-start: 0;
+}
+/* The sheet is named "Job details" but, as the original's, shows no
+   heading of its own: the details lead with theirs. */
+.astryx-template-table-filter-sheet [data-slot="drawer-header"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astryx-template-table-filter-search {
+    transition-duration: 0s;
+  }
+  .astryx-template-table-filter-bulk {
+    animation: none;
+  }
+  .astryx-template-table-filter-group-toggle > svg {
+    transition-duration: 0s;
+  }
+}
+

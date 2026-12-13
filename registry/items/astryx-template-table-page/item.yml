@@ -1,0 +1,223 @@
+name: astryx-template-table-page
+type: registry:block
+title: Searchable Table
+description: "Flat table of uniform rows under a block of record-level facts, narrowed three ways at once — a full-text search box, a scope toggle, and per-column popovers — with sortable and filterable columns, per-row hover detail, and totals derived from the visible rows that flag themselves as partial while a filter is on. The shape for one homogeneous list, not nested rows or groups with their own columns."
+source:
+  registry: "@astryx"
+  item: template-table-page
+  url: https://astryx.atmeta.com/shadcn/template-table-page.json
+  sha256: 5d107b7bf0898bf9fee7d2677dd9c9774c9623b18bc93448e946fc49998a34bb
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-content
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-metadata-list
+  - astryx-component-segmented-control
+  - astryx-component-text-input
+  - astryx-component-selector
+  - astryx-component-number-input
+  - astryx-component-popover
+  - astryx-component-hover-card
+  - astryx-component-table
+  - astryx-component-divider
+  - astryx-component-empty-state
+  - astryx-component-banner
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the invoice's facts and
+  its lines (each one's id, description, category, billing basis, quantity
+  and rate in cents) at the top of
+  app/views/blocks/_astryx_template_table_page.html.erb with your own, and
+  give each demo action its own work: Download PDF carries a data-action,
+  and each hover card's Dispute this line a plain
+  data-astryx-template-table-page-act="dispute" with -line, read by the
+  block's own click listener. Render it inside a box with a height, render
+  "blocks/astryx_template_table_page", id: "invoice" (unique on the page):
+  it fills that height and scrolls inside it, as the original fills the
+  window. The page's poetry_toaster(class: "astryx-component-toast
+  astryx-component-button", position: :"bottom-right", limit: 5, hotkey:
+  "F6") shows its toasts. The masthead scrolls with the page: the h1 and a
+  secondary Download PDF (download icon), then the document's facts in
+  astryx_component_metadata_list (columns: :multi, labels on top). Then
+  astryx_component_segmented_control "Filter by billing basis" (All lines,
+  Hourly) and a 300px astryx_component_text_input "Search line items"
+  (label hidden, a search icon, "Search…"). The lines are
+  astryx_component_table (density: :balanced, dividers: :none, hover: true,
+  text_overflow: :truncate) flush to the content line, its first column's
+  cells starting where the facts start and its last column's ending where
+  the facts end: Description (the rest of the width), Category (160px, in
+  the muted colour), Qty (80px), Rate (120px) and Amount (132px), the
+  figures right-aligned in tabular digits. Every column is the table's
+  sortable column, comparing values, never labels (a category by the label
+  a reader sees, money in cents), after the narrowing, so a sort keeps
+  what is hidden hidden. Description, Category and Qty carry a 20px funnel
+  button in the heading, named "Filter <heading>", at 35% until the heading
+  is hovered or the button has keyboard focus and in the primary colour
+  while its filter is on; it opens a poetry_popover (the popover restyle,
+  aligned to its start) holding the control its field's type asks for and
+  a ghost Reset and a primary Apply, small: a text box (the description
+  holds the text, any case), astryx_component_selector with All as its
+  placeholder (the category is the one chosen) or
+  astryx_component_number_input (the quantity equals the number). What is
+  set stays a draft until Apply, which applies it; Reset clears the column;
+  both close the popover and return focus to the funnel, and the panel
+  opens on what is applied. The three surfaces narrow at once: a line
+  shows when it is hourly (or the scope is All lines), its description
+  holds the search box's words and it passes every column filter; hidden
+  lines carry the hidden attribute. Under the table, three rules frame
+  Subtotal, Tax (8.75%) in the muted colour and the semibold Total due, each
+  figure in a box as wide as the Amount column, worked out from the lines
+  that show. While anything narrows the view and a line still shows,
+  astryx_component_banner (warning) says "Filtered view — these totals are
+  partial", "Showing N of 19 lines. …", with a secondary Clear all filters;
+  when no line shows, the table and the summary give way to an empty state
+  (the empty-state restyle: "No matching line items", its description and a
+  secondary Clear filters). Both clear the box, the toggle and every column
+  together. Each row opens a poetry_hover_card (the hover-card restyle,
+  below the row at its start, after 300ms, closing 200ms after the pointer
+  leaves) from a focusable layer stretched over the row and named by its
+  description, which the card describes: the description as a heading (h3
+  in size, level 2 in the outline), a metadata list (Category, Billing,
+  Calculation, Amount and Share of invoice, its share of the whole
+  invoice) and a full-width secondary Dispute this line. Its landmarks are
+  a section's: the heading stays an h1, and nothing is role="main" (put the
+  block in your page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_table_page_controller.js
+  (identifier community--astryx-template-table-page) for the narrowing, the
+  summary, the banner, the empty state, the column filters' drafts and the
+  toasts. From the original's registry/template-table-page/page.tsx as
+  @astryxdesign/cli 0.7.23 ships it, with
+  packages/core/src/Table/plugins/filtering/useTableFiltering.tsx,
+  useTableFilterState.tsx, Table/tableHeaderControl.stylex.ts and
+  PowerSearch/usePowerSearchConfig.ts at v0.7.22.
+css: |
+  /* Adapted from Astryx's template-table-page (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-table-page/page.tsx
+     as @astryxdesign/cli 0.7.23 ships it, and the filter trigger from
+     packages/core/src/Table/plugins/filtering/useTableFiltering.tsx and
+     Table/tableHeaderControl.stylex.ts at v0.7.22. Colours are Poetry
+     tokens: text-secondary -> muted-foreground, accent -> primary,
+     overlay-hover and -pressed -> the foreground at 5% and 10%, the focus
+     ring -> ring. */
+
+  /* The table shares the content line with the facts above it: the first
+     column's cells start on the line and the last column's end on it (the
+     original's useFlushEdges). */
+  .astryx-template-table-page .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is(th, td):first-child {
+    padding-inline-start: 0;
+  }
+  .astryx-template-table-page .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+
+  /* The facts' 280px columns never pass a narrower box. */
+  .astryx-template-table-page .astryx-component-metadata-list[data-columns="multi"] {
+    --astryx-component-metadata-list-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  }
+
+  /* A filtered heading: its words, cut with an ellipsis, then the funnel,
+     which is never cut. */
+  .astryx-template-table-page [data-slot="astryx-component-table-sort-label"]:has(> .astryx-template-table-page-heading) {
+    overflow: visible;
+  }
+  .astryx-template-table-page-heading {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+  }
+  .astryx-template-table-page-heading-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .astryx-template-table-page-filter {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  /* The funnel: a ghost icon button 20px square, its 16px glyph in the
+     muted colour and the button at 35% until the heading is hovered or
+     the button has keyboard focus; with a filter on, full strength in the
+     accent colour. */
+  .astryx-template-table-page-filter-trigger {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: transparent;
+    color: var(--muted-foreground);
+    opacity: 0.35;
+    cursor: pointer;
+  }
+  .astryx-template-table-page th:hover .astryx-template-table-page-filter-trigger,
+  .astryx-template-table-page-filter-trigger:focus-visible,
+  .astryx-template-table-page-filter-trigger[data-astryx-template-table-page-active] {
+    opacity: 1;
+  }
+  .astryx-template-table-page-filter-trigger[data-astryx-template-table-page-active] {
+    color: var(--primary);
+  }
+  @media (hover: hover) {
+    .astryx-template-table-page-filter-trigger:hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  .astryx-template-table-page-filter-trigger:active {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+  .astryx-template-table-page-filter-trigger:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .astryx-template-table-page-filter-trigger > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+
+  /* The panel: the control, then Reset at the start and Apply at the end,
+     8px under it. */
+  .astryx-template-table-page-filter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+    margin-top: calc(var(--spacing) * 2);
+  }
+
+  /* A row's hover card: a focusable layer over the whole row opens it, and
+     keyboard focus there rings the row inside its edge. */
+  .astryx-template-table-page .astryx-component-table tbody > tr[data-astryx-template-table-page-line] {
+    position: relative;
+  }
+  .astryx-template-table-page-card-root {
+    display: contents;
+  }
+  .astryx-template-table-page-row-trigger {
+    position: absolute;
+    inset: 0;
+    outline: none;
+  }
+  .astryx-template-table-page .astryx-component-table tbody > tr:has(.astryx-template-table-page-row-trigger:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
