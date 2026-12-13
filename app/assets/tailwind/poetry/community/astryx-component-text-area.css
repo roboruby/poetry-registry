@@ -128,11 +128,13 @@
   .astryx-component-text-area-box[data-start-icon] > textarea[data-slot="astryx-component-text-area-input"] {
     padding-inline-start: calc(var(--astryx-component-text-area-inline) + calc(var(--spacing) * 6));
   }
-  .astryx-component-text-area-box[data-end="status"] > textarea[data-slot="astryx-component-text-area-input"],
-  .astryx-component-text-area-box[data-end="busy"] > textarea[data-slot="astryx-component-text-area-input"] {
+  /* Room at the end for what the end slot shows: the spinner, the status
+     glyph, or both. The glyph comes and goes with the field's status, so
+     the room follows it. */
+  .astryx-component-text-area-box:has(> [data-slot="astryx-component-text-area-end-slot"] > :is([data-slot="astryx-component-text-area-spinner"], [data-slot="astryx-component-text-area-status"])) > textarea[data-slot="astryx-component-text-area-input"] {
     padding-inline-end: calc(var(--astryx-component-text-area-inline) + calc(var(--spacing) * 6));
   }
-  .astryx-component-text-area-box[data-end="both"] > textarea[data-slot="astryx-component-text-area-input"] {
+  .astryx-component-text-area-box:has(> [data-slot="astryx-component-text-area-end-slot"] > [data-slot="astryx-component-text-area-spinner"]):has(> [data-slot="astryx-component-text-area-end-slot"] > [data-slot="astryx-component-text-area-status"]) > textarea[data-slot="astryx-component-text-area-input"] {
     padding-inline-end: calc(var(--astryx-component-text-area-inline) + calc(var(--spacing) * 12));
   }
   .astryx-component-text-area-box[data-counter] > textarea[data-slot="astryx-component-text-area-input"] {
@@ -253,6 +255,17 @@
   transition-property: background-color;
   transition-duration: 175ms;
   transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+/* Its glyph is the attached glyph: 20px at the 1.5 stroke, in the
+   status colour the button takes from its wrapper, over the button's own
+   icon size. */
+.astryx-component-text-area [data-slot="astryx-component-text-area-status"] button svg {
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  stroke-width: 1.5px;
+}
+.astryx-component-text-area [data-slot="astryx-component-text-area-status"] button:is(:hover, :active) {
+  color: inherit;
 }
 @media (hover: hover) {
   .astryx-component-text-area [data-slot="astryx-component-text-area-status"] button:hover {

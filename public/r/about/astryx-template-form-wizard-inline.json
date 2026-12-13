@@ -1,0 +1,65 @@
+{
+  "name": "astryx-template-form-wizard-inline",
+  "type": "registry:block",
+  "title": "Inline Wizard",
+  "description": "Accordion wizard stacking every step in one column: the active step expands in place while finished ones collapse to a single line carrying their result and a way back in. Steps that run themselves expand into a nested stepper that ticks check by check and halts the column where one fails. Best when later steps depend on what earlier ones decided.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-visually-hidden",
+    "astryx-component-stepper",
+    "astryx-component-spinner",
+    "astryx-component-form-layout",
+    "astryx-component-field-status",
+    "astryx-component-selector",
+    "astryx-component-checkbox-list",
+    "astryx-component-radio-list",
+    "astryx-component-switch",
+    "astryx-component-banner",
+    "astryx-component-metadata-list",
+    "astryx-component-card",
+    "astryx-component-button",
+    "astryx-component-toast",
+    "button",
+    "card",
+    "toast"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "7836de0e0a31",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-form-wizard-inline",
+      "url": "https://astryx.atmeta.com/shadcn/template-form-wizard-inline.json",
+      "sha256": "114503e91c145a21569342960ca55f35f502276f51929588d71d7306b6f37249",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-form-wizard-inline.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's continuous integration setup page, framed at a fixed height as a page would give it, with the toaster its toast lands in. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_form_wizard_inline\", id: \"ci\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_form_wizard_inline_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_form_wizard_inline_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_form_wizard_inline.html.erb",
+      "target": "app/views/blocks/_astryx_template_form_wizard_inline.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the repositories, the triggers, the jobs, the runners, the Node versions, the steps (their buttons, summaries and checks) and the words at the top of app/views/blocks/_astryx_template_form_wizard_inline.html.erb with your own, and point enable_url at the route the form posts to. While it is nil, Enable continuous integration collapses the last step and shows the original's toast; with an address, it posts pipeline[...] (the repository, the triggers, the jobs, the runner, the Node version and strict_branches). Render it inside a box with a height, render \"blocks/astryx_template_form_wizard_inline\", id: \"ci\" (unique on the page), and render a poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") once on the page for its toast. It fills that height: the title stays put while the column below it scrolls, held to 800px. Every step sits in one vertical astryx_component_stepper (clickable) and expands in place: the server renders the page as it first shows, Repository open and everything after it waiting (disabled). Repository and Pipeline end with their own button (Continue, Start checks); a list left with nothing ticked shows its message under it at once, turns its step to the error status, puts a count beside the button and holds it. Start checks hands on to three steps that run themselves: each expands into a stepper of checks nested on its own track, one check landing every 800ms with a spinner on the one running, and 560ms after the last it collapses and the next starts (the timers run in the browser whatever the motion setting). A job asking for more memory than the runner has (End-to-end tests, 4 GB, on the Small runner, 2 GB) fails its check in the trial run: the step turns to the error status, a banner names the job and both figures with a Back to the pipeline button, a line under the stepper says setup is paused, and nothing runs after it. A step before the current one collapses to one line of what it settled (\"northwind/web · pull requests\", \"Connected · webhook #4471 · write access confirmed\") with Edit or Run again; a press on its row, Back, or the banner's button reopens a step with its answers intact and throws away every automatic result from there on. Focus stays where it is while the steps move on their own; a polite live region says the hand-off instead. Its landmarks are a section's, not a page's: nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_form_wizard_inline_controller.js (identifier community--astryx-template-form-wizard-inline). Both checked lists take live_status: true, and the controller writes their status and message values on the field's root (data-community--astryx-component-field-status-value and -message-value), so each renders once. A step's glyph, status, status word and button name come from the stepper rendered once for each look in templates the block renders. From the original's registry/template-form-wizard-inline/page.tsx as @astryxdesign/cli 0.7.23 ships it."
+}

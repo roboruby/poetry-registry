@@ -1,0 +1,362 @@
+<%# poetry:block title="Form Wizard" description="A create-workspace flow in four steps (workspace, team, plan, review) under a horizontal stepper pinned in the header, one step shown at a time, with Back, Next and the step count in a pinned footer. Next checks the step and sends focus to the first field in error; the optional team step can be skipped; the review step lists every answer and the steps left broken." keywords="wizard, multi-step form, stepper, onboarding, create workspace, form validation, review step, plan picker, setup flow" %>
+<%# Adapted from Astryx's template-form-wizard (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the answers, the
+    regions, the plans, the add-ons, the reserved URLs and the words below
+    with your own, and point create_url at the route the form posts to.
+    Every row of the review step and the cost estimate is derived from the
+    fields on each change, never copied on a step. It fills its container's
+    height: render it in a box that has one.
+
+    Locals: id (unique on the page; "workspace" by default). %>
+<%
+  id = local_assigns.fetch(:id, "workspace")
+
+  # Where the form posts once Create workspace passes every step's checks.
+  # While it is nil, Create workspace shows the demo toast, as the original
+  # does without a backend.
+  create_url = nil
+
+  # The steps. optional: marks the step in the stepper and gives its
+  # footer a Skip.
+  steps = [
+    { label: "Workspace" },
+    { label: "Team", optional: true },
+    { label: "Plan" },
+    { label: "Review" }
+  ]
+
+  regions = [
+    { value: "us-east", label: "US East (N. Virginia)" },
+    { value: "us-west", label: "US West (Oregon)" },
+    { value: "eu-central", label: "EU Central (Frankfurt)" },
+    { value: "ap-southeast", label: "Asia Pacific (Singapore)" }
+  ]
+
+  visibilities = [
+    { value: "invite", label: "Invite only", description: "People join only when an admin invites them.", review: "Invite only" },
+    { value: "domain", label: "Same domain", description: "Anyone with a verified @northwind.dev address can join without an invite.",
+      review: "Anyone at northwind.dev" },
+    { value: "open", label: "Anyone", description: "Anyone with the workspace link can request to join.", review: "Anyone with the link" }
+  ]
+
+  roles = [
+    { value: "admin", label: "Admin", description: "Manage billing, members, and workspace settings." },
+    { value: "member", label: "Member", description: "Create and edit projects. No access to admin settings." },
+    { value: "guest", label: "Guest", description: "View and comment on projects they are added to." }
+  ]
+
+  plans = [
+    { id: "starter", label: "Starter", price: 0, seat_limit: 5, description: "Up to 5 members, 3 projects, community support." },
+    { id: "growth", label: "Growth", price: 24, seat_limit: 250, description: "Unlimited projects, integrations, and standard support.", recommended: true },
+    { id: "scale", label: "Scale", price: 48, seat_limit: 2000, description: "Advanced controls, a 99.9% SLA, and a dedicated CSM." }
+  ]
+
+  addons = [
+    { id: "sso", label: "SSO / SAML", price: 3, description: "Single sign-on through Okta, Entra ID, or Google." },
+    { id: "audit", label: "Audit log export", price: 2, description: "Stream workspace audit events to your SIEM." },
+    { id: "support", label: "Priority support", price: 6, description: "Four-hour response target, 24/5." }
+  ]
+
+  # URLs your backend would refuse, checked here too so the person finds
+  # out before pressing Create.
+  taken_slugs = %w[admin app api northwind support]
+
+  # The answers at load.
+  answers = {
+    name: "Northwind Robotics", slug: "northwind-robotics", region: "us-east", visibility: "invite",
+    invites: "amara.diallo@northwind.dev\nfelix.tran@northwind.dev\nrosa.marchetti@northwind.dev",
+    role: "member", send_now: true, note: "",
+    plan: "growth", seats: 8, addons: %w[audit], digest: true,
+    terms: false
+  }
+
+  # Everything the controller writes, %{...} filled in the browser.
+  words = {
+    name: "Enter a name for the workspace.",
+    slug_empty: "Enter a URL for the workspace.",
+    slug_pattern: "Use lowercase letters, numbers, and hyphens, starting and ending with a letter or number.",
+    slug_taken: "terrace.app/%{slug} is already taken.",
+    url: "terrace.app/%{slug}",
+    url_placeholder: "your-workspace",
+    invites_invalid: "Not a valid email address: %{emails}",
+    invites_ready_one: "%{count} address ready to invite.",
+    invites_ready_other: "%{count} addresses ready to invite.",
+    seats_none: "A workspace needs at least one seat.",
+    seats_limit: "%{plan} tops out at %{limit} seats. Choose a larger plan or reduce the seat count.",
+    seats_invites_one: "You are inviting %{count} person plus yourself, so you need at least %{seats} seats.",
+    seats_invites_other: "You are inviting %{count} people plus yourself, so you need at least %{seats} seats.",
+    seats_hint: "Includes you. %{plan} allows up to %{limit}.",
+    terms: "Accept the terms to create the workspace.",
+    counter: "%{step} of %{count}",
+    next: "Next",
+    create: "Create workspace",
+    attention_one: "%{count} step needs attention",
+    attention_other: "%{count} steps need attention",
+    go_to: "Go to %{step}",
+    none: "None",
+    blank: "—",
+    invitations_one: "%{count} person as %{role}",
+    invitations_other: "%{count} people as %{role}",
+    sent_later: ", sent later",
+    plan_free: "%{plan} (Free)",
+    plan_paid: "%{plan} · %{price}/seat",
+    seat_one: "%{count} seat",
+    seat_other: "%{count} seats",
+    cost: "%{total} · %{seats}",
+    cost_detail: "%{seats} × %{per_seat}",
+    cost_addons: " (%{plan} plan + %{addons} add-ons)"
+  }
+
+  # What each toast says. They stand for the calls you wire.
+  toasts = {
+    create: "Demo: your workspace would be created here",
+    cancel: "Demo: leaving workspace setup would return you to the app here"
+  }
+
+  # --- the figures at load, as the controller reckons them -----------------
+
+  money = ->(amount) { amount.zero? ? "$0" : "$#{number_with_delimiter(amount)}" }
+  count_of = ->(key, count, **values) { words[:"#{key}_#{count == 1 ? "one" : "other"}"] % { count:, **values } }
+  emails = answers[:invites].split(/[\n,]/).map(&:strip).reject(&:empty?)
+  plan = plans.find { _1[:id] == answers[:plan] }
+  chosen_addons = addons.select { answers[:addons].include?(_1[:id]) }
+  addon_price = chosen_addons.sum { _1[:price] }
+  per_seat = plan[:price] + addon_price
+  seats = answers[:seats]
+  cost_detail = words[:cost_detail] % { seats: count_of.(:seat, seats), per_seat: money.(per_seat) }
+  cost_detail += words[:cost_addons] % { plan: money.(plan[:price]), addons: money.(addon_price) } if addon_price.positive?
+  invitations = if emails.empty? then words[:none]
+  else
+    count_of.(:invitations, emails.size, role: roles.find { _1[:value] == answers[:role] }[:label]) + (answers[:send_now] ? "" : words[:sent_later])
+  end
+
+  review = [
+    [ "name", "Workspace name", answers[:name].strip.presence || words[:blank] ],
+    [ "url", "Workspace URL", words[:url] % { slug: answers[:slug].strip.presence || words[:blank] } ],
+    [ "region", "Data region", regions.find { _1[:value] == answers[:region] }&.dig(:label) || answers[:region] ],
+    [ "visibility", "Who can join", visibilities.find { _1[:value] == answers[:visibility] }[:review] ],
+    [ "invitations", "Invitations", invitations ],
+    [ "plan", "Plan", plan[:price].zero? ? words[:plan_free] % { plan: plan[:label] } : words[:plan_paid] % { plan: plan[:label], price: money.(plan[:price]) } ],
+    [ "addons", "Add-ons", chosen_addons.empty? ? words[:none] : chosen_addons.map { _1[:label] }.join(", ") ],
+    [ "cost", "Estimated monthly cost", words[:cost] % { total: money.(per_seat * seats), seats: count_of.(:seat, seats) } ]
+  ]
+
+  controller = "community--astryx-template-form-wizard"
+  mark = ->(name, value = "") { { "astryx-template-form-wizard-#{name}": value } }
+  figure = ->(name, words_now) { tag.span(words_now, data: mark.("figure", name)) }
+
+  # --- the parts built from the data ---------------------------------------
+
+  fill_steps = lambda do |stepper, status = nil|
+    steps.each { |step| stepper.step(label: step[:label], optional: step[:optional] || false, status:) }
+    nil
+  end
+
+  item_rows = lambda do |list, rows|
+    safe_join(rows.map { |row| list.item(label: row[:label], value: row[:value], description: row[:description]) })
+  end
+
+  plan_cards = lambda do |group|
+    safe_join(plans.map do |each|
+      group.card(value: each[:id], label: "#{each[:label]} plan", padding: 4) do
+        astryx_component_v_stack(gap: 2) do
+          safe_join([
+            astryx_component_h_stack(gap: 2, v_align: :center, h_align: :between) do
+              safe_join([
+                astryx_component_text(type: :label) { each[:label] },
+                (poetry_badge(variant: :success) { tag.span("Recommended", class: "astryx-component-badge-label") } if each[:recommended])
+              ].compact)
+            end,
+            astryx_component_text(type: :large, weight: :bold) { each[:price].zero? ? "Free" : "#{money.(each[:price])}/seat" },
+            astryx_component_text(type: :supporting, color: :secondary) { each[:description] }
+          ])
+        end
+      end
+    end)
+  end
+
+  addon_rows = lambda do |list|
+    safe_join(addons.map { |each| list.item(label: "#{each[:label]} — #{money.(each[:price])}/seat", value: each[:id], description: each[:description]) })
+  end
+
+  review_rows = lambda do |list|
+    review.each { |key, label, value| list.item(label:) { figure.("review-#{key}", value) } }
+    nil
+  end
+
+  step_heading = lambda do |title, note|
+    astryx_component_v_stack(gap: 1) do
+      safe_join([ astryx_component_heading(level: 2) { title }, astryx_component_text(type: :supporting, color: :secondary) { note } ])
+    end
+  end
+  panel = ->(index, &body) { astryx_component_v_stack(gap: 5, hidden: index != 0, data: mark.("panel", index), &body) }
+  action = ->(name) { { action: "#{controller}##{name}" } }
+
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-steps-value": steps.to_json,
+    "#{controller}-regions-value": regions.to_h { [ _1[:value], _1[:label] ] }.to_json,
+    "#{controller}-visibilities-value": visibilities.to_h { [ _1[:value], _1[:review] ] }.to_json,
+    "#{controller}-roles-value": roles.to_h { [ _1[:value], _1[:label] ] }.to_json,
+    "#{controller}-plans-value": plans.map { _1.slice(:id, :label, :price, :seat_limit) }.to_json,
+    "#{controller}-addons-value": addons.map { _1.slice(:id, :label, :price) }.to_json,
+    "#{controller}-taken-value": taken_slugs.to_json,
+    "#{controller}-words-value": words.to_json,
+    "#{controller}-posts-value": create_url.present?
+  }
+  actions = [
+    "input->#{controller}#edited", "change->#{controller}#edited",
+    "community--astryx-component-stepper:step-click->#{controller}#stepClick"
+  ].join(" ")
+%>
+<%= tag.div(class: "astryx-template-form-wizard astryx-component-button astryx-component-card astryx-component-badge astryx-component-divider flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-form-wizard", controller:, action: actions, **values }) do %>
+  <%= astryx_component_layout(height: :fill, content_width: 720, padding: 5, default_has_dividers: true) do |layout| %>
+    <%# The stepper is pinned in the header, so it never scrolls away. %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(divider: false) do %>
+        <%= astryx_component_v_stack(gap: 5, class: "astryx-template-form-wizard-heading") do %>
+          <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap) do %>
+            <%= astryx_component_stack_item(size: :fill) do %>
+              <%= astryx_component_heading(level: 1) { "Create workspace" } %>
+            <% end %>
+            <%= poetry_button(variant: :ghost, data: action.(:cancel)) { "Cancel" } %>
+          <% end %>
+          <%= astryx_component_stepper(id: "#{id}-stepper", active_step: 0, label: "Create workspace progress", density: :balanced,
+                                       indicator_position: :on_track, clickable: true) do |stepper| %>
+            <% fill_steps.(stepper) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content do %>
+      <%= form_with(url: create_url || "#", method: :post, html: { novalidate: true }, data: { "#{controller}-target": "form", action: "submit->#{controller}#submit" }) do %>
+        <%= panel.(0) do %>
+          <%= step_heading.("Workspace details", "Name your workspace and pick where its data lives. The region is permanent — moving data later means a migration.") %>
+          <%= astryx_component_form_layout(default_optionality: :optional) do %>
+            <%= astryx_component_text_input(id: "#{id}-name", name: "workspace[name]", label: "Workspace name", value: answers[:name],
+                                            placeholder: "Acme Inc.", required: true, live_status: true) %>
+            <%= astryx_component_text_input(id: "#{id}-slug", name: "workspace[slug]", label: "Workspace URL", value: answers[:slug], placeholder: "acme",
+                                            description: words[:url] % { slug: answers[:slug].strip.presence || words[:url_placeholder] },
+                                            required: true, live_status: true) %>
+            <%= astryx_component_selector(id: "#{id}-region", name: "workspace[region]", label: "Data region", options: regions, value: answers[:region],
+                                          description: "Where projects, files, and audit logs are stored at rest.") %>
+            <%= astryx_component_radio_list(id: "#{id}-visibility", name: "workspace[visibility]", label: "Who can join",
+                                            value: answers[:visibility]) { |list| item_rows.(list, visibilities) } %>
+          <% end %>
+        <% end %>
+
+        <%= panel.(1) do %>
+          <%= step_heading.("Invite your team", "Teammates get an email when the workspace is created. You can skip this and invite people later from settings.") %>
+          <%= astryx_component_form_layout(default_optionality: :optional) do %>
+            <%= astryx_component_text_area(id: "#{id}-invites", name: "workspace[invites]", label: "Email addresses", rows: 4, value: answers[:invites],
+                                           placeholder: "jordan@acme.com\npriya@acme.com", description: "One address per line, or separate them with commas.",
+                                           status: (:success if emails.any?), status_message: (count_of.(:invites_ready, emails.size) if emails.any?),
+                                           live_status: true) %>
+            <%= astryx_component_radio_list(id: "#{id}-role", name: "workspace[role]", label: "Default role for invitees", value: answers[:role],
+                                            description: "Each person's role can be changed individually after they join.") { |list| item_rows.(list, roles) } %>
+            <%= poetry_separator %>
+            <%= astryx_component_switch(id: "#{id}-send-now", name: "workspace[send_invites]", label: "Send invites as soon as the workspace is created",
+                                        description: "Turn this off to create the workspace now and send invites yourself later.",
+                                        checked: answers[:send_now], label_position: :start, label_spacing: :spread, width: "100%") %>
+            <%= astryx_component_text_area(id: "#{id}-note", name: "workspace[invite_note]", label: "Add a note to the invite", rows: 2, max_length: 280,
+                                           value: answers[:note], placeholder: "We're moving planning off email — join us here.") %>
+          <% end %>
+        <% end %>
+
+        <%= panel.(2) do %>
+          <%= step_heading.("Choose a plan", "Billed monthly per seat. Change plans or add capabilities at any time from workspace settings.") %>
+          <%= astryx_component_form_layout(default_optionality: :optional) do %>
+            <%= astryx_component_selectable_card_group(id: "#{id}-plan", name: "workspace[plan]", label: "Plan", value: answers[:plan],
+                                                       class: "astryx-template-form-wizard-plans") { |group| plan_cards.(group) } %>
+            <%= astryx_component_number_input(id: "#{id}-seats", name: "workspace[seats]", label: "Seats", value: seats, min: 1, max: plan[:seat_limit],
+                                              integer_only: true, description: words[:seats_hint] % { plan: plan[:label], limit: plan[:seat_limit] },
+                                              live_status: true) %>
+            <%= astryx_component_checkbox_list(id: "#{id}-addons", name: "workspace[addons]", label: "Add-ons", description: "Billed per seat alongside the plan.",
+                                               value: answers[:addons]) { |list| addon_rows.(list) } %>
+            <%= poetry_separator %>
+            <%= astryx_component_switch(id: "#{id}-digest", name: "workspace[usage_digest]", label: "Weekly usage digest",
+                                        description: "Email admins a summary of seats and activity every Monday.",
+                                        checked: answers[:digest], label_position: :start, label_spacing: :spread, width: "100%") %>
+          <% end %>
+          <%# A readout, not a field: outside the form layout, in a muted card. %>
+          <%= poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-5") do %>
+            <%= astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between) do %>
+              <%= astryx_component_v_stack(gap: 0.5) do %>
+                <%= astryx_component_text(type: :label) { "Estimated monthly cost" } %>
+                <%= astryx_component_text(type: :supporting, color: :secondary) { figure.("cost-detail", cost_detail) } %>
+              <% end %>
+              <%= astryx_component_text(type: :display_3) { figure.("cost-total", money.(per_seat * seats)) } %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%= panel.(3) do %>
+          <%= step_heading.("Review and create", "Nothing is saved until you create the workspace. Use the steps above to go back and edit.") %>
+          <%# The steps left broken, each with its problems, and a button to the first. %>
+          <%= tag.div(hidden: true, data: mark.("outstanding")) do %>
+            <%= astryx_component_banner(status: :error, title: count_of.(:attention, 1), collapsible: false) do %>
+              <%= astryx_component_v_stack(gap: 2) do %>
+                <% steps[0...-1].each_with_index do |step, index| %>
+                  <%= astryx_component_v_stack(gap: 1, hidden: true, data: mark.("issue", index)) do %>
+                    <%= astryx_component_text(type: :supporting) do %><%= astryx_component_text(type: :inherit, weight: :bold) { step[:label] } %>: <%= figure.("issues-#{index}", "") %><% end %>
+                  <% end %>
+                <% end %>
+                <%= astryx_component_h_stack(gap: 2) do %>
+                  <%= poetry_button(variant: :secondary, size: :sm, data: { **action.(:goTo), **mark.("go-to", 0) }) { figure.("go-to", words[:go_to] % { step: steps.first[:label] }) } %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_metadata_list(orientation: :vertical) { |list| review_rows.(list) } %>
+          <%= poetry_separator %>
+          <%= astryx_component_checkbox_input(id: "#{id}-terms", name: "workspace[accepted_terms]", checked: answers[:terms],
+                                              label: "I agree to the Terms of Service and the Data Processing Addendum") %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% layout.with_footer do %>
+      <%= astryx_component_layout_footer do %>
+        <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap) do %>
+          <%# Skip sits at the far end from Next; its zone stays on every step so the count holds the centre line. %>
+          <%= astryx_component_stack_item(size: :fill, class: "astryx-template-form-wizard-zone") do %>
+            <%= poetry_button(variant: :ghost, hidden: !steps.first[:optional], data: { **action.(:skip), **mark.("skip") }) { "Skip" } %>
+          <% end %>
+          <%= astryx_component_text(type: :supporting, color: :secondary) { figure.("counter", words[:counter] % { step: 1, count: steps.size }) } %>
+          <%= astryx_component_stack_item(size: :fill, class: "astryx-template-form-wizard-zone astryx-template-form-wizard-actions") do %>
+            <%= astryx_component_h_stack(gap: 3, h_align: :end, wrap: :wrap) do %>
+              <%= poetry_button(variant: :secondary, aria: { disabled: "true" }, data: { **action.(:back), **mark.("back") }) { "Back" } %>
+              <%= poetry_button(data: { **action.(:next), **mark.("next") }) { figure.("next", words[:next]) } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The stepper once more with every step in error: the controller copies
+      a broken step's glyph, status word and name from it. %>
+  <%= tag.template(id: "#{id}-model-stepper") do %>
+    <%= astryx_component_stepper(active_step: 0, label: "Create workspace progress", indicator_position: :on_track, clickable: true) do |stepper| %>
+      <% fill_steps.(stepper, :error) %>
+    <% end %>
+  <% end %>
+
+  <%# The terms box's error, which the controller puts under the box while
+      the review step is attempted and the box is clear. %>
+  <%= tag.template(id: "#{id}-terms-error") do %>
+    <%= astryx_component_field_status(type: :error, variant: :detached, message: words[:terms], id: "#{id}-terms-status") %>
+  <% end %>
+
+  <% toasts.each do |key, words_now| %>
+    <%= tag.template(id: "#{id}-toast-#{key}") do %>
+      <%= poetry_toast(data: { astryx_template_form_wizard_toast_key: "#{id}-#{key}" }) { |toast| toast.with_title { words_now } } %>
+    <% end %>
+  <% end %>
+<% end %>

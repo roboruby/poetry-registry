@@ -225,6 +225,14 @@
       transform: scale(0.98);
     }
   }
+  /* With the controller, Poetry's tooltip wraps Copy: its root lays out
+     as nothing and its trigger span as the button's own box. */
+  .astryx-component-code-block [data-slot="code-block-actions"] > [data-slot="tooltip"] {
+    display: contents;
+  }
+  .astryx-component-code-block [data-slot="code-block-actions"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"] {
+    display: inline-flex;
+  }
 }
 
 /* Outside the layers: what Poetry sets with utility classes on the same
@@ -333,6 +341,29 @@
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
+/* With the controller the glyphs follow its state for the original's
+   two seconds: the check after a copy (Poetry's own stamp lasts 1.5s),
+   the cross alone after a refused write. The cross rests hidden where
+   the copy glyph sits. */
+.astryx-component-code-block [data-slot="code-block-copy-button"] [data-astryx-component-code-block-cross] {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  scale: 0;
+  transition-property: opacity, scale;
+  transition-duration: 200ms;
+}
+.astryx-component-code-block [data-astryx-component-code-block-copy="copied"] [data-slot="code-block-copy-button"] svg:first-child,
+.astryx-component-code-block [data-astryx-component-code-block-copy="failed"] [data-slot="code-block-copy-button"] svg:not([data-astryx-component-code-block-cross]) {
+  opacity: 0;
+  scale: 0;
+}
+.astryx-component-code-block [data-astryx-component-code-block-copy="copied"] [data-slot="code-block-copy-button"] svg:nth-child(2),
+.astryx-component-code-block [data-astryx-component-code-block-copy="failed"] [data-slot="code-block-copy-button"] [data-astryx-component-code-block-cross] {
+  opacity: var(--astryx-component-code-block-shown, 1);
+  scale: var(--astryx-component-code-block-shown, 1);
+}
 /* The original shrinks to its longest line, at least 400px or the whole
    width, at most the whole width. */
 .astryx-component-code-block [data-slot="code-block"].astryx-component-code-block-fit {
@@ -341,7 +372,8 @@
   max-width: 100%;
 }
 @media (prefers-reduced-motion: reduce) {
-  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"] {
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"],
+  .astryx-component-code-block [data-slot="code-block-copy-button"] [data-astryx-component-code-block-cross] {
     transition-duration: 0s;
   }
 }

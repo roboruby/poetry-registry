@@ -29,6 +29,12 @@ module Community
     # astryx-component-spinner item and the disabled reason the
     # astryx-component-tooltip restyle.
     #
+    # live_status: true is the field's status seam: the field and this box
+    # render their status parts in <template>s, and a host's script sets or
+    # clears the status by writing the field's status and message values;
+    # the glyph then takes the chevron's place in the browser too. Not with
+    # labelled_by:.
+    #
     # Adapted from Astryx's MultiSelector (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/MultiSelector/ (MultiSelector.tsx, hooks.ts,
@@ -40,6 +46,10 @@ module Community
     # @example Columns to show
     #   <%= astryx_component_multi_selector(id: "columns", name: "columns", label: "Columns", placeholder: "Select columns...",
     #                                       options: %w[Name Email Role Status Created]) %>
+    #
+    # @example A status a host's script sets on the field's root
+    #   <%= astryx_component_multi_selector(id: "reviewers", name: "reviewers", label: "Reviewers", live_status: true,
+    #                                       options: %w[Ana Ben Chen]) %>
     #
     # @example Countries, searchable, with select all and badges
     #   <%= astryx_component_multi_selector(id: "countries", name: "countries", label: "Countries", search: true,
@@ -55,6 +65,7 @@ module Community
       DISPLAYS = %i[count labels badges].freeze
       INDICATOR_POSITIONS = %i[start end].freeze
       GLYPHS = { error: :"circle-x", warning: :"triangle-alert", success: :"circle-check" }.freeze
+      FIELD = Community::AstryxComponentField::Component::CONTROLLER
       SHOWN_LABELS = 3
 
       # The original's English, the default of each lookup.
@@ -98,7 +109,11 @@ module Community
             value :words, from: :words
             action :morphed, on: "turbo:morph-element"
           end
+          controller(FIELD) { target :edge, if: :live_status? }
         end
+        on(:status) { controller(FIELD) { target :glyph, if: :live_status? } }
+        on(:chevron) { controller(FIELD) { target :rest, if: :live_status? } }
+        on(:glyph_template) { controller(FIELD) { target :glyph_template } }
         on :box do
           controller :"community--astryx-component-multi-selector" do
             target :box
@@ -221,6 +236,10 @@ module Community
 
       validates :size, inclusion: { in: SIZES }
       validates :variant, inclusion: { in: VARIANTS }
+      option :live_status, :boolean, default: false,
+                                     doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                          "message values (astryx-component-field's live_status:); not with labelled_by:."
+
       validates :status, inclusion: { in: STATUSES }, allow_nil: true
       validates :status_variant, inclusion: { in: STATUS_VARIANTS }
       validates :trigger_display, inclusion: { in: DISPLAYS }
@@ -282,6 +301,10 @@ module Community
       part "astryx-component-multi-selector-option-description", "A row's second line"
       part "astryx-component-multi-selector-row-template", "The row the controller copies for a created value"
       part "astryx-component-multi-selector-live", "The polite live region for result counts and the choice's count"
+      part "astryx-component-multi-selector-glyph-template", "With live_status: the status glyph of one status, which the field's " \
+                                                             "controller stamps in the chevron's place",
+           states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) },
+                     "data-plain" => "the tooltip variant's glyph for a status with no message" }
 
       # One selectable option.
       # @api private
@@ -304,6 +327,10 @@ module Community
 
         render(field) { control }
       end
+
+      # Whether the field's status seam is on: never for the control alone.
+      # @api private
+      def live_status? = live_status && !alone?
 
       # The control's attributes: its size, look, display, status and states, beside the host's.
       def root_attributes
@@ -377,7 +404,7 @@ module Community
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id:, label:, label_hidden:, description:, required:, optional:, label_tooltip:, disabled:,
-          status:, status_message:, status_variant: field_status_variant
+          status:, status_message:, status_variant: field_status_variant, live_status: live_status?
         )
       end
 
@@ -446,7 +473,7 @@ module Community
       # The box: the start icon, the trigger, the spinner, the clear button
       # and the chevron or status glyph.
       def box(extra = {})
-        inner = safe_join([ start_icon_tag, trigger, spinner, clear_button, end_mark ].compact)
+        inner = safe_join([ start_icon_tag, trigger, spinner, clear_button, *end_marks ].compact)
         element_tag(:div, inner, **Poetry::Core::HTML::Attributes.merged(element_attributes(:box), extra).symbolize_keys)
       end
 
@@ -563,29 +590,61 @@ module Community
 
       # The status glyph in the chevron's place, unless the message floats
       # below with its own; else the chevron, which a read-only selector
-      # does not show.
-      def end_mark
-        return status_glyph if status && (alone? || field_status_variant != :detached)
+      # does not show. With live_status: the chevron stays, hidden while a
+      # glyph shows, and each status's glyph waits in a template behind it.
+      def end_marks
+        glyph = status_glyph(status, status_message) if status && glyph_shown?
+        return [ glyph || chevron ] unless live_status?
+
+        [ glyph, (chevron(hidden: glyph.present?) unless read_only?), *glyph_templates ]
+      end
+
+      # The message floats below with its own glyph: the trigger shows none.
+      def glyph_shown? = alone? || field_status_variant != :detached
+
+      def chevron(hidden: false)
         return if read_only?
 
         element_tag(:span, render(Poetry::Ui::Icon::Component.new(name: :"chevron-down")),
-                    **element_attributes(:chevron, { "aria-hidden" => "true" }))
+                    **element_attributes(:chevron, { "aria-hidden" => "true", "hidden" => (true if hidden) }.compact))
       end
 
-      def status_glyph
-        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(status.to_sym)))
-        if field_status_variant == :tooltip && status_message.present?
-          return element_tag(:div, status_tip(glyph), **element_attributes(:status, { "data-status" => status.to_s }))
+      def status_glyph(type, message)
+        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(type.to_sym)))
+        if field_status_variant == :tooltip && message.present?
+          return element_tag(:div, status_tip(type, glyph, message), **element_attributes(:status, { "data-status" => type.to_s }))
         end
 
-        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => status.to_s, "aria-hidden" => "true" }))
+        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => type.to_s, "aria-hidden" => "true" }))
       end
 
-      def status_tip(glyph)
+      def status_tip(type, glyph, message)
         render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, content_class: "astryx-component-tooltip")) do |tip|
-          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(status.to_sym)) { glyph }
-          status_message
+          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(type.to_sym)) { glyph }
+          message
         end
+      end
+
+      # With live_status: each status's glyph in a template, for the field's
+      # controller to stamp. The tooltip variant's glyph is a button whose
+      # tooltip takes the message the controller writes in; beside it, the
+      # plain glyph for a status with no message.
+      def glyph_templates
+        return [] unless glyph_shown?
+
+        STATUSES.flat_map do |type|
+          if field_status_variant == :tooltip
+            words = element_tag(:span, type.to_s, "data-astryx-component-field-message" => "")
+            [ glyph_template(type, status_glyph(type, words)), glyph_template(type, status_glyph(type, nil), plain: true) ]
+          else
+            [ glyph_template(type, status_glyph(type, nil)) ]
+          end
+        end
+      end
+
+      def glyph_template(type, glyph, plain: false)
+        attrs = { "data-status" => type.to_s, "data-plain" => ("" if plain) }.compact
+        element_tag(:template, glyph, **element_attributes(:glyph_template, attrs))
       end
 
       # The posted values: a blank name[] first, so an empty choice still

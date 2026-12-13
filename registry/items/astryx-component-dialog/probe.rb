@@ -98,6 +98,12 @@ expect("with the panel at padding 6 they pad 24px, not 16px") do
   js(%((() => { #{panel}.classList.add("astryx-component-dialog-padding-6"); return true; })())) &&
     soon.call { layout_padding.call == [ "24px 24px 24px 24px" ] * 3 }
 end
+expect("a section with no padding of its own inside the open panel, inside a padded section, pads the default 16px, not the outer section's 40px") do
+  js(%((() => { const open = #{panel}; open.parentElement.style.setProperty("--astryx-component-section-propagated", "40px"); open.insertAdjacentHTML("beforeend", '<div id="astryx-overlay-reset-probe" data-slot="astryx-component-section"><div data-slot="astryx-component-section-container">Nested</div></div>'); return true; })()))
+  held = soon.call { js(%((() => { const box = document.querySelector("#astryx-overlay-reset-probe > [data-slot='astryx-component-section-container']"); return box ? getComputedStyle(box).paddingLeft : null; })())) == "16px" }
+  js(%((() => { document.getElementById("astryx-overlay-reset-probe")?.remove(); #{panel}.parentElement.style.removeProperty("--astryx-component-section-propagated"); return true; })()))
+  held
+end
 js(%((() => { document.getElementById("astryx-component-dialog-probe-layout").remove(); #{panel}.classList.remove("astryx-component-dialog-padding-6"); })()))
 press "Escape"
 expect("Escape closes it and focus returns to its trigger") { open_title.call.nil? && focused.call == "Open dialog" }

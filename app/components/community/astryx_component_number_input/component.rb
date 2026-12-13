@@ -32,6 +32,16 @@ module Community
     # astryx-component-field item's. labelled_by: renders the box alone,
     # named by another element, for a control that composes this one.
     #
+    # live_status: true is the field's status seam: the field and this box
+    # render their status parts in <template>s (the box's glyph for each
+    # status), and a host's script sets or clears the status by writing the
+    # field's status and message values. The seam meets the refusal as the
+    # original's entry-error report does: Invalid number takes the place of
+    # a warning, a success or an error with no message, a host's error with
+    # a message wins over it, and when either ends the other shows. This
+    # box's controller keeps the input's aria-invalid and aria-describedby
+    # for both.
+    #
     # Adapted from Astryx's NumberInput (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/NumberInput/ (NumberInput.tsx, numberParser.ts,
@@ -50,6 +60,10 @@ module Community
     # @example An axis field that names itself with a letter, its label hidden
     #   <%= astryx_component_number_input(id: "x", name: "x", label: "Horizontal position", label_hidden: true, size: :sm,
     #                                     value: 56, wheel: false) { |field| field.with_start_content("X") } %>
+    #
+    # @example A status a host's script sets on the field's root
+    #   <%= astryx_component_number_input(id: "seats", name: "seats", label: "Seats", min: 1, integer_only: true,
+    #                                     live_status: true) %>
     class Component < Poetry::Core::Component
       helper :astryx_component_number_input
 
@@ -57,6 +71,7 @@ module Community
       STATUSES = %i[error warning success].freeze
       STATUS_VARIANTS = %i[attached detached tooltip].freeze
       GLYPHS = { error: :"circle-x", warning: :"triangle-alert", success: :"circle-check" }.freeze
+      FIELD = Community::AstryxComponentField::Component::CONTROLLER
       # The original's stepper glyph, a chevron narrower than Lucide's.
       CHEVRON = "M7.5 9.75l4.5 4.5 4.5-4.5"
 
@@ -93,9 +108,13 @@ module Community
             value :described_by, from: :described_by_ids
             value :locale, from: :locale_tag
             value :invalid_text, from: :invalid_text
+            value :live, from: :live_status?
             action :morphed, on: "turbo:morph-element"
           end
+          controller(FIELD) { target :edge, if: :live_status? }
         end
+        on(:status) { controller(FIELD) { target :glyph, if: :live_status? } }
+        on(:glyph_template) { controller(FIELD) { target :glyph_template } }
         on :box do
           controller :"community--astryx-component-number-input" do
             target :box
@@ -183,6 +202,9 @@ module Community
       option :status_variant, :symbol, default: :attached,
                                        doc: "attached tucks the message under the field with a glyph inside it; detached " \
                                             "floats it below; tooltip shows only the glyph, a button that shows the message."
+      option :live_status, :boolean, default: false,
+                                     doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                          "message values (astryx-component-field's live_status:); not with labelled_by:."
 
       renders_one :start_content,
                   doc: "Content at the start of the box in start_icon:'s place, a string (with_start_content(\"X\")) or a " \
@@ -220,6 +242,10 @@ module Community
       part "astryx-component-number-input-error", "The refusal's Invalid number status, hidden until the controller shows it"
       part "astryx-component-number-input-error-message", "With the tooltip variant, the refusal's message for assistive technology only"
       part "astryx-component-number-input-alert", "The alert region that announces a refusal"
+      part "astryx-component-number-input-glyph-template", "With live_status: the status glyph of one status, which the field's " \
+                                                           "controller stamps in the glyph's place",
+           states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) },
+                     "data-plain" => "the tooltip variant's glyph for a status with no message" }
 
       # The field round the control, or the control alone with labelled_by:.
       # @api private
@@ -288,6 +314,10 @@ module Community
       # @api private
       def disabled_message? = disabled && disabled_message.present?
 
+      # Whether the field's status seam is on: never for the box alone.
+      # @api private
+      def live_status? = live_status && !lone?
+
       private
 
       def lone? = labelled_by.present?
@@ -302,7 +332,7 @@ module Community
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id: input_id, label:, label_hidden:, description:, required:, optional:, label_icon:, label_tooltip:, disabled:,
-          status:, status_message:, status_variant:
+          status:, status_message:, status_variant:, live_status: live_status?
         )
       end
 
@@ -312,9 +342,11 @@ module Community
       end
 
       # The box: the icon, the input, the units, the clear button and the
-      # status glyphs 8px apart, then the stepper column.
+      # status glyphs 8px apart, then the stepper column; with live_status:
+      # each status's glyph in a template beside the host's.
       def box(extra = {})
-        inner = safe_join([ icon, input_tag, units_tag, clear_button, status_glyph, invalid_glyph, stepper_column ].compact)
+        glyph = status_glyph(status, status_message) if status
+        inner = safe_join([ icon, input_tag, units_tag, clear_button, glyph, *glyph_templates, invalid_glyph, stepper_column ].compact)
         element_tag(:div, inner, **Poetry::Core::HTML::Attributes.merged(element_attributes(:box), extra).symbolize_keys)
       end
 
@@ -359,9 +391,11 @@ module Community
       end
 
       # The id, the name and the description, and aria-invalid and
-      # aria-required: the field's, or, alone, the box's own.
+      # aria-required: the field's, or, alone, the box's own. The field's
+      # seam never writes them here: this box's controller keeps them, for
+      # the host's status and the refusal together.
       def control_attributes
-        attrs = lone? ? { "id" => input_id, "aria-labelledby" => labelled_by } : field.control_attributes.dup
+        attrs = lone? ? { "id" => input_id, "aria-labelledby" => labelled_by } : field.control_attributes.except("data-#{FIELD}-target")
         attrs["aria-invalid"] = true if lone? && error_status?
         attrs["aria-required"] = true if lone? && required && !optional
         attrs["aria-describedby"] = described_by_ids.presence
@@ -386,22 +420,44 @@ module Community
       # The host's status glyph inside the field: plain beside an attached
       # message, a button that shows the message for the tooltip variant,
       # none for a detached one.
-      def status_glyph
-        return unless status && status_variant.to_sym != :detached
+      def status_glyph(type, message)
+        return if status_variant.to_sym == :detached
 
-        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(status.to_sym)))
-        if status_variant.to_sym == :tooltip && status_message.present?
-          return element_tag(:span, status_tip(glyph), **element_attributes(:status, { "data-status" => status.to_s }))
+        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(type.to_sym)))
+        if status_variant.to_sym == :tooltip && message.present?
+          return element_tag(:span, status_tip(type, glyph, message), **element_attributes(:status, { "data-status" => type.to_s }))
         end
 
-        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => status.to_s, "aria-hidden" => "true" }))
+        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => type.to_s, "aria-hidden" => "true" }))
       end
 
-      def status_tip(glyph)
+      def status_tip(type, glyph, message)
         render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, content_class: "astryx-component-tooltip")) do |tip|
-          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(status.to_sym)) { glyph }
-          status_message
+          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(type.to_sym)) { glyph }
+          message
         end
+      end
+
+      # With live_status: each status's glyph in a template, for the field's
+      # controller to stamp. The tooltip variant's glyph is a button whose
+      # tooltip takes the message the controller writes in; beside it, the
+      # plain glyph for a status with no message.
+      def glyph_templates
+        return [] unless live_status? && status_variant.to_sym != :detached
+
+        STATUSES.flat_map do |type|
+          if status_variant.to_sym == :tooltip
+            words = element_tag(:span, type.to_s, "data-astryx-component-field-message" => "")
+            [ glyph_template(type, status_glyph(type, words)), glyph_template(type, status_glyph(type, nil), plain: true) ]
+          else
+            [ glyph_template(type, status_glyph(type, nil)) ]
+          end
+        end
+      end
+
+      def glyph_template(type, glyph, plain: false)
+        attrs = { "data-status" => type.to_s, "data-plain" => ("" if plain) }.compact
+        element_tag(:template, glyph, **element_attributes(:glyph_template, attrs))
       end
 
       # The refusal's glyph, shown by the root's state in place of the

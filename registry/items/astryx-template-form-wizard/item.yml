@@ -1,0 +1,116 @@
+name: astryx-template-form-wizard
+type: registry:block
+title: Form Wizard
+description: "Linear multi-step form that moves through one panel at a time, with a horizontal progress track pinned above rather than running down a rail, so every step keeps the full content width for its fields. Only the current step shows, unlike an accordion where each section expands into one long scrolling form. Each advance is validated, and a step left broken stays flagged to jump back to."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-layout-footer
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-stepper
+  - astryx-component-form-layout
+  - astryx-component-text-input
+  - astryx-component-text-area
+  - astryx-component-selector
+  - astryx-component-radio-list
+  - astryx-component-switch
+  - astryx-component-selectable-card-group
+  - astryx-component-number-input
+  - astryx-component-checkbox-list
+  - astryx-component-checkbox-input
+  - astryx-component-field-status
+  - astryx-component-metadata-list
+  - astryx-component-banner
+  - astryx-component-button
+  - astryx-component-card
+  - astryx-component-badge
+  - astryx-component-divider
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the answers, the
+  regions, the plans, the add-ons, the reserved URLs and the words at the
+  top of app/views/blocks/_astryx_template_form_wizard.html.erb with your
+  own, and point create_url at the route the form posts to. While it is
+  nil, Create workspace shows the original's demo toast; with an address,
+  it posts workspace[...] (the name, the URL, the region, who can join,
+  the invitations, their role and note, the plan, the seats, the add-ons,
+  the digest and the terms) once every step passes. Cancel shows its demo
+  toast: replace its data-action with your own. Render it inside a box
+  with a height, render "blocks/astryx_template_form_wizard", id:
+  "workspace" (unique on the page), and render a poetry_toaster(class:
+  "astryx-component-toast astryx-component-button", position:
+  :"bottom-right", limit: 5, hotkey: "F6") once on the page for its
+  toasts. It fills that height: the header with the title, Cancel and
+  astryx_component_stepper (on the track, clickable) and the footer with
+  Skip, the step count, Back and Next stay put while the step between them
+  scrolls, held to 720px. One step shows at a time. Next checks the step:
+  a field in error shows its message under it and takes focus, and the
+  step turns to the error status in the stepper; errors show only once a
+  step was left with Next (or a press on a later step), and then follow
+  every edit until fixed. Skip, on the optional Team step, clears the
+  addresses and the note and moves on without checking. A press on a step
+  moves there at any time. The review step lists every answer, derived
+  from the fields on each change, with a banner naming the steps left
+  broken and a button to the first; Create workspace on a broken earlier
+  step shows that step. The plan, the seats and the add-ons recompute the
+  cost estimate, and the seat limit follows the plan. When the block is
+  640px wide or less (a container query, measured on the block, not the
+  window) the header tightens, and the stepper takes its narrow form by
+  itself. Its landmarks are a section's, not a page's: nothing is
+  role="main" (put the block in your page's main). Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/astryx_template_form_wizard_controller.js
+  (identifier community--astryx-template-form-wizard). Every checked field
+  takes live_status: true, and the controller writes its status and
+  message values on the field's root
+  (data-community--astryx-component-field-status-value and
+  -message-value), so each field renders once; the terms box, which has no
+  such seam, takes its error from a template the block renders. From the
+  original's registry/template-form-wizard/page.tsx as @astryxdesign/cli
+  0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-form-wizard (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: registry/template-form-wizard/
+     page.tsx as @astryxdesign/cli 0.7.23 ships it. The block is its own
+     size container, so the narrow header follows the width the block
+     receives (the original's 640px), not the window's. */
+  .astryx-template-form-wizard {
+    container-type: inline-size;
+    container-name: astryx-template-form-wizard;
+  }
+
+  /* The footer's two outer zones share the space the count leaves from a
+     zero basis, which keeps the count on the centre line whatever the
+     buttons say; the actions keep their full labels and wrap to their own
+     line when they no longer fit beside it. */
+  .astryx-template-form-wizard-zone {
+    flex-basis: 0;
+  }
+  .astryx-template-form-wizard-actions {
+    min-width: fit-content;
+  }
+
+  /* The plan cards fill as many 200px columns as the row holds. */
+  .astryx-template-form-wizard-plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  }
+
+  @container astryx-template-form-wizard (width <= 640px) {
+    .astryx-template-form-wizard-heading {
+      gap: calc(var(--spacing) * 3);
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-form-wizard
+  url: https://astryx.atmeta.com/shadcn/template-form-wizard.json
+  sha256: f14de49c2cae7286511306b73f27f24be9773605c385883f1bcb9696154f52ce
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

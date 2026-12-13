@@ -75,7 +75,25 @@ docs: >-
   element, with no label, description or status of its own (a refusal
   still sets aria-invalid, the edge and the glyph, and dispatches
   entry-error), and described_by: adds ids to its description: the seam
-  for a control that composes this one. Width is a class on a wrapper
+  for a control that composes this one. live_status: true (not with
+  labelled_by:) lets a host's script set the status in the browser: it
+  writes data-community--astryx-component-field-status-value ("error",
+  "warning", "success" or "") and
+  data-community--astryx-component-field-message-value on the field's root
+  (the element with data-slot="field" round the box), and the edge, the
+  status glyph in the box (the tooltip variant's glyph button with the
+  message in its tooltip, or the plain glyph for a status with no message),
+  the message box, aria-invalid and aria-describedby all follow, as
+  astryx-component-field's live_status: describes; the box renders each
+  status's glyph in a <template> for it. The written status meets the
+  refusal as the server's does: Invalid number shows in place of a
+  warning, a success or an error with no message, a host's error with a
+  message shows in place of Invalid number, the input stays aria-invalid
+  and the edge red while either is an error, and when the refusal ends the
+  host's status shows again (or, when the host clears its status under a
+  refusal, Invalid number does). The tooltip variant's glyph button draws
+  its glyph as the attached glyph is drawn: 20px in the status colour.
+  Width is a class on a wrapper
   (w-75); in a row narrower than the input's own width (a min-w-0 flex-1
   wrapper beside another) the field shrinks to the row. The words are
   looked up under
@@ -417,9 +435,20 @@ css: |
     transition-duration: 175ms;
     transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
   }
-  .astryx-component-number-input [data-slot="astryx-component-number-input-status"] button {
+  /* The status button keeps the glyph as the attached glyph draws it:
+     20px at the 1.5 stroke, in the status colour of its wrapper, at rest,
+     hovered and pressed, over the button's own icon size and colours. */
+  .astryx-component-number-input .astryx-component-number-input-box [data-slot="astryx-component-number-input-status"] button {
     border-radius: 9999px;
     color: inherit;
+  }
+  .astryx-component-number-input .astryx-component-number-input-box [data-slot="astryx-component-number-input-status"] button:is(:hover, :active) {
+    color: inherit;
+  }
+  .astryx-component-number-input .astryx-component-number-input-box [data-slot="astryx-component-number-input-status"] button svg {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    stroke-width: 1.5px;
   }
   .astryx-component-number-input button[data-slot="astryx-component-number-input-clear"] svg {
     width: calc(var(--spacing) * 4);

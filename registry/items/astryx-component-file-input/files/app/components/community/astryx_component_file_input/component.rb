@@ -16,7 +16,14 @@ module Community
     # browser: a file of another type, one over the size, or the files past
     # the count are left out, and every rejection is said at once as the
     # field's error status. The label, description, marks, label tooltip
-    # and status are the astryx-component-field item's.
+    # and status are the astryx-component-field item's. A host's status
+    # wins over a rejection, as in the original (status ?? rejection).
+    #
+    # live_status: true is the field's status seam: the field and this box
+    # render their status parts in <template>s (the box's glyph for each
+    # status), and a host's script sets or clears the status by writing the
+    # field's status and message values; any status it writes shows in
+    # place of a rejection, which shows again when the host clears it.
     #
     # Adapted from Astryx's FileInput (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
@@ -27,6 +34,9 @@ module Community
     # @example A resume upload with a type and a size limit
     #   <%= astryx_component_file_input(id: "resume", name: "resume", label: "Resume", accept: ".pdf,.docx",
     #                                   max_size: 5 * 1024 * 1024, description: "PDF or Word document, up to 5 MB") %>
+    #
+    # @example A status a host's script sets on the field's root
+    #   <%= astryx_component_file_input(id: "resume", name: "resume", label: "Resume", live_status: true) %>
     #
     # @example A dropzone for several images
     #   <%= astryx_component_file_input(id: "photos", name: "photos", label: "Photos", mode: :dropzone, multiple: true,
@@ -41,6 +51,7 @@ module Community
       # A width the field takes as written: a number with one of these units.
       WIDTH = /\A\d+(\.\d+)?(px|rem|em|%|ch|vw)\z/
       IDENTIFIER = "community--astryx-component-file-input"
+      FIELD = Community::AstryxComponentField::Component::CONTROLLER
       # The tooltip's focus and blur actions, as they read on the box.
       FOCUS_ACTIONS = { "focus->" => "focusin->", "blur->" => "focusout->" }.freeze
       # Attributes whose tokens join when the tooltip's wiring meets the box's.
@@ -71,9 +82,13 @@ module Community
             register
             value :rules
             value :messages
+            value :live, from: :live_status
             action :morphed, on: "turbo:morph-element"
           end
+          controller(FIELD) { target :edge, if: :live_status }
         end
+        on(:status) { controller(FIELD) { target :glyph, if: :live_status } }
+        on(:glyph_template) { controller(FIELD) { target :glyph_template } }
         on :box do
           controller IDENTIFIER do
             target :box
@@ -133,6 +148,9 @@ module Community
       option :status_variant, :symbol,
                               doc: "attached tucks the message under the box with a glyph in it (the input mode's default); " \
                                    "detached floats it below (the dropzone's default); tooltip shows only the glyph, a button."
+      option :live_status, :boolean, default: false,
+                           doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                "message values (astryx-component-field's live_status:); any status it writes wins over a rejection."
       option :width, ActiveModel::Type::Value.new,
                      doc: "The whole field's width: a number of pixels, or a number with px, rem, em, %, ch or vw; it never " \
                           "outgrows its container."
@@ -162,6 +180,10 @@ module Community
       part "astryx-component-file-input-names", "The chosen names, joined by \", \""
       part "astryx-component-file-input-spinner", "With loading: the spinner"
       part "astryx-component-file-input-status", "The status glyph (a button with the tooltip variant)"
+      part "astryx-component-file-input-glyph-template", "With live_status: the status glyph of one status, which the field's " \
+                                                          "controller stamps in the glyph's place",
+           states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) },
+                     "data-plain" => "the tooltip variant's glyph for a status with no message" }
       part "astryx-component-file-input-rejection-glyph", "The error glyph a rejection shows in the status glyph's place"
       part "astryx-component-file-input-clear", "The clear button's wrapper, shown while files are chosen"
       part "astryx-component-file-input-rejection", "The status a rejection shows: the field's status box, hidden until then"
@@ -230,7 +252,7 @@ module Community
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id:, label:, label_hidden:, description:, required:, optional:, label_tooltip:, disabled:,
-          status:, status_message:, status_variant: variant, **width_attributes
+          status:, status_message:, status_variant: variant, live_status:, **width_attributes
         )
       end
 
@@ -263,7 +285,7 @@ module Community
       # The box: the hidden button and input, then the glyph, the words,
       # the spinner, the status glyphs and the clear button.
       def box(tip: nil)
-        parts = [ trigger_tag, input_tag, glyph, prompt, hint, names_tag, spinner, status_glyph, rejection_glyph, clear_button ]
+        parts = [ trigger_tag, input_tag, glyph, prompt, hint, names_tag, spinner, (status_glyph(status, status_message) if status), *glyph_templates, rejection_glyph, clear_button ]
         attrs = element_attributes(:box).transform_keys(&:to_s)
         attrs = joined(attrs, tip) if tip
         element_tag(:div, safe_join(parts.compact), **attrs)
@@ -333,32 +355,59 @@ module Community
                     **element_attributes(:spinner, { "aria-hidden" => "true" }))
       end
 
+      # Whether the box shows a status glyph: with the tooltip variant, or
+      # attached in an input-mode box that is not busy. A dropzone shows only
+      # the tooltip's button.
+      def glyph_shown? = variant == :tooltip || (variant == :attached && !dropzone? && !loading)
+
       # The status glyph inside the box: plain beside an attached message,
       # a button that shows the message for the tooltip variant, none for a
-      # detached one. A dropzone and a busy box show only the button.
-      def status_glyph
-        return unless status
-        return unless variant == :tooltip || (variant == :attached && !dropzone? && !loading)
+      # detached one.
+      def status_glyph(type, message)
+        return unless glyph_shown?
 
-        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(status.to_sym)))
-        if variant == :tooltip && status_message.present?
-          return element_tag(:span, status_tip(glyph), **element_attributes(:status, { "data-status" => status.to_s }))
+        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(type.to_sym)))
+        if variant == :tooltip && message.present?
+          return element_tag(:span, status_tip(type, glyph, message), **element_attributes(:status, { "data-status" => type.to_s }))
         end
 
-        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => status.to_s, "aria-hidden" => "true" }))
+        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => type.to_s, "aria-hidden" => "true" }))
       end
 
-      def status_tip(glyph)
+      def status_tip(type, glyph, message)
         render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, content_class: "astryx-component-tooltip")) do |tip|
-          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(status.to_sym)) { glyph }
-          status_message
+          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(type.to_sym)) { glyph }
+          message
         end
+      end
+
+      # With live_status: each status's glyph in a template, for the field's
+      # controller to stamp. The tooltip variant's glyph is a button whose
+      # tooltip takes the message the controller writes in; beside it, the
+      # plain glyph for a status with no message.
+      def glyph_templates
+        return [] unless live_status && glyph_shown?
+
+        STATUSES.flat_map do |type|
+          if variant == :tooltip
+            words = element_tag(:span, type.to_s, "data-astryx-component-field-message" => "")
+            [ glyph_template(type, status_glyph(type, words)), glyph_template(type, status_glyph(type, nil), plain: true) ]
+          else
+            [ glyph_template(type, status_glyph(type, nil)) ]
+          end
+        end
+      end
+
+      def glyph_template(type, glyph, plain: false)
+        attrs = { "data-status" => type.to_s, "data-plain" => ("" if plain) }.compact
+        element_tag(:template, glyph, **element_attributes(:glyph_template, attrs))
       end
 
       # The error glyph a rejection shows in an input-mode box, unless the
-      # message floats detached under it.
+      # message floats detached under it. With live_status it is always drawn,
+      # and shown only while the rejection is (a host's status wins over it).
       def rejection_glyph
-        return if status || inert? || dropzone? || variant == :detached
+        return if (status && !live_status) || inert? || dropzone? || variant == :detached
 
         element_tag(:span, render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(:error))),
                     **element_attributes(:rejection_glyph, { "aria-hidden" => "true" }))
@@ -382,9 +431,10 @@ module Community
       # The status a rejection shows: the field's status box in its
       # variant, hidden until the controller writes the rejection into it;
       # with the tooltip variant, a message for assistive technology only.
-      # A host's status: wins over it, as in the original.
+      # A host's status: wins over it, as in the original; with
+      # live_status the box is always there, for a host status that clears.
       def rejection_status
-        return if status || inert?
+        return if (status && !live_status) || inert?
 
         attrs = { "id" => rejection_id, "hidden" => true }
         if variant == :tooltip

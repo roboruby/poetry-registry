@@ -1,0 +1,263 @@
+<%# poetry:block title="File Explorer" description="A column file browser: each folder chosen opens its contents in a column beside it, and a file chosen shows its details at the end, an initials avatar over its name, its kind and a list of dates. A toolbar holds back and forward, the current folder's name, a view switch and five actions. When the columns are wider than the block, the row scrolls sideways." keywords="file explorer, file browser, finder, miller columns, column view, columns, folders, files, browse, navigation, details, metadata, toolbar, segmented control" %>
+<%# Adapted from Astryx's template-file-explorer (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the files below with
+    your own, and give the view switch and each toolbar action its own
+    data-action (they show demo toasts). It fills its container's height:
+    render it in a box that has one. The page's toaster shows its toasts.
+
+    Locals: id (unique on the page; "file-explorer" by default). %>
+<%
+  id = local_assigns.fetch(:id, "file-explorer")
+  raise ArgumentError, "id must be a CSS identifier" unless id.to_s.match?(/\A[A-Za-z][\w-]*\z/)
+
+  # The files: a folder is { id:, name:, children: [...] }, a file
+  # { id:, name: }. Ids are unique: the chosen path is a list of them.
+  files = [
+    { id: "applications", name: "Applications", children: [
+      { id: "chrome-apps", name: "Chrome Apps", children: [
+        { id: "component-lab", name: "Component Lab.app" },
+        { id: "google-chat", name: "Google Chat.app" },
+        { id: "workchat", name: "Workchat.app" }
+      ] },
+      { id: "figma", name: "Figma.app" },
+      { id: "safari", name: "Safari.app" },
+      { id: "slack", name: "Slack.app" },
+      { id: "terminal", name: "Terminal.app" },
+      { id: "vscode", name: "Visual Studio Code.app" },
+      { id: "xcode", name: "Xcode.app" }
+    ] },
+    { id: "debug-log", name: "debug-storybook.log" },
+    { id: "desktop", name: "Desktop", children: [
+      { id: "screenshot1", name: "Screenshot 2026-03-28.png" },
+      { id: "notes-txt", name: "meeting-notes.txt" },
+      { id: "projects", name: "Projects", children: [
+        { id: "readme-proj", name: "README.md" },
+        { id: "src-folder", name: "src", children: [
+          { id: "index-ts", name: "index.ts" },
+          { id: "app-tsx", name: "App.tsx" }
+        ] }
+      ] }
+    ] },
+    { id: "documents", name: "Documents", children: [
+      { id: "design-spec", name: "design-spec.pdf" },
+      { id: "resume", name: "resume.docx" },
+      { id: "work", name: "Work", children: [
+        { id: "q1-report", name: "Q1-report.xlsx" },
+        { id: "presentation", name: "team-presentation.pptx" }
+      ] }
+    ] },
+    { id: "downloads", name: "Downloads", children: [
+      { id: "archive", name: "archive.zip" },
+      { id: "installer", name: "installer.dmg" },
+      { id: "photo", name: "photo-2026.jpg" }
+    ] },
+    { id: "login-screenshot", name: "login-02-screenshot.png" },
+    { id: "movies", name: "Movies", children: [ { id: "recording", name: "screen-recording.mov" } ] },
+    { id: "music", name: "Music", children: [ { id: "playlist", name: "favorites.m3u" } ] },
+    { id: "node-modules", name: "node_modules", children: [
+      { id: "react", name: "react", children: [ { id: "react-index", name: "index.js" } ] },
+      { id: "react-dom", name: "react-dom", children: [ { id: "react-dom-index", name: "index.js" } ] }
+    ] },
+    { id: "pictures", name: "Pictures", children: [
+      { id: "vacation", name: "vacation-2026", children: [
+        { id: "img1", name: "IMG_0001.jpg" },
+        { id: "img2", name: "IMG_0002.jpg" },
+        { id: "img3", name: "IMG_0003.jpg" }
+      ] },
+      { id: "screenshots-folder", name: "Screenshots", children: [
+        { id: "ss1", name: "Screen Shot 1.png" },
+        { id: "ss2", name: "Screen Shot 2.png" }
+      ] }
+    ] },
+    { id: "public", name: "Public", children: [ { id: "drop-box", name: "Drop Box", children: [] } ] },
+    { id: "astryx", name: "astryx", children: [
+      { id: "astryx-readme", name: "README.md" },
+      { id: "astryx-pkg", name: "package.json" },
+      { id: "astryx-packages", name: "packages", children: [
+        { id: "astryx-core", name: "core", children: [
+          { id: "core-src", name: "src", children: [
+            { id: "button-tsx", name: "Button.tsx" },
+            { id: "card-tsx", name: "Card.tsx" },
+            { id: "text-tsx", name: "Text.tsx" }
+          ] }
+        ] },
+        { id: "astryx-cli", name: "cli", children: [ { id: "cli-index", name: "index.ts" } ] }
+      ] },
+      { id: "astryx-apps", name: "apps", children: [
+        { id: "storybook", name: "storybook", children: [ { id: "sb-config", name: ".storybook", children: [] } ] },
+        { id: "sandbox-app", name: "sandbox", children: [ { id: "sandbox-src", name: "src", children: [] } ] }
+      ] }
+    ] }
+  ]
+
+  # The path chosen at load, from the top: the last id is the chosen
+  # folder or file. The top itself is called Home.
+  selected_path = %w[applications chrome-apps component-lab]
+  home = "Home"
+
+  # A chosen file's details: its kind ("APP Document", or "File Document"
+  # for a name with no extension) and its dates, the same for every file
+  # here: give each file its own.
+  kind_words = "%{extension} Document"
+  created = "March 28, 2026 at 2:15 PM"
+  modified = "Yesterday, 10:27 PM"
+
+  # The view switch, which stays on the column view this block draws, and
+  # the toolbar's actions. The other views and the actions show demo
+  # toasts; they stand for what you wire.
+  view = "column"
+  views = [ [ "grid", "Grid", :"layout-grid" ], [ "list", "List", :"text-align-justify" ], [ "column", "Column", :"columns-3" ],
+            [ "gallery", "Gallery", :table ] ]
+  view_toast = "Demo: the %{view} view would show here"
+  actions = [ [ "group", "Group", :"sliders-horizontal" ], [ "share", "Share", :"share-2" ], [ "tags", "Tags", :tag ],
+              [ "more", "More", :ellipsis ], [ "search", "Search", :search ] ]
+  toasts = {
+    "group" => "Demo: grouping options would open here",
+    "share" => "Demo: sharing would start here",
+    "tags" => "Demo: tags for the selection would open here",
+    "more" => "Demo: more actions would open here",
+    "search" => "Demo: search in this folder would open here"
+  }
+  views.each { |value, _label, _glyph| toasts["view-#{value}"] = format(view_toast, view: value) unless value == view }
+
+  # --- the pieces the page shares -------------------------------------------
+
+  scope = "astryx-template-file-explorer"
+  controller = "community--#{scope}"
+  target = ->(name) { { "#{controller}-target": name } }
+  hide = ->(hidden) { hidden ? { hidden: true } : {} }
+  demo = ->(key) { { action: "#{controller}#toast", astryx_template_file_explorer_toast: key } }
+  icon = ->(name, css = "astryx-component-icon-sm") { poetry_icon(name: name, class: css) }
+  folder = ->(entry) { entry&.key?(:children) }
+
+  # Every entry by its id, with the path from the top to it.
+  entries = {}
+  index = lambda do |list, above|
+    list.each do |entry|
+      entries[entry[:id]] = entry.merge(path: above + [ entry[:id] ])
+      index.(entry[:children], above + [ entry[:id] ]) if folder.(entry)
+    end
+  end
+  index.(files, [])
+
+  # What the chosen path shows: a column for the top and for each folder
+  # with something in it on the path; the chosen file's details; the
+  # folder the toolbar names (the chosen folder, or the chosen file's).
+  on_path = ->(path) { selected_path.first(path.length) == path }
+  chosen = entries[selected_path.last]
+  chosen_file = chosen && !folder.(chosen) ? chosen : nil
+  folder_name =
+    if selected_path.empty? then home
+    elsif folder.(chosen) then chosen[:name]
+    elsif selected_path.length >= 2 then entries[selected_path[-2]]&.dig(:name) || home
+    else home
+    end
+  columns = [ { path: [], name: home, items: files } ] +
+            entries.values.select { _1[:children].present? }.map { { path: _1[:path], name: _1[:name], items: _1[:children] } }
+  shown_columns = columns.select { on_path.(_1[:path]) }
+  kind = lambda do |name|
+    dot = name.rindex(".")
+    format(kind_words, extension: dot&.positive? ? name[(dot + 1)..].upcase : "File")
+  end
+
+  # A row: a folder's solid icon, or a file's outline one, and a chevron
+  # on a folder that opens a column.
+  row = lambda do |list, entry|
+    list.item(label: entry[:name], selected: on_path.(entry[:path]), button: { data: { action: "#{controller}#open" } },
+              data: { astryx_template_file_explorer_path: entry[:path].to_json }) do |item|
+      if folder.(entry)
+        item.with_start_content { icon.(:folder, "astryx-component-icon-sm astryx-component-icon-accent #{scope}-folder") }
+      else
+        item.with_start_content { icon.(:file, "astryx-component-icon-sm astryx-component-icon-secondary") }
+      end
+      item.with_end_content { icon.(:"chevron-right", "astryx-component-icon-xsm astryx-component-icon-secondary rtl:-scale-x-100") } if entry[:children].present?
+      nil
+    end
+  end
+
+  # A column, 240px, its end ruled unless it is the last with no file
+  # chosen, hidden while its folder is off the path.
+  column = lambda do |col|
+    ruled = shown_columns.include?(col) && (chosen_file || col != shown_columns.last)
+    astryx_component_stack_item(size: :static, scrollable: true, label: col[:name], class: "#{scope}-column", **hide.(!on_path.(col[:path])),
+                                data: { astryx_template_file_explorer_column: col[:path].to_json, astryx_template_file_explorer_ruled: ("" if ruled) }.compact) do
+      astryx_component_section(padding: 2, variant: :transparent, dividers: [ :end ], class: "h-full w-60") do
+        astryx_component_list(density: :compact, aria: { label: col[:name] }) { |list| safe_join(col[:items].map { row.(list, entries[_1[:id]]) }) }
+      end
+    end
+  end
+
+  # A file's details, after the columns: at least 320px, and the rest of
+  # the row; hidden while another path is chosen.
+  detail = lambda do |entry|
+    words = kind.(entry[:name])
+    astryx_component_stack_item(size: :fill, scrollable: true, label: entry[:name], class: "#{scope}-detail shrink-0 basis-80", **hide.(entry != chosen_file),
+                                data: { astryx_template_file_explorer_detail: entry[:path].to_json }) do
+      astryx_component_section(padding: 6, variant: :transparent) do
+        astryx_component_v_stack(gap: 4, h_align: :center) do
+          safe_join([
+            astryx_component_avatar(name: entry[:name], size: 96),
+            astryx_component_v_stack(gap: 1, h_align: :center) do
+              safe_join([ astryx_component_text(type: :label) { entry[:name] }, astryx_component_text(type: :supporting) { words } ])
+            end,
+            astryx_component_metadata_list(title: "Information") do |list|
+              safe_join([ list.item(label: "Created") { created }, list.item(label: "Modified") { modified }, list.item(label: "Kind") { words } ])
+            end
+          ])
+        end
+      end
+    end
+  end
+
+  back_attributes = { data: { action: "#{controller}#back", **target.("back") } }
+  back_attributes[:aria] = { disabled: "true" } if selected_path.empty?
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-path-value": selected_path.to_json,
+    "#{controller}-home-value": home,
+    "#{controller}-entries-value": entries.transform_values { { name: _1[:name], folder: folder.(_1) } }.to_json
+  }
+%>
+<%= tag.div(class: "#{scope} astryx-component-button astryx-component-icon flex h-full w-full min-w-0 flex-col",
+            data: { slot: scope, controller:, action: "click->#{controller}#view:capture turbo:morph-element->#{controller}#morphed", **values }) do %>
+  <%= astryx_component_layout(height: :fill) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_toolbar(label: "File Explorer", size: :sm, dividers: [ :bottom ], id: "#{id}-toolbar") do |toolbar| %>
+        <% toolbar.with_start_content do %>
+          <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Go back", **back_attributes) { icon.(:"chevron-left", "astryx-component-icon-sm rtl:-scale-x-100") } %>
+          <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Go forward", aria: { disabled: "true" }) { icon.(:"chevron-right", "astryx-component-icon-sm rtl:-scale-x-100") } %>
+          <%= astryx_component_text(type: :label, data: target.("folder")) { folder_name } %>
+        <% end %>
+        <% toolbar.with_center_content do %>
+          <%= astryx_component_segmented_control(id: "#{id}-view", label: "View mode", value: view, size: :sm, data: { astryx_template_file_explorer_views: "" }) do |control| %>
+            <% views.each { |value, label, glyph| control.item(value:, label:, icon: glyph, label_hidden: true) } %>
+          <% end %>
+        <% end %>
+        <% toolbar.with_end_content do %>
+          <% actions.each do |key, label, glyph| %>
+            <%= poetry_button(variant: :ghost, size: :"icon-sm", label:, data: demo.(key)) { icon.(glyph) } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%# The columns, then the chosen file's details, in a row that scrolls sideways when it is wider than the block. %>
+    <%= astryx_component_layout_content(padding: 0, scrollable: false) do %>
+      <%= astryx_component_visually_hidden(as: :h2) { "Files" } %>
+      <%= astryx_component_h_stack(scrollable: true, class: "h-full") do %>
+        <%= safe_join(columns.map { column.(_1) }) %>
+        <%= safe_join(entries.values.reject { folder.(_1) }.map { detail.(_1) }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% toasts.each do |key, words| %>
+    <%= tag.template(id: "#{id}-toast-#{key}") do %>
+      <%= poetry_toast(data: { astryx_template_file_explorer_toast_key: "#{id}-#{key}" }) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -22,6 +22,12 @@ module Community
     # box is checked; disabled: and read_only: hold every row, and
     # disabled_message: says why in a tooltip on hover and focus.
     #
+    # live_status: true is the field's status seam: the field renders its
+    # message box for each status in a <template>, and a host's script sets
+    # or clears the status by writing the field's status and message
+    # values; the group's aria-describedby and every box's aria-invalid
+    # follow.
+    #
     # Adapted from Astryx's CheckboxList and CheckboxListItem (MIT,
     # Copyright (c) 2026 Meta Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/CheckboxList/CheckboxList.tsx, CheckboxListItem.tsx,
@@ -63,8 +69,10 @@ module Community
 
       use_stimulus do
         on :root do
-          controller :"community--astryx-component-checkbox-list", if: :required_group? do
+          controller :"community--astryx-component-checkbox-list", if: :controlled? do
             register
+            value :required, from: :required_group?
+            value :live, from: :live_status
           end
         end
       end
@@ -89,6 +97,9 @@ module Community
                                   doc: "Holds and dims every row; the checkboxes stay focusable and post nothing."
       option :disabled_message, :string, doc: "With disabled:, why: a tooltip above the group on hover and on keyboard focus."
       option :read_only, :boolean, default: false, doc: "Shows every row at full strength and refuses every toggle."
+      option :live_status, :boolean, default: false,
+                           doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                "message values (astryx-component-field's live_status:)."
 
       validates :density, inclusion: { in: DENSITIES }
       validates :status, inclusion: { in: STATUSES }, allow_nil: true
@@ -176,7 +187,7 @@ module Community
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id: control_id, label:, label_hidden:, description:, required:, optional:, disabled:,
-          status:, status_message:, status_variant: :detached, group: true
+          status:, status_message:, status_variant: :detached, group: true, live_status:
         )
       end
 
@@ -281,6 +292,10 @@ module Community
       # A group whose browser check runs: required, not optional, and
       # neither disabled nor read-only, as the original's.
       def required_group? = required && !optional && !disabled && !read_only
+
+      # Whether the controller is on: for the browser's required check, or
+      # to keep the group's and the boxes' marks in step with a live status.
+      def controlled? = required_group? || live_status
     end
   end
 end

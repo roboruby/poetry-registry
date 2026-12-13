@@ -250,3 +250,126 @@ expect("alone, the rejection's end dispatches entry-error with null and clears t
   soon.call { last_error.call(alone)&.key?("error") && last_error.call(alone)["error"].nil? && js(%(!#{root.call(alone)}.hasAttribute("data-rejected") && !#{input.call(alone)}.hasAttribute("aria-invalid"))) }
 end
 press "Enter"
+
+# The status a host's script sets (live_status: true): it writes the
+# field's status and message values, and the edge, the glyph, the message,
+# aria-invalid and aria-describedby follow together.
+live = lambda do |id, type, words = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{id.to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{words.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{type.to_json});
+      return true;
+    })()
+  JS
+end
+glyphs = ->(id) { js(%(Array.from(#{root.call(id)}.querySelectorAll('[data-slot="astryx-component-date-input-status"]')).filter((glyph) => getComputedStyle(glyph).display !== "none").map((glyph) => glyph.dataset.status))) }
+own_glyph = ->(id) { visible?(%(#{scope.call(id)} [data-slot="astryx-component-date-input-entry-glyph"])) }
+edge = ->(id) { js(%(#{root.call(id)}.getAttribute("data-status"))) }
+boxes = ->(id) { js(%(document.querySelectorAll(#{"##{id}-status".to_json}).length)) }
+border = ->(id) { js(%(getComputedStyle(#{box.call(id)}).borderTopColor)) }
+described = ->(id) { js(%(#{input.call(id)}.getAttribute("aria-describedby"))) }
+invalid = ->(id) { js(%(#{input.call(id)}.getAttribute("aria-invalid"))) }
+held = lambda do |id, type, words, ids|
+  edge.call(id) == type && glyphs.call(id) == [ type ] && boxes.call(id) == 1 && visible?("##{id}-status") &&
+    attr("##{id}-status", "data-type") == type && text("##{id}-status") == words && described.call(id) == ids
+end
+desc = "#{booking}-desc"
+window_words = "Enter a date from March 8, 2026 to March 21, 2026"
+
+js("document.activeElement?.blur()")
+reach.call(booking)
+expect("a live field at rest shows no status and keeps its glyphs in templates") do
+  edge.call(booking).nil? && glyphs.call(booking).empty? && boxes.call(booking).zero? && described.call(booking) == desc &&
+    js(%(#{root.call(booking)}.querySelectorAll("template").length)) == 3
+end
+live.call(booking, "error", "Pick a booking date.")
+expect("an error written in shows the error edge, glyph and message, after the description") do
+  soon.call { held.call(booking, "error", "Pick a booking date.", "#{desc} #{booking}-status") }
+end
+expect("and marks the input invalid, in the destructive edge the server's error draws") do
+  invalid.call(booking) == "true" && border.call(booking) == border.call("astryx-date-input-booked")
+end
+live.call(booking, "warning", "Weekends book up fast.")
+expect("a warning swaps the edge, the glyph and the message, and takes aria-invalid off") do
+  soon.call { held.call(booking, "warning", "Weekends book up fast.", "#{desc} #{booking}-status") } && invalid.call(booking).nil?
+end
+
+# The seam meets a rejection: its own message takes a warning's place; a
+# host's error with a message wins over it; either clearing leaves the other.
+focus "##{booking}"
+js(%(#{input.call(booking)}.select()))
+type "3/25/2026"
+expect("a date past the window under a live warning shows its own message in the warning's place") do
+  soon.call { status.call(booking) == window_words } && !visible?("##{booking}-status") && glyphs.call(booking).empty? &&
+    own_glyph.call(booking) && invalid.call(booking) == "true" && described.call(booking) == "#{desc} #{booking}-entry-error" &&
+    border.call(booking) == border.call("astryx-date-input-booked")
+end
+shot "seam-rejection"
+live.call(booking, "error", "Choose a day in the booking window.")
+expect("a host's error with a message written in wins over the rejection") do
+  soon.call { visible?("##{booking}-status") && text("##{booking}-status") == "Choose a day in the booking window." } &&
+    status.call(booking).nil? && glyphs.call(booking) == [ "error" ] && !own_glyph.call(booking) &&
+    invalid.call(booking) == "true" && described.call(booking) == "#{desc} #{booking}-status" &&
+    js(%(#{root.call(booking)}.hasAttribute("data-rejected") && !#{root.call(booking)}.hasAttribute("data-own-error")))
+end
+live.call(booking, "", "")
+expect("the host clearing its status leaves the rejection's own message") do
+  soon.call { status.call(booking) == window_words } && boxes.call(booking).zero? && own_glyph.call(booking) && edge.call(booking).nil? &&
+    invalid.call(booking) == "true" && described.call(booking) == "#{desc} #{booking}-entry-error"
+end
+live.call(booking, "error")
+expect("a host's error with no message does not win: the rejection's message stays") do
+  soon.call { edge.call(booking) == "error" } && stays.call { status.call(booking) == window_words && own_glyph.call(booking) }
+end
+js(%(#{input.call(booking)}.select()))
+type "3/14/2026"
+expect("an edit that reads ends the rejection: the host's bare error shows its glyph, still invalid") do
+  soon.call { status.call(booking).nil? && posted.call(booking) == "2026-03-14" } && glyphs.call(booking) == [ "error" ] &&
+    !own_glyph.call(booking) && invalid.call(booking) == "true" && described.call(booking) == desc
+end
+press "Enter"
+live.call(booking, "", "")
+expect("clearing takes every part away") do
+  soon.call { glyphs.call(booking).empty? } && edge.call(booking).nil? && boxes.call(booking).zero? &&
+    invalid.call(booking).nil? && described.call(booking) == desc
+end
+
+# Tooltip: the glyph is a button whose tooltip shows the message, drawn as
+# the attached glyph is: 20px, in the status colour.
+tip_id = "astryx-date-input-tip"
+tip = %(#{scope.call(tip_id)} [data-slot="astryx-component-date-input-status"] button)
+glyph_look = lambda do |selector|
+  JSON.parse(js(<<~JS))
+    (() => {
+      const svg = document.querySelector(#{"#{selector} svg".to_json});
+      const box = svg.getBoundingClientRect();
+      return JSON.stringify({ size: Math.round(box.width), color: getComputedStyle(svg).color });
+    })()
+  JS
+end
+reach.call(tip_id)
+expect("the server's tooltip-variant warning glyph is 20px in the warning colour, not the muted one") do
+  look = glyph_look.call(tip)
+  look["size"] == 20 && look["color"] == js(%(getComputedStyle(#{root.call(tip_id)}.querySelector('[data-slot="astryx-component-date-input-status"]')).color)) &&
+    look["color"] != js(%(getComputedStyle(#{toggle.call(tip_id)}).color))
+end
+live.call(tip_id, "error", "This plan cannot renew.")
+expect("a tooltip-variant error shows the error glyph as a button named Error details, 20px in the destructive colour") do
+  soon.call { glyphs.call(tip_id) == [ "error" ] } && attr(tip, "aria-label") == "Error details" && edge.call(tip_id) == "error" &&
+    glyph_look.call(tip).then { |look| look["size"] == 20 && look["color"] == border.call(tip_id) }
+end
+expect("its hidden message says the words and describes the input") do
+  text("##{tip_id}-status") == "This plan cannot renew." && attr("##{tip_id}-status", "data-slot") == "astryx-component-field-message" &&
+    described.call(tip_id) == "#{tip_id}-status" && invalid.call(tip_id) == "true"
+end
+js(%(void document.querySelector(#{tip.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+focus tip
+expect("focusing the glyph shows the message in its tooltip") { soon.call { visible?(text: "This plan cannot renew.") } }
+press "Escape"
+live.call(tip_id, "warning")
+expect("a status with no message shows the plain glyph, not a button") do
+  soon.call { glyphs.call(tip_id) == [ "warning" ] } && count(tip).zero? && boxes.call(tip_id).zero? && described.call(tip_id).nil?
+end

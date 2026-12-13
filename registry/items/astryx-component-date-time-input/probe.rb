@@ -318,3 +318,129 @@ expect("a busy field spins in the date box, both boxes dimmed and held") do
   js(%(((r) => !!r.querySelector('[data-slot="astryx-component-date-input-spinner"]') && getComputedStyle(r.querySelector(".astryx-component-date-input-box")).opacity === "0.5" && getComputedStyle(r.querySelector(".astryx-component-time-input-box")).opacity === "0.5")(#{root.call(busy)}))) &&
     js(%(#{input.call(busy)}.readOnly && #{time_input.call(busy)}.getAttribute("aria-disabled") === "true"))
 end
+
+# The status a host's script sets (live_status: true): it writes the
+# field's status and message values, and both edges, the message under the
+# row, both inputs' aria-invalid and aria-describedby follow together.
+live = lambda do |name, type, words = ""|
+  js(<<~JS)
+    (() => {
+      const root = #{input.call(name)}.closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{words.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{type.to_json});
+      return true;
+    })()
+  JS
+end
+edges = ->(name) { js(%(Array.from(#{root.call(name)}.querySelectorAll('[data-slot="astryx-component-date-input"], [data-slot="astryx-component-time-input"]')).map((box) => box.getAttribute("data-status")))) }
+borders = ->(name) { [ js(%(getComputedStyle(#{date_box.call(name)}).borderTopColor)), js(%(getComputedStyle(#{time_box.call(name)}).borderTopColor)) ] }
+boxes = ->(name) { js(%(document.querySelectorAll(#{"##{field.call(name)}-status".to_json}).length)) }
+described = ->(name) { [ js(%(#{input.call(name)}.getAttribute("aria-describedby"))), js(%(#{time_input.call(name)}.getAttribute("aria-describedby"))) ] }
+invalid = ->(name) { [ js(%(#{input.call(name)}.getAttribute("aria-invalid"))), js(%(#{time_input.call(name)}.getAttribute("aria-invalid"))) ] }
+words = ->(name) { boxes.call(name) == 1 && host_status.call(name) ? js(%(document.getElementById(#{"#{field.call(name)}-status".to_json}).textContent.trim())) : nil }
+desc = "#{field.call(appointment)}-desc"
+status_id = "#{field.call(appointment)}-status"
+entry_id = "#{field.call(appointment)}-entry-status"
+window_words = "Enter a date from March 10, 2026 to March 20, 2026"
+
+js("document.activeElement?.blur()")
+reach.call(appointment)
+expect("a live field at rest shows no status, its message boxes in templates") do
+  edges.call(appointment) == [ nil, nil ] && boxes.call(appointment).zero? && described.call(appointment) == [ desc, desc ] &&
+    invalid.call(appointment) == [ nil, nil ] && js(%(#{input.call(appointment)}.closest('[data-slot="field"]').querySelectorAll("template").length)) == 3
+end
+live.call(appointment, "error", "Choose an appointment.")
+expect("an error written in shows both error edges and the message under the row with its glyph") do
+  soon.call { words.call(appointment) == "Choose an appointment." } && edges.call(appointment) == %w[error error] &&
+    attr("##{status_id}", "data-variant") == "detached" && count("##{status_id} [data-slot='astryx-component-field-status-icon']") == 1
+end
+expect("both inputs turn invalid, described by the message after the description") do
+  soon.call { invalid.call(appointment) == %w[true true] } && described.call(appointment) == [ "#{desc} #{status_id}" ] * 2
+end
+expect("both edges take the destructive colour the server's error draws") do
+  borders.call(appointment) == borders.call(booked) && borders.call(appointment).uniq.size == 1
+end
+live.call(appointment, "warning", "Afternoons are busy.")
+expect("a warning swaps the edges and the message, and takes aria-invalid off both inputs") do
+  soon.call { words.call(appointment) == "Afternoons are busy." } && edges.call(appointment) == %w[warning warning] &&
+    soon.call { invalid.call(appointment) == [ nil, nil ] } && described.call(appointment) == [ "#{desc} #{status_id}" ] * 2
+end
+
+# The seam meets a rejection: a rejected date's message takes a warning's
+# place; a host's error with a message wins over it; either clearing
+# leaves the other. A refused time meets it the same way.
+select_date.call(appointment)
+type "mar 25 2026"
+expect("a day past the window under a live warning shows its message in the warning's place") do
+  soon.call { message.call(appointment) == window_words } && !host_status.call(appointment) &&
+    described.call(appointment) == [ "#{desc} #{entry_id}" ] * 2 && invalid.call(appointment).first == "true"
+end
+shot "seam-rejection"
+live.call(appointment, "error", "Book inside the window.")
+expect("a host's error with a message written in wins over the rejected date") do
+  soon.call { message.call(appointment).nil? && words.call(appointment) == "Book inside the window." } &&
+    described.call(appointment) == [ "#{desc} #{status_id}" ] * 2 && invalid.call(appointment) == %w[true true]
+end
+live.call(appointment, "", "")
+expect("the host clearing its status leaves the rejected date's message") do
+  soon.call { message.call(appointment) == window_words } && boxes.call(appointment).zero? && edges.call(appointment) == [ nil, nil ] &&
+    described.call(appointment) == [ "#{desc} #{entry_id}" ] * 2 && invalid.call(appointment) == [ "true", nil ]
+end
+select_date.call(appointment)
+type "mar 20 2026"
+press "Enter"
+press "Escape"
+expect("a date inside the window ends it") { soon.call { message.call(appointment).nil? } && described.call(appointment) == [ desc, desc ] }
+live.call(appointment, "warning", "Afternoons are busy.")
+select_time.call(appointment)
+type "abc"
+press "Enter"
+expect("a refused time under a live warning shows Invalid time in its place") do
+  soon.call { message.call(appointment) == "Invalid time" } && !host_status.call(appointment) && invalid.call(appointment).last == "true"
+end
+live.call(appointment, "error", "Pick a time.")
+expect("a host's error with a message wins over the refused time") do
+  soon.call { message.call(appointment).nil? && words.call(appointment) == "Pick a time." } && invalid.call(appointment) == %w[true true]
+end
+select_time.call(appointment)
+type "4:00 pm"
+press "Tab"
+live.call(appointment, "", "")
+expect("clearing takes every part away") do
+  soon.call { boxes.call(appointment).zero? && edges.call(appointment) == [ nil, nil ] } && message.call(appointment).nil? &&
+    invalid.call(appointment) == [ nil, nil ] && described.call(appointment) == [ desc, desc ] &&
+    posted.call(appointment) == "2026-03-20T16:00"
+end
+
+# Tooltip: the date box's glyph is a button whose tooltip shows the
+# message, drawn as the attached glyph is: 20px, in the status colour.
+renewal = "renewal"
+tip = %(#{scope.call(renewal)} [data-slot="astryx-component-date-input-status"] button)
+glyph_look = lambda do |selector|
+  JSON.parse(js(<<~JS))
+    (() => {
+      const svg = document.querySelector(#{"#{selector} svg".to_json});
+      const box = svg.getBoundingClientRect();
+      return JSON.stringify({ size: Math.round(box.width), color: getComputedStyle(svg).color });
+    })()
+  JS
+end
+reach.call(renewal)
+live.call(renewal, "error", "This plan cannot renew.")
+expect("a tooltip-variant error shows the error glyph as a button named Error details, 20px in the destructive colour") do
+  soon.call { count(tip) == 1 && attr(tip, "aria-label") == "Error details" } && edges.call(renewal) == %w[error error] &&
+    glyph_look.call(tip).then { |look| look["size"] == 20 && look["color"] == borders.call(renewal).first }
+end
+expect("its hidden message describes both inputs") do
+  text("##{field.call(renewal)}-status") == "This plan cannot renew." &&
+    described.call(renewal) == [ "#{field.call(renewal)}-status" ] * 2 && invalid.call(renewal) == %w[true true]
+end
+js(%(void document.querySelector(#{tip.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+focus tip
+expect("focusing the glyph shows the message in its tooltip") { soon.call { visible?(text: "This plan cannot renew.") } }
+press "Escape"
+live.call(renewal, "", "")
+expect("clearing takes the glyph and the message away") do
+  soon.call { count(tip).zero? } && boxes.call(renewal).zero? && edges.call(renewal) == [ nil, nil ] && invalid.call(renewal) == [ nil, nil ]
+end

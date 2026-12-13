@@ -24,6 +24,11 @@ module Community
     # line with "+N more", and end_content holds the host's controls at the
     # field's end.
     #
+    # live_status: true is the field's status seam: the field and this box
+    # render their status parts in <template>s (the box's glyph for each
+    # status), and a host's script sets or clears the status by writing the
+    # field's status and message values.
+    #
     # The label, description, marks, label tooltip and status are the
     # astryx-component-field item's; the tokens are astryx-component-token
     # items. The list's placement is Poetry's popper; the component's
@@ -42,6 +47,10 @@ module Community
     #                                  items: %w[Design Engineering Marketing].map { { id: it.downcase, label: it } },
     #                                  value: %w[design engineering]) %>
     #
+    # @example A status a host's script sets on the field's root
+    #   <%= astryx_component_tokenizer(id: "reviewers", name: "reviewers", label: "Reviewers", live_status: true,
+    #                                  items: [{ id: "ana", label: "Ana" }]) %>
+    #
     # @example Up to three skills, with a Clear all button
     #   <%= astryx_component_tokenizer(id: "skills", name: "skills", label: "Top Skills", max_entries: 3, clear: true,
     #                                  items: [{ id: "ruby", label: "Ruby" }, { id: "go", label: "Go" }]) %>
@@ -54,6 +63,7 @@ module Community
       OVERFLOWS = %i[none unfocused_inline].freeze
       GLYPHS = { error: :"circle-x", warning: :"triangle-alert", success: :"circle-check" }.freeze
       IDENTIFIER = "community--astryx-component-tokenizer"
+      FIELD = Community::AstryxComponentField::Component::CONTROLLER
 
       # The original's English, the default of each lookup.
       ENGLISH = {
@@ -95,7 +105,10 @@ module Community
             action :removed, on: "community--astryx-component-token:remove"
             action :morphed, on: "turbo:morph-element"
           end
+          controller(FIELD) { target :edge, if: :live_status }
         end
+        on(:status) { controller(FIELD) { target :glyph, if: :live_status } }
+        on(:glyph_template) { controller(FIELD) { target :glyph_template } }
         on :box do
           controller(:popper, unless: :disabled) { target :anchor }
           controller :"community--astryx-component-tokenizer" do
@@ -189,6 +202,10 @@ module Community
                                             "line with \"+N more\", and focus shows every token."
       option :autofocus, :boolean, default: false, doc: "Focuses the input when the page loads."
 
+      option :live_status, :boolean, default: false,
+                           doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                "message values (astryx-component-field's live_status:)."
+
       validates :size, inclusion: { in: SIZES }
       validates :status, inclusion: { in: STATUSES }, allow_nil: true
       validates :status_variant, inclusion: { in: STATUS_VARIANTS }
@@ -231,6 +248,10 @@ module Community
              "data-create" => "the Create \"query\" row"
            }
       part "astryx-component-tokenizer-item", "A row's content: the icon, then the label over the description"
+      part "astryx-component-tokenizer-glyph-template", "With live_status: the status glyph of one status, which the field's " \
+                                                        "controller stamps in the glyph's place",
+           states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) },
+                     "data-plain" => "the tooltip variant's glyph for a status with no message" }
 
       # One item of the source.
       # @api private
@@ -301,7 +322,7 @@ module Community
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id:, label:, label_hidden:, description:, required:, optional:, label_tooltip:, disabled:,
-          status:, status_message:, status_variant:
+          status:, status_message:, status_variant:, live_status:
         )
       end
 
@@ -400,7 +421,7 @@ module Community
       end
 
       def end_lane
-        parts = [ spinner, end_content_tag, clear_button, status_glyph ].compact
+        parts = [ spinner, end_content_tag, clear_button, (status_glyph(status, status_message) if status), *glyph_templates ].compact
         element_tag(:div, safe_join(parts), **element_attributes(:end))
       end
 
@@ -428,22 +449,44 @@ module Community
       # The status glyph inside the field: plain beside an attached
       # message, a button that shows the message for the tooltip variant,
       # none for a detached one.
-      def status_glyph
-        return unless status && status_variant.to_sym != :detached
+      def status_glyph(type, message)
+        return if status_variant.to_sym == :detached
 
-        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(status.to_sym)))
-        if status_variant.to_sym == :tooltip && status_message.present?
-          return element_tag(:span, status_tip(glyph), **element_attributes(:status, { "data-status" => status.to_s }))
+        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(type.to_sym)))
+        if status_variant.to_sym == :tooltip && message.present?
+          return element_tag(:span, status_tip(type, glyph, message), **element_attributes(:status, { "data-status" => type.to_s }))
         end
 
-        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => status.to_s, "aria-hidden" => "true" }))
+        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => type.to_s, "aria-hidden" => "true" }))
       end
 
-      def status_tip(glyph)
+      def status_tip(type, glyph, message)
         render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, content_class: "astryx-component-tooltip")) do |tip|
-          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(status.to_sym)) { glyph }
-          status_message
+          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(type.to_sym)) { glyph }
+          message
         end
+      end
+
+      # With live_status: each status's glyph in a template, for the field's
+      # controller to stamp. The tooltip variant's glyph is a button whose
+      # tooltip takes the message the controller writes in; beside it, the
+      # plain glyph for a status with no message.
+      def glyph_templates
+        return [] unless live_status && status_variant.to_sym != :detached
+
+        STATUSES.flat_map do |type|
+          if status_variant.to_sym == :tooltip
+            words = element_tag(:span, type.to_s, "data-astryx-component-field-message" => "")
+            [ glyph_template(type, status_glyph(type, words)), glyph_template(type, status_glyph(type, nil), plain: true) ]
+          else
+            [ glyph_template(type, status_glyph(type, nil)) ]
+          end
+        end
+      end
+
+      def glyph_template(type, glyph, plain: false)
+        attrs = { "data-status" => type.to_s, "data-plain" => ("" if plain) }.compact
+        element_tag(:template, glyph, **element_attributes(:glyph_template, attrs))
       end
 
       # The posted ids: a blank name[] first, so an empty choice still

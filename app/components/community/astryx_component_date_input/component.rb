@@ -26,6 +26,22 @@ module Community
     # message of its own: described_by: adds the ids that describe it,
     # and its entry-error event carries a rejection to the host.
     #
+    # live_status: true is the field's status seam: the field and this box
+    # render their status parts in <template>s (the box's glyph for each
+    # status), and a host's script sets or clears the status by writing the
+    # field's status and message values. The seam meets a rejection as the
+    # original's entry-error report does for a caller that hears its
+    # rejections (onEntryErrorChange, which a host writing the status is):
+    # the rejection's own message takes the place of a warning, a success
+    # or an error with no message, a host's error with a message wins over
+    # it, and when either ends the other shows. Without the seam a
+    # rejection always shows its own message, as the original's does for a
+    # caller that hears none. This box's controller keeps the input's
+    # aria-invalid and aria-describedby for both. With labelled_by:,
+    # live_status: says the field that composes the box is live: the box
+    # carries the edge, the glyph and its templates for that field's
+    # controller, and reads its status.
+    #
     # Adapted from Astryx's DateInput (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/DateInput/DateInput.tsx and useTypedDate.ts at
@@ -41,6 +57,9 @@ module Community
     # @example A booking window, shown with the short month
     #   <%= astryx_component_date_input(id: "booking", name: "booked_on", label: "Booking date", value: Date.new(2026, 3, 12),
     #                                   min: "2026-03-08", max: "2026-03-21", date_format: :date) %>
+    #
+    # @example A status a host's script sets on the field's root
+    #   <%= astryx_component_date_input(id: "due", name: "due_on", label: "Due date", live_status: true) %>
     class Component < Poetry::Core::Component
       helper :astryx_component_date_input
 
@@ -52,6 +71,7 @@ module Community
       GLYPHS = { error: :"circle-x", warning: :"triangle-alert", success: :"circle-check" }.freeze
       STRFTIME = { date: "%b %-d, %Y", date_long: "%B %-d, %Y", date_weekday: "%a, %b %-d, %Y", system_date: "%Y-%m-%d" }.freeze
       IDENTIFIER = "community--astryx-component-date-input"
+      FIELD = Community::AstryxComponentField::Component::CONTROLLER
       # The tooltip's focus and blur actions, as they read on the box.
       FOCUS_ACTIONS = { "focus->" => "focusin->", "blur->" => "focusout->" }.freeze
       private_constant :FOCUS_ACTIONS
@@ -84,11 +104,15 @@ module Community
             value :month, from: :month_key
             value :entry_error_behavior, from: :behavior_name
             value :messages
+            value :live, from: :live_status
             action :opened, on: "poetry:popover:open"
             action :closed, on: "poetry:popover:closed"
             action :morphed, on: "turbo:morph-element"
           end
+          controller(FIELD) { target :edge, if: :live_status }
         end
+        on(:status) { controller(FIELD) { target :glyph, if: :live_status } }
+        on(:glyph_template) { controller(FIELD) { target :glyph_template } }
         on :box do
           controller(:popper) { target :anchor }
           controller IDENTIFIER, unless: :inert? do
@@ -158,6 +182,10 @@ module Community
       option :status_variant, :symbol, default: :attached,
                                        doc: "attached tucks the message under the field with a glyph inside it; detached " \
                                             "floats it below; tooltip shows only the glyph, a button that shows the message."
+      option :live_status, :boolean, default: false,
+                                     doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                          "message values (astryx-component-field's live_status:). With labelled_by:, the field " \
+                                          "that composes the box is live, and the box joins its seam."
 
       validates :size, inclusion: { in: SIZES }
       validates :date_format, inclusion: { in: DATE_FORMATS }
@@ -173,7 +201,9 @@ module Community
              "data-disabled" => "set when disabled: is",
              "data-loading" => "set when loading: is",
              "data-has-value" => "a date is set (the controller flips it)",
-             "data-rejected" => "the typed text is not a date the field takes (the controller sets it)"
+             "data-rejected" => "the typed text is not a date the field takes (the controller sets it)",
+             "data-own-error" => "the rejection shows its own message and glyph, no host's error with a message winning over " \
+                                 "it (the controller sets it)"
            }
       part "astryx-component-date-input-box", "The bordered box: the calendar button, the input and the end controls"
       part "popover-trigger", "The calendar button at the box's start, named Open calendar or Close calendar: Poetry's " \
@@ -189,6 +219,10 @@ module Community
       part "astryx-component-date-input-entry-error", "The status a rejected entry shows in place of the field's own"
       part "astryx-component-date-input-panel", "The calendar's panel: Poetry's popover content wearing the popover, " \
                                                 "button and calendar restyles"
+      part "astryx-component-date-input-glyph-template", "With live_status: the status glyph of one status, which the field's " \
+                                                         "controller stamps in the glyph's place",
+           states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) },
+                     "data-plain" => "the tooltip variant's glyph for a status with no message" }
 
       # Checks the label and the dates.
       # @api private
@@ -289,7 +323,7 @@ module Community
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id:, label:, label_hidden:, description:, required:, optional:, label_tooltip:, disabled:,
-          status:, status_message:, status_variant:
+          status:, status_message:, status_variant:, live_status:
         )
       end
 
@@ -348,9 +382,11 @@ module Community
       end
 
       # The box: the calendar button, the input, the spinner, the clear
-      # button, then the status glyphs.
+      # button, then the status glyphs; with live_status: each status's
+      # glyph in a template beside the host's.
       def box(toggle_wiring: nil, tip: nil)
-        parts = [ toggle(toggle_wiring), input_tag, spinner, clear_button, status_glyph, entry_glyph ]
+        glyph = status_glyph(status, status_message) if status
+        parts = [ toggle(toggle_wiring), input_tag, spinner, clear_button, glyph, *glyph_templates, entry_glyph ]
         attrs = element_attributes(:box, { "class" => css(:box) })
         attrs = attrs.merge(tip) if tip
         element_tag(:div, safe_join(parts.compact), **attrs)
@@ -385,9 +421,13 @@ module Community
       end
 
       # The field's wiring (id, description, status, required), or, alone,
-      # the id and the element that names it; then described_by:'s ids.
+      # the id and the element that names it; then described_by:'s ids. The
+      # field's seam writes aria-invalid and aria-describedby only on an
+      # inert box: this box's controller keeps them otherwise, for the
+      # host's status and the rejection together.
       def control_attributes
         attrs = labelled_by.present? ? { "id" => id, "aria-labelledby" => labelled_by } : field.control_attributes.dup
+        attrs.delete("data-#{FIELD}-target") unless inert?
         attrs["aria-invalid"] = "true" if attrs["aria-invalid"] || status&.to_sym == :error
         attrs["aria-required"] = "true" if required && !optional
         reason = "#{id}-disabled-reason" if disabled_message?
@@ -420,22 +460,44 @@ module Community
       # The status glyph inside the field: plain beside an attached
       # message, a button that shows the message for the tooltip variant,
       # none for a detached one.
-      def status_glyph
-        return unless status && status_variant.to_sym != :detached
+      def status_glyph(type, message)
+        return if status_variant.to_sym == :detached
 
-        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(status.to_sym)))
-        if status_variant.to_sym == :tooltip && status_message.present?
-          return element_tag(:span, status_tip(glyph), **element_attributes(:status, { "data-status" => status.to_s }))
+        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(type.to_sym)))
+        if status_variant.to_sym == :tooltip && message.present?
+          return element_tag(:span, status_tip(type, glyph, message), **element_attributes(:status, { "data-status" => type.to_s }))
         end
 
-        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => status.to_s, "aria-hidden" => "true" }))
+        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => type.to_s, "aria-hidden" => "true" }))
       end
 
-      def status_tip(glyph)
+      def status_tip(type, glyph, message)
         render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, content_class: "astryx-component-tooltip")) do |tip|
-          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(status.to_sym)) { glyph }
-          status_message
+          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(type.to_sym)) { glyph }
+          message
         end
+      end
+
+      # With live_status: each status's glyph in a template, for the field's
+      # controller to stamp. The tooltip variant's glyph is a button whose
+      # tooltip takes the message the controller writes in; beside it, the
+      # plain glyph for a status with no message.
+      def glyph_templates
+        return [] unless live_status && status_variant.to_sym != :detached
+
+        STATUSES.flat_map do |type|
+          if status_variant.to_sym == :tooltip
+            words = element_tag(:span, type.to_s, "data-astryx-component-field-message" => "")
+            [ glyph_template(type, status_glyph(type, words)), glyph_template(type, status_glyph(type, nil), plain: true) ]
+          else
+            [ glyph_template(type, status_glyph(type, nil)) ]
+          end
+        end
+      end
+
+      def glyph_template(type, glyph, plain: false)
+        attrs = { "data-status" => type.to_s, "data-plain" => ("" if plain) }.compact
+        element_tag(:template, glyph, **element_attributes(:glyph_template, attrs))
       end
 
       # The error glyph a rejected entry shows, unless the message floats

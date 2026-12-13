@@ -1,0 +1,199 @@
+name: astryx-template-editor
+type: registry:block
+title: Page Editor
+description: "Two-pane authoring workspace: a side panel with Blocks and Properties tabs beside a live canvas. Add blocks from the Blocks tab, select one to edit it in Properties and see it render immediately, and reorder blocks with move up and move down."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-panel
+  - astryx-component-layout-content
+  - astryx-component-section
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-center
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-visually-hidden
+  - astryx-component-toolbar
+  - astryx-component-segmented-control
+  - astryx-component-tab-list
+  - astryx-component-list
+  - astryx-component-item
+  - astryx-component-text-input
+  - astryx-component-text-area
+  - astryx-component-selector
+  - astryx-component-table
+  - astryx-component-spinner
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-card
+  - astryx-component-divider
+  - astryx-component-empty-state
+  - astryx-component-dialog
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the page's blocks (in
+  canvas order: Recent Transactions, Syncing State and Trust Notice), the
+  block types with their icons and the properties a new block of each type
+  starts with, at the top of app/views/blocks/_astryx_template_editor.html.erb,
+  and wire Preview and Publish, which read data-astryx-template-editor-command
+  and show their demo toasts ("Demo: <title> would be published here" names
+  the page's title as it is then). Render it inside a box with a height,
+  render "blocks/astryx_template_editor", id: "editor" (unique on the page):
+  it fills that height, as the original fills the window. The page's
+  poetry_toaster(class: "astryx-component-toast astryx-component-button",
+  position: :"bottom-right", limit: 5, hotkey: "F6") shows its toasts. The
+  side panel (320px, a rule on its inline end) holds the title, which a
+  press turns into a field (Enter or leaving it keeps the new title; an
+  empty one keeps the title before), a toolbar of the viewport control
+  (Desktop, Tablet and Phone hold the canvas to 960, 768 and 375px), Preview
+  and Publish, then the Blocks and Properties tabs: Add Block lists the
+  seven types (a press adds one at the end, selects it and shows
+  Properties) and Layers lists the page's blocks, each with Move up, Move
+  down and Delete; Properties shows the selected block's fields (text
+  fields, text areas and selectors from the text-input, text-area and
+  selector ports), and every change redraws that block's card on the canvas
+  at once. A card's press selects its block (a second press clears it) and
+  draws a 2px ring in the primary colour. Every type's card and Layers row
+  is drawn on the server in a <template> and copied in, with ids of its own;
+  a block's words are spans the controller rewrites
+  (data-astryx-template-editor-text), and the Button block draws its nine
+  looks and shows the one its variant and size choose. When the block's own
+  width is 768px or less, a container query makes the panel a header of the
+  title, Edit and Publish over the canvas, and Edit (or a card's press)
+  opens the tabs full screen in the Customize dialog, whose close button,
+  or Escape, returns focus to Edit. Its landmarks are a section's, not a
+  page's: the title is an h2, the headings below it one level deeper, and
+  nothing is role="main" (put the block in your page's main). Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/astryx_template_editor_controller.js
+  (identifier community--astryx-template-editor). From the original's
+  registry/template-editor/page.jsx as @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-editor (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: registry/template-editor/page.jsx as
+     @astryxdesign/cli 0.7.23 ships it. The block is its own size
+     container, so the panel folds at the original's 768px measured on the
+     block, not the window. */
+  .astryx-template-editor {
+    container-type: inline-size;
+    container-name: astryx-template-editor;
+  }
+
+  /* The panel's header: the title over the toolbar. */
+  .astryx-template-editor-head {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+  }
+  .astryx-template-editor .astryx-template-editor-phone-actions {
+    display: none;
+  }
+
+  /* The title is a ghost button that turns it into a field. */
+  .astryx-template-editor-rename {
+    display: inline-block;
+    max-width: 100%;
+    margin-inline: calc(var(--spacing) * -1);
+    padding-inline: calc(var(--spacing) * 1);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: text;
+  }
+  @media (hover: hover) {
+    .astryx-template-editor-rename:hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  .astryx-template-editor-rename:active {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+  .astryx-template-editor-rename:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* The canvas holds to the viewport's width, centred. */
+  .astryx-template-editor-canvas {
+    width: 100%;
+    max-width: 960px;
+    margin-inline: auto;
+  }
+  .astryx-template-editor-canvas[data-viewport="tablet"] {
+    max-width: 768px;
+  }
+  .astryx-template-editor-canvas[data-viewport="phone"] {
+    max-width: 375px;
+  }
+  .astryx-template-editor-card {
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .astryx-template-editor .astryx-template-editor-card[data-selected] {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+  /* The notice's round muted chip. */
+  .astryx-template-editor .astryx-template-editor-chip {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: var(--muted);
+  }
+
+  /* Customize: the original's header row, a 17px level-3 heading beside
+     its 32px close button, both on the panel's edges, since the dialog's
+     padding of 0 reaches its layout's header. */
+  .astryx-template-editor .astryx-template-editor-customize > [data-slot="dialog-header"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(var(--spacing) * 8);
+    margin: 0;
+  }
+  .astryx-template-editor .astryx-template-editor-customize [data-slot="dialog-title"] {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+  }
+  .astryx-template-editor [data-slot="dialog"] > [data-slot="dialog-content"].astryx-template-editor-customize > [data-slot="dialog-close"] {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+
+  /* At 768px or less the panel is the header over the canvas: the title,
+     Edit and Publish; the tabs open in the Customize dialog. */
+  @container astryx-template-editor (max-width: 768px) {
+    .astryx-template-editor [data-slot="astryx-component-layout-middle"] {
+      flex-direction: column;
+    }
+    .astryx-template-editor .astryx-template-editor-panel {
+      width: 100%;
+      border-inline-end: 0;
+    }
+    .astryx-template-editor .astryx-template-editor-home,
+    .astryx-template-editor .astryx-template-editor-head > [data-slot="astryx-component-section"] {
+      display: none;
+    }
+    .astryx-template-editor .astryx-template-editor-head {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--spacing) * 3);
+    }
+    .astryx-template-editor .astryx-template-editor-phone-actions {
+      display: flex;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-editor
+  url: https://astryx.atmeta.com/shadcn/template-editor.json
+  sha256: e40745c8443bb1ed7086219f23222c80f258b34039fcf5ef004368a8f738665f
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

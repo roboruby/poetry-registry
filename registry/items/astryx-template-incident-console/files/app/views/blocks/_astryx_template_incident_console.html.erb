@@ -1,0 +1,307 @@
+<%# poetry:block title="Incident Console" description="An on-call incident queue with an inspector: severity-coded rows grouped by status under a structured search with its result count, a segmented status filter and a declare button in the header, and a resizable detail pane for the chosen incident with its next-step and escalate actions, its metadata and its timeline. On a block 1024px wide or less the pane goes and a row opens the details in a bottom sheet." keywords="incidents, incident response, on-call, ops, sre, triage, queue, tracker, status, severity, inspector, detail pane, power search, filters, segmented control, timeline, resizable, bottom sheet" %>
+<%# Adapted from Astryx's template-incident-console (MIT, Copyright (c)
+    2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.tsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the incidents below
+    with your own, and each demo button's data-action (Declare incident,
+    Escalate) with your own. It fills its container's height: render it in
+    a box that has one. The page's toaster shows its toasts.
+
+    Locals: id (unique on the page; "incident-console" by default). %>
+<%
+  id = local_assigns.fetch(:id, "incident-console")
+
+  # The page's heading, and the words beside it ("3 investigating").
+  title = "Incidents"
+  open_words = "%{count} investigating"
+
+  # The statuses an incident moves through, in the order their groups
+  # stand: the words, the colour of the token, the status the inspector's
+  # next-step button moves an incident to and that button's words.
+  statuses = {
+    "investigating" => { label: "Investigating", color: :red, next: "mitigated", action: "Mark mitigated" },
+    "mitigated" => { label: "Mitigated", color: :yellow, next: "resolved", action: "Resolve" },
+    "resolved" => { label: "Resolved", color: :green, next: "investigating", action: "Reopen" }
+  }
+  # The status filter's choice at load: "all", or one of the statuses.
+  status_filter = "all"
+
+  # The severities: the dot each draws and the words it stands for.
+  severities = {
+    "sev1" => { dot: :error, label: "SEV1" },
+    "sev2" => { dot: :warning, label: "SEV2" },
+    "sev3" => { dot: :neutral, label: "SEV3" }
+  }
+
+  # The incidents, in the order each group lists them, with fixed times so
+  # the page reads the same on every load. selected is the one the
+  # inspector shows at load (nil for none).
+  incidents = [
+    { id: "INC-2417", title: "Checkout API elevated 5xx rate", service: "checkout-api", severity: "sev1", status: "investigating",
+      commander: "Priya Raman", started_at: "2026-06-30T21:14:00Z", impact: "12% of checkout requests failing in us-east",
+      timeline: [ { at: "2026-06-30T21:14:00Z", label: "Incident declared", detail: "Paging monitor: checkout-api 5xx > 5% for 10m" },
+                  { at: "2026-06-30T21:19:00Z", label: "Commander assigned", detail: "Priya Raman took command" },
+                  { at: "2026-06-30T21:31:00Z", label: "Suspect identified", detail: "Deploy 8f31c2 correlates with error onset" } ] },
+    { id: "INC-2416", title: "Search indexing lag above 30 minutes", service: "search-indexer", severity: "sev2", status: "investigating",
+      commander: "Marcus Webb", started_at: "2026-06-30T19:42:00Z", impact: "New listings not searchable; stale results served",
+      timeline: [ { at: "2026-06-30T19:42:00Z", label: "Incident declared", detail: "Indexing lag alarm crossed 30m threshold" },
+                  { at: "2026-06-30T20:05:00Z", label: "Mitigation attempted", detail: "Doubled indexer worker pool; lag still climbing" } ] },
+    { id: "INC-2415", title: "Webhook delivery retries exhausting queue", service: "webhooks", severity: "sev3", status: "investigating",
+      commander: "Ana Duarte", started_at: "2026-06-30T18:20:00Z", impact: "Third-party webhook delivery delayed up to 15m",
+      timeline: [ { at: "2026-06-30T18:20:00Z", label: "Incident declared", detail: "Queue depth alarm on webhook-delivery" } ] },
+    { id: "INC-2414", title: "Payments settlement job stalled", service: "payments", severity: "sev1", status: "mitigated",
+      commander: "Priya Raman", started_at: "2026-06-30T14:03:00Z", impact: "Settlement batch delayed; no customer-visible impact",
+      timeline: [ { at: "2026-06-30T14:03:00Z", label: "Incident declared", detail: "Settlement job heartbeat missed twice" },
+                  { at: "2026-06-30T14:26:00Z", label: "Mitigated", detail: "Job restarted on standby worker; batch draining" } ] },
+    { id: "INC-2413", title: "CDN cache hit ratio degraded in eu-west", service: "edge-cdn", severity: "sev2", status: "mitigated",
+      commander: "Tom Okafor", started_at: "2026-06-30T11:47:00Z", impact: "Origin load 3x baseline; p95 latency +180ms in EU",
+      timeline: [ { at: "2026-06-30T11:47:00Z", label: "Incident declared", detail: "Cache hit ratio dropped below 80%" },
+                  { at: "2026-06-30T12:12:00Z", label: "Mitigated", detail: "Rolled back cache-key config change" } ] },
+    { id: "INC-2412", title: "Login rate limiting misfiring for SSO users", service: "auth", severity: "sev2", status: "resolved",
+      commander: "Ana Duarte", started_at: "2026-06-29T22:31:00Z", impact: "SSO users intermittently blocked at login",
+      timeline: [ { at: "2026-06-29T22:31:00Z", label: "Incident declared", detail: "Support surge: SSO login failures" },
+                  { at: "2026-06-29T23:02:00Z", label: "Mitigated", detail: "Raised limiter threshold for SSO IdP ranges" },
+                  { at: "2026-06-30T09:15:00Z", label: "Resolved", detail: "Limiter keying fixed to per-user; monitors green 8h" } ] },
+    { id: "INC-2411", title: "Notification digests sent twice", service: "notifications", severity: "sev3", status: "resolved",
+      commander: "Marcus Webb", started_at: "2026-06-29T08:12:00Z", impact: "Duplicate daily digest for ~40k users",
+      timeline: [ { at: "2026-06-29T08:12:00Z", label: "Incident declared", detail: "Duplicate-send reports from support" },
+                  { at: "2026-06-29T10:40:00Z", label: "Resolved", detail: "Dedup key restored in scheduler; backfill verified" } ] }
+  ]
+  selected = incidents.first&.dig(:id)
+
+  # The search's fields: a string field searches its text, an enum field
+  # chooses among its values. Each is a key of the incidents above.
+  search_fields = [
+    { key: "title", type: :string, label: "Title" },
+    { key: "service", type: :enum, label: "Service",
+      values: %w[checkout-api search-indexer webhooks payments edge-cdn auth notifications].map { { value: _1, label: _1 } } },
+    { key: "severity", type: :enum, label: "Severity", values: severities.map { |value, look| { value:, label: look[:label] } } },
+    { key: "commander", type: :string, label: "Commander" }
+  ]
+
+  # What each toast says (%{id} is the incident's). The demo ones stand
+  # for an action you wire.
+  declare_toast = "Demo: declaring an incident would open here"
+  escalate_toast = "Demo: escalating %{id} to the next on-call tier would start here"
+
+  # --- the pieces --------------------------------------------------------------
+
+  scope = "astryx-template-incident-console"
+  controller = "community--#{scope}"
+  key = "astryx_template_incident_console"
+  target = ->(name) { { "#{controller}-target": name } }
+  hide = ->(hidden) { hidden ? { hidden: true } : {} }
+  demo = ->(toast) { { action: "#{controller}#toast", "#{key}_toast": toast } }
+  shown = ->(incident) { status_filter == "all" || incident[:status] == status_filter }
+  shown_count = incidents.count { shown.(_1) }
+  open_count = incidents.count { _1[:status] == "investigating" }
+  chosen = incidents.find { _1[:id] == selected }
+
+  # Each field's operators, as the original's config hook builds them: a
+  # string is searched, an enum matched one value or a list of them.
+  operators = {
+    string: %w[contains notContains startsWith notStartsWith endsWith notEndsWith is isNot].map { [ _1.underscore, _1, "string" ] },
+    enum: [ %w[is is enum], %w[is_not isNot enum], %w[is_any_of isAnyOf enum_list], %w[is_none_of isNoneOf enum_list] ]
+  }
+  search_config = { name: "Incidents", fields: search_fields.map do |field|
+    { key: field[:key], label: field[:label], default_operator: operators.fetch(field[:type]).first.first,
+      operators: operators.fetch(field[:type]).map { |op, i18n_key, type| { key: op, i18n_key:, value: { type:, values: field[:values] }.compact } } }
+  end }
+
+  dot = lambda do |incident, pulsing: false|
+    look = severities.fetch(incident[:severity])
+    astryx_component_status_dot(variant: look[:dot], label: look[:label], pulsing:)
+  end
+  token = ->(status, **options) { astryx_component_token(label: statuses.fetch(status)[:label], color: statuses.fetch(status)[:color], size: :sm, **options) }
+  # A piece of the inspector drawn for one status, shown while the
+  # incident is in it.
+  when_status = ->(incident, status) { { **hide.(incident[:status] != status), data: { "#{key}_when_status": status } } }
+
+  # One incident's row in a status's group: drawn in every group, shown in
+  # the one its status names while the filters keep it. The token shows
+  # only beside the inspector; a sev1 dot pulses while it is investigated.
+  row = lambda do |list, incident, status|
+    list.item(label: incident[:title], description: [ incident[:id], incident[:service], incident[:impact] ].join(" · "),
+              button: { data: { action: "#{controller}#select", "#{key}_incident": incident[:id] } },
+              selected: incident[:id] == selected, **hide.(incident[:status] != status || !shown.(incident)),
+              data: { "#{key}_row": incident[:id], "#{key}_status": status }) do |item|
+      item.with_start_content { dot.(incident, pulsing: incident[:severity] == "sev1" && status == "investigating") }
+      item.with_end_content do
+        astryx_component_h_stack(gap: 3, v_align: :center) do
+          safe_join([ token.(status, class: "#{scope}-row-token"),
+                      astryx_component_timestamp(value: incident[:started_at], time_format: :date_time, color: :secondary) ])
+        end
+      end
+      nil
+    end
+  end
+
+  # A status's group: its band of words and count over its rows, hidden
+  # while none of them is shown.
+  group = lambda do |status, look|
+    count = incidents.count { _1[:status] == status && shown.(_1) }
+    astryx_component_v_stack(gap: 0, **hide.(count.zero?), data: { "#{key}_group": status }) do
+      safe_join([
+        astryx_component_h_stack(gap: 2, v_align: :center, padding_block: 2, padding_inline: 3, class: "bg-muted") do
+          safe_join([ astryx_component_text(type: :label, color: :secondary) { look[:label] },
+                      astryx_component_text(type: :supporting, color: :secondary, data: { "#{key}_count": "" }) { count.to_s } ])
+        end,
+        astryx_component_list(density: :compact, dividers: true, aria: { label: look[:label] }) do |list|
+          safe_join(incidents.map { |incident| row.(list, incident, status) })
+        end
+      ])
+    end
+  end
+
+  metadata_rows = lambda do |list, incident|
+    safe_join([
+      list.item(label: "Service") { incident[:service] },
+      list.item(label: "Severity") { severities.fetch(incident[:severity])[:label] },
+      list.item(label: "Commander") { incident[:commander] },
+      list.item(label: "Started") { astryx_component_timestamp(value: incident[:started_at], time_format: :date_time) },
+      list.item(label: "Impact") { incident[:impact] }
+    ])
+  end
+  timeline_rows = lambda do |list, incident|
+    safe_join(incident[:timeline].map do |event|
+      list.item(label: event[:label], description: event[:detail]) do |item|
+        item.with_end_content { astryx_component_timestamp(value: event[:at], time_format: :time, color: :secondary) }
+        nil
+      end
+    end)
+  end
+
+  # One incident's details: its dot, id and status, its title, the
+  # next-step and escalate buttons, its metadata and its timeline. Every
+  # incident's is drawn; the chosen one shows.
+  inspector = lambda do |incident|
+    astryx_component_v_stack(gap: 4, **hide.(incident[:id] != selected), data: { "#{key}_inspector": incident[:id] }) do
+      safe_join([
+        astryx_component_v_stack(gap: 2) do
+          safe_join([
+            astryx_component_h_stack(gap: 2, v_align: :center) do
+              safe_join([ dot.(incident), astryx_component_text(type: :supporting, color: :secondary) { incident[:id] },
+                          safe_join(statuses.keys.map { |status| token.(status, **when_status.(incident, status)) }) ])
+            end,
+            astryx_component_heading(level: 2, tabindex: -1, data: { "#{key}_heading": "" }) { incident[:title] }
+          ])
+        end,
+        astryx_component_h_stack(gap: 2) do
+          safe_join([
+            poetry_button(variant: :secondary, size: :sm, data: { action: "#{controller}#advance", "#{key}_incident": incident[:id] }) do
+              safe_join(statuses.map { |status, look| tag.span(look[:action], **when_status.(incident, status)) })
+            end,
+            poetry_button(variant: :secondary, size: :sm, data: demo.("escalate-#{incident[:id]}")) { "Escalate" }
+          ])
+        end,
+        poetry_separator(decorative: false),
+        astryx_component_metadata_list(label_width: 96) { |list| metadata_rows.(list, incident) },
+        poetry_separator(decorative: false),
+        astryx_component_v_stack(gap: 2) do
+          safe_join([ astryx_component_heading(level: 3) { "Timeline" },
+                      astryx_component_list(density: :compact, aria: { label: "Timeline" }) { |list| timeline_rows.(list, incident) } ])
+        end
+      ])
+    end
+  end
+
+  toasts = { "declare" => declare_toast, **incidents.to_h { [ "escalate-#{_1[:id]}", format(escalate_toast, id: _1[:id]) ] } }
+
+  # What the controller reads: each incident's searchable fields and
+  # status, the one chosen, the status filter, each status's next, and the
+  # words it writes.
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-incidents-value": incidents.map { _1.slice(:id, :title, :service, :severity, :commander, :status) }.to_json,
+    "#{controller}-selected-value": selected.to_s,
+    "#{controller}-status-value": status_filter,
+    "#{controller}-next-value": statuses.transform_values { _1[:next] }.to_json,
+    "#{controller}-words-value": { open: open_words, result: "%{count} result", results: "%{count} results" }.to_json
+  }
+  actions = [
+    "poetry:toggle-group:change->#{controller}#choose",
+    "community--astryx-component-power-search:change->#{controller}#search",
+    "turbo:morph-element->#{controller}#morphed"
+  ].join(" ")
+%>
+<%= tag.div(class: "#{scope} astryx-component-button astryx-component-icon astryx-component-divider astryx-component-empty-state astryx-component-bottom-sheet flex h-full w-full min-w-0 flex-col",
+            data: { slot: scope, controller:, action: actions, **values }) do %>
+  <%= astryx_component_layout(height: :fill) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(divider: true) do %>
+        <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap) do %>
+          <%= astryx_component_stack_item(size: :fill) do %>
+            <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+              <%= astryx_component_heading(level: 1) { title } %>
+              <%= astryx_component_text(type: :supporting, color: :secondary, data: target.("open")) { format(open_words, count: open_count) } %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_segmented_control(id: "#{id}-status", label: "Filter by status", value: status_filter, size: :sm,
+                                                 data: { "#{key}_filter": "status" }) do |control| %>
+            <% control.item(value: "all", label: "All") %>
+            <% statuses.each { |status, look| control.item(value: status, label: look[:label]) } %>
+          <% end %>
+          <%= poetry_button(variant: :secondary, size: :sm, data: demo.("declare")) do |button| %>
+            <% button.with_leading { poetry_icon(name: :plus) } %>
+            Declare incident
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%# The search over the incident rows, grouped by status. %>
+    <%= astryx_component_layout_content(padding: 0) do %>
+      <%= astryx_component_v_stack(gap: 0, class: "h-full min-h-0") do %>
+        <%= astryx_component_h_stack(padding: 3) do %>
+          <%= astryx_component_stack_item(size: :fill) do %>
+            <%= astryx_component_power_search(id: "#{id}-search", config: search_config, placeholder: "Search incidents...", result_count: shown_count) %>
+          <% end %>
+        <% end %>
+        <%= astryx_component_stack_item(size: :fill, scrollable: true, label: title) do %>
+          <%= safe_join(statuses.map { |status, look| group.(status, look) }) %>
+          <%= poetry_empty(**hide.(shown_count.positive?), data: target.("empty")) do |empty| %>
+            <% empty.with_media { poetry_icon(name: :"bell-ring", class: "astryx-component-icon-lg") } %>
+            <% empty.with_title { "No matching incidents" } %>
+            <% empty.with_description { "Adjust the status filter or clear search filters." } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%# The inspector for the chosen incident, sized by its handle: beside
+        the rows on a block wider than 1024px, in the bottom sheet below
+        it on a narrower one. %>
+    <% layout.with_end do %>
+      <%= astryx_component_resize_handle(controls: "#{id}-inspector", id: "#{id}-inspector-handle", default_size: 380, min_size: 320, max_size: 480,
+                                         reversed: true, divider: true, always_visible: false, label: "Resize inspector", class: "#{scope}-handle") %>
+      <%= astryx_component_layout_panel(id: "#{id}-inspector", padding: 4, role: "complementary", label: "Incident details",
+                                        class: "#{scope}-panel", data: target.("panel")) do %>
+        <%= tag.div(data: target.("home")) do %>
+          <%= tag.div(data: target.("inspectors")) do %>
+            <%= safe_join(incidents.map { |incident| inspector.(incident) }) %>
+            <%= poetry_empty(class: "astryx-component-empty-state-compact", **hide.(chosen.present?), data: target.("unselected")) do |empty| %>
+              <% empty.with_media { poetry_icon(name: :"bell-ring", class: "astryx-component-icon-lg") } %>
+              <% empty.with_title { "No incident selected" } %>
+              <% empty.with_description { "Select an incident to see details and timeline." } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The bottom sheet a row opens on a narrow block, named by the
+      incident's title; the inspector moves into it while it is open. %>
+  <%= poetry_drawer(show_swipe_handle: true, class: "astryx-component-bottom-sheet-padding-4 #{scope}-sheet", data: target.("sheet")) do |drawer| %>
+    <% drawer.with_title { tag.span(chosen&.dig(:title), data: target.("sheetTitle")) } %>
+    <%= tag.div("", data: target.("sheetBody")) %>
+  <% end %>
+
+  <% toasts.each do |name, words| %>
+    <%= tag.template(id: "#{id}-toast-#{name}") do %>
+      <%= poetry_toast(data: { "#{key}_toast_key": "#{id}-#{name}" }) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -197,6 +197,28 @@ expect("a detached warning shows under the field with its glyph, none in the box
     count("#{message.call("detached")} [data-slot='astryx-component-field-status-icon']") == 1
 end
 
+# The tooltip variant's glyph button draws its glyph as the attached glyph
+# is drawn: in the status colour, 20px, at rest and hovered.
+status_colour = lambda do |type|
+  css = { "error" => "var(--destructive)", "warning" => "var(--warning-strong, var(--warning))", "success" => "var(--success-strong, var(--success))" }.fetch(type)
+  js(%((() => { const probe = document.createElement("span"); probe.style.color = #{css.to_json}; document.body.append(probe); const colour = getComputedStyle(probe).color; probe.remove(); return colour; })()))
+end
+glyph_drawn = lambda do |name, type|
+  selector = "#{root.call(name)} [data-slot='astryx-component-text-input-status'] button"
+  drawn = js(%((() => { const button = document.querySelector(#{selector.to_json}); const svg = button?.querySelector("svg"); if (!svg) return null; const box = svg.getBoundingClientRect(); return { button: getComputedStyle(button).color, svg: getComputedStyle(svg).color, width: box.width, height: box.height }; })()))
+  wanted = status_colour.call(type)
+  !drawn.nil? && drawn["button"] == wanted && drawn["svg"] == wanted && drawn["width"].round(1) == 20 && drawn["height"].round(1) == 20
+end
+reach.call("tooltip")
+expect("the server's tooltip-variant warning glyph is the warning colour at 20px") { soon.call { glyph_drawn.call("tooltip", "warning") } }
+%w[error warning success].each do |type|
+  live.call("tooltip", type, "The key is #{type}.")
+  expect("a tooltip-variant #{type} glyph is the #{type} colour at 20px, at rest and hovered") do
+    soon.call { glyphs.call("tooltip") == [ type ] && glyph_drawn.call("tooltip", type) } &&
+      (hover("#{root.call("tooltip")} [data-slot='astryx-component-text-input-status'] button"); sleep 0.3; glyph_drawn.call("tooltip", type))
+  end
+end
+
 # Tooltip: the glyph is a button whose tooltip shows the message.
 tip = "#{root.call("tooltip")} [data-slot='astryx-component-text-input-status'] button"
 live.call("tooltip", "error", "This key was revoked.")

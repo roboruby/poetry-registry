@@ -63,7 +63,30 @@ docs: >-
   renders the box alone, with no label, description or status round it and
   no message of its own (a rejection still sets aria-invalid, the error edge
   and the glyph, is announced and dispatches entry-error), and described_by:
-  adds ids to the input's aria-describedby. Width
+  adds ids to the input's aria-describedby. live_status: true lets a host's
+  script set the status in the browser: it writes
+  data-community--astryx-component-field-status-value ("error", "warning",
+  "success" or "") and data-community--astryx-component-field-message-value
+  on the field's root (the element with data-slot="field" round the box),
+  and the edge, the status glyph in the box (the tooltip variant's glyph
+  button with the message in its tooltip, or the plain glyph for a status
+  with no message), the message box, aria-invalid and aria-describedby all
+  follow, as astryx-component-field's live_status: describes; the box
+  renders each status's glyph in a <template> for it. The written status
+  meets a rejection as the original's does for a caller that hears its
+  rejections (a host writing the status listens to entry-error and may word
+  them): the rejection's own message shows in place of a warning, a success
+  or an error with no message, a host's error with a message shows in place
+  of the rejection's (data-own-error on the root says which shows), the
+  input stays aria-invalid and the edge red while either is an error, and
+  when the rejection ends the host's status shows again (or, when the host
+  clears its status under a rejection, the rejection's does). Without
+  live_status: a server's status never wins over a rejection, as the
+  original's never does for a caller with no onEntryErrorChange. With
+  labelled_by:, live_status: true says the field that composes the box is
+  live: the box carries its edge, glyph and glyph templates for that
+  field's controller and reads its status (astryx-component-date-time-input
+  passes it). Width
   is a class on a wrapper (w-80); the box is at least 180px wide. The words
   are looked up under community.astryx_component_date_input (placeholder,
   dialog, open, close, clear with %{label}, clear_tip, invalid, nonexistent,
@@ -268,8 +291,16 @@ css: |
     [data-slot="astryx-component-date-input-entry-glyph"] { color: var(--destructive); }
     [data-slot="astryx-component-date-input-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
     [data-slot="astryx-component-date-input-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
-    .astryx-component-date-input:not([data-rejected]) [data-slot="astryx-component-date-input-entry-glyph"],
-    .astryx-component-date-input[data-rejected] [data-slot="astryx-component-date-input-status"] {
+    .astryx-component-date-input:not([data-own-error]) [data-slot="astryx-component-date-input-entry-glyph"],
+    .astryx-component-date-input[data-own-error] [data-slot="astryx-component-date-input-status"] {
+      display: none;
+    }
+
+    /* A rejection's own message takes the host's status's place under the
+       field; a host's error with a message that wins over it keeps its
+       place (data-own-error says which shows). */
+    [data-slot="astryx-component-field-control"]:has(> .astryx-component-date-input[data-own-error]) > [data-slot="astryx-component-field-status"]:not([data-entry-error]),
+    .astryx-component-field:has(> .astryx-component-date-input[data-own-error]) > [data-slot="astryx-component-field-status"]:not([data-entry-error]) {
       display: none;
     }
 
@@ -307,6 +338,9 @@ css: |
   }
   .astryx-component-date-input [data-slot="astryx-component-date-input-status"] button {
     border-radius: 9999px;
+    color: inherit;
+  }
+  .astryx-component-date-input [data-slot="astryx-component-date-input-status"] button:is(:hover, :active) {
     color: inherit;
   }
   .astryx-component-date-input [data-slot="astryx-component-date-input-clear"] button svg {

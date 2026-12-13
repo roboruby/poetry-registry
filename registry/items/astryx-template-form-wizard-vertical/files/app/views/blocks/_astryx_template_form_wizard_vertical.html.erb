@@ -1,0 +1,535 @@
+<%# poetry:block title="Vertical Wizard" description="A publish-audiobook flow in five steps beside a vertical stepper rail that names and explains each step, one step's form shown at a time, a guidance panel whose tips follow the focused field, and Back and Continue pinned in the footer. Continue checks the step and sends focus to the first field in error; the rail flags a broken step; as the block narrows the tips go first and the rail turns into a horizontal stepper in the header." keywords="wizard, multi-step form, vertical stepper, side rail, publishing flow, form validation, field guidance, file upload, review step" %>
+<%# Adapted from Astryx's template-form-wizard-vertical (MIT, Copyright (c)
+    2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.tsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the steps, the tips,
+    the answers, the lists, the chapters and the words below with your own,
+    and point submit_url at the route the form posts to. The review rows,
+    the tips and every message are derived from the fields on each change.
+    It fills its container's height: render it in a box that has one.
+
+    Locals: id (unique on the page; "audiobook" by default). %>
+<%
+  id = local_assigns.fetch(:id, "audiobook")
+
+  # Where the form posts once Submit for review passes every step's
+  # checks. While it is nil, Submit for review shows the demo toast, as the
+  # original does without a backend.
+  submit_url = nil
+
+  # The steps, each named and explained in the rail. help: is what the tips
+  # panel shows while no field with tips of its own holds focus.
+  steps = [
+    { label: "Author profile", description: "Create the profile readers see on your books.",
+      help: [ "Shared across every book you publish.", "Edits here reach titles already on sale.", "Readers see this before they see the book." ] },
+    { label: "Book details", description: "Add the metadata that helps readers discover the book.",
+      help: [ "Everything here feeds search and the store page.", "The cover and title are judged first.", "All of it stays editable after publishing." ] },
+    { label: "Distribution", description: "Choose where, when, and at what price the book goes on sale.",
+      help: [ "Territory and price take effect at release.", "Moving a date earlier needs a fresh review.", "Pre-orders open once the book clears review." ] },
+    { label: "Payouts and agreements", description: "Link a payout account and accept the publishing terms.",
+      help: [ "Royalties accrue from the release date.", "They pay out only once an account is linked.", "Linking late delays the money, never loses it." ] },
+    { label: "Finalize and submit", description: "Confirm the audio is ready and send the book for review.",
+      help: [ "Nothing is final until you submit.", "Metadata stays editable during review.", "Replacing the audio restarts the queue." ] }
+  ]
+
+  # The flow opens mid-stride on Book details, with Author profile already
+  # checked and passing.
+  start_step = 1
+  checked_steps = [ 0 ]
+
+  # The tips for the field that holds focus, by the field's id after
+  # "<id>-". The cover and the two multi-selectors have none, so they fall
+  # back to the step's own, as in the original.
+  field_help = {
+    "author-name" => [ "Shown on the book page and in search results.", "Use the name readers already know you by." ],
+    "pen-name" => [ "Replaces your display name everywhere readers look.", "Your legal name stays on the payout account." ],
+    "bio" => [ "The first sentence shows in search before readers expand it.", "Lead with what you write, not where you studied." ],
+    "title" => [ "Matched against reader searches exactly as typed.", "Leave series and volume out — they have their own fields." ],
+    "subtitle" => [ "Optional, and set in smaller type beneath the title.", "Good for a hook, poor for a second title." ],
+    "edition" => [ "Only needed if an earlier edition is already in the store.", "Editions are listed together rather than competing." ],
+    "language" => [ "The language of the audio, not of this form.", "Decides which regional stores list the book." ],
+    "series" => [ "Books sharing a name are grouped and recommended in order.", "The name has to match earlier books exactly." ],
+    "blurb" => [ "Readers see the first two lines before a \"more\" link.", "The hook has to land early." ],
+    "series-number" => [ "Sets the reading order within the series.", "Readers of an earlier book are offered the next number." ],
+    "release-date" => [ "Review takes up to five business days, so leave room.", "Pre-orders open as soon as the book clears review." ],
+    "price" => [ "Set before local tax and store adjustments.", "Some territories will show a slightly different number." ],
+    "stripe" => [ "Payouts run monthly, about 60 days after the month of sale.", "You can link the account after submitting." ],
+    "confirm" => [ "Confirming locks the audio for review.", "Metadata stays editable; new audio restarts the queue." ]
+  }
+
+  languages = [
+    { value: "en", label: "English" }, { value: "es", label: "Spanish" }, { value: "fr", label: "French" },
+    { value: "de", label: "German" }, { value: "pt", label: "Portuguese" }, { value: "ja", label: "Japanese" }
+  ]
+  categories = [
+    { value: "mystery", label: "Mystery & Thriller" }, { value: "literary", label: "Literary Fiction" },
+    { value: "scifi", label: "Science Fiction" }, { value: "romance", label: "Romance" }, { value: "history", label: "History" },
+    { value: "biography", label: "Biography & Memoir" }, { value: "business", label: "Business" }, { value: "selfhelp", label: "Self-help" }
+  ]
+  territories = [
+    { value: "us", label: "United States" }, { value: "ca", label: "Canada" }, { value: "uk", label: "United Kingdom" },
+    { value: "eu", label: "European Union" }, { value: "au", label: "Australia & New Zealand" }, { value: "jp", label: "Japan" }
+  ]
+  currencies = [ { value: "usd", label: "USD — US Dollar" }, { value: "eur", label: "EUR — Euro" }, { value: "gbp", label: "GBP — British Pound" } ]
+  scopes = [
+    { value: "worldwide", label: "Worldwide", description: "Available everywhere the store operates." },
+    { value: "selected", label: "Selected territories", description: "Useful when print or audio rights are already licensed elsewhere." },
+    { value: "exclusive", label: "Exclusive to this store", description: "Higher revenue share, but the book cannot be sold elsewhere for 12 months." }
+  ]
+  sales_models = [
+    { value: "purchase", label: "Purchase", description: "Readers buy the book outright at your list price." },
+    { value: "subscription", label: "Subscription", description: "Included in the subscription catalog; you earn per minute listened." },
+    { value: "both", label: "Both", description: "Available to buy and included in the subscription catalog." }
+  ]
+  agreements = [
+    { value: "distribution", label: "Distribution Agreement",
+      description: "Grants non-exclusive rights to distribute in the territories you selected." },
+    { value: "content", label: "Content Policy",
+      description: "Confirms the recording is yours to publish and meets the content guidelines." },
+    { value: "tax", label: "Tax certification (W-9 / W-8BEN)", description: "Required before the first payout can be released." }
+  ]
+  chapters = [
+    { title: "Prologue — The Last Train", duration: "11:04" }, { title: "1. What Margot Knew", duration: "38:22" },
+    { title: "2. The Second Letter", duration: "41:15" }, { title: "3. Aldergate", duration: "35:48" },
+    { title: "4. A Very Ordinary Tuesday", duration: "44:03" }, { title: "Epilogue", duration: "09:37" }
+  ]
+  total_runtime = "3 h 20 m"
+
+  # The cover art the draft already has: the original's placeholder, drawn
+  # inline so nothing loads. Put the draft's own picture here.
+  cover_src = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+
+  # The limits the checks hold the fields to.
+  rules = { min_bio: 40, min_description: 120, max_categories: 3, min_price: 0.99, max_price: 99 }
+
+  # The answers at load.
+  answers = {
+    author_name: "Imogen Hale", pen_name: "",
+    bio: "Imogen Hale writes quiet thrillers about people who notice too much. She lives in Bristol with a badly behaved lurcher.",
+    website: "imogenhale.co.uk",
+    title: "Words She Never Said", subtitle: "", edition: "", series: "The Aldergate Files", series_number: 2, cover: true,
+    blurb: "When a retired stenographer starts receiving transcripts of conversations she never had, the only person who " \
+           "believes her is the detective who put her husband away.",
+    language: "en", categories: %w[mystery literary],
+    scope: "worldwide", territories: %w[us uk eu], release_date: "2026-10-06", price: 18.99, sales_model: "both",
+    explicit: false, lending: true,
+    stripe_linked: false, currency: "usd", agreements: [],
+    confirmed: false
+  }
+
+  # Everything the controller writes, %{...} filled in the browser.
+  words = {
+    note: "Fields marked required must be filled before you can continue.",
+    author_name: "Enter the name readers should see.",
+    bio: "Write at least a sentence or two — 40 characters minimum.",
+    title: "Enter the title as it should appear in the store.",
+    cover: "A book cannot go on sale without cover art.",
+    blurb: "Descriptions need at least %{min} characters. %{left} to go.",
+    categories_none: "Pick at least one category.",
+    categories_many: "Pick at most %{max} categories.",
+    series_number: "Books in a series are numbered from 1.",
+    territories: "Choose at least one territory.",
+    release_date: "Pick a release date.",
+    price: "List price must be between $0.99 and $99.00.",
+    stripe: "Link a Stripe account to receive payouts.",
+    agreements: "Accept the %{names} to continue.",
+    confirm: "Confirm the audio is final before submitting.",
+    continue: "Continue",
+    submit: "Submit for review",
+    cover_alt: "Current cover art for %{title}",
+    cover_alt_blank: "this book",
+    drop_replace: "Drop a new cover, or click to browse",
+    drop_first: "Drop a cover here, or click to browse",
+    linked: "Linked",
+    not_linked: "Not linked",
+    linked_note: "Payouts go to Imogen Hale · **** 4417, on the 15th of each month.",
+    not_linked_note: "Royalties are held until an account is linked. Linking takes about two minutes.",
+    blank: "—",
+    standalone: "Standalone",
+    series_book: "%{series}, book %{number}",
+    worldwide: "Worldwide",
+    exclusive: "Exclusive, 12 months",
+    territory_count: "%{count} territories",
+    explicit: "Explicit content",
+    none: "None",
+    lending: "Allowed",
+    no_lending: "Not allowed",
+    price_value: "%{price} %{currency}"
+  }
+
+  # What each toast says. They stand for the calls you wire.
+  toasts = {
+    cancel: "Demo: leaving the audiobook flow would return you to the app here",
+    save: "Demo: the draft would be saved here",
+    crop: "Demo: the cover crop would open here",
+    preview: "Demo: the device preview would open here",
+    submit: "Demo: your audiobook would be submitted for review here"
+  }
+
+  # --- the figures at load, as the controller reckons them -----------------
+
+  usd = ->(amount) { "$#{format("%.2f", amount)}" }
+  title_now = answers[:title].strip
+  series_now = answers[:series].strip
+  currency_code = currencies.find { _1[:value] == answers[:currency] }[:label].split(" — ").first.downcase
+  chosen_categories = categories.select { answers[:categories].include?(_1[:value]) }.map { _1[:label] }
+  review = [
+    [ "title", "Title", :"book-open", title_now.presence || words[:blank] ],
+    [ "author", "Author", :user, answers[:pen_name].strip.presence || answers[:author_name].strip.presence || words[:blank] ],
+    [ "series", "Series", :layers,
+      series_now.present? ? words[:series_book] % { series: series_now, number: answers[:series_number] } : words[:standalone] ],
+    [ "language", "Language", :languages, languages.find { _1[:value] == answers[:language] }&.dig(:label) || answers[:language] ],
+    [ "categories", "Categories", :tag, chosen_categories.empty? ? words[:blank] : chosen_categories.join(", ") ],
+    [ "availability", "Availability", :globe,
+      { "worldwide" => words[:worldwide], "exclusive" => words[:exclusive] }[answers[:scope]] ||
+        words[:territory_count] % { count: answers[:territories].size } ],
+    [ "release", "Release date", :calendar, answers[:release_date].presence || words[:blank] ],
+    [ "price", "List price", :"circle-dollar-sign", words[:price_value] % { price: usd.(answers[:price]), currency: currency_code } ],
+    [ "advisory", "Advisory", :"triangle-alert", answers[:explicit] ? words[:explicit] : words[:none] ],
+    [ "lending", "Library lending", :landmark, answers[:lending] ? words[:lending] : words[:no_lending] ]
+  ]
+
+  controller = "community--astryx-template-form-wizard-vertical"
+  mark = ->(name, value = "") { { "astryx-template-form-wizard-vertical-#{name}": value } }
+  figure = ->(name, words_now) { tag.span(words_now, data: mark.("figure", name)) }
+  action = ->(name) { { action: "#{controller}##{name}" } }
+
+  # --- the parts built from the data ---------------------------------------
+
+  # A step's indicator is its number throughout; a step in error shows the
+  # warning glyph instead, so colour is not the only mark of the problem.
+  warning_glyph = poetry_icon(name: :"triangle-alert", class: "astryx-component-icon-sm")
+  fill_steps = lambda do |stepper, descriptions:, status: nil|
+    steps.each do |step|
+      stepper.step(label: step[:label], description: (step[:description] if descriptions), status:,
+                   indicator: status == :error ? warning_glyph : :number)
+    end
+    nil
+  end
+
+  item_rows = lambda do |list, rows|
+    safe_join(rows.map { |row| list.item(label: row[:label], value: row[:value], description: row[:description]) })
+  end
+
+  step_heading = lambda do |step|
+    astryx_component_v_stack(gap: 1) do
+      safe_join([
+        astryx_component_heading(level: 1) { step[:label] },
+        astryx_component_text(type: :body, color: :secondary) { step[:description] },
+        astryx_component_text(type: :supporting, color: :secondary) { words[:note] }
+      ])
+    end
+  end
+  panel = ->(index, &body) { astryx_component_v_stack(gap: 6, hidden: index != start_step, data: mark.("panel", index), &body) }
+  pair = ->(&body) { astryx_component_form_layout(direction: :horizontal, default_optionality: :optional, class: "astryx-template-form-wizard-vertical-pair", &body) }
+
+  tip_rows = lambda do |list|
+    tips = steps[start_step][:help]
+    safe_join(Array.new(3) do |index|
+      list.item(label: tips[index].to_s, hidden: tips[index].nil?, data: mark.("tip-row", index)) do
+        astryx_component_text(type: :body, color: :secondary) { figure.("tip-#{index}", tips[index].to_s) }
+      end
+    end)
+  end
+
+  review_rows = lambda do |list|
+    review.each { |key, label, icon, value| list.item(label:, icon:) { figure.("review-#{key}", value) } }
+    nil
+  end
+
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-step-value": start_step,
+    "#{controller}-checked-value": checked_steps.to_json,
+    "#{controller}-steps-value": steps.map { _1.slice(:label, :help) }.to_json,
+    "#{controller}-help-value": field_help.to_json,
+    "#{controller}-rules-value": rules.to_json,
+    "#{controller}-languages-value": languages.to_h { [ _1[:value], _1[:label] ] }.to_json,
+    "#{controller}-categories-value": categories.map { _1.slice(:value, :label) }.to_json,
+    "#{controller}-currencies-value": currencies.to_h { [ _1[:value], _1[:label] ] }.to_json,
+    "#{controller}-agreements-value": agreements.map { _1.slice(:value, :label) }.to_json,
+    "#{controller}-sales-models-value": sales_models.to_h { [ _1[:value], _1[:description] ] }.to_json,
+    "#{controller}-words-value": words.to_json,
+    "#{controller}-posts-value": submit_url.present?
+  }
+  actions = [
+    "input->#{controller}#edited", "change->#{controller}#edited",
+    "community--astryx-component-multi-selector:change->#{controller}#edited",
+    "community--astryx-component-file-input:change->#{controller}#coverChosen",
+    "poetry:toggle-group:change->#{controller}#salesModel",
+    "community--astryx-component-stepper:step-click->#{controller}#stepClick"
+  ].join(" ")
+%>
+<%= tag.div(class: "astryx-template-form-wizard-vertical astryx-component-button astryx-component-card astryx-component-aspect-ratio " \
+                   "astryx-component-divider astryx-component-icon flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-form-wizard-vertical", controller:, action: actions, **mark.("has-cover", answers[:cover]), **values }) do %>
+  <%= astryx_component_layout(height: :fill, padding: 4) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(divider: true) do %>
+        <%= astryx_component_v_stack(gap: 4) do %>
+          <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap) do %>
+            <%# The flow, not the book: the book's title is a field on Book details. %>
+            <%= astryx_component_stack_item(size: :fill) do %>
+              <%= astryx_component_text(type: :label) { "Publish audiobook" } %>
+            <% end %>
+            <%= poetry_button(variant: :ghost, data: action.(:cancel)) { "Cancel" } %>
+            <%= poetry_button(variant: :secondary, data: action.(:save)) { "Save & exit" } %>
+          <% end %>
+          <%# The rail's steps again, across the header, while the block is too narrow for the rail. %>
+          <%= tag.div(class: "astryx-template-form-wizard-vertical-header-steps") do %>
+            <%= astryx_component_stepper(id: "#{id}-steps", active_step: start_step, label: "Publishing progress", clickable: true) do |stepper| %>
+              <% fill_steps.(stepper, descriptions: false) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% layout.with_start do %>
+      <%= astryx_component_layout_panel(width: 300, class: "astryx-template-form-wizard-vertical-rail") do %>
+        <%= astryx_component_stepper(id: "#{id}-rail", active_step: start_step, orientation: :vertical, label: "Publishing progress",
+                                     clickable: true) do |stepper| %>
+          <% fill_steps.(stepper, descriptions: true) %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%# Not a live region: the tips change on every focus move, so the panel is a landmark to reach on demand. %>
+    <% layout.with_end do %>
+      <%= astryx_component_layout_panel(width: 300, role: "complementary", label: "Field guidance", class: "astryx-template-form-wizard-vertical-tips") do %>
+        <%= astryx_component_v_stack(gap: 3) do %>
+          <%= astryx_component_heading(level: 5, accessibility_level: 2) { "Helpful tips" } %>
+          <%= astryx_component_list(list_style: :disc, density: :compact) { |list| tip_rows.(list) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content do %>
+      <%= astryx_component_center(axis: :horizontal) do %>
+        <%= form_with(url: submit_url || "#", method: :post, class: "w-full max-w-[640px]", html: { novalidate: true },
+                      data: { "#{controller}-target": "form",
+                              action: "submit->#{controller}#submit focusin->#{controller}#focused focusout->#{controller}#blurred" }) do %>
+          <%= panel.(0) do %>
+            <%= step_heading.(steps[0]) %>
+            <%= astryx_component_form_layout(default_optionality: :optional) do %>
+              <%= astryx_component_text_input(id: "#{id}-author-name", name: "audiobook[author_name]", label: "Display name", required: true,
+                                              value: answers[:author_name], description: "The name shown on the book page and in search results.",
+                                              live_status: true) %>
+              <%= astryx_component_text_input(id: "#{id}-pen-name", name: "audiobook[pen_name]", label: "Pen name", value: answers[:pen_name],
+                                              placeholder: "Used instead of your display name on this book") %>
+              <%= astryx_component_text_area(id: "#{id}-bio", name: "audiobook[bio]", label: "Author bio", required: true, rows: 4, max_length: 600,
+                                             value: answers[:bio], description: "Shown on your author page. Two or three sentences is plenty.",
+                                             live_status: true) %>
+              <%= astryx_component_text_input(id: "#{id}-website", name: "audiobook[website]", label: "Website", value: answers[:website],
+                                              placeholder: "example.com") %>
+            <% end %>
+          <% end %>
+
+          <%= panel.(1) do %>
+            <%= step_heading.(steps[1]) %>
+            <%= astryx_component_form_layout(default_optionality: :optional) do %>
+              <%= astryx_component_text_input(id: "#{id}-title", name: "audiobook[title]", label: "Book title", required: true, value: answers[:title],
+                                              description: "Enter the title exactly as it should appear in the store.", live_status: true) %>
+              <%# One field round the preview and the control that changes it. The draft already has art, so the
+                  required rule reads whether a cover is kept, not the file input alone. %>
+              <%= astryx_component_field(id: "#{id}-cover-art", label: "Cover image", group: true, required: true,
+                                         description: "1200 × 1800 px or larger, JPG or PNG, under 5 MB.", status_variant: :detached,
+                                         live_status: true) do |field| %>
+                <%= astryx_component_h_stack(gap: 4, v_align: :start, wrap: :wrap, role: "group",
+                                             **field.control_attributes.except("aria-required").transform_keys(&:to_sym)) do %>
+                  <%= tag.div(hidden: !answers[:cover], data: mark.("cover-card")) do %>
+                    <%= poetry_card(class: "astryx-component-card-padding-0 w-[140px]") do %>
+                      <%= poetry_aspect_ratio(ratio: "2/3", class: "astryx-component-aspect-ratio-cover") do %>
+                        <%= tag.img(src: cover_src, alt: words[:cover_alt] % { title: title_now.presence || words[:cover_alt_blank] },
+                                    data: mark.("cover-image")) %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                  <%= astryx_component_stack_item(size: :fill, class: "astryx-template-form-wizard-vertical-cover-column") do %>
+                    <%= astryx_component_v_stack(gap: 3) do %>
+                      <%= hidden_field_tag("audiobook[keep_cover]", answers[:cover] ? "1" : "0", id: "#{id}-keep-cover") %>
+                      <%= astryx_component_file_input(id: "#{id}-cover", name: "audiobook[cover]", label: "Cover image", label_hidden: true,
+                                                      mode: :dropzone, accept: "image/png,image/jpeg", max_size: 5 * 1024 * 1024,
+                                                      placeholder: answers[:cover] ? words[:drop_replace] : words[:drop_first]) %>
+                      <%= astryx_component_h_stack(gap: 2, wrap: :wrap) do %>
+                        <%= poetry_button(variant: :secondary, size: :sm, aria: { disabled: (true unless answers[:cover]) },
+                                          data: { **action.(:crop), **mark.("cover-tool") }) { "Crop image" } %>
+                        <%= poetry_button(variant: :ghost, size: :sm, aria: { disabled: (true unless answers[:cover]) },
+                                          data: { **action.(:preview), **mark.("cover-tool") }) { "Preview on device" } %>
+                        <%= poetry_button(variant: :ghost, size: :sm, hidden: !answers[:cover],
+                                          data: { **action.(:removeCover), **mark.("remove-cover") }) { "Remove cover" } %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+              <%= astryx_component_text_input(id: "#{id}-subtitle", name: "audiobook[subtitle]", label: "Subtitle", value: answers[:subtitle],
+                                              description: "A short line that complements the title.") %>
+              <%= pair.() do %>
+                <%= astryx_component_text_input(id: "#{id}-edition", name: "audiobook[edition]", label: "Edition", value: answers[:edition],
+                                                placeholder: "Second edition") %>
+                <%= astryx_component_selector(id: "#{id}-language", name: "audiobook[language]", label: "Language", options: languages,
+                                              value: answers[:language]) %>
+              <% end %>
+              <%# Both cells carry a description, so the two boxes share a line. %>
+              <%= pair.() do %>
+                <%= astryx_component_text_input(id: "#{id}-series", name: "audiobook[series]", label: "Series", value: answers[:series],
+                                                description: "We create the series if it does not exist yet.") %>
+                <%= astryx_component_number_input(id: "#{id}-series-number", name: "audiobook[series_number]", label: "Number in series",
+                                                  value: answers[:series_number], min: 1, max: 99, integer_only: true, disabled: series_now.blank?,
+                                                  description: "Where this book falls in the reading order.", disabled_message: "Name a series first.",
+                                                  live_status: true) %>
+              <% end %>
+              <%= astryx_component_text_area(id: "#{id}-blurb", name: "audiobook[blurb]", label: "Description", required: true, rows: 5,
+                                             max_length: 2000, value: answers[:blurb],
+                                             description: "The blurb readers see. Lead with the hook, not the genre.", live_status: true) %>
+              <%= astryx_component_multi_selector(id: "#{id}-categories", name: "audiobook[categories]", label: "Categories", required: true,
+                                                  options: categories, value: answers[:categories], search: true, trigger_display: :badges,
+                                                  description: "Choose up to #{rules[:max_categories]}. The first one decides which charts the book appears in.",
+                                                  live_status: true) %>
+            <% end %>
+          <% end %>
+
+          <%= panel.(2) do %>
+            <%= step_heading.(steps[2]) %>
+            <%= astryx_component_form_layout(default_optionality: :optional) do %>
+              <%= astryx_component_radio_list(id: "#{id}-scope", name: "audiobook[scope]", label: "Where the book is sold",
+                                              value: answers[:scope]) { |list| item_rows.(list, scopes) } %>
+              <%= tag.div(hidden: answers[:scope] != "selected", data: mark.("territories")) do %>
+                <%= astryx_component_multi_selector(id: "#{id}-territories", name: "audiobook[territories]", label: "Territories",
+                                                    options: territories, value: answers[:territories], select_all: true, trigger_display: :badges,
+                                                    live_status: true) %>
+              <% end %>
+              <%= pair.() do %>
+                <%= astryx_component_date_input(id: "#{id}-release-date", name: "audiobook[release_date]", label: "Release date", required: true,
+                                                value: answers[:release_date], min: "2026-09-01", description: "Review takes up to 5 business days.",
+                                                live_status: true) %>
+                <%= astryx_component_number_input(id: "#{id}-price", name: "audiobook[price]", label: "List price", value: answers[:price],
+                                                  min: rules[:min_price], max: rules[:max_price], step: 1, value_format: "$%{value}",
+                                                  description: "Before local tax and store adjustments.", live_status: true) %>
+              <% end %>
+              <%# The control's own label is for assistive technology; the field gives it a visible one. %>
+              <%= astryx_component_field(id: "#{id}-sales-model", label: "Sales model", group: true,
+                                         description: sales_models.find { _1[:value] == answers[:sales_model] }[:description]) do %>
+                <%= hidden_field_tag("audiobook[sales_model]", answers[:sales_model], id: "#{id}-sales-model-value") %>
+                <%= astryx_component_segmented_control(label: "Sales model", value: answers[:sales_model], layout: :fill) do |control| %>
+                  <% sales_models.each { |model| control.item(value: model[:value], label: model[:label]) } %>
+                <% end %>
+              <% end %>
+              <%= poetry_separator %>
+              <%= astryx_component_switch(id: "#{id}-explicit", name: "audiobook[explicit]", label: "Contains explicit content",
+                                          description: "Adds an advisory label and excludes the book from all-ages recommendations.",
+                                          checked: answers[:explicit], label_position: :start, label_spacing: :spread, width: "100%") %>
+              <%= astryx_component_switch(id: "#{id}-lending", name: "audiobook[library_lending]", label: "Allow library lending",
+                                          description: "Libraries can license the audiobook for time-limited loans.",
+                                          checked: answers[:lending], label_position: :start, label_spacing: :spread, width: "100%") %>
+            <% end %>
+          <% end %>
+
+          <%= panel.(3) do %>
+            <%= step_heading.(steps[3]) %>
+            <%= astryx_component_form_layout(default_optionality: :optional) do %>
+              <%# The one card in the flow: a linked account is an object with its own action, not a field. %>
+              <%= poetry_card(class: "astryx-component-card-padding-4") do %>
+                <%= astryx_component_h_stack(gap: 3, v_align: :center, wrap: :wrap) do %>
+                  <%= astryx_component_stack_item(size: :fill) do %>
+                    <%= astryx_component_v_stack(gap: 1) do %>
+                      <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+                        <%= astryx_component_text(type: :label) { "Stripe account" } %>
+                        <%= astryx_component_status_dot(id: "#{id}-stripe-dot", variant: answers[:stripe_linked] ? :success : :warning,
+                                                        label: answers[:stripe_linked] ? words[:linked] : words[:not_linked]) %>
+                      <% end %>
+                      <%= astryx_component_text(type: :supporting, color: :secondary) do %>
+                        <%= figure.("stripe-note", answers[:stripe_linked] ? words[:linked_note] : words[:not_linked_note]) %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                  <%= hidden_field_tag("audiobook[stripe_linked]", answers[:stripe_linked] ? "1" : "0", id: "#{id}-stripe-linked") %>
+                  <%= poetry_button(id: "#{id}-stripe", hidden: answers[:stripe_linked], data: action.(:toggleStripe)) { "Connect Stripe" } %>
+                  <%= poetry_button(id: "#{id}-stripe-manage", variant: :secondary, hidden: !answers[:stripe_linked],
+                                    data: action.(:toggleStripe)) { "Manage" } %>
+                <% end %>
+              <% end %>
+              <%= tag.div(hidden: true, data: mark.("stripe-error")) do %>
+                <%= astryx_component_field_status(type: :error, variant: :detached, message: words[:stripe], id: "#{id}-stripe-status") %>
+              <% end %>
+              <%= astryx_component_selector(id: "#{id}-currency", name: "audiobook[currency]", label: "Payout currency", options: currencies,
+                                            value: answers[:currency], description: "Conversion happens at the rate on the payout date.") %>
+              <%= poetry_separator %>
+              <%= astryx_component_checkbox_list(id: "#{id}-agreements", name: "audiobook[agreements]", label: "Agreements",
+                                                 description: "All three are required before a book can be submitted.", value: answers[:agreements],
+                                                 live_status: true) { |list| item_rows.(list, agreements) } %>
+            <% end %>
+          <% end %>
+
+          <%= panel.(4) do %>
+            <%= step_heading.(steps[4]) %>
+            <%= astryx_component_v_stack(gap: 5) do %>
+              <%= astryx_component_banner(status: :info, title: "Review takes up to 5 business days",
+                                          description: "You can keep editing metadata while the book is in review. Replacing the audio restarts it.") do |banner| %>
+                <% banner.with_icon { poetry_icon(name: :"badge-check", class: "astryx-component-icon-sm") } %>
+              <% end %>
+              <%= astryx_component_v_stack(gap: 3) do %>
+                <%= astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between) do %>
+                  <%= astryx_component_text(type: :label) { "Audio processing" } %>
+                  <%= astryx_component_text(type: :supporting, color: :secondary) { "#{chapters.size} chapters · #{total_runtime}" } %>
+                <% end %>
+                <%= astryx_component_progress_bar(label: "Audio processing", label_hidden: true, value: 100, variant: :success, value_label: true) %>
+                <%= poetry_separator %>
+                <%= astryx_component_v_stack(gap: 2) do %>
+                  <% chapters.each do |chapter| %>
+                    <%= astryx_component_h_stack(gap: 3, v_align: :center, h_align: :between) do %>
+                      <%= astryx_component_text(type: :body) { chapter[:title] } %>
+                      <%= astryx_component_text(type: :supporting, color: :secondary) { chapter[:duration] } %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+              <%# Two run-on lists of label and value rows read as one without a rule between them. %>
+              <%= poetry_separator %>
+              <%= astryx_component_metadata_list(columns: :multi) { |list| review_rows.(list) } %>
+              <%= poetry_separator %>
+              <%= astryx_component_checkbox_input(id: "#{id}-confirm", name: "audiobook[audio_confirmed]", checked: answers[:confirmed],
+                                                  label: "This is the final audio. I understand replacing it restarts review.") %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% layout.with_footer do %>
+      <%= astryx_component_layout_footer(divider: true) do %>
+        <%# The buttons sit under the fields they submit: the row takes the form's measure. %>
+        <%= astryx_component_center(axis: :horizontal, class: "astryx-template-form-wizard-vertical-footer") do %>
+          <%= astryx_component_h_stack(gap: 3, v_align: :center, class: "w-full max-w-[640px]") do %>
+            <%= poetry_button(variant: :secondary, aria: { disabled: (true if start_step.zero?) }, data: { **action.(:back), **mark.("back") }) { "Back" } %>
+            <%= astryx_component_stack_item(size: :fill) { "" } %>
+            <%= poetry_button(data: { **action.(:next), **mark.("next") }) { figure.("next", words[:continue]) } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The stepper once more with every step in error: the controller copies
+      a broken step's glyph, status word and name from it. %>
+  <%= tag.template(id: "#{id}-model-stepper") do %>
+    <%= astryx_component_stepper(active_step: 0, label: "Publishing progress", clickable: true) do |stepper| %>
+      <% fill_steps.(stepper, descriptions: false, status: :error) %>
+    <% end %>
+  <% end %>
+
+  <%# The confirmation box's error, which the controller puts under the box
+      while the last step is checked and the box is clear. %>
+  <%= tag.template(id: "#{id}-confirm-error") do %>
+    <%= astryx_component_field_status(type: :error, variant: :detached, message: words[:confirm], id: "#{id}-confirm-status") %>
+  <% end %>
+
+  <% toasts.each do |key, words_now| %>
+    <%= tag.template(id: "#{id}-toast-#{key}") do %>
+      <%= poetry_toast(data: { astryx_template_form_wizard_vertical_toast_key: "#{id}-#{key}" }) { |toast| toast.with_title { words_now } } %>
+    <% end %>
+  <% end %>
+<% end %>

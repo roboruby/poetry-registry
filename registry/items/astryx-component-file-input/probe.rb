@@ -205,3 +205,130 @@ expect("a press on its label reaches the input and is held back") { soon.call { 
 expect("its button is busy and its spinner shows") do
   js(%(#{part.call(busy, "trigger")}.getAttribute("aria-busy"))) == "true" && shown.call(busy, "spinner") && !js(%(#{part.call(busy, "glyph")}))
 end
+
+# The status a host's script sets (live_status: true): it writes the
+# field's status and message values, and the edge, the glyph, the message,
+# the button's aria-invalid and aria-describedby follow; any status it
+# writes wins over a rejection, which shows again when the host clears it.
+live = lambda do |id, status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{id.to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+glyphs = ->(id) { js(%(Array.from(document.querySelectorAll(#{"#{scope.call(id)} [data-slot='astryx-component-file-input-status']".to_json})).map((glyph) => glyph.dataset.status))) }
+edge = ->(id) { js(%(#{root.call(id)}.dataset.status ?? null)) }
+status_box = ->(id) { "##{id}-status" }
+boxes = ->(id) { js(%(document.querySelectorAll(#{status_box.call(id).to_json}).length)) }
+trigger_attr = ->(id, name) { js(%(#{part.call(id, "trigger")}.getAttribute(#{name.to_json}))) }
+rejected = ->(id) { js(%(#{root.call(id)}.hasAttribute("data-rejected"))) }
+destructive = lambda do |id|
+  js(%((() => { const probe = document.createElement("i"); probe.style.color = "var(--destructive)"; document.body.append(probe);
+    const want = getComputedStyle(probe).color; probe.remove();
+    return getComputedStyle(#{part.call(id, "box")}).borderTopColor === want })())).to_s == "true"
+end
+
+# A server error the host clears and replaces.
+document = "astryx-file-input-document"
+reach.call(document)
+expect("the live document starts on the server's error, with its glyph and message") do
+  edge.call(document) == "error" && glyphs.call(document) == [ "error" ] && boxes.call(document) == 1 &&
+    text(status_box.call(document)) == "File must be under 10MB" && trigger_attr.call(document, "aria-invalid") == "true" &&
+    trigger_attr.call(document, "aria-describedby") == "#{document}-status"
+end
+live.call(document, "", "")
+expect("clearing it takes every status part away") do
+  soon.call { glyphs.call(document).empty? } && edge.call(document).nil? && boxes.call(document).zero? &&
+    trigger_attr.call(document, "aria-invalid").nil? && trigger_attr.call(document, "aria-describedby").nil?
+end
+live.call(document, "warning", "That file looks large.")
+expect("a warning written in shows its edge, glyph and message and takes aria-invalid off") do
+  soon.call { edge.call(document) == "warning" && glyphs.call(document) == [ "warning" ] && boxes.call(document) == 1 } &&
+    text(status_box.call(document)) == "That file looks large." && trigger_attr.call(document, "aria-invalid").nil? &&
+    trigger_attr.call(document, "aria-describedby") == "#{document}-status"
+end
+live.call(document, "error", "Upload failed, try again.")
+expect("an error written in swaps them and marks the button invalid") do
+  soon.call { edge.call(document) == "error" && glyphs.call(document) == [ "error" ] && text(status_box.call(document)) == "Upload failed, try again." } &&
+    trigger_attr.call(document, "aria-invalid") == "true" && destructive.call(document)
+end
+shot("live-error")
+live.call(document, "", "")
+expect("clearing again leaves nothing behind") do
+  soon.call { glyphs.call(document).empty? } && edge.call(document).nil? && boxes.call(document).zero? &&
+    trigger_attr.call(document, "aria-invalid").nil? && trigger_attr.call(document, "aria-describedby").nil?
+end
+click %(#{scope.call(document)} [data-slot="astryx-component-file-input-prompt"])
+expect("the box still opens the picker under the live seam") { soon.call { picks.call(document).size == 1 } }
+
+# The meeting with a rejection: any host status wins over it.
+reach.call(resume)
+choose.call(resume, [ [ "photo.png", 2048, "image/png" ] ])
+expect("a rejection with no host status shows its own error") do
+  soon.call { rejection.call(resume) == "\"photo.png\" is not an accepted file type" && rejected.call(resume) && trigger_attr.call(resume, "aria-invalid") == "true" }
+end
+live.call(resume, "success", "Draft saved.")
+expect("a host success wins over the rejection: the rejection and its glyph go, the success shows") do
+  soon.call { rejection.call(resume).nil? && !rejected.call(resume) && glyphs.call(resume) == [ "success" ] && edge.call(resume) == "success" } &&
+    !shown.call(resume, "rejection-glyph") && text(status_box.call(resume)) == "Draft saved." && trigger_attr.call(resume, "aria-invalid").nil? &&
+    trigger_attr.call(resume, "aria-describedby") == "#{resume}-desc #{resume}-status"
+end
+live.call(resume, "warning", "Resume is old.")
+expect("a host warning wins too, and the button stays valid") do
+  soon.call { edge.call(resume) == "warning" && text(status_box.call(resume)) == "Resume is old." } &&
+    rejection.call(resume).nil? && trigger_attr.call(resume, "aria-invalid").nil?
+end
+live.call(resume, "error")
+expect("a host error with no message wins as well: it is invalid, no box, no rejection") do
+  soon.call { glyphs.call(resume) == [ "error" ] && boxes.call(resume).zero? } && rejection.call(resume).nil? && !rejected.call(resume) &&
+    trigger_attr.call(resume, "aria-invalid") == "true" && trigger_attr.call(resume, "aria-describedby") == "#{resume}-desc"
+end
+choose.call(resume, [ [ "big.pdf", 6 * 1024 * 1024, "application/pdf" ] ])
+expect("a new rejection under a host status stays held back") do
+  stays.call { rejection.call(resume).nil? && !rejected.call(resume) && glyphs.call(resume) == [ "error" ] }
+end
+live.call(resume, "", "")
+expect("when the host clears its status the standing rejection shows again") do
+  soon.call { rejection.call(resume) == "\"big.pdf\" exceeds 5.0 MB limit" && rejected.call(resume) && glyphs.call(resume).empty? && boxes.call(resume).zero? } &&
+    shown.call(resume, "rejection-glyph") && trigger_attr.call(resume, "aria-invalid") == "true" &&
+    trigger_attr.call(resume, "aria-describedby") == "#{resume}-desc #{resume}-rejection" && destructive.call(resume)
+end
+choose.call(resume, [ [ "cv.docx", 4096, "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ] ])
+expect("a good file ends the rejection and leaves the field clean") do
+  soon.call { rejection.call(resume).nil? && !rejected.call(resume) && names.call(resume) == "cv.docx" } &&
+    trigger_attr.call(resume, "aria-invalid").nil? && trigger_attr.call(resume, "aria-describedby") == "#{resume}-desc"
+end
+
+# Tooltip: the glyph is a button whose tooltip shows the message, drawn as
+# the attached glyph is: 20px in the status colour.
+tip_id = "astryx-file-input-tip"
+reach.call(tip_id)
+tip = "#{scope.call(tip_id)} [data-slot='astryx-component-file-input-status'] button"
+glyph_look = lambda do
+  js(%((() => { const button = document.querySelector(#{tip.to_json}); const wrap = button.closest("[data-slot='astryx-component-file-input-status']");
+    return [getComputedStyle(button).color === getComputedStyle(wrap).color, Math.round(button.querySelector("svg").getBoundingClientRect().width)].join("|") })()))
+end
+expect("the server's tooltip glyph is a button in the status colour at 20px") { glyph_look.call == "true|20" }
+live.call(tip_id, "error", "That attachment is blocked.")
+expect("a tooltip-variant error shows the error glyph as a button named Error details") do
+  soon.call { glyphs.call(tip_id) == [ "error" ] && attr(tip, "aria-label") == "Error details" && edge.call(tip_id) == "error" }
+end
+expect("its hidden message says the words and describes the button") do
+  text(status_box.call(tip_id)) == "That attachment is blocked." && attr(status_box.call(tip_id), "data-slot") == "astryx-component-field-message" &&
+    trigger_attr.call(tip_id, "aria-describedby") == "#{tip_id}-status" && trigger_attr.call(tip_id, "aria-invalid") == "true"
+end
+expect("the stamped glyph is in the status colour at 20px") { glyph_look.call == "true|20" }
+js(%(void document.querySelector(#{tip.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+focus(tip)
+expect("focusing the glyph shows the message in its tooltip") { soon.call { visible?(text: "That attachment is blocked.") } }
+press("Escape")
+live.call(tip_id, "warning")
+expect("a status with no message shows the plain glyph, not a button") do
+  soon.call { glyphs.call(tip_id) == [ "warning" ] } && count(tip).zero? && boxes.call(tip_id).zero? &&
+    trigger_attr.call(tip_id, "aria-describedby").nil?
+end

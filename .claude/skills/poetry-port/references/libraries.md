@@ -939,6 +939,36 @@ docs pages default to dark under a sticky header).
   - `poetry_area_chart` always starts at zero: an offset series with a transparent ceiling (composition);
   - a tooltip has no seat for custom lines: the controller writes `chart-tooltip-name` and `-value` on show.
 - **Code blocks before script.** A template whose original shows copy buttons only once script runs hides the code-block restyle's copy buttons until its controller connects (documentation-technical, documentation-design).
+- **Field status seam** (replace its last line, "The seam does not yet reach ..."): `live_status:` now also reaches text-area, number-input, date-input, time-input, date-time-input, multi-selector, checkbox-list, typeahead, tokenizer and file-input. It does not yet reach checkbox-input, complex-selector, input-group, slider, selectable-card-group, power-search or the rich-text editor.
+- **The seam meets a control's own rejection** (number-input, time-input, date-input, date-time-input and file-input):
+  - The control's controller alone writes its input's aria-invalid and aria-describedby. It reads the host's status from the field root's two values with a MutationObserver. The field still stamps the box, the glyph templates and the edge.
+  - What shows follows the source's useEntryErrorReport. The rejection replaces a host warning, a success or an error with no message.
+  - A host error with a message wins, by each source's precedence:
+    - NumberInput and TimeInput: `always`;
+    - DateInput: `withCallback`, which in a port means `live_status: true`;
+    - FileInput: `status ?? validationError`, so any host status wins.
+  - The edge stays red while either the host error or the rejection holds. Copy number-input's `#host()` and `#described()`.
+- **Tooltip-variant status glyph.** It is drawn in the status colour at rest, on hover and on press.
+  - Its size is the one the source passes to useInputStatusIcon: md (20px) by default; sm (16px) for Selector, MultiSelector and ComplexSelector.
+  - Copy the unlayered rules from number-input (md) or multi-selector (sm). A control box's own button colour beats a rule without the `-box` class.
+- **Selector value from outside** (add): a value written to the attribute before the controller connects also shows. `connect()` applies it through the same path, with no event.
+- **Code block** (replace "Copy is drawn by the restyle ..."):
+  - An opt-in controller on the element wearing the scope class gives Copy the original's name, tooltip and post-click words: `data-controller="community--astryx-component-code-block"`.
+  - The host passes `copied` and `failed` values, and one `parts` `<template>` holding `poetry_tooltip` (whose text is "Copy code") and `poetry_icon(name: :x)`.
+  - Without the controller, Copy is Poetry's.
+- **Overlays.** dialog, alert-dialog, bottom-sheet and drawer clear `--astryx-component-section-propagated` on the panel root, as the original's overlayPaddingReset does.
+- **Icon buttons in templates.** The original's Button shows a tooltip only when the page passes `tooltip`, and IconButton adds none. A template's icon-only buttons get a tooltip (canvas-editor's `tip_button`) only where its source passes one.
+- **Wizards** (copy astryx-template-form-wizard and its "For the family" notes):
+  - every step's panel and field is drawn once;
+  - one rule set drives Next, the stepper's error status and the review;
+  - there is no submit button, and Back on the first step is aria-disabled.
+  - Until the stepper has a seam, a step's status or look changes by copying from server-rendered stepper copies in `<template>`s. Copy form-wizard's `#blockStep` for status, or form-wizard-inline's `#paint` for the spinner, check or error.
+- **A template built on a fix of the same batch.** Move the fixed ports whole into the template's checkout:
+  - copy the item, `tmp/ports`, `tmp/probes` and `tmp/upstream`;
+  - restore the source checkout's item and pilot files to HEAD, and its `config/poetry_components.yml` and `config/controllers_manifest.json` only when no other item changed there;
+  - name the moved ports in the template's first prove.
+- **An inline dialog.** A template whose source renders `<Dialog isInline>` draws the panel in place, in its own CSS: the dialog port's surface, corner, shadow and header metrics, with no borrowed `dialog*` slots. `poetry_dialog` has no inline form, which is a Poetry gap. DialogHeader's close keeps its "Close" tooltip, and the docs say how to make the block a modal (form-wizard-dialog).
+- **Phone pictures.** At a 390 window the pilot frames a demo about 300px wide, narrower than the original preview's 420 to 500px. Compare layout, not where text truncates.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

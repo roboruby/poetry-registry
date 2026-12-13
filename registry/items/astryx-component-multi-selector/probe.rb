@@ -352,3 +352,83 @@ expect("it is aria-readonly with no chevron, and still posts") do
   attr(plan, "aria-readonly") == "true" && count("#{root.call("plan")} [data-slot='astryx-component-multi-selector-chevron']").zero? &&
     posted.call("plan") == ["", "Team", "Business"]
 end
+
+# The status a host's script sets (live_status: true): it writes the
+# field's status and message values, and the edge, the glyph in the
+# chevron's place, the message, aria-invalid and aria-describedby follow.
+live = lambda do |name, status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{id.call(name).to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+glyphs = ->(name) { js(%(Array.from(document.querySelectorAll(#{"#{root.call(name)} [data-slot='astryx-component-multi-selector-status']".to_json})).map((glyph) => glyph.dataset.status))) }
+chevron = ->(name) { count("#{root.call(name)} [data-slot='astryx-component-multi-selector-chevron']") }
+message = ->(name) { "##{id.call(name)}-status" }
+boxes = ->(name) { js(%(document.querySelectorAll(#{message.call(name).to_json}).length)) }
+held = lambda do |name, type, words|
+  attr(root.call(name), "data-status") == type && glyphs.call(name) == [ type ] && chevron.call(name).zero? &&
+    boxes.call(name) == 1 && attr(message.call(name), "data-type") == type && text(message.call(name)) == words &&
+    attr(trigger.call(name), "aria-describedby") == "#{id.call(name)}-status"
+end
+
+reach.call("reviewers")
+expect("the live reviewers start on the server's error, its glyph in the chevron's place") do
+  held.call("reviewers", "error", "Choose at least one reviewer") && attr(trigger.call("reviewers"), "aria-invalid") == "true"
+end
+live.call("reviewers", "", "")
+expect("clearing it brings the chevron back and takes every status part away") do
+  soon.call { chevron.call("reviewers") == 1 } && glyphs.call("reviewers").empty? && boxes.call("reviewers").zero? &&
+    attr(root.call("reviewers"), "data-status").nil? && attr(trigger.call("reviewers"), "aria-invalid").nil? &&
+    attr(trigger.call("reviewers"), "aria-describedby").nil?
+end
+live.call("reviewers", "warning", "Two reviewers are away")
+expect("a warning written in takes the chevron's place with its glyph and message") do
+  soon.call { held.call("reviewers", "warning", "Two reviewers are away") } && attr(trigger.call("reviewers"), "aria-invalid").nil?
+end
+live.call("reviewers", "error", "Choose a reviewer to continue")
+expect("an error written in swaps them for the error's and marks the trigger invalid") do
+  soon.call { held.call("reviewers", "error", "Choose a reviewer to continue") } && attr(trigger.call("reviewers"), "aria-invalid") == "true"
+end
+expect("the error edge is the destructive colour") do
+  js(%((() => { const probe = document.createElement("i"); probe.style.color = "var(--destructive)"; document.body.append(probe);
+    const want = getComputedStyle(probe).color; probe.remove();
+    return getComputedStyle(document.querySelector(#{box.call("reviewers").to_json})).borderTopColor === want })())).to_s == "true"
+end
+shot("live-error")
+click(trigger.call("reviewers"))
+expect("the list still opens") { soon.call { open.call("reviewers") } }
+press("Escape")
+expect("and shuts") { soon.call { !open.call("reviewers") } }
+live.call("reviewers", "", "")
+expect("clearing again leaves nothing behind") do
+  soon.call { glyphs.call("reviewers").empty? && boxes.call("reviewers").zero? && chevron.call("reviewers") == 1 } &&
+    attr(trigger.call("reviewers"), "aria-invalid").nil? && attr(trigger.call("reviewers"), "aria-describedby").nil?
+end
+
+# A ghost selector's tooltip glyph: a button, in the status colour at 16px.
+reach.call("toolbar-status")
+status_tip = "#{root.call("toolbar-status")} [data-slot='astryx-component-multi-selector-status'] button"
+live.call("toolbar-status", "error", "Filters are locked")
+expect("a tooltip-variant error shows the error glyph as a button, its words hidden in the field") do
+  soon.call { glyphs.call("toolbar-status") == [ "error" ] } && attr(status_tip, "aria-label") == "Error details" &&
+    text(message.call("toolbar-status")) == "Filters are locked" && attr(trigger.call("toolbar-status"), "aria-invalid") == "true"
+end
+expect("the glyph is in the status colour at 16px") do
+  js(%((() => { const glyph = document.querySelector(#{status_tip.to_json}); const svg = glyph.querySelector("svg");
+    return [getComputedStyle(glyph).color === getComputedStyle(document.querySelector(#{(root.call("toolbar-status") + " [data-slot='astryx-component-multi-selector-status']").to_json})).color,
+            Math.round(svg.getBoundingClientRect().width)].join("|") })())) == "true|16"
+end
+js(%(void document.querySelector(#{status_tip.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+focus(status_tip)
+expect("focusing the glyph shows the message in its tooltip") { soon.call { visible?(text: "Filters are locked") } }
+press("Escape")
+live.call("toolbar-status", "", "")
+expect("cleared, the ghost selector's chevron comes back") do
+  soon.call { glyphs.call("toolbar-status").empty? } && chevron.call("toolbar-status") == 1 && boxes.call("toolbar-status").zero?
+end

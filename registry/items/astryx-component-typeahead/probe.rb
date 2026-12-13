@@ -191,3 +191,90 @@ press("Backspace")
 expect("Backspace on a disabled token keeps the value") { stays.call { value("#{root.call("locked")} input[type='hidden']") == "bob" } }
 expect("its reason shows in a tooltip on focus") { soon.call { visible?(text: "Only the owner can change the reviewer") } }
 press("Tab")
+
+# The status a host's script sets (live_status: true): it writes the
+# field's status and message values, and the edge, the glyph, the message,
+# aria-invalid and aria-describedby follow together.
+live = lambda do |name, status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{field.call(name).to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+glyphs = ->(name) { js(%(Array.from(document.querySelectorAll(#{"#{root.call(name)} [data-slot='astryx-component-typeahead-status']".to_json})).map((glyph) => glyph.dataset.status))) }
+edge = ->(name) { attr(root.call(name), "data-status") }
+message = ->(name) { "##{field.call(name)}-status" }
+boxes = ->(name) { js(%(document.querySelectorAll(#{message.call(name).to_json}).length)) }
+held = lambda do |name, type, words|
+  edge.call(name) == type && glyphs.call(name) == [ type ] && boxes.call(name) == 1 &&
+    attr(message.call(name), "data-type") == type && text(message.call(name)) == words &&
+    attr(input.call(name), "aria-describedby") == "#{field.call(name)}-status"
+end
+
+reach.call("office")
+expect("the live office starts on the server's error, with its glyph and message") do
+  held.call("office", "error", "Please select an office location") && attr(office, "aria-invalid") == "true"
+end
+live.call("office", "", "")
+expect("clearing it takes every status part away") do
+  soon.call { glyphs.call("office").empty? } && edge.call("office").nil? && boxes.call("office").zero? &&
+    attr(office, "aria-invalid").nil? && attr(office, "aria-describedby").nil?
+end
+live.call("office", "warning", "Check the office list.")
+expect("a warning written in shows its edge, glyph and message and takes aria-invalid off") do
+  soon.call { held.call("office", "warning", "Check the office list.") } && attr(office, "aria-invalid").nil?
+end
+live.call("office", "error", "Choose an office to continue.")
+expect("an error written in swaps them and marks the input invalid") do
+  soon.call { held.call("office", "error", "Choose an office to continue.") } && attr(office, "aria-invalid") == "true"
+end
+expect("the error edge is the destructive colour") do
+  js(%((() => { const probe = document.createElement("i"); probe.style.color = "var(--destructive)"; document.body.append(probe);
+    const want = getComputedStyle(probe).color; probe.remove();
+    return getComputedStyle(document.querySelector(#{"#{root.call("office")} .astryx-component-typeahead-box".to_json})).borderTopColor === want })())).to_s == "true"
+end
+shot("live-error")
+click(office)
+type("lon")
+expect("the field still searches under a live error") { soon.call { open.call("office") && shown.call("office").include?("London") } }
+press("Escape")
+live.call("office", "", "")
+expect("clearing again leaves nothing behind") do
+  soon.call { glyphs.call("office").empty? } && edge.call("office").nil? && boxes.call("office").zero? &&
+    attr(office, "aria-invalid").nil? && attr(office, "aria-describedby").nil?
+end
+
+# Tooltip: the glyph is a button whose tooltip shows the message, drawn as
+# the attached glyph is: 20px in the status colour.
+reach.call("approver")
+tip = "#{root.call("approver")} [data-slot='astryx-component-typeahead-status'] button"
+expect("the server's tooltip glyph is a button in the status colour at 20px") do
+  js(%((() => { const button = document.querySelector(#{tip.to_json}); const wrap = button.closest("[data-slot='astryx-component-typeahead-status']");
+    return [getComputedStyle(button).color === getComputedStyle(wrap).color, Math.round(button.querySelector("svg").getBoundingClientRect().width)].join("|") })())) == "true|20"
+end
+live.call("approver", "error", "This approver left the company.")
+expect("a tooltip-variant error shows the error glyph as a button named Error details") do
+  soon.call { glyphs.call("approver") == [ "error" ] } && attr(tip, "aria-label") == "Error details" && edge.call("approver") == "error"
+end
+expect("its hidden message says the words and describes the input") do
+  text(message.call("approver")) == "This approver left the company." && attr(message.call("approver"), "data-slot") == "astryx-component-field-message" &&
+    attr(input.call("approver"), "aria-describedby") == "#{field.call("approver")}-status" && attr(input.call("approver"), "aria-invalid") == "true"
+end
+expect("the stamped glyph is in the status colour at 20px") do
+  js(%((() => { const button = document.querySelector(#{tip.to_json}); const wrap = button.closest("[data-slot='astryx-component-typeahead-status']");
+    return [getComputedStyle(button).color === getComputedStyle(wrap).color, Math.round(button.querySelector("svg").getBoundingClientRect().width)].join("|") })())) == "true|20"
+end
+js(%(void document.querySelector(#{tip.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+focus(tip)
+expect("focusing the glyph shows the message in its tooltip") { soon.call { visible?(text: "This approver left the company.") } }
+press("Escape")
+live.call("approver", "warning")
+expect("a status with no message shows the plain glyph, not a button") do
+  soon.call { glyphs.call("approver") == [ "warning" ] } && count(tip).zero? && boxes.call("approver").zero? &&
+    attr(input.call("approver"), "aria-describedby").nil?
+end

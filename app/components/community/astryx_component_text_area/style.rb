@@ -21,6 +21,8 @@ module Community
       element :error_message, ""
       element :announcement, ""
       element :alert, ""
+      element :glyph_template, ""
+      element :fallback_template, ""
     end
   end
 end

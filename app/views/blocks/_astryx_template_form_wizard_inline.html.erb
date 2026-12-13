@@ -1,0 +1,338 @@
+<%# poetry:block title="Inline Wizard" description="A continuous integration setup flow whose steps stay stacked in one vertical stepper and expand in place: two human steps confirm themselves with their own button, three automatic steps then run themselves as a nested stepper ticking check by check, and a review step enables it. Finished steps collapse to one line saying what they settled, with Edit or Run again; a failed check halts the chain with a banner that leads back to the step that caused it." keywords="wizard, inline wizard, accordion, vertical stepper, nested stepper, auto-advance, setup flow, continuous integration, form validation, step summary" %>
+<%# Adapted from Astryx's template-form-wizard-inline (MIT, Copyright (c)
+    2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.tsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the repositories, the
+    triggers, the jobs, the runners, the steps and their checks, and the
+    words below with your own, and point enable_url at the route the form
+    posts to. The summaries, the checks, the review rows and every message
+    are derived from the fields on each change. It fills its container's
+    height: render it in a box that has one.
+
+    Locals: id (unique on the page; "ci" by default). %>
+<%
+  id = local_assigns.fetch(:id, "ci")
+
+  # Where the form posts when Enable continuous integration is pressed.
+  # While it is nil, the step collapses and the toast shows, as the
+  # original does without a backend.
+  enable_url = nil
+
+  # What the inspect step "discovers" for each repository.
+  repos = [
+    { id: "web", name: "northwind/web", branch: "main", package_manager: "pnpm 11", lockfile: "pnpm-lock.yaml",
+      test_runner: "Vitest", tests: "1,284", description: "Marketing site and the signed-in dashboard." },
+    { id: "api", name: "northwind/api", branch: "main", package_manager: "npm 10", lockfile: "package-lock.json",
+      test_runner: "Jest", tests: "862", description: "GraphQL gateway and the billing workers." },
+    { id: "design", name: "northwind/design-system", branch: "trunk", package_manager: "pnpm 11", lockfile: "pnpm-lock.yaml",
+      test_runner: "Vitest", tests: "431", description: "Component library published to the internal registry." }
+  ]
+  triggers = [
+    { id: "pr", label: "Pull requests", description: "Every push to a branch with an open pull request." },
+    { id: "push", label: "Pushes to the default branch", description: "Direct commits and merges, after the fact." },
+    { id: "tag", label: "Release tags", description: "Tags matching v*, so a release is verified before it ships." }
+  ]
+  # memory: is what makes the trial run fail: a job that asks for more
+  # than the runner has.
+  jobs = [
+    { id: "lint", label: "Lint", description: "ESLint and Prettier over the changed files. Needs 1 GB.", memory: 1, seconds: 74 },
+    { id: "unit", label: "Unit tests", description: "The full suite, sharded across the available cores. Needs 2 GB.", memory: 2, seconds: 203 },
+    { id: "build", label: "Production build", description: "The build that would ship, with bundle size reported. Needs 2 GB.",
+      memory: 2, seconds: 126 },
+    { id: "e2e", label: "End-to-end tests", description: "Playwright against a preview deployment. Needs 4 GB.", memory: 4, seconds: 391 }
+  ]
+  runners = [
+    { id: "small", label: "Small", memory: 2, cores: 2, rate: "$0.008" },
+    { id: "medium", label: "Medium", memory: 4, cores: 4, rate: "$0.016" },
+    { id: "large", label: "Large", memory: 8, cores: 8, rate: "$0.032" }
+  ]
+  node_versions = [
+    { value: "22", label: "Node 22 · Active LTS" }, { value: "20", label: "Node 20 · Maintenance" }, { value: "24", label: "Node 24 · Current" }
+  ]
+
+  # The steps. A human step ends with its own button; an automatic one
+  # runs its checks, one every tick, %{...} filled from the answers, and
+  # the trial run adds one check per job. summary: is what the step says
+  # once it is done.
+  steps = [
+    { label: "Repository", kind: "human", action: "Continue", summary: "%{repo} · %{triggers}" },
+    { label: "Pipeline", kind: "human", action: "Start checks", summary: "%{jobs} · %{runner} runner, %{memory} GB · Node %{node}" },
+    { label: "Connect", kind: "auto", summary: "Connected · webhook #4471 · write access confirmed",
+      checks: [ "Authenticating as the Northwind CI app", "Confirming write access to %{repo}", "Registering a webhook for %{triggers}" ] },
+    { label: "Inspect the project", kind: "auto", summary: "%{package_manager} · %{test_runner} · %{tests} tests found",
+      checks: [ "Reading package.json", "Detecting the package manager", "Locating the test runner", "Hashing %{lockfile} for the cache key" ] },
+    { label: "Trial run", kind: "auto", summary: "%{jobs} passed in %{duration}",
+      checks: [ "Provisioning the %{runner} runner", "Restoring the cache and installing" ], per_job: "Running %{job}" },
+    { label: "Review and enable", kind: "human", action: "Enable continuous integration", summary: "Enabled · %{jobs} gate every merge" }
+  ]
+  pipeline_step = 1
+
+  # One sub-check per tick, then a shorter beat on the last before the
+  # step hands on; the trial run's time is this plus each job's seconds.
+  timing = { tick: 800, settle: 560, trial_seconds: 38 }
+
+  # The answers at load.
+  answers = { repo: "web", triggers: %w[pr], jobs: %w[lint unit build], runner: "small", node: "22", strict_branches: true }
+
+  # Everything the controller writes, %{...} filled in the browser.
+  words = {
+    repo_description: "%{description} Default branch is %{branch}.",
+    nothing_yet: "nothing yet",
+    trigger_join: " and ",
+    default_branch: "pushes to the default branch",
+    named_branch: "pushes to %{branch}",
+    job_one: "%{count} job",
+    job_many: "%{count} jobs",
+    triggers_error: "Pick at least one event, or nothing would ever start a run.",
+    jobs_error: "Pick at least one job for the pipeline to run.",
+    problem_one: "One problem above needs fixing first.",
+    problem_many: "%{count} problems above need fixing first.",
+    review_runner: "%{runner}, %{memory} GB · Node %{node}",
+    review_toolchain: "%{package_manager} · %{test_runner}, %{tests} tests",
+    failure_title: "%{job} ran out of memory",
+    failure_description: "The job asked for %{need} GB and the %{runner} runner has %{has} GB. Size the runner up, or drop the job from the pipeline.",
+    live_done: "All checks passed. Ready to review and enable.",
+    live_step: "%{step}: %{state}",
+    running: "running",
+    failed: "failed",
+    edit: "Edit",
+    run_again: "Run again",
+    checks: "%{step} checks"
+  }
+  toast = "Continuous integration is on"
+
+  # --- the figures at load, as the controller reckons them -----------------
+
+  fill = ->(template, values) { template.gsub(/%\{(\w+)\}/) { values.fetch(Regexp.last_match(1).to_sym, "").to_s } }
+  repo = repos.find { _1[:id] == answers[:repo] }
+  runner = runners.find { _1[:id] == answers[:runner] }
+  chosen_jobs = jobs.select { answers[:jobs].include?(_1[:id]) }
+  trigger_summary = triggers.select { answers[:triggers].include?(_1[:id]) }.map { _1[:label].downcase }.join(words[:trigger_join])
+                            .sub(words[:default_branch], fill.(words[:named_branch], branch: repo[:branch])).presence || words[:nothing_yet]
+  starved = jobs.find { _1[:memory] > runner[:memory] } || jobs.last
+  figures = { repo: repo[:name], triggers: trigger_summary, lockfile: repo[:lockfile], runner: runner[:label].downcase }
+  checks_of = lambda do |step|
+    step[:checks].map { fill.(_1, figures) } + (step[:per_job] ? chosen_jobs.map { |job| fill.(step[:per_job], job: job[:label].downcase) } : [])
+  end
+  # The most rows a step's checks can need: the trial run with every job.
+  rows_of = ->(step) { step[:checks].size + (step[:per_job] ? jobs.size : 0) }
+  model_rows = [ steps.size, *steps.select { _1[:checks] }.map { rows_of.(_1) } ].max
+
+  controller = "community--astryx-template-form-wizard-inline"
+  mark = ->(name, value = "") { { "astryx-template-form-wizard-inline-#{name}": value } }
+  figure = ->(name, words_now) { tag.span(words_now, data: mark.("figure", name)) }
+  # A press that moves to a step, as the original's goToStep.
+  go_to = ->(index) { { action: "#{controller}#goTo", "#{controller}-step-param": index } }
+
+  # --- the parts built from the data ---------------------------------------
+
+  # What a collapsed step shows at the end of its row: what it settled, and
+  # the word for going back into it. Text, not a button: the row is the
+  # stepper's button already.
+  end_content = lambda do |index|
+    astryx_component_stack_item(size: :fill, as: :span, hidden: true, data: mark.("end", index)) do
+      astryx_component_h_stack(gap: 3, v_align: :center, h_align: :end, as: :span) do
+        safe_join([
+          astryx_component_stack_item(size: :fill, as: :span) do
+            astryx_component_text(type: :supporting, color: :secondary, justify: :end, max_lines: 1, truncate_tooltip: false) do
+              figure.("summary-#{index}", "")
+            end
+          end,
+          astryx_component_text(type: :supporting, color: :accent, weight: :medium, text_wrap: :nowrap) do
+            steps[index][:kind] == "auto" ? words[:run_again] : words[:edit]
+          end
+        ])
+      end
+    end
+  end
+
+  # A step's content, shown only while it is the current one.
+  panel = ->(index, &body) { astryx_component_v_stack(padding_block_end: 2, hidden: index != 0, data: mark.("panel", index), &body) }
+
+  # The row every human step ends with: its own confirm button, Back, and
+  # a count of the problems above (not a copy of their messages).
+  step_actions = lambda do |index|
+    astryx_component_h_stack(gap: 2, v_align: :center, wrap: :wrap) do
+      safe_join([
+        poetry_button(data: { action: "#{controller}#confirm", **mark.("confirm", index) }) { steps[index][:action] },
+        (poetry_button(variant: :ghost, data: go_to.(index - 1)) { "Back" } if index.positive?),
+        tag.div(hidden: true, data: mark.("count", index)) do
+          astryx_component_field_status(type: :error, variant: :detached, message: words[:problem_one])
+        end
+      ].compact)
+    end
+  end
+
+  check_rows = lambda do |stepper, step|
+    labels = checks_of.(step)
+    rows_of.(step).times { |row| stepper.step(label: labels[row] || fill.(step[:per_job], job: jobs[row - step[:checks].size][:label].downcase)) }
+    nil
+  end
+
+  # The looks a step can take, each a stepper rendered whole in a template:
+  # a step's glyph, status, status word and name come from the model's
+  # step at its index.
+  looks = {
+    plain: {}, success: { status: :success }, error: { status: :error },
+    running: { indicator: astryx_component_spinner(size: :sm, shade: :inherit) },
+    failed: { status: :error, icon: :"circle-x" }
+  }
+  model_steps = lambda do |stepper, options|
+    model_rows.times { |row| stepper.step(label: steps[row]&.dig(:label) || steps.last[:label], **options) }
+    nil
+  end
+
+  # A row's label and description wrap on a narrow screen, as the
+  # original's do: the item's own line counts, passed through the row.
+  item_rows = lambda do |list, rows|
+    safe_join(rows.map do |row|
+      list.item(label: row[:label], value: row[:id], description: row[:description], label_lines: 2, description_lines: 3)
+    end)
+  end
+
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-steps-value": steps.map { _1.slice(:label, :kind, :summary, :checks, :per_job) }.to_json,
+    "#{controller}-repos-value": repos.to_h { [ _1[:id], _1.except(:id) ] }.to_json,
+    "#{controller}-triggers-value": triggers.map { _1.slice(:id, :label) }.to_json,
+    "#{controller}-jobs-value": jobs.map { _1.slice(:id, :label, :memory, :seconds) }.to_json,
+    "#{controller}-runners-value": runners.to_h { [ _1[:id], _1.slice(:label, :memory) ] }.to_json,
+    "#{controller}-timing-value": timing.to_json,
+    "#{controller}-words-value": words.to_json,
+    "#{controller}-posts-value": enable_url.present?
+  }
+  actions = [
+    "change->#{controller}#edited",
+    "community--astryx-component-stepper:step-click->#{controller}#stepClick"
+  ].join(" ")
+%>
+<%= tag.div(class: "astryx-template-form-wizard-inline astryx-component-button astryx-component-card flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-form-wizard-inline", controller:, action: actions, **values }) do %>
+  <%= astryx_component_layout(height: :fill, content_width: 800, padding: 5) do |layout| %>
+    <% layout.with_header do %>
+      <%= astryx_component_layout_header(divider: false) do %>
+        <%= astryx_component_h_stack(gap: 3, v_align: :center) do %>
+          <%= astryx_component_stack_item(size: :fill) do %>
+            <%= astryx_component_v_stack(gap: 0.5) do %>
+              <%= astryx_component_heading(level: 1) { "Set up continuous integration" } %>
+              <%= astryx_component_text(type: :supporting, color: :secondary) { "Answer the first two steps and the rest check themselves." } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= astryx_component_layout_content do %>
+      <%= form_with(url: enable_url || "#", method: :post, html: { novalidate: true },
+                    data: { "#{controller}-target": "form", action: "submit->#{controller}#submit" }) do %>
+        <%= astryx_component_v_stack(gap: 6) do %>
+          <%# The automatic steps move on a timer; focus stays put and this says so instead. %>
+          <%= astryx_component_visually_hidden(as: :div, aria: { live: "polite" }) { figure.("live", "") } %>
+
+          <%= astryx_component_stepper(id: "#{id}-steps", active_step: 0, orientation: :vertical, density: :compact,
+                                       label: "Continuous integration setup progress", clickable: true) do |stepper| %>
+            <% steps.each_with_index do |step, index| %>
+              <% stepper.step(label: step[:label], disabled: index.positive?, end_content: end_content.(index)) do %>
+                <%= panel.(index) do %>
+                  <% if index.zero? %>
+                    <%= astryx_component_form_layout(default_optionality: :optional) do %>
+                      <%= astryx_component_selector(id: "#{id}-repo", name: "pipeline[repository]", label: "Repository",
+                                                    options: repos.map { { value: _1[:id], label: _1[:name] } }, value: answers[:repo],
+                                                    description: fill.(words[:repo_description], description: repo[:description], branch: repo[:branch])) %>
+                      <%= astryx_component_checkbox_list(id: "#{id}-triggers", name: "pipeline[triggers]", label: "Run the pipeline on",
+                                                         description: "Every event you pick costs build minutes, so start with the one that gates a merge.",
+                                                         value: answers[:triggers], density: :compact, live_status: true) { |list| item_rows.(list, triggers) } %>
+                      <%= step_actions.(index) %>
+                    <% end %>
+                  <% elsif index == 1 %>
+                    <%= astryx_component_form_layout(default_optionality: :optional) do %>
+                      <%= astryx_component_checkbox_list(id: "#{id}-jobs", name: "pipeline[jobs]", label: "Jobs",
+                                                         description: "They run in parallel on one machine, so the largest appetite sets the size you need.",
+                                                         value: answers[:jobs], density: :compact, live_status: true) { |list| item_rows.(list, jobs) } %>
+                      <%# One runner, so radios; stacked, the three memory figures line up for the comparison the trial run makes. %>
+                      <%= astryx_component_radio_list(id: "#{id}-runner", name: "pipeline[runner]", label: "Runner",
+                                                      description: "Charged per minute while a job is running.", value: answers[:runner]) do |list| %>
+                        <% runners.each do |each| %>
+                          <%= list.item(label: "#{each[:label]} · #{each[:memory]} GB", value: each[:id],
+                                        description: "#{each[:cores]} cores, #{each[:rate]} per minute.") %>
+                        <% end %>
+                      <% end %>
+                      <%= astryx_component_selector(id: "#{id}-node", name: "pipeline[node_version]", label: "Node version", options: node_versions,
+                                                    value: answers[:node], description: "Used for every job unless a job overrides it.") %>
+                      <%= step_actions.(index) %>
+                    <% end %>
+                  <% elsif index == steps.size - 1 %>
+                    <%= astryx_component_form_layout(default_optionality: :optional) do %>
+                      <%# Muted: the one block on the step that asks nothing of the reader. %>
+                      <%= poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-4") do %>
+                        <%= astryx_component_metadata_list(orientation: :vertical) do |list| %>
+                          <%= list.item(label: "Repository", icon: :box) { figure.("review-repo", repo[:name]) } %>
+                          <%= list.item(label: "Triggers", icon: :zap) { figure.("review-triggers", trigger_summary) } %>
+                          <%= list.item(label: "Runner", icon: :cpu) do %>
+                            <%= figure.("review-runner", fill.(words[:review_runner], runner: runner[:label], memory: runner[:memory], node: answers[:node])) %>
+                          <% end %>
+                          <%= list.item(label: "Toolchain", icon: :"flask-conical") do %>
+                            <%= figure.("review-toolchain", fill.(words[:review_toolchain], repo)) %>
+                          <% end %>
+                        <% end %>
+                      <% end %>
+                      <%= astryx_component_switch(id: "#{id}-strict-branches", name: "pipeline[strict_branches]",
+                                                  label: "Require branches to be up to date before merging", checked: answers[:strict_branches],
+                                                  label_position: :start, label_spacing: :spread) %>
+                      <%= step_actions.(index) %>
+                    <% end %>
+                  <% else %>
+                    <%= astryx_component_v_stack(gap: 4) do %>
+                      <%# A stepper inside the step: the run threading through each check as it lands. %>
+                      <%= astryx_component_stepper(id: "#{id}-checks-#{index}", active_step: 0, orientation: :vertical, density: :compact,
+                                                   indicator_position: :on_track, label: fill.(words[:checks], step: step[:label]),
+                                                   class: "astryx-template-form-wizard-inline-checks") do |checks| %>
+                        <% check_rows.(checks, step) %>
+                      <% end %>
+                      <% if step[:per_job] %>
+                        <%# The recovery, not just the diagnosis: the step that caused it is a few rows up. %>
+                        <%= tag.div(hidden: true, data: mark.("failure", index)) do %>
+                          <%= astryx_component_banner(status: :error, title: fill.(words[:failure_title], job: starved[:label]),
+                                                      description: fill.(words[:failure_description], need: starved[:memory],
+                                                                         runner: runner[:label].downcase, has: runner[:memory])) do |banner| %>
+                            <% banner.with_end_content do %>
+                              <%= poetry_button(variant: :secondary, size: :sm, data: go_to.(pipeline_step)) { "Back to the pipeline" } %>
+                            <% end %>
+                          <% end %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= tag.div(hidden: true, data: mark.("paused")) do %>
+            <%= astryx_component_text(type: :supporting, color: :secondary, as: :p) do %>
+              <%= "Setup is paused at the failed step above. Fix what it found and the remaining checks will pick up from there." %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The stepper once for each look a step can take: the controller copies
+      a step's glyph, status, status word and name from the model at its
+      index. %>
+  <% looks.each do |look, options| %>
+    <%= tag.template(id: "#{id}-model-#{look}") do %>
+      <%= astryx_component_stepper(active_step: 0, orientation: :vertical, density: :compact, label: "Continuous integration setup progress",
+                                   clickable: true) do |stepper| %>
+        <% model_steps.(stepper, options) %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= tag.template(id: "#{id}-toast") do %>
+    <%= poetry_toast(data: { astryx_template_form_wizard_inline_toast_key: "#{id}-enabled" }) { |item| item.with_title { toast } } %>
+  <% end %>
+<% end %>

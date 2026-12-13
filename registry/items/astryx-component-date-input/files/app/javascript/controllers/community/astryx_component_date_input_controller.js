@@ -23,6 +23,20 @@
 // ({ kind, text, value } or null). The control alone (labelled_by:) shows
 // no message of its own: it marks the box and leaves the words to its host.
 //
+// With the field's status seam (live: the field round the box, or the
+// field that composes the box alone, has live_status:), the host's status
+// is the field's status and message values, read as they are written. The
+// field stamps the host's message box, glyph and edge; this controller
+// keeps the input's aria-invalid (and, in its own field, its
+// aria-describedby) for the host's status and the rejection together, as
+// the original's entry-error report decides between them for a caller
+// that hears the rejections: the rejection's own message takes the place
+// of a warning, a success or an error with no message, a host's error with
+// a message wins over it (data-own-error says which shows), and when
+// either ends the other shows. Without the seam the rejection's own
+// message always shows, as the original's does for a caller that hears
+// none.
+//
 // Adapted from Astryx's DateInput and useTypedDate (MIT, Copyright (c)
 // 2026 Meta Platforms, Inc.), https://github.com/meta/astryx:
 // packages/core/src/DateInput/DateInput.tsx and useTypedDate.ts at
@@ -40,6 +54,10 @@ const INTERACT_OUTSIDE = "poetry--core--dismissable:interact-outside"
 const CALENDAR_CHANGE = "poetry:calendar:change"
 const BEHAVIOR_HOST = "[data-default-entry-error-behavior]"
 const STATUS_CONTENT = '[data-slot="astryx-component-field-status-content"]'
+const FIELD = '[data-controller~="community--astryx-component-field"]'
+const FIELD_STATUS = "data-community--astryx-component-field-status-value"
+const FIELD_MESSAGE = "data-community--astryx-component-field-message-value"
+const STATUSES = ["error", "warning", "success"]
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
   "november", "december"]
@@ -71,7 +89,8 @@ export default class extends Controller {
     max: String,
     month: String,
     entryErrorBehavior: String,
-    messages: Object
+    messages: Object,
+    live: Boolean
   }
   static events = ["change", "entry-error"]
 
@@ -92,14 +111,25 @@ export default class extends Controller {
   // The rejection entry-error last reported.
   #reportedError = null
   #panel = null
+  // The ids the server describes the input by, less the two messages.
+  #base = []
+  #watch = null
 
   connect() {
+    this.#readBase()
     this.#bindPanel()
+    const field = this.#field()
+    if (field) {
+      this.#watch = new MutationObserver(() => this.#reflect())
+      this.#watch.observe(field, { attributes: true, attributeFilter: [FIELD_STATUS, FIELD_MESSAGE] })
+    }
     this.#reflect()
   }
 
   disconnect() {
     this.#unbindPanel()
+    this.#watch?.disconnect()
+    this.#watch = null
   }
 
   /** The value changed, by a commit or from outside: the hidden field, the text, the calendar. */
@@ -202,6 +232,7 @@ export default class extends Controller {
     this.#unbindPanel()
     this.#bindPanel()
     this.valueValueChanged()
+    this.#readBase()
     this.#reflect()
   }
 
@@ -348,41 +379,82 @@ export default class extends Controller {
   }
 
   // Paints the rejection: the error edge, the glyph, the status under the
-  // field in place of the field's own, aria-invalid, and the announcement.
+  // field in place of the field's own (unless a host's error with a
+  // message wins), aria-invalid, and the announcement.
   #reflect() {
     if (!this.hasInputTarget) return
 
     const shown = this.#shown()
     const message = shown ? this.#message(shown.result) : ""
+    const host = this.#host()
+    const own = !!shown && !host.wins
     const id = this.inputTarget.id
     // The field's own rejection status; the control alone has none, and
     // leaves its description and the host's status to the host.
     const entry = document.getElementById(`${id}-entry-error`)
-    this.element.toggleAttribute("data-rejected", !!shown)
+    this.#flag(this.element, "data-rejected", !!shown)
+    this.#flag(this.element, "data-own-error", own)
     if (entry) {
-      const own = document.getElementById(`${id}-status`)
       if (shown) (entry.querySelector(`${STATUS_CONTENT} > span:last-child`) ?? entry).textContent = message
-      entry.hidden = !shown
-      if (own) own.hidden = !!shown
-      const described = new Set((this.inputTarget.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean))
-      if (shown) {
-        described.delete(`${id}-status`)
-        described.add(`${id}-entry-error`)
-      } else {
-        described.delete(`${id}-entry-error`)
-        if (own) described.add(`${id}-status`)
-      }
-      if (described.size) this.inputTarget.setAttribute("aria-describedby", [...described].join(" "))
-      else this.inputTarget.removeAttribute("aria-describedby")
+      if (entry.hidden === own) entry.hidden = !own
+      this.#write(this.inputTarget, "aria-describedby", this.#described(host, own).join(" ") || null)
     }
-    const statusError = this.element.dataset.status === "error"
-    if (shown || statusError) this.inputTarget.setAttribute("aria-invalid", "true")
-    else this.inputTarget.removeAttribute("aria-invalid")
+    this.#write(this.inputTarget, "aria-invalid", shown || host.invalid ? "true" : null)
     if (this.hasAlertTarget && message !== this.#announced) {
       this.#announced = message
       this.alertTarget.textContent = message
     }
     this.#reportError(shown)
+  }
+
+  // The host's status: the field's values while its seam is live, else the
+  // server's, which never wins over a rejection. invalid for an error, wins
+  // for an error with a message, box while its message shows (null: as the
+  // server drew it).
+  #host() {
+    const field = this.#field()
+    if (!field) return { invalid: this.element.dataset.status === "error", wins: false, box: null }
+
+    const written = field.getAttribute(FIELD_STATUS) ?? ""
+    const type = STATUSES.includes(written) ? written : ""
+    const text = type ? (field.getAttribute(FIELD_MESSAGE) ?? "").trim() : ""
+    return { invalid: type === "error", wins: type === "error" && text !== "", box: text !== "" }
+  }
+
+  // The live field round the box, or the live field that composes it.
+  #field() {
+    return this.liveValue ? this.element.closest(FIELD) : null
+  }
+
+  // The server's ids, with the host's message after the description while
+  // it shows, or the rejection's own status in its place.
+  #described(host, own) {
+    const id = this.inputTarget.id
+    const status = `${id}-status`
+    const ids = [...this.#base]
+    if (own) ids.push(`${id}-entry-error`)
+    else if (host.box ?? !!document.getElementById(status)) ids.splice(ids.indexOf(`${id}-desc`) + 1, 0, status)
+    return ids
+  }
+
+  #readBase() {
+    if (!this.hasInputTarget) return
+
+    const id = this.inputTarget.id
+    const messages = [`${id}-status`, `${id}-entry-error`]
+    this.#base = (this.inputTarget.getAttribute("aria-describedby") || "").split(/\s+/).filter((each) => each && !messages.includes(each))
+  }
+
+  #flag(element, name, on) {
+    if (element.hasAttribute(name) !== on) element.toggleAttribute(name, on)
+  }
+
+  #write(element, name, value) {
+    if (value === null) {
+      if (element.hasAttribute(name)) element.removeAttribute(name)
+    } else if (element.getAttribute(name) !== value) {
+      element.setAttribute(name, value)
+    }
   }
 
   // Dispatches entry-error as the shown rejection starts, changes or ends:

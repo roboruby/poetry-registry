@@ -1,0 +1,75 @@
+{
+  "name": "astryx-template-editor",
+  "type": "registry:block",
+  "title": "Page Editor",
+  "description": "Two-pane authoring workspace: a side panel with Blocks and Properties tabs beside a live canvas. Add blocks from the Blocks tab, select one to edit it in Properties and see it render immediately, and reorder blocks with move up and move down.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-panel",
+    "astryx-component-layout-content",
+    "astryx-component-section",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-center",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-visually-hidden",
+    "astryx-component-toolbar",
+    "astryx-component-segmented-control",
+    "astryx-component-tab-list",
+    "astryx-component-list",
+    "astryx-component-item",
+    "astryx-component-text-input",
+    "astryx-component-text-area",
+    "astryx-component-selector",
+    "astryx-component-table",
+    "astryx-component-spinner",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-card",
+    "astryx-component-divider",
+    "astryx-component-empty-state",
+    "astryx-component-dialog",
+    "astryx-component-toast",
+    "button",
+    "card",
+    "dialog",
+    "empty",
+    "icon",
+    "separator",
+    "toast"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4b0334ef3ca9",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-editor",
+      "url": "https://astryx.atmeta.com/shadcn/template-editor.json",
+      "sha256": "e40745c8443bb1ed7086219f23222c80f258b34039fcf5ef004368a8f738665f",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-editor.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's page editor, framed at a fixed height as a page would give it, with the toaster its toasts land in. On a phone the frame is narrower than 768px, so the panel is the header and Edit opens the tabs full screen. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\" id=\"editor-frame\">\n    <%= render \"blocks/astryx_template_editor\", id: \"editor\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_editor_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_editor_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_editor.html.erb",
+      "target": "app/views/blocks/_astryx_template_editor.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the page's blocks (in canvas order: Recent Transactions, Syncing State and Trust Notice), the block types with their icons and the properties a new block of each type starts with, at the top of app/views/blocks/_astryx_template_editor.html.erb, and wire Preview and Publish, which read data-astryx-template-editor-command and show their demo toasts (\"Demo: <title> would be published here\" names the page's title as it is then). Render it inside a box with a height, render \"blocks/astryx_template_editor\", id: \"editor\" (unique on the page): it fills that height, as the original fills the window. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The side panel (320px, a rule on its inline end) holds the title, which a press turns into a field (Enter or leaving it keeps the new title; an empty one keeps the title before), a toolbar of the viewport control (Desktop, Tablet and Phone hold the canvas to 960, 768 and 375px), Preview and Publish, then the Blocks and Properties tabs: Add Block lists the seven types (a press adds one at the end, selects it and shows Properties) and Layers lists the page's blocks, each with Move up, Move down and Delete; Properties shows the selected block's fields (text fields, text areas and selectors from the text-input, text-area and selector ports), and every change redraws that block's card on the canvas at once. A card's press selects its block (a second press clears it) and draws a 2px ring in the primary colour. Every type's card and Layers row is drawn on the server in a <template> and copied in, with ids of its own; a block's words are spans the controller rewrites (data-astryx-template-editor-text), and the Button block draws its nine looks and shows the one its variant and size choose. When the block's own width is 768px or less, a container query makes the panel a header of the title, Edit and Publish over the canvas, and Edit (or a card's press) opens the tabs full screen in the Customize dialog, whose close button, or Escape, returns focus to Edit. Its landmarks are a section's, not a page's: the title is an h2, the headings below it one level deeper, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_editor_controller.js (identifier community--astryx-template-editor). From the original's registry/template-editor/page.jsx as @astryxdesign/cli 0.7.23 ships it."
+}

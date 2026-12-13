@@ -1,0 +1,83 @@
+name: astryx-template-file-explorer
+type: registry:block
+title: File Explorer
+description: "Hierarchical browser that drills through nested levels as adjacent columns rather than replacing the list each time, with back navigation and a metadata pane for the selected file. The view switch is a demo stub: only the column view exists."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-content
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-section
+  - astryx-component-text
+  - astryx-component-visually-hidden
+  - astryx-component-toolbar
+  - astryx-component-segmented-control
+  - astryx-component-list
+  - astryx-component-item
+  - astryx-component-avatar
+  - astryx-component-metadata-list
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the files at the top of
+  app/views/blocks/_astryx_template_file_explorer.html.erb with your own (a
+  folder is { id:, name:, children: [...] }, a file { id:, name: }, every
+  id unique), set selected_path to the ids chosen at load, and replace the
+  data-action of each toolbar action (Group, Share, Tags, More and Search,
+  which read data-astryx-template-file-explorer-toast) and the view
+  switch's demo toasts with your own. Render it inside a box with a
+  height, render "blocks/astryx_template_file_explorer", id:
+  "file-explorer" (unique on the page): it fills that height, as the
+  original fills the window. The page's
+  poetry_toaster(class: "astryx-component-toast astryx-component-button",
+  position: :"bottom-right", limit: 5, hotkey: "F6") shows its toasts.
+  Under a small toolbar ruled off below (astryx_component_toolbar, size:
+  :sm), the content is a row of 240px columns that scrolls sideways when it
+  is wider than the block: the top's column, then one for each folder on
+  the chosen path that holds something, each scrolling on its own, its rows
+  a compact astryx_component_list whose folder rows carry a solid folder
+  and, when they open a column, a chevron. The rows on the path are
+  selected. A row sets the path to the path of its column and then itself;
+  a chosen file's details follow the columns, at least 320px wide: an
+  initials avatar (96px), the name, its kind ("APP Document"), and an
+  Information metadata list of Created, Modified and Kind. Each column's
+  end is ruled, but for the last one while no file is chosen. Go back drops
+  the path's last entry and is disabled (aria-disabled) at the top; Go
+  forward is always disabled, as in the original. The toolbar names the
+  chosen folder, the chosen file's folder, or Home. The view switch stays
+  on the column view: another view shows the toast "Demo: the grid view
+  would show here", by pointer or by arrow key. The server draws every
+  folder's column and every file's details once, each hidden until the
+  path shows it. Its landmarks are a section's, not a page's: the visually
+  hidden heading "Files" is an h2 and nothing is role="main" (put the
+  block in your page's main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_file_explorer_controller.js
+  (identifier community--astryx-template-file-explorer) for the path and
+  the demo toasts. From the original's
+  registry/template-file-explorer/page.tsx as @astryxdesign/cli 0.7.23
+  ships it.
+css: |
+  /* Adapted from Astryx's template-file-explorer (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx:
+     registry/template-file-explorer/page.tsx as @astryxdesign/cli 0.7.23
+     ships it. A column's section always draws its end rule; the last
+     column takes it off while no file is chosen, as the original's
+     showDivider does. */
+  .astryx-template-file-explorer-column:not([data-astryx-template-file-explorer-ruled]) [data-slot="astryx-component-section-container"] {
+    border-inline-end-width: 0;
+  }
+
+  /* A folder's glyph is solid, as the original's filled folder. */
+  .astryx-template-file-explorer-folder {
+    fill: currentColor;
+  }
+source:
+  registry: "@astryx"
+  item: template-file-explorer
+  url: https://astryx.atmeta.com/shadcn/template-file-explorer.json
+  sha256: f772d97afc86997aea20c0ab4f4c8668709af0cf4e6a9581e68c51a35f350fca
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

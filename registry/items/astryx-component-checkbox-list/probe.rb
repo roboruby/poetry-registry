@@ -183,3 +183,54 @@ expect("each checkbox has the row's label as its only name, and no label of its 
     return [box.getAttribute("aria-labelledby"), box.labels.length].join("|") })())) ==
     "astryx-checkbox-list-demo-notifications-option-2-label|1"
 end
+
+# The status a host's script sets (live_status: true): the message under
+# the group, every checkbox's aria-invalid and the group's
+# aria-describedby follow the field's status and message values.
+topics = "astryx-checkbox-list-demo-topics"
+live = lambda do |status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{topics.to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+message = "##{topics}-status"
+boxes = -> { js(%(document.querySelectorAll(#{message.to_json}).length)) }
+invalid = -> { (1..3).map { |n| attr(box.(topics, n), "aria-invalid") } }
+js(%(void document.getElementById(#{topics.to_json}).scrollIntoView({ block: "center" })))
+expect("the live group starts on the server's error, described by it") do
+  boxes.call == 1 && text(message) == "Choose at least one topic" && attr("##{topics}", "aria-describedby") == "#{topics}-status" &&
+    invalid.call == %w[true true true]
+end
+live.call("", "")
+expect("clearing the status takes the message and every invalid mark away") do
+  soon.call { boxes.call.zero? } && invalid.call == [nil, nil, nil] && attr("##{topics}", "aria-describedby").nil? &&
+    js(%(document.getElementById(#{topics.to_json}).closest('[data-slot="field"]').dataset.invalid)) == "false" &&
+    count("##{topics} [data-slot='astryx-component-field-status-icon']").zero?
+end
+live.call("warning", "Two topics are paused")
+expect("a warning written in shows under the group with its glyph and marks nothing invalid") do
+  soon.call { boxes.call == 1 && attr(message, "data-type") == "warning" && text(message) == "Two topics are paused" } &&
+    attr(message, "data-variant") == "detached" && count("#{message} [data-slot='astryx-component-field-status-icon']") == 1 &&
+    invalid.call == [nil, nil, nil] && attr("##{topics}", "aria-describedby") == "#{topics}-status"
+end
+live.call("error", "Choose a topic to continue")
+expect("an error written in swaps the message and marks every checkbox invalid") do
+  soon.call { attr(message, "data-type") == "error" && text(message) == "Choose a topic to continue" } && invalid.call == %w[true true true] &&
+    boxes.call == 1
+end
+shot("live-error")
+live.call("error")
+expect("an error with no message shows no box, and the group is described by nothing") do
+  soon.call { boxes.call.zero? } && invalid.call == %w[true true true] && attr("##{topics}", "aria-describedby").nil?
+end
+live.call("", "")
+expect("clearing again leaves nothing behind") do
+  soon.call { invalid.call == [nil, nil, nil] } && boxes.call.zero? && attr("##{topics}", "aria-describedby").nil?
+end
+click "#{row.(topics, 3)} [data-slot='astryx-component-checkbox-list-label']"
+expect("the group still toggles with the status gone") { soon.call { checked.(topics, 3) == "true" } }

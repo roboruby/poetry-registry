@@ -26,6 +26,13 @@ module Community
     # label, description or status of its own: the seat for a control that
     # composes this one.
     #
+    # live_status: true is the field's status seam: the field and this box
+    # render their status parts in <template>s (the box's glyph for each
+    # status, and the hidden "Invalid value" for an error with no message),
+    # and a host's script sets or clears the status by writing the field's
+    # status and message values. Past the limit the textarea stays invalid
+    # whatever status the host writes.
+    #
     # Adapted from Astryx's TextArea (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/TextArea/TextArea.tsx at v0.7.22, the field surface
@@ -40,6 +47,9 @@ module Community
     # @example A required description with an error
     #   <%= astryx_component_text_area(id: "details", name: "details", label: "Details", value: "Fix the", required: true,
     #                                  status: :error, status_message: "Description must be at least 20 characters.") %>
+    #
+    # @example A status a host's script sets on the field's root
+    #   <%= astryx_component_text_area(id: "bio", name: "bio", label: "Bio", max_length: 160, live_status: true) %>
     class Component < Poetry::Core::Component
       helper :astryx_component_text_area
 
@@ -47,6 +57,7 @@ module Community
       STATUSES = %i[error warning success].freeze
       STATUS_VARIANTS = %i[attached detached tooltip].freeze
       GLYPHS = { error: :"circle-x", warning: :"triangle-alert", success: :"circle-check" }.freeze
+      FIELD = Community::AstryxComponentField::Component::CONTROLLER
 
       # The original's English, the default of each lookup. {count} and
       # {limit} are filled in the browser as the text changes.
@@ -78,7 +89,11 @@ module Community
             value :over_one
             value :over_other
           end
+          controller(FIELD) { target :edge, if: :live_status? }
         end
+        on(:status) { controller(FIELD) { target :glyph, if: :live_status? } }
+        on(:glyph_template) { controller(FIELD) { target :glyph_template } }
+        on(:fallback_template) { controller(FIELD) { target :status_template } }
         on :box do
           controller :"community--astryx-component-text-area" do
             target :box
@@ -140,6 +155,9 @@ module Community
       option :status_variant, :symbol, default: :attached,
                                        doc: "attached tucks the message under the field with a glyph inside it; detached " \
                                             "floats it below; tooltip shows only the glyph, a button that shows the message."
+      option :live_status, :boolean, default: false,
+                                     doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                          "message values (astryx-component-field's live_status:); not with labelled_by:."
 
       validates :size, inclusion: { in: SIZES }
       validates :status, inclusion: { in: STATUSES }, allow_nil: true
@@ -154,11 +172,11 @@ module Community
              "data-loading" => "set when loading: is"
            }
       part "astryx-component-text-area-box", "The bordered field: the icon, the textarea, the end slot and the counter",
-           states: { "data-start-icon" => "set with a start icon", "data-end" => "status, busy or both: what sits in the end slot",
-                     "data-counter" => "set with max_length:" }
+           states: { "data-start-icon" => "set with a start icon", "data-counter" => "set with max_length:" }
       part "astryx-component-text-area-icon", "The start icon"
       part "astryx-component-text-area-input", "The textarea"
-      part "astryx-component-text-area-end-slot", "The spinner and the status glyph, over the box's top end"
+      part "astryx-component-text-area-end-slot", "The spinner and the status glyph, over the box's top end; the textarea " \
+                                                  "keeps room for what it shows"
       part "astryx-component-text-area-spinner", "The busy spinner while loading:"
       part "astryx-component-text-area-status", "The status glyph (a button with the tooltip variant)"
       part "astryx-component-text-area-counter", "The character count over the box's bottom end; data-over past the limit"
@@ -167,6 +185,11 @@ module Community
       part "astryx-component-text-area-error-message", "An error with no message: the words for assistive technology only"
       part "astryx-component-text-area-announcement", "The polite region for a busy start and the characters remaining"
       part "astryx-component-text-area-alert", "The assertive region for the characters over the limit"
+      part "astryx-component-text-area-glyph-template", "With live_status: the status glyph of one status, which the field's " \
+                                                        "controller stamps in the glyph's place",
+           states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) },
+                     "data-plain" => "the tooltip variant's glyph for a status with no message" }
+      part "astryx-component-text-area-fallback-template", "With live_status: the hidden words of an error with no message"
 
       # The field round the control, or the control alone with labelled_by:.
       # @api private
@@ -217,15 +240,19 @@ module Community
       # @api private
       def disabled_message? = disabled && disabled_message.present?
 
+      # Whether the field's status seam is on: never for the box alone.
+      # @api private
+      def live_status? = live_status && !lone?
+
       private
 
       def lone? = labelled_by.present?
 
       def counter? = !max_length.nil?
 
-# The text the element holds; the parser drops a first newline, so one
-# that is the text's own is written twice.
-def textarea_text = value.to_s.start_with?("\n") ? "\n#{value}" : value.to_s
+      # The text the element holds; the parser drops a first newline, so one
+      # that is the text's own is written twice.
+      def textarea_text = value.to_s.start_with?("\n") ? "\n#{value}" : value.to_s
 
       def count = @count ||= value.to_s.scan(/\X/).length
 
@@ -234,28 +261,20 @@ def textarea_text = value.to_s.start_with?("\n") ? "\n#{value}" : value.to_s
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id: input_id, label:, label_hidden:, description:, required:, optional:, label_tooltip:, disabled:,
-          status:, status_message:, status_variant:
+          status:, status_message:, status_variant:, live_status: live_status?
         )
       end
 
       def control
-        parts = [ disabled_message? ? tooltip_box : box, error_message, announcement, alert, disabled_reason ]
+        parts = [ disabled_message? ? tooltip_box : box, error_message, fallback_template, announcement, alert, disabled_reason ]
         element_tag(:div, safe_join(parts.compact), **root_attributes)
-      end
-
-      def end_kind
-        busy = loading
-        glyph = status && status_variant.to_sym != :detached
-        return "both" if busy && glyph
-
-        busy ? "busy" : ("status" if glyph)
       end
 
       # The box: the textarea with the icon, the end slot and the counter
       # laid over it.
       def box(extra = {})
         inner = safe_join([ icon, input_tag, end_slot, counter ].compact)
-        attrs = { "data-start-icon" => (true if start_icon), "data-end" => end_kind, "data-counter" => (true if counter?) }.compact
+        attrs = { "data-start-icon" => (true if start_icon), "data-counter" => (true if counter?) }.compact
         element_tag(:div, inner, **Poetry::Core::HTML::Attributes.merged(element_attributes(:box, attrs), extra).symbolize_keys)
       end
 
@@ -319,12 +338,26 @@ def textarea_text = value.to_s.start_with?("\n") ? "\n#{value}" : value.to_s
       def error_message
         return unless bare_error?
 
+        fallback_words
+      end
+
+      def fallback_words
         element_tag(:span, say(:error_fallback), **element_attributes(:error_message, { "id" => "#{input_id}-status" }))
       end
 
-      # The spinner and the status glyph, over the box's top end.
+      # With live_status: the hidden words of an error with no message, for
+      # the field's controller to stamp.
+      def fallback_template
+        return unless live_status?
+
+        element_tag(:template, fallback_words, **element_attributes(:fallback_template, { "data-status" => "fallback" }))
+      end
+
+      # The spinner and the status glyph, over the box's top end; with
+      # live_status: each status's glyph in a template behind them.
       def end_slot
-        parts = [ spinner, status_glyph ].compact
+        glyph = status_glyph(status, status_message) if status
+        parts = [ spinner, glyph, *glyph_templates ].compact
         return if parts.empty?
 
         element_tag(:span, safe_join(parts), **element_attributes(:end_slot))
@@ -366,22 +399,44 @@ def textarea_text = value.to_s.start_with?("\n") ? "\n#{value}" : value.to_s
       # The status glyph inside the field: plain beside an attached message,
       # a button that shows the message for the tooltip variant, none for a
       # detached one.
-      def status_glyph
-        return unless status && status_variant.to_sym != :detached
+      def status_glyph(type, message)
+        return if status_variant.to_sym == :detached
 
-        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(status.to_sym)))
-        if status_variant.to_sym == :tooltip && status_message.present?
-          return element_tag(:span, status_tip(glyph), **element_attributes(:status, { "data-status" => status.to_s }))
+        glyph = render(Poetry::Ui::Icon::Component.new(name: GLYPHS.fetch(type.to_sym)))
+        if status_variant.to_sym == :tooltip && message.present?
+          return element_tag(:span, status_tip(type, glyph, message), **element_attributes(:status, { "data-status" => type.to_s }))
         end
 
-        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => status.to_s, "aria-hidden" => "true" }))
+        element_tag(:span, glyph, **element_attributes(:status, { "data-status" => type.to_s, "aria-hidden" => "true" }))
       end
 
-      def status_tip(glyph)
+      def status_tip(type, glyph, message)
         render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, content_class: "astryx-component-tooltip")) do |tip|
-          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(status.to_sym)) { glyph }
-          status_message
+          tip.with_trigger(variant: :ghost, size: :"icon-xs", label: say(type.to_sym)) { glyph }
+          message
         end
+      end
+
+      # With live_status: each status's glyph in a template, for the field's
+      # controller to stamp. The tooltip variant's glyph is a button whose
+      # tooltip takes the message the controller writes in; beside it, the
+      # plain glyph for a status with no message.
+      def glyph_templates
+        return [] unless live_status? && status_variant.to_sym != :detached
+
+        STATUSES.flat_map do |type|
+          if status_variant.to_sym == :tooltip
+            words = element_tag(:span, type.to_s, "data-astryx-component-field-message" => "")
+            [ glyph_template(type, status_glyph(type, words)), glyph_template(type, status_glyph(type, nil), plain: true) ]
+          else
+            [ glyph_template(type, status_glyph(type, nil)) ]
+          end
+        end
+      end
+
+      def glyph_template(type, glyph, plain: false)
+        attrs = { "data-status" => type.to_s, "data-plain" => ("" if plain) }.compact
+        element_tag(:template, glyph, **element_attributes(:glyph_template, attrs))
       end
 
       def disabled_reason

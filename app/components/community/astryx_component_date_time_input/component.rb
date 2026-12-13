@@ -23,6 +23,16 @@ module Community
     # "<label> time" (time_label:), and the calendar "Choose date and
     # time". The description and the status describe both inputs.
     #
+    # live_status: true is the field's status seam: the field renders its
+    # message box for each status in a <template>, both boxes and the row
+    # carry the field's edge (and the date box its glyph, attached or as a
+    # tooltip), and a host's script sets or clears the status by writing
+    # the field's status and message values. It meets a rejection as the
+    # boxes' own seams do: a rejected date's or a refused time's message
+    # takes the place of a warning, a success or an error with no message,
+    # and a host's error with a message wins over either; both inputs'
+    # aria-invalid and aria-describedby follow.
+    #
     # Adapted from Astryx's DateTimeInput (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/DateTimeInput/DateTimeInput.tsx at v0.7.22 (the
@@ -36,6 +46,9 @@ module Community
     # @example An appointment between two moments, in 24 hours
     #   <%= astryx_component_date_time_input(id: "appointment", name: "appointment_at", label: "Appointment",
     #                                        min: "2026-03-10T09:00", max: "2026-03-20T17:00", hour_format: :h24) %>
+    #
+    # @example A status a host's script sets on the field's root
+    #   <%= astryx_component_date_time_input(id: "kickoff", name: "kickoff_at", label: "Kickoff", live_status: true) %>
     class Component < Poetry::Core::Component
       helper :astryx_component_date_time_input
 
@@ -46,6 +59,7 @@ module Community
       TIME_INCREMENTS = [ 1, 5, 10, 15, 30 ].freeze
       ENTRY_ERROR_BEHAVIORS = %i[complete blur_or_enter].freeze
       IDENTIFIER = "community--astryx-component-date-time-input"
+      FIELD = Community::AstryxComponentField::Component::CONTROLLER
       # A date, then optionally a time: "2026-03-21", "2026-03-21T14:30", "2026-03-21T14:30:45".
       ISO = /\A\s*(\d{4}-\d{2}-\d{2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?\s*\z/
 
@@ -61,12 +75,13 @@ module Community
 
       use_stimulus do
         on :root do
-          controller IDENTIFIER, unless: :inert? do
+          controller IDENTIFIER, if: :controlled? do
             register
             value :min, from: :iso_min
             value :max, from: :iso_max
             value :seconds
             value :caller_message, from: :caller_message?
+            value :live, from: :live_status
             action :dated, on: "community--astryx-component-date-input:change"
             action :rejected, on: "community--astryx-component-date-input:entry-error"
             action :timed, on: "community--astryx-component-time-input:change"
@@ -74,9 +89,10 @@ module Community
             action :left, on: :focusout
             action :morphed, on: "turbo:morph-element"
           end
+          controller(FIELD) { target :edge, if: :live_status }
         end
         on :value do
-          controller(IDENTIFIER, unless: :inert?) { target :value }
+          controller(IDENTIFIER, if: :controlled?) { target :value }
         end
       end
 
@@ -120,6 +136,9 @@ module Community
       option :status_variant, :symbol, default: :detached,
                                        doc: "detached (the original's) floats the message under the row; attached tucks it under " \
                                             "the row with the glyph in the date box; tooltip shows only that glyph, a button."
+      option :live_status, :boolean, default: false,
+                                     doc: "The status can change in the browser: a host's script writes the field's status and " \
+                                          "message values (astryx-component-field's live_status:), and both boxes follow."
 
       validates :size, inclusion: { in: SIZES }
       validates :status, inclusion: { in: STATUSES }, allow_nil: true
@@ -183,12 +202,17 @@ module Community
       # @api private
       def inert? = disabled || loading
 
+      # Whether the field carries its controller: while it takes typing, and
+      # on the seam, whose status changes even while it does not.
+      # @api private
+      def controlled? = !inert? || live_status
+
       private
 
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id: input_id, label:, label_hidden:, description:, required:, optional:, label_tooltip:, disabled:,
-          status:, status_message:, status_variant:
+          status:, status_message:, status_variant:, live_status:
         )
       end
 
@@ -207,7 +231,7 @@ module Community
                  id: input_id, label:, labelled_by: "#{input_id}-name", described_by: described_ids, calendar_label:,
                  value: date_part, placeholder:, date_format:, min: parts(min).first, max: parts(max).first, today:, week_start:,
                  entry_error_behavior:, clear:, size:, disabled:, disabled_message:, loading:, required:, optional:, status:,
-                 status_message:, status_variant:
+                 status_message:, status_variant:, live_status:
                ))
       end
 
@@ -221,7 +245,8 @@ module Community
                  id: time_id, label: time_name, labelled_by: "#{input_id}-time-name", described_by: described_ids,
                  value: time_part, placeholder: time_placeholder, hour_format:, seconds:, increment: time_increment,
                  min: bound_time(min), max: bound_time(max), entry_error_behavior:, size:, disabled: inert?,
-                 disabled_message: (disabled_message if disabled), required:, optional:, status:, status_variant: :detached
+                 disabled_message: (disabled_message if disabled), required:, optional:, status:, status_variant: :detached,
+                 live_status:
                ))
       end
 

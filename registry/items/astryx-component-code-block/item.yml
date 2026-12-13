@@ -1,10 +1,12 @@
 name: astryx-component-code-block
 type: registry:style
 title: Astryx code block
-description: A restyle of Poetry's code block after Astryx's CodeBlock, a bordered card on the muted fill with 14px mono lines on a 20px rhythm, a ruled line-number gutter, a mono header and a copy button that always shows, beside the code when there is no header.
+description: A restyle of Poetry's code block after Astryx's CodeBlock, a bordered card on the muted fill with 14px mono lines on a 20px rhythm, a ruled line-number gutter, a mono header and a copy button that always shows, beside the code when there is no header, with the original's name, tooltip and post-click words under its controller.
 traits:
   - own-colors
 restyles: code-block
+registryDependencies:
+  - astryx-component-tooltip
 docs: >-
   A restyle of poetry_code_block, applied inside any element carrying the
   astryx-component-code-block class (on body for the whole app). Adapted from
@@ -35,8 +37,28 @@ docs: >-
   wrapping it in astryx_component_syntax_theme(theme: :one_dark_pro) { ... }
   (a preset or { name:, tokens: }). Copy is drawn here as the original's 28px
   ghost button, because its slot is code-block-copy-button and the button
-  restyle does not reach it. Not carried: the collapsible header, the
-  language label as its own part and the copy tooltip.
+  restyle does not reach it. Its words and its tooltip need the controller
+  (app/javascript/controllers/community/astryx_component_code_block_controller.js,
+  which poetry:add adds to config/controllers_manifest.json): put
+  data-controller="community--astryx-component-code-block" on the element
+  that carries the class, with
+  data-community--astryx-component-code-block-copied-value="Copied" and
+  data-community--astryx-component-code-block-failed-value="Failed to copy
+  value to clipboard." (the original's English; any words the server
+  writes), and inside it one <template
+  data-community--astryx-component-code-block-target="parts"> holding
+  poetry_tooltip(side_offset: 4, delay_duration: 200, content_class:
+  "astryx-component-tooltip") { |tooltip| tooltip.with_trigger(compose:
+  true) { |wiring| tag.span(**wiring) }; "Copy code" } and then
+  poetry_icon(name: :x). Every copy button inside, rendered then or added
+  later, is named by the tooltip's words and shows them above itself on
+  hover after 200ms and on keyboard focus. A copy names it with the copied
+  words for two seconds and holds the check that long (Poetry's engine
+  announces the same words); a refused write names it and its tooltip with
+  the failed words for two seconds, shows the cross and is announced
+  assertively. Without the controller Copy keeps Poetry's name, "Copy",
+  and no tooltip. Not carried: the collapsible header and the language
+  label as its own part.
 css: |
   /* Adapted from Astryx's CodeBlock (MIT, Copyright (c) 2026 Meta Platforms,
      Inc.), meta/astryx: packages/core/src/CodeBlock/CodeBlock.tsx at v0.7.22,
@@ -264,6 +286,14 @@ css: |
         transform: scale(0.98);
       }
     }
+    /* With the controller, Poetry's tooltip wraps Copy: its root lays out
+       as nothing and its trigger span as the button's own box. */
+    .astryx-component-code-block [data-slot="code-block-actions"] > [data-slot="tooltip"] {
+      display: contents;
+    }
+    .astryx-component-code-block [data-slot="code-block-actions"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"] {
+      display: inline-flex;
+    }
   }
 
   /* Outside the layers: what Poetry sets with utility classes on the same
@@ -372,6 +402,29 @@ css: |
     outline: 2px solid var(--ring);
     outline-offset: -2px;
   }
+  /* With the controller the glyphs follow its state for the original's
+     two seconds: the check after a copy (Poetry's own stamp lasts 1.5s),
+     the cross alone after a refused write. The cross rests hidden where
+     the copy glyph sits. */
+  .astryx-component-code-block [data-slot="code-block-copy-button"] [data-astryx-component-code-block-cross] {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    opacity: 0;
+    scale: 0;
+    transition-property: opacity, scale;
+    transition-duration: 200ms;
+  }
+  .astryx-component-code-block [data-astryx-component-code-block-copy="copied"] [data-slot="code-block-copy-button"] svg:first-child,
+  .astryx-component-code-block [data-astryx-component-code-block-copy="failed"] [data-slot="code-block-copy-button"] svg:not([data-astryx-component-code-block-cross]) {
+    opacity: 0;
+    scale: 0;
+  }
+  .astryx-component-code-block [data-astryx-component-code-block-copy="copied"] [data-slot="code-block-copy-button"] svg:nth-child(2),
+  .astryx-component-code-block [data-astryx-component-code-block-copy="failed"] [data-slot="code-block-copy-button"] [data-astryx-component-code-block-cross] {
+    opacity: var(--astryx-component-code-block-shown, 1);
+    scale: var(--astryx-component-code-block-shown, 1);
+  }
   /* The original shrinks to its longest line, at least 400px or the whole
      width, at most the whole width. */
   .astryx-component-code-block [data-slot="code-block"].astryx-component-code-block-fit {
@@ -380,7 +433,8 @@ css: |
     max-width: 100%;
   }
   @media (prefers-reduced-motion: reduce) {
-    .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"] {
+    .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"],
+    .astryx-component-code-block [data-slot="code-block-copy-button"] [data-astryx-component-code-block-cross] {
       transition-duration: 0s;
     }
   }

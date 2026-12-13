@@ -20,6 +20,17 @@
 // - the clear button, the focused field's format hint, and a disabled
 //   field's tooltip, which focus inside the box opens.
 //
+// With the field's status seam (live: the field round the box, or the
+// field that composes the box alone, has live_status:), the host's status
+// is the field's status and message values, read as they are written. The
+// field stamps the host's message box, glyph and edge; this controller
+// keeps the input's aria-invalid (and, in its own field, its
+// aria-describedby) for the host's status and the refusal together, as
+// the original's entry-error report decides between them: the refusal's
+// own status takes the place of a warning, a success or an error with no
+// message, a host's error with a message wins over it, and when either
+// ends the other shows.
+//
 // A host sets the time by writing the time value
 // (data-community--astryx-component-time-input-time-value="14:30"): the
 // draft is dropped and nothing is dispatched. After a morph the server's
@@ -39,6 +50,10 @@ const CLOCK_PARTS = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
 const COMPACT_PARTS = /^(\d{2})(\d{2})(\d{2})?$/
 const ISO = /^\s*(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.\d+)?)?\s*$/
 const DAY = 24 * 60
+const FIELD = '[data-controller~="community--astryx-component-field"]'
+const FIELD_STATUS = "data-community--astryx-component-field-status-value"
+const FIELD_MESSAGE = "data-community--astryx-component-field-message-value"
+const STATUSES = ["error", "warning", "success"]
 
 /**
  * Two digits.
@@ -108,7 +123,8 @@ export default class extends Controller {
     hint: String,
     am: { type: String, default: "AM" },
     pm: { type: String, default: "PM" },
-    invalidText: { type: String, default: "Invalid time" }
+    invalidText: { type: String, default: "Invalid time" },
+    live: Boolean
   }
   static events = ["change", "entry-error"]
 
@@ -119,16 +135,25 @@ export default class extends Controller {
   #kept = null
   #shown = null
   #booted = false
+  #watch = null
 
-  /** Reads the server's time. */
+  /** Reads the server's time, and the host's status as it is written. */
   connect() {
     this.#time = this.#normalize(this.timeValue)
     this.#server = this.#time
+    const field = this.#field()
+    if (field) {
+      this.#watch = new MutationObserver(() => this.#reflectRefusal())
+      this.#watch.observe(field, { attributes: true, attributeFilter: [FIELD_STATUS, FIELD_MESSAGE] })
+      this.#reflectRefusal()
+    }
     this.#booted = true
   }
 
   disconnect() {
     this.#booted = false
+    this.#watch?.disconnect()
+    this.#watch = null
   }
 
   /** A time written from outside replaces the time and drops the draft. */
@@ -385,20 +410,63 @@ export default class extends Controller {
   #reflectRefusal() {
     const input = this.inputTarget
     const error = this.#entryError()
-    const own = error !== null && !this.callerMessageValue
+    const host = this.#host()
+    const own = error !== null && !host.wins
     this.#flag(this.element, "data-rejected", error !== null)
     this.#flag(this.element, "data-own-error", own)
     if (this.hasErrorTarget && this.errorTarget.hidden === own) this.errorTarget.hidden = !own
-    this.#write(input, "aria-invalid", error !== null || this.invalidValue ? "true" : null)
-
-    let ids = this.describedByValue.split(/\s+/).filter(Boolean)
-    if (own && this.hasErrorTarget) ids = [ ...ids.filter((id) => id !== `${input.id}-status`), this.errorTarget.id ]
-    this.#write(input, "aria-describedby", ids.join(" ") || null)
+    this.#write(input, "aria-invalid", error !== null || host.invalid ? "true" : null)
+    this.#write(input, "aria-describedby", this.#described(host, own).join(" ") || null)
 
     if (sameError(error, this.#shown)) return
     if (error && !this.#shown) this.#say(this.hasAlertTarget ? this.alertTarget : null, this.invalidTextValue)
     this.#shown = error
     this.dispatch("entry-error", { detail: { error } })
+  }
+
+  /**
+   * The host's status: the field's values while its seam is live, else the
+   * server's. invalid for an error, wins for an error with a message (it
+   * shows in place of the refusal's own), box while its message shows.
+   *
+   * @returns {{ invalid: boolean, wins: boolean, box: boolean | null }}
+   */
+  #host() {
+    const field = this.#field()
+    if (!field) return { invalid: this.invalidValue, wins: this.callerMessageValue, box: null }
+
+    const written = field.getAttribute(FIELD_STATUS) ?? ""
+    const type = STATUSES.includes(written) ? written : ""
+    const text = type ? (field.getAttribute(FIELD_MESSAGE) ?? "").trim() : ""
+    return { invalid: type === "error", wins: type === "error" && text !== "", box: text !== "" }
+  }
+
+  /** The live field round the box, or the live field that composes it. */
+  #field() {
+    return this.liveValue ? this.element.closest(FIELD) : null
+  }
+
+  /**
+   * The ids that describe the input: the server's (the composing field's,
+   * for the box alone), with the host's message after the description
+   * while it shows, or the refusal's own status in its place.
+   *
+   * @param {{ box: boolean | null }} host
+   * @param {boolean} own
+   * @returns {string[]}
+   */
+  #described(host, own) {
+    const status = `${this.inputTarget.id}-status`
+    let ids = this.describedByValue.split(/\s+/).filter(Boolean)
+    if (!this.hasErrorTarget) return ids
+
+    if (host.box !== null) {
+      ids = ids.filter((id) => id !== status)
+      const description = ids.indexOf(`${this.inputTarget.id}-desc`)
+      if (host.box) ids.splice(description + 1, 0, status)
+    }
+    if (own) ids = [...ids.filter((id) => id !== status), this.errorTarget.id]
+    return ids
   }
 
   #flag(element, name, on) {

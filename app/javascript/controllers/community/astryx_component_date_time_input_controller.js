@@ -20,6 +20,17 @@
 // events, and the time box's time, min and max values, which this
 // controller writes.
 //
+// With the field's status seam (live: the field has live_status:), the
+// host's status is the field's status and message values, read as they
+// are written: the field stamps its message box, the edges and the date
+// box's glyph, each box keeps its input's aria-invalid, and this
+// controller keeps both inputs' aria-describedby and the message. A
+// host's error with a message then wins over a rejected date as over a
+// refused time (a host writing the status hears the rejections); without
+// the seam a rejected date always shows its own message. A disabled or
+// busy field keeps this controller on the seam, for the descriptions and
+// the date input's aria-invalid, which its box then leaves alone.
+//
 // Adapted from Astryx's DateTimeInput (MIT, Copyright (c) 2026 Meta
 // Platforms, Inc.), https://github.com/meta/astryx:
 // packages/core/src/DateTimeInput/DateTimeInput.tsx at v0.7.22. The
@@ -35,6 +46,11 @@ const DATE_VALUE = "data-community--astryx-component-date-input-value-value"
 const DATE_MESSAGES = "data-community--astryx-component-date-input-messages-value"
 const TIME_PREFIX = "data-community--astryx-component-time-input"
 const ISO_TIME = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+const FIELD = '[data-controller~="community--astryx-component-field"]'
+const FIELD_STATUS = "data-community--astryx-component-field-status-value"
+const FIELD_MESSAGE = "data-community--astryx-component-field-message-value"
+const STATUSES = ["error", "warning", "success"]
+const DATE_CONTROLLER = '[data-controller~="community--astryx-component-date-input"]'
 
 /**
  * Two digits.
@@ -74,7 +90,8 @@ export default class extends Controller {
     min: String,
     max: String,
     seconds: Boolean,
-    callerMessage: Boolean
+    callerMessage: Boolean,
+    live: Boolean
   }
   static events = ["change"]
 
@@ -88,17 +105,25 @@ export default class extends Controller {
   #dateDescribedBy = ""
   #timeDescribedBy = ""
   #booted = false
+  #watch = null
 
   connect() {
     this.#joined = this.hasValueTarget ? this.valueTarget.value : this.#join()
     this.#readDescriptions()
     this.element.addEventListener("keydown", this.#holdArrows, true)
+    const field = this.#field()
+    if (field) {
+      this.#watch = new MutationObserver(() => this.#refresh())
+      this.#watch.observe(field, { attributes: true, attributeFilter: [FIELD_STATUS, FIELD_MESSAGE] })
+    }
     this.#booted = true
     this.#refresh()
   }
 
   disconnect() {
     this.#booted = false
+    this.#watch?.disconnect()
+    this.#watch = null
     this.element.removeEventListener("keydown", this.#holdArrows, true)
   }
 
@@ -261,13 +286,14 @@ export default class extends Controller {
   // --- the message ---
 
   // Shows the date's rejection, else the time's refusal (unless the host's
-  // error has its own message), under the row in place of the host's
-  // status, and describes both inputs by it.
+  // error has its own message: over a date, only on the seam), under the
+  // row in place of the host's status, and describes both inputs by it.
   #refresh() {
     if (!this.#booted) return
 
-    const dateMessage = this.#dateError ? this.#rejection(this.#dateError.kind) : ""
-    const timeMessage = this.#timeError && !this.callerMessageValue ? this.#invalidTime() : ""
+    const host = this.#host()
+    const dateMessage = this.#dateError && !(host.live && host.wins) ? this.#rejection(this.#dateError.kind) : ""
+    const timeMessage = this.#timeError && !host.wins ? this.#invalidTime() : ""
     const message = dateMessage || timeMessage
     if (this.element.hasAttribute("data-entry-error") !== !!message) this.element.toggleAttribute("data-entry-error", !!message)
 
@@ -280,18 +306,49 @@ export default class extends Controller {
       if (entry.hidden !== !message) entry.hidden = !message
     }
     const shown = message ? entry?.id : null
-    this.#describe(this.#dateInput(), null, this.#dateDescribedBy, shown)
-    this.#describe(this.#timeInput(), this.#timeRoot(), this.#timeDescribedBy, shown)
+    this.#describe(this.#dateInput(), null, this.#dateDescribedBy, shown, host)
+    this.#describe(this.#timeInput(), this.#timeRoot(), this.#timeDescribedBy, shown, host)
+    // A disabled or busy date box has no controller to mark its input.
+    const dateInput = this.#dateInput()
+    if (host.live && dateInput && !this.#dateRoot()?.matches(DATE_CONTROLLER)) {
+      if (host.invalid) this.#attribute(dateInput, "aria-invalid", "true")
+      else if (dateInput.hasAttribute("aria-invalid")) dateInput.removeAttribute("aria-invalid")
+    }
   }
 
-  // An input names the shown message in place of the host's status; the
-  // time box keeps its described-by value in step, which it writes itself.
-  #describe(input, root, described, shown) {
+  // The host's status: the field's values while its seam is live, else the
+  // server's. invalid for an error, wins for an error with a message, box
+  // while its message shows (null: as the server drew it).
+  #host() {
+    const field = this.#field()
+    if (!field) return { live: false, invalid: false, wins: this.callerMessageValue, box: null }
+
+    const written = field.getAttribute(FIELD_STATUS) ?? ""
+    const type = STATUSES.includes(written) ? written : ""
+    const text = type ? (field.getAttribute(FIELD_MESSAGE) ?? "").trim() : ""
+    return { live: true, invalid: type === "error", wins: type === "error" && text !== "", box: text !== "" }
+  }
+
+  // The field round the row, while its status seam is live.
+  #field() {
+    return this.liveValue ? this.element.closest(FIELD) : null
+  }
+
+  // An input names the shown message in place of the host's status, and
+  // on the seam the host's message after the description while it shows;
+  // the time box keeps its described-by value in step, which it writes
+  // itself.
+  #describe(input, root, described, shown, host) {
     if (!input) return
 
-    const status = `${this.#dateInput()?.id}-status`
+    const id = this.#dateInput()?.id
+    const status = `${id}-status`
     let ids = described.split(/\s+/).filter(Boolean)
-    if (shown) ids = [...ids.filter((id) => id !== status), shown]
+    if (host.box !== null) {
+      ids = ids.filter((each) => each !== status)
+      if (host.box) ids.splice(ids.indexOf(`${id}-desc`) + 1, 0, status)
+    }
+    if (shown) ids = [...ids.filter((each) => each !== status), shown]
     const value = ids.join(" ")
     if (root) this.#attribute(root, `${TIME_PREFIX}-described-by-value`, value)
     if (value) this.#attribute(input, "aria-describedby", value)

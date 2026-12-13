@@ -1,0 +1,69 @@
+{
+  "name": "astryx-template-incident-console",
+  "type": "registry:block",
+  "title": "Incident Console",
+  "description": "Dense row queue with an inspector: severity-coded rows grouped by status, a search filter bar, a segmented status control, and a resizable detail pane for the selected row that opens as a bottom sheet on a phone. Rows, not cards, sized for scanning volume.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-layout-panel",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-text",
+    "astryx-component-heading",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-divider",
+    "astryx-component-empty-state",
+    "astryx-component-segmented-control",
+    "astryx-component-power-search",
+    "astryx-component-list",
+    "astryx-component-metadata-list",
+    "astryx-component-status-dot",
+    "astryx-component-token",
+    "astryx-component-timestamp",
+    "astryx-component-resize-handle",
+    "astryx-component-bottom-sheet",
+    "astryx-component-toast",
+    "button",
+    "drawer",
+    "empty",
+    "icon",
+    "separator",
+    "toast"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0a499e75039e",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-incident-console",
+      "url": "https://astryx.atmeta.com/shadcn/template-incident-console.json",
+      "sha256": "a5bc0050082a6720152da15db6eadf9e26885970c01d228904bf78706a0a0fe9",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-incident-console.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's incident console, framed at a fixed height as a page would give it, with the toaster its toasts land in. A frame 1024px wide or less hides the inspector, and a row then opens it in a bottom sheet. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_incident_console\", id: \"incident-console\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_incident_console_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_incident_console_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_incident_console.html.erb",
+      "target": "app/views/blocks/_astryx_template_incident_console.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the incidents at the top of app/views/blocks/_astryx_template_incident_console.html.erb with your own (each with its id, title, service, severity, status, commander, start time, impact and timeline), set selected to the incident the inspector shows at load, and replace the data-action of Declare incident and of each Escalate (which read data-astryx-template-incident-console-toast) with your own. Render it inside a box with a height, render \"blocks/astryx_template_incident_console\", id: \"incidents\" (unique on the page): it fills that height, as the original fills the window. The page's poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") shows its toasts. The header holds the visible h1 and the number of incidents investigating, the astryx_component_segmented_control status filter (All, Investigating, Mitigated, Resolved) and Declare incident. Under it, astryx_component_power_search filters by Title, Service, Severity and Commander with the operators the original's config hook gives a string and an enum field, and shows the result count. The rows are grouped by status (Investigating, Mitigated, Resolved), each group a muted band with its count over a compact astryx_component_list with dividers; a row is a button with the severity's astryx_component_status_dot (a SEV1 under investigation pulses), the title, \"INC-id · service · impact\", the status's astryx_component_token and the start time. The server draws every incident's row in each group and every incident's inspector; the controller shows the row of the group the incident's status names while the status filter and the search keep it (their filters are matched in the browser, as the original's usePowerSearchConfig matches them), recounts each group, hides an empty one, shows the empty state when no row is left and writes the search's result count, said politely. A row chooses its incident: the row is marked (aria-current) and the inspector shows it, an astryx_component_layout_panel (a complementary landmark named \"Incident details\") sized by astryx_component_resize_handle from 380px, 320 to 480: the dot, id and status token, the title as an h2, the next-step button (Mark mitigated, Resolve or Reopen by status) and Escalate, an astryx_component_metadata_list (Service, Severity, Commander, Started, Impact) and the Timeline list. The next-step button moves the incident to its next status: its row moves group, the counts, the tokens, the button's words and the number investigating follow, and the inspector stays on it even when the filters no longer show it. The block is its own size container: when it is 1024px wide or less the inspector, its handle and the rows' tokens are gone, no row is marked while the sheet is shut, and a row opens its incident in a bottom sheet (poetry_drawer in the astryx-component-bottom-sheet restyle, padding 4, named by the incident's title), the inspector moving into it; Escape, the scrim or a swipe closes it, widening the block closes it too, and focus goes back to the incident's row. Times are written on the server in the app's zone. Its landmarks are a section's: nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_incident_console_controller.js (identifier community--astryx-template-incident-console). From the original's registry/template-incident-console/page.tsx as @astryxdesign/cli 0.7.23 ships it."
+}

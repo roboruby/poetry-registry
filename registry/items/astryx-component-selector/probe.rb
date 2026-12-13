@@ -473,6 +473,30 @@ expect("the command on the value it already has changes nothing") do
   stays.call { text(fruit) == "Mango" && changes.call.length == before + 1 }
 end
 
+# A value written to the attribute before the controller connected shows at
+# once on connect, with no change event; a selector nothing touched keeps the
+# server's value.
+fruit_root = root.call("fruit")
+expect("a selector nothing touched shows the server's value") { text(fruit) == "Mango" && value(hidden.call("fruit")) == "Mango" }
+js(<<~JS)
+  (() => {
+    const root = document.querySelector(#{fruit_root.to_json});
+    const parent = root.parentNode;
+    const next = root.nextSibling;
+    root.remove();
+    root.setAttribute(#{value_attribute.to_json}, "Orange");
+    parent.insertBefore(root, next);
+    return true;
+  })()
+JS
+expect("an attribute changed while disconnected shows in the label, the hidden field and the chosen row on connect") do
+  soon.call do
+    text(fruit) == "Orange" && value(hidden.call("fruit")) == "Orange" &&
+      js(%(Array.from(document.querySelectorAll("##{id.call("fruit")}-listbox [aria-selected='true']")).map((row) => row.dataset.value))) == [ "Orange" ]
+  end
+end
+expect("and dispatches no change") { stays.call { changes.call.length == before + 1 } }
+
 # The status a host's script sets (live_status: true).
 live = lambda do |name, status, message = ""|
   js(<<~JS)
@@ -520,6 +544,20 @@ expect("and shuts") { soon.call { !open.call("role-error") } }
 
 # A ghost selector's tooltip glyph.
 reach.call("density")
+# The tooltip variant's glyph button draws its glyph as the attached glyph
+# is drawn: in the status colour, 16px, at rest and hovered.
+status_colour = lambda do |type|
+  css = { "error" => "var(--destructive)", "warning" => "var(--warning-strong, var(--warning))", "success" => "var(--success-strong, var(--success))" }.fetch(type)
+  js(%((() => { const probe = document.createElement("span"); probe.style.color = #{css.to_json}; document.body.append(probe); const colour = getComputedStyle(probe).color; probe.remove(); return colour; })()))
+end
+glyph_drawn = lambda do |name, type|
+  selector = "#{root.call(name)} [data-slot='astryx-component-selector-status'] button"
+  drawn = js(%((() => { const button = document.querySelector(#{selector.to_json}); const svg = button?.querySelector("svg"); if (!svg) return null; const box = svg.getBoundingClientRect(); return { button: getComputedStyle(button).color, svg: getComputedStyle(svg).color, width: box.width, height: box.height }; })()))
+  wanted = status_colour.call(type)
+  !drawn.nil? && drawn["button"] == wanted && drawn["svg"] == wanted && drawn["width"].round(1) == 16 && drawn["height"].round(1) == 16
+end
+
+expect("the server's tooltip-variant warning glyph is the warning colour at 16px") { soon.call { glyph_drawn.call("density", "warning") } }
 density_tip = "#{root.call("density")} [data-slot='astryx-component-selector-status'] button"
 live.call("density", "error", "Density is locked")
 expect("a tooltip-variant error shows the error glyph as a button, its words hidden in the field") do
@@ -529,4 +567,14 @@ end
 live.call("density", "", "")
 expect("cleared, the ghost selector's chevron comes back") do
   soon.call { glyphs.call("density").empty? } && chevron.call("density") == 1 && boxes.call("density").zero?
+end
+
+# The tooltip variant's glyph in each status colour, at 16px.
+reach.call("density")
+%w[error warning success].each do |type|
+  live.call("density", type, "Density is #{type}")
+  expect("a tooltip-variant #{type} glyph is the #{type} colour at 16px, at rest and hovered") do
+    soon.call { glyphs.call("density") == [ type ] && glyph_drawn.call("density", type) } &&
+      (hover("#{root.call("density")} [data-slot='astryx-component-selector-status'] button"); sleep 0.3; glyph_drawn.call("density", type))
+  end
 end

@@ -20,6 +20,7 @@ module Community
       element :entry_error, ""
       element :value, ""
       element :alert, ""
+      element :glyph_template, ""
       element :panel, "astryx-component-date-input-panel"
     end
   end

@@ -1,0 +1,151 @@
+<%# poetry:block title="Two-column Form" description="A contact page in two columns: a heading, a line and an illustration beside a card holding the form (full name, email and company, job title and phone, a reason chosen from chips, a budget selector and project details) over one full-width Let's connect, with three contact addresses under a divider. Let's connect marks every empty required field, and each mark clears as its field is filled." keywords="contact, contact form, two column, form, lead, inquiry, enquiry, sales, validation, required, chips, tokens, selector, textarea, submit, mailto" %>
+<%# Adapted from Astryx's template-form-two-column (MIT, Copyright (c) 2026
+    Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the words, the
+    reasons, the budgets and the addresses below with your own, and point
+    submit_url at the route the form posts to (its fields post under
+    contact[...]). It takes its content's height: put it in your page's
+    main.
+
+    Locals: id (unique on the page; "form-two-column" by default). %>
+<%
+  id = local_assigns.fetch(:id, "form-two-column")
+
+  # Where the form posts, once every required field is filled. While it is
+  # nil, Let's connect only checks the fields, as the original's does: it
+  # never posts.
+  submit_url = nil
+
+  heading = "Let's work together"
+  intro = "Tell us what you're working on and we'll help you figure out the best path forward."
+  illustration = { src: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E", alt: "Two people working at a desk" }
+
+  details_label = "Your details"
+  # The fields, as rows: one, then two to a row. key is what a field posts
+  # under contact[...]; required ones are checked after Let's connect.
+  rows = [
+    [ { key: :full_name, label: "Full name", placeholder: "Full name*", required: true } ],
+    [ { key: :email, label: "Email", placeholder: "Email*", required: true },
+      { key: :company, label: "Company name", placeholder: "Company name" } ],
+    [ { key: :job_title, label: "Job title", placeholder: "Job title" },
+      { key: :phone, label: "Phone number", placeholder: "Phone number" } ]
+  ]
+
+  reason_label = "What are you reaching out about?"
+  inquiry_reasons = [
+    "New business", "General inquiry", "Press & media", "Partnerships",
+    "Product feedback", "Technical support", "Other"
+  ]
+
+  budget = {
+    label: "Budget range", placeholder: "Select a budget range...",
+    options: [ "Under $10k", "$10k – $50k", "$50k – $100k", "$100k – $500k", "$500k+", "Not sure yet" ]
+  }
+
+  details = { label: "Project details", placeholder: "Project details*" }
+  submit_label = "Let's connect"
+
+  contact_columns = [
+    { label: "General inquiries", email: "hello@company.com" },
+    { label: "New business", email: "newbiz@company.com" },
+    { label: "Press & partnerships", email: "press@company.com" }
+  ]
+
+  # What a check says under an empty required field.
+  errors = { required: "Required" }
+
+  # --- the pieces the form shares ---------------------------------------------
+
+  controller = "community--astryx-template-form-two-column"
+  param = ->(key) { "contact[#{key}]" }
+  field_id = ->(key) { "#{id}-#{key.to_s.dasherize}" }
+
+  # A required field: the controller checks it after Let's connect and shows
+  # or clears its error through the field's status seam (live_status: true).
+  checked = lambda do |required, &field|
+    required ? tag.div(data: { "#{controller}-target": "check" }, &field) : field.call
+  end
+
+  text_field = lambda do |detail|
+    checked.(detail[:required]) do
+      astryx_component_text_input(id: field_id.(detail[:key]), name: param.(detail[:key]), label: detail[:label],
+                                  label_hidden: true, placeholder: detail[:placeholder],
+                                  live_status: detail[:required])
+    end
+  end
+
+  reason_token = lambda do |reason|
+    astryx_component_token(label: reason, aria: { pressed: "false" },
+                           data: { action: "#{controller}#toggleReason", astryx_template_form_two_column_reason: reason })
+  end
+%>
+<%= astryx_component_center(as: :section, class: "astryx-template-form-two-column astryx-component-button astryx-component-card astryx-component-aspect-ratio astryx-component-divider w-full min-w-0",
+                            aria: { labelledby: "#{id}-heading" },
+                            data: { slot: "astryx-template-form-two-column", controller: controller,
+                                    action: "submit->#{controller}#submit input->#{controller}#refresh change->#{controller}#refresh turbo:morph-element->#{controller}#refresh",
+                                    "#{controller}-demo-value": submit_url.nil?,
+                                    "#{controller}-required-value": errors[:required] }) do %>
+  <%= astryx_component_section(variant: :transparent, padding: 10, class: "w-full max-w-[1100px]") do %>
+    <%= form_with(url: submit_url || "#", method: :post, id: "#{id}-form") do %>
+      <%= astryx_component_v_stack(gap: 10) do %>
+        <%= astryx_component_grid(columns: { min_width: 320 }, align: :center, gap: 10) do %>
+          <%= astryx_component_v_stack(gap: 6) do %>
+            <%= astryx_component_v_stack(gap: 3) do %>
+              <%= astryx_component_text(as: :h1, type: :display_1, id: "#{id}-heading") { heading } %>
+              <%= astryx_component_text(type: :body, color: :secondary) { intro } %>
+            <% end %>
+            <%= poetry_aspect_ratio(ratio: "4/3", class: "astryx-component-aspect-ratio-cover rounded-xl") do %>
+              <%= tag.img(src: illustration[:src], alt: illustration[:alt]) %>
+            <% end %>
+          <% end %>
+
+          <%= poetry_card(class: "astryx-component-card-padding-8") do %>
+            <%= astryx_component_v_stack(gap: 4) do %>
+              <%= astryx_component_text(type: :label) { details_label } %>
+              <% rows.each do |row| %>
+                <% if row.one? %>
+                  <%= text_field.(row.first) %>
+                <% else %>
+                  <%= astryx_component_grid(columns: { min_width: 180 }, gap: 3) { safe_join(row.map { text_field.(_1) }) } %>
+                <% end %>
+              <% end %>
+
+              <%= astryx_component_v_stack(gap: 2) do %>
+                <%= astryx_component_text(type: :label, id: "#{id}-reason-label") { reason_label } %>
+                <%= astryx_component_h_stack(gap: 2, wrap: :wrap, role: "group", aria: { labelledby: "#{id}-reason-label" }) do %>
+                  <%= safe_join(inquiry_reasons.map { reason_token.(_1) }) %>
+                <% end %>
+                <%= hidden_field_tag(param.(:reason), "", id: nil, disabled: true, data: { "#{controller}-target": "reason" }) %>
+              <% end %>
+
+              <%= astryx_component_selector(id: field_id.(:budget), name: param.(:budget), label: budget[:label],
+                                            placeholder: budget[:placeholder], options: budget[:options]) %>
+
+              <%= checked.(true) do
+                    astryx_component_text_area(id: field_id.(:details), name: param.(:details), label: details[:label],
+                                               label_hidden: true, placeholder: details[:placeholder], live_status: true)
+                  end %>
+
+              <%= poetry_button(type: :submit, class: "w-full") { submit_label } %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%= astryx_component_v_stack(gap: 6) do %>
+          <%= poetry_separator(decorative: false) %>
+          <%= astryx_component_grid(columns: { min_width: 200, repeat: :fit }, gap: 6) do %>
+            <% contact_columns.each do |column| %>
+              <%= astryx_component_v_stack(gap: 1, h_align: :center) do %>
+                <%= astryx_component_text(type: :supporting, color: :secondary) { column[:label] } %>
+                <%= astryx_component_link(href: "mailto:#{column[:email]}", type: :body, size: :sm) { column[:email] } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

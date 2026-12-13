@@ -1,0 +1,74 @@
+{
+  "name": "astryx-template-form-wizard-dialog",
+  "type": "registry:block",
+  "title": "Dialog Wizard",
+  "description": "Step through a short flow in a dialog, overlay, or popup launched from the page underneath, which stays where it was. Compact step markers and a pinned action row inside a constrained width, rather than the full page a wizard usually gets. Best for two to four short steps — setup, invite, schedule, onboarding — where losing the context underneath would cost more than the flow is worth.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-layout-header",
+    "astryx-component-layout-content",
+    "astryx-component-layout-footer",
+    "astryx-component-h-stack",
+    "astryx-component-v-stack",
+    "astryx-component-stack-item",
+    "astryx-component-heading",
+    "astryx-component-visually-hidden",
+    "astryx-component-stepper",
+    "astryx-component-form-layout",
+    "astryx-component-field",
+    "astryx-component-field-status",
+    "astryx-component-text-input",
+    "astryx-component-selector",
+    "astryx-component-checkbox-list",
+    "astryx-component-segmented-control",
+    "astryx-component-time-input",
+    "astryx-component-date-input",
+    "astryx-component-banner",
+    "astryx-component-multi-selector",
+    "astryx-component-radio-list",
+    "astryx-component-switch",
+    "astryx-component-text-area",
+    "astryx-component-metadata-list",
+    "astryx-component-divider",
+    "astryx-component-button",
+    "astryx-component-tooltip",
+    "astryx-component-toast",
+    "button",
+    "icon",
+    "separator",
+    "toast",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "5f08d10b13c7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "template-form-wizard-dialog",
+      "url": "https://astryx.atmeta.com/shadcn/template-form-wizard-dialog.json",
+      "sha256": "e3019f3d2c5412340431a745cdca89de35d4ace59c561c02231270e17db9e4c7",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-template-form-wizard-dialog.webp",
+      "width": 2304,
+      "height": 1376
+    },
+    "demo": "<%# The original's report scheduler, its dialog drawn in place, framed at a fixed height as a page would give it, with the toaster its toast lands in. %>\n<div class=\"astryx-component-toast flex w-full min-w-0 flex-col\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/astryx_template_form_wizard_dialog\", id: \"report\" %>\n  </div>\n  <%= poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") %>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/astryx_template_form_wizard_dialog_controller.js",
+      "target": "app/javascript/controllers/community/astryx_template_form_wizard_dialog_controller.js"
+    },
+    {
+      "path": "app/views/blocks/_astryx_template_form_wizard_dialog.html.erb",
+      "target": "app/views/blocks/_astryx_template_form_wizard_dialog.html.erb"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: replace the datasets, the sections, the recipients, the time zones, the weekdays, the draft and the words at the top of app/views/blocks/_astryx_template_form_wizard_dialog.html.erb with your own, and point schedule_url at the route the form posts to. While it is nil, Schedule report shows the original's toast (\"<name> is scheduled · <cadence>\") and starts the draft over; with an address, it posts report[...] (the name, the dataset, the sections, the cadence, the weekday, the send time, the time zone, the first run, the recipients, the format, skip_empty and the note) once every step passes. Render it inside a box with a height, render \"blocks/astryx_template_form_wizard_dialog\", id: \"report\" (unique on the page), and render a poetry_toaster(class: \"astryx-component-toast astryx-component-button\", position: :\"bottom-right\", limit: 5, hotkey: \"F6\") once on the page for its toast. The block centres a 620px panel, never wider than its box or the window less 16px a side, nor taller than its box or 75dvh: the original's dialog drawn in place, as its page draws it (isInline), with no backdrop and no modal behaviour, because a template preview cannot hold a modal. Its header (the title, Schedule a report, with a ghost close button, and astryx_component_stepper, compact, three steps, not clickable) and its footer (Back, then Continue, Schedule report on the last step) stay put while the step between them scrolls. Continue checks the step: a field in error shows its message under it, the step turns to the error status in the stepper, and the footer says how many problems block it (\"One problem above needs fixing first.\"); errors show only once Continue was pressed on a step, and then follow every edit until fixed. Focus stays on the button, as in the original. The close button runs the original's close request: every field goes back to the draft, nothing is attempted, and the first step shows. The day of the week shows only for a weekly cadence; the banner's title, the summary's rows and the toast follow the fields. To make it the modal the original's comment describes, move the panel's layout into poetry_dialog (with_trigger reading Schedule a report above the list of reports it adds to, with_title Schedule a report in place of the panel's heading row, dismissible: false for the original's purpose form, content_class: \"w-155\" for its width) inside an element wearing astryx-component-dialog, and close the dialog after the controller's reset when it closes or a report is scheduled; never render the page with it open. Its landmarks are a section's: the original's visually hidden h1 is an h2, and nothing is role=\"main\" (put the block in your page's main). Includes a Stimulus controller at app/javascript/controllers/community/astryx_template_form_wizard_dialog_controller.js (identifier community--astryx-template-form-wizard-dialog). Every checked field (the name, the sections, the send time, the first run and the recipients) takes live_status: true, and the controller writes its status and message values on the field's root (data-community--astryx-component-field-status-value and -message-value), so each field renders once. From the original's registry/template-form-wizard-dialog/page.tsx as @astryxdesign/cli 0.7.23 ships it."
+}

@@ -1,0 +1,284 @@
+<%# poetry:block title="Dialog Wizard" description="A three-step report scheduler drawn as a dialog's panel in place: a title with a close button, a compact horizontal stepper pinned under it, one step of fields at a time (report, schedule, delivery) and a pinned footer with Back and Continue. Continue checks the step and says how many problems block it; the close button starts the draft over." keywords="wizard, dialog, modal wizard, multi-step form, stepper, schedule report, form validation, recurring report, inline dialog" %>
+<%# Adapted from Astryx's template-form-wizard-dialog (MIT, Copyright (c)
+    2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
+    template's page.tsx as @astryxdesign/cli 0.7.23 ships it, over the
+    components of packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the datasets, the
+    sections, the recipients, the time zones, the weekdays, the draft and
+    the words below with your own, and point schedule_url at the route the
+    form posts to. The panel is the original's dialog drawn in place, with
+    no backdrop and no modal behaviour, as its page draws it. The step
+    statuses, the cadence summary and the closing summary are derived from
+    the fields on each change. It centres the panel in its container's
+    height: render it in a box that has one.
+
+    Locals: id (unique on the page; "report" by default). %>
+<%
+  id = local_assigns.fetch(:id, "report")
+
+  # Where the form posts once Schedule report passes every step's checks.
+  # While it is nil, Schedule report shows the toast and starts the draft
+  # over, as the original does without a backend.
+  schedule_url = nil
+
+  steps = %w[Report Schedule Delivery]
+
+  datasets = [
+    { value: "pipeline", label: "Sales pipeline" },
+    { value: "revenue", label: "Revenue and bookings" },
+    { value: "churn", label: "Churn and retention" },
+    { value: "support", label: "Support tickets" },
+    { value: "usage", label: "Product usage" }
+  ]
+
+  sections = [
+    { value: "summary", label: "Executive summary", description: "Headline numbers and week-over-week change." },
+    { value: "charts", label: "Trend charts", description: "Twelve-week series for each headline metric." },
+    { value: "breakdown", label: "Segment breakdown", description: "Split by region, plan, and account size." },
+    { value: "anomalies", label: "Anomaly callouts", description: "Metrics more than two standard deviations off trend." }
+  ]
+
+  recipients = [
+    { value: "exec", label: "exec-staff@northwind.dev" },
+    { value: "sales", label: "Sales leadership (9 people)" },
+    { value: "finance", label: "finance@northwind.dev" },
+    { value: "amara", label: "Amara Diallo" },
+    { value: "felix", label: "Felix Tran" }
+  ]
+
+  timezones = [
+    { value: "pt", label: "Pacific Time (PT)" },
+    { value: "et", label: "Eastern Time (ET)" },
+    { value: "gmt", label: "Greenwich Mean Time (GMT)" },
+    { value: "cet", label: "Central European Time (CET)" }
+  ]
+
+  weekdays = [
+    { value: "mon", label: "Monday" },
+    { value: "tue", label: "Tuesday" },
+    { value: "wed", label: "Wednesday" },
+    { value: "thu", label: "Thursday" },
+    { value: "fri", label: "Friday" }
+  ]
+
+  cadences = [ { value: "daily", label: "Weekdays" }, { value: "weekly", label: "Weekly" }, { value: "monthly", label: "Monthly" } ]
+
+  formats = [
+    { value: "pdf", label: "PDF", description: "Best for reading. Charts render as images." },
+    { value: "csv", label: "CSV", description: "Raw rows, no charts or summary." },
+    { value: "both", label: "Both", description: "PDF in the body, CSV attached." }
+  ]
+
+  # The draft at load, and what closing the panel or scheduling the report
+  # starts it over from.
+  draft = {
+    name: "", dataset: "pipeline", sections: %w[summary charts], note: "",
+    cadence: "weekly", weekday: "mon", time: "08:00", timezone: "pt", start_date: "",
+    recipients: %w[exec], format: "pdf", skip_empty: true
+  }
+
+  # Everything the controller writes, %{...} filled in the browser.
+  words = {
+    name: "Give the report a name.",
+    sections: "Include at least one section.",
+    time: "Pick a send time.",
+    start_date: "Pick a start date.",
+    recipients: "Add at least one recipient.",
+    # The footer counts the problems rather than quoting one, so a blocked
+    # step never shows the same sentence twice.
+    problem_one: "One problem above needs fixing first.",
+    problem_other: "%{count} problems above need fixing first.",
+    continue: "Continue",
+    schedule: "Schedule report",
+    cadence_daily: "Every weekday at %{time}",
+    cadence_weekly: "%{weekday}s at %{time}",
+    cadence_monthly: "1st of the month at %{time}",
+    no_time: "—",
+    untitled: "Untitled",
+    runs: "%{summary} %{zone}",
+    nobody: "—",
+    recipient_one: "%{count} recipient",
+    recipient_other: "%{count} recipients",
+    toast: "%{name} is scheduled · %{summary}"
+  }
+
+  # --- the figures at load, as the controller reckons them -----------------
+
+  fill = ->(template, values) { template.gsub(/%\{(\w+)\}/) { values.fetch(Regexp.last_match(1).to_sym, "").to_s } }
+  zones = timezones.to_h { [ _1[:value], _1[:label][/\(([^)]+)\)/, 1].to_s ] }
+  weekday_names = weekdays.to_h { [ _1[:value], _1[:label] ] }
+  summary = fill.(words[:"cadence_#{draft[:cadence]}"] || words[:cadence_monthly],
+                  time: draft[:time].presence || words[:no_time], weekday: weekday_names.fetch(draft[:weekday], draft[:weekday]))
+  sent_to = if draft[:recipients].empty? then words[:nobody]
+  else fill.(words[draft[:recipients].size == 1 ? :recipient_one : :recipient_other], count: draft[:recipients].size)
+  end
+
+  controller = "community--astryx-template-form-wizard-dialog"
+  mark = ->(name, value = "") { { "astryx-template-form-wizard-dialog-#{name}": value } }
+  figure = ->(name, words_now) { tag.span(words_now, data: mark.("figure", name)) }
+
+  # --- the parts built from the data ---------------------------------------
+
+  fill_steps = lambda do |stepper, status = nil|
+    steps.each { |label| stepper.step(label:, status:) }
+    nil
+  end
+
+  # A node description in the original, so it wraps where a string one
+  # would be cut to a line.
+  section_rows = lambda do |list|
+    safe_join(sections.map { |row| list.item(label: row[:label], value: row[:value], description: row[:description], description_lines: 3) })
+  end
+
+  format_rows = lambda do |list|
+    safe_join(formats.map { |row| list.item(label: row[:label], value: row[:value], description: row[:description]) })
+  end
+
+  # One step's fields, shown only while it is the current step.
+  panel = ->(index, &body) { astryx_component_v_stack(gap: 5, hidden: index != 0, data: mark.("panel", index), &body) }
+
+  # The close button: the original's ghost icon button, its tooltip the
+  # same word as its name. The press is read from the block's root, since
+  # an action written on a tooltip's trigger would replace the tooltip's.
+  close_button = lambda do
+    poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip|
+      tooltip.with_trigger(variant: :ghost, size: :icon, label: "Close", data: mark.("close")) { poetry_icon(name: :x) }
+      "Close"
+    end
+  end
+
+  values = {
+    "#{controller}-id-value": id,
+    "#{controller}-steps-value": steps.to_json,
+    "#{controller}-weekdays-value": weekday_names.to_json,
+    "#{controller}-zones-value": zones.to_json,
+    "#{controller}-draft-value": draft.to_json,
+    "#{controller}-words-value": words.to_json,
+    "#{controller}-posts-value": schedule_url.present?
+  }
+  actions = [
+    "click->#{controller}#press", "input->#{controller}#edited", "change->#{controller}#edited",
+    "poetry:toggle-group:change->#{controller}#cadence",
+    "community--astryx-component-selector:change->#{controller}#edited",
+    "community--astryx-component-multi-selector:change->#{controller}#edited",
+    "community--astryx-component-time-input:change->#{controller}#edited",
+    "community--astryx-component-date-input:change->#{controller}#edited"
+  ].join(" ")
+%>
+<%= tag.div(class: "astryx-template-form-wizard-dialog astryx-component-button astryx-component-divider flex h-full w-full min-w-0 items-center justify-center",
+            data: { slot: "astryx-template-form-wizard-dialog", controller:, action: actions, **values }) do %>
+  <%= astryx_component_visually_hidden(as: :h2) { "Report scheduler" } %>
+  <%# The dialog drawn in place: the original's page renders it inline, with no backdrop and no modal behaviour. %>
+  <%= tag.div(class: "astryx-template-form-wizard-dialog-panel", data: mark.("panel-box")) do %>
+    <%= astryx_component_layout(height: :fill, padding: 4, default_has_dividers: true) do |layout| %>
+      <%# Two header rows, both pinned and neither ruled: the title, then the stepper. %>
+      <% layout.with_header do %>
+        <%= astryx_component_layout_header(divider: false) do %>
+          <%= tag.div(class: "astryx-template-form-wizard-dialog-heading") do %>
+            <%= tag.div(class: "astryx-template-form-wizard-dialog-title") do %>
+              <%= astryx_component_heading(level: 2) { "Schedule a report" } %>
+            <% end %>
+            <%= tag.div(class: "astryx-template-form-wizard-dialog-end") { close_button.() } %>
+          <% end %>
+        <% end %>
+        <%= astryx_component_layout_header(divider: false) do %>
+          <%= astryx_component_stepper(id: "#{id}-stepper", active_step: 0, label: "Report setup progress", density: :compact) do |stepper| %>
+            <% fill_steps.(stepper) %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= astryx_component_layout_content do %>
+        <%= form_with(url: schedule_url || "#", method: :post, html: { novalidate: true },
+                      data: { "#{controller}-target": "form", action: "submit->#{controller}#submit" }) do %>
+          <%= panel.(0) do %>
+            <%# Unmarked means optional on every step: only the fields that block Continue carry a mark. %>
+            <%= astryx_component_form_layout(default_optionality: :optional) do %>
+              <%= astryx_component_text_input(id: "#{id}-name", name: "report[name]", label: "Report name", required: true, value: draft[:name],
+                                              placeholder: "Weekly pipeline review", description: "Used as the email subject line.", live_status: true) %>
+              <%= astryx_component_selector(id: "#{id}-dataset", name: "report[dataset]", label: "Dataset", options: datasets, value: draft[:dataset]) %>
+              <%= astryx_component_checkbox_list(id: "#{id}-sections", name: "report[sections]", label: "Sections to include", value: draft[:sections],
+                                                 density: :compact, live_status: true) { |list| section_rows.(list) } %>
+            <% end %>
+          <% end %>
+
+          <%= panel.(1) do %>
+            <%= astryx_component_form_layout(default_optionality: :optional) do %>
+              <%# The segmented control's own label is its name; the field gives it a visible one on the fields' line. %>
+              <%= astryx_component_field(id: "#{id}-cadence", label: "How often", group: true) do %>
+                <%= hidden_field_tag("report[cadence]", draft[:cadence], id: "#{id}-cadence-value") %>
+                <%= astryx_component_segmented_control(label: "How often", value: draft[:cadence], layout: :fill) do |control| %>
+                  <% cadences.each { |cadence| control.item(value: cadence[:value], label: cadence[:label]) } %>
+                <% end %>
+              <% end %>
+              <%= tag.div(hidden: draft[:cadence] != "weekly", data: mark.("weekday")) do %>
+                <%= astryx_component_selector(id: "#{id}-weekday", name: "report[weekday]", label: "Day of the week", options: weekdays, value: draft[:weekday]) %>
+              <% end %>
+              <%# Always side by side: a dialog sets its own width. %>
+              <%= astryx_component_form_layout(direction: :horizontal, default_optionality: :optional) do %>
+                <%= astryx_component_time_input(id: "#{id}-time", name: "report[send_at]", label: "Send at", required: true, value: draft[:time],
+                                                live_status: true) %>
+                <%= astryx_component_selector(id: "#{id}-timezone", name: "report[timezone]", label: "Time zone", options: timezones, value: draft[:timezone]) %>
+              <% end %>
+              <%= astryx_component_date_input(id: "#{id}-start-date", name: "report[first_run]", label: "First run", required: true,
+                                              value: draft[:start_date].presence, live_status: true) %>
+              <%= astryx_component_banner(status: :info, title: summary,
+                                          description: "Data is cut at the send time, so a report at 08:00 covers everything up to 08:00.") %>
+            <% end %>
+          <% end %>
+
+          <%= panel.(2) do %>
+            <%= astryx_component_form_layout(default_optionality: :optional) do %>
+              <%= astryx_component_multi_selector(id: "#{id}-recipients", name: "report[recipients]", label: "Recipients", required: true,
+                                                  options: recipients, value: draft[:recipients], search: true, trigger_display: :badges,
+                                                  description: "Groups resolve at send time, so new members are included automatically.",
+                                                  live_status: true) %>
+              <%= astryx_component_radio_list(id: "#{id}-format", name: "report[format]", label: "Attachment format", value: draft[:format],
+                                              size: :sm) { |list| format_rows.(list) } %>
+              <%= astryx_component_switch(id: "#{id}-skip-empty", name: "report[skip_empty]", label: "Skip the send when there is no new data",
+                                          checked: draft[:skip_empty], label_position: :start, label_spacing: :spread, width: "100%") %>
+              <%= astryx_component_text_area(id: "#{id}-note", name: "report[note]", label: "Note in the email", rows: 2, max_length: 200,
+                                             value: draft[:note], placeholder: "Numbers are provisional until finance closes the month.") %>
+              <%= poetry_separator %>
+              <%= astryx_component_metadata_list(columns: :single) do |list| %>
+                <%= list.item(label: "Report") { figure.("report", draft[:name].strip.presence || words[:untitled]) } %>
+                <%= list.item(label: "Runs") { figure.("runs", fill.(words[:runs], summary:, zone: zones.fetch(draft[:timezone], ""))) } %>
+                <%= list.item(label: "Sent to") { figure.("sent-to", sent_to) } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% layout.with_footer do %>
+        <%= astryx_component_layout_footer do %>
+          <%= astryx_component_h_stack(gap: 2, v_align: :center) do %>
+            <%= poetry_button(variant: :secondary, aria: { disabled: "true" }, data: { action: "#{controller}#back", **mark.("back") }) { "Back" } %>
+            <%# An empty spacer: the message hugs its words beside the button it explains. %>
+            <%= astryx_component_stack_item(size: :fill) { "" } %>
+            <%= tag.div(hidden: true, data: mark.("count")) do %>
+              <%= astryx_component_field_status(type: :error, variant: :detached, message: words[:problem_one]) %>
+            <% end %>
+            <%= poetry_button(data: { action: "#{controller}#next", **mark.("next") }) { figure.("next", words[:continue]) } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The stepper once more with every step in error: the controller copies
+      a broken step's glyph, status word and name from it. %>
+  <%= tag.template(id: "#{id}-model-stepper") do %>
+    <%= astryx_component_stepper(active_step: 0, label: "Report setup progress", density: :compact) do |stepper| %>
+      <% fill_steps.(stepper, :error) %>
+    <% end %>
+  <% end %>
+
+  <%# The toast Schedule report shows; the controller writes its words in. %>
+  <%= tag.template(id: "#{id}-toast") do %>
+    <%= poetry_toast(data: { astryx_template_form_wizard_dialog_toast_key: "#{id}-scheduled" }) do |toast| %>
+      <% toast.with_title { figure.("toast", fill.(words[:toast], name: words[:untitled], summary:)) } %>
+    <% end %>
+  <% end %>
+<% end %>

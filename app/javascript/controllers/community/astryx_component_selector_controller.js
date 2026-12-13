@@ -72,8 +72,13 @@ export default class extends Controller {
   #typeahead = createTypeahead()
   #booted = false
 
-  /** Opens the list a frame after load when the server asks for it. */
+  /**
+   * Shows a value attribute that was written before the controller connected
+   * (it differs from what the server rendered), as a later write does, with
+   * no change event; opens the list a frame after load when the server asks.
+   */
   connect() {
+    if (this.hasValueValue) this.#set(this.valueValue)
     if (this.defaultOpenValue && this.#canOpen()) requestAnimationFrame(() => this.#show({ from: "start" }))
     this.#booted = true
   }

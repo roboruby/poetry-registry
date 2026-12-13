@@ -5,10 +5,13 @@
 # gutter's numbers in the muted colour before a 1px rule, a keyword, a
 # function and a string in the original's hues, the title 12px mono. Copy
 # shows at rest, on hover and on keyboard focus, beside the code when there
-# is no header, takes a 2px ring 3px off, and a click on it copies and
-# shows the check. A highlighted line has the primary at 20%; a diff's
-# changed rows draw their glyph; the section container has no border and
-# no fill.
+# is no header, and takes a 2px ring 3px off. Under the item's controller
+# it is named "Copy code", and that tooltip opens on hover and on keyboard
+# focus; a click copies, names it "Copied" and holds the check for two
+# seconds; a refused write names it and its tooltip with the failed words
+# and shows the cross for two seconds. A highlighted line has the primary
+# at 20%; a diff's changed rows draw their glyph; the section container
+# has no border and no fill.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -106,32 +109,114 @@ expect("its column is as tall as the first row, Copy centred in it") do
   button = box.("#{npm} [data-slot='code-block-copy-button']")
   column[5].round == 44 && ((button[1] + button[3]) / 2 - (column[1] + column[3]) / 2).abs < 1
 end
+# Copy's words, under the controller on the demo's root.
+copy_code = "Copy code"
+copied_words = "Copied"
+failed_words = "Failed to copy value to clipboard."
+npm_copy = "#{npm} [data-slot='code-block-copy-button']"
+names = -> { js(%([...document.querySelectorAll("[data-slot='code-block-copy-button']")].map((button) => button.getAttribute("aria-label")))) }
+# The tooltip round a copy button: open, its words, and whether it sits above the button.
+tip = lambda do |button|
+  js(<<~JS)
+    (() => {
+      const button = document.querySelector(#{button.to_json});
+      const trigger = button && button.parentElement.closest('[data-slot="tooltip-trigger"]');
+      const content = trigger && document.getElementById(trigger.id.replace(/-trigger$/, "-content"));
+      if (!content) return null;
+      const box = content.getBoundingClientRect();
+      const words = Array.from(content.childNodes).filter((node) => node.nodeType === 3).map((node) => node.data).join("").replace(/\\s+/g, " ").trim();
+      return { open: content.hasAttribute("data-open") && !content.hidden && box.width > 0, words, above: box.bottom <= button.getBoundingClientRect().top };
+    })()
+  JS
+end
+# The computed opacity of the copy, check and cross glyphs, in that order.
+glyphs = -> { js(%([...document.querySelectorAll(#{"#{npm_copy} svg".to_json})].map((svg) => getComputedStyle(svg).opacity).join(","))) }
+since = ->(start) { Process.clock_gettime(Process::CLOCK_MONOTONIC) - start }
+
+expect("every copy button is named Copy code, in the tooltip's trigger with its own slot kept") do
+  soon.call do
+    names.call.uniq == [copy_code] && names.call.size >= 10 &&
+      js(%([...document.querySelectorAll("[data-slot='code-block-copy-button']")].every((button) => button.parentElement.matches("[data-slot='tooltip-trigger']"))))
+  end
+end
+expect("the tooltip waits the original's 200ms") { attr("#{npm} [data-slot='tooltip']", "data-poetry--core--tooltip-delay-duration-value") == "200" }
 js(%(void document.querySelector(#{npm.to_json}).scrollIntoView({ block: "center" })))
-wait 0.2
+wait 0.3
+hover npm_copy
+expect("hovering Copy opens its tooltip, Copy code, above it") do
+  soon.call { (shown = tip.(npm_copy)) && shown["open"] && shown["words"] == copy_code && shown["above"] }
+end
+expect("and the bubble wears the tooltip restyle") do
+  js(%((() => { const content = document.getElementById(document.querySelector(#{npm_copy.to_json}).parentElement.id.replace(/-trigger$/, "-content"));
+    return content.classList.contains("astryx-component-tooltip") && getComputedStyle(content).maxWidth === "300px"; })()))
+end
 hover "#{npm} [data-slot='code-block-content']"
 expect("hovering the code keeps Copy shown") { soon.call { style.(actions, "opacity") == "1" } }
+expect("and closes the tooltip") { soon.call { !tip.(npm_copy)["open"] } }
 js(%(void (() => { const before = document.createElement("button"); before.id = "astryx-component-code-block-probe-before"; before.textContent = "Before";
   const block = document.querySelector(#{npm.to_json}); block.parentElement.insertBefore(before, block);
   block.scrollIntoView({ block: "center" }); })()))
-wait 0.2
+wait 0.3
 focus "#astryx-component-code-block-probe-before"
 press "Tab"
-expect("Tab reaches Copy") { soon.call { js("document.activeElement && document.activeElement.matches(#{"#{npm} [data-slot='code-block-copy-button']".to_json})") } }
+expect("Tab reaches Copy") { soon.call { js("document.activeElement && document.activeElement.matches(#{npm_copy.to_json})") } }
 expect("which shows, with a 2px ring 3px off") do
   soon.call do
-    focused = "#{npm} [data-slot='code-block-copy-button']"
-    style.(actions, "opacity") == "1" && style.(focused, "outline-style") == "solid" &&
-      style.(focused, "outline-width") == "2px" && style.(focused, "outline-offset") == "3px"
+    style.(actions, "opacity") == "1" && style.(npm_copy, "outline-style") == "solid" &&
+      style.(npm_copy, "outline-width") == "2px" && style.(npm_copy, "outline-offset") == "3px"
   end
 end
+expect("and opens its tooltip, Copy code") { soon.call { (shown = tip.(npm_copy)) && shown["open"] && shown["words"] == copy_code } }
 expect("and it stays shown while focused") { stays.call { style.(actions, "opacity") == "1" } }
+press "Shift+Tab"
+expect("focus leaving Copy closes its tooltip") { soon.call { !tip.(npm_copy)["open"] } }
 js(%(void document.getElementById("astryx-component-code-block-probe-before").remove()))
-click "#{npm} [data-slot='code-block-copy-button']"
-expect("a click on Copy copies, and the check takes the glyph's place") do
-  soon.call do
-    glyphs = js(%([...document.querySelectorAll(#{"#{npm} [data-slot='code-block-copy-button'] svg".to_json})].map((svg) => getComputedStyle(svg).opacity).join(",")))
-    js(%(document.querySelector(#{npm.to_json}).hasAttribute("data-copied"))) && glyphs == "0,1"
+
+clicked = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+click npm_copy
+outcome = nil
+soon.call { [copied_words, failed_words].include?(outcome = attr(npm_copy, "aria-label")) }
+note("headless Chrome's clipboard answered", outcome)
+if outcome == failed_words
+  expect("a click on Copy says the write was refused, in its name and its tooltip, with the cross") do
+    soon.call { tip.(npm_copy)["words"] == failed_words && glyphs.call == "0,0,1" }
   end
+else
+  expect("a click on Copy copies, names it Copied and swaps the glyph for the check") do
+    soon.call { attr(npm_copy, "aria-label") == copied_words && js(%(document.querySelector(#{npm.to_json}).hasAttribute("data-copied"))) && glyphs.call == "0,1,0" }
+  end
+  expect("while its tooltip keeps the words Copy code") { tip.(npm_copy)["words"] == copy_code }
+  expect("the engine announces the same word") { attr(npm, "data-poetry--core--clipboard-text-message-value") == copied_words }
+end
+expect("after the click the tooltip is closed") { !tip.(npm_copy)["open"] }
+sleep [1.85 - since.(clicked), 0].max
+expect("1.7s on, past Poetry's own 1.5s, the name and the glyph still say so") do
+  attr(npm_copy, "aria-label") == outcome && glyphs.call != "1,0,0"
+end
+expect("and they return to Copy code within the original's two seconds") do
+  soon.call { attr(npm_copy, "aria-label") == copy_code && glyphs.call == "1,0,0" } && since.(clicked).between?(2.0, 2.9)
+end
+
+# A refused write: the clipboard and the fallback both say no.
+js(%(void (() => { navigator.clipboard.writeText = () => Promise.reject(new Error("refused")); document.execCommand = () => false; })()))
+refused = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+click npm_copy
+expect("a refused write names Copy with the failed words and shows the cross alone") do
+  soon.call { attr(npm_copy, "aria-label") == failed_words && glyphs.call == "0,0,1" }
+end
+expect("and is announced assertively") do
+  soon.call { js(%([...document.querySelectorAll('[aria-live="assertive"]')].some((region) => region.textContent.includes(#{failed_words.to_json})))) }
+end
+hover "#{npm} [data-slot='code-block-content']"
+hover npm_copy
+expect("hovering Copy then shows the failed words in its tooltip") do
+  soon.call { (shown = tip.(npm_copy)) && shown["open"] && shown["words"] == failed_words }
+end
+js(%(void (() => { delete navigator.clipboard.writeText; delete document.execCommand; })()))
+hover "#{npm} [data-slot='code-block-content']"
+expect("two seconds on, the name, the tooltip and the glyph are Copy's again") do
+  soon.call { attr(npm_copy, "aria-label") == copy_code && tip.(npm_copy)["words"] == copy_code && glyphs.call == "1,0,0" } &&
+    since.(refused).between?(2.0, 3.0)
 end
 
 highlighted = "#astryx-component-code-block-highlighted"

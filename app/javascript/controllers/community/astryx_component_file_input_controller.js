@@ -12,7 +12,11 @@
 //   field's error status;
 // - a dropzone takes the accent and says "Drop files here" while files
 //   are dragged over it;
-// - the clear button empties the input and gives focus back to the button.
+// - the clear button empties the input and gives focus back to the button;
+// - with the field's live status, a status a host's script sets (the
+//   field's status and message values) wins over a rejection, as the
+//   original's status prop does: any status the host writes shows in its
+//   place, and the rejection shows again when the host clears it.
 //
 // Each choice and clear dispatches
 // community--astryx-component-file-input:change with { files, names }.
@@ -27,6 +31,10 @@ import { acceptMatcher } from "@poetry/controllers/behaviors/file_drop"
 import { acquire, announce, release } from "@poetry/controllers/helpers/announce"
 
 const STATUS_CONTENT = '[data-slot="astryx-component-field-status-content"]'
+const FIELD = '[data-slot="field"]'
+const FIELD_STATUS = "data-community--astryx-component-field-status-value"
+const FIELD_MESSAGE = "data-community--astryx-component-field-message-value"
+const STATUSES = ["error", "warning", "success"]
 // A press on one of these inside the box is its own, not the box's.
 const CONTROLS = 'button, a, input, select, textarea, [role="button"]'
 const TOKENS = /\{(name|names|count)\}/g
@@ -34,7 +42,7 @@ const TOKENS = /\{(name|names|count)\}/g
 /** The chosen files of a File Input, checked and shown on one line. */
 export default class extends Controller {
   static targets = ["box", "trigger", "input", "names"]
-  static values = { rules: Object, messages: Object }
+  static values = { rules: Object, messages: Object, live: Boolean }
   static events = ["change"]
 
   // The files the input holds, as the box shows them.
@@ -43,17 +51,29 @@ export default class extends Controller {
   #error = null
   // A change this controller dispatched on the input.
   #mirroring = false
-  #restoring = false
+#restoring = false
+// The ids that describe the button, less the status box and the rejection.
+#base = []
+#watch = null
 
-  connect() {
-    acquire()
-    this.#files = Array.from(this.inputTarget.files ?? [])
-    this.#render()
+connect() {
+  acquire()
+  this.#files = Array.from(this.inputTarget.files ?? [])
+  const field = this.#field()
+  if (field) {
+    const own = [`${this.inputTarget.id}-status`, `${this.inputTarget.id}-rejection`]
+    this.#base = this.#ids().filter((token) => !own.includes(token))
+    this.#watch = new MutationObserver(() => this.#showRejection())
+    this.#watch.observe(field, { attributes: true, attributeFilter: [FIELD_STATUS, FIELD_MESSAGE] })
   }
+  this.#render()
+}
 
-  disconnect() {
-    release()
-  }
+disconnect() {
+  this.#watch?.disconnect()
+  this.#watch = null
+  release()
+}
 
   /**
    * A press on the box opens the picker, unless it lands on a control
@@ -336,32 +356,82 @@ export default class extends Controller {
     this.#showRejection()
   }
 
-  /**
-   * The rejection in the field's own status box, which the button is then
-   * described by; a host's status: has no such box and wins.
-   */
-  #showRejection() {
-    const id = this.inputTarget.id
-    const box = document.getElementById(`${id}-rejection`)
-    const rejected = this.#error !== null && box !== null
-    const trigger = this.triggerTarget
+/**
+ * The rejection in the field's own status box, which the button is then
+ * described by. A host's status wins over it: while the host has any
+ * status the rejection is not shown, and the button is invalid for the
+ * status on show.
+ */
+#showRejection() {
+  const id = this.inputTarget.id
+  const box = document.getElementById(`${id}-rejection`)
+  const host = this.#host()
+  const rejected = this.#error !== null && box !== null && !host.type
+  const trigger = this.triggerTarget
 
-    this.#flag(this.element, "data-rejected", rejected)
-    if (box) {
-      if (rejected) {
-        const text = box.querySelector(`${STATUS_CONTENT} > span:last-child`) ?? box
+  this.#flag(this.element, "data-rejected", rejected)
+  if (box) {
+    if (rejected) {
+      const text = box.querySelector(`${STATUS_CONTENT} > span:last-child`) ?? box
 
-        if (text.textContent !== this.#error) text.textContent = this.#error
-      }
-      if (box.hidden === rejected) box.hidden = !rejected
-
-      const described = (trigger.getAttribute("aria-describedby") || "").split(/\s+/).filter((token) => token && token !== box.id)
-
-      if (rejected) described.splice(described.indexOf(`${id}-desc`) + 1, 0, box.id)
-      this.#set(trigger, "aria-describedby", described.join(" ") || null)
+      if (text.textContent !== this.#error) text.textContent = this.#error
     }
-    this.#set(trigger, "aria-invalid", rejected || this.element.dataset.status === "error" ? "true" : null)
+    if (box.hidden === rejected) box.hidden = !rejected
   }
+  this.#set(trigger, "aria-describedby", this.#described(box, host, rejected).join(" ") || null)
+  this.#set(trigger, "aria-invalid", rejected || host.error ? "true" : null)
+}
+
+/**
+ * The host's status: the field's values while its seam is live, else the
+ * server's. type is its kind or "", error for an error, box while its
+ * message shows.
+ *
+ * @returns {{ type: string, error: boolean, box: boolean | null }}
+ */
+#host() {
+  const field = this.#field()
+
+  if (!field) {
+    const type = this.element.dataset.status ?? ""
+    return { type, error: type === "error", box: null }
+  }
+  const written = field.getAttribute(FIELD_STATUS) ?? ""
+  const type = STATUSES.includes(written) ? written : ""
+  const text = type ? (field.getAttribute(FIELD_MESSAGE) ?? "").trim() : ""
+
+  return { type, error: type === "error", box: text !== "" }
+}
+
+/** The field round the box, while its status seam is live. */
+#field() {
+  return this.liveValue ? this.element.closest(FIELD) : null
+}
+
+/**
+ * The ids that describe the button: the server's, with the host's
+ * message after the description while it shows (with the live seam), or
+ * the rejection's status in its place.
+ *
+ * @param {Element | null} box
+ * @param {{ box: boolean | null }} host
+ * @param {boolean} rejected
+ * @returns {string[]}
+ */
+#described(box, host, rejected) {
+  const id = this.inputTarget.id
+  const status = `${id}-status`
+  let ids = this.liveValue ? [...this.#base] : this.#ids().filter((token) => token !== box?.id)
+  const description = ids.indexOf(`${id}-desc`)
+
+  if (host.box) ids.splice(description + 1, 0, status)
+  if (rejected && box) ids.splice(description + 1, 0, box.id)
+  return ids
+}
+
+#ids() {
+  return (this.triggerTarget.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean)
+}
 
   /** Dispatches the choice: the files and their names. */
   #report() {

@@ -59,6 +59,12 @@ insets = lambda do
 end
 
 expect("the filters sheet arrives open, as the server drew it") { open_title.call == "Filters" }
+expect("a section with no padding of its own inside the open panel, inside a padded section, pads the default 16px, not the outer section's 40px") do
+  js(%((() => { const open = #{panel}; open.parentElement.style.setProperty("--astryx-component-section-propagated", "40px"); open.insertAdjacentHTML("beforeend", '<div id="astryx-overlay-reset-probe" data-slot="astryx-component-section"><div data-slot="astryx-component-section-container">Nested</div></div>'); return true; })()))
+  held = soon.call { js(%((() => { const box = document.querySelector("#astryx-overlay-reset-probe > [data-slot='astryx-component-section-container']"); return box ? getComputedStyle(box).paddingLeft : null; })())) == "16px" }
+  js(%((() => { document.getElementById("astryx-overlay-reset-probe")?.remove(); #{panel}.parentElement.style.removeProperty("--astryx-component-section-propagated"); return true; })()))
+  held
+end
 expect("the panel publishes its whole 16px padding as the layout insets, not the 0px past the band, and clears a layout's own") do
   soon.call { insets.call == %w[16px 16px 16px 16px 999px 999px 0px] }
 end

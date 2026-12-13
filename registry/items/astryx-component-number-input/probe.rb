@@ -356,3 +356,132 @@ expect("a refusal still marks it invalid with the error edge") do
   soon.call { attr(seats, "aria-invalid") == "true" && js(%(document.querySelector(#{root.call("seats").to_json}).hasAttribute("data-rejected"))) }
 end
 press("Escape")
+
+# The status a host's script sets (live_status: true): it writes the
+# field's status and message values, and the edge, the glyph, the message,
+# aria-invalid and aria-describedby follow together.
+live = lambda do |name, status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{field.call(name).to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+glyphs = ->(name) { js(%(Array.from(document.querySelectorAll(#{"#{root.call(name)} [data-slot='astryx-component-number-input-status']".to_json})).filter((glyph) => getComputedStyle(glyph).display !== "none").map((glyph) => glyph.dataset.status))) }
+own_glyph = ->(name) { visible?("#{root.call(name)} [data-slot='astryx-component-number-input-invalid-glyph']") }
+edge = ->(name) { attr(root.call(name), "data-status") }
+message = ->(name) { "##{field.call(name)}-status" }
+entry = ->(name) { "##{field.call(name)}-entry-error" }
+shown_entry = ->(name) { "##{field.call(name)}-entry-error [data-slot='astryx-component-field-status']" }
+boxes = ->(name) { js(%(document.querySelectorAll(#{message.call(name).to_json}).length)) }
+border = ->(name) { js(%(getComputedStyle(document.querySelector(#{"#{root.call(name)} .astryx-component-number-input-box".to_json})).borderTopColor)) }
+described = ->(name) { attr(input.call(name), "aria-describedby") }
+team = input.call("team")
+desc = "#{field.call("team")}-desc"
+held = lambda do |name, type, words, ids|
+  edge.call(name) == type && glyphs.call(name) == [ type ] && boxes.call(name) == 1 && visible?(message.call(name)) &&
+    attr(message.call(name), "data-type") == type && text(message.call(name)) == words && described.call(name) == ids
+end
+
+js("document.activeElement?.blur()")
+reach.call("team")
+expect("a live field at rest shows no status and keeps its glyphs in templates") do
+  edge.call("team").nil? && glyphs.call("team").empty? && boxes.call("team").zero? && described.call("team") == desc &&
+    js(%(document.querySelectorAll(#{"#{root.call("team")} template".to_json}).length)) == 3
+end
+live.call("team", "error", "Enter a team size.")
+expect("an error written in shows the error edge, glyph and message, after the description") do
+  soon.call { held.call("team", "error", "Enter a team size.", "#{desc} #{field.call("team")}-status") }
+end
+expect("and marks the input invalid, in the destructive edge the server's error draws") do
+  attr(team, "aria-invalid") == "true" && border.call("team") == border.call("budget")
+end
+live.call("team", "warning", "Larger than most teams.")
+expect("a warning swaps the edge, the glyph and the message, and takes aria-invalid off") do
+  soon.call { held.call("team", "warning", "Larger than most teams.", "#{desc} #{field.call("team")}-status") } && attr(team, "aria-invalid").nil?
+end
+
+# The seam meets the refusal: Invalid number takes a warning's place; a
+# host's error with a message wins over it; either clearing leaves the other.
+focus(team)
+select_all.call("team")
+type("lots")
+press("Enter")
+expect("a refusal under a live warning shows Invalid number in its place") do
+  soon.call { visible?(shown_entry.call("team")) && text(entry.call("team")) == "Invalid number" } && !visible?(message.call("team")) &&
+    glyphs.call("team").empty? && own_glyph.call("team") && attr(team, "aria-invalid") == "true" &&
+    described.call("team") == "#{desc} #{field.call("team")}-entry-error" && border.call("team") == border.call("budget")
+end
+expect("reported as unreadable") { errors.call.last == "unreadable" }
+shot("seam-refusal")
+live.call("team", "error", "Team size must be a number.")
+expect("a host's error with a message written in wins over the refusal") do
+  soon.call { visible?(message.call("team")) && text(message.call("team")) == "Team size must be a number." } &&
+    !visible?(shown_entry.call("team")) && glyphs.call("team") == [ "error" ] && !own_glyph.call("team") &&
+    attr(team, "aria-invalid") == "true" && described.call("team") == "#{desc} #{field.call("team")}-status" &&
+    js(%(document.querySelector(#{root.call("team").to_json}).hasAttribute("data-rejected")))
+end
+live.call("team", "", "")
+expect("the host clearing its status leaves the refusal's own Invalid number") do
+  soon.call { visible?(shown_entry.call("team")) } && boxes.call("team").zero? && own_glyph.call("team") && edge.call("team").nil? &&
+    attr(team, "aria-invalid") == "true" && described.call("team") == "#{desc} #{field.call("team")}-entry-error" &&
+    border.call("team") == border.call("budget")
+end
+live.call("team", "error")
+expect("a host's error with no message does not win: Invalid number stays") do
+  soon.call { edge.call("team") == "error" } && stays.call { visible?(shown_entry.call("team")) && own_glyph.call("team") && glyphs.call("team").empty? }
+end
+select_all.call("team")
+type("12")
+expect("an edit that reads ends the refusal: the host's bare error shows its glyph, still invalid") do
+  soon.call { !visible?(shown_entry.call("team")) } && glyphs.call("team") == [ "error" ] && !own_glyph.call("team") &&
+    attr(team, "aria-invalid") == "true" && described.call("team") == desc
+end
+press("Tab")
+live.call("team", "", "")
+expect("clearing takes every part away") do
+  soon.call { glyphs.call("team").empty? } && edge.call("team").nil? && boxes.call("team").zero? &&
+    attr(team, "aria-invalid").nil? && described.call("team") == desc && border.call("team") != border.call("budget")
+end
+expect("the field still commits with the status gone") { value(hidden.call("team")) == "12" }
+
+# Tooltip: the glyph is a button whose tooltip shows the message, drawn as
+# the attached glyph is: 20px, in the status colour.
+tip = "#{root.call("attendees")} [data-slot='astryx-component-number-input-status'] button"
+glyph_look = lambda do |selector|
+  JSON.parse(js(<<~JS))
+    (() => {
+      const svg = document.querySelector(#{"#{selector} svg".to_json});
+      const box = svg.getBoundingClientRect();
+      return JSON.stringify({ size: Math.round(box.width), color: getComputedStyle(svg).color });
+    })()
+  JS
+end
+reach.call("attendees")
+expect("the server's tooltip-variant warning glyph is 20px in the warning colour, not the muted one") do
+  look = glyph_look.call(tip)
+  look["size"] == 20 && look["color"] == js(%(getComputedStyle(document.querySelector(#{"#{root.call("attendees")} [data-slot='astryx-component-number-input-status']".to_json})).color)) &&
+    look["color"] != js(%(getComputedStyle(document.querySelector(#{"#{root.call("attendees")} [data-slot='astryx-component-number-input-units']".to_json})).color))
+end
+live.call("attendees", "error", "Over the room's capacity.")
+expect("a tooltip-variant error shows the error glyph as a button named Error details, 20px in the destructive colour") do
+  soon.call { glyphs.call("attendees") == [ "error" ] } && attr(tip, "aria-label") == "Error details" && edge.call("attendees") == "error" &&
+    glyph_look.call(tip).then { |look| look["size"] == 20 && look["color"] == border.call("attendees") }
+end
+expect("its hidden message says the words and describes the input") do
+  text(message.call("attendees")) == "Over the room's capacity." && attr(message.call("attendees"), "data-slot") == "astryx-component-field-message" &&
+    described.call("attendees") == "#{field.call("attendees")}-status #{field.call("attendees")}-units" && attr(input.call("attendees"), "aria-invalid") == "true"
+end
+js(%(void document.querySelector(#{tip.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+focus(tip)
+expect("focusing the glyph shows the message in its tooltip") { soon.call { visible?(text: "Over the room's capacity.") } }
+press("Escape")
+live.call("attendees", "warning")
+expect("a status with no message shows the plain glyph, not a button") do
+  soon.call { glyphs.call("attendees") == [ "warning" ] } && count(tip).zero? && boxes.call("attendees").zero? &&
+    described.call("attendees") == "#{field.call("attendees")}-units"
+end

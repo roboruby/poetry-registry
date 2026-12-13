@@ -1,0 +1,45 @@
+/* astryx-template-incident-console - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's template-incident-console (MIT, Copyright (c)
+   2026 Meta Platforms, Inc.), meta/astryx:
+   registry/template-incident-console/page.tsx as @astryxdesign/cli
+   0.7.23 ships it. The block is its own size container, so the
+   inspector goes at the original's 1024px measured on the block, not
+   the window. */
+.astryx-template-incident-console {
+  container-type: inline-size;
+  container-name: astryx-template-incident-console;
+}
+
+/* A filtered group rules every shown row but the last shown one. */
+.astryx-template-incident-console .astryx-component-list[data-dividers] > .astryx-component-item:nth-last-child(1 of :not([hidden])) {
+  border-bottom-width: 0;
+}
+
+/* The sheet is named by the incident's title and shows none: the drawer's
+   header is kept for assistive technology only, and the inspector starts
+   below the grab band, max(padding, band) from the top, as the
+   original's content box does. */
+.astryx-template-incident-console-sheet > [data-slot="drawer-content"] > [data-slot="drawer-header"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.astryx-template-incident-console-sheet > [data-slot="drawer-content"] > [data-slot="drawer-body"] {
+  padding-block-start: max(var(--astryx-component-bottom-sheet-padding-block-start, calc(var(--spacing) * 4)), var(--astryx-component-bottom-sheet-band, calc(var(--spacing) * 6)));
+}
+
+/* At 1024px or less the inspector and its handle are gone and the rows
+   keep the full width; the group's band already names the status, so the
+   rows' tokens go too. */
+@container astryx-template-incident-console (width <= 1024px) {
+  .astryx-template-incident-console :is(.astryx-template-incident-console-panel, .astryx-template-incident-console-handle, .astryx-template-incident-console-row-token) {
+    display: none;
+  }
+}
+

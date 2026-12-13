@@ -21,6 +21,7 @@ module Community
       element :error_message, ""
       element :alert, ""
       element :live, ""
+      element :glyph_template, ""
     end
   end
 end

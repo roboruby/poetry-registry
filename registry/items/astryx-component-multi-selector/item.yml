@@ -66,7 +66,15 @@ docs: >-
   that shows the message. label_hidden:, description:, required:,
   optional: and label_tooltip: are the field's. labelled_by: renders the
   control alone, named by another element, with no field round it;
-  described_by: adds ids that describe the trigger. default_open: true
+  described_by: adds ids that describe the trigger. live_status: true lets a
+  host's script set the status in the browser: it writes
+  data-community--astryx-component-field-status-value ("error", "warning",
+  "success" or "") and -message-value on the field's root (the element with
+  data-slot="field" round the selector), and the edge, the status glyph in the
+  chevron's place (the chevron hides while it shows and comes back when the
+  status is cleared), the message, aria-invalid and aria-describedby follow
+  as astryx-component-field's live_status: describes; the box renders each
+  status's glyph in a <template> for it. Not with labelled_by:. default_open: true
   opens the list on load without moving focus. The list is a
   popover-coloured surface at the container radius with the low shadow,
   opened in the browser's top layer so no ancestor clips it, as wide as
@@ -295,6 +303,9 @@ css: |
       display: inline-flex;
       flex-shrink: 0;
       color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-multi-selector-chevron"][hidden] {
+      display: none;
     }
     :is([data-slot="astryx-component-multi-selector-start"], [data-slot="astryx-component-multi-selector-chevron"], [data-slot="astryx-component-multi-selector-search-icon"], [data-slot="astryx-component-multi-selector-option-icon"], [data-slot="astryx-component-multi-selector-status"]) svg {
       width: calc(var(--spacing) * 4);
@@ -567,9 +578,21 @@ css: |
     transition-duration: 175ms;
     transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
   }
-  .astryx-component-multi-selector [data-slot="astryx-component-multi-selector-status"] button {
+  /* The status button keeps the glyph as the attached glyph draws it:
+     16px at the 1.5 stroke (the source's sm), in the status colour of its
+     wrapper, at rest, hovered and pressed, over the button's own icon size
+     and colours. */
+  .astryx-component-multi-selector .astryx-component-multi-selector-box [data-slot="astryx-component-multi-selector-status"] button {
     border-radius: 9999px;
     color: inherit;
+  }
+  .astryx-component-multi-selector .astryx-component-multi-selector-box [data-slot="astryx-component-multi-selector-status"] button:is(:hover, :active) {
+    color: inherit;
+  }
+  .astryx-component-multi-selector .astryx-component-multi-selector-box [data-slot="astryx-component-multi-selector-status"] button svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
   }
   .astryx-component-multi-selector :is(button[data-slot="astryx-component-multi-selector-clear"], button[data-slot="astryx-component-multi-selector-search-clear"]) svg {
     width: calc(var(--spacing) * 4);

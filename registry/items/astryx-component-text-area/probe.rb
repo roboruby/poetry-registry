@@ -143,3 +143,130 @@ expect("a loading field is aria-busy, shows a spinner and announces it") do
   attr(area.call("loading"), "aria-busy") == "true" && count("#{root.call("loading")} [data-slot='astryx-component-text-area-spinner']") == 1 &&
     soon.call { text("#{root.call("loading")} [data-slot='astryx-component-text-area-announcement']") == "Loading" }
 end
+
+# The status a host's script sets (live_status: true): it writes the
+# field's status and message values, and the edge, the glyph, the message,
+# aria-invalid and aria-describedby follow together.
+live = lambda do |name, status, message = ""|
+  js(<<~JS)
+    (() => {
+      const root = document.getElementById(#{field.call(name).to_json}).closest('[data-slot="field"]');
+      root.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json});
+      root.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json});
+      return true;
+    })()
+  JS
+end
+glyphs = ->(name) { js(%(Array.from(document.querySelectorAll(#{"#{root.call(name)} [data-slot='astryx-component-text-area-status']".to_json})).map((glyph) => glyph.dataset.status))) }
+edge = ->(name) { attr(root.call(name), "data-status") }
+message = ->(name) { "##{field.call(name)}-status" }
+boxes = ->(name) { js(%(document.querySelectorAll(#{message.call(name).to_json}).length)) }
+held = lambda do |name, type, words|
+  edge.call(name) == type && glyphs.call(name) == [ type ] && boxes.call(name) == 1 &&
+    attr(message.call(name), "data-type") == type && text(message.call(name)) == words &&
+    attr(area.call(name), "aria-describedby") == "#{field.call(name)}-status"
+end
+border = ->(name) { js(%(getComputedStyle(document.querySelector(#{"#{root.call(name)} .astryx-component-text-area-box".to_json})).borderTopColor)) }
+room = ->(name) { js(%(parseFloat(getComputedStyle(document.getElementById(#{field.call(name).to_json})).paddingInlineEnd))).round }
+said = ->(kind) { js(%(document.querySelector('[data-poetry-announce-region="#{kind}"]')?.textContent ?? "")) }
+
+reach.call("description")
+expect("a live field at rest shows no status and keeps its glyphs in templates") do
+  edge.call("description").nil? && glyphs.call("description").empty? && boxes.call("description").zero? &&
+    js(%(document.querySelectorAll(#{"#{root.call("description")} template".to_json}).length)) == 4
+end
+resting_room = room.call("description")
+live.call("description", "error", "Please describe the issue.")
+expect("an error written in shows the error edge, glyph and message") { soon.call { held.call("description", "error", "Please describe the issue.") } }
+expect("and marks the textarea invalid") { attr(area.call("description"), "aria-invalid") == "true" }
+expect("the error edge is the destructive colour, as the server's error draws it") { border.call("description") == border.call("error") }
+expect("the textarea makes room for the glyph at its end") { room.call("description") == resting_room + 24 }
+expect("the message is announced assertively") { soon.call { said.call("assertive") == "Please describe the issue." } }
+shot("live-error")
+live.call("description", "warning", "Add a little more detail.")
+expect("a warning swaps the edge, the glyph and the message") { soon.call { held.call("description", "warning", "Add a little more detail.") } }
+expect("and takes aria-invalid off") { attr(area.call("description"), "aria-invalid").nil? }
+live.call("description", "error")
+expect("an error with no message shows the glyph and the hidden Invalid value") do
+  soon.call { glyphs.call("description") == [ "error" ] } && edge.call("description") == "error" &&
+    text(message.call("description")) == "Invalid value" &&
+    attr(message.call("description"), "data-slot") == "astryx-component-text-area-error-message" &&
+    attr(area.call("description"), "aria-invalid") == "true" &&
+    attr(area.call("description"), "aria-describedby") == "#{field.call("description")}-status"
+end
+live.call("description", "", "")
+expect("clearing takes every part away, and the room for the glyph") do
+  soon.call { glyphs.call("description").empty? } && edge.call("description").nil? && boxes.call("description").zero? &&
+    attr(area.call("description"), "aria-invalid").nil? && attr(area.call("description"), "aria-describedby").nil? &&
+    room.call("description") == resting_room
+end
+focus(area.call("description"))
+type(" More")
+expect("the field still types with the status gone") { soon.call { value(area.call("description")).end_with?(" More") } }
+
+# The server's error, cleared and replaced from the browser.
+reach.call("error")
+expect("the error field starts on the server's error") { held.call("error", "error", "Description must be at least 20 characters.") }
+live.call("error", "", "")
+expect("clearing it takes the server's parts away") do
+  soon.call { boxes.call("error").zero? } && glyphs.call("error").empty? && edge.call("error").nil? &&
+    attr(area.call("error"), "aria-invalid").nil? && attr(area.call("error"), "aria-describedby").nil?
+end
+live.call("error", "success", "Long enough now.")
+expect("a success written in shows in its place") { soon.call { held.call("error", "success", "Long enough now.") } }
+
+# Tooltip: the glyph is a button whose tooltip shows the message, drawn as
+# the attached glyph is: 20px, in the status colour.
+tip = "#{root.call("tooltip")} [data-slot='astryx-component-text-area-status'] button"
+glyph_look = lambda do |selector|
+  JSON.parse(js(<<~JS))
+    (() => {
+      const svg = document.querySelector(#{"#{selector} svg".to_json});
+      const box = svg.getBoundingClientRect();
+      return JSON.stringify({ size: Math.round(box.width), color: getComputedStyle(svg).color });
+    })()
+  JS
+end
+reach.call("tooltip")
+expect("the server's tooltip-variant warning glyph is 20px in the warning colour") do
+  look = glyph_look.call(tip)
+  look["size"] == 20 && look["color"] == js(%(getComputedStyle(document.querySelector(#{"#{root.call("tooltip")} [data-slot='astryx-component-text-area-status']".to_json})).color)) &&
+    look["color"] != js(%(getComputedStyle(document.querySelector(#{"#{root.call("tooltip")} textarea".to_json})).color))
+end
+live.call("tooltip", "error", "This removes a public endpoint.")
+expect("a tooltip-variant error shows the error glyph as a button named Error details") do
+  soon.call { glyphs.call("tooltip") == [ "error" ] } && attr(tip, "aria-label") == "Error details" && edge.call("tooltip") == "error"
+end
+expect("its glyph is 20px in the destructive colour of its error edge") do
+  look = glyph_look.call(tip)
+  look["size"] == 20 && look["color"] == border.call("tooltip")
+end
+expect("its hidden message says the words and describes the textarea") do
+  text(message.call("tooltip")) == "This removes a public endpoint." && attr(message.call("tooltip"), "data-slot") == "astryx-component-field-message" &&
+    attr(area.call("tooltip"), "aria-describedby") == "#{field.call("tooltip")}-status" && attr(area.call("tooltip"), "aria-invalid") == "true"
+end
+js(%(void document.querySelector(#{tip.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+focus(tip)
+expect("focusing the glyph shows the message in its tooltip") { soon.call { visible?(text: "This removes a public endpoint.") } }
+press("Escape")
+live.call("tooltip", "warning")
+expect("a status with no message shows the plain glyph, not a button") do
+  soon.call { glyphs.call("tooltip") == [ "warning" ] } && count(tip).zero? && boxes.call("tooltip").zero? &&
+    attr(area.call("tooltip"), "aria-describedby").nil?
+end
+
+# Past the limit the textarea stays invalid whatever status the host writes.
+over = area.call("over")
+reach.call("over")
+focus(over)
+type("!" * 25)
+expect("text past the limit marks the live field invalid") { soon.call { attr(over, "aria-invalid") == "true" && !attr(counter.call("over"), "data-over").nil? } }
+live.call("over", "success", "Saved.")
+expect("a success written in keeps it invalid, since the text is still past the limit") do
+  soon.call { edge.call("over") == "success" && text(message.call("over")) == "Saved." } &&
+    attr(area.call("over"), "aria-describedby") == "#{field.call("over")}-status #{field.call("over")}-counter" &&
+    stays.call { attr(over, "aria-invalid") == "true" }
+end
+live.call("over", "", "")
+expect("clearing the status keeps it invalid too") { soon.call { boxes.call("over").zero? } && stays.call { attr(over, "aria-invalid") == "true" } }

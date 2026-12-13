@@ -194,8 +194,16 @@
   [data-slot="astryx-component-date-input-entry-glyph"] { color: var(--destructive); }
   [data-slot="astryx-component-date-input-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
   [data-slot="astryx-component-date-input-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
-  .astryx-component-date-input:not([data-rejected]) [data-slot="astryx-component-date-input-entry-glyph"],
-  .astryx-component-date-input[data-rejected] [data-slot="astryx-component-date-input-status"] {
+  .astryx-component-date-input:not([data-own-error]) [data-slot="astryx-component-date-input-entry-glyph"],
+  .astryx-component-date-input[data-own-error] [data-slot="astryx-component-date-input-status"] {
+    display: none;
+  }
+
+  /* A rejection's own message takes the host's status's place under the
+     field; a host's error with a message that wins over it keeps its
+     place (data-own-error says which shows). */
+  [data-slot="astryx-component-field-control"]:has(> .astryx-component-date-input[data-own-error]) > [data-slot="astryx-component-field-status"]:not([data-entry-error]),
+  .astryx-component-field:has(> .astryx-component-date-input[data-own-error]) > [data-slot="astryx-component-field-status"]:not([data-entry-error]) {
     display: none;
   }
 
@@ -233,6 +241,9 @@
 }
 .astryx-component-date-input [data-slot="astryx-component-date-input-status"] button {
   border-radius: 9999px;
+  color: inherit;
+}
+.astryx-component-date-input [data-slot="astryx-component-date-input-status"] button:is(:hover, :active) {
   color: inherit;
 }
 .astryx-component-date-input [data-slot="astryx-component-date-input-clear"] button svg {

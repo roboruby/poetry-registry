@@ -1,0 +1,159 @@
+name: astryx-template-form-wizard-vertical
+type: registry:block
+title: Vertical Wizard
+description: "Multi-step wizard with the steps in a fixed left rail that stays visible while the form scrolls, plus a side panel whose guidance follows the focused field. Suits long or unequal steps carrying uploads, previews, and dense review metadata. As width tightens the guidance drops first, then the rail rotates into a horizontal stepper above the form."
+registryDependencies:
+  - astryx-component-layout
+  - astryx-component-layout-header
+  - astryx-component-layout-content
+  - astryx-component-layout-footer
+  - astryx-component-layout-panel
+  - astryx-component-center
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-text
+  - astryx-component-heading
+  - astryx-component-list
+  - astryx-component-stepper
+  - astryx-component-form-layout
+  - astryx-component-field
+  - astryx-component-field-status
+  - astryx-component-text-input
+  - astryx-component-text-area
+  - astryx-component-file-input
+  - astryx-component-selector
+  - astryx-component-multi-selector
+  - astryx-component-number-input
+  - astryx-component-date-input
+  - astryx-component-radio-list
+  - astryx-component-segmented-control
+  - astryx-component-switch
+  - astryx-component-status-dot
+  - astryx-component-checkbox-list
+  - astryx-component-checkbox-input
+  - astryx-component-banner
+  - astryx-component-progress-bar
+  - astryx-component-metadata-list
+  - astryx-component-button
+  - astryx-component-card
+  - astryx-component-aspect-ratio
+  - astryx-component-divider
+  - astryx-component-icon
+  - astryx-component-toast
+docs: >-
+  A block is a template to adapt in place: replace the steps and their
+  tips, the field tips, the answers, the lists, the chapters, the cover
+  art and the words at the top of
+  app/views/blocks/_astryx_template_form_wizard_vertical.html.erb with
+  your own, and point submit_url at the route the form posts to. While it
+  is nil, Submit for review shows the original's demo toast; with an
+  address, it posts audiobook[...] (every field, plus keep_cover,
+  sales_model and stripe_linked from hidden fields) once every step
+  passes. Cancel, Save & exit, Crop image and Preview on device show their
+  demo toasts: replace their data-action with your own, and Connect Stripe
+  with your account flow. Render it inside a box with a height, render
+  "blocks/astryx_template_form_wizard_vertical", id: "audiobook" (unique
+  on the page), and render a poetry_toaster(class: "astryx-component-toast
+  astryx-component-button", position: :"bottom-right", limit: 5, hotkey:
+  "F6") once on the page for its toasts. It fills that height: the header
+  (the title, Cancel, Save & exit) and the footer (Back, Continue) stay put
+  while the step between them scrolls, held to 640px, beside a 300px rail
+  holding astryx_component_stepper (vertical, clickable, every step named
+  and explained) and a 300px Helpful tips panel (a complementary landmark
+  named "Field guidance", not a live region) whose bullets follow the
+  field that holds focus in the form and fall back to the step's own. The
+  flow opens on Book details with Author profile already checked. One step
+  shows at a time. Continue checks the step: a field in error shows its
+  message under it, the first that can take focus takes it, and the step
+  turns to the error status with a warning glyph in the stepper; errors
+  show only once a step was left with Continue (or a press on a later
+  step), and then follow every edit until fixed. A press on a step moves
+  there at any time; Submit for review on a broken earlier step shows that
+  step. The cover is kept until Remove cover, and a picture chosen keeps
+  one again; the series number takes no input while no series is named;
+  the territories show only for Selected territories; Connect Stripe and
+  Manage flip the account's dot and words; the review step's metadata is
+  derived from the fields on each change. The panels fold on the block's
+  own width (container queries, not the window): below 1320px the tips
+  panel goes, and below 1000px the rail goes, the same steps run across
+  the header as a horizontal stepper (which takes its own narrow form
+  below 560px) and the paired fields stack. Its landmarks are a section's,
+  not a page's: nothing is role="main" (put the block in your page's
+  main). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_template_form_wizard_vertical_controller.js
+  (identifier community--astryx-template-form-wizard-vertical). Every
+  checked field takes live_status: true, and the controller writes its
+  status and message values on the field's root
+  (data-community--astryx-component-field-status-value and
+  -message-value), so each field renders once; the confirmation box, which
+  has no such seam, takes its error from a template the block renders.
+  From the original's registry/template-form-wizard-vertical/page.tsx as
+  @astryxdesign/cli 0.7.23 ships it.
+css: |
+  /* Adapted from Astryx's template-form-wizard-vertical (MIT, Copyright (c)
+     2026 Meta Platforms, Inc.), meta/astryx:
+     registry/template-form-wizard-vertical/page.tsx as @astryxdesign/cli
+     0.7.23 ships it. The block is its own size container, so the panels
+     fold at the width the block receives (the original's 1320px and
+     1000px), not the window's. */
+  .astryx-template-form-wizard-vertical {
+    container-type: inline-size;
+    container-name: astryx-template-form-wizard-vertical;
+  }
+
+  /* The cover's column beside the art grows from a zero basis, so it never
+     pushes the row past the form's measure, and never narrows below its
+     widest button, so it wraps under the art before a button loses its
+     label. */
+  .astryx-template-form-wizard-vertical-cover-column {
+    flex-basis: 0;
+    min-width: min-content;
+  }
+
+  /* With art kept, the dropzone ends level with it: the 210px art less the
+     buttons' 28px row and the column's 12px gap. */
+  .astryx-template-form-wizard-vertical[data-astryx-template-form-wizard-vertical-has-cover="true"] .astryx-template-form-wizard-vertical-cover-column [data-slot="astryx-component-file-input-box"] {
+    height: 170px;
+  }
+
+  /* Below 1320px the tips panel goes first. */
+  @container astryx-template-form-wizard-vertical (width < 1320px) {
+    .astryx-template-form-wizard-vertical .astryx-template-form-wizard-vertical-tips {
+      display: none;
+    }
+  }
+
+  /* With the rail and no tips, the form sits right of centre, and the
+     footer leans the same way to keep its buttons under the fields: a rail
+     less the inset the footer adds back itself. */
+  @container astryx-template-form-wizard-vertical (1000px <= width < 1320px) {
+    .astryx-template-form-wizard-vertical-footer {
+      margin-inline-start: 284px;
+    }
+  }
+
+  /* Below 1000px the rail goes, its steps run across the header, and the
+     paired fields stack. */
+  @container astryx-template-form-wizard-vertical (width < 1000px) {
+    .astryx-template-form-wizard-vertical .astryx-template-form-wizard-vertical-rail {
+      display: none;
+    }
+    .astryx-template-form-wizard-vertical-pair[data-direction="horizontal"] {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+  @container astryx-template-form-wizard-vertical (width >= 1000px) {
+    .astryx-template-form-wizard-vertical-header-steps {
+      display: none;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: template-form-wizard-vertical
+  url: https://astryx.atmeta.com/shadcn/template-form-wizard-vertical.json
+  sha256: 265e3b4c60c0564f79e436fc5e2200e7dca2f4f22e0c14d9b0589e4de0ac2958
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

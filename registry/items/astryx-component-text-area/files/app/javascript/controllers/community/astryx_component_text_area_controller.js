@@ -13,6 +13,11 @@
 //   nothing; focus inside its box opens the reason's tooltip;
 // - a field that is busy announces its start once, politely.
 //
+// With the field's status seam (live_status:), the field's controller
+// writes aria-invalid as a host's status comes and goes; past the limit
+// this controller puts it back, since a text over the limit stays invalid
+// whatever status the host shows.
+//
 // Adapted from Astryx's TextArea (MIT, Copyright (c) 2026 Meta
 // Platforms, Inc.), https://github.com/meta/astryx:
 // packages/core/src/TextArea/TextArea.tsx at v0.7.22, with
@@ -37,10 +42,21 @@ export default class extends Controller {
   }
   static events = [ "change" ]
 
+  #watch = null
+
   /** Announces a busy start; the first keystroke starts the zone tracking. */
   connect() {
     this.zone = null
     if (this.loadingValue) this.#say(this.hasAnnouncementTarget && this.announcementTarget, this.loadingTextValue)
+    if (this.#counted) {
+      this.#watch = new MutationObserver(() => this.#mark())
+      this.#watch.observe(this.inputTarget, { attributes: true, attributeFilter: [ "aria-invalid" ] })
+    }
+  }
+
+  disconnect() {
+    this.#watch?.disconnect()
+    this.#watch = null
   }
 
   /** Each keystroke: the count, the announcement on a new zone, the event. */
@@ -114,12 +130,7 @@ export default class extends Controller {
     const text = this.#fill(this.counterFormatValue, length, limit)
     if (this.counterValueTarget.textContent !== text) this.counterValueTarget.textContent = text
     if (this.counterTarget.hasAttribute("data-over") !== over) this.counterTarget.toggleAttribute("data-over", over)
-    if (this.element.dataset.status !== "error") {
-      if (this.inputTarget.hasAttribute("aria-invalid") !== over) {
-        if (over) this.inputTarget.setAttribute("aria-invalid", "true")
-        else this.inputTarget.removeAttribute("aria-invalid")
-      }
-    }
+    this.#mark()
     if (!announce) return
 
     const zone = over ? "over" : length >= limit * WARNING_THRESHOLD ? "near" : "under"
@@ -133,6 +144,18 @@ export default class extends Controller {
       const left = limit - length
       this.#say(this.hasAnnouncementTarget && this.announcementTarget, this.#fill(left === 1 ? this.remainingOneValue : this.remainingOtherValue, left, limit))
     }
+  }
+
+  /**
+   * aria-invalid for an error status, which the edge's data-status says, or
+   * for text past the limit; written only when it differs.
+   */
+  #mark() {
+    const invalid = this.element.dataset.status === "error" || this.counterTarget.hasAttribute("data-over")
+    if (this.inputTarget.hasAttribute("aria-invalid") === invalid) return
+
+    if (invalid) this.inputTarget.setAttribute("aria-invalid", "true")
+    else this.inputTarget.removeAttribute("aria-invalid")
   }
 
   /**
