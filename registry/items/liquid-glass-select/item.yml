@@ -1,0 +1,106 @@
+name: liquid-glass-select
+type: registry:component
+title: Glass select
+description: "A select whose list is one body of liquid glass with its button: the list swells out of the whole button on a neck that stretches and snaps, the options arrive one by one, and closing plays the motion backwards."
+traits:
+  - glass
+registryDependencies:
+  - liquid-glass-liquid-glass
+docs: >-
+  Render liquid_glass_select(label: "Delivery", placeholder: "Choose a
+  speed", name: "delivery", options: [{ value: "standard", label:
+  "Standard" }, { value: "pickup", label: "Pickup", disabled: true }]):
+  Poetry's select under its label, the button a pill of clear glass and
+  the list a pane of frosted glass as wide as the button. Opened, the list
+  swells out of the whole button, a neck stretches between them and snaps,
+  and the options arrive one after another; closing plays it backwards.
+  label: and options: are required. value: is the chosen option
+  (default_value: when value: is left out), shown on the button, else
+  placeholder:; name: submits the value with a form through Poetry's
+  hidden native select; disabled: dims the button to 40% and stops it
+  opening; a disabled option shows at 40% and cannot be chosen. tempo:
+  :quick opens it in 250 ms and closes it in 200 (left out, the page's
+  tempo). id: sets the button's id, which the label points at, and class:
+  goes on the field, 16rem wide by default. Poetry owns the behaviour:
+  arrows, Home and End, typeahead, Enter, and Escape, which closes it and
+  returns focus to the button. Choosing dispatches Poetry's
+  poetry:select:change (detail: value, label, previous) and a change event
+  on the native select. A key opens and closes it at once; with reduced
+  motion it opens and closes at once. The server renders the finished
+  select: a translucent pill and a frosted pane, the look that stays
+  without WebGL2. The glass is clear, so put something behind the button
+  for it to bend. Builds on liquid-glass-liquid-glass, whose glass_popup.js
+  draws it (see its docs for the importmap pin that keeps the engine off
+  pages without glass), and includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_select_controller.js
+  that plays the popup's opening and closing on Poetry's open state.
+css: |
+  /* Adapted from Liquid Glass's GlassSelect (glass-select.tsx, and
+     glass-popup.tsx's surface without the glass; MIT, Copyright (c) 2026
+     Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. */
+  @property --community-liquid-glass-select-exit {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+  /* The list's pane before the glass draws, which stays without WebGL2: the
+     card's soft shadow under the frosted fill (its classes), without Poetry's
+     own frosted layer. */
+  .liquid-glass-select-content {
+    box-shadow: 0 20px 48px oklch(0 0 0 / .105), 0 3px 10px oklch(0 0 0 / .045);
+  }
+  .dark .liquid-glass-select-content {
+    box-shadow: 0 22px 55px oklch(0 0 0 / .34);
+  }
+  .liquid-glass-select-content::before {
+    content: none;
+  }
+  /* The listbox is the original's list: it scrolls past 18rem inside the
+     pane's padding, with its own 18 px corners and none of Poetry's padding,
+     scroll buttons or width of its own (the pane is as wide as the button). */
+  .liquid-glass-select-content [data-slot="select-viewport"] {
+    min-width: 0;
+    max-height: 18rem;
+    overflow-y: auto;
+    padding: 0;
+    border-radius: 18px;
+  }
+  .liquid-glass-select-content > :is([data-slot="select-scroll-up-button"], [data-slot="select-scroll-down-button"]) {
+    display: none;
+  }
+  /* The glass draws the pane: no fill, hairline, shadow or blur of its own,
+     and no animation of Poetry's (the glass is the motion). */
+  .liquid-glass-select-content[data-liquid-glass-popup]:not([data-liquid-glass-off]) {
+    background: transparent;
+    border-width: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: none !important;
+  }
+  /* Without the glass the list fades in and out, as the original's does. */
+  .liquid-glass-select-content:not([data-liquid-glass-popup]) [data-slot="select-viewport"] {
+    transition: opacity .16s ease;
+  }
+  .liquid-glass-select-content:not([data-liquid-glass-popup]):is([data-starting-style], [data-ending-style]) [data-slot="select-viewport"] {
+    opacity: 0;
+  }
+  /* Poetry's select hides its content once the content's own exit has
+     finished. Closing, the content runs a transition of its own: as long as
+     the list's fade, and with the glass long enough for any exit, which the
+     controller finishes the moment the glass is back inside the button. */
+  .liquid-glass-select-content[data-ending-style] {
+    --community-liquid-glass-select-exit: 1;
+    transition: --community-liquid-glass-select-exit .16s linear;
+  }
+  .liquid-glass-select-content[data-liquid-glass-popup]:not([data-liquid-glass-off])[data-ending-style] {
+    transition-duration: 60s;
+  }
+source:
+  registry: "@liquid-glass"
+  item: select
+  url: https://liquid-glass-interface.pages.dev/r/select.json
+  sha256: 3c56788f902c06b78bc0969877308a42cc141a2103117441a78a36487b3e5bb6
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

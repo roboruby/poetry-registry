@@ -1,0 +1,156 @@
+{
+  "name": "liquid-glass-popover",
+  "type": "registry:component",
+  "title": "Glass popover",
+  "description": "A small surface its button unfolds into, right where the button is: the button lets go of its label, its liquid glass grows over it into a frosted panel and settles, and closing folds it back.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "button",
+    "icon",
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1550cfb131cc",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "popover",
+      "url": "https://liquid-glass-interface.pages.dev/r/popover.json",
+      "sha256": "09cf6e35c4b7665a139eae113fb7a777361b744e6a2133c9cda9b28e5e2f6346",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-popover.webp",
+      "width": 1344,
+      "height": 1056
+    },
+    "demo": "<%# The original's first example: Remind me unfolds into its popover, right where it is, and a\n    press on a time folds it back into the button. Behind it, a fine grid on the page's own colour,\n    centred on the button, every cell drawing its own top and left line, fainter towards the edge. %>\n<% fades = %w[opacity-0 opacity-5 opacity-10 opacity-15 opacity-20 opacity-25 opacity-30 opacity-35 opacity-40 opacity-45\n              opacity-50 opacity-55 opacity-60 opacity-65 opacity-70 opacity-75 opacity-80 opacity-85 opacity-90 opacity-95 opacity-100] %>\n<% columns = 13 %>\n<% rows = 7 %>\n<% fade = lambda do |column, row|\n     distance = Math.hypot((column - ((columns - 1) / 2.0)) / (columns / 2.0), (row - ((rows - 1) / 2.0)) / (rows / 2.0))\n     fades[(((1 - distance) / 0.45).clamp(0, 1) * 20).round]\n   end %>\n<div class=\"flex w-full min-w-0 flex-col\">\n  <div class=\"relative isolate flex h-[30rem] w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted\">\n    <div aria-hidden=\"true\" class=\"absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]\">\n      <% (columns * rows).times do |index| %>\n        <%= tag.span(class: [ \"relative size-10\", fade.call(index % columns, index / columns) ]) do %><span class=\"absolute inset-x-0 top-0 h-px bg-foreground/10\"></span><span class=\"absolute inset-y-0 left-0 w-px bg-foreground/10\"></span><% end %>\n      <% end %>\n    </div>\n    <%= liquid_glass_popover(id: \"remind-me\") do |popover| %>\n      <% popover.with_trigger do %><%= poetry_icon(name: :\"alarm-clock\") %>Remind me<% end %>\n      <% popover.with_title { \"Remind me\" } %>\n      <% popover.with_description { \"We will send one notification, then leave you alone.\" } %>\n      <div class=\"flex flex-col gap-1.5\">\n        <%= popover.close(value: \"hour\", class: \"justify-start px-4\") do %><%= poetry_icon(name: :\"alarm-clock\") %>In an hour<% end %>\n        <%= popover.close(value: \"tonight\", class: \"justify-start px-4\") do %><%= poetry_icon(name: :moon) %>Tonight at 8<% end %>\n        <%= popover.close(value: \"tomorrow\", class: \"justify-start px-4\") do %><%= poetry_icon(name: :sunrise) %>Tomorrow morning<% end %>\n      </div>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_popover",
+      "options": [
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "center",
+          "description": "The panel's alignment against the button: :start, :center or :end."
+        },
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes merged onto the panel (w-80 widens it)."
+        },
+        {
+          "name": "from",
+          "type": "symbol",
+          "variants": [
+            "top",
+            "bottom"
+          ],
+          "default": "bottom",
+          "description": "The way the panel comes into place: :bottom (up from below) or :top (down from above)."
+        },
+        {
+          "name": "modal",
+          "type": "boolean",
+          "default": false,
+          "description": "While open, the rest of the page takes no presses and focus stays in the panel."
+        },
+        {
+          "name": "over",
+          "type": "symbol",
+          "variants": [
+            "center",
+            "edge"
+          ],
+          "default": "center",
+          "description": ":center lays the panel around its button, the button in its middle; :edge grows it from the button's own edge, away from it (see side:)."
+        },
+        {
+          "name": "side",
+          "type": "symbol",
+          "variants": [
+            "top",
+            "bottom"
+          ],
+          "default": "bottom",
+          "description": "With over: :edge, which way the panel grows from its button: :bottom or :top (it flips when there is no room)."
+        },
+        {
+          "name": "side_offset",
+          "type": "integer",
+          "description": "Places the panel that many px off its button instead of over it."
+        },
+        {
+          "name": "tempo",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "quick"
+          ],
+          "description": ":quick opens it in 250 ms and closes it in 200; :default, or the page's tempo when unset."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "trigger",
+          "many": false,
+          "description": "The button the panel unfolds from: its content as the block (an icon and a label), class: to resize it (h-12 px-5 text-[15px] by default), label: to name a button that shows only an icon, disabled: and other keywords for Poetry's button.",
+          "setter_args": {
+            "trigger": 0
+          },
+          "yieldless": [
+            "trigger"
+          ]
+        },
+        {
+          "name": "title",
+          "many": false,
+          "description": "Names the panel (an h2 at the top of its content)."
+        },
+        {
+          "name": "description",
+          "many": false,
+          "description": "Says what the panel is for, under the title."
+        }
+      ],
+      "agent_rules": [
+        "Build it in the block: popover.with_trigger { \"Remind me\" } is the button and popover.with_title names the panel; the rest of the block is the panel's content.",
+        "popover.close { \"In an hour\" } is a button that closes the panel; listen for community--liquid-glass-popover:close (detail { value }) to act on it. variant: :solid marks the main one.",
+        "A plain list of actions is a dropdown menu, and choosing a value for a form is a select, not this.",
+        "The trigger is clear glass: put something behind it to bend (a pattern, an image), as the demo does."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_popover/component.rb",
+      "target": "app/components/community/liquid_glass_popover/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_popover/preview.rb",
+      "target": "app/components/community/liquid_glass_popover/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_popover/style.rb",
+      "target": "app/components/community/liquid_glass_popover/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_popover_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_popover_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_popover with a block: popover.with_trigger { \"Remind me\" } is the button, a pill of clear glass (an icon and a label in the block; class: \"h-10 px-4 text-sm\" resizes it, label: names a button that shows only an icon), popover.with_title { \"Remind me\" } names the panel (an h2) and popover.with_description { ... } says what it is for. The rest of the block is the panel's content, a pane of frosted glass 18rem wide (content_class: changes it), where popover.close { \"In an hour\" } is a button that closes it: a capsule in the panel's own ink (variant: :solid for the main action, in the theme's primary). A press on a close lights the glass where it lands, dispatches community--liquid-glass-popover:close from the root with detail { value } (its value:), and closes the panel; other keywords go to Poetry's button. Opened, the button lets go of its label and its glass grows over it into the panel, round all the way, a little past its size, then settled, coming up from below (from: :top brings it down from above) while the content fades up inside; closing, the content fades first, the panel slides back into the button and the label comes back letter by letter. over: :center (the default) lays the panel around its button, which stays in its middle; over: :edge grows it from the button's own edge, down unless side: :top; align: lines it up and side_offset: places it off the button instead. tempo: :quick opens it in 250 ms and closes it in 200. Poetry's popover owns the behaviour: focus moves to the panel's first control as it opens, and Escape, a press outside or a close puts it back on the trigger; focus moving on to another control closes it too. modal: true keeps the rest of the page from taking presses and focus in the panel. With reduced motion it opens and closes at once. The server renders the finished popover: a translucent pill and a frosted panel, the look that stays without WebGL2. The glass is clear, so put something behind the button for it to bend. Builds on liquid-glass-liquid-glass, whose glass_popup.js draws it (see its docs for the importmap pin that keeps the engine off pages without glass), and includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_popover_controller.js that plays the popup's opening and closing on Poetry's open state."
+}

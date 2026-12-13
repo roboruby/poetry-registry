@@ -1,0 +1,125 @@
+{
+  "name": "liquid-glass-tabs",
+  "type": "registry:component",
+  "title": "Glass tabs",
+  "description": "A segmented control whose selection travels as a lens of liquid glass: the pill leaves its option, swells into clear glass that bends the labels it passes, and settles on the new one; click, drag or use the arrow keys.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1cac11973a33",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "tabs",
+      "url": "https://liquid-glass-interface.pages.dev/r/tabs.json",
+      "sha256": "f26d27e83fda1ffc3880658fd771a085fba683091bd366739bcf13cb714e92f9",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-tabs.webp",
+      "width": 1344,
+      "height": 776
+    },
+    "demo": "<%# The original's first docs example on its stage: the distance rolling on the core's counter above\n    \"Distance this week\" and four large tabs. Each tab commands the counter with its distance (a\n    click, a drag let go over it, or an arrow key that selects it), and the caption names the range\n    the checked tab holds, with no script of the page's own. %>\n<% distance = { \"day\" => 8.4, \"week\" => 52.1, \"month\" => 214, \"year\" => 2480 } %>\n<% ranges = distance.map do |range, km|\n     { value: range, label: range.capitalize,\n       html: { command: \"--set\", commandfor: \"liquid-glass-tabs-distance\", value: km } }\n   end %>\n<div class=\"flex w-full min-w-0 flex-col gap-4\">\n  <div class=\"group/range flex min-h-[340px] flex-col items-center justify-center gap-8 rounded-xl bg-muted px-3 py-12 sm:p-12\">\n    <div class=\"text-center\">\n      <p class=\"font-semibold text-6xl text-foreground tracking-tight tabular-nums\"><%= Community::LiquidGlassLiquidGlass::Component.counter(distance[\"week\"], id: \"liquid-glass-tabs-distance\", locales: \"en-US\") %><span class=\"ms-1.5 font-medium text-2xl text-muted-foreground\">km</span></p>\n      <p class=\"mt-2 text-muted-foreground text-sm\">Distance this\n        <span class=\"hidden group-has-[[data-value=day][aria-checked=true]]/range:inline\">day</span><span class=\"hidden group-has-[[data-value=week][aria-checked=true]]/range:inline\">week</span><span class=\"hidden group-has-[[data-value=month][aria-checked=true]]/range:inline\">month</span><span class=\"hidden group-has-[[data-value=year][aria-checked=true]]/range:inline\">year</span></p>\n    </div>\n    <%= liquid_glass_tabs(id: \"liquid-glass-tabs-range\", label: \"Range\", size: :lg, value: \"week\", options: ranges) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_tabs",
+      "options": [
+        {
+          "name": "highlight_class",
+          "type": "string",
+          "description": "Classes of the resting pill, replacing its colour; its background is the lens's colour."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The group's accessible name (aria-label); required unless aria-labelledby is given."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Submits the selected value under this name with the form around it."
+        },
+        {
+          "name": "options",
+          "type": null,
+          "default": "dynamic",
+          "description": "The segments: { value:, label:, icon:, aria_label:, html: } hashes. icon: is a Lucide name; aria_label: names an icon alone; html: are the option's button attributes (command:, commandfor: and value: point it at another element)."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The selected option's value; none selected when blank."
+        }
+      ],
+      "styles": [
+        {
+          "name": "orientation",
+          "type": "symbol",
+          "variants": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal",
+          "required": true,
+          "description": ":horizontal (side by side) or :vertical (stacked, the lens dragged up and down)."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "required": true,
+          "description": ":sm, :md or :lg: segments 28, 32 or 40 px tall."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "options: is an array of { value:, label: } hashes (icon: a Lucide name, aria_label: for an icon alone); two to five short options.",
+        "Name the group with label: (or aria: { labelledby: }): an unnamed radiogroup fails the audit.",
+        "It switches a view or a range in place; to move between pages use links, for a long list use a select.",
+        "name: submits the selected value with the form around it; selecting dispatches poetry:radio-group:change (detail: value, previous) on the root.",
+        "highlight_class: replaces the resting pill's colour classes; its background is the lens's colour."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_tabs/component.html.erb",
+      "target": "app/components/community/liquid_glass_tabs/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_tabs/component.rb",
+      "target": "app/components/community/liquid_glass_tabs/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_tabs/preview.rb",
+      "target": "app/components/community/liquid_glass_tabs/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_tabs/style.rb",
+      "target": "app/components/community/liquid_glass_tabs/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_tabs/glass_lens.js",
+      "target": "app/javascript/controllers/community/liquid_glass_tabs/glass_lens.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_tabs_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_tabs_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_tabs(label: \"Range\", value: \"week\", options: [{ value: \"day\", label: \"Day\" }, { value: \"week\", label: \"Week\" }, { value: \"month\", label: \"Month\" }]): the options side by side on a translucent track, the selected one resting on a white pill (a step above the track in the dark scheme). Change the selection and the pill leaves its option, swells into clear glass that bends and magnifies the labels it passes, and settles on the new one; press and hold, and the glass opens where the press lands (a quick click still travels); drag it and let go over an option to choose it. It is Poetry's radio group underneath: one Tab stop, the arrow keys move the selection (all four, wrapping; Home and End reach the ends), Space and Enter choose the focused option, and each option has a hidden radio beside it, so name: \"range\" submits the selected value with the form around it. Selecting dispatches poetry:radio-group:change (detail: value and previous) from the root, and input and change on that hidden radio. label: names the group (required, or pass aria: { labelledby: }). An option takes value:, label:, icon: (a Lucide name, before the label), aria_label: (needed when it shows an icon alone) and html: (its button's own attributes); html: { command: \"--set\", commandfor: \"distance\", value: 214 } makes the option command another element, here the core's counter, and an arrow key that selects the option sends that custom command too. value: blank selects nothing. size: is :sm, :md (the default) or :lg (segments 28, 32 or 40 px tall), orientation: :vertical stacks them (the lens is dragged up and down) with corners concentric with the options, and a rounded-* class gives the track other corners. highlight_class: replaces the pill's colour classes (bg-primary): its background is also the lens's colour. Without WebGL2, or with reduced motion (Poetry's data-motion, then the visitor's setting), the pill simply jumps. Includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_tabs_controller.js and the original's lens, ported as app/javascript/controllers/community/liquid_glass_tabs/glass_lens.js (mountGlassLens(canvas, { orientation }) over the canvas that is the first child of a radiogroup or a tablist whose selected option holds an element marked data-liquid-glass-highlight; sync(true) after each change), which imports the engine of liquid-glass-liquid-glass. The controller imports the lens only once a control connects in a browser with WebGL2. To keep the lens (about 30 KB) and the engine from being preloaded on pages without glass, add pin_all_from \"app/javascript/controllers/community/liquid_glass_tabs\", under: \"controllers/community/liquid_glass_tabs\", preload: false to config/importmap.rb after the line that pins the controllers, beside the core's own pin."
+}

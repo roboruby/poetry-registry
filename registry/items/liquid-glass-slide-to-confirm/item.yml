@@ -1,0 +1,96 @@
+name: liquid-glass-slide-to-confirm
+type: registry:component
+title: Glass slide to confirm
+description: "A slide-to-confirm track whose thumb is a liquid glass lens: dragged, it bends the fill and the label it passes and pulls the fill after it, the end runs one deliberate action, and the track draws in to a check."
+traits:
+  - glass
+  - animated
+registryDependencies:
+  - liquid-glass-liquid-glass
+docs: >-
+  Render liquid_glass_slide_to_confirm(pending_label: "Sending",
+  success_label: "Sent") { "Slide to send $240" }: a pill track as wide as
+  its container (set the width on a parent or with class:, as max-w-64),
+  a white thumb at its start and the instruction beside it, dim, with a
+  band of light crossing it. The instruction is the block, plain text, and
+  names the role="slider". Drag the thumb to the end, or press End, and
+  the track draws in to a ring round the thumb; let go short of threshold:
+  (0.9 of the way, or a quick flick past half) and it springs back. The
+  arrows move it in tenths, Page Up and Page Down in quarters, Home returns
+  it, and holding Space or Enter glides it to the end. Reaching the end
+  dispatches community--liquid-glass-slide-to-confirm:confirm: a listener
+  that calls event.detail.waitUntil(promise) keeps it pending (a spinner
+  and pending_label:) until the promise settles; fulfilled, or with no
+  promise, the thumb takes the fill's colour and its chevron bends into a
+  check beside success_label:; rejected, it springs back, error_label:
+  replaces the instruction until the next slide and :error is dispatched
+  with the reason in event.detail.error. It stays confirmed unless
+  reset_after: (ms) opens it again. size: is :sm, :md, :lg or :xl (a
+  track 40, 48, 56 or 96 px tall). fill_class: takes the fill's bg-* and
+  the text-* written on it (the theme's primary when unset); fill: false
+  leaves the track bare, so fill_class: colours the success alone.
+  with_icon replaces the chevron (an icon swaps with the check instead of
+  bending into it), mirror: true lets the held thumb's rim mirror the page
+  round the track, shimmer: false leaves the label plain, hint: false stops
+  the nudge that shows the thumb moves, and disabled: true dims it and
+  ignores the pointer and the keyboard. The server renders it readable at
+  rest, with a plain white disc for the thumb. In a browser with WebGL2 the
+  controller draws the thumb as glass with the engine of
+  liquid-glass-liquid-glass (see its docs for the importmap pin that keeps
+  the engine off pages without glass); without WebGL2 the white disc
+  still drags, confirms and shows the success in the fill's colour, and
+  with reduced motion (the page's data-motion, else the visitor's setting)
+  each state shows at once. Includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_slide_to_confirm_controller.js.
+css: |
+  /* Adapted from Liquid Glass's GlassSlideToConfirm (glass-slide-to-confirm.tsx; MIT, Copyright
+     (c) 2026 Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. Its inline
+     styles are these rules, and reduced motion follows Poetry's data-motion as well as the
+     visitor's setting. */
+  /* The thumb is white glass in both schemes, its icon dark. */
+  [data-slot="liquid-glass-slide-to-confirm"] {
+    --liquid-glass-slide-to-confirm-thumb-ink: oklch(20.5% 0 0);
+  }
+  /* The canvas the thumb's glass is drawn in: the engine places and sizes it round the track. */
+  [data-slot="liquid-glass-slide-to-confirm-canvas"] {
+    position: absolute;
+    z-index: 30;
+    max-width: none;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+  }
+  /* The track's and the fill's shape at rest: their boxes are 8 px taller on both sides, to leave the swell room. */
+  [data-slot="liquid-glass-slide-to-confirm-bed"],
+  [data-slot="liquid-glass-slide-to-confirm-fill"] {
+    clip-path: inset(8px 0 round 999px);
+  }
+  /* The band of light: a soft stripe as wide as four px a letter (the controller writes the width). */
+  [data-slot="liquid-glass-slide-to-confirm-band"] {
+    display: none;
+    -webkit-mask: linear-gradient(90deg, #0000, #000, #0000) center / var(--liquid-glass-slide-to-confirm-band, 0px) 100% no-repeat;
+    mask: linear-gradient(90deg, #0000, #000, #0000) center / var(--liquid-glass-slide-to-confirm-band, 0px) 100% no-repeat;
+  }
+  /* The label dims while its band of light may run: not after a failure, nor under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-slide-to-confirm-label"][data-shimmer]:not([data-failed]) [data-slot="liquid-glass-slide-to-confirm-dim"] {
+      color: color-mix(in oklab, var(--foreground) 35%, transparent);
+    }
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-slide-to-confirm-label"]:not([data-failed]) [data-slot="liquid-glass-slide-to-confirm-band"] {
+      display: block;
+    }
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-slide-to-confirm-label"][data-shimmer]:not([data-failed]) [data-slot="liquid-glass-slide-to-confirm-dim"] {
+    color: color-mix(in oklab, var(--foreground) 35%, transparent);
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-slide-to-confirm-label"]:not([data-failed]) [data-slot="liquid-glass-slide-to-confirm-band"] {
+    display: block;
+  }
+source:
+  registry: "@liquid-glass"
+  item: slide-to-confirm
+  url: https://liquid-glass-interface.pages.dev/r/slide-to-confirm.json
+  sha256: 887ce68b319ad45ba4005f0963b3fd6e07c302d62c5e2fc78ad93cd70390ea7b
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

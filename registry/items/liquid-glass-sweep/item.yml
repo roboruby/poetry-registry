@@ -1,0 +1,57 @@
+name: liquid-glass-sweep
+type: registry:component
+title: sweepPage
+description: "A page that turns behind a wave of colour: pressed, the page leans in towards where the wave comes from, the wave crosses the screen bending and blurring it, and the next page is there behind it, from a side or as a ring out of the control, in the kit's colours or four of your own."
+traits:
+  - animated
+  - own-colors
+registryDependencies:
+  - liquid-glass-liquid-glass
+demoDependencies:
+  - liquid-glass-button
+docs: >-
+  Put data-controller="community--liquid-glass-sweep" on an element and
+  data-action="community--liquid-glass-sweep#play" on the control that
+  turns it. A link's press is its own visit (a Turbo visit, else the
+  browser's), played behind the wave. Otherwise the element's pages turn:
+  each page target (data-community--liquid-glass-sweep-target="page")
+  names its page in data-liquid-glass-sweep-page (1, 2, and so on), those
+  of the page it is on show and the rest carry hidden, and a press goes to
+  the next page, after the last back to the first (the page value says
+  which). A label target shows the text of the page it is on, one per page
+  in data-liquid-glass-sweep-labels (JSON); on a glass button, its label
+  changes letter by letter. Values: from (top, the default, bottom, left,
+  right, or center, a ring out from under the control) and colors (four
+  hex colours, from the back of the wave to its front: deep, vivid, light,
+  pale; empty is the kit's cyan to purple palette). The choose action sets
+  them from a from or colors param, or one colour from an input's value and
+  its index param; choice targets carrying those params get aria-pressed,
+  color targets show the four colours and a call target the call as it
+  stands. Before a page turns the controller dispatches
+  community--liquid-glass-sweep:change (detail: page and control): a
+  listener that turns the page itself cancels it, and must have the new
+  page in place when it returns, as it runs inside a view transition.
+  Server first: the page the server rendered is the page. Without WebGL2
+  or view transitions, under reduced motion, or with a turn already
+  playing, nothing plays and the page turns at once. What was pressed
+  takes no second press until the turn is over, and a press, a scroll or
+  a key ends the turn. The turn is sweepPage from the core's glass_sweep.js
+  (with sweepFrom, warmSweep, pullPage and SWEEP), which host JavaScript
+  may call directly: sweepPage({ ...sweepFrom(button, "left"), colors,
+  work, change }) returns false where nothing plays. A box around the
+  control marked data-liquid-glass-sweep-keep is left live as the page
+  leans in, and something above it marked data-liquid-glass-sweep-above
+  is left out of the lean. The sweep adds its own style element on the
+  first turn: under a strict Content Security Policy, allow inline styles
+  for it. Builds on liquid-glass-liquid-glass (see its docs for the
+  importmap pin that keeps the engine off pages without glass), and
+  includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_sweep_controller.js.
+source:
+  registry: "@liquid-glass"
+  item: sweep
+  url: https://liquid-glass-interface.pages.dev/r/sweep.json
+  sha256: 9a61ba6b714bdf1b3c8f71594d80e04de3afa81cb19803b306be6278c315e7f7
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

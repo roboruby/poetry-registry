@@ -12,7 +12,9 @@
 # hover swells the glass (the host's scale rises), leaving lets it settle,
 # and the pulse action swells it once. The controls' renderer loads too:
 # glass_canvas.js draws a small checkbox-like cap into a canvas the probe
-# adds, and its pixels are read.
+# adds, and its pixels are read. The counter is written on the server
+# (52.1), its digits become drums, and a button's --set command rolls it
+# (2,480), its read-out copy following.
 clear = "#glass-clear"
 css = "#glass-css"
 host = ->(id) { %{document.querySelector("#{id}")} }
@@ -207,3 +209,23 @@ expect("and it draws the cap into the probe's canvas") do
   drawn
 end
 js(%{(() => { window.liquidGlassProbe.glass.dispose(); document.getElementById("liquid-glass-probe-canvas").remove(); return true; })()})
+
+# The counter: its reel's columns and the digit each shows, and its read-out copy.
+reel = lambda do
+  js(<<~JS)
+    (() => {
+      const counter = document.getElementById("glass-counter");
+      const columns = [...counter.querySelectorAll(".community-liquid-glass-liquid-glass-reel-col")];
+      const showing = columns.map((column) => [...column.querySelectorAll(".community-liquid-glass-liquid-glass-reel-digit")].findIndex((cell) => cell.style.opacity === "1")).join("");
+      return { columns: columns.length, showing, said: counter.querySelector(".sr-only").textContent };
+    })()
+  JS
+end
+expect("the counter is written on the server and its digits become drums: 52.1") do
+  within.call(4) { reel.call["columns"] == 3 } && reel.call["showing"] == "521" && reel.call["said"] == "52.1"
+end
+js(%{void document.getElementById("glass-counter").scrollIntoView({ block: "center" })})
+click text: "Year"
+expect("a button's --set command rolls it to 2,480, and its copy says so") do
+  within.call(4) { reel.call["columns"] == 4 && reel.call["showing"] == "2480" && reel.call["said"] == "2,480" }
+end

@@ -1,0 +1,110 @@
+name: liquid-glass-popover
+type: registry:component
+title: Glass popover
+description: "A small surface its button unfolds into, right where the button is: the button lets go of its label, its liquid glass grows over it into a frosted panel and settles, and closing folds it back."
+traits:
+  - glass
+registryDependencies:
+  - liquid-glass-liquid-glass
+docs: >-
+  Render liquid_glass_popover with a block: popover.with_trigger { "Remind
+  me" } is the button, a pill of clear glass (an icon and a label in the
+  block; class: "h-10 px-4 text-sm" resizes it, label: names a button that
+  shows only an icon), popover.with_title { "Remind me" } names the panel
+  (an h2) and popover.with_description { ... } says what it is for. The rest
+  of the block is the panel's content, a pane of frosted glass 18rem wide
+  (content_class: changes it), where popover.close { "In an hour" } is a
+  button that closes it: a capsule in the panel's own ink (variant: :solid
+  for the main action, in the theme's primary). A press on a close lights
+  the glass where it lands, dispatches community--liquid-glass-popover:close
+  from the root with detail { value } (its value:), and closes the panel;
+  other keywords go to Poetry's button. Opened, the button lets go of its
+  label and its glass grows over it into the panel, round all the way, a
+  little past its size, then settled, coming up from below (from: :top
+  brings it down from above) while the content fades up inside; closing,
+  the content fades first, the panel slides back into the button and the
+  label comes back letter by letter. over: :center (the default) lays the
+  panel around its button, which stays in its middle; over: :edge grows it
+  from the button's own edge, down unless side: :top; align: lines it up
+  and side_offset: places it off the button instead. tempo: :quick opens it
+  in 250 ms and closes it in 200. Poetry's popover owns the behaviour: focus
+  moves to the panel's first control as it opens, and Escape, a press
+  outside or a close puts it back on the trigger; focus moving on to
+  another control closes it too. modal: true keeps the rest of the page
+  from taking presses and focus in the panel. With reduced motion it opens and
+  closes at once. The server renders the finished popover: a translucent
+  pill and a frosted panel, the look that stays without WebGL2. The glass
+  is clear, so put something behind the button for it to bend. Builds on
+  liquid-glass-liquid-glass, whose glass_popup.js draws it (see its docs
+  for the importmap pin that keeps the engine off pages without glass), and
+  includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_popover_controller.js
+  that plays the popup's opening and closing on Poetry's open state.
+css: |
+  /* Adapted from Liquid Glass's GlassPopover (glass-popover.tsx, and
+     glass-popup.tsx's surface without the glass; MIT, Copyright (c) 2026
+     Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. */
+  @property --community-liquid-glass-popover-exit {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+  /* The panel before the glass draws, which stays without WebGL2: the card's
+     soft shadow under the frosted fill (its classes), without Poetry's own. */
+  .liquid-glass-popover-content {
+    box-shadow: 0 20px 48px oklch(0 0 0 / .105), 0 3px 10px oklch(0 0 0 / .045);
+  }
+  .dark .liquid-glass-popover-content {
+    box-shadow: 0 22px 55px oklch(0 0 0 / .34);
+  }
+  /* The glass draws the panel: no fill, hairline, shadow or blur of its own,
+     and no animation of Poetry's (the glass is the motion). */
+  .liquid-glass-popover-content[data-liquid-glass-popup]:not([data-liquid-glass-off]) {
+    background: transparent;
+    border-width: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: none !important;
+  }
+  /* Without the glass the content fades in and out, as the original's does. */
+  .liquid-glass-popover-content:not([data-liquid-glass-popup]) [data-liquid-glass-list] {
+    transition: opacity .16s ease;
+  }
+  .liquid-glass-popover-content:not([data-liquid-glass-popup]):is([data-starting-style], [data-ending-style]) [data-liquid-glass-list] {
+    opacity: 0;
+  }
+  /* Poetry's popover hides its panel once the panel's own exit has finished.
+     Closing, the panel runs a transition of its own: as long as the
+     content's fade, and with the glass long enough for any exit, which the
+     controller finishes the moment the glass is back inside the button. */
+  .liquid-glass-popover-content[data-ending-style] {
+    --community-liquid-glass-popover-exit: 1;
+    transition: --community-liquid-glass-popover-exit .16s linear;
+  }
+  .liquid-glass-popover-content[data-liquid-glass-popup]:not([data-liquid-glass-off])[data-ending-style] {
+    transition-duration: 60s;
+  }
+  /* Poetry's button lays its content out through a label span that is
+     display: contents and takes no translate, scale or filter: the sway and
+     the light the popup writes on the button reach the item's label inside
+     it, which inherits the button's gap. */
+  [data-slot="label"]:has(> [data-slot="liquid-glass-popover-label"]) {
+    gap: inherit;
+  }
+  [data-liquid-glass-anchor] > [data-slot="label"] > [data-slot="liquid-glass-popover-label"] {
+    translate: 0 var(--liquid-glass-sway-y, 0px);
+    scale: var(--liquid-glass-sway-sx, 1) var(--liquid-glass-sway-sy, 1);
+    filter: var(--liquid-glass-lit, none);
+  }
+  [data-liquid-glass-anchor][data-liquid-glass-morphing] > [data-slot="label"] > [data-slot="liquid-glass-popover-label"] {
+    filter: var(--liquid-glass-lit,) blur(var(--liquid-glass-label-blur, 0px)) opacity(var(--liquid-glass-label, 1));
+  }
+source:
+  registry: "@liquid-glass"
+  item: popover
+  url: https://liquid-glass-interface.pages.dev/r/popover.json
+  sha256: 09cf6e35c4b7665a139eae113fb7a777361b744e6a2133c9cda9b28e5e2f6346
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

@@ -1,0 +1,42 @@
+/* liquid-glass-switch - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's Switch (MIT, Copyright (c) 2026 Bilal
+   Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. The
+   track's on colour is a custom property the controller reads for the
+   canvas and Poetry's switch wears before it draws: color: sets it, the
+   theme's primary is the default. */
+[data-slot="liquid-glass-switch"] {
+  --liquid-glass-switch-fill: var(--primary);
+}
+/* In the dark scheme the theme's primary is the light colour: a default-filled
+   switch that is on pairs it with primary-foreground for the knob, as Poetry's
+   own switch does. A switch given color: keeps the white knob. */
+.dark [data-slot="liquid-glass-switch"][data-default-fill]:has([data-slot="switch"][aria-checked="true"]) {
+  --liquid-glass-switch-knob: var(--primary-foreground);
+  --liquid-glass-switch-knob-edge: color-mix(in oklab, var(--primary-foreground) 85%, var(--foreground));
+}
+/* Poetry's thumb before the glass draws, at the original's knob size
+   (81 by 51 of a 137 by 60 track) and travel. */
+[data-slot="liquid-glass-switch"][data-size="sm"] [data-slot="switch-thumb"] { width: 29.7px !important; height: 18.7px !important; translate: 0 0 !important; }
+[data-slot="liquid-glass-switch"][data-size="md"] [data-slot="switch-thumb"] { width: 37.8px !important; height: 23.8px !important; translate: 0 0 !important; }
+[data-slot="liquid-glass-switch"][data-size="lg"] [data-slot="switch-thumb"] { width: 48.6px !important; height: 30.6px !important; translate: 0 0 !important; }
+[data-slot="liquid-glass-switch"][data-size="sm"] [data-slot="switch-thumb"][data-checked] { translate: 17.2px 0 !important; }
+[data-slot="liquid-glass-switch"][data-size="md"] [data-slot="switch-thumb"][data-checked] { translate: 21.9px 0 !important; }
+[data-slot="liquid-glass-switch"][data-size="lg"] [data-slot="switch-thumb"][data-checked] { translate: 28.2px 0 !important; }
+[data-slot="liquid-glass-switch"] [data-slot="switch-thumb"] { background: #fff !important; }
+.dark [data-slot="liquid-glass-switch"][data-default-fill] [data-slot="switch-thumb"][data-checked] { background: var(--primary-foreground) !important; }
+/* Once the glass has drawn, Poetry's track and thumb give way to the
+   canvas over them: border, fill, shadow and thumb clear. Unlayered and
+   important, to beat the switch's own utilities. */
+[data-slot="liquid-glass-switch"][data-liquid-glass-switch-ready] [data-slot="switch"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+[data-slot="liquid-glass-switch"][data-liquid-glass-switch-ready] [data-slot="switch-thumb"] {
+  visibility: hidden;
+}
+/* No grey flash on a tap: the glass answers the press itself. */
+[data-slot="liquid-glass-switch-box"] {
+  -webkit-tap-highlight-color: transparent;
+}
+

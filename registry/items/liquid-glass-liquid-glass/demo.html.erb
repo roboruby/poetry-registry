@@ -1,7 +1,8 @@
 <%# A pill of clear glass over a fading grid, as the original shows its glass: 13 by 7 cells of
     40 px hairlines, faded by the original's own opacities, centred behind the glass so the
     bend shows. Below it, the same pill with disabled: true: the look the server renders,
-    which is all a browser without WebGL2 shows. %>
+    which is all a browser without WebGL2 shows. Last, the kit's rolling number (counter), set
+    by four buttons' --set command as the tabs' docs example sets it. %>
 <% grid = [
      %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],
      %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],
@@ -26,5 +27,17 @@
   <div class="flex flex-col items-center gap-3 rounded-xl bg-muted px-6 py-8">
     <%= liquid_glass_liquid_glass(id: "glass-css", tint: 0, disabled: true, class: pill) { "The CSS look" } %>
     <p class="text-center text-muted-foreground text-xs">disabled: true, or a browser without WebGL2: the look the server renders.</p>
+  </div>
+  <div class="flex flex-col items-center gap-4 rounded-xl bg-muted px-6 py-8">
+    <p class="font-semibold text-5xl text-foreground tracking-tight">
+      <%= Community::LiquidGlassLiquidGlass::Component.counter(52.1, id: "glass-counter", locales: "en-US") %>
+      <span class="ms-1.5 font-medium text-2xl text-muted-foreground">km</span>
+    </p>
+    <div class="flex flex-wrap justify-center gap-2">
+      <% { "Day" => 8.4, "Week" => 52.1, "Month" => 214, "Year" => 2480 }.each do |range, km| %>
+        <%= poetry_button(type: "button", variant: :outline, size: :sm, command: "--set", commandfor: "glass-counter", value: km) { range } %>
+      <% end %>
+    </div>
+    <p class="text-center text-muted-foreground text-xs">counter: the kit's rolling number, which each button sets.</p>
   </div>
 </div>

@@ -1,0 +1,371 @@
+/* liquid-glass-toast - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassToaster, GlassToast and ToastHead
+   (glass-toast.tsx, with glass-layer.tsx's GlassReveal; MIT, Copyright (c)
+   2026 Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass.
+   The stack is Poetry's toaster and each toast Poetry's toast, restyled
+   here. The controller writes the measures (each toast's place, own height
+   and the height of those in front of it; the stack's count, front height
+   and height) and the state: data-listed opens the pile into a list, and
+   every measure below is mixed by --liquid-glass-toast-open, so the stack
+   opens and closes as one transition. */
+[data-slot="liquid-glass-toast"] {
+  --liquid-glass-toast-gap: 10px;
+  --liquid-glass-toast-open: 0;
+  --liquid-glass-toast-head: 0px;
+  --liquid-glass-toast-behind: hidden;
+  width: min(22.5rem, calc(100vw - 2rem));
+  height: var(--liquid-glass-toast-front-height, 0px);
+  contain: layout;
+  interpolate-size: numeric-only;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-slot="liquid-glass-toast"][data-side="top"] {
+  top: calc(env(safe-area-inset-top, 0px) + var(--liquid-glass-toast-edge, 16px));
+}
+[data-slot="liquid-glass-toast"][data-side="bottom"] {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--liquid-glass-toast-edge, 16px));
+}
+[data-slot="liquid-glass-toast"][data-align="end"] {
+  right: calc(env(safe-area-inset-right, 0px) + var(--liquid-glass-toast-edge, 16px));
+}
+[data-slot="liquid-glass-toast"][data-align="start"] {
+  left: calc(env(safe-area-inset-left, 0px) + var(--liquid-glass-toast-edge, 16px));
+}
+[data-slot="liquid-glass-toast"][data-listed] {
+  --liquid-glass-toast-open: 1;
+  --liquid-glass-toast-behind: visible;
+  height: calc(var(--liquid-glass-toast-stack-height, 0px) + (var(--liquid-glass-toast-count, 1) - 1) * var(--liquid-glass-toast-gap) + var(--liquid-glass-toast-head));
+}
+[data-slot="liquid-glass-toast"][data-headed] {
+  --liquid-glass-toast-head: 54px;
+}
+/* A toast's place: closed, those behind the newest are as tall as it, 5% smaller each and 10 px
+   lower; open, each stands under the ones before it, below the header. At the top the stack hangs
+   from its place, at the bottom it stands on it. A swipe moves a toast by --liquid-glass-toast-swipe-x / -y. */
+[data-slot="liquid-glass-toast"] > [data-slot="toast"] {
+  --liquid-glass-toast-y: calc(var(--liquid-glass-toast-open) * (var(--liquid-glass-toast-offset, 0px) + var(--liquid-glass-toast-index, 0) * var(--liquid-glass-toast-gap) + var(--liquid-glass-toast-head)) + (1 - var(--liquid-glass-toast-open)) * var(--liquid-glass-toast-index, 0) * 10px);
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: calc(100 - var(--liquid-glass-toast-index, 0));
+  height: calc(var(--liquid-glass-toast-open) * var(--liquid-glass-toast-height) + (1 - var(--liquid-glass-toast-open)) * var(--liquid-glass-toast-front-height));
+  transform-origin: bottom;
+  translate: var(--liquid-glass-toast-swipe-x, 0px) calc(var(--liquid-glass-toast-y) + var(--liquid-glass-toast-swipe-y, 0px));
+  scale: calc(1 - (1 - var(--liquid-glass-toast-open)) * var(--liquid-glass-toast-index, 0) * 0.05);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-radius: 22px;
+  background-color: color-mix(in oklab, var(--background) var(--liquid-glass-toast-tint, 60%), transparent);
+  color: var(--foreground);
+  -webkit-backdrop-filter: blur(var(--liquid-glass-toast-blur, 10.25px)) saturate(1.5);
+  backdrop-filter: blur(var(--liquid-glass-toast-blur, 10.25px)) saturate(1.5);
+  box-shadow: 0 0 #0000;
+  font-size: 14px;
+  line-height: 1.375;
+  text-align: start;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  animation: none;
+  transition: translate .45s cubic-bezier(.22, 1, .36, 1), scale .45s cubic-bezier(.22, 1, .36, 1), height .45s cubic-bezier(.22, 1, .36, 1), opacity .25s ease-out;
+}
+[data-slot="liquid-glass-toast"][data-side="top"] > [data-slot="toast"] {
+  top: 0;
+}
+[data-slot="liquid-glass-toast"][data-side="bottom"] > [data-slot="toast"] {
+  --liquid-glass-toast-after: max(0, var(--liquid-glass-toast-count, 1) - 1 - var(--liquid-glass-toast-index, 0));
+  --liquid-glass-toast-y: calc(-1 * (var(--liquid-glass-toast-open) * (var(--liquid-glass-toast-stack-height, 0px) - var(--liquid-glass-toast-offset, 0px) - var(--liquid-glass-toast-height, 0px) + var(--liquid-glass-toast-after) * var(--liquid-glass-toast-gap)) + (1 - var(--liquid-glass-toast-open)) * var(--liquid-glass-toast-after) * 10px));
+  bottom: 0;
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-front] {
+  height: var(--liquid-glass-toast-height);
+}
+/* Its text follows the tone the glass ends up: light on dark glass, dark on light glass. */
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-liquid-glass-tone="dark"] {
+  color: var(--background);
+}
+.dark [data-slot="liquid-glass-toast"] > [data-slot="toast"][data-liquid-glass-tone="dark"] {
+  color: var(--foreground);
+}
+.dark [data-slot="liquid-glass-toast"] > [data-slot="toast"][data-liquid-glass-tone="light"] {
+  color: var(--background);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* A soft shadow under the glass: the toast stands off the page. */
+[data-slot="liquid-glass-toast"] > [data-slot="toast"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.1);
+  pointer-events: none;
+}
+/* What a toast says: a toast behind the newest says nothing until the pile is opened (it goes
+   quiet a moment late, once the newer one has come up over it). */
+[data-slot="liquid-glass-toast"] > [data-slot="toast"] > :not(canvas, [data-slot="toast-close"]) {
+  transition: opacity .2s;
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"]:not([data-front]) > :not(canvas, [data-slot="toast-close"]) {
+  opacity: var(--liquid-glass-toast-open);
+  transition-delay: calc((1 - var(--liquid-glass-toast-open)) * 300ms);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"] > [data-slot="toast-icon"] {
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 0;
+  color: inherit;
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"] > [data-slot="toast-icon"] svg {
+  width: 20px;
+  height: 20px;
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"] > div:has(> [data-slot="toast-title"]) {
+  gap: 2px;
+  padding-block: 2px;
+}
+[data-slot="liquid-glass-toast"] [data-slot="toast-title"] {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.375;
+}
+[data-slot="liquid-glass-toast"] [data-slot="toast-description"] {
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.375;
+  opacity: .7;
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"] > span:has(> [data-slot="toast-action"]) {
+  align-self: center;
+}
+/* The action: a soft pill in the toast's own tone. */
+[data-slot="liquid-glass-toast"] [data-slot="toast-action"] {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, currentColor 10%, transparent);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 0 #0000;
+  cursor: pointer;
+  transition: background-color .15s, scale .15s, opacity .15s;
+}
+[data-slot="liquid-glass-toast"] [data-slot="toast-action"]:hover {
+  background-color: color-mix(in oklab, currentColor 15%, transparent);
+  color: inherit;
+}
+[data-slot="liquid-glass-toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* The close button in the toast's corner: shown while the pointer is on the toast or the
+   keyboard's focus is in it, always where nothing hovers, and gone as the toast begins to leave. */
+[data-slot="liquid-glass-toast"] > [data-slot="toast"] > [data-slot="toast-close"] {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--background);
+  color: var(--muted-foreground);
+  box-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 2px 6px rgb(0 0 0 / .12);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .15s, scale .15s;
+}
+.dark [data-slot="liquid-glass-toast"] > [data-slot="toast"] > [data-slot="toast-close"] {
+  background-color: var(--muted);
+  box-shadow: 0 0 0 .5px rgb(255 255 255 / .2), 0 2px 6px rgb(0 0 0 / .3);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"]:is(:hover, :focus-visible, :has(:focus-visible)) > [data-slot="toast-close"] {
+  opacity: 1;
+}
+@media (hover: none) {
+  [data-slot="liquid-glass-toast"] > [data-slot="toast"] > [data-slot="toast-close"] {
+    opacity: 1;
+  }
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"]:not([data-front]) > [data-slot="toast-close"] {
+  visibility: var(--liquid-glass-toast-behind);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style] > [data-slot="toast-close"] {
+  visibility: hidden !important;
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"] > [data-slot="toast-close"]:hover {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+.dark [data-slot="liquid-glass-toast"] > [data-slot="toast"] > [data-slot="toast-close"]:hover {
+  background-color: var(--muted);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"] > [data-slot="toast-close"] svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.75;
+}
+/* Arriving, it comes up once the page has leant in (--liquid-glass-toast-wait), growing on its
+   spring while it fades up; going, it fades where it stands as it grows a little, or leaves the
+   way it was swiped. */
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-arriving] {
+  transition: opacity .2s ease-out var(--liquid-glass-toast-wait, 0ms), scale var(--liquid-glass-toast-time, .6s) var(--liquid-glass-toast-spring, linear(0, 0.094, 0.303, 0.54, 0.752, 0.914, 1.02, 1.076, 1.094, 1.089, 1.07, 1.048, 1.027, 1.011, 1, 0.993, 0.991, 0.991, 0.993, 0.995, 1)) var(--liquid-glass-toast-wait, 0ms), translate .45s cubic-bezier(.22, 1, .36, 1), height .45s cubic-bezier(.22, 1, .36, 1);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-starting-style] {
+  opacity: 0;
+  transition: opacity 0s;
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-starting-style][data-front] {
+  scale: var(--liquid-glass-toast-from, .8);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style] {
+  opacity: 0;
+  transition: opacity .15s ease-out, scale .15s ease-out, translate .3s cubic-bezier(.32, .72, 0, 1);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style][data-swipe-direction="left"] {
+  translate: -110% var(--liquid-glass-toast-y);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style][data-swipe-direction="right"] {
+  translate: 110% var(--liquid-glass-toast-y);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style][data-swipe-direction="up"] {
+  translate: 0 calc(var(--liquid-glass-toast-y) - 100%);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style][data-swipe-direction="down"] {
+  translate: 0 calc(var(--liquid-glass-toast-y) + 100%);
+}
+[data-slot="liquid-glass-toast"] > [data-slot="toast"][data-swiping] {
+  transition: opacity 0s;
+}
+/* Motion: a toast that goes grows to 103% as what it says blurs away (the blur begins a fifth of the way in). */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style] {
+    scale: calc((1 - (1 - var(--liquid-glass-toast-open)) * var(--liquid-glass-toast-index, 0) * 0.05) * 1.03);
+  }
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style] > :not(canvas, [data-slot="toast-close"]) {
+    filter: blur(10px);
+    transition: filter .15s linear(0.2, 0.55, 0.8, 0.93, 1);
+  }
+}
+:root[data-motion="full"] [data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style] {
+  scale: calc((1 - (1 - var(--liquid-glass-toast-open)) * var(--liquid-glass-toast-index, 0) * 0.05) * 1.03);
+}
+:root[data-motion="full"] [data-slot="liquid-glass-toast"] > [data-slot="toast"][data-ending-style] > :not(canvas, [data-slot="toast-close"]) {
+  filter: blur(10px);
+  transition: filter .15s linear(0.2, 0.55, 0.8, 0.93, 1);
+}
+/* The header of an open list: hidden, it waits 8 px nearer the list. At the bottom it stands
+   over the list. Its row and its frost fade layer by layer (a backdrop blur inside an element
+   that fades sees nothing of the page until the fade is over). */
+[data-slot="liquid-glass-toast-head"] {
+  pointer-events: none;
+  transition: translate .3s ease-out;
+}
+[data-slot="liquid-glass-toast"][data-side="top"] > [data-slot="liquid-glass-toast-head"] {
+  top: 0;
+}
+[data-slot="liquid-glass-toast"][data-side="top"] > [data-slot="liquid-glass-toast-head"]:not([data-shown]) {
+  translate: 0 8px;
+}
+[data-slot="liquid-glass-toast"][data-side="bottom"] > [data-slot="liquid-glass-toast-head"] {
+  bottom: 0;
+  translate: 0 calc(-1 * (var(--liquid-glass-toast-stack-height, 0px) + (var(--liquid-glass-toast-count, 1) - 1) * var(--liquid-glass-toast-gap) + 10px));
+}
+[data-slot="liquid-glass-toast"][data-side="bottom"] > [data-slot="liquid-glass-toast-head"]:not([data-shown]) {
+  translate: 0 calc(8px - (var(--liquid-glass-toast-stack-height, 0px) + (var(--liquid-glass-toast-count, 1) - 1) * var(--liquid-glass-toast-gap) + 10px));
+}
+[data-slot="liquid-glass-toast-head"][data-shown] {
+  pointer-events: auto;
+}
+[data-slot="liquid-glass-toast-head"] :is([data-slot="liquid-glass-toast-haze-layer"], [data-slot="liquid-glass-toast-row"]) {
+  transition: opacity .3s ease-out;
+}
+[data-slot="liquid-glass-toast-head"]:not([data-shown]) :is([data-slot="liquid-glass-toast-haze-layer"], [data-slot="liquid-glass-toast-row"]) {
+  opacity: 0;
+}
+/* The list's name in the tone of the toasts' glass. */
+[data-slot="liquid-glass-toast"]:has(> [data-slot="toast"][data-liquid-glass-tone="dark"]) [data-slot="liquid-glass-toast-row"] {
+  color: var(--background);
+}
+.dark [data-slot="liquid-glass-toast"]:has(> [data-slot="toast"][data-liquid-glass-tone="dark"]) [data-slot="liquid-glass-toast-row"] {
+  color: var(--foreground);
+}
+.dark [data-slot="liquid-glass-toast"]:has(> [data-slot="toast"][data-liquid-glass-tone="light"]) [data-slot="liquid-glass-toast-row"] {
+  color: var(--background);
+}
+/* The header's buttons: Show less is its word at rest and folds into its arrow while the clear
+   button is reached for; the clear button is its cross and opens into its word. The button grows
+   or shrinks to what it shows over 320 ms that begin as gently as they end. Until the faces are
+   measured, a word that is not shown takes no room. */
+[data-slot="liquid-glass-toast-head"] [data-community--liquid-glass-toast-target~="less"] {
+  padding-inline: 14px;
+  transition: padding .32s cubic-bezier(.4, 0, .6, 1);
+}
+[data-slot="liquid-glass-toast-head"][data-reaching] [data-community--liquid-glass-toast-target~="less"] {
+  padding-inline: 10px;
+}
+[data-slot="liquid-glass-toast-head"] [data-community--liquid-glass-toast-target~="clear"] {
+  padding-inline: 10px;
+  transition: padding .32s cubic-bezier(.4, 0, .6, 1);
+}
+[data-slot="liquid-glass-toast-head"][data-reaching] [data-community--liquid-glass-toast-target~="clear"] {
+  padding-inline: 14px;
+}
+[data-slot="liquid-glass-toast-reveal"] {
+  transition: width .32s cubic-bezier(.4, 0, .6, 1);
+}
+[data-slot="liquid-glass-toast-reveal"] > * {
+  transition: opacity .32s cubic-bezier(.4, 0, .6, 1);
+}
+[data-slot="liquid-glass-toast-head"]:not([data-reaching]) [data-slot="liquid-glass-toast-reveal"][data-at="reach"] > [data-slot="liquid-glass-toast-word"],
+[data-slot="liquid-glass-toast-head"][data-reaching] [data-slot="liquid-glass-toast-reveal"][data-at="rest"] > [data-slot="liquid-glass-toast-word"],
+[data-slot="liquid-glass-toast-head"]:not([data-reaching]) [data-slot="liquid-glass-toast-reveal"][data-at="rest"] > [data-slot="liquid-glass-toast-mark"],
+[data-slot="liquid-glass-toast-head"][data-reaching] [data-slot="liquid-glass-toast-reveal"][data-at="reach"] > [data-slot="liquid-glass-toast-mark"] {
+  opacity: 0;
+}
+[data-slot="liquid-glass-toast-head"]:not([data-reaching]) [data-liquid-glass-host]:not([data-liquid-glass-toast-measured]) [data-slot="liquid-glass-toast-reveal"][data-at="reach"] > [data-slot="liquid-glass-toast-word"],
+[data-slot="liquid-glass-toast-head"][data-reaching] [data-liquid-glass-host]:not([data-liquid-glass-toast-measured]) [data-slot="liquid-glass-toast-reveal"][data-at="rest"] > [data-slot="liquid-glass-toast-word"] {
+  width: 0;
+}
+[data-liquid-glass-toast-measured] [data-slot="liquid-glass-toast-reveal"] {
+  width: var(--liquid-glass-toast-mark);
+}
+[data-slot="liquid-glass-toast-head"]:not([data-reaching]) [data-liquid-glass-toast-measured] [data-slot="liquid-glass-toast-reveal"][data-at="rest"],
+[data-slot="liquid-glass-toast-head"][data-reaching] [data-liquid-glass-toast-measured] [data-slot="liquid-glass-toast-reveal"][data-at="reach"] {
+  width: var(--liquid-glass-toast-word);
+}
+/* Reduced motion (Poetry's data-motion, then the visitor's setting): a toast only fades, and the header's buttons change at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="liquid-glass-toast"] > [data-slot="toast"] {
+    transition-property: opacity !important;
+    transition-delay: 0s !important;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="liquid-glass-toast-reveal"], [data-slot="liquid-glass-toast-reveal"] > *, [data-community--liquid-glass-toast-target~="less"], [data-community--liquid-glass-toast-target~="clear"], [data-slot="liquid-glass-toast-head"]) {
+    transition-duration: 0s !important;
+  }
+}
+:root[data-motion="reduce"] [data-slot="liquid-glass-toast"] > [data-slot="toast"] {
+  transition-property: opacity !important;
+  transition-delay: 0s !important;
+}
+:root[data-motion="reduce"] :is([data-slot="liquid-glass-toast-reveal"], [data-slot="liquid-glass-toast-reveal"] > *, [data-community--liquid-glass-toast-target~="less"], [data-community--liquid-glass-toast-target~="clear"], [data-slot="liquid-glass-toast-head"]) {
+  transition-duration: 0s !important;
+}
+

@@ -19,7 +19,9 @@ module Community
     # Other components make their own root a glass host through the class
     # methods: host_data (the root's data: hash), host_class (the look
     # before the glass draws, and the text that follows its tone) and
-    # canvas_attributes (the canvas to render inside that root).
+    # canvas_attributes (the canvas to render inside that root). The class
+    # method counter renders the kit's rolling number (GlassCounter), which
+    # is not glass: its digits roll to each new value on drums.
     #
     # Adapted from Liquid Glass's GlassLayer (MIT, Copyright (c) 2026 Bilal
     # Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass: its
@@ -34,10 +36,16 @@ module Community
     #     <%= tag.canvas(**glass.canvas_attributes) %>
     #     Get started
     #   <% end %>
+    # @example A number that rolls to the value a button sets
+    #   <%= Community::LiquidGlassLiquidGlass::Component.counter(52.1, id: "distance", locales: "en-US") %>
+    #   <%= poetry_button(type: "button", command: "--set", commandfor: "distance", value: 214) { "Month" } %>
     class Component < Poetry::Core::Component
       helper :liquid_glass_liquid_glass
 
       IDENTIFIER = "community--liquid-glass-liquid-glass"
+      # The counter's controller, and the class of its reel (the core's css).
+      COUNTER_IDENTIFIER = "community--liquid-glass-liquid-glass-counter"
+      COUNTER_REEL = "community-liquid-glass-liquid-glass-reel"
       MATERIALS = %i[clear tinted].freeze
       DROPLETS = %i[none apart merged].freeze
 
@@ -140,6 +148,48 @@ module Community
       def self.canvas_attributes
         { "aria-hidden" => "true",
           data: { slot: "liquid-glass-liquid-glass-canvas", "#{IDENTIFIER.tr("-", "_")}_target": "canvas" } }
+      end
+
+      # A number whose digits roll to their new value, each on a drum of
+      # 0-9 (the original's GlassCounter): the number formatted on the
+      # server, in an aria-hidden reel and in a visually hidden copy that
+      # is read out, with the counter's controller, which turns the reel's
+      # digits into drums. Write its value
+      # (data-community--liquid-glass-liquid-glass-counter-value-value) from
+      # any controller, render a new one in a stream or a morph, or command
+      # it from a button (command: "--set", commandfor: its id, value:).
+      # follow: turns the drums the way the value went; locales: and
+      # format: are Intl.NumberFormat's (format: in snake_case). html: are
+      # the element's attributes (id:, class:).
+      def self.counter(value, follow: false, locales: nil, format: nil, **html)
+        key = COUNTER_IDENTIFIER.tr("-", "_")
+        values = { value: value, follow: (true if follow), locales: locales.presence,
+                   format: (camelized(format.to_h).to_json if format.present?) }.compact
+        data = { controller: COUNTER_IDENTIFIER, action: "command->#{COUNTER_IDENTIFIER}#command",
+                 slot: "liquid-glass-liquid-glass-counter" }
+               .merge(values.transform_keys { :"#{key}_#{_1}_value" })
+        text = counter_text(value, format: format)
+        view = ActionController::Base.helpers
+        view.content_tag(:span, **html.except(:data), data: data.merge(html.fetch(:data, {}))) do
+          view.safe_join([ view.content_tag(:span, text, class: COUNTER_REEL, "aria-hidden": "true"),
+                           view.content_tag(:span, text, class: "sr-only") ])
+        end
+      end
+
+      # The counter's number as the server writes it before any script:
+      # Intl.NumberFormat's default in English (at most three decimals, or
+      # format:'s minimum_ and maximum_fraction_digits, and commas between
+      # thousands unless use_grouping: false). Other locales and styles show
+      # once the counter's controller has formatted it.
+      def self.counter_text(value, format: nil)
+        given = format.to_h.transform_keys { _1.to_s.underscore }
+        least = given.fetch("minimum_fraction_digits", 0).to_i
+        most = [ given.fetch("maximum_fraction_digits", [ least, 3 ].max).to_i, least ].max
+        digits = Kernel.format("%.#{most}f", value.to_f.round(most))
+        whole, fraction = digits.split(".")
+        fraction = fraction.to_s.sub(/0+\z/, "").ljust(least, "0")
+        whole = whole.gsub(/(\d)(?=(\d{3})+\z)/, '\1,') unless given["use_grouping"] == false
+        fraction.empty? ? whole : "#{whole}.#{fraction}"
       end
 
       # slack: as the controller reads it: px, or JSON of { x, y, fixedWidth }.

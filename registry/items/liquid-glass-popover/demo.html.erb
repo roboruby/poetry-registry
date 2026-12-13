@@ -1,0 +1,30 @@
+<%# The original's first example: Remind me unfolds into its popover, right where it is, and a
+    press on a time folds it back into the button. Behind it, a fine grid on the page's own colour,
+    centred on the button, every cell drawing its own top and left line, fainter towards the edge. %>
+<% fades = %w[opacity-0 opacity-5 opacity-10 opacity-15 opacity-20 opacity-25 opacity-30 opacity-35 opacity-40 opacity-45
+              opacity-50 opacity-55 opacity-60 opacity-65 opacity-70 opacity-75 opacity-80 opacity-85 opacity-90 opacity-95 opacity-100] %>
+<% columns = 13 %>
+<% rows = 7 %>
+<% fade = lambda do |column, row|
+     distance = Math.hypot((column - ((columns - 1) / 2.0)) / (columns / 2.0), (row - ((rows - 1) / 2.0)) / (rows / 2.0))
+     fades[(((1 - distance) / 0.45).clamp(0, 1) * 20).round]
+   end %>
+<div class="flex w-full min-w-0 flex-col">
+  <div class="relative isolate flex h-[30rem] w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted">
+    <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+      <% (columns * rows).times do |index| %>
+        <%= tag.span(class: [ "relative size-10", fade.call(index % columns, index / columns) ]) do %><span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span><span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span><% end %>
+      <% end %>
+    </div>
+    <%= liquid_glass_popover(id: "remind-me") do |popover| %>
+      <% popover.with_trigger do %><%= poetry_icon(name: :"alarm-clock") %>Remind me<% end %>
+      <% popover.with_title { "Remind me" } %>
+      <% popover.with_description { "We will send one notification, then leave you alone." } %>
+      <div class="flex flex-col gap-1.5">
+        <%= popover.close(value: "hour", class: "justify-start px-4") do %><%= poetry_icon(name: :"alarm-clock") %>In an hour<% end %>
+        <%= popover.close(value: "tonight", class: "justify-start px-4") do %><%= poetry_icon(name: :moon) %>Tonight at 8<% end %>
+        <%= popover.close(value: "tomorrow", class: "justify-start px-4") do %><%= poetry_icon(name: :sunrise) %>Tomorrow morning<% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

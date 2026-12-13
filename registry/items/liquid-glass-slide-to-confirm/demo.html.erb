@@ -1,0 +1,35 @@
+<%# Two of the original's examples. First its demo, an alarm laid on its side: the clock on the left,
+    Snooze and the slide stacked on the right (where the two would not fit side by side, as on a
+    phone, the clock moves on top). Snooze is a plain button with no glass, in the original's flat
+    orange as an arbitrary value; the track is bare (fill: false), so the thumb bends the label
+    alone, and with mirror: the held thumb's rim picks up the orange above it. The original's clock
+    ticks with the visitor's time; the demo shows a fixed time, so it reads the same on every load.
+    Then "A fill": the xl track in a narrow width with the original's blue fill passed in. In the
+    original its action takes 1.4 s; a page gives the slide a promise through
+    event.detail.waitUntil for that (see the docs), and with none, as here, it succeeds at once.
+    The stages are bg-muted, the original's grey stage. %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <div class="flex justify-center rounded-xl bg-muted px-6 py-12">
+    <div class="@container w-full max-w-2xl">
+      <div class="flex flex-col items-center gap-8 @lg:flex-row @lg:justify-between">
+        <div class="flex flex-col items-center @lg:items-start">
+          <p class="flex items-center gap-2 text-lg text-muted-foreground">
+            <%= poetry_icon(name: :"alarm-clock", class: "size-5") %>
+            <span><span class="font-light">Time to</span> <span class="font-semibold">wake up</span></span>
+          </p>
+          <p class="mt-1 font-semibold text-7xl text-foreground tabular-nums tracking-tight">07:00</p>
+        </div>
+        <div class="flex w-full max-w-72 flex-col gap-3">
+          <button type="button" class="h-24 w-full cursor-pointer rounded-full bg-[oklch(70.5%_0.213_47.604)] font-semibold text-white text-xl outline-none transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-[oklch(70.5%_0.213_47.604)] focus-visible:ring-offset-2 motion-safe:active:scale-[0.97]">Snooze</button>
+          <%= liquid_glass_slide_to_confirm(id: "slide-alarm", size: :xl, fill: false, mirror: true, success_label: "Stopped", reset_after: 2600) do |slide| %>
+            <% slide.with_icon { tag.span(class: "size-7 rounded-md bg-current") } %>
+            Slide to stop
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex justify-center rounded-xl bg-muted px-6 py-12">
+    <%= liquid_glass_slide_to_confirm(id: "slide-send", size: :xl, fill_class: "bg-[#3291ff] text-white", pending_label: "Sending", success_label: "Sent", reset_after: 2600, class: "max-w-64") { "Send" } %>
+  </div>
+</div>

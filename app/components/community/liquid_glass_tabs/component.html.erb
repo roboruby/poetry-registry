@@ -1,0 +1,22 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:canvas, "", **element_attributes(:lens, { "aria-hidden" => "true" })) %>
+  <% unless selected %>
+    <%= element_tag(:template, **element_attributes(:spare, {})) do %>
+      <%= element_tag(:span, "", **highlight_attributes) %>
+    <% end %>
+  <% end %>
+  <% segments.each do |segment| %>
+    <%= element_tag(:button, **option_attributes(segment)) do %>
+      <% if segment.equal?(selected) %>
+        <%= element_tag(:span, "", **highlight_attributes) %>
+      <% end %>
+      <% if segment.icon.present? %>
+        <%= element_tag(:span, icon_for(segment), **element_attributes(:icon, {})) %>
+      <% end %>
+      <% if segment.label.present? %>
+        <%= element_tag(:span, segment.label, **element_attributes(:label, {})) %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:input, **input_attributes(segment)) %>
+  <% end %>
+<% end %>

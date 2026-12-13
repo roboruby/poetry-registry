@@ -1,0 +1,44 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **field_attributes) do %>
+    <%= element_tag(:canvas, "", **GLASS.canvas_attributes) %>
+    <%= element_tag(:div, **element_attributes(:clip)) do %>
+      <%= element_tag(:div, **element_attributes(:row)) do %>
+        <%= lens %>
+        <% layer_list.each do |layer| %><%= chosen_chip(layer) %><% end %>
+        <%= element_tag(:div, **element_attributes(:room)) do %>
+          <%= element_tag(:input, **input_attributes) %>
+          <% if placeholder.present? %>
+            <%= element_tag(:span, **element_attributes(:placeholder, { "aria-hidden" => "true" })) do %>
+              <%= element_tag(:span, placeholder, **element_attributes(:sizer)) %>
+              <%= element_tag(:span, placeholder, **element_attributes(:still)) %>
+              <%= element_tag(:span, **element_attributes(:flow, { "data-liquid-glass-marquee" => "", "hidden" => true })) do %>
+                <%= element_tag(:span, placeholder, class: css(:flow_copy)) %><%= element_tag(:span, placeholder, class: css(:flow_copy)) %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= element_tag(:span, **element_attributes(:completion, { "aria-hidden" => "true", "hidden" => true })) do %>
+            <%= element_tag(:span, "", **element_attributes(:typed)) %><%= element_tag(:span, "", **element_attributes(:rest)) %><%= element_tag(:span, "", **element_attributes(:origin)) %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:span, best_icon, **element_attributes(:best, { "aria-hidden" => "true", "hidden" => (open? ? nil : true) }.compact)) %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:body)) do %>
+        <%= element_tag(:div, "", **element_attributes(:separator, { "aria-hidden" => "true", "hidden" => (open? ? nil : true) }.compact)) %>
+        <%= element_tag(:div, **element_attributes(:chips, { "hidden" => true })) do %>
+          <% layer_list.each do |layer| %><%= chip(layer) %><% end %>
+        <% end %>
+        <%= element_tag(:div, **element_attributes(:list, { "id" => list_id, "role" => "listbox", "tabindex" => "-1", "aria-label" => label, "hidden" => (open? ? nil : true), "data-filled" => (open? ? "" : nil) }.compact)) do %>
+          <%= element_tag(:div, empty, **element_attributes(:empty, { "id" => "#{list_id}-empty", "role" => "option", "aria-disabled" => "true", "hidden" => true })) %>
+          <% first_row_tags.each do |row_tag| %><%= row_tag %><% end %>
+        <% end %>
+        <%= element_tag(:div, "", **element_attributes(:leaving, { "aria-hidden" => "true", "hidden" => true })) %>
+      <% end %>
+    <% end %>
+    <% drops.each_with_index do |layer, index| %><%= drop(layer, index) %><% end %>
+  <% end %>
+  <%= status %>
+  <% layer_list.each do |layer| %>
+    <%= layer_template(layer) %>
+    <% layer[:items].each do |item| %><%= item_template(layer, item) %><% end %>
+  <% end %>
+<% end %>

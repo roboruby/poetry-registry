@@ -1,0 +1,152 @@
+{
+  "name": "liquid-glass-toast",
+  "type": "registry:component",
+  "title": "Glass toaster",
+  "description": "Toasts of frosted liquid glass that the page leans in towards as they arrive, piled up behind the newest, opened by a press into a list under a header that shows less or clears it, and swiped away.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "liquid-glass-button",
+    "icon",
+    "toast",
+    "toaster"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e1b7a216e0f7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "toast",
+      "url": "https://liquid-glass-interface.pages.dev/r/toast.json",
+      "sha256": "b608652b903ce576078401d786ae262ad7bba5176a81a25d18ea27e81ed8c44a",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass",
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-toast.webp",
+      "width": 1344,
+      "height": 992
+    },
+    "demo": "<%# The original's first example: a Notify button of clear glass with a bell over a fading grid\n    (13 by 7 cells of 40 px hairlines, centred behind the button), and the toaster, fixed to the top\n    right of the window, named Notifications. Notify stamps a toast from a <template> into the\n    toaster: the page leans in, the toast comes up, and the toasts pile up behind the newest; a\n    press on the pile opens it into a list, Show less folds it, the cross opens into Clear. The\n    original's demo shows four pieces of news in turn from a script of its own; here Notify shows\n    the first of them every time. The toaster starts empty, so the demo at rest is the button. %>\n<% grid = [\n     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],\n     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],\n     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],\n     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col\">\n  <div class=\"relative flex items-center justify-center overflow-hidden rounded-xl bg-muted px-6 py-12\">\n    <div class=\"relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center\">\n      <div aria-hidden=\"true\" class=\"absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]\">\n        <% (grid + grid.first(3).reverse).flatten.each do |faded| %>\n          <%= tag.span(class: [ \"relative size-10\", faded ]) do %>\n            <span class=\"absolute inset-x-0 top-0 h-px bg-foreground/10\"></span>\n            <span class=\"absolute inset-y-0 left-0 w-px bg-foreground/10\"></span>\n          <% end %>\n        <% end %>\n      </div>\n      <%= liquid_glass_button(id: \"liquid-glass-toast-notify\", size: :lg, icon: :bell, icon_position: :start,\n                              data: Community::LiquidGlassToast::Component.trigger_data(template: \"liquid-glass-toast-news\",\n                                                                                         toaster: \"liquid-glass-toast-demo\")) { \"Notify\" } %>\n    </div>\n  </div>\n</div>\n<template id=\"liquid-glass-toast-news\">\n  <%= poetry_toast(duration: 5000) do |toast| %>\n    <% toast.with_title { \"Event created\" } %>\n    <% toast.with_description { \"Friday, June 12 at 10:00\" } %>\n    <% toast.with_action { \"Undo\" } %>\n  <% end %>\n</template>\n<%= liquid_glass_toast(id: \"liquid-glass-toast-demo\", title: \"Notifications\") %>",
+    "component": {
+      "helper": "liquid_glass_toast",
+      "options": [
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "end",
+          "description": ":start, :center or :end: where along that edge it stands."
+        },
+        {
+          "name": "blur",
+          "type": "float",
+          "default": 10.25,
+          "description": "The toasts' glass: how much the page is frosted, in px like CSS blur()."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the stack a list, with no Show less in its header."
+        },
+        {
+          "name": "gather",
+          "type": "boolean",
+          "default": true,
+          "description": "The page leans in towards a toast as it arrives and ripples as it lets go; false keeps it still."
+        },
+        {
+          "name": "hotkey",
+          "type": "string",
+          "default": "F6",
+          "description": "The key that moves focus to the newest toast."
+        },
+        {
+          "name": "labels",
+          "type": null,
+          "description": "The header buttons' words, { less: \"Show less\", clear: \"Clear\" } by default."
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "default": 3,
+          "description": "How many toasts show at once; the rest wait, their timers held."
+        },
+        {
+          "name": "offset",
+          "type": "integer",
+          "default": 16,
+          "description": "How far the stack keeps from the edges of the screen, in px."
+        },
+        {
+          "name": "optics",
+          "type": null,
+          "description": "Fine tuning of the toasts' glass, the original's GlassOptics with snake_case keys, merged over the toasts' own (a line colour or opacity applies to dark glass too)."
+        },
+        {
+          "name": "side",
+          "type": "symbol",
+          "variants": [
+            "top",
+            "bottom"
+          ],
+          "default": "top",
+          "description": ":top or :bottom: the edge of the screen the stack stands on."
+        },
+        {
+          "name": "tint",
+          "type": "float",
+          "default": 0.6,
+          "description": "The toasts' glass: how much tint covers the page, 0 to 1 (white on a light page, black on a dark one)."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The list's name, at the start of its header while the stack is open (Notifications)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Render liquid_glass_toast once in the layout; toasts are Poetry's: poetry_toast in its block, in a <template> a trigger stamps, or turbo_stream.poetry_toast.",
+        "A toast with an action is kept by Poetry until it is closed: pass duration: 5000 for one that leaves by itself.",
+        "A glass button shows a templated toast with data: Community::LiquidGlassToast::Component.trigger_data(template:).",
+        "Keep toasts rare: the page leans in for each one (gather: false keeps it still)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_toast/component.html.erb",
+      "target": "app/components/community/liquid_glass_toast/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_toast/component.rb",
+      "target": "app/components/community/liquid_glass_toast/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_toast/preview.rb",
+      "target": "app/components/community/liquid_glass_toast/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_toast/style.rb",
+      "target": "app/components/community/liquid_glass_toast/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_toast_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_toast_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_toast(title: \"Notifications\") once in the layout: it is Poetry's toaster (id poetry-toaster unless id: says otherwise), fixed 16 px from the top right of the screen, and every Poetry toast that lands in it wears the glass of a surface that opens over the page. Toasts are Poetry's: poetry_toast in its block (the flash, rendered by the server), turbo_stream.poetry_toast from a controller or a broadcast, or a <template> holding a poetry_toast that a trigger stamps with no round trip: poetry_toast_trigger(template:), or any button given data: Community::LiquidGlassToast::Component.trigger_data(template: \"id\") (liquid_glass_button(icon: :bell, data: ...) { \"Notify\" }). From a script, window.dispatchEvent(new CustomEvent(\"poetry:toaster:stamp\", { detail: { template: \"id\" } })) does the same. Poetry keeps a toast with an action (or a loading one) until it is closed unless it is given duration: 5000; every other toast leaves after five seconds. As a toast arrives the page leans in towards the place it will stand for a third of a second and lets go with a ripple, and the toast comes up out of it on a spring (gather: false keeps the page still). Newer toasts pile up in front, the ones behind 5% smaller each and showing 10 px under it. A press on the pile, or the keyboard's focus coming into it (hotkey:, F6 by default, moves focus to the newest toast), opens it into a list under a header with title: and two glass buttons: Show less folds it back, and a cross that opens into Clear under the pointer or focus dismisses every toast (labels: { less:, clear: } puts their words in the page's language). expanded: true keeps it a list, with no Show less, and a list left with one toast folds by itself. side: :top or :bottom and align: :start, :center or :end place the stack, offset: (px) is its distance from the edges, and limit: (3) is how many show at once. Every timer waits while the pointer or focus is in the stack. A toast is swiped away towards the edge the stack stands on or the end it is aligned to, closed from the button in its corner (shown under the pointer or focus) or with Escape; however it goes, it fades where it stands as what it says blurs away. tint: (0.6, white on a light page and black on a dark one), blur: (10.25 px) and optics: (the original's GlassOptics, snake_case keys) are the toasts' glass. The server renders every toast finished, a frosted panel; the glass takes over once its first frame is drawn, and without WebGL2 the panel stays and the page keeps still. With reduced motion (Poetry's data-motion, then the visitor's setting) a toast only fades and the page stays still. Poetry's toast and toaster own the timers, the queue, the announcements, Escape and the hotkey. Builds on liquid-glass-liquid-glass (its controller draws each toast's glass and its glass_gather leans the page; see its docs for the importmap pin that keeps the engine off other pages) and liquid-glass-button for the header's buttons, and includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_toast_controller.js."
+}

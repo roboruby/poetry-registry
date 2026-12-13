@@ -1,0 +1,91 @@
+/* liquid-glass-search - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassSearch (glass-search.tsx; MIT, Copyright (c) 2026 Bilal
+   Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass: the text's room that follows
+   the droplets, the droplets riding the glass, their icons coming in as they land, the
+   placeholder's flow and the field's arrival. Motion follows Poetry's data-motion as well as
+   the visitor's setting. */
+/* The text's room: the droplets take 56 px each (48 and the 8 px gap) and 8 more as they come out. */
+[data-slot="liquid-glass-search-row"] {
+  padding-right: 14px;
+}
+[data-slot="liquid-glass-search"][data-apart][data-drops="2"] [data-slot="liquid-glass-search-row"] {
+  padding-right: 120px;
+}
+[data-slot="liquid-glass-search"][data-apart][data-drops="3"] [data-slot="liquid-glass-search-row"] {
+  padding-right: 176px;
+}
+[data-slot="liquid-glass-search"][data-apart][data-drops="4"] [data-slot="liquid-glass-search-row"] {
+  padding-right: 232px;
+}
+/* A droplet rides with the glass's own: where it is from its place, and its size. */
+[data-slot="liquid-glass-search-drop"] {
+  translate: var(--liquid-glass-drop-x, 0px) 0;
+  scale: var(--liquid-glass-drop-size, 1);
+}
+/* Its icon comes in as it lands: from 0.7 of its way out to 0.99 it fades up, grows from 0.4 of
+   its size and clears out of 7 px of blur. Each droplet has its own way out, so they come in order. */
+[data-slot="liquid-glass-search-drop-icon"] {
+  opacity: clamp(0, (var(--liquid-glass-drop-out, 1) - .7) / .29, 1);
+  scale: calc(.4 + .6 * clamp(0, (var(--liquid-glass-drop-out, 1) - .7) / .29, 1));
+  filter: blur(calc((1 - clamp(0, (var(--liquid-glass-drop-out, 1) - .7) / .29, 1)) * 7px));
+}
+/* In, the droplets take no press; without the glass to say where they are, they are not shown. */
+[data-slot="liquid-glass-search"]:not([data-apart]) [data-slot="liquid-glass-search-drop"] {
+  pointer-events: none;
+}
+[data-slot="liquid-glass-search"]:not([data-apart]) [data-liquid-glass-host]:not([data-liquid-glass-ready]) > [data-slot="liquid-glass-search-drop"] {
+  opacity: 0;
+}
+/* The placeholder goes as the field is typed in; one that flows fades out at both ends of its room. */
+[data-slot="liquid-glass-search-room"]:has(> [data-slot="command-input"]:not(:placeholder-shown)) > [data-slot="liquid-glass-search-placeholder"] {
+  visibility: hidden;
+}
+[data-slot="liquid-glass-search-placeholder"][data-flow] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+/* Summoned: it comes in a little large, out of a blur; with motion reduced it only fades. */
+@keyframes community-liquid-glass-search-in {
+  from { opacity: 0; scale: 1.1; filter: blur(4px); }
+}
+@keyframes community-liquid-glass-search-fade {
+  from { opacity: 0; }
+}
+[data-slot="liquid-glass-search"][data-arrive] {
+  animation: community-liquid-glass-search-fade .15s ease-out;
+}
+/* The text's room follows the droplets: over 500 ms as they come out and 248 as they go back in
+   (250 and 200 at the quick tempo). */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search-row"] {
+    transition: padding-right .248s cubic-bezier(.2, .8, .2, 1);
+  }
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search"][data-apart] [data-slot="liquid-glass-search-row"] {
+    transition-duration: .5s;
+  }
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search"][data-tempo="quick"] [data-slot="liquid-glass-search-row"] {
+    transition-duration: .2s;
+  }
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search"][data-tempo="quick"][data-apart] [data-slot="liquid-glass-search-row"] {
+    transition-duration: .25s;
+  }
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search"][data-arrive] {
+    animation: community-liquid-glass-search-in 149ms cubic-bezier(.2, .9, .3, 1.12);
+  }
+}
+:root[data-motion="full"] [data-slot="liquid-glass-search-row"] {
+  transition: padding-right .248s cubic-bezier(.2, .8, .2, 1);
+}
+:root[data-motion="full"] [data-slot="liquid-glass-search"][data-apart] [data-slot="liquid-glass-search-row"] {
+  transition-duration: .5s;
+}
+:root[data-motion="full"] [data-slot="liquid-glass-search"][data-tempo="quick"] [data-slot="liquid-glass-search-row"] {
+  transition-duration: .2s;
+}
+:root[data-motion="full"] [data-slot="liquid-glass-search"][data-tempo="quick"][data-apart] [data-slot="liquid-glass-search-row"] {
+  transition-duration: .25s;
+}
+:root[data-motion="full"] [data-slot="liquid-glass-search"][data-arrive] {
+  animation: community-liquid-glass-search-in 149ms cubic-bezier(.2, .9, .3, 1.12);
+}
+

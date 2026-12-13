@@ -1,0 +1,63 @@
+/* liquid-glass-select - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassSelect (glass-select.tsx, and
+   glass-popup.tsx's surface without the glass; MIT, Copyright (c) 2026
+   Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. */
+@property --community-liquid-glass-select-exit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+/* The list's pane before the glass draws, which stays without WebGL2: the
+   card's soft shadow under the frosted fill (its classes), without Poetry's
+   own frosted layer. */
+.liquid-glass-select-content {
+  box-shadow: 0 20px 48px oklch(0 0 0 / .105), 0 3px 10px oklch(0 0 0 / .045);
+}
+.dark .liquid-glass-select-content {
+  box-shadow: 0 22px 55px oklch(0 0 0 / .34);
+}
+.liquid-glass-select-content::before {
+  content: none;
+}
+/* The listbox is the original's list: it scrolls past 18rem inside the
+   pane's padding, with its own 18 px corners and none of Poetry's padding,
+   scroll buttons or width of its own (the pane is as wide as the button). */
+.liquid-glass-select-content [data-slot="select-viewport"] {
+  min-width: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  padding: 0;
+  border-radius: 18px;
+}
+.liquid-glass-select-content > :is([data-slot="select-scroll-up-button"], [data-slot="select-scroll-down-button"]) {
+  display: none;
+}
+/* The glass draws the pane: no fill, hairline, shadow or blur of its own,
+   and no animation of Poetry's (the glass is the motion). */
+.liquid-glass-select-content[data-liquid-glass-popup]:not([data-liquid-glass-off]) {
+  background: transparent;
+  border-width: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none !important;
+}
+/* Without the glass the list fades in and out, as the original's does. */
+.liquid-glass-select-content:not([data-liquid-glass-popup]) [data-slot="select-viewport"] {
+  transition: opacity .16s ease;
+}
+.liquid-glass-select-content:not([data-liquid-glass-popup]):is([data-starting-style], [data-ending-style]) [data-slot="select-viewport"] {
+  opacity: 0;
+}
+/* Poetry's select hides its content once the content's own exit has
+   finished. Closing, the content runs a transition of its own: as long as
+   the list's fade, and with the glass long enough for any exit, which the
+   controller finishes the moment the glass is back inside the button. */
+.liquid-glass-select-content[data-ending-style] {
+  --community-liquid-glass-select-exit: 1;
+  transition: --community-liquid-glass-select-exit .16s linear;
+}
+.liquid-glass-select-content[data-liquid-glass-popup]:not([data-liquid-glass-off])[data-ending-style] {
+  transition-duration: 60s;
+}
+

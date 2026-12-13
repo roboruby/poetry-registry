@@ -1,0 +1,38 @@
+<%# The original's first example: a Notify button of clear glass with a bell over a fading grid
+    (13 by 7 cells of 40 px hairlines, centred behind the button), and the toaster, fixed to the top
+    right of the window, named Notifications. Notify stamps a toast from a <template> into the
+    toaster: the page leans in, the toast comes up, and the toasts pile up behind the newest; a
+    press on the pile opens it into a list, Show less folds it, the cross opens into Clear. The
+    original's demo shows four pieces of news in turn from a script of its own; here Notify shows
+    the first of them every time. The toaster starts empty, so the demo at rest is the button. %>
+<% grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],
+     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],
+     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]
+   ] %>
+<div class="flex w-full min-w-0 flex-col">
+  <div class="relative flex items-center justify-center overflow-hidden rounded-xl bg-muted px-6 py-12">
+    <div class="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        <% (grid + grid.first(3).reverse).flatten.each do |faded| %>
+          <%= tag.span(class: [ "relative size-10", faded ]) do %>
+            <span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span>
+            <span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span>
+          <% end %>
+        <% end %>
+      </div>
+      <%= liquid_glass_button(id: "liquid-glass-toast-notify", size: :lg, icon: :bell, icon_position: :start,
+                              data: Community::LiquidGlassToast::Component.trigger_data(template: "liquid-glass-toast-news",
+                                                                                         toaster: "liquid-glass-toast-demo")) { "Notify" } %>
+    </div>
+  </div>
+</div>
+<template id="liquid-glass-toast-news">
+  <%= poetry_toast(duration: 5000) do |toast| %>
+    <% toast.with_title { "Event created" } %>
+    <% toast.with_description { "Friday, June 12 at 10:00" } %>
+    <% toast.with_action { "Undo" } %>
+  <% end %>
+</template>
+<%= liquid_glass_toast(id: "liquid-glass-toast-demo", title: "Notifications") %>

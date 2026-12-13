@@ -1,0 +1,71 @@
+<%# The original's second example: choose where the wave comes from (a side of the screen, or
+    Button, a ring out from under the button) and its colours (a set fills the four, and each
+    of the four can be changed), then play it. The page turns behind the wave, from Page one to
+    Page two and back, and the line under it is the call as it stands. Behind the button, the
+    fine grid of 13 by 9 cells, fainter towards its edge. The colour sets are sample content,
+    in the original's colours. %>
+<% grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-0 opacity-13 opacity-22 opacity-25 opacity-22 opacity-13 opacity-0 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-0 opacity-21 opacity-42 opacity-59 opacity-70 opacity-74 opacity-70 opacity-59 opacity-42 opacity-21 opacity-0 opacity-0],
+     %w[opacity-0 opacity-25 opacity-54 opacity-80 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-80 opacity-54 opacity-25 opacity-0],
+     %w[opacity-11 opacity-44 opacity-77 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-77 opacity-44 opacity-11],
+     %w[opacity-17 opacity-51 opacity-85 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-85 opacity-51 opacity-17]
+   ] %>
+<% sides = { "top" => "Top", "bottom" => "Bottom", "left" => "Left", "right" => "Right", "center" => "Button" } %>
+<% sets = {
+     "Kit" => nil,
+     "Green" => %w[#0d4d1e #3fae2a #86d44a #e4f5dc],
+     "Ocean" => %w[#18c8ff #2f6bff #5b3dff #19e0c4],
+     "Sunset" => %w[#ffc233 #ff7a2f #ff3d6e #b45cff],
+     "Candy" => %w[#ff5ac8 #ffc233 #30d5ff #8a5cff],
+     "Mono" => %w[#f0f0f5 #b9bcc8 #f0f0f5 #8f93a3]
+   } %>
+<% colors = sets["Ocean"] %>
+<% sweep = "community--liquid-glass-sweep" %>
+<% pill = "h-7 cursor-pointer rounded-full px-2.5 font-medium text-xs transition-colors sm:px-3" %>
+<div class="flex w-full min-w-0 flex-col">
+  <div class="relative flex items-center justify-center overflow-hidden rounded-xl bg-muted p-4 sm:p-6">
+    <%= tag.div(class: "relative isolate grid h-[27rem] w-full max-w-xl grid-rows-[1fr_auto_1fr] justify-items-center text-foreground",
+                data: { controller: sweep, "#{sweep}-from-value": "top", "#{sweep}-colors-value": colors.to_json }) do %>
+      <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        <% (grid + grid.first(4).reverse).flatten.each do |faded| %>
+          <%= tag.span(class: [ "relative size-10", faded ]) do %>
+            <span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span>
+            <span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="flex flex-col items-center justify-end gap-3 pb-6">
+        <div role="group" aria-label="Where the wave comes from" class="flex rounded-full bg-foreground/5 p-1 dark:bg-foreground/10">
+          <% sides.each do |side, name| %>
+            <%= tag.button(name, type: "button", class: [ pill, "text-muted-foreground not-aria-pressed:hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-foreground/15" ],
+                                 aria: { pressed: side == "top" },
+                                 data: { "#{sweep}-target": "choice", action: "#{sweep}#choose", "#{sweep}-from-param": side }) %>
+          <% end %>
+        </div>
+        <div role="group" aria-label="Colours" class="flex max-w-[13rem] flex-wrap justify-center gap-1 sm:max-w-none">
+          <% sets.each do |name, set| %>
+            <%= tag.button(name, type: "button", class: [ pill, "bg-foreground/5 text-muted-foreground not-aria-pressed:hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background dark:bg-foreground/10 dark:aria-pressed:bg-foreground" ],
+                                 aria: { pressed: set == colors },
+                                 data: { "#{sweep}-target": "choice", action: "#{sweep}#choose", "#{sweep}-colors-param": set.to_json }) %>
+          <% end %>
+        </div>
+        <div class="flex h-9 items-center gap-2">
+          <% colors.each_with_index do |color, index| %>
+            <%= tag.input(type: "color", value: color, aria: { label: "Colour #{index + 1}" },
+                          class: "size-9 cursor-pointer rounded-full border-0 bg-transparent p-0 [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0",
+                          data: { "#{sweep}-target": "color", action: "input->#{sweep}#choose", "#{sweep}-index-param": index }) %>
+          <% end %>
+        </div>
+      </div>
+      <%= liquid_glass_button(id: "liquid-glass-sweep-play", size: :lg,
+                              data: { action: "#{sweep}#play", "#{sweep}-target": "label", liquid_glass_sweep_labels: [ "Play", "Play it back" ].to_json }) { "Play" } %>
+      <div class="flex flex-col items-center gap-3 px-4 pt-6 text-center">
+        <%= tag.p("Page one", id: "liquid-glass-sweep-page-one", class: "font-medium text-sm", data: { "#{sweep}-target": "page", liquid_glass_sweep_page: 1 }) %>
+        <%= tag.p("Page two", id: "liquid-glass-sweep-page-two", class: "font-medium text-sm", hidden: true, data: { "#{sweep}-target": "page", liquid_glass_sweep_page: 2 }) %>
+        <%= tag.code("sweepPage({ ...sweepFrom(button, 'top'), colors: ['#{colors.join("', '")}'], work, change })",
+                     class: "max-w-full break-words font-mono text-muted-foreground text-xs", data: { "#{sweep}-target": "call" }) %>
+      </div>
+    <% end %>
+  </div>
+</div>

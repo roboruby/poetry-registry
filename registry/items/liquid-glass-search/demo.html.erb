@@ -1,0 +1,56 @@
+<%# The original's example: a search over four layers (Apps, Files, People, Actions), three rows at
+    once, over the fine grid of 40 px hairlines, fainter towards the edge (the core's demo grid),
+    centred on the field. Click the field and wait: its layers bud off its end as droplets. Type
+    "n" and they melt back in, the best match completes the text and the field grows down into
+    its rows, the layers that answered lined up as chips. Press a droplet or a chip to look in one
+    layer alone; choose a row and the field empties. The original's Files layer answers half a
+    second later from a search of its own; a saved page has no server to ask, so here its files
+    are known up front (a host gives the layer url: instead). %>
+<% grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],
+     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],
+     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]
+   ] %>
+<% files = [ "Friday khutbah notes.md", "Hajj checklist.pdf", "Nawawi forty hadith.pdf", "Ramadan plan.md", "Sirah reading list.md", "Zakat sheet.xlsx" ] %>
+<% layers = [
+     { value: "apps", label: "Apps", icon: "layout-grid",
+       items: [
+         { value: "calendar", label: "Calendar", keywords: %w[hijri] },
+         { value: "maps", label: "Maps" },
+         { value: "notes", label: "Notes" },
+         { value: "prayer-times", label: "Prayer times", keywords: %w[salah adhan] },
+         { value: "qibla", label: "Qibla", keywords: %w[compass kaaba] },
+         { value: "quran", label: "Quran", keywords: %w[mushaf] }
+       ] },
+     { value: "files", label: "Files", icon: "folder",
+       items: files.map { |name| { value: name, label: name, description: "Documents" } } },
+     { value: "people", label: "People", icon: "users",
+       items: [
+         { value: "bilal", label: "Bilal ibn Rabah", description: "The first muezzin" },
+         { value: "muadh", label: "Muadh ibn Jabal", description: "Teacher of Yemen" },
+         { value: "musab", label: "Musab ibn Umayr", description: "Envoy to Medina" },
+         { value: "umar", label: "Umar ibn al-Khattab", description: "Al-Faruq" }
+       ] },
+     { value: "actions", label: "Actions", icon: "zap",
+       items: [
+         { value: "new-note", label: "New note", keywords: %w[create write] },
+         { value: "sadaqah", label: "Give sadaqah", keywords: %w[charity donate] },
+         { value: "mute", label: "Mute for prayer", keywords: %w[silence quiet] },
+         { value: "night", label: "Night mode", keywords: %w[dark] }
+       ] }
+   ] %>
+<div class="flex w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted px-6">
+  <div class="relative isolate flex h-[30rem] w-full max-w-xl items-center justify-center">
+    <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+      <% (grid + grid.first(3).reverse).flatten.each do |faded| %>
+        <%= tag.span(class: [ "relative size-10", faded ]) do %>
+          <span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span>
+          <span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span>
+        <% end %>
+      <% end %>
+    </div>
+    <%= liquid_glass_search(id: "glass-search", label: "Search", placeholder: "Search", layers: layers, limit: 3,
+                            class: "w-full max-w-md") %>
+  </div>
+</div>

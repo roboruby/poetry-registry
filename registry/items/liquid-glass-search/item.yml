@@ -1,0 +1,145 @@
+name: liquid-glass-search
+type: registry:component
+title: Glass search
+description: "A search field of liquid glass that looks in several layers at once: left empty, its layers bud off its end as droplets; typed in, they melt back, the best match completes the text and the field grows down into its results."
+traits:
+  - glass
+registryDependencies:
+  - liquid-glass-liquid-glass
+docs: >-
+  Render liquid_glass_search(label: "Search", placeholder: "Search", class:
+  "w-full max-w-md", layers: [{ value: "apps", label: "Apps", icon:
+  "layout-grid", items: [{ value: "notes", label: "Notes" }] }, { value:
+  "files", label: "Files", icon: "folder", url: "/search/files" }]): a pill of
+  frosted clear glass, 48 px tall (w-80 unless class: gives a w-*), that
+  opens downwards over what lies below it. Each layer is a kind of thing to
+  look in: value:, label: (its droplet's and chip's name), icon: (a Lucide
+  name) and items: known up front ({ value:, label:, description:,
+  keywords:, icon:, disabled: }), or url: for a layer the server answers:
+  it is fetched with the text as q (the last fetch aborted) and answers a
+  JSON array of the same items, which join the list when they land. Typing
+  ranks what every layer holds (the start of the label first, then the
+  start of a word, then anywhere, then a keyword, without case or accents);
+  the best match completes the text (Tab, or the right arrow at its end,
+  takes it), its icon sits at the field's end, the layers that answered
+  line up as chips, and the field grows down into at most limit: rows (50)
+  on a spring. Left empty under focus or the pointer for layers_after: ms
+  (2000), up to four layers bud off the field's end as droplets, as many
+  as leave it 120 px to type in. A droplet or a chip looks in that layer
+  alone (it shows in the field; Backspace in the empty field lets it go);
+  default_layer: opens the field on one. Escape empties the field, then
+  lets the layer go. Poetry's command controller owns the list: the
+  arrow keys move the highlight, Enter or a press chooses, and the count is
+  announced; a chosen row dispatches community--liquid-glass-search:action
+  ({ value, label, description, layer, layerLabel }) and the field empties.
+  It also dispatches community--liquid-glass-search:query ({ query }) and
+  :layer ({ layer }). empty: is the no-results text, arrive: true brings the
+  field in out of a blur (for one that is summoned), tempo: :quick opens it
+  in 250 ms and shuts it in 200 (nil follows the page's tempo), and tint:
+  (0.74), blur: (3.5) and optics: (the original's GlassOptics, snake_case
+  keys) tune the glass. Under reduced motion the droplets and the rows come
+  at once. The server renders the finished field; the glass takes over once
+  its first frame is drawn, and without WebGL2 the frosted look stays and
+  the droplets are round buttons at its end. It is clear glass: put it over
+  something to bend. Builds on liquid-glass-liquid-glass, whose controller
+  draws the glass (see its docs for the importmap pin that keeps the engine
+  off pages without glass), and includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_search_controller.js.
+css: |
+  /* Adapted from Liquid Glass's GlassSearch (glass-search.tsx; MIT, Copyright (c) 2026 Bilal
+     Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass: the text's room that follows
+     the droplets, the droplets riding the glass, their icons coming in as they land, the
+     placeholder's flow and the field's arrival. Motion follows Poetry's data-motion as well as
+     the visitor's setting. */
+  /* The text's room: the droplets take 56 px each (48 and the 8 px gap) and 8 more as they come out. */
+  [data-slot="liquid-glass-search-row"] {
+    padding-right: 14px;
+  }
+  [data-slot="liquid-glass-search"][data-apart][data-drops="2"] [data-slot="liquid-glass-search-row"] {
+    padding-right: 120px;
+  }
+  [data-slot="liquid-glass-search"][data-apart][data-drops="3"] [data-slot="liquid-glass-search-row"] {
+    padding-right: 176px;
+  }
+  [data-slot="liquid-glass-search"][data-apart][data-drops="4"] [data-slot="liquid-glass-search-row"] {
+    padding-right: 232px;
+  }
+  /* A droplet rides with the glass's own: where it is from its place, and its size. */
+  [data-slot="liquid-glass-search-drop"] {
+    translate: var(--liquid-glass-drop-x, 0px) 0;
+    scale: var(--liquid-glass-drop-size, 1);
+  }
+  /* Its icon comes in as it lands: from 0.7 of its way out to 0.99 it fades up, grows from 0.4 of
+     its size and clears out of 7 px of blur. Each droplet has its own way out, so they come in order. */
+  [data-slot="liquid-glass-search-drop-icon"] {
+    opacity: clamp(0, (var(--liquid-glass-drop-out, 1) - .7) / .29, 1);
+    scale: calc(.4 + .6 * clamp(0, (var(--liquid-glass-drop-out, 1) - .7) / .29, 1));
+    filter: blur(calc((1 - clamp(0, (var(--liquid-glass-drop-out, 1) - .7) / .29, 1)) * 7px));
+  }
+  /* In, the droplets take no press; without the glass to say where they are, they are not shown. */
+  [data-slot="liquid-glass-search"]:not([data-apart]) [data-slot="liquid-glass-search-drop"] {
+    pointer-events: none;
+  }
+  [data-slot="liquid-glass-search"]:not([data-apart]) [data-liquid-glass-host]:not([data-liquid-glass-ready]) > [data-slot="liquid-glass-search-drop"] {
+    opacity: 0;
+  }
+  /* The placeholder goes as the field is typed in; one that flows fades out at both ends of its room. */
+  [data-slot="liquid-glass-search-room"]:has(> [data-slot="command-input"]:not(:placeholder-shown)) > [data-slot="liquid-glass-search-placeholder"] {
+    visibility: hidden;
+  }
+  [data-slot="liquid-glass-search-placeholder"][data-flow] {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+  /* Summoned: it comes in a little large, out of a blur; with motion reduced it only fades. */
+  @keyframes community-liquid-glass-search-in {
+    from { opacity: 0; scale: 1.1; filter: blur(4px); }
+  }
+  @keyframes community-liquid-glass-search-fade {
+    from { opacity: 0; }
+  }
+  [data-slot="liquid-glass-search"][data-arrive] {
+    animation: community-liquid-glass-search-fade .15s ease-out;
+  }
+  /* The text's room follows the droplets: over 500 ms as they come out and 248 as they go back in
+     (250 and 200 at the quick tempo). */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search-row"] {
+      transition: padding-right .248s cubic-bezier(.2, .8, .2, 1);
+    }
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search"][data-apart] [data-slot="liquid-glass-search-row"] {
+      transition-duration: .5s;
+    }
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search"][data-tempo="quick"] [data-slot="liquid-glass-search-row"] {
+      transition-duration: .2s;
+    }
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search"][data-tempo="quick"][data-apart] [data-slot="liquid-glass-search-row"] {
+      transition-duration: .25s;
+    }
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-search"][data-arrive] {
+      animation: community-liquid-glass-search-in 149ms cubic-bezier(.2, .9, .3, 1.12);
+    }
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-search-row"] {
+    transition: padding-right .248s cubic-bezier(.2, .8, .2, 1);
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-search"][data-apart] [data-slot="liquid-glass-search-row"] {
+    transition-duration: .5s;
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-search"][data-tempo="quick"] [data-slot="liquid-glass-search-row"] {
+    transition-duration: .2s;
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-search"][data-tempo="quick"][data-apart] [data-slot="liquid-glass-search-row"] {
+    transition-duration: .25s;
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-search"][data-arrive] {
+    animation: community-liquid-glass-search-in 149ms cubic-bezier(.2, .9, .3, 1.12);
+  }
+source:
+  registry: "@liquid-glass"
+  item: search
+  url: https://liquid-glass-interface.pages.dev/r/search.json
+  sha256: f52f393b12a1715776a9286ed166b45446e7ae4e1714238e3176c1bf3362bc11
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

@@ -1,0 +1,143 @@
+{
+  "name": "liquid-glass-action-button",
+  "type": "registry:component",
+  "title": "Glass action button",
+  "description": "A button for one async action, made of liquid glass: its arrow floats apart as a glass droplet, a press melts it into the body, and the label follows the action from pending to done.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8ccdb26600c1",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "action-button",
+      "url": "https://liquid-glass-interface.pages.dev/r/action-button.json",
+      "sha256": "1c0eeeb4d4c12c338b4941ef09b1d283d9c3c020f4f6c0eedfb1b454eaaa8278",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-action-button.webp",
+      "width": 1344,
+      "height": 768
+    },
+    "demo": "<%# The original's first example: Deploy to production, a tinted blue large button whose arrow\n    droplet melts in when it is pressed, with Deploying and Deployed labels and a sweep from the\n    button in four blues (sample colours). Start over is a plain button that sends the button's\n    reset command. The saved demo has no script, so the action gives the button no promise and\n    succeeds at once. %>\n<div class=\"flex w-full min-w-0 items-center justify-center rounded-xl bg-muted p-6\">\n  <div class=\"flex min-h-72 flex-col items-center justify-center gap-6\">\n    <%= liquid_glass_action_button(id: \"glass-action-deploy\", size: :lg, material: :tinted,\n                                   class: \"bg-[#0a6cff] text-white\", pending_label: \"Deploying\", success_label: \"Deployed\",\n                                   sweep: { from: :center, colors: %w[#0b3fb8 #0a6cff #5aa9ff #d6e9ff] }) { \"Deploy to production\" } %>\n    <%= poetry_button(id: \"glass-action-start-over\", variant: :ghost, size: :sm, type: \"button\",\n                      command: \"--reset\", commandfor: \"glass-action-deploy\", class: \"text-muted-foreground\") do %>\n      <%= poetry_icon(name: :\"rotate-ccw\") %>\n      Start over\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_action_button",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Disables the button: faded, and the glass keeps still."
+        },
+        {
+          "name": "error_label",
+          "type": "string",
+          "description": "Replaces the idle label after a failure, until the next press."
+        },
+        {
+          "name": "icon",
+          "type": "symbol",
+          "default": "arrow-right",
+          "description": "A Lucide icon's name: the droplet's idle icon."
+        },
+        {
+          "name": "pending_label",
+          "type": "string",
+          "description": "The label while the action runs (the idle label when unset)."
+        },
+        {
+          "name": "reset_after",
+          "type": "integer",
+          "default": 0,
+          "description": "Milliseconds after a success before the droplet splits off again; 0 stays merged."
+        },
+        {
+          "name": "reset_key",
+          "type": "string",
+          "description": "Change it (a Turbo morph) to return to idle: the droplet splits off again."
+        },
+        {
+          "name": "success_label",
+          "type": "string",
+          "description": "The label once the action has succeeded (the idle label when unset)."
+        },
+        {
+          "name": "sweep",
+          "type": null,
+          "description": "true, or { from: :top | :bottom | :left | :right | :center, colors: [four hex colours] }: on a success the page turns behind a wave of colour."
+        },
+        {
+          "name": "tint",
+          "type": "float",
+          "description": "Clear glass: how much tint covers what it shows, 0 (none) to 1 (solid); 0.6 when unset."
+        }
+      ],
+      "styles": [
+        {
+          "name": "material",
+          "type": "symbol",
+          "variants": [
+            "clear",
+            "tinted"
+          ],
+          "default": "clear",
+          "required": true,
+          "description": ":clear bends the page behind it; :tinted is painted in the button's own bg-* class."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "required": true,
+          "description": ":sm (32px), :md (40px) or :lg (48px) tall, with the type and the droplet to match."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "The idle label is the content block, plain text: liquid_glass_action_button { \"Deploy\" }.",
+        "Listen for community--liquid-glass-action-button:action; give event.detail.waitUntil the action's promise to stay pending until it settles (a rejection splits the droplet off again and shows error_label:).",
+        "Tinted glass takes its colour from the button's own background: material: :tinted with a bg-* and a text-* class.",
+        "Give sweep: to the one action that turns the whole page; one per page, not one per button."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_action_button/component.html.erb",
+      "target": "app/components/community/liquid_glass_action_button/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_action_button/component.rb",
+      "target": "app/components/community/liquid_glass_action_button/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_action_button/preview.rb",
+      "target": "app/components/community/liquid_glass_action_button/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_action_button/style.rb",
+      "target": "app/components/community/liquid_glass_action_button/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_action_button_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_action_button_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_action_button(pending_label: \"Deploying\", success_label: \"Deployed\") { \"Deploy\" }: Poetry's button as a pill of glass whose arrow floats apart as a droplet. A press melts the droplet into the body and it stays merged; the label changes letter by letter to pending_label: with a spinner where the arrow was, then to success_label: with a check that draws itself in as the glass swells once. The action is the page's: listen for community--liquid-glass-action-button:action on the button (a Stimulus action, data-action), and give event.detail.waitUntil(promise) the work to stay pending until it settles; with no promise it succeeds at once, and a rejection splits the droplet off again, shows error_label: until the next press and dispatches :error. The button takes no second press while pending or done. reset_after: (ms) splits the droplet off again after a success; a button with command: \"--reset\" and commandfor: the button's id does it by hand, from any state, and so does a changed reset_key:. size: is :sm, :md (the default) or :lg; material: :tinted paints the glass in the button's own background, so colour it with classes (class: \"bg-primary text-primary-foreground\"); tint: is how much of the page's colour covers clear glass; icon: takes a Lucide icon's name for the droplet. sweep: true, or { from: :center, colors: [four hex colours] }, turns the page behind a wave of colour on the success (the core's sweep, only where WebGL2 and view transitions exist; :turn is dispatched as the page is to change). The server renders the idle button with a divider in place of the droplet; once the glass's first frame is drawn the glass takes over, and without WebGL2 that CSS look stays. Builds on liquid-glass-liquid-glass, whose controller draws the glass (see its docs for the importmap pin that keeps the engine off pages without glass), and includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_action_button_controller.js."
+}

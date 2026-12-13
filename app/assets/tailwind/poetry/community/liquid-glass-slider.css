@@ -1,0 +1,58 @@
+/* liquid-glass-slider - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's RangeSlider (MIT, Copyright (c) 2026 Bilal
+   Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. The fill
+   and the track are custom properties the controller reads for the
+   canvas and Poetry's slider wears before it draws: color: sets the fill
+   (the controller writes it); the theme's primary and the foreground at
+   18% are the defaults. Poetry's track, fill and thumb take the resting
+   glass's size: a track as tall as size: says and a white pill. */
+[data-slot="liquid-glass-slider"] {
+  --liquid-glass-slider-fill: var(--primary);
+  --liquid-glass-slider-track: color-mix(in oklab, var(--foreground) 18%, transparent);
+  --liquid-glass-slider-bar: 12px;
+  --liquid-glass-slider-pill-width: 49.5px;
+  --liquid-glass-slider-pill-height: 25.5px;
+}
+[data-slot="liquid-glass-slider"][data-size="sm"] {
+  --liquid-glass-slider-bar: 8px;
+  --liquid-glass-slider-pill-width: 33px;
+  --liquid-glass-slider-pill-height: 17px;
+}
+[data-slot="liquid-glass-slider"][data-size="lg"] {
+  --liquid-glass-slider-bar: 18px;
+  --liquid-glass-slider-pill-width: 74.25px;
+  --liquid-glass-slider-pill-height: 38.25px;
+}
+[data-slot="liquid-glass-slider"][data-size="xl"] {
+  --liquid-glass-slider-bar: 26px;
+  --liquid-glass-slider-pill-width: 107.25px;
+  --liquid-glass-slider-pill-height: 55.25px;
+}
+/* No grey flash on a tap: the glass answers the press itself. */
+[data-slot="liquid-glass-slider-area"] {
+  -webkit-tap-highlight-color: transparent;
+}
+[data-slot="liquid-glass-slider"] [data-slot="liquid-glass-slider-area"] [data-slot="slider-track"] {
+  height: var(--liquid-glass-slider-bar);
+  background: var(--liquid-glass-slider-track);
+}
+[data-slot="liquid-glass-slider"] [data-slot="liquid-glass-slider-area"] [data-slot="slider-range"] {
+  background: var(--liquid-glass-slider-fill);
+}
+/* The thumb is the resting pill: white in both schemes, a hairline round it, no ring (the
+   area draws the focus ring). */
+[data-slot="liquid-glass-slider"] [data-slot="liquid-glass-slider-area"] [data-slot="slider-thumb"] {
+  width: var(--liquid-glass-slider-pill-width);
+  height: var(--liquid-glass-slider-pill-height);
+  background: #fff;
+  border-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+  box-shadow: none;
+}
+/* Once the glass has drawn, Poetry's track, fill and thumb give way to the canvas under them.
+   Unlayered and important, to beat their own utilities. */
+[data-slot="liquid-glass-slider"][data-liquid-glass-slider-ready] [data-slot="liquid-glass-slider-area"] :is([data-slot="slider-track"], [data-slot="slider-range"], [data-slot="slider-thumb"]) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+

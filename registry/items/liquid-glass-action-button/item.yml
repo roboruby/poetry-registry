@@ -1,0 +1,52 @@
+name: liquid-glass-action-button
+type: registry:component
+title: Glass action button
+description: "A button for one async action, made of liquid glass: its arrow floats apart as a glass droplet, a press melts it into the body, and the label follows the action from pending to done."
+traits:
+  - glass
+registryDependencies:
+  - liquid-glass-liquid-glass
+docs: >-
+  Render liquid_glass_action_button(pending_label: "Deploying",
+  success_label: "Deployed") { "Deploy" }: Poetry's button as a pill of glass
+  whose arrow floats apart as a droplet. A press melts the droplet into the
+  body and it stays merged; the label changes letter by letter to
+  pending_label: with a spinner where the arrow was, then to success_label:
+  with a check that draws itself in as the glass swells once. The action is
+  the page's: listen for community--liquid-glass-action-button:action on the
+  button (a Stimulus action, data-action), and give event.detail.waitUntil(promise)
+  the work to stay pending until it settles; with no promise it succeeds at
+  once, and a rejection splits the droplet off again, shows error_label: until
+  the next press and dispatches :error. The button takes no second press while
+  pending or done. reset_after: (ms) splits the droplet off again after a
+  success; a button with command: "--reset" and commandfor: the button's id
+  does it by hand, from any state, and so does a changed reset_key:. size: is
+  :sm, :md (the default) or :lg; material: :tinted paints the glass in the
+  button's own background, so colour it with classes (class: "bg-primary
+  text-primary-foreground"); tint: is how much of the page's colour covers
+  clear glass; icon: takes a Lucide icon's name for the droplet. sweep: true,
+  or { from: :center, colors: [four hex colours] }, turns the page behind a
+  wave of colour on the success (the core's sweep, only where WebGL2 and view
+  transitions exist; :turn is dispatched as the page is to change). The
+  server renders the idle button with a divider in place of the droplet; once
+  the glass's first frame is drawn the glass takes over, and without WebGL2
+  that CSS look stays. Builds on liquid-glass-liquid-glass, whose controller
+  draws the glass (see its docs for the importmap pin that keeps the engine
+  off pages without glass), and includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_action_button_controller.js.
+css: |
+  /* The label's box fades out over its outer 8px instead of cutting what is in it (a letter's blur). */
+  [data-slot="liquid-glass-action-button-label"] {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 8px), transparent), linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 8px), transparent), linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+    mask-composite: intersect;
+  }
+source:
+  registry: "@liquid-glass"
+  item: action-button
+  url: https://liquid-glass-interface.pages.dev/r/action-button.json
+  sha256: 1c0eeeb4d4c12c338b4941ef09b1d283d9c3c020f4f6c0eedfb1b454eaaa8278
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen
