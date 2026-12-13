@@ -1,0 +1,129 @@
+name: liquid-glass-input
+type: registry:component
+title: Glass input
+description: "A text field of frosted liquid glass whose clear button pinches off its end as a droplet while there is text, and melts back in as the text goes; a value that fails its check shakes it, and its message rises in under it as a pill."
+traits:
+  - glass
+registryDependencies:
+  - liquid-glass-liquid-glass
+demoDependencies:
+  - liquid-glass-button
+docs: >-
+  Render liquid_glass_input(type: "email", name: "email", placeholder:
+  "Email", clear_label: "Clear email", "aria-label": "Email"): Poetry's input
+  inside Poetry's input group, the group a pill of frosted clear glass
+  (w-72 unless class: gives a w-*). Type, and its clear button pinches off
+  the field's end as a droplet, the body pulling back to make room; press
+  it and the text goes, the caret stays in the input, and the droplet melts
+  back in (it dispatches an input event and
+  community--liquid-glass-input:clear). clearable: false leaves it out and
+  clear_label: names it. size: is :sm, :md (the default) or :lg (32, 40 or
+  48 px tall). start: and end: sit inside the glass beside the text as
+  Poetry's addons: text such as "https://" or ".com", or a poetry_icon;
+  pressing them focuses the input. class: (and style:) go to the glass;
+  type:, name:, value:, placeholder:, disabled: and every other keyword
+  (id:, aria:, data:, required:, autocomplete:, pattern:, readonly:) go to
+  the input, so inside a poetry_field pass **field.control_attributes and
+  the field's label names it. input_class: styles the input. A value that
+  fails its check on a submit shakes the field from side to side (inside a
+  poetry_field the whole field, its label with it; shake: false keeps it
+  still), marks the input aria-invalid and the field data-invalid, and
+  brings in the messages given as input.with_error(match: :value_missing)
+  { "Enter your email address." }: one per validity flag (:value_missing,
+  :type_mismatch, :pattern_mismatch, :too_short and the rest), nil for any
+  failed check, or true for a field the server marks invalid (poetry_field
+  invalid:). A message describes the input to screen readers while its
+  check fails, and its pill (a red tint; class: colours it) rises in 12 px
+  under the field, takes no room, and goes up and out of a blur
+  hide_after: ms later (2000; 0 keeps it while the value is wrong). With
+  messages the browser's own bubble is held back and the input takes the
+  focus. After a failed submit every change is checked again, and a right
+  value takes the marks away. Each message carries data-shown while its
+  pill is in and dispatches community--liquid-glass-input:shown ({ shown,
+  match }), so what lies below can make room. Under reduced motion (the
+  visitor's setting, or data-motion="reduce" on the html element) the field
+  does not shake and the pill fades. material: :tinted paints the glass in
+  the field's own bg-* class; tint: (0.74) and blur: (3.5) set the clear
+  glass's frost, optics: the original's GlassOptics (snake_case keys).
+  The server renders the finished field: a translucent, frosted pill with
+  a hairline and a shadow, the clear button already out when it has a
+  value; the glass takes over once its first frame is drawn, and without
+  WebGL2 that look stays. It is clear glass: put it over something to
+  bend. Builds on liquid-glass-liquid-glass, whose controller draws the
+  glass (see its docs for the importmap pin that keeps the engine off
+  pages without glass), and includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_input_controller.js.
+css: |
+  /* Adapted from Liquid Glass's GlassInput and GlassInputError (glass-input.tsx; MIT, Copyright (c)
+     2026 Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass: the droplet's room
+     and the clear button's cross, which follow data-droplet on the field, and the message pill's
+     colours. Motion follows Poetry's data-motion as well as the visitor's setting. */
+  /* The text's room closes as the body pulls back from the droplet: the droplet, as tall as the
+     field, and the engine's gap (1.25 times the height), less half the field's padding. */
+  [data-slot="liquid-glass-input-room"] {
+    width: 0;
+  }
+  [data-slot="liquid-glass-input"][data-droplet="apart"][data-size="sm"] > [data-slot="liquid-glass-input-room"] {
+    width: 34px;
+  }
+  [data-slot="liquid-glass-input"][data-droplet="apart"][data-size="md"] > [data-slot="liquid-glass-input-room"] {
+    width: 42px;
+  }
+  [data-slot="liquid-glass-input"][data-droplet="apart"][data-size="lg"] > [data-slot="liquid-glass-input-room"] {
+    width: 51px;
+  }
+  /* The clear button rides in the droplet: while the droplet is in, it takes no press. */
+  [data-slot="liquid-glass-input"]:not([data-droplet="apart"]) > [data-slot="liquid-glass-input-clear"] {
+    pointer-events: none;
+  }
+  /* Its cross comes in out of a blur once the droplet has pinched off. */
+  [data-slot="liquid-glass-input-cross"] {
+    opacity: .7;
+  }
+  [data-slot="liquid-glass-input"]:not([data-droplet="apart"]) [data-slot="liquid-glass-input-cross"] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-input-room"] {
+      transition: width .3s cubic-bezier(.2, .8, .2, 1);
+    }
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-input-cross"] {
+      transition: opacity .3s cubic-bezier(.2, .8, .2, 1) .15s, scale .3s cubic-bezier(.2, .8, .2, 1) .15s, filter .3s cubic-bezier(.2, .8, .2, 1) .15s;
+    }
+    :root:not([data-motion="reduce"]) [data-slot="liquid-glass-input"]:not([data-droplet="apart"]) [data-slot="liquid-glass-input-cross"] {
+      scale: .4;
+      filter: blur(6px);
+      transition: opacity .15s cubic-bezier(.2, .8, .2, 1), scale .15s cubic-bezier(.2, .8, .2, 1), filter .15s cubic-bezier(.2, .8, .2, 1);
+    }
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-input-room"] {
+    transition: width .3s cubic-bezier(.2, .8, .2, 1);
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-input-cross"] {
+    transition: opacity .3s cubic-bezier(.2, .8, .2, 1) .15s, scale .3s cubic-bezier(.2, .8, .2, 1) .15s, filter .3s cubic-bezier(.2, .8, .2, 1) .15s;
+  }
+  :root[data-motion="full"] [data-slot="liquid-glass-input"]:not([data-droplet="apart"]) [data-slot="liquid-glass-input-cross"] {
+    scale: .4;
+    filter: blur(6px);
+    transition: opacity .15s cubic-bezier(.2, .8, .2, 1), scale .15s cubic-bezier(.2, .8, .2, 1), filter .15s cubic-bezier(.2, .8, .2, 1);
+  }
+  /* The message's pill: a tint of the destructive colour, its text that colour darkened in the
+     light scheme and lightened in the dark. Layered, so a class of the caller's wins. */
+  @layer components {
+    [data-slot="liquid-glass-input-pill"] {
+      background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
+      color: oklch(from var(--destructive) calc(l * 0.85) c h);
+    }
+    .dark [data-slot="liquid-glass-input-pill"] {
+      background-color: color-mix(in oklab, var(--destructive) 16%, transparent);
+      color: oklch(from var(--destructive) calc(l * 1.15) calc(c * 0.5) h);
+    }
+  }
+source:
+  registry: "@liquid-glass"
+  item: input
+  url: https://liquid-glass-interface.pages.dev/r/input.json
+  sha256: 691ea32ee72933cacba3e9a8112557703469c265c7101f09906ac459e377b5c6
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

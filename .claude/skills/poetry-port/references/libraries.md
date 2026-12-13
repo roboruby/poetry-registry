@@ -1297,6 +1297,24 @@ Settled by n10-liquid-glass-00 (the core, button, checkbox) against the running 
 - **Glass draws only once it is in view** (the engine's IntersectionObserver), and the prove's full-page capture photographs hosts below the first window in their CSS look. Keep a demo's glass inside the first 900 px window, tightening the original's gaps if needed (the button's rows are `gap-5`, not `gap-10`), and say so in the notes.
 - **A demo's colours:** tinted glass in the demo takes tokens where one does the job (Save `bg-primary`, Delete `bg-destructive`, the size row `bg-success`, whose light value is the original's emerald-600). Colours that are only sample content (the tint row's `#ff6b35` disc, Next's violet, Add's amber) stay the original's as arbitrary values, with no `own-colors` trait. In the dark scheme the token rows follow the theme where the original keeps its colours: say so.
 - **Themes:** the pilot runs the default theme only, so the button's undo list is proven on the compiled utilities, not on a render under sera or luma. The first later batch with a spare minute renders one glass button under sera (uppercase) and one under a theme with the press nudge.
+- **The popup is in the core** (`glass_popup.js`, built by `n10-liquid-glass-01-scratch/core/build_modules.rb` with `glass_popup.template.ts`).
+  - Its API: `createGlassPopup({ opening: 'stretch' | 'morph' | 'grow', from:, tempo:, matchWidth: })`, `mountGlassPopupAnchor(control, popup)`, `mountGlassPopupSurface(content, popup)` (mounted while the content is open), `spellLabel`, `glassPopupText`, `SURFACE_CARD`, `OVER_CENTER` and `OVER_EDGE`.
+  - A popup item over Poetry's dropdown menu copies `liquid-glass-dropdown-menu`:
+    - the closing content holds a long transition, which the controller finishes when the glass's hold ends;
+    - the controller writes `data-liquid-glass-popup` and `-skip` on the content;
+    - the rows sit in one Poetry group (`role="none"`, `data-liquid-glass-list`);
+    - the first ArrowDown after a pointer open goes to the first row.
+  - A menu out of another control marks that control as the menu controller's `anchor` target and passes `with_trigger(compose: true)`'s wiring to one of its items (`liquid-glass-menu`, `liquid-glass-button-group`).
+- **What an item builds on:**
+  - Upstream's `registryDependencies` are always empty. Read the item's imports and its docs page's examples (`https://liquidglass.onemorethink.dev/docs/<item>.md`) for the library's components it uses.
+  - glass-sweep.ts is the sweep item's own module, not a shared one.
+  - The registry's old address (`liquid-glass-interface.pages.dev`) redirects there too.
+- **A glass host in Poetry's modal dialog draws.**
+  - The `<dialog>` needs `data-liquid-glass-skip`, written by the item's controller because Poetry's dialog takes only classes. Otherwise every glass on the page pictures the pane.
+  - An entrance animation on the dialog takes no `both` fill. A held opacity keeps it a backdrop root, and the no-WebGL frost then blurs nothing.
+- **A surface that wears the card where Poetry takes only classes** (a submenu): render a `liquid_glass_card` in a `<template>`, and have the controller dress the surface in its classes, custom properties, data attributes and canvas (`liquid-glass-menu`'s `#wear`).
+- **An item that needs only the engine's helpers** (`stepSpring`, `rubberBand`) imports the engine dynamically at connect: 164 KB, 5 ms to evaluate, no WebGL context. An item that needs only `motionPolicy` copies its four lines rather than load the engine.
+- **A demo that uses another glass item only in its demo** names it under `demoDependencies:`, not `registryDependencies:`.
 - **Copy:**
   - a plain glass surface, or anything that only needs the layer: `liquid-glass-liquid-glass` (its demo and its probe: pixels, ready, disabled, scheme, morph, hover with motion, pulse);
   - a glass button or pill over Poetry's button: `liquid-glass-button` (sizes, undo list, GlassSwap, and a probe of hover, press, pull and swap with motion on);

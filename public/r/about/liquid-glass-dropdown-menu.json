@@ -1,0 +1,140 @@
+{
+  "name": "liquid-glass-dropdown-menu",
+  "type": "registry:component",
+  "title": "Glass dropdown menu",
+  "description": "A menu of actions that is one body of liquid glass with its button: the list swells out of the button on a neck that thins and snaps, or the button itself unfolds into the menu, and closing plays the motion backwards.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "dropdown-menu",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b024ac0bcc2e",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "dropdown-menu",
+      "url": "https://liquid-glass-interface.pages.dev/r/dropdown-menu.json",
+      "sha256": "32015fb866189f6bcc046c7a953b91c2b5fb8a5286f5e0ed4fcf18b0e11ad002",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-dropdown-menu.webp",
+      "width": 1344,
+      "height": 1536
+    },
+    "demo": "<%# The original's two menus over its fading grid (13 by 7 cells of 40 px hairlines, faded by\n    the original's own opacities, centred behind the button so the bend shows): Options unfolds\n    into its menu, which settles around it; Actions swells its list out on a neck. The stages are\n    shorter than the original's 384 px so both buttons sit in the first window. %>\n<% grid = [\n     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],\n     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],\n     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],\n     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col gap-4\">\n  <% [ [ :center, \"Options\", \"menu-over\" ], [ nil, \"Actions\", \"menu-stretch\" ] ].each do |over, name, id| %>\n    <div class=\"relative flex items-center justify-center overflow-hidden rounded-xl bg-muted px-6 py-4\">\n      <div class=\"relative isolate flex h-80 w-full max-w-xl items-center justify-center\">\n        <div aria-hidden=\"true\" class=\"absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]\">\n          <% (grid + grid.first(3).reverse).flatten.each do |faded| %>\n            <%= tag.span(class: [ \"relative size-10\", faded ]) do %>\n              <span class=\"absolute inset-x-0 top-0 h-px bg-foreground/10\"></span>\n              <span class=\"absolute inset-y-0 left-0 w-px bg-foreground/10\"></span>\n            <% end %>\n          <% end %>\n        </div>\n        <%= liquid_glass_dropdown_menu(id: id, over: over) do |menu| %>\n          <% menu.with_trigger(class: \"h-12 px-6 text-[15px]\") do %><%= name %><%= poetry_icon(name: :\"chevron-down\", class: \"opacity-60\") %><% end %>\n          <% menu.with_item do %><%= poetry_icon(name: :pencil) %>Rename<% end %>\n          <% menu.with_item do %><%= poetry_icon(name: :copy) %>Duplicate<% end %>\n          <% menu.with_item do %><%= poetry_icon(name: :\"share-2\") %>Share<% end %>\n          <% menu.with_separator %>\n          <% menu.with_item(variant: :destructive) do %><%= poetry_icon(name: :\"trash-2\") %>Delete<% end %>\n        <% end %>\n      </div>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "liquid_glass_dropdown_menu",
+      "options": [
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "center",
+          "description": "The list's alignment against the button: :start, :center or :end."
+        },
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes merged onto the list's pane (min-w-56 widens it)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Disables the button."
+        },
+        {
+          "name": "from",
+          "type": "symbol",
+          "variants": [
+            "top",
+            "bottom"
+          ],
+          "default": "top",
+          "description": "With over: the way the menu comes into place: :top (from above) or :bottom."
+        },
+        {
+          "name": "modal",
+          "type": "boolean",
+          "default": true,
+          "description": "While open, a press outside closes it and the page does not scroll."
+        },
+        {
+          "name": "over",
+          "type": "symbol",
+          "variants": [
+            "center",
+            "edge"
+          ],
+          "description": ":center or :edge: the button itself unfolds into the menu (left out, the list swells out of it on a neck)."
+        },
+        {
+          "name": "side",
+          "type": "symbol",
+          "variants": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "default": "bottom",
+          "description": "The side of the button the list opens on (it flips when there is no room)."
+        },
+        {
+          "name": "side_offset",
+          "type": "integer",
+          "description": "The gap in px between the button and the list (12, or 0 with over:)."
+        },
+        {
+          "name": "tempo",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "quick"
+          ],
+          "description": ":quick opens it in 250 ms and closes it in 200; :default, or the page's tempo when unset."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Build it in the block: menu.with_trigger { \"Actions\" } is the button, then menu.with_item, menu.with_separator.",
+        "Items are actions; a destructive one takes variant: :destructive. Choosing a value is a select, not this.",
+        "An icon-only trigger needs with_trigger(label: \"More\"), its accessible name.",
+        "The trigger is clear glass: put something behind it to bend (a pattern, an image), as the demo does."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_dropdown_menu/component.rb",
+      "target": "app/components/community/liquid_glass_dropdown_menu/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_dropdown_menu/preview.rb",
+      "target": "app/components/community/liquid_glass_dropdown_menu/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_dropdown_menu/style.rb",
+      "target": "app/components/community/liquid_glass_dropdown_menu/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_dropdown_menu_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_dropdown_menu_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_dropdown_menu with a block: menu.with_trigger { \"Actions\" } is the button, a pill of clear glass, and menu.with_item { \"Rename\" }, menu.with_separator and the other rows of Poetry's dropdown menu (variant: :destructive, disabled:, href:, with_label, with_checkbox_item, with_group) go into the list, a pane of frosted glass. Opened, the list swells out of the whole button, a neck stretches between them and snaps, and the items arrive one after another; closing plays it backwards. over: :center unfolds the button itself into the menu, which settles around it, and over: :edge grows it from the button's own edge; with over:, from: :bottom brings it up from below, and the button's label comes back letter by letter as the menu folds into it. tempo: :quick opens it in 250 ms and closes it in 200. side:, align: and side_offset: (12 px, 0 with over:) place the list; with_trigger(class: \"h-12 px-6 text-[15px]\") resizes the button (the original's md size by default), and with_trigger(label: \"More\") names a button that shows only an icon. modal:, disabled: and content_class: are Poetry's dropdown menu's. Poetry owns the behaviour: arrows, Home and End, typeahead, Enter, and Escape, which closes it and returns focus to the button. A key opens and closes it at once; with reduced motion it opens and closes at once. The server renders the finished menu: a translucent pill and a frosted pane, the look that stays without WebGL2. The glass is clear, so put something behind the button for it to bend. Builds on liquid-glass-liquid-glass, whose glass_popup.js draws it (see its docs for the importmap pin that keeps the engine off pages without glass), and includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_dropdown_menu_controller.js that plays the popup's opening and closing on Poetry's open state."
+}

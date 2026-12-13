@@ -1,0 +1,191 @@
+/* liquid-glass-accordion - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassAccordion (glass-accordion.tsx; MIT, Copyright (c) 2026
+   Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass: its classes for the
+   label, the card, the content and the answer, written for Poetry's accordion parts, which take
+   no classes of their own. The tempo's times are custom properties, so the nearest
+   data-liquid-glass-tempo decides; reduced motion follows Poetry's data-motion as well as the
+   visitor's setting. */
+[data-slot="liquid-glass-accordion"] {
+  --liquid-glass-accordion-tint: 60%;
+  --liquid-glass-accordion-blur: 10.25px;
+}
+[data-liquid-glass-tempo="quick"] {
+  --liquid-glass-accordion-grow: 250ms;
+  --liquid-glass-accordion-label-delay: 150ms;
+  --liquid-glass-accordion-label-time: 150ms;
+  --liquid-glass-accordion-label-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --liquid-glass-accordion-content-delay: 100ms;
+  --liquid-glass-accordion-content-time: 200ms;
+  --liquid-glass-accordion-content-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --liquid-glass-accordion-content-out: 120ms;
+  --liquid-glass-accordion-hold: 400ms;
+}
+[data-liquid-glass-tempo="default"] {
+  --liquid-glass-accordion-grow: initial;
+  --liquid-glass-accordion-label-delay: initial;
+  --liquid-glass-accordion-label-time: initial;
+  --liquid-glass-accordion-label-ease: initial;
+  --liquid-glass-accordion-content-delay: initial;
+  --liquid-glass-accordion-content-time: initial;
+  --liquid-glass-accordion-content-ease: initial;
+  --liquid-glass-accordion-content-out: initial;
+  --liquid-glass-accordion-hold: initial;
+}
+/* A slight shadow under each pill and tile, beneath the glass (the glass drops the host's own). */
+[data-slot="liquid-glass-accordion"] > [data-slot="accordion"] > [data-liquid-glass-accordion-item]::before {
+  content: "";
+  @apply pointer-events-none absolute inset-0 -z-2 rounded-[inherit] shadow-xs;
+}
+/* A pill: its label, which goes while its card is open and comes back once the card has mostly
+   shrunk, and its card, as large as its content, at most 400 px and 80 px short of the
+   accordion. While the pill moves both are cut to its size (--liquid-glass-accordion-clip). */
+[data-slot="liquid-glass-accordion"][data-variant="pills"] > [data-slot="accordion"] > [data-liquid-glass-accordion-item] {
+  & > [data-slot="accordion-header"] {
+    display: flex;
+    border-radius: inherit;
+    clip-path: var(--liquid-glass-accordion-clip, none);
+  }
+  &[data-open] > [data-slot="accordion-header"] {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+  }
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] {
+    @apply flex h-14 w-max flex-none origin-left cursor-pointer items-center justify-start gap-3 rounded-[inherit] border-0 py-0 ps-3.5 pe-8 text-left text-base font-medium whitespace-nowrap no-underline outline-none rtl:origin-right;
+    transition-property: opacity, scale, visibility;
+    transition-delay: var(--liquid-glass-accordion-label-delay, 200ms), var(--liquid-glass-accordion-label-delay, 200ms), 0s;
+    transition-duration: var(--liquid-glass-accordion-label-time, 300ms), var(--liquid-glass-accordion-label-time, 300ms), 0s;
+    transition-timing-function: var(--liquid-glass-accordion-label-ease, cubic-bezier(0, 0, 0.2, 1));
+  }
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"]:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-ring outline-solid;
+    box-shadow: none;
+  }
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"]:disabled {
+    @apply pointer-events-auto cursor-not-allowed opacity-40;
+  }
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] > svg {
+    rotate: none;
+  }
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] > [data-slot="accordion-trigger-icon"] {
+    display: none;
+  }
+  &[data-open] > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] {
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.9;
+    transition-delay: 0s, 0s, 150ms;
+    transition-duration: 150ms, 150ms, 0s;
+  }
+  & > [data-slot="accordion-content"] {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    width: max-content;
+    max-width: min(25rem, 100cqw - 5rem);
+    border-radius: inherit;
+    outline: none;
+    animation: none;
+    clip-path: var(--liquid-glass-accordion-clip, none);
+    transition: visibility var(--liquid-glass-accordion-grow, 450ms);
+  }
+  & > [data-slot="accordion-content"][data-open] {
+    position: relative;
+  }
+  & > [data-slot="accordion-content"][data-closed]:not([hidden="until-found"]) {
+    visibility: hidden;
+  }
+  & > [data-slot="accordion-content"]:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-ring outline-solid;
+  }
+  /* The content leaves fast, and arrives, rising 16 px, once the card has room for it. */
+  & > [data-slot="accordion-content"] > div {
+    @apply flex flex-col gap-3 p-7 text-base text-pretty;
+    transition-property: opacity, translate;
+    transition-delay: var(--liquid-glass-accordion-content-delay, 150ms);
+    transition-duration: var(--liquid-glass-accordion-content-time, 400ms);
+    transition-timing-function: var(--liquid-glass-accordion-content-ease, cubic-bezier(0, 0, 0.2, 1));
+  }
+  & > [data-slot="accordion-content"]:is([data-closed], [data-starting-style]) > div {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+  & > [data-slot="accordion-content"][data-closed] > div {
+    transition-delay: 0s;
+    transition-duration: var(--liquid-glass-accordion-content-out, 150ms);
+  }
+}
+/* A tile: its question beside an arrow that turns over, and its answer, which clears from a
+   2 px blur as it comes. It stays to be seen until the spring has closed it. */
+[data-slot="liquid-glass-accordion"][data-variant="tiles"] > [data-slot="accordion"] > [data-liquid-glass-accordion-item] {
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] {
+    @apply flex-1 cursor-pointer items-start justify-between gap-4 rounded-lg border-0 py-2.5 text-left text-base font-semibold;
+  }
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"]:focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring outline-solid;
+    box-shadow: none;
+  }
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"]:disabled {
+    @apply pointer-events-auto cursor-not-allowed no-underline opacity-40;
+  }
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] > [data-slot="accordion-trigger-icon"] {
+    @apply mt-1 size-4 text-current opacity-60;
+    translate: none;
+  }
+  & > [data-slot="accordion-content"] {
+    animation: none;
+    transition: visibility var(--liquid-glass-accordion-hold, 700ms);
+  }
+  & > [data-slot="accordion-content"][data-closed]:not([hidden="until-found"]) {
+    visibility: hidden;
+  }
+  & > [data-slot="accordion-content"] > div {
+    @apply pt-0 pb-2.5 text-base/relaxed text-current/70;
+    transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  & > [data-slot="accordion-content"]:is([data-closed], [data-starting-style]) > div {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+/* Reduced motion: a card or a tile takes its size at once, the label does not shrink, and the
+   content only fades. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="liquid-glass-accordion"] > [data-slot="accordion"] > [data-liquid-glass-accordion-item] {
+    &[data-open] > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] {
+      scale: none;
+    }
+    & > [data-slot="accordion-content"] {
+      transition: none;
+    }
+    & > [data-slot="accordion-content"]:is([data-closed], [data-starting-style]) > div {
+      translate: none;
+    }
+    & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] > [data-slot="accordion-trigger-icon"] {
+      transition: none;
+    }
+  }
+  :root:not([data-motion="full"]) [data-slot="liquid-glass-accordion"][data-variant="tiles"] > [data-slot="accordion"] > [data-liquid-glass-accordion-item] > [data-slot="accordion-content"] > div {
+    filter: none !important;
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] [data-slot="liquid-glass-accordion"] > [data-slot="accordion"] > [data-liquid-glass-accordion-item] {
+  &[data-open] > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] {
+    scale: none;
+  }
+  & > [data-slot="accordion-content"] {
+    transition: none;
+  }
+  & > [data-slot="accordion-content"]:is([data-closed], [data-starting-style]) > div {
+    translate: none;
+  }
+  & > [data-slot="accordion-header"] > [data-slot="accordion-trigger"] > [data-slot="accordion-trigger-icon"] {
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] [data-slot="liquid-glass-accordion"][data-variant="tiles"] > [data-slot="accordion"] > [data-liquid-glass-accordion-item] > [data-slot="accordion-content"] > div {
+  filter: none !important;
+  transition: none;
+}
+

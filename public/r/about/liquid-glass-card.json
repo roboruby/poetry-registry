@@ -1,0 +1,99 @@
+{
+  "name": "liquid-glass-card",
+  "type": "registry:component",
+  "title": "Glass card",
+  "description": "A card of frosted liquid glass that holds your content while its rim bends what lies behind it.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d0d93d65aa43",
+    "javascript": "none",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "card",
+      "url": "https://liquid-glass-interface.pages.dev/r/card.json",
+      "sha256": "9125017f7b6a0269fb1f31166418ccfabdbcdf61ec24e7971d73f6d6508324b5",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-card.webp",
+      "width": 1344,
+      "height": 1024
+    },
+    "demo": "<%# The original's first example: two rows of colour slide behind two cards, which are live because\n    what is behind them moves; where the two do not fit side by side (a phone) only the first shows.\n    Then the options that example does not use, over a still wallpaper, so those cards need no live:\n    the default, clearer glass (blur: 0, tint: 0.3) and tinted glass. The stages are tighter than the\n    original's so the glass is all in the first window: it draws only once it is in view. The weather\n    and the day are fixed text. %>\n<% colours = [ \"bg-[#0a84ff]\", \"bg-[#ff6b3d]\", \"bg-[#30d158]\", \"bg-[#ff375f]\", \"bg-[#ffd60a]\", \"bg-[#bf5af2]\" ] %>\n<% rows = [ { shift: 0, duration: \"[--liquid-glass-card-row-duration:40s]\", reverse: false }, { shift: 3, duration: \"[--liquid-glass-card-row-duration:48s]\", reverse: true } ] %>\n<% events = [ { title: \"Design review\", note: \"10:00 · Studio\", colour: \"bg-[#0a84ff]\" },\n              { title: \"Team standup\", note: \"14:30 · Room 4\", colour: \"bg-[#ff6b3d]\" } ] %>\n<div class=\"flex w-full min-w-0 flex-col gap-4\">\n  <div class=\"@container relative flex w-full items-center justify-center gap-5 overflow-hidden rounded-xl bg-muted py-12\">\n    <div aria-hidden=\"true\" data-liquid-glass-card-fade class=\"absolute inset-0 flex flex-col justify-center gap-3 overflow-hidden\">\n      <% rows.each do |row| %>\n        <%= tag.div(class: [ \"flex w-max\", row[:duration] ], data: { liquid_glass_card_row: \"\", reverse: (row[:reverse] || nil) }.compact) do %>\n          <% 2.times do %>\n            <div class=\"flex gap-3 pr-3\">\n              <% (colours + colours).each_index do |index| %>\n                <%= tag.span(class: [ \"h-12 w-24 shrink-0 rounded-full\", colours[(index + row[:shift]) % colours.size] ]) %>\n              <% end %>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n\n    <%= liquid_glass_card(id: \"glass-card-weather\", live: true, class: \"flex size-44 flex-col justify-between p-4\") do %>\n      <div>\n        <p class=\"flex items-center gap-1 text-[13px] font-semibold\">\n          Istanbul\n          <%= poetry_icon(name: :navigation, class: \"size-2.5 fill-current\") %>\n        </p>\n        <p class=\"mt-0.5 text-[44px] leading-none font-light tracking-[-0.04em]\">16°</p>\n      </div>\n      <div class=\"text-[12px] leading-snug font-semibold\">\n        <%= poetry_icon(name: :cloud, class: \"mb-1 size-4 fill-current\") %>\n        <p>Cloudy</p>\n        <p class=\"opacity-60\">H:19° L:15°</p>\n      </div>\n    <% end %>\n\n    <%= liquid_glass_card(id: \"glass-card-day\", live: true, class: \"hidden h-44 w-64 flex-col justify-between p-5 @min-[452px]:flex\") do %>\n      <div class=\"flex items-baseline justify-between\">\n        <p class=\"text-[14px] font-semibold\">Wednesday</p>\n        <p class=\"text-[34px] leading-none font-semibold tracking-[-0.05em] tabular-nums\">14</p>\n      </div>\n      <ul class=\"flex flex-col gap-2\">\n        <% events.each do |event| %>\n          <li class=\"flex items-stretch gap-2.5\">\n            <%= tag.span(class: [ \"w-1 shrink-0 rounded-full\", event[:colour] ]) %>\n            <span>\n              <span class=\"block text-[13px] leading-tight font-semibold\"><%= event[:title] %></span>\n              <span class=\"block text-[11px] font-medium opacity-60\"><%= event[:note] %></span>\n            </span>\n          </li>\n        <% end %>\n      </ul>\n    <% end %>\n  </div>\n\n  <div data-liquid-glass-card-wallpaper class=\"relative flex w-full min-w-0 flex-wrap items-center justify-center gap-4 overflow-hidden rounded-xl px-4 py-8\">\n    <div aria-hidden=\"true\" class=\"absolute inset-0\">\n      <span class=\"absolute -top-10 left-[8%] size-32 rounded-full bg-[#ffd60a]\"></span>\n      <span class=\"absolute top-[30%] right-[6%] size-40 rounded-full bg-[#30d158]\"></span>\n      <span class=\"absolute -bottom-12 left-[40%] size-36 rounded-full bg-white\"></span>\n    </div>\n    <%= liquid_glass_card(id: \"glass-card-still\", role: \"group\", aria: { label: \"Frosted glass\" }, class: \"relative flex h-28 w-40 flex-col justify-between p-4\") do %>\n      <p class=\"text-[13px] font-semibold\">Frosted</p>\n      <p class=\"text-[11px] font-medium opacity-60\">The default glass</p>\n    <% end %>\n    <%= liquid_glass_card(id: \"glass-card-clear\", blur: 0, tint: 0.3, class: \"relative flex h-28 w-40 flex-col justify-between p-4\") do %>\n      <p class=\"text-[13px] font-semibold\">Clearer</p>\n      <p class=\"text-[11px] font-medium opacity-60\">blur: 0, tint: 0.3</p>\n    <% end %>\n    <%= liquid_glass_card(id: \"glass-card-tinted\", material: :tinted, class: \"relative flex h-28 w-40 flex-col justify-between bg-primary p-4 text-primary-foreground\") do %>\n      <p class=\"text-[13px] font-semibold\">Tinted</p>\n      <p class=\"text-[11px] font-medium opacity-60\">material: :tinted</p>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_card",
+      "options": [
+        {
+          "name": "blur",
+          "type": "float",
+          "default": 3.0,
+          "description": "Clear glass: how much the backdrop is frosted, in px like CSS blur(); 0 shows it sharp."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "default": false,
+          "description": "Repaint the backdrop every frame, for content that moves behind the card."
+        },
+        {
+          "name": "optics",
+          "type": null,
+          "description": "Fine tuning of the glass, the original's GlassOptics with snake_case keys (tint_color:, border_alpha:, dark: { tint: } and the rest), merged over the card's own."
+        },
+        {
+          "name": "tint",
+          "type": "float",
+          "description": "Clear glass: how much tint covers the backdrop, 0 to 1 (0.85 of white on a light page, 0.62 of a dark grey on a dark one when unset; given, it applies to both)."
+        }
+      ],
+      "styles": [
+        {
+          "name": "material",
+          "type": "symbol",
+          "variants": [
+            "clear",
+            "tinted"
+          ],
+          "default": "clear",
+          "required": true,
+          "description": ":clear frosts and bends what is behind; :tinted is painted in the card's own bg-* class."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "The block is the card's content; class: sizes it, pads it and gives its corners (rounded-[28px] unless a rounded-* class is passed).",
+        "Use it over colour, imagery or motion: on a flat background there is nothing to bend. Pass live: true only when content moves behind it.",
+        "It is not for long text or forms, nor for one clickable action (use liquid_glass_button).",
+        "Tinted glass takes its colour from the card's own CSS background: pass a bg-* class with material: :tinted."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_card/component.html.erb",
+      "target": "app/components/community/liquid_glass_card/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_card/component.rb",
+      "target": "app/components/community/liquid_glass_card/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_card/preview.rb",
+      "target": "app/components/community/liquid_glass_card/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_card/style.rb",
+      "target": "app/components/community/liquid_glass_card/style.rb"
+    }
+  ],
+  "docs": "Render liquid_glass_card(class: \"w-64 p-5\") { ... }: a div of clear glass that holds its content. Its face frosts and tints what lies behind it and its rim pulls that towards the centre, so over colour, imagery or motion the text stays readable; on a flat background there is nothing to bend, and long text or forms belong on a plain card. The options are the original's props, and only those: material: (:clear, the default, bends what is behind; :tinted is painted in the card's own bg-* class, as class: \"bg-primary text-primary-foreground\"), tint: (0 to 1, how much tint covers the backdrop; 0.85 of white on a light page and 0.62 of a dark grey on a dark one when unset, and given it applies to both), blur: (3 by default, the frost in px like CSS blur(); 0 shows the backdrop sharp), live: (repaint the backdrop every frame, for content that moves behind the card; it then draws while on screen, so turn it on only then), optics: (the original's GlassOptics, snake_case keys such as border_alpha: and dark: { tint: }, merged over the card's own) and class:. Size, padding and colour are classes, and its corners are rounded-[28px] unless the class carries its own rounded-*. Any other attribute (role:, aria: ...) goes to the div: name a card that stands for one thing with role: \"group\" and aria: { label: \"...\" }. The card stays still under the pointer. The server renders the finished card: a translucent fill, a 3 px backdrop blur, a hairline in the dark scheme and a soft drop shadow, with the text in the foreground colour. Once the glass's first frame is drawn the card carries data-liquid-glass-ready and that look gives way to the glass; clear glass also carries data-liquid-glass-tone (light or dark), which the text follows. Without WebGL2 the CSS look stays. It builds on liquid-glass-liquid-glass, which brings the engine and its controller; see that item for the importmap line that keeps the engine off pages without glass."
+}

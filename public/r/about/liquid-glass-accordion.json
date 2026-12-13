@@ -1,0 +1,186 @@
+{
+  "name": "liquid-glass-accordion",
+  "type": "registry:component",
+  "title": "Accordion",
+  "description": "An accordion of liquid glass: pills that each grow into a card while the others make room, with up, down and close buttons, or a block of glass tiles that part to let one open.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "liquid-glass-button",
+    "accordion",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "2709ef696fa1",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "accordion",
+      "url": "https://liquid-glass-interface.pages.dev/r/accordion.json",
+      "sha256": "1f2daf884392f3ae4d21e05ebee88b667c856b841eb5e81ea52f7b1d268d2e81",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass",
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-accordion.webp",
+      "width": 1344,
+      "height": 1696
+    },
+    "demo": "<%# The original's two examples, each over its own fine grid that fades towards its edge (every\n    cell draws its own top and left hairline) for the glass to bend. First the five pillars as\n    pills, with the step buttons beside the list and Close in the corner; then four questions as\n    tiles, the first open. The stages are shorter than the original's (27rem and 22rem tall, not\n    34rem and 30rem, and they grow on a phone), so both fit a desktop window: glass is drawn only\n    once it is in view. %>\n<% pills_grid = [\n     %w[opacity-0 opacity-0 opacity-0 opacity-0 opacity-0 opacity-9 opacity-15 opacity-17 opacity-15 opacity-9 opacity-0 opacity-0 opacity-0 opacity-0 opacity-0],\n     %w[opacity-0 opacity-0 opacity-0 opacity-14 opacity-30 opacity-41 opacity-49 opacity-51 opacity-49 opacity-41 opacity-30 opacity-14 opacity-0 opacity-0 opacity-0],\n     %w[opacity-0 opacity-0 opacity-21 opacity-41 opacity-59 opacity-73 opacity-82 opacity-85 opacity-82 opacity-73 opacity-59 opacity-41 opacity-21 opacity-0 opacity-0],\n     %w[opacity-0 opacity-17 opacity-42 opacity-65 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-65 opacity-42 opacity-17 opacity-0],\n     %w[opacity-4 opacity-32 opacity-59 opacity-85 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-85 opacity-59 opacity-32 opacity-4],\n     %w[opacity-12 opacity-41 opacity-70 opacity-99 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-99 opacity-70 opacity-41 opacity-12],\n     %w[opacity-15 opacity-44 opacity-74 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-74 opacity-44 opacity-15]\n   ] %>\n<% tiles_grid = [\n     %w[opacity-0 opacity-0 opacity-0 opacity-0 opacity-9 opacity-17 opacity-20 opacity-17 opacity-9 opacity-0 opacity-0 opacity-0 opacity-0],\n     %w[opacity-0 opacity-0 opacity-11 opacity-31 opacity-47 opacity-57 opacity-61 opacity-57 opacity-47 opacity-31 opacity-11 opacity-0 opacity-0],\n     %w[opacity-0 opacity-13 opacity-39 opacity-63 opacity-83 opacity-96 opacity-100 opacity-96 opacity-83 opacity-63 opacity-39 opacity-13 opacity-0],\n     %w[opacity-2 opacity-33 opacity-63 opacity-92 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-92 opacity-63 opacity-33 opacity-2],\n     %w[opacity-13 opacity-47 opacity-80 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-80 opacity-47 opacity-13],\n     %w[opacity-17 opacity-51 opacity-85 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-85 opacity-51 opacity-17]\n   ] %>\n<% pillars = [\n     [ \"shahada\", \"Shahada\", \"The testimony that there is no god but Allah, and that Muhammad is His messenger.\" ],\n     [ \"salah\", \"Salah\", \"Five prayers a day, at dawn, noon, afternoon, sunset and night, facing the Kaaba.\" ],\n     [ \"zakat\", \"Zakat\", \"One fortieth of the savings held for a year, given to those in need.\" ],\n     [ \"sawm\", \"Sawm\", \"The fast of Ramadan: no food or drink from dawn until sunset, for a month.\" ],\n     [ \"hajj\", \"Hajj\", \"The pilgrimage to Mecca, once in a lifetime for those who are able to make it.\" ]\n   ] %>\n<% questions = [\n     [ \"hours\", \"When does the fast begin and end?\", \"It begins at dawn, with the call to the fajr prayer, and ends at sunset, with the call to maghrib.\" ],\n     [ \"excused\", \"Who may leave the fast?\", \"The sick and the traveller may leave it and make up the days later. Those who cannot fast at all feed a person in need for each day.\" ],\n     [ \"fitr\", \"What is zakat al-fitr?\", \"A charity given for every member of the household before the Eid prayer, so that no one goes without on the day of Eid.\" ],\n     [ \"zakat\", \"How is zakat worked out?\", \"One fortieth of the savings above the nisab that have been held for a lunar year.\" ]\n   ] %>\n<% line = \"absolute bg-foreground/10\" %>\n<% grid = lambda do |rows, columns|\n     cells = (rows + rows[0...-1].reverse).flatten.map do |faded|\n       tag.span(class: [ \"relative size-10\", faded ]) do\n         tag.span(class: [ line, \"inset-x-0 top-0 h-px\" ]) + tag.span(class: [ line, \"inset-y-0 left-0 w-px\" ])\n       end\n     end\n     tag.div(safe_join(cells), aria: { hidden: true },\n                               class: [ \"absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2\", columns ])\n   end %>\n<div class=\"flex w-full min-w-0 flex-col gap-4\">\n  <div class=\"flex justify-center overflow-hidden rounded-xl bg-muted\">\n    <%= liquid_glass_accordion(id: \"glass-pillars\", list_label: \"The five pillars of Islam\",\n                               list_class: \"col-start-2 row-span-2 row-start-1\",\n                               class: \"grid min-h-[27rem] max-w-xl grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-4 gap-y-5 px-4 py-6 sm:gap-x-6\") do |accordion| %>\n      <%= grid.call(pills_grid, \"grid-cols-[repeat(15,40px)]\") %>\n      <% accordion.with_previous_button(label: \"Previous pillar\", class: \"col-start-1 row-start-1 self-end\") %>\n      <% accordion.with_next_button(label: \"Next pillar\", class: \"col-start-1 row-start-2 self-start\") %>\n      <% pillars.each do |value, title, text| %>\n        <% accordion.with_item(value: value, title: title) do %>\n          <p><span class=\"font-medium\"><%= title %>.</span> <%= text %></p>\n        <% end %>\n      <% end %>\n      <% accordion.with_close_button(class: \"absolute end-4 top-4\") %>\n    <% end %>\n  </div>\n  <div class=\"relative isolate flex min-h-[22rem] items-center justify-center overflow-hidden rounded-xl bg-muted px-4 py-6\">\n    <%= grid.call(tiles_grid, \"grid-cols-[repeat(13,40px)]\") %>\n    <%= liquid_glass_accordion(id: \"glass-questions\", variant: :tiles, open: \"hours\", class: \"max-w-md\") do |accordion| %>\n      <% questions.each do |value, question, answer| %>\n        <% accordion.with_item(value: value, title: question) { answer } %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_accordion",
+      "options": [
+        {
+          "name": "blur",
+          "type": "float",
+          "default": 10.25,
+          "description": "How much the page behind the glass is frosted, in px."
+        },
+        {
+          "name": "bounce",
+          "type": "boolean",
+          "default": true,
+          "description": "Tiles: the height goes a little past its size before it settles."
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the open item can close; false keeps one open (one at a time)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Stops every item from opening or closing."
+        },
+        {
+          "name": "list_class",
+          "type": "string",
+          "description": "Pills: classes for the column the pills stand in."
+        },
+        {
+          "name": "list_label",
+          "type": "string",
+          "description": "Pills: the accessible name of the list of pills."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "default": false,
+          "description": "Lets several items stay open at once."
+        },
+        {
+          "name": "open",
+          "type": null,
+          "description": "The value (or list of values) of the items rendered open."
+        },
+        {
+          "name": "optics",
+          "type": null,
+          "description": "Fine tuning of the glass, the core's optics: with snake_case keys (border_color:, border_alpha:, refraction:, dark: { ... }), merged over the accordion's own."
+        },
+        {
+          "name": "tempo",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "quick"
+          ],
+          "description": ":quick grows a card in 0.3 s and shrinks it in 0.25, and moves the tiles on a stiffer spring; the page's tempo (data-liquid-glass-tempo) when unset."
+        },
+        {
+          "name": "tint",
+          "type": "float",
+          "default": 0.6,
+          "description": "How much tint covers the page behind the glass, 0 to 1."
+        }
+      ],
+      "styles": [
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "pills",
+            "tiles"
+          ],
+          "default": "pills",
+          "required": true,
+          "description": ":pills grow into cards; :tiles part to let one open, for questions and answers."
+        }
+      ],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One item: value: (its key in open:), title: (the label's text or markup), disabled: and a block of content; class: and other keywords land on the pill or the tile.",
+          "setter_args": {
+            "item": 0
+          },
+          "yieldless": [
+            "item"
+          ]
+        },
+        {
+          "name": "previous_button",
+          "many": false,
+          "description": "Pills: a button that opens the item above the open one (label: names it, class: places it).",
+          "setter_args": {
+            "previous_button": 0
+          }
+        },
+        {
+          "name": "next_button",
+          "many": false,
+          "description": "Pills: a button that opens the item below the open one (label: names it, class: places it).",
+          "setter_args": {
+            "next_button": 0
+          }
+        },
+        {
+          "name": "close_button",
+          "many": false,
+          "description": "Pills: a button that closes the open card and returns focus to its pill.",
+          "setter_args": {
+            "close_button": 0
+          }
+        }
+      ],
+      "agent_rules": [
+        "Items via with_item(value:, title:) { content }; value names the item in open:.",
+        "variant: :pills (the default) opens each pill into a card; variant: :tiles is a block of tiles for questions and answers, with no buttons.",
+        "Pills only: with_previous_button, with_next_button and with_close_button render the step and close buttons, which show while a card is open; place them with class:.",
+        "Put the accordion over something (a picture, a coloured section): its glass bends the page behind it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_accordion/component.html.erb",
+      "target": "app/components/community/liquid_glass_accordion/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_accordion/component.rb",
+      "target": "app/components/community/liquid_glass_accordion/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_accordion/preview.rb",
+      "target": "app/components/community/liquid_glass_accordion/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_accordion/style.rb",
+      "target": "app/components/community/liquid_glass_accordion/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_accordion_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_accordion_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_accordion do |accordion| accordion.with_item(value: \"salah\", title: \"Salah\") { \"Five prayers a day.\" } end: Poetry's accordion as glass pills, each as wide as its label (a plus, then the title). Pressed, a pill grows into a card that holds its content, the others make room, and focus moves into the card. Inside the block, the block's own markup comes first (a backdrop for the glass to bend), then with_previous_button and with_next_button (open the item above or below without closing the card, skip disabled items, aria-disabled at either end), then the list of pills (list_class: places it, list_label: names it), then with_close_button; each button takes label: and class:, and shows only while a card is open. Escape or Close hands the card back to its pill, with focus. variant: :tiles is a block of tiles for questions and answers, with no buttons: pressed, a tile steps 10 px apart and springs open a little past its height (bounce: false settles without it), and pressed again it closes. open: names the item (or items) rendered open; multiple: true lets several stay open; collapsible: false keeps one open; disabled: stops every item, and with_item(disabled: true) one. tempo: :quick grows a card in 0.3 s and shrinks it in 0.25 (and moves the tiles on a stiffer spring); unset, the nearest data-liquid-glass-tempo decides. tint: (0.6), blur: (10.25 px) and optics: (the core's, snake_case keys) tune the glass. Put the accordion over something: the glass bends the page behind it, and the text follows its tone. Poetry's accordion keeps the open state, the arrow keys, the h3 headings and the labelled regions, and dispatches poetry:accordion:change with the open values. The server renders the open items finished, as frosted panels; without WebGL2 they stay frosted and still move, and reduced motion takes every size at once. Builds on liquid-glass-liquid-glass (see its docs for the importmap pin that keeps the engine off pages without glass) and liquid-glass-button, and includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_accordion_controller.js."
+}

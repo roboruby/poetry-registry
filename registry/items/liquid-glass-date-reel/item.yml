@@ -1,0 +1,138 @@
+name: liquid-glass-date-reel
+type: registry:component
+title: Date reel
+description: "A date and time picker of reels that turn like a drum under one flat band: a flicked reel glides on and lands on an entry, a reel dragged past its end stretches and comes back, and each reel is a segment of Poetry's date field, so the keyboard, typing and the form are its."
+traits:
+  - animated
+registryDependencies:
+  - liquid-glass-liquid-glass
+demoDependencies:
+  - liquid-glass-button
+docs: >-
+  Render liquid_glass_date_reel(name: "send_at", label: "Send at", value:
+  "2026-12-10T09:00", minute_step: 5): reels for the month, the day, the
+  year, the hour, the minute and AM/PM side by side, the chosen entry of
+  each on one flat band. mode: :date keeps the date and mode: :time the
+  time; value: is ISO for the mode ("2026-12-10T09:00", "2026-12-10" or
+  "09:00") or a Date or a Time, and left out the reels start at now.
+  minute_step: (1, 5, 10, 15 or 30) spaces the minute reel; min: and max:
+  bound the year reel (100 years back and 20 ahead when unset), and a value
+  outside them turns the band's text red. hour_cycle: 12 or 24 pins the
+  clock, and locale: the order of the reels, the month names and AM/PM;
+  unset, the page's language decides both, and the server draws American
+  English until the controller connects. Flick a reel and it glides on and
+  lands on an entry; drag one past its first or last entry and it stretches
+  and comes back; a tap above or below the band turns that entry in, and
+  the mouse wheel turns a reel too. The month, the day, the hour and the
+  minute go round; the year and AM/PM end. The first time half of it is
+  seen the reels turn in one after another (intro: false leaves them
+  still). Every reel is a segment of Poetry's segmented field
+  (DateTimeField, DateField or TimeField) laid over it, so Tab moves from
+  reel to reel, the arrow keys, Page Up and Down, Home, End and digits
+  change the focused one and its reel turns to it, a Field's label names it
+  (input_id: is the input's id, or pass label:), and the form submits the ISO
+  value under name: with or without JavaScript. With a minute step the
+  arrow keys go from entry to entry and a typed minute between two is
+  taken to the nearer one; the year's keys stop at its reel's ends.
+  disabled:, readonly:, required:, described_by: and invalid: go to the
+  field. A change is reported once a reel has come to rest, and on every
+  change from the keyboard: the field's input fires change, and the
+  picker dispatches community--liquid-glass-date-reel:change with { value
+  }. A button sets it from the page with commandfor: the picker's id,
+  command: "--set" and value: an ISO string, and the reels turn to it on a
+  softer spring, one after another. Reduced motion takes every reel to its
+  entry at once and skips the way in. The band is a flat fill, not glass:
+  the item takes only the glass engine's spring and rubber band from
+  liquid-glass-liquid-glass, loaded once a picker connects (see that
+  item's docs for the importmap pin that keeps the engine off pages
+  without one; until it loads a reel goes to its entry at once). The
+  example's buttons are liquid-glass-button (liquid_glass_button(command:
+  "--set", commandfor: "send-at", value: "2026-12-14T09:00") { "Monday,
+  9:00" }), which it installs as well. Includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_date_reel_controller.js.
+css: |
+  /* Adapted from Liquid Glass's GlassDateReel (glass-date-reel.tsx; MIT, Copyright (c) 2026
+     Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. */
+  /* The drum's rows at rest, as the controller draws them (20° a row on a drum of 3.36 rows of
+     36 px, narrowed by a perspective four radii away, faded by cos^1.5): the server renders each
+     row at its offset from the band, so the reels read before any script runs. The lens shows
+     its rows whole. */
+  [data-liquid-glass-date-reel-row="-5"], [data-liquid-glass-date-reel-row="5"] { transform: scale(0); opacity: 0; }
+  [data-liquid-glass-date-reel-row="-4"] { transform: translate3d(0px, -119.12px, 0px) scale(0.8288, 0.1439); opacity: 0.072; }
+  [data-liquid-glass-date-reel-row="-3"] { transform: translate3d(0px, -104.75px, 0px) scale(0.8889, 0.4444); opacity: 0.354; }
+  [data-liquid-glass-date-reel-row="-2"] { transform: translate3d(0px, -77.75px, 0px) scale(0.9447, 0.7237); opacity: 0.670; }
+  [data-liquid-glass-date-reel-row="-1"] { transform: translate3d(0px, -41.37px, 0px) scale(0.9851, 0.9257); opacity: 0.911; }
+  [data-liquid-glass-date-reel-row="0"] { transform: none; opacity: 1; }
+  [data-liquid-glass-date-reel-row="1"] { transform: translate3d(0px, 41.37px, 0px) scale(0.9851, 0.9257); opacity: 0.911; }
+  [data-liquid-glass-date-reel-row="2"] { transform: translate3d(0px, 77.75px, 0px) scale(0.9447, 0.7237); opacity: 0.670; }
+  [data-liquid-glass-date-reel-row="3"] { transform: translate3d(0px, 104.75px, 0px) scale(0.8889, 0.4444); opacity: 0.354; }
+  [data-liquid-glass-date-reel-row="4"] { transform: translate3d(0px, 119.12px, 0px) scale(0.8288, 0.1439); opacity: 0.072; }
+  [data-slot="liquid-glass-date-reel-lens"] > [data-liquid-glass-date-reel-row]:not([data-liquid-glass-date-reel-row="-5"], [data-liquid-glass-date-reel-row="5"]) {
+    opacity: 1;
+  }
+  /* Poetry's field lies over the reels, out of sight: its segment row takes the reels' columns,
+     each segment covers its reel (a press, a drag and the wheel land on it) and keeps the focus
+     ring, which a press holds back until a key goes down; the literals between segments are
+     left out, as the reels stand side by side. */
+  [data-slot="liquid-glass-date-reel"] {
+    & [data-slot$="-field-group"] {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: 1;
+      grid-template-columns: subgrid;
+      align-items: stretch;
+      width: auto;
+      height: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+    /* The native input stays out of sight; before the field's script runs it is the control,
+       and the band wears the focus ring while it has focus. */
+    & [data-slot$="-field-input"] {
+      @apply sr-only;
+    }
+    &:has([data-slot$="-field-input"]:focus-visible) [data-slot="liquid-glass-date-reel-band"] {
+      @apply ring-2 ring-ring;
+    }
+    & [data-slot="date-field-literal"] {
+      display: none;
+    }
+    & [data-slot="date-field-segment"] {
+      @apply rounded-xl;
+      position: relative;
+      z-index: 3;
+      contain: inline-size;
+      min-width: 0;
+      padding: 0;
+      color: transparent;
+      background: transparent;
+      caret-color: transparent;
+      outline: none;
+      cursor: grab;
+      touch-action: none;
+    }
+    & [data-slot="date-field-segment"]::selection {
+      background: transparent;
+      color: transparent;
+    }
+    & [data-slot="date-field-segment"]:focus-visible:not([data-liquid-glass-date-reel-pressed]) {
+      @apply ring-2 ring-ring;
+    }
+    &[data-dragging] [data-slot="date-field-segment"] {
+      cursor: grabbing;
+    }
+    &[data-disabled] [data-slot="date-field-segment"] {
+      cursor: default;
+    }
+  }
+source:
+  registry: "@liquid-glass"
+  item: date-reel
+  url: https://liquid-glass-interface.pages.dev/r/date-reel.json
+  sha256: 0fab6f1dc1661f85055b0dc785ecf7956db47735fe6291b7b2b8001ddba8fc96
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

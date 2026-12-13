@@ -1,0 +1,78 @@
+name: liquid-glass-badge
+type: registry:component
+title: Glass badge
+description: "A small glass badge with its word flowing through the lens: the rim bends the letters as they pass, what lies behind shows through softly blurred, and hovering its parent speeds the flow."
+traits:
+  - glass
+  - animated
+registryDependencies:
+  - liquid-glass-liquid-glass
+docs: >-
+  Render liquid_glass_badge(class: "absolute -top-2.5 -right-2.5") { "New" }
+  inside a positioned parent (a card with relative): a pill 64 by 22 px with
+  the word flowing through it, New, New, New, a small square between each.
+  It is one short word (New, Beta, Live), one per view: the word moves, so
+  it never carries a count or a status that must be read at a glance. Its
+  colour is its own classes: a bg-* class is the glass (the theme's primary
+  when unset) and a text-* class the word; dot_class: takes a bg-* class
+  for the square (the word's colour when unset), and a w-* class widens it
+  for a longer word (w-24). Without a position class it sits in the line
+  beside a label. tint: (0 to 1, 0.82 when unset) is how much of the
+  badge's colour covers what lies behind it: lower it over a colourful
+  backdrop and the backdrop shows in the glass, softly blurred; at 0.6 or
+  less its rim also mirrors the page around it. speed: is how many times
+  the word passes each second at rest (0.4 when unset). Hovering the
+  badge's positioned parent with a mouse speeds the flow up to 3.5 times
+  and back when the pointer leaves, so give the row or the card it belongs
+  to relative. The server renders the badge in its colour with the word
+  moving through it as a CSS marquee, its edges faded, and a screen reader
+  reads the word once. In a browser with WebGL2 the controller draws the
+  glass with the engine of liquid-glass-liquid-glass (see its docs for the
+  importmap pin that keeps the engine off pages without glass): once its
+  first frame is drawn the badge carries data-liquid-glass-ready and the
+  marquee gives way to the glass. Reduced motion (the page's data-motion,
+  else the visitor's setting) holds the word still and centred, with the
+  glass or without it. Includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_badge_controller.js.
+css: |
+  /* Adapted from Liquid Glass's GlassBadge (glass-badge.tsx; MIT, Copyright (c) 2026 Bilal
+     Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. The marquee's keyframes, and
+     what gives way once the glass draws, are liquid-glass-liquid-glass's. */
+  /* The canvas the glass is drawn in: the engine places and sizes it round the badge. */
+  [data-slot="liquid-glass-badge-canvas"] {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+  }
+  /* The marquee fades out at both ends of the pill. */
+  [data-slot="liquid-glass-badge-flow"] {
+    mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  }
+  /* Reduced motion: the word once, still and centred, in place of the marquee. */
+  [data-slot="liquid-glass-badge-still"] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="liquid-glass-badge-flow"] {
+      display: none;
+    }
+    :root:not([data-motion="full"]) [data-slot="liquid-glass-badge-still"] {
+      display: block;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="liquid-glass-badge-flow"] {
+    display: none;
+  }
+  :root[data-motion="reduce"] [data-slot="liquid-glass-badge-still"] {
+    display: block;
+  }
+source:
+  registry: "@liquid-glass"
+  item: badge
+  url: https://liquid-glass-interface.pages.dev/r/badge.json
+  sha256: db3f4d3c7b238eed00740e79d799b1d52568d4c91e8db845c99e5b3b06af0f2e
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

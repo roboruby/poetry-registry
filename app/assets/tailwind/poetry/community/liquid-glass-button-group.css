@@ -1,0 +1,36 @@
+/* liquid-glass-button-group - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassButtonGroupItem and GlassReveal
+   (glass-button-group.tsx, glass-layer.tsx; MIT, Copyright (c) 2026 Bilal
+   Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. An icon
+   item that shows its word is square at rest; open (data-revealed, or
+   --liquid-glass-open: 1 from the page), its padding and its word open
+   together over 320 ms that begin as gently as they end. Until the
+   controller has measured the word it is capped by a long width. */
+.liquid-glass-button-group-reveal {
+  --community-liquid-glass-button-group-open: max(var(--liquid-glass-open, 0), 0);
+  padding-inline: calc(var(--community-liquid-glass-button-group-pad, 14px) * var(--community-liquid-glass-button-group-open));
+  transition: padding-inline 320ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+.liquid-glass-button-group-reveal[data-revealed] {
+  --community-liquid-glass-button-group-open: 1;
+}
+[data-slot="liquid-glass-button-group-word"] {
+  display: block;
+  overflow: hidden;
+  interpolate-size: numeric-only;
+  max-width: calc(999px * var(--community-liquid-glass-button-group-open, 0));
+  opacity: var(--community-liquid-glass-button-group-open, 0);
+  transition: max-width 320ms cubic-bezier(0.4, 0, 0.6, 1), opacity 320ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+[data-slot="liquid-glass-button-group-word"][data-measured] {
+  max-width: calc(var(--community-liquid-glass-button-group-word, 999px) * var(--community-liquid-glass-button-group-open, 0));
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.liquid-glass-button-group-reveal, [data-slot="liquid-glass-button-group-word"]) {
+    transition-property: none;
+  }
+}
+:root[data-motion="reduce"] :is(.liquid-glass-button-group-reveal, [data-slot="liquid-glass-button-group-word"]) {
+  transition-property: none;
+}
+

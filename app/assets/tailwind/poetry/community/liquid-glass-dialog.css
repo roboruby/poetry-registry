@@ -1,0 +1,108 @@
+/* liquid-glass-dialog - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassDialog (MIT, Copyright (c) 2026 Bilal
+   Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. The pane is
+   Poetry's <dialog>, inside Poetry's dialog root, inside the item's root. */
+[data-slot="liquid-glass-dialog"] {
+  --liquid-glass-dialog-dim: 30%;
+}
+/* The page dims behind the pane: black at the dim. The glass pictures the page as it is. */
+[data-slot="liquid-glass-dialog"] > div > dialog::backdrop {
+  background-color: rgb(0 0 0 / var(--liquid-glass-dialog-dim));
+}
+/* The title and the message lead, 6 px apart, at the start of the line; the header is no box. */
+[data-slot="liquid-glass-dialog"] > div > dialog > :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"]) {
+  display: contents;
+  text-align: start;
+}
+[data-slot="liquid-glass-dialog"] > div > dialog > div > :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]) {
+  color: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: normal;
+  text-wrap: pretty;
+}
+[data-slot="liquid-glass-dialog"] > div > dialog > div > :is([data-slot="dialog-description"], [data-slot="alert-dialog-description"]) {
+  margin-top: -0.625rem;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.25rem;
+  text-wrap: pretty;
+  opacity: 0.7;
+}
+/* The answers: a row that wraps backwards, each capsule starting at half the row and never
+   narrower than its words, so two share it in one width until either needs more; then the
+   first (Cancel) goes to the bottom line. Stacked, the main answer is on top. */
+[data-slot="liquid-glass-dialog"] > div > dialog > :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) {
+  display: flex;
+  flex-flow: row wrap-reverse;
+  justify-content: flex-start;
+  gap: 0.625rem;
+  margin: 0.625rem -0.5rem 0;
+}
+[data-slot="liquid-glass-dialog"] > div > dialog > :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) > * {
+  flex: 1 1 calc(50% - 5px);
+}
+[data-slot="liquid-glass-dialog"][data-stack] > div > dialog > :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) {
+  flex-flow: column-reverse nowrap;
+}
+[data-slot="liquid-glass-dialog"][data-stack] > div > dialog > :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) > * {
+  flex: none;
+}
+/* In: the pane fades up over 0.2 s while it grows from 92% on a spring (omega 16, zeta 0.6,
+   sampled over 0.6 s), landing a little past its size; the page dims with it. Out: it sinks to
+   97% and goes in 0.15 s, and the dim lifts. It only fades and grows about its own middle, so
+   the page its glass pictures is the page behind it at every size. The way in keeps no fill
+   once it ends: an opacity animation still in effect would make the pane a backdrop root,
+   and the frost of its CSS look (without WebGL2) would then blur nothing. */
+@keyframes community-liquid-glass-dialog-fade-in {
+  from { opacity: 0; }
+}
+@keyframes community-liquid-glass-dialog-grow {
+  from { scale: 0.92; }
+}
+@keyframes community-liquid-glass-dialog-sink {
+  to { opacity: 0; scale: 0.97; }
+}
+@keyframes community-liquid-glass-dialog-fade-out {
+  to { opacity: 0; }
+}
+[data-slot="liquid-glass-dialog"] > div > dialog[data-open] {
+  animation: community-liquid-glass-dialog-fade-in 0.2s ease-out,
+    community-liquid-glass-dialog-grow 0.6s linear(0, 0.094, 0.303, 0.54, 0.752, 0.914, 1.02, 1.076, 1.094, 1.089, 1.07, 1.048, 1.027, 1.011, 1, 0.993, 0.991, 0.991, 0.993, 0.995, 1);
+}
+[data-slot="liquid-glass-dialog"] > div > dialog[data-closed] {
+  animation: community-liquid-glass-dialog-sink 0.15s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+[data-slot="liquid-glass-dialog"] > div > dialog[data-open]::backdrop {
+  animation: community-liquid-glass-dialog-fade-in 0.2s ease-out;
+}
+[data-slot="liquid-glass-dialog"] > div > dialog[data-closed]::backdrop {
+  animation: community-liquid-glass-dialog-fade-out 0.15s ease-out both;
+}
+/* A press nudges an answer to 97%. */
+[data-slot="liquid-glass-dialog"] > div > dialog [data-liquid-glass-pick]:active:not(:disabled) {
+  scale: 0.97;
+}
+/* Reduced motion (Poetry's data-motion, then the visitor's setting): the pane only fades. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="liquid-glass-dialog"] > div > dialog[data-open] {
+    animation: community-liquid-glass-dialog-fade-in 0.2s ease-out;
+  }
+  :root:not([data-motion="full"]) [data-slot="liquid-glass-dialog"] > div > dialog[data-closed] {
+    animation: community-liquid-glass-dialog-fade-out 0.15s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  :root:not([data-motion="full"]) [data-slot="liquid-glass-dialog"] > div > dialog [data-liquid-glass-pick]:active {
+    scale: 1;
+  }
+}
+:root[data-motion="reduce"] [data-slot="liquid-glass-dialog"] > div > dialog[data-open] {
+  animation: community-liquid-glass-dialog-fade-in 0.2s ease-out;
+}
+:root[data-motion="reduce"] [data-slot="liquid-glass-dialog"] > div > dialog[data-closed] {
+  animation: community-liquid-glass-dialog-fade-out 0.15s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+:root[data-motion="reduce"] [data-slot="liquid-glass-dialog"] > div > dialog [data-liquid-glass-pick]:active {
+  scale: 1;
+}
+

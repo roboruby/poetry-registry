@@ -1,0 +1,181 @@
+{
+  "name": "liquid-glass-date-reel",
+  "type": "registry:component",
+  "title": "Date reel",
+  "description": "A date and time picker of reels that turn like a drum under one flat band: a flicked reel glides on and lands on an entry, a reel dragged past its end stretches and comes back, and each reel is a segment of Poetry's date field, so the keyboard, typing and the form are its.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "date-field",
+    "date-time-field",
+    "time-field"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ae90d681ab0c",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "date-reel",
+      "url": "https://liquid-glass-interface.pages.dev/r/date-reel.json",
+      "sha256": "0fab6f1dc1661f85055b0dc785ecf7956db47735fe6291b7b2b8001ddba8fc96",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "animated"
+    ],
+    "demoDependencies": [
+      "liquid-glass-button"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-date-reel.webp",
+      "width": 1344,
+      "height": 928
+    },
+    "demo": "<%# The original's first example: a picker for when to send something, on tomorrow at nine,\n    with the minutes in steps of five, and three glass buttons that set it (In an hour and Monday\n    tinted, Tomorrow clear); each button's command names the picker and its value is the ISO time,\n    and the reels turn to it one after another. The original computes its dates from today; here\n    they are fixed (Saturday 12 December 2026 is today), so the page reads the same on every\n    load. Its line that spells out the chosen time after a change, and its Turkish words, are left\n    out. The orange and the violet are the original's own. %>\n<div class=\"flex w-full min-w-0 justify-center rounded-xl bg-muted px-4\">\n  <div class=\"flex h-[26rem] w-full max-w-xl flex-col items-center justify-center gap-5\">\n    <%= liquid_glass_date_reel(id: \"date-reel-send\", name: \"send_at\", label: \"Send at\", value: \"2026-12-13T09:00\", minute_step: 5) %>\n    <div class=\"flex flex-wrap justify-center gap-2\">\n      <%= liquid_glass_button(size: :sm, material: :tinted, class: \"bg-[oklch(70.5%_0.213_47.604)] text-white\",\n                              command: \"--set\", commandfor: \"date-reel-send\", value: \"2026-12-12T15:00\") { \"In an hour\" } %>\n      <%= liquid_glass_button(size: :sm, command: \"--set\", commandfor: \"date-reel-send\", value: \"2026-12-13T09:00\") { \"Tomorrow, 9:00\" } %>\n      <%= liquid_glass_button(size: :sm, material: :tinted, class: \"bg-[oklch(55.8%_0.288_302.321)] text-white\",\n                              command: \"--set\", commandfor: \"date-reel-send\", value: \"2026-12-14T09:00\") { \"Monday, 9:00\" } %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_date_reel",
+      "options": [
+        {
+          "name": "described_by",
+          "type": "string",
+          "description": "Ids for aria-describedby (a hint or an error)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Faded, and neither the reels nor the keys move it."
+        },
+        {
+          "name": "hour_cycle",
+          "type": "integer",
+          "variants": [
+            12,
+            24
+          ],
+          "description": "12 or 24: the clock. Unset, the page's language decides (the server draws 12 hours)."
+        },
+        {
+          "name": "input_id",
+          "type": "string",
+          "description": "The native input's id: the target of a Field's label (id: is the picker's)."
+        },
+        {
+          "name": "intro",
+          "type": "boolean",
+          "default": true,
+          "description": "The reels turn in one after another the first time the picker is seen."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": false,
+          "description": "Marks it invalid: the band's text turns red."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The accessible name of the group of reels, when no Field labels it."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "description": "The order of the reels, the month names and AM/PM; the page's language when unset."
+        },
+        {
+          "name": "max",
+          "type": null,
+          "description": "The latest value: outside it the band's text turns red. Also where the year reel ends (20 years ahead when unset)."
+        },
+        {
+          "name": "min",
+          "type": null,
+          "description": "The earliest value (ISO, a Date or a Time): outside it the band's text turns red. Also where the year reel begins (100 years back when unset)."
+        },
+        {
+          "name": "minute_step",
+          "type": "integer",
+          "variants": [
+            1,
+            5,
+            10,
+            15,
+            30
+          ],
+          "default": 1,
+          "description": "Minutes between two entries of the minute reel: 1, 5, 10, 15 or 30."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The form field name; the ISO value posts under it, with or without JavaScript."
+        },
+        {
+          "name": "readonly",
+          "type": "boolean",
+          "default": false,
+          "description": "The value shows and takes focus, but cannot be changed."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Marks the native input required."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The value, ISO for the mode (\"2026-12-10T09:00\", \"2026-12-10\" or \"09:00\") or a Date or Time; left out, the reels start at now, on the minute step."
+        }
+      ],
+      "styles": [
+        {
+          "name": "mode",
+          "type": "symbol",
+          "variants": [
+            "datetime",
+            "date",
+            "time"
+          ],
+          "default": "datetime",
+          "required": true,
+          "description": ":datetime (the date and the time), :date or :time: which reels it has."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "The value is ISO, as the mode's native input takes it: 2026-12-10T09:00, 2026-12-10 (mode: :date) or 09:00 (mode: :time); params[name] carries it.",
+        "Name it with label: or a Field's label (input_id: is the input's id); the reels are Poetry's segments.",
+        "A button with commandfor: the picker's id, command: \"--set\" and value: an ISO string sets it from the page; the reels turn to it.",
+        "It is not glass: the band is a flat fill, so it needs nothing behind it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_date_reel/component.html.erb",
+      "target": "app/components/community/liquid_glass_date_reel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_date_reel/component.rb",
+      "target": "app/components/community/liquid_glass_date_reel/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_date_reel/preview.rb",
+      "target": "app/components/community/liquid_glass_date_reel/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_date_reel/style.rb",
+      "target": "app/components/community/liquid_glass_date_reel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_date_reel_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_date_reel_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_date_reel(name: \"send_at\", label: \"Send at\", value: \"2026-12-10T09:00\", minute_step: 5): reels for the month, the day, the year, the hour, the minute and AM/PM side by side, the chosen entry of each on one flat band. mode: :date keeps the date and mode: :time the time; value: is ISO for the mode (\"2026-12-10T09:00\", \"2026-12-10\" or \"09:00\") or a Date or a Time, and left out the reels start at now. minute_step: (1, 5, 10, 15 or 30) spaces the minute reel; min: and max: bound the year reel (100 years back and 20 ahead when unset), and a value outside them turns the band's text red. hour_cycle: 12 or 24 pins the clock, and locale: the order of the reels, the month names and AM/PM; unset, the page's language decides both, and the server draws American English until the controller connects. Flick a reel and it glides on and lands on an entry; drag one past its first or last entry and it stretches and comes back; a tap above or below the band turns that entry in, and the mouse wheel turns a reel too. The month, the day, the hour and the minute go round; the year and AM/PM end. The first time half of it is seen the reels turn in one after another (intro: false leaves them still). Every reel is a segment of Poetry's segmented field (DateTimeField, DateField or TimeField) laid over it, so Tab moves from reel to reel, the arrow keys, Page Up and Down, Home, End and digits change the focused one and its reel turns to it, a Field's label names it (input_id: is the input's id, or pass label:), and the form submits the ISO value under name: with or without JavaScript. With a minute step the arrow keys go from entry to entry and a typed minute between two is taken to the nearer one; the year's keys stop at its reel's ends. disabled:, readonly:, required:, described_by: and invalid: go to the field. A change is reported once a reel has come to rest, and on every change from the keyboard: the field's input fires change, and the picker dispatches community--liquid-glass-date-reel:change with { value }. A button sets it from the page with commandfor: the picker's id, command: \"--set\" and value: an ISO string, and the reels turn to it on a softer spring, one after another. Reduced motion takes every reel to its entry at once and skips the way in. The band is a flat fill, not glass: the item takes only the glass engine's spring and rubber band from liquid-glass-liquid-glass, loaded once a picker connects (see that item's docs for the importmap pin that keeps the engine off pages without one; until it loads a reel goes to its entry at once). The example's buttons are liquid-glass-button (liquid_glass_button(command: \"--set\", commandfor: \"send-at\", value: \"2026-12-14T09:00\") { \"Monday, 9:00\" }), which it installs as well. Includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_date_reel_controller.js."
+}

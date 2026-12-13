@@ -1,0 +1,89 @@
+<%# Three of the original's menus over its fading grid (13 by 7 cells of 40 px hairlines, faded
+    by the original's own opacities, centred behind the buttons so the bend shows): a view menu with
+    options, one choice among a few and a shortcut; the three dots of a row, whose menu has a
+    submenu; and four buttons that open to four sides. The stages are shorter than the original's
+    (256 px, where it has 416 to 544), the view menu takes the wide one on top and the other two
+    sit side by side, so every button is in the first window and both long menus open below. %>
+<% grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],
+     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],
+     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]
+   ] %>
+<% backdrop = capture do %>
+  <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+    <% (grid + grid.first(3).reverse).flatten.each do |faded| %>
+      <%= tag.span(class: [ "relative size-10", faded ]) do %>
+        <span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span>
+        <span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <div class="relative flex min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted px-6 py-4">
+    <div class="relative isolate flex h-64 w-full max-w-xl items-center justify-center">
+      <%= backdrop %>
+      <%= liquid_glass_menu(id: "menu-view", align: :center, content_class: "min-w-56") do |menu| %>
+        <% menu.with_trigger do %><%= poetry_icon(name: :"sliders-horizontal") %>View<% end %>
+        <% menu.with_group do |group| %>
+          <% group.with_label { "Show" } %>
+          <% group.with_checkbox_item(checked: true) { "Sidebar" } %>
+          <% group.with_checkbox_item { "Preview" } %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_group do |group| %>
+          <% group.with_label { "Sort by" } %>
+          <% group.with_radio_group(value: "name") do |sort| %>
+            <% sort.with_radio_item(value: "name") { "Name" } %>
+            <% sort.with_radio_item(value: "date") { "Date modified" } %>
+            <% sort.with_radio_item(value: "size") { "Size" } %>
+          <% end %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_item(shortcut: "⌘R") { "Refresh" } %>
+      <% end %>
+    </div>
+  </div>
+  <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+    <div class="relative flex min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted px-6 py-4">
+      <div class="relative isolate flex h-64 w-full max-w-xl items-center justify-center">
+        <%= backdrop %>
+        <%= liquid_glass_menu(id: "menu-more", align: :center) do |menu| %>
+          <% menu.with_trigger(label: "More", class: "w-12 px-0") { poetry_icon(name: :ellipsis) } %>
+          <% menu.with_item do %><%= poetry_icon(name: :heart) %>Save to library<% end %>
+          <% menu.with_item do %><%= poetry_icon(name: :"share-2") %>Share<% end %>
+          <% menu.with_item do %><%= poetry_icon(name: :download) %>Download<% end %>
+          <% menu.with_sub do |sub| %>
+            <% sub.with_trigger do %><%= poetry_icon(name: :"folder-input") %>Move to<% end %>
+            <% sub.with_item { "Favourites" } %>
+            <% sub.with_item { "Archive" } %>
+            <% sub.with_item { "New folder…" } %>
+          <% end %>
+          <% menu.with_separator %>
+          <% menu.with_item(variant: :destructive) do %><%= poetry_icon(name: :"trash-2") %>Delete<% end %>
+        <% end %>
+      </div>
+    </div>
+    <div class="relative flex min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted px-6 py-4">
+      <div class="relative isolate flex h-64 w-full max-w-xl items-center justify-center">
+        <%= backdrop %>
+        <div class="grid grid-cols-3 grid-rows-3 gap-2">
+          <% [ [ :top, "Open above", :"arrow-up", "col-start-2 row-start-1" ],
+               [ :left, "Open to the left", :"arrow-left", "col-start-1 row-start-2" ],
+               [ :right, "Open to the right", :"arrow-right", "col-start-3 row-start-2" ],
+               [ :bottom, "Open below", :"arrow-down", "col-start-2 row-start-3" ] ].each do |side, name, icon, place| %>
+            <%= tag.div(class: place) do %>
+              <%= liquid_glass_menu(id: "menu-#{side}", side: side, align: :center) do |menu| %>
+                <% menu.with_trigger(label: name, class: "w-12 px-0") { poetry_icon(name: icon) } %>
+                <% menu.with_item { "Rename" } %>
+                <% menu.with_item { "Duplicate" } %>
+                <% menu.with_item { "Archive" } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

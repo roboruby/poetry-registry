@@ -1,0 +1,71 @@
+<%# The original's two examples, each over its own fine grid that fades towards its edge (every
+    cell draws its own top and left hairline) for the glass to bend. First the five pillars as
+    pills, with the step buttons beside the list and Close in the corner; then four questions as
+    tiles, the first open. The stages are shorter than the original's (27rem and 22rem tall, not
+    34rem and 30rem, and they grow on a phone), so both fit a desktop window: glass is drawn only
+    once it is in view. %>
+<% pills_grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-0 opacity-0 opacity-9 opacity-15 opacity-17 opacity-15 opacity-9 opacity-0 opacity-0 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-0 opacity-0 opacity-14 opacity-30 opacity-41 opacity-49 opacity-51 opacity-49 opacity-41 opacity-30 opacity-14 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-0 opacity-21 opacity-41 opacity-59 opacity-73 opacity-82 opacity-85 opacity-82 opacity-73 opacity-59 opacity-41 opacity-21 opacity-0 opacity-0],
+     %w[opacity-0 opacity-17 opacity-42 opacity-65 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-65 opacity-42 opacity-17 opacity-0],
+     %w[opacity-4 opacity-32 opacity-59 opacity-85 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-85 opacity-59 opacity-32 opacity-4],
+     %w[opacity-12 opacity-41 opacity-70 opacity-99 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-99 opacity-70 opacity-41 opacity-12],
+     %w[opacity-15 opacity-44 opacity-74 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-74 opacity-44 opacity-15]
+   ] %>
+<% tiles_grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-0 opacity-9 opacity-17 opacity-20 opacity-17 opacity-9 opacity-0 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-0 opacity-11 opacity-31 opacity-47 opacity-57 opacity-61 opacity-57 opacity-47 opacity-31 opacity-11 opacity-0 opacity-0],
+     %w[opacity-0 opacity-13 opacity-39 opacity-63 opacity-83 opacity-96 opacity-100 opacity-96 opacity-83 opacity-63 opacity-39 opacity-13 opacity-0],
+     %w[opacity-2 opacity-33 opacity-63 opacity-92 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-92 opacity-63 opacity-33 opacity-2],
+     %w[opacity-13 opacity-47 opacity-80 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-80 opacity-47 opacity-13],
+     %w[opacity-17 opacity-51 opacity-85 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-85 opacity-51 opacity-17]
+   ] %>
+<% pillars = [
+     [ "shahada", "Shahada", "The testimony that there is no god but Allah, and that Muhammad is His messenger." ],
+     [ "salah", "Salah", "Five prayers a day, at dawn, noon, afternoon, sunset and night, facing the Kaaba." ],
+     [ "zakat", "Zakat", "One fortieth of the savings held for a year, given to those in need." ],
+     [ "sawm", "Sawm", "The fast of Ramadan: no food or drink from dawn until sunset, for a month." ],
+     [ "hajj", "Hajj", "The pilgrimage to Mecca, once in a lifetime for those who are able to make it." ]
+   ] %>
+<% questions = [
+     [ "hours", "When does the fast begin and end?", "It begins at dawn, with the call to the fajr prayer, and ends at sunset, with the call to maghrib." ],
+     [ "excused", "Who may leave the fast?", "The sick and the traveller may leave it and make up the days later. Those who cannot fast at all feed a person in need for each day." ],
+     [ "fitr", "What is zakat al-fitr?", "A charity given for every member of the household before the Eid prayer, so that no one goes without on the day of Eid." ],
+     [ "zakat", "How is zakat worked out?", "One fortieth of the savings above the nisab that have been held for a lunar year." ]
+   ] %>
+<% line = "absolute bg-foreground/10" %>
+<% grid = lambda do |rows, columns|
+     cells = (rows + rows[0...-1].reverse).flatten.map do |faded|
+       tag.span(class: [ "relative size-10", faded ]) do
+         tag.span(class: [ line, "inset-x-0 top-0 h-px" ]) + tag.span(class: [ line, "inset-y-0 left-0 w-px" ])
+       end
+     end
+     tag.div(safe_join(cells), aria: { hidden: true },
+                               class: [ "absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2", columns ])
+   end %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <div class="flex justify-center overflow-hidden rounded-xl bg-muted">
+    <%= liquid_glass_accordion(id: "glass-pillars", list_label: "The five pillars of Islam",
+                               list_class: "col-start-2 row-span-2 row-start-1",
+                               class: "grid min-h-[27rem] max-w-xl grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-4 gap-y-5 px-4 py-6 sm:gap-x-6") do |accordion| %>
+      <%= grid.call(pills_grid, "grid-cols-[repeat(15,40px)]") %>
+      <% accordion.with_previous_button(label: "Previous pillar", class: "col-start-1 row-start-1 self-end") %>
+      <% accordion.with_next_button(label: "Next pillar", class: "col-start-1 row-start-2 self-start") %>
+      <% pillars.each do |value, title, text| %>
+        <% accordion.with_item(value: value, title: title) do %>
+          <p><span class="font-medium"><%= title %>.</span> <%= text %></p>
+        <% end %>
+      <% end %>
+      <% accordion.with_close_button(class: "absolute end-4 top-4") %>
+    <% end %>
+  </div>
+  <div class="relative isolate flex min-h-[22rem] items-center justify-center overflow-hidden rounded-xl bg-muted px-4 py-6">
+    <%= grid.call(tiles_grid, "grid-cols-[repeat(13,40px)]") %>
+    <%= liquid_glass_accordion(id: "glass-questions", variant: :tiles, open: "hours", class: "max-w-md") do |accordion| %>
+      <% questions.each do |value, question, answer| %>
+        <% accordion.with_item(value: value, title: question) { answer } %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

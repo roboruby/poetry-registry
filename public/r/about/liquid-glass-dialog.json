@@ -1,0 +1,169 @@
+{
+  "name": "liquid-glass-dialog",
+  "type": "registry:component",
+  "title": "Glass dialog",
+  "description": "A pane of frosted liquid glass that rises over the page while the page dims and waits, as a dialog or as an alert dialog that asks a question which must be answered.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "liquid-glass-button",
+    "liquid-glass-card",
+    "alert-dialog",
+    "button",
+    "dialog",
+    "icon",
+    "input"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4d4e38c16796",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "dialog",
+      "url": "https://liquid-glass-interface.pages.dev/r/dialog.json",
+      "sha256": "bdd31af9d9aa798943b4825944163aa8e548d21d975ea7afc983a7339add297f",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass",
+      "animated"
+    ],
+    "demoDependencies": [
+      "liquid-glass-checkbox"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-dialog.webp",
+      "width": 1344,
+      "height": 1536
+    },
+    "demo": "<%# The original's first two examples of a pane over the page. Rename Board: the trigger, a glass\n    button, opens a pane with a form; focus lands in the field with the name selected, Enter or Save\n    submits the form, which closes the pane, and Escape, Cancel or a press outside closes it too.\n    Empty the trash?: an alert dialog with an icon over its title and a checkbox, which a press\n    outside does not close and whose focus starts on Cancel. Behind each trigger, a fine grid on the\n    page's own colour, every cell drawing its own top and left line, fainter towards the edge. %>\n<% fades = %w[opacity-0 opacity-5 opacity-10 opacity-15 opacity-20 opacity-25 opacity-30 opacity-35 opacity-40 opacity-45\n              opacity-50 opacity-55 opacity-60 opacity-65 opacity-70 opacity-75 opacity-80 opacity-85 opacity-90 opacity-95 opacity-100] %>\n<% columns = 13 %>\n<% rows = 7 %>\n<% fade = lambda do |column, row|\n     distance = Math.hypot((column - ((columns - 1) / 2.0)) / (columns / 2.0), (row - ((rows - 1) / 2.0)) / (rows / 2.0))\n     fades[(((1 - distance) / 0.45).clamp(0, 1) * 20).round]\n   end %>\n<% grid = capture do %>\n  <div aria-hidden=\"true\" class=\"absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]\">\n    <% (columns * rows).times do |index| %>\n      <%= tag.span(class: [ \"relative size-10\", fade.call(index % columns, index / columns) ]) do %><span class=\"absolute inset-x-0 top-0 h-px bg-foreground/10\"></span><span class=\"absolute inset-y-0 left-0 w-px bg-foreground/10\"></span><% end %>\n    <% end %>\n  </div>\n<% end %>\n<div class=\"flex w-full min-w-0 flex-col gap-4\">\n  <div class=\"relative isolate flex h-[22rem] w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted\">\n    <%= grid %>\n    <%= liquid_glass_dialog(id: \"glass-dialog-rename\") do |dialog| %>\n      <% dialog.with_trigger(size: :lg, icon: :pencil, icon_position: :start) { \"Spring launch\" } %>\n      <% dialog.with_title { \"Rename Board\" } %>\n      <% dialog.with_description { \"Everyone on the team will see the new name.\" } %>\n      <form method=\"dialog\" id=\"glass-dialog-rename-form\" class=\"flex flex-col\">\n        <%= poetry_input(name: \"name\", value: \"Spring launch\", required: true, autocomplete: \"off\", aria: { label: \"Board name\" },\n                         class: \"-mx-2 h-12 w-auto rounded-full border-0 bg-current/8 px-5 text-[15px] shadow-none placeholder:opacity-50 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring\") %>\n      </form>\n      <% dialog.with_close { \"Cancel\" } %>\n      <% dialog.with_close(variant: :solid, submit: \"glass-dialog-rename-form\", value: \"save\") { \"Save\" } %>\n    <% end %>\n  </div>\n\n  <div class=\"relative isolate flex h-[22rem] w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted\">\n    <%= grid %>\n    <%= liquid_glass_dialog(alert: true, id: \"glass-dialog-trash\") do |dialog| %>\n      <% dialog.with_trigger(size: :lg, icon: :trash, icon_position: :start) { \"Empty Trash\" } %>\n      <% dialog.with_icon { poetry_icon(name: :trash) } %>\n      <% dialog.with_title { \"Empty the trash?\" } %>\n      <% dialog.with_description { \"Three boards will be deleted for good. You can’t undo this.\" } %>\n      <%# The box sits on the label's line and close to it: 2 px down, 8 px from the words. %>\n      <div class=\"flex [&_[data-slot=liquid-glass-checkbox-box]]:translate-y-0.5\">\n        <%= liquid_glass_checkbox(name: \"dont_ask_again\", label: \"Don’t ask again\", size: :sm, checked: false, class: \"gap-2\") %>\n      </div>\n      <% dialog.with_close { \"Cancel\" } %>\n      <% dialog.with_close(variant: :solid, value: \"confirm\") { \"Empty Trash\" } %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_dialog",
+      "options": [
+        {
+          "name": "alert",
+          "type": "boolean",
+          "default": false,
+          "description": "An alert dialog, for a question that must be answered: a press outside does not close it, the pane is narrower (20rem) and focus starts on its first answer."
+        },
+        {
+          "name": "blur",
+          "type": "float",
+          "default": 10.25,
+          "description": "The pane's glass: how much the page is frosted, in px like CSS blur()."
+        },
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes for the pane, the <dialog> (a width, a maximum height, other padding)."
+        },
+        {
+          "name": "dim",
+          "type": "float",
+          "default": 0.3,
+          "description": "How dark the page goes behind the pane, 0 to 1; 0 leaves it as it is."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "default": true,
+          "description": "A press outside closes the dialog (Escape always does). An alert is never closed by a press outside."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens the dialog when the page arrives with it (Poetry's open:, the server's word)."
+        },
+        {
+          "name": "optics",
+          "type": null,
+          "description": "Fine tuning of the pane's glass, the original's GlassOptics with snake_case keys, merged over the pane's own (a line colour or opacity applies to dark glass too)."
+        },
+        {
+          "name": "stack",
+          "type": "boolean",
+          "description": "true stacks the answers always, false keeps three in a row; unset, three stack and two that do not fit side by side wrap."
+        },
+        {
+          "name": "tint",
+          "type": "float",
+          "default": 0.6,
+          "description": "The pane's glass: how much tint covers the page, 0 to 1 (white on a light page, black on a dark one)."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "trigger",
+          "many": false,
+          "description": "The button that opens the dialog: a liquid glass button, with its options (material:, size:, icon:, icon_position:, tint:, pull:, class:) and its label as the block. compose: true yields the dialog's wiring to the block instead, for a control of your own.",
+          "setter_args": {
+            "trigger": 0
+          },
+          "yieldless": [
+            "trigger"
+          ]
+        },
+        {
+          "name": "icon",
+          "many": false,
+          "description": "An icon over the title, at its leading edge: the app's mark or a symbol of the question."
+        },
+        {
+          "name": "title",
+          "many": false,
+          "description": "Names the dialog (an h2): what happened, in two lines at most."
+        },
+        {
+          "name": "description",
+          "many": false,
+          "description": "Says what the title cannot, in short whole sentences (required for an alert)."
+        },
+        {
+          "name": "closes",
+          "many": true,
+          "description": "An answer that closes the dialog, at the end of the pane: Cancel first, the main answer last. variant: :quiet (the default), :solid (the main answer) or :destructive; value: is the <dialog>'s returnValue once it closes; submit: \"<form id>\" makes it that form's submit button instead. Other keywords go to Poetry's button.",
+          "setter_args": {
+            "close": 0
+          },
+          "yieldless": [
+            "close"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "The trigger is a liquid glass button: dialog.with_trigger(size:, icon:, icon_position:) { \"Label\" }; with_trigger(compose: true) { |wiring| ... } opens it from a control of your own.",
+        "with_title is required; with_description too when alert: true. The block is the pane's content (a form, a checkbox).",
+        "Answers are with_close, written in a row's order, Cancel first: variant: :solid for the main one, :destructive for one that destroys what the visitor did not set out to destroy. An alert takes exactly two.",
+        "A form in the pane is <form method=\"dialog\" id=\"...\"> (it closes the pane once valid) or a form that posts through Turbo (a successful submit closes it); the answer that submits it passes submit: \"<form id>\"."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_dialog/component.html.erb",
+      "target": "app/components/community/liquid_glass_dialog/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_dialog/component.rb",
+      "target": "app/components/community/liquid_glass_dialog/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_dialog/preview.rb",
+      "target": "app/components/community/liquid_glass_dialog/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_dialog/style.rb",
+      "target": "app/components/community/liquid_glass_dialog/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_dialog_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_dialog_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_dialog with its parts as slots: with_trigger (a liquid glass button, taking its options: material:, size:, icon:, icon_position:, tint:, pull:, class:, and its label as the block), with_title (required, an h2), with_description, with_icon (an icon over the title, such as poetry_icon(name: :trash)) and with_close for each answer, written in a row's order with Cancel first. The block is the pane's content: a form, a checkbox. Answers are capsules over Poetry's button: variant: :quiet (the default, the pane's ink at 10%), :solid (the main answer, in the theme's primary) or :destructive (red words, for an answer that destroys what the visitor did not set out to destroy). One or two share a row in one width with the main one trailing; three, or two that do not fit, stack with the main one on top (stack: true always stacks, stack: false keeps three in a row). value: on an answer becomes the <dialog>'s returnValue, read in its close event; submit: \"form-id\" makes the answer that form's submit button. A <form method=\"dialog\"> in the pane closes it once submitted, and so valid, so Enter in its field saves; a form that posts through Turbo closes it on a successful submit, as Poetry's dialog does. alert: true makes it Poetry's alert dialog, for a question that must be answered: a press outside does not close it, the pane is 20rem wide instead of 28rem, focus starts on the first answer, and it takes with_description and exactly two answers. dim: (0.3) is how dark the page goes behind it; tint: (0.6), blur: (10.25 px) and optics: are the pane's glass, as on liquid_glass_card. dismissible: false keeps a press outside from closing a dialog, open: true opens it when the page arrives with it, and content_class: is for the pane (a width, a max height). with_trigger(compose: true) { |wiring| ... } opens it from a control of your own instead of a glass button. Poetry's dialog owns the behaviour: the native modal <dialog> (the top layer, the inert page, the focus trap, Escape and focus back on the trigger), the press outside and the scroll lock. Opening, the pane fades up and grows from 92% on a spring, a little past its size, while the page dims; closing, it sinks to 97% and goes in a quarter of the time. With reduced motion (Poetry's data-motion, then the visitor's setting) it only fades. A field that takes the focus as it opens has its text selected, and Command-Period cancels as Escape does. The server renders the whole dialog; without WebGL2 the pane is a plain frosted panel. It builds on liquid-glass-button for the trigger and liquid-glass-card for the pane's glass, which bring the core and its engine (see liquid-glass-liquid-glass for the importmap pin that keeps the engine off other pages), and includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_dialog_controller.js."
+}

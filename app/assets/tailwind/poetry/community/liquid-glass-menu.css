@@ -1,0 +1,84 @@
+/* liquid-glass-menu - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassMenu (glass-menu.tsx, and glass-popup.tsx's
+   surface without the glass; MIT, Copyright (c) 2026 Bilal Abdullah Gürşen),
+   https://github.com/bilalgursen/liquid-glass. */
+@property --community-liquid-glass-menu-exit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+/* The menu's pane before the glass draws, which stays without WebGL2: the
+   card's soft shadow under the frosted fill (its classes), without Poetry's
+   own frosted layer. */
+.liquid-glass-menu-content {
+  box-shadow: 0 20px 48px oklch(0 0 0 / .105), 0 3px 10px oklch(0 0 0 / .045);
+}
+.dark .liquid-glass-menu-content {
+  box-shadow: 0 22px 55px oklch(0 0 0 / .34);
+}
+.liquid-glass-menu-content::before {
+  content: none;
+}
+/* The glass draws the pane: no fill, hairline, shadow or blur of its own,
+   and no animation of Poetry's (the glass is the motion). */
+.liquid-glass-menu-content[data-liquid-glass-popup]:not([data-liquid-glass-off]) {
+  background: transparent;
+  border-width: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none !important;
+}
+/* Without the glass the list fades in and out. */
+.liquid-glass-menu-content:not([data-liquid-glass-popup]) [data-liquid-glass-list] {
+  transition: opacity .16s ease;
+}
+.liquid-glass-menu-content:not([data-liquid-glass-popup]):is([data-starting-style], [data-ending-style]) [data-liquid-glass-list] {
+  opacity: 0;
+}
+/* Poetry's menu hides its content once the content's own exit has finished.
+   Closing, the content runs a transition of its own: as long as the list's
+   fade, and with the glass long enough for any exit, which the controller
+   finishes the moment the glass is back inside the button. */
+.liquid-glass-menu-content[data-ending-style] {
+  --community-liquid-glass-menu-exit: 1;
+  transition: --community-liquid-glass-menu-exit .16s linear;
+}
+.liquid-glass-menu-content[data-liquid-glass-popup]:not([data-liquid-glass-off])[data-ending-style] {
+  transition-duration: 60s;
+}
+/* Poetry's button lays its content out through a label span that is
+   display: contents and takes no translate, scale or filter: the sway the
+   popup writes on the button, and the label going as the glass leaves it,
+   reach the item's label inside it, which inherits the button's gap. */
+[data-slot="label"]:has(> [data-slot="liquid-glass-menu-label"]) {
+  gap: inherit;
+}
+[data-liquid-glass-anchor] > [data-slot="label"] > [data-slot="liquid-glass-menu-label"] {
+  translate: 0 var(--liquid-glass-sway-y, 0px);
+  scale: var(--liquid-glass-sway-sx, 1) var(--liquid-glass-sway-sy, 1);
+  filter: var(--liquid-glass-lit, none);
+}
+[data-liquid-glass-anchor][data-liquid-glass-morphing] > [data-slot="label"] > [data-slot="liquid-glass-menu-label"] {
+  filter: var(--liquid-glass-lit,) blur(var(--liquid-glass-label-blur, 0px)) opacity(var(--liquid-glass-label, 1));
+}
+/* A checkbox's or a radio's mark at the end of its row, as the original
+   places it, where Poetry's lies at its start. */
+:is(.liquid-glass-menu-content, .liquid-glass-menu-sub-content) .liquid-glass-menu-choice > [data-slot$="-item-indicator"] {
+  position: static;
+  order: 1;
+  width: auto;
+  height: auto;
+  margin-inline-start: auto;
+  padding-inline-start: 1rem;
+}
+/* A row's keys, quiet at its end. */
+:is(.liquid-glass-menu-content, .liquid-glass-menu-sub-content) [data-slot$="-shortcut"] {
+  padding-inline-start: 1.5rem;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .025em;
+  color: currentColor;
+  opacity: .5;
+}
+

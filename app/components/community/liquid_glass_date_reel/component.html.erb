@@ -1,0 +1,13 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, "", **element_attributes(:band, { "aria-hidden" => "true" })) %>
+  <%= element_tag(:div, **element_attributes(:reels, { "aria-hidden" => "true" })) do %>
+    <% reels.each do |type, spec, hidden| %>
+      <%= element_tag(:div, **reel_attributes(type, hidden)) do %>
+        <%= element_tag(:span, safe_join(measured(spec).map { |entry| tag.span(entry, class: css(:measure)) }), **element_attributes(:sizer)) %>
+        <%= element_tag(:span, safe_join(rows(spec).map { |offset, text| element_tag(:span, text, **row_attributes(offset)) }), **element_attributes(:drum)) %>
+        <%= element_tag(:span, safe_join(rows(spec).map { |offset, text| element_tag(:span, text, **row_attributes(offset, lens: true)) }), **element_attributes(:lens)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= render field %>
+<% end %>

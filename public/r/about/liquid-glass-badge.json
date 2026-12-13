@@ -1,0 +1,87 @@
+{
+  "name": "liquid-glass-badge",
+  "type": "registry:component",
+  "title": "Glass badge",
+  "description": "A small glass badge with its word flowing through the lens: the rim bends the letters as they pass, what lies behind shows through softly blurred, and hovering its parent speeds the flow.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "29beee86c2ed",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "badge",
+      "url": "https://liquid-glass-interface.pages.dev/r/badge.json",
+      "sha256": "db3f4d3c7b238eed00740e79d799b1d52568d4c91e8db845c99e5b3b06af0f2e",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass",
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-badge.webp",
+      "width": 1344,
+      "height": 1676
+    },
+    "demo": "<%# Three of the original's examples. First its demo: a plain card with one orange badge on its\n    corner; hover the card and the word flows faster. The original writes this month's name in\n    Turkish, from the clock; the demo holds the original's own server-rendered word, \"Kasım\", so\n    it reads the same on every load. Then \"Your colours\": a badge on the corner of each of three\n    app tiles, in colours of its own, each sped up by its own tile. Then \"Inline, next to a\n    label\": the badge with no position class, in the line beside a plan's name. The colours are\n    the original's sample colours as arbitrary values; the stages are bg-muted and tighter than\n    the original's, so every badge is in the first window, where the glass draws. %>\n<% apps = [\n     { name: \"Notes\", id: \"badge-notes\", tile: \"bg-[#ffd60a]\", badge: \"bg-[oklch(20.5%_0_0)] text-white\", dot: \"bg-[#ffd60a]\", label: \"Beta\" },\n     { name: \"Radio\", id: \"badge-radio\", tile: \"bg-[#ff375f]\", badge: \"bg-white text-[oklch(20.5%_0_0)]\", dot: \"bg-[#ff375f]\", label: \"Live\" },\n     { name: \"Studio\", id: \"badge-studio\", tile: \"bg-[#0a84ff]\", badge: \"bg-[oklch(82.8%_0.189_84.429)] text-[oklch(20.5%_0_0)]\", dot: \"bg-white\", label: \"Pro\" }\n   ] %>\n<% plans = [\n     { name: \"Starter\", price: \"$0\", note: \"One project, community support\" },\n     { name: \"Team\", price: \"$24\", note: \"Unlimited projects, shared library\", badge: \"Popular\" },\n     { name: \"Scale\", price: \"$96\", note: \"Audit log, SSO and priority support\" }\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col gap-4\">\n  <div class=\"flex items-center justify-center rounded-xl bg-muted px-6 py-12\">\n    <div id=\"badge-card\" class=\"relative w-full max-w-xs rounded-[28px] border border-foreground/15 p-6 dark:border-foreground/20\">\n      <p class=\"font-semibold text-2xl text-foreground tracking-tight\">Kasım</p>\n      <p class=\"mt-2 text-muted-foreground text-sm leading-relaxed\">Sliders, switches and checkboxes, now in liquid glass.</p>\n      <%= liquid_glass_badge(id: \"badge-new\", class: \"absolute -top-2.5 -right-2.5 bg-[oklch(64.6%_0.222_41.116)] text-white\") { \"New\" } %>\n    </div>\n  </div>\n  <div class=\"flex flex-wrap items-start justify-center gap-10 rounded-xl bg-muted px-6 py-8\">\n    <% apps.each do |app| %>\n      <div class=\"flex flex-col items-center gap-3\">\n        <div class=\"<%= class_names(\"relative size-28 rounded-[30px]\", app[:tile]) %>\">\n          <%= liquid_glass_badge(id: app[:id], dot_class: app[:dot], class: \"absolute -top-2 -right-3 #{app[:badge]}\") { app[:label] } %>\n        </div>\n        <p class=\"font-medium text-foreground text-sm\"><%= app[:name] %></p>\n      </div>\n    <% end %>\n  </div>\n  <div class=\"flex justify-center rounded-xl bg-muted px-6 py-8\">\n    <ul class=\"flex w-full max-w-md flex-col gap-2\">\n      <% plans.each do |plan| %>\n        <li class=\"relative flex items-center gap-4 rounded-2xl bg-card px-5 py-4\">\n          <span class=\"min-w-0 flex-1\">\n            <span class=\"flex items-center gap-2.5\">\n              <span class=\"font-semibold text-[17px] text-foreground tracking-tight\"><%= plan[:name] %></span>\n              <% if plan[:badge] %>\n                <%= liquid_glass_badge(id: \"badge-popular\", dot_class: \"bg-[#c4b5fd]\", class: \"w-[72px] bg-[oklch(54.1%_0.281_293.009)] text-white\") { plan[:badge] } %>\n              <% end %>\n            </span>\n            <span class=\"mt-0.5 block text-muted-foreground text-sm\"><%= plan[:note] %></span>\n          </span>\n          <span class=\"font-semibold text-foreground text-xl tabular-nums tracking-tight\"><%= plan[:price] %></span>\n        </li>\n      <% end %>\n    </ul>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_badge",
+      "options": [
+        {
+          "name": "dot_class",
+          "type": "string",
+          "description": "The separator's colour, as a bg-* class (the word's colour when unset)."
+        },
+        {
+          "name": "speed",
+          "type": "float",
+          "default": 0.4,
+          "description": "How many times the word passes each second at rest."
+        },
+        {
+          "name": "tint",
+          "type": "float",
+          "default": 0.82,
+          "description": "How much of the badge's colour covers what lies behind it, 0 to 1. At 0.6 or less the glass counts as clear and its rim mirrors the page around it."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The word is the content block, one short word: liquid_glass_badge { \"New\" }.",
+        "Colour it with classes: a bg-* class is the glass, a text-* class the word; dot_class: is the separator's bg-*.",
+        "Place it with a position class on a positioned parent (relative): hovering that parent speeds the flow.",
+        "One per view: the word moves, so it never carries a count or a status that must be read at a glance."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_badge/component.html.erb",
+      "target": "app/components/community/liquid_glass_badge/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_badge/component.rb",
+      "target": "app/components/community/liquid_glass_badge/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_badge/preview.rb",
+      "target": "app/components/community/liquid_glass_badge/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_badge/style.rb",
+      "target": "app/components/community/liquid_glass_badge/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_badge_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_badge_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_badge(class: \"absolute -top-2.5 -right-2.5\") { \"New\" } inside a positioned parent (a card with relative): a pill 64 by 22 px with the word flowing through it, New, New, New, a small square between each. It is one short word (New, Beta, Live), one per view: the word moves, so it never carries a count or a status that must be read at a glance. Its colour is its own classes: a bg-* class is the glass (the theme's primary when unset) and a text-* class the word; dot_class: takes a bg-* class for the square (the word's colour when unset), and a w-* class widens it for a longer word (w-24). Without a position class it sits in the line beside a label. tint: (0 to 1, 0.82 when unset) is how much of the badge's colour covers what lies behind it: lower it over a colourful backdrop and the backdrop shows in the glass, softly blurred; at 0.6 or less its rim also mirrors the page around it. speed: is how many times the word passes each second at rest (0.4 when unset). Hovering the badge's positioned parent with a mouse speeds the flow up to 3.5 times and back when the pointer leaves, so give the row or the card it belongs to relative. The server renders the badge in its colour with the word moving through it as a CSS marquee, its edges faded, and a screen reader reads the word once. In a browser with WebGL2 the controller draws the glass with the engine of liquid-glass-liquid-glass (see its docs for the importmap pin that keeps the engine off pages without glass): once its first frame is drawn the badge carries data-liquid-glass-ready and the marquee gives way to the glass. Reduced motion (the page's data-motion, else the visitor's setting) holds the word still and centred, with the glass or without it. Includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_badge_controller.js."
+}

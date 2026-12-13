@@ -1,0 +1,65 @@
+/* liquid-glass-dropdown-menu - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassDropdownMenu (glass-dropdown-menu.tsx, and
+   glass-popup.tsx's surface without the glass; MIT, Copyright (c) 2026 Bilal
+   Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. */
+@property --community-liquid-glass-dropdown-menu-exit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+/* The list's pane before the glass draws, which stays without WebGL2: the
+   card's soft shadow under the frosted fill (its classes), without Poetry's
+   own frosted layer. */
+.liquid-glass-dropdown-menu-content {
+  box-shadow: 0 20px 48px oklch(0 0 0 / .105), 0 3px 10px oklch(0 0 0 / .045);
+}
+.dark .liquid-glass-dropdown-menu-content {
+  box-shadow: 0 22px 55px oklch(0 0 0 / .34);
+}
+.liquid-glass-dropdown-menu-content::before {
+  content: none;
+}
+/* The glass draws the pane: no fill, hairline, shadow or blur of its own,
+   and no animation of Poetry's (the glass is the motion). */
+.liquid-glass-dropdown-menu-content[data-liquid-glass-popup]:not([data-liquid-glass-off]) {
+  background: transparent;
+  border-width: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none !important;
+}
+/* Without the glass the list fades in and out, as the original's does. */
+.liquid-glass-dropdown-menu-content:not([data-liquid-glass-popup]) [data-liquid-glass-list] {
+  transition: opacity .16s ease;
+}
+.liquid-glass-dropdown-menu-content:not([data-liquid-glass-popup]):is([data-starting-style], [data-ending-style]) [data-liquid-glass-list] {
+  opacity: 0;
+}
+/* Poetry's menu hides its content once the content's own exit has finished.
+   Closing, the content runs a transition of its own: as long as the list's
+   fade, and with the glass long enough for any exit, which the controller
+   finishes the moment the glass is back inside the button. */
+.liquid-glass-dropdown-menu-content[data-ending-style] {
+  --community-liquid-glass-dropdown-menu-exit: 1;
+  transition: --community-liquid-glass-dropdown-menu-exit .16s linear;
+}
+.liquid-glass-dropdown-menu-content[data-liquid-glass-popup]:not([data-liquid-glass-off])[data-ending-style] {
+  transition-duration: 60s;
+}
+/* Poetry's button lays its content out through a label span that is
+   display: contents and takes no translate, scale or filter: the sway and
+   the light the popup writes on the button reach the item's label inside
+   it, which inherits the button's gap. */
+[data-slot="label"]:has(> [data-slot="liquid-glass-dropdown-menu-label"]) {
+  gap: inherit;
+}
+[data-liquid-glass-anchor] > [data-slot="label"] > [data-slot="liquid-glass-dropdown-menu-label"] {
+  translate: 0 var(--liquid-glass-sway-y, 0px);
+  scale: var(--liquid-glass-sway-sx, 1) var(--liquid-glass-sway-sy, 1);
+  filter: var(--liquid-glass-lit, none);
+}
+[data-liquid-glass-anchor][data-liquid-glass-morphing] > [data-slot="label"] > [data-slot="liquid-glass-dropdown-menu-label"] {
+  filter: var(--liquid-glass-lit,) blur(var(--liquid-glass-label-blur, 0px)) opacity(var(--liquid-glass-label, 1));
+}
+

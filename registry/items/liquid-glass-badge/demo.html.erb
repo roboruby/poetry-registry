@@ -1,0 +1,55 @@
+<%# Three of the original's examples. First its demo: a plain card with one orange badge on its
+    corner; hover the card and the word flows faster. The original writes this month's name in
+    Turkish, from the clock; the demo holds the original's own server-rendered word, "Kasım", so
+    it reads the same on every load. Then "Your colours": a badge on the corner of each of three
+    app tiles, in colours of its own, each sped up by its own tile. Then "Inline, next to a
+    label": the badge with no position class, in the line beside a plan's name. The colours are
+    the original's sample colours as arbitrary values; the stages are bg-muted and tighter than
+    the original's, so every badge is in the first window, where the glass draws. %>
+<% apps = [
+     { name: "Notes", id: "badge-notes", tile: "bg-[#ffd60a]", badge: "bg-[oklch(20.5%_0_0)] text-white", dot: "bg-[#ffd60a]", label: "Beta" },
+     { name: "Radio", id: "badge-radio", tile: "bg-[#ff375f]", badge: "bg-white text-[oklch(20.5%_0_0)]", dot: "bg-[#ff375f]", label: "Live" },
+     { name: "Studio", id: "badge-studio", tile: "bg-[#0a84ff]", badge: "bg-[oklch(82.8%_0.189_84.429)] text-[oklch(20.5%_0_0)]", dot: "bg-white", label: "Pro" }
+   ] %>
+<% plans = [
+     { name: "Starter", price: "$0", note: "One project, community support" },
+     { name: "Team", price: "$24", note: "Unlimited projects, shared library", badge: "Popular" },
+     { name: "Scale", price: "$96", note: "Audit log, SSO and priority support" }
+   ] %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <div class="flex items-center justify-center rounded-xl bg-muted px-6 py-12">
+    <div id="badge-card" class="relative w-full max-w-xs rounded-[28px] border border-foreground/15 p-6 dark:border-foreground/20">
+      <p class="font-semibold text-2xl text-foreground tracking-tight">Kasım</p>
+      <p class="mt-2 text-muted-foreground text-sm leading-relaxed">Sliders, switches and checkboxes, now in liquid glass.</p>
+      <%= liquid_glass_badge(id: "badge-new", class: "absolute -top-2.5 -right-2.5 bg-[oklch(64.6%_0.222_41.116)] text-white") { "New" } %>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-start justify-center gap-10 rounded-xl bg-muted px-6 py-8">
+    <% apps.each do |app| %>
+      <div class="flex flex-col items-center gap-3">
+        <div class="<%= class_names("relative size-28 rounded-[30px]", app[:tile]) %>">
+          <%= liquid_glass_badge(id: app[:id], dot_class: app[:dot], class: "absolute -top-2 -right-3 #{app[:badge]}") { app[:label] } %>
+        </div>
+        <p class="font-medium text-foreground text-sm"><%= app[:name] %></p>
+      </div>
+    <% end %>
+  </div>
+  <div class="flex justify-center rounded-xl bg-muted px-6 py-8">
+    <ul class="flex w-full max-w-md flex-col gap-2">
+      <% plans.each do |plan| %>
+        <li class="relative flex items-center gap-4 rounded-2xl bg-card px-5 py-4">
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-2.5">
+              <span class="font-semibold text-[17px] text-foreground tracking-tight"><%= plan[:name] %></span>
+              <% if plan[:badge] %>
+                <%= liquid_glass_badge(id: "badge-popular", dot_class: "bg-[#c4b5fd]", class: "w-[72px] bg-[oklch(54.1%_0.281_293.009)] text-white") { plan[:badge] } %>
+              <% end %>
+            </span>
+            <span class="mt-0.5 block text-muted-foreground text-sm"><%= plan[:note] %></span>
+          </span>
+          <span class="font-semibold text-foreground text-xl tabular-nums tracking-tight"><%= plan[:price] %></span>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>

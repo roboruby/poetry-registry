@@ -1,0 +1,137 @@
+name: liquid-glass-menu
+type: registry:component
+title: Glass menu
+description: "A menu its button grows into: the button's own liquid glass is thrown towards the menu, below, above or beside it, swells into it and settles, with checkbox and radio items, groups, shortcuts and submenus of the same glass."
+traits:
+  - glass
+registryDependencies:
+  - liquid-glass-liquid-glass
+  - liquid-glass-card
+docs: >-
+  Render liquid_glass_menu with a block: menu.with_trigger { "View" } is
+  the button, a 48 px pill of clear glass (with_trigger(label: "More",
+  class: "w-12 px-0") makes it round for a single icon and names it), and
+  every row of Poetry's dropdown menu goes into the menu: with_item
+  (variant: :destructive, disabled:, href:, shortcut: "⌘R", which shows the
+  keys at the row's end), with_separator, with_label, with_checkbox_item
+  (checked:), with_radio_group(value:) with its with_radio_item(value:),
+  with_group (a set of rows named by the with_label inside it), and with_sub
+  (its with_trigger is the row that opens it, then its own rows; a submenu
+  is a liquid-glass-card of the same glass, beside its row). Checkbox and
+  radio items keep the menu open, as the original's do (close_on_select:
+  true closes it). Pressed, the button's outline is thrown towards the
+  menu, swells into it, lands a little past it and settles, the button's
+  label goes and the rows come into focus under the glass; closing, it
+  shrinks back into the button. side: (:bottom, :top, :left, :right) and
+  align: (:start by default, :center, :end) say where the menu lies, and it
+  flips when there is no room; side_offset: is the gap (8 px). tempo: :quick
+  opens it in 250 ms and closes it in 200. modal:, disabled: and
+  content_class: (min-w-56 widens it) are Poetry's dropdown menu's. Poetry
+  owns the behaviour: arrows, Home and End, typeahead, Enter and Space,
+  ArrowRight to open a submenu and ArrowLeft to close it, and Escape,
+  which closes the menu and returns focus to the button. With reduced
+  motion it opens and closes at once. The server renders the finished
+  menu: a translucent pill and a frosted pane, the look that stays without
+  WebGL2. The glass is clear, so put something behind the button for it to
+  bend. A button group grows into the menu as a whole:
+  with_trigger(compose: true) { |wiring| ... } renders your own control as
+  the trigger with the menu's wiring, and the element whose glass should
+  grow carries data: { community__liquid_glass_menu_target: "anchor" }.
+  Builds on liquid-glass-liquid-glass, whose glass_popup.js draws it (see
+  its docs for the importmap pin that keeps the engine off pages without
+  glass), and on liquid-glass-card, which each submenu wears; includes a
+  Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_menu_controller.js
+  that plays the popup's grow on Poetry's open state and dresses each
+  submenu in the card.
+css: |
+  /* Adapted from Liquid Glass's GlassMenu (glass-menu.tsx, and glass-popup.tsx's
+     surface without the glass; MIT, Copyright (c) 2026 Bilal Abdullah Gürşen),
+     https://github.com/bilalgursen/liquid-glass. */
+  @property --community-liquid-glass-menu-exit {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+  /* The menu's pane before the glass draws, which stays without WebGL2: the
+     card's soft shadow under the frosted fill (its classes), without Poetry's
+     own frosted layer. */
+  .liquid-glass-menu-content {
+    box-shadow: 0 20px 48px oklch(0 0 0 / .105), 0 3px 10px oklch(0 0 0 / .045);
+  }
+  .dark .liquid-glass-menu-content {
+    box-shadow: 0 22px 55px oklch(0 0 0 / .34);
+  }
+  .liquid-glass-menu-content::before {
+    content: none;
+  }
+  /* The glass draws the pane: no fill, hairline, shadow or blur of its own,
+     and no animation of Poetry's (the glass is the motion). */
+  .liquid-glass-menu-content[data-liquid-glass-popup]:not([data-liquid-glass-off]) {
+    background: transparent;
+    border-width: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: none !important;
+  }
+  /* Without the glass the list fades in and out. */
+  .liquid-glass-menu-content:not([data-liquid-glass-popup]) [data-liquid-glass-list] {
+    transition: opacity .16s ease;
+  }
+  .liquid-glass-menu-content:not([data-liquid-glass-popup]):is([data-starting-style], [data-ending-style]) [data-liquid-glass-list] {
+    opacity: 0;
+  }
+  /* Poetry's menu hides its content once the content's own exit has finished.
+     Closing, the content runs a transition of its own: as long as the list's
+     fade, and with the glass long enough for any exit, which the controller
+     finishes the moment the glass is back inside the button. */
+  .liquid-glass-menu-content[data-ending-style] {
+    --community-liquid-glass-menu-exit: 1;
+    transition: --community-liquid-glass-menu-exit .16s linear;
+  }
+  .liquid-glass-menu-content[data-liquid-glass-popup]:not([data-liquid-glass-off])[data-ending-style] {
+    transition-duration: 60s;
+  }
+  /* Poetry's button lays its content out through a label span that is
+     display: contents and takes no translate, scale or filter: the sway the
+     popup writes on the button, and the label going as the glass leaves it,
+     reach the item's label inside it, which inherits the button's gap. */
+  [data-slot="label"]:has(> [data-slot="liquid-glass-menu-label"]) {
+    gap: inherit;
+  }
+  [data-liquid-glass-anchor] > [data-slot="label"] > [data-slot="liquid-glass-menu-label"] {
+    translate: 0 var(--liquid-glass-sway-y, 0px);
+    scale: var(--liquid-glass-sway-sx, 1) var(--liquid-glass-sway-sy, 1);
+    filter: var(--liquid-glass-lit, none);
+  }
+  [data-liquid-glass-anchor][data-liquid-glass-morphing] > [data-slot="label"] > [data-slot="liquid-glass-menu-label"] {
+    filter: var(--liquid-glass-lit,) blur(var(--liquid-glass-label-blur, 0px)) opacity(var(--liquid-glass-label, 1));
+  }
+  /* A checkbox's or a radio's mark at the end of its row, as the original
+     places it, where Poetry's lies at its start. */
+  :is(.liquid-glass-menu-content, .liquid-glass-menu-sub-content) .liquid-glass-menu-choice > [data-slot$="-item-indicator"] {
+    position: static;
+    order: 1;
+    width: auto;
+    height: auto;
+    margin-inline-start: auto;
+    padding-inline-start: 1rem;
+  }
+  /* A row's keys, quiet at its end. */
+  :is(.liquid-glass-menu-content, .liquid-glass-menu-sub-content) [data-slot$="-shortcut"] {
+    padding-inline-start: 1.5rem;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: .025em;
+    color: currentColor;
+    opacity: .5;
+  }
+source:
+  registry: "@liquid-glass"
+  item: menu
+  url: https://liquid-glass-interface.pages.dev/r/menu.json
+  sha256: f68d97bc26a2ee0dbf83132fd45d1144c144587a03cd24859a41e93f11e643f6
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

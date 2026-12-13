@@ -1,0 +1,95 @@
+name: liquid-glass-button-group
+type: registry:component
+title: Glass button group
+description: "Related actions in one body of liquid glass, side by side or stacked, with separators and text: point at any of them and the whole body swells; a toolbar with one Tab stop and the arrow keys between its items."
+traits:
+  - glass
+registryDependencies:
+  - liquid-glass-liquid-glass
+  - liquid-glass-button
+demoDependencies:
+  - liquid-glass-menu
+docs: >-
+  Render liquid_glass_button_group(label: "Message") do |group| ... end:
+  the block is given the group, and <%= group.item { "Archive" } %>,
+  <%= group.separator %>, <%= group.text { "main" } %> and
+  <%= group.group do |inner| ... end %> (a nested group) render where they
+  are written. The group is one body of glass, tinted white unless class:
+  brings its own background (class: "bg-primary text-primary-foreground");
+  material: :clear bends the page behind it and tint: (0 to 1) is how much
+  of the page's colour covers it. A group that holds groups draws no glass
+  and only spaces them, so some actions share a body and some stand apart.
+  size: is :sm, :md (the default) or :lg (items 28, 32 or 40 px tall),
+  orientation: :vertical stacks the items and turns the separators, and a
+  rounded-* class gives other corners. The outermost group is a toolbar
+  (name it with label:): one Tab stop, the arrow keys move between the
+  items (up and down when stacked), Home and End reach the ends, loop:
+  false stops them wrapping, and the groups in it are its groups.
+  group.item takes icon: (a Lucide icon before its label, icon_position:
+  :end after it), label: (the name of an icon alone), disabled: (it stays
+  reachable with the arrow keys and does nothing when pressed; disabled:
+  on a group does it to every item in it), href: (a link), type:, and any
+  other keyword (id:, data:, aria:). reveal: "Back" on an icon item shows
+  its word beside the icon under the pointer or the keyboard's focus (and
+  names it): the body grows with it in 320 ms and the bodies beside it
+  follow; a finger's word stays a moment after it lifts, and a class such
+  as @min-[440px]:[--liquid-glass-open:1] keeps the word shown where there
+  is room. tempo: :quick makes a label or an icon that changes come in
+  over 250 ms instead of about 400. A liquid-glass-menu opens out of a
+  group: in menu.with_trigger(compose: true) do |wiring| ... end, write
+  bar.group(popup: true, data: { community__liquid_glass_menu_target:
+  "anchor" }) with one item given the wiring (dots.item(icon: :ellipsis,
+  label: "More", **wiring)); the menu's glass grows out of the whole body
+  and runs back into it. The server renders the finished group, a white
+  or coloured pill (clear glass translucent); once the glass's first frame
+  is drawn the glass takes over, and without WebGL2 that look stays.
+  Builds on liquid-glass-liquid-glass, whose controller draws the glass
+  (see its docs for the importmap pin that keeps the engine off pages
+  without glass), on liquid-glass-button, whose controller brings in a
+  changed label or icon, and on Poetry's roving focus; includes a
+  Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_button_group_controller.js
+  that shows the words and refuses disabled items.
+css: |
+  /* Adapted from Liquid Glass's GlassButtonGroupItem and GlassReveal
+     (glass-button-group.tsx, glass-layer.tsx; MIT, Copyright (c) 2026 Bilal
+     Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. An icon
+     item that shows its word is square at rest; open (data-revealed, or
+     --liquid-glass-open: 1 from the page), its padding and its word open
+     together over 320 ms that begin as gently as they end. Until the
+     controller has measured the word it is capped by a long width. */
+  .liquid-glass-button-group-reveal {
+    --community-liquid-glass-button-group-open: max(var(--liquid-glass-open, 0), 0);
+    padding-inline: calc(var(--community-liquid-glass-button-group-pad, 14px) * var(--community-liquid-glass-button-group-open));
+    transition: padding-inline 320ms cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  .liquid-glass-button-group-reveal[data-revealed] {
+    --community-liquid-glass-button-group-open: 1;
+  }
+  [data-slot="liquid-glass-button-group-word"] {
+    display: block;
+    overflow: hidden;
+    interpolate-size: numeric-only;
+    max-width: calc(999px * var(--community-liquid-glass-button-group-open, 0));
+    opacity: var(--community-liquid-glass-button-group-open, 0);
+    transition: max-width 320ms cubic-bezier(0.4, 0, 0.6, 1), opacity 320ms cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  [data-slot="liquid-glass-button-group-word"][data-measured] {
+    max-width: calc(var(--community-liquid-glass-button-group-word, 999px) * var(--community-liquid-glass-button-group-open, 0));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :is(.liquid-glass-button-group-reveal, [data-slot="liquid-glass-button-group-word"]) {
+      transition-property: none;
+    }
+  }
+  :root[data-motion="reduce"] :is(.liquid-glass-button-group-reveal, [data-slot="liquid-glass-button-group-word"]) {
+    transition-property: none;
+  }
+source:
+  registry: "@liquid-glass"
+  item: button-group
+  url: https://liquid-glass-interface.pages.dev/r/button-group.json
+  sha256: 9b2b1bed694ef9a9a6e237ec320b0820f331b68a023ab6cbf5d7ebc51d15c7dd
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

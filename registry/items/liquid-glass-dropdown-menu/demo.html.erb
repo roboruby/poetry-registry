@@ -1,0 +1,34 @@
+<%# The original's two menus over its fading grid (13 by 7 cells of 40 px hairlines, faded by
+    the original's own opacities, centred behind the button so the bend shows): Options unfolds
+    into its menu, which settles around it; Actions swells its list out on a neck. The stages are
+    shorter than the original's 384 px so both buttons sit in the first window. %>
+<% grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],
+     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],
+     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]
+   ] %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <% [ [ :center, "Options", "menu-over" ], [ nil, "Actions", "menu-stretch" ] ].each do |over, name, id| %>
+    <div class="relative flex items-center justify-center overflow-hidden rounded-xl bg-muted px-6 py-4">
+      <div class="relative isolate flex h-80 w-full max-w-xl items-center justify-center">
+        <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+          <% (grid + grid.first(3).reverse).flatten.each do |faded| %>
+            <%= tag.span(class: [ "relative size-10", faded ]) do %>
+              <span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span>
+              <span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span>
+            <% end %>
+          <% end %>
+        </div>
+        <%= liquid_glass_dropdown_menu(id: id, over: over) do |menu| %>
+          <% menu.with_trigger(class: "h-12 px-6 text-[15px]") do %><%= name %><%= poetry_icon(name: :"chevron-down", class: "opacity-60") %><% end %>
+          <% menu.with_item do %><%= poetry_icon(name: :pencil) %>Rename<% end %>
+          <% menu.with_item do %><%= poetry_icon(name: :copy) %>Duplicate<% end %>
+          <% menu.with_item do %><%= poetry_icon(name: :"share-2") %>Share<% end %>
+          <% menu.with_separator %>
+          <% menu.with_item(variant: :destructive) do %><%= poetry_icon(name: :"trash-2") %>Delete<% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

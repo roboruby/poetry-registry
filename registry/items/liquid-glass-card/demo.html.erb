@@ -1,0 +1,80 @@
+<%# The original's first example: two rows of colour slide behind two cards, which are live because
+    what is behind them moves; where the two do not fit side by side (a phone) only the first shows.
+    Then the options that example does not use, over a still wallpaper, so those cards need no live:
+    the default, clearer glass (blur: 0, tint: 0.3) and tinted glass. The stages are tighter than the
+    original's so the glass is all in the first window: it draws only once it is in view. The weather
+    and the day are fixed text. %>
+<% colours = [ "bg-[#0a84ff]", "bg-[#ff6b3d]", "bg-[#30d158]", "bg-[#ff375f]", "bg-[#ffd60a]", "bg-[#bf5af2]" ] %>
+<% rows = [ { shift: 0, duration: "[--liquid-glass-card-row-duration:40s]", reverse: false }, { shift: 3, duration: "[--liquid-glass-card-row-duration:48s]", reverse: true } ] %>
+<% events = [ { title: "Design review", note: "10:00 · Studio", colour: "bg-[#0a84ff]" },
+              { title: "Team standup", note: "14:30 · Room 4", colour: "bg-[#ff6b3d]" } ] %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <div class="@container relative flex w-full items-center justify-center gap-5 overflow-hidden rounded-xl bg-muted py-12">
+    <div aria-hidden="true" data-liquid-glass-card-fade class="absolute inset-0 flex flex-col justify-center gap-3 overflow-hidden">
+      <% rows.each do |row| %>
+        <%= tag.div(class: [ "flex w-max", row[:duration] ], data: { liquid_glass_card_row: "", reverse: (row[:reverse] || nil) }.compact) do %>
+          <% 2.times do %>
+            <div class="flex gap-3 pr-3">
+              <% (colours + colours).each_index do |index| %>
+                <%= tag.span(class: [ "h-12 w-24 shrink-0 rounded-full", colours[(index + row[:shift]) % colours.size] ]) %>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%= liquid_glass_card(id: "glass-card-weather", live: true, class: "flex size-44 flex-col justify-between p-4") do %>
+      <div>
+        <p class="flex items-center gap-1 text-[13px] font-semibold">
+          Istanbul
+          <%= poetry_icon(name: :navigation, class: "size-2.5 fill-current") %>
+        </p>
+        <p class="mt-0.5 text-[44px] leading-none font-light tracking-[-0.04em]">16°</p>
+      </div>
+      <div class="text-[12px] leading-snug font-semibold">
+        <%= poetry_icon(name: :cloud, class: "mb-1 size-4 fill-current") %>
+        <p>Cloudy</p>
+        <p class="opacity-60">H:19° L:15°</p>
+      </div>
+    <% end %>
+
+    <%= liquid_glass_card(id: "glass-card-day", live: true, class: "hidden h-44 w-64 flex-col justify-between p-5 @min-[452px]:flex") do %>
+      <div class="flex items-baseline justify-between">
+        <p class="text-[14px] font-semibold">Wednesday</p>
+        <p class="text-[34px] leading-none font-semibold tracking-[-0.05em] tabular-nums">14</p>
+      </div>
+      <ul class="flex flex-col gap-2">
+        <% events.each do |event| %>
+          <li class="flex items-stretch gap-2.5">
+            <%= tag.span(class: [ "w-1 shrink-0 rounded-full", event[:colour] ]) %>
+            <span>
+              <span class="block text-[13px] leading-tight font-semibold"><%= event[:title] %></span>
+              <span class="block text-[11px] font-medium opacity-60"><%= event[:note] %></span>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+
+  <div data-liquid-glass-card-wallpaper class="relative flex w-full min-w-0 flex-wrap items-center justify-center gap-4 overflow-hidden rounded-xl px-4 py-8">
+    <div aria-hidden="true" class="absolute inset-0">
+      <span class="absolute -top-10 left-[8%] size-32 rounded-full bg-[#ffd60a]"></span>
+      <span class="absolute top-[30%] right-[6%] size-40 rounded-full bg-[#30d158]"></span>
+      <span class="absolute -bottom-12 left-[40%] size-36 rounded-full bg-white"></span>
+    </div>
+    <%= liquid_glass_card(id: "glass-card-still", role: "group", aria: { label: "Frosted glass" }, class: "relative flex h-28 w-40 flex-col justify-between p-4") do %>
+      <p class="text-[13px] font-semibold">Frosted</p>
+      <p class="text-[11px] font-medium opacity-60">The default glass</p>
+    <% end %>
+    <%= liquid_glass_card(id: "glass-card-clear", blur: 0, tint: 0.3, class: "relative flex h-28 w-40 flex-col justify-between p-4") do %>
+      <p class="text-[13px] font-semibold">Clearer</p>
+      <p class="text-[11px] font-medium opacity-60">blur: 0, tint: 0.3</p>
+    <% end %>
+    <%= liquid_glass_card(id: "glass-card-tinted", material: :tinted, class: "relative flex h-28 w-40 flex-col justify-between bg-primary p-4 text-primary-foreground") do %>
+      <p class="text-[13px] font-semibold">Tinted</p>
+      <p class="text-[11px] font-medium opacity-60">material: :tinted</p>
+    <% end %>
+  </div>
+</div>

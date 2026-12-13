@@ -1,0 +1,53 @@
+<%# The original's first two examples of a pane over the page. Rename Board: the trigger, a glass
+    button, opens a pane with a form; focus lands in the field with the name selected, Enter or Save
+    submits the form, which closes the pane, and Escape, Cancel or a press outside closes it too.
+    Empty the trash?: an alert dialog with an icon over its title and a checkbox, which a press
+    outside does not close and whose focus starts on Cancel. Behind each trigger, a fine grid on the
+    page's own colour, every cell drawing its own top and left line, fainter towards the edge. %>
+<% fades = %w[opacity-0 opacity-5 opacity-10 opacity-15 opacity-20 opacity-25 opacity-30 opacity-35 opacity-40 opacity-45
+              opacity-50 opacity-55 opacity-60 opacity-65 opacity-70 opacity-75 opacity-80 opacity-85 opacity-90 opacity-95 opacity-100] %>
+<% columns = 13 %>
+<% rows = 7 %>
+<% fade = lambda do |column, row|
+     distance = Math.hypot((column - ((columns - 1) / 2.0)) / (columns / 2.0), (row - ((rows - 1) / 2.0)) / (rows / 2.0))
+     fades[(((1 - distance) / 0.45).clamp(0, 1) * 20).round]
+   end %>
+<% grid = capture do %>
+  <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+    <% (columns * rows).times do |index| %>
+      <%= tag.span(class: [ "relative size-10", fade.call(index % columns, index / columns) ]) do %><span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span><span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span><% end %>
+    <% end %>
+  </div>
+<% end %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <div class="relative isolate flex h-[22rem] w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted">
+    <%= grid %>
+    <%= liquid_glass_dialog(id: "glass-dialog-rename") do |dialog| %>
+      <% dialog.with_trigger(size: :lg, icon: :pencil, icon_position: :start) { "Spring launch" } %>
+      <% dialog.with_title { "Rename Board" } %>
+      <% dialog.with_description { "Everyone on the team will see the new name." } %>
+      <form method="dialog" id="glass-dialog-rename-form" class="flex flex-col">
+        <%= poetry_input(name: "name", value: "Spring launch", required: true, autocomplete: "off", aria: { label: "Board name" },
+                         class: "-mx-2 h-12 w-auto rounded-full border-0 bg-current/8 px-5 text-[15px] shadow-none placeholder:opacity-50 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring") %>
+      </form>
+      <% dialog.with_close { "Cancel" } %>
+      <% dialog.with_close(variant: :solid, submit: "glass-dialog-rename-form", value: "save") { "Save" } %>
+    <% end %>
+  </div>
+
+  <div class="relative isolate flex h-[22rem] w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted">
+    <%= grid %>
+    <%= liquid_glass_dialog(alert: true, id: "glass-dialog-trash") do |dialog| %>
+      <% dialog.with_trigger(size: :lg, icon: :trash, icon_position: :start) { "Empty Trash" } %>
+      <% dialog.with_icon { poetry_icon(name: :trash) } %>
+      <% dialog.with_title { "Empty the trash?" } %>
+      <% dialog.with_description { "Three boards will be deleted for good. You can’t undo this." } %>
+      <%# The box sits on the label's line and close to it: 2 px down, 8 px from the words. %>
+      <div class="flex [&_[data-slot=liquid-glass-checkbox-box]]:translate-y-0.5">
+        <%= liquid_glass_checkbox(name: "dont_ask_again", label: "Don’t ask again", size: :sm, checked: false, class: "gap-2") %>
+      </div>
+      <% dialog.with_close { "Cancel" } %>
+      <% dialog.with_close(variant: :solid, value: "confirm") { "Empty Trash" } %>
+    <% end %>
+  </div>
+</div>

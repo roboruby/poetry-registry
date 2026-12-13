@@ -1,0 +1,82 @@
+name: liquid-glass-card
+type: registry:component
+title: Glass card
+description: "A card of frosted liquid glass that holds your content while its rim bends what lies behind it."
+traits:
+  - glass
+registryDependencies:
+  - liquid-glass-liquid-glass
+docs: >-
+  Render liquid_glass_card(class: "w-64 p-5") { ... }: a div of clear glass
+  that holds its content. Its face frosts and tints what lies behind it and
+  its rim pulls that towards the centre, so over colour, imagery or motion
+  the text stays readable; on a flat background there is nothing to bend,
+  and long text or forms belong on a plain card. The options are the
+  original's props, and only those: material: (:clear, the default, bends
+  what is behind; :tinted is painted in the card's own bg-* class, as
+  class: "bg-primary text-primary-foreground"), tint: (0 to 1, how much tint
+  covers the backdrop; 0.85 of white on a light page and 0.62 of a dark grey
+  on a dark one when unset, and given it applies to both), blur: (3 by
+  default, the frost in px like CSS blur(); 0 shows the backdrop sharp),
+  live: (repaint the backdrop every frame, for content that moves behind
+  the card; it then draws while on screen, so turn it on only then),
+  optics: (the original's GlassOptics, snake_case keys such as
+  border_alpha: and dark: { tint: }, merged over the card's own) and class:.
+  Size, padding and colour are classes, and its corners are rounded-[28px]
+  unless the class carries its own rounded-*. Any other attribute (role:,
+  aria: ...) goes to the div: name a card that stands for one thing with
+  role: "group" and aria: { label: "..." }. The card stays still under the
+  pointer. The server renders the finished card: a translucent fill, a 3 px
+  backdrop blur, a hairline in the dark scheme and a soft drop shadow, with
+  the text in the foreground colour. Once the glass's first frame is drawn
+  the card carries data-liquid-glass-ready and that look gives way to the
+  glass; clear glass also carries data-liquid-glass-tone (light or dark),
+  which the text follows. Without WebGL2 the CSS look stays. It builds on
+  liquid-glass-liquid-glass, which brings the engine and its controller;
+  see that item for the importmap line that keeps the engine off pages
+  without glass.
+css: |
+  /* The card's look before the glass draws (Adapted from Liquid Glass's GlassCard; MIT,
+     Copyright (c) 2026 Bilal Abdullah Gürşen, https://github.com/bilalgursen/liquid-glass):
+     its tint, light and dark, and its frost. A tint: or blur: of the card's own rides
+     on the card as these custom properties. */
+  [data-slot="liquid-glass-card"] {
+    --liquid-glass-card-tint: 85%;
+    --liquid-glass-card-tint-dark: 62%;
+    --liquid-glass-card-blur: 3px;
+  }
+  /* The demo's rows of colour slide by exactly one of their two identical halves, and stop
+     under reduced motion (Poetry's data-motion, then the visitor's setting). */
+  @keyframes community-liquid-glass-card-slide {
+    to { transform: translateX(-50%); }
+  }
+  [data-liquid-glass-card-row] {
+    animation: community-liquid-glass-card-slide var(--liquid-glass-card-row-duration, 40s) linear infinite;
+  }
+  [data-liquid-glass-card-row][data-reverse] {
+    animation-direction: reverse;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-liquid-glass-card-row] {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-liquid-glass-card-row] {
+    animation: none;
+  }
+  /* The rows fade in at both sides, clear at the edges and solid from 10% in. */
+  [data-liquid-glass-card-fade] {
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+  /* A still wallpaper of colour bands for the cards that need no live backdrop. */
+  [data-liquid-glass-card-wallpaper] {
+    background: linear-gradient(155deg, #0a84ff 0 24%, #5e5ce6 24% 46%, #bf5af2 46% 66%, #ff375f 66% 84%, #ff9f0a 84%);
+  }
+source:
+  registry: "@liquid-glass"
+  item: card
+  url: https://liquid-glass-interface.pages.dev/r/card.json
+  sha256: 9125017f7b6a0269fb1f31166418ccfabdbcdf61ec24e7971d73f6d6508324b5
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

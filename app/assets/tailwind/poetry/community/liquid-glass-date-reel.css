@@ -1,0 +1,79 @@
+/* liquid-glass-date-reel - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassDateReel (glass-date-reel.tsx; MIT, Copyright (c) 2026
+   Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. */
+/* The drum's rows at rest, as the controller draws them (20° a row on a drum of 3.36 rows of
+   36 px, narrowed by a perspective four radii away, faded by cos^1.5): the server renders each
+   row at its offset from the band, so the reels read before any script runs. The lens shows
+   its rows whole. */
+[data-liquid-glass-date-reel-row="-5"], [data-liquid-glass-date-reel-row="5"] { transform: scale(0); opacity: 0; }
+[data-liquid-glass-date-reel-row="-4"] { transform: translate3d(0px, -119.12px, 0px) scale(0.8288, 0.1439); opacity: 0.072; }
+[data-liquid-glass-date-reel-row="-3"] { transform: translate3d(0px, -104.75px, 0px) scale(0.8889, 0.4444); opacity: 0.354; }
+[data-liquid-glass-date-reel-row="-2"] { transform: translate3d(0px, -77.75px, 0px) scale(0.9447, 0.7237); opacity: 0.670; }
+[data-liquid-glass-date-reel-row="-1"] { transform: translate3d(0px, -41.37px, 0px) scale(0.9851, 0.9257); opacity: 0.911; }
+[data-liquid-glass-date-reel-row="0"] { transform: none; opacity: 1; }
+[data-liquid-glass-date-reel-row="1"] { transform: translate3d(0px, 41.37px, 0px) scale(0.9851, 0.9257); opacity: 0.911; }
+[data-liquid-glass-date-reel-row="2"] { transform: translate3d(0px, 77.75px, 0px) scale(0.9447, 0.7237); opacity: 0.670; }
+[data-liquid-glass-date-reel-row="3"] { transform: translate3d(0px, 104.75px, 0px) scale(0.8889, 0.4444); opacity: 0.354; }
+[data-liquid-glass-date-reel-row="4"] { transform: translate3d(0px, 119.12px, 0px) scale(0.8288, 0.1439); opacity: 0.072; }
+[data-slot="liquid-glass-date-reel-lens"] > [data-liquid-glass-date-reel-row]:not([data-liquid-glass-date-reel-row="-5"], [data-liquid-glass-date-reel-row="5"]) {
+  opacity: 1;
+}
+/* Poetry's field lies over the reels, out of sight: its segment row takes the reels' columns,
+   each segment covers its reel (a press, a drag and the wheel land on it) and keeps the focus
+   ring, which a press holds back until a key goes down; the literals between segments are
+   left out, as the reels stand side by side. */
+[data-slot="liquid-glass-date-reel"] {
+  & [data-slot$="-field-group"] {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    grid-template-columns: subgrid;
+    align-items: stretch;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* The native input stays out of sight; before the field's script runs it is the control,
+     and the band wears the focus ring while it has focus. */
+  & [data-slot$="-field-input"] {
+    @apply sr-only;
+  }
+  &:has([data-slot$="-field-input"]:focus-visible) [data-slot="liquid-glass-date-reel-band"] {
+    @apply ring-2 ring-ring;
+  }
+  & [data-slot="date-field-literal"] {
+    display: none;
+  }
+  & [data-slot="date-field-segment"] {
+    @apply rounded-xl;
+    position: relative;
+    z-index: 3;
+    contain: inline-size;
+    min-width: 0;
+    padding: 0;
+    color: transparent;
+    background: transparent;
+    caret-color: transparent;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+  }
+  & [data-slot="date-field-segment"]::selection {
+    background: transparent;
+    color: transparent;
+  }
+  & [data-slot="date-field-segment"]:focus-visible:not([data-liquid-glass-date-reel-pressed]) {
+    @apply ring-2 ring-ring;
+  }
+  &[data-dragging] [data-slot="date-field-segment"] {
+    cursor: grabbing;
+  }
+  &[data-disabled] [data-slot="date-field-segment"] {
+    cursor: default;
+  }
+}
+

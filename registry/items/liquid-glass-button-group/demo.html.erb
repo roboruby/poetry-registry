@@ -1,0 +1,95 @@
+<%# Three of the original's examples. First the message toolbar over its fading grid (13 by 7
+    cells of 40 px hairlines, centred behind the glass so the bend shows): Back stands apart in
+    its own dark body, Archive and Report share a white one (their words shown where the row has
+    room, icons that show their word where it has not), Snooze stands apart in clear glass, and
+    the three dots open a menu that grows out of their white body. Back and Snooze show their word
+    under the pointer or the keyboard's focus. Then tinted glass, a split button, text that is not
+    a button and the three sizes, and last the stacked zoom control of a map drawn in the theme's
+    flat colours, zoomed all the way in, so Zoom in is disabled. The stages are shorter than the
+    original's so every glass is in the first window: glass is drawn only once it is in view. %>
+<% grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],
+     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],
+     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]
+   ] %>
+<% shown = "@min-[440px]:[--liquid-glass-open:1]" %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <div class="relative flex min-w-0 items-center justify-center overflow-hidden rounded-xl bg-muted px-6 py-4">
+    <div class="@container relative isolate flex h-64 w-full max-w-xl items-center justify-center">
+      <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        <% (grid + grid.first(3).reverse).flatten.each do |faded| %>
+          <%= tag.span(class: [ "relative size-10", faded ]) do %>
+            <span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span>
+            <span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span>
+          <% end %>
+        <% end %>
+      </div>
+      <%= liquid_glass_button_group(id: "message-actions", label: "Message") do |bar| %>
+        <%= bar.group(id: "message-back", class: "dark bg-card text-card-foreground") do |back| %>
+          <%= back.item(id: "message-back-item", icon: :"arrow-left", reveal: "Back") %>
+        <% end %>
+        <%= bar.group(id: "message-file") do |file| %>
+          <%= file.item(id: "message-archive", icon: :archive, reveal: "Archive", class: shown) %>
+          <%= file.item(id: "message-report", icon: :flag, reveal: "Report", class: shown) %>
+        <% end %>
+        <%= bar.group(id: "message-later", material: :clear) do |later| %>
+          <%= later.item(id: "message-snooze", icon: :clock, reveal: "Snooze") %>
+        <% end %>
+        <%= liquid_glass_menu(align: :end) do |menu| %>
+          <% menu.with_trigger(compose: true) do |wiring| %>
+            <%= bar.group(id: "message-more", popup: true, data: { community__liquid_glass_menu_target: "anchor" }) do |more| %>
+              <%= more.item(icon: :ellipsis, label: "More", **wiring) %>
+            <% end %>
+          <% end %>
+          <% menu.with_item do %><%= poetry_icon(name: :"mail-open") %>Mark as read<% end %>
+          <% menu.with_item do %><%= poetry_icon(name: :tag) %>Add label<% end %>
+          <% menu.with_item do %><%= poetry_icon(name: :"bell-off") %>Mute thread<% end %>
+          <% menu.with_separator %>
+          <% menu.with_item(variant: :destructive) do %><%= poetry_icon(name: :"trash-2") %>Delete<% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+  <div class="flex min-w-0 flex-col items-center gap-6 rounded-xl bg-muted px-6 py-6">
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <%= liquid_glass_button_group(id: "follow", size: :lg, label: "Follow", class: "bg-info text-background") do |group| %>
+        <%= group.item { "Follow" } %>
+        <%= group.separator %>
+        <%= group.item(icon: :"chevron-down", label: "Follow options") %>
+      <% end %>
+      <%= liquid_glass_button_group(id: "branch", size: :lg, label: "Branch", class: "bg-primary text-primary-foreground") do |group| %>
+        <%= group.text(icon: :"git-branch") { "main" } %>
+        <%= group.separator %>
+        <%= group.item(icon: :copy) { "Copy" } %>
+      <% end %>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <% %i[sm md lg].each do |size| %>
+        <%= liquid_glass_button_group(id: "edit-#{size}", size: size, label: "Edit", class: "bg-success text-background") do |group| %>
+          <%= group.item { "Cut" } %>
+          <%= group.item { "Copy" } %>
+          <%= group.item { "Paste" } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+  <div class="relative isolate flex h-60 min-w-0 items-center justify-end overflow-hidden rounded-xl bg-muted pr-8">
+    <div aria-hidden="true" class="absolute inset-0 -z-10">
+      <span class="absolute top-0 right-0 h-24 w-56 bg-info/25"></span>
+      <span class="absolute right-24 bottom-0 h-28 w-40 bg-success/30"></span>
+      <span class="absolute top-6 left-8 h-20 w-40 rounded-xl bg-foreground/10"></span>
+      <span class="absolute bottom-6 left-8 h-24 w-28 rounded-xl bg-foreground/10"></span>
+      <span class="absolute bottom-6 left-44 h-24 w-24 rounded-xl bg-warning/30"></span>
+      <span class="absolute inset-x-0 top-28 h-5 bg-background"></span>
+      <span class="absolute inset-y-0 right-16 w-5 bg-background"></span>
+      <span class="absolute top-10 left-12 font-semibold text-muted-foreground text-sm">Zoom 5</span>
+    </div>
+    <%= liquid_glass_button_group(id: "map-zoom", label: "Map", orientation: :vertical, size: :lg) do |group| %>
+      <%= group.item(id: "map-zoom-in", icon: :plus, label: "Zoom in", class: "px-0", disabled: true) %>
+      <%= group.item(id: "map-zoom-out", icon: :minus, label: "Zoom out", class: "px-0") %>
+      <%= group.separator %>
+      <%= group.item(id: "map-locate", icon: :"locate-fixed", label: "My location", class: "px-0") %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,67 @@
+/* liquid-glass-input - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GlassInput and GlassInputError (glass-input.tsx; MIT, Copyright (c)
+   2026 Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass: the droplet's room
+   and the clear button's cross, which follow data-droplet on the field, and the message pill's
+   colours. Motion follows Poetry's data-motion as well as the visitor's setting. */
+/* The text's room closes as the body pulls back from the droplet: the droplet, as tall as the
+   field, and the engine's gap (1.25 times the height), less half the field's padding. */
+[data-slot="liquid-glass-input-room"] {
+  width: 0;
+}
+[data-slot="liquid-glass-input"][data-droplet="apart"][data-size="sm"] > [data-slot="liquid-glass-input-room"] {
+  width: 34px;
+}
+[data-slot="liquid-glass-input"][data-droplet="apart"][data-size="md"] > [data-slot="liquid-glass-input-room"] {
+  width: 42px;
+}
+[data-slot="liquid-glass-input"][data-droplet="apart"][data-size="lg"] > [data-slot="liquid-glass-input-room"] {
+  width: 51px;
+}
+/* The clear button rides in the droplet: while the droplet is in, it takes no press. */
+[data-slot="liquid-glass-input"]:not([data-droplet="apart"]) > [data-slot="liquid-glass-input-clear"] {
+  pointer-events: none;
+}
+/* Its cross comes in out of a blur once the droplet has pinched off. */
+[data-slot="liquid-glass-input-cross"] {
+  opacity: .7;
+}
+[data-slot="liquid-glass-input"]:not([data-droplet="apart"]) [data-slot="liquid-glass-input-cross"] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-input-room"] {
+    transition: width .3s cubic-bezier(.2, .8, .2, 1);
+  }
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-input-cross"] {
+    transition: opacity .3s cubic-bezier(.2, .8, .2, 1) .15s, scale .3s cubic-bezier(.2, .8, .2, 1) .15s, filter .3s cubic-bezier(.2, .8, .2, 1) .15s;
+  }
+  :root:not([data-motion="reduce"]) [data-slot="liquid-glass-input"]:not([data-droplet="apart"]) [data-slot="liquid-glass-input-cross"] {
+    scale: .4;
+    filter: blur(6px);
+    transition: opacity .15s cubic-bezier(.2, .8, .2, 1), scale .15s cubic-bezier(.2, .8, .2, 1), filter .15s cubic-bezier(.2, .8, .2, 1);
+  }
+}
+:root[data-motion="full"] [data-slot="liquid-glass-input-room"] {
+  transition: width .3s cubic-bezier(.2, .8, .2, 1);
+}
+:root[data-motion="full"] [data-slot="liquid-glass-input-cross"] {
+  transition: opacity .3s cubic-bezier(.2, .8, .2, 1) .15s, scale .3s cubic-bezier(.2, .8, .2, 1) .15s, filter .3s cubic-bezier(.2, .8, .2, 1) .15s;
+}
+:root[data-motion="full"] [data-slot="liquid-glass-input"]:not([data-droplet="apart"]) [data-slot="liquid-glass-input-cross"] {
+  scale: .4;
+  filter: blur(6px);
+  transition: opacity .15s cubic-bezier(.2, .8, .2, 1), scale .15s cubic-bezier(.2, .8, .2, 1), filter .15s cubic-bezier(.2, .8, .2, 1);
+}
+/* The message's pill: a tint of the destructive colour, its text that colour darkened in the
+   light scheme and lightened in the dark. Layered, so a class of the caller's wins. */
+@layer components {
+  [data-slot="liquid-glass-input-pill"] {
+    background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
+    color: oklch(from var(--destructive) calc(l * 0.85) c h);
+  }
+  .dark [data-slot="liquid-glass-input-pill"] {
+    background-color: color-mix(in oklab, var(--destructive) 16%, transparent);
+    color: oklch(from var(--destructive) calc(l * 1.15) calc(c * 0.5) h);
+  }
+}
+

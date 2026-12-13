@@ -1,0 +1,189 @@
+{
+  "name": "liquid-glass-input",
+  "type": "registry:component",
+  "title": "Glass input",
+  "description": "A text field of frosted liquid glass whose clear button pinches off its end as a droplet while there is text, and melts back in as the text goes; a value that fails its check shakes it, and its message rises in under it as a pill.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "field",
+    "icon",
+    "input",
+    "input-group"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "218964926f57",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "input",
+      "url": "https://liquid-glass-interface.pages.dev/r/input.json",
+      "sha256": "691ea32ee72933cacba3e9a8112557703469c265c7101f09906ac459e377b5c6",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass"
+    ],
+    "demoDependencies": [
+      "liquid-glass-button"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-input.webp",
+      "width": 1344,
+      "height": 1088
+    },
+    "demo": "<%# The original's first example: an email field and a tinted Subscribe button beside it, over the\n    fine grid of 40 px hairlines, fainter towards the edge (the core's demo grid), centred on the\n    field. The field has no clear button here: Subscribe is the one thing to press. Press it with\n    the field empty or with a word that is not an address, and the Poetry field shakes, its label\n    with it, while the message rises in under it as a pill; two seconds later the pill goes up and\n    out. Where the column is narrow (the stage asks its own width) the button goes under the field,\n    and moves down out of the pill's way while one shows. The button is the original's system blue\n    as the theme's info colour. Then a field from the docs' usage with a value, so its clear button\n    is out as a droplet. The stages are tighter than the original's, so all the glass is in the\n    first window: it is drawn only once it is in view. %>\n<% grid = [\n     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],\n     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],\n     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],\n     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]\n   ] %>\n<% hairlines = capture do %>\n  <div aria-hidden=\"true\" class=\"absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]\">\n    <% (grid + grid.first(3).reverse).flatten.each do |faded| %>\n      <%= tag.span(class: [ \"relative size-10\", faded ]) do %>\n        <span class=\"absolute inset-x-0 top-0 h-px bg-foreground/10\"></span>\n        <span class=\"absolute inset-y-0 left-0 w-px bg-foreground/10\"></span>\n      <% end %>\n    <% end %>\n  </div>\n<% end %>\n<% label = \"[&>[data-slot=field-label]]:absolute [&>[data-slot=field-label]]:bottom-full [&>[data-slot=field-label]]:mb-2 [&>[data-slot=field-label]]:px-4\" %>\n<div class=\"flex w-full min-w-0 flex-col gap-4\">\n  <div class=\"flex items-center justify-center overflow-hidden rounded-xl bg-muted px-6\">\n    <div class=\"@container relative isolate flex h-80 w-full max-w-xl items-center justify-center\">\n      <%= form_with url: \"#\", id: \"glass-input-subscribe\", class: \"group/subscribe flex w-full max-w-md flex-col gap-2 @md:flex-row @md:items-center\" do %>\n        <div class=\"relative min-w-0 @md:flex-1\">\n          <%= hairlines %>\n          <%= poetry_field(id: \"glass-input-email\", label_text: \"Email\", class: \"relative #{label}\") do |field| %>\n            <%= liquid_glass_input(size: :lg, type: \"email\", name: \"email\", required: true, autocomplete: \"email\",\n                                   placeholder: \"you@example.com\", clearable: false, start: poetry_icon(name: :mail),\n                                   class: \"w-full\", **field.control_attributes) do |input| %>\n              <% input.with_error(match: :value_missing) { \"Enter your email address.\" } %>\n              <% input.with_error(match: :type_mismatch) { \"Enter a valid email address.\" } %>\n            <% end %>\n          <% end %>\n        </div>\n        <div class=\"transition-transform duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none @max-md:self-center @max-md:group-has-[[data-shown]]/subscribe:translate-y-11\">\n          <%= liquid_glass_button(id: \"glass-input-subscribe-button\", type: :submit, size: :lg, material: :tinted, class: \"bg-info text-background\") { \"Subscribe\" } %>\n        </div>\n      <% end %>\n    </div>\n  </div>\n  <div class=\"flex items-center justify-center overflow-hidden rounded-xl bg-muted px-6\">\n    <div class=\"relative isolate flex h-40 w-full max-w-xl items-center justify-center\">\n      <%= hairlines %>\n      <%= liquid_glass_input(id: \"glass-input-website\", start: \"https://\", value: \"example.com\", name: \"website\",\n                             clear_label: \"Clear website\", \"aria-label\": \"Website\") %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_input",
+      "options": [
+        {
+          "name": "blur",
+          "type": "float",
+          "default": 3.5,
+          "description": "Clear glass: how much the backdrop is frosted, in px like CSS blur()."
+        },
+        {
+          "name": "clear_label",
+          "type": "string",
+          "default": "Clear",
+          "description": "The clear button's accessible name, in the page's language."
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "default": true,
+          "description": "A clear button that pinches off the field's end as a droplet while there is text."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Disables the input; the field fades and the clear button stays in."
+        },
+        {
+          "name": "end",
+          "type": null,
+          "description": "Inside the glass, after the text and before the clear button: text such as .com, or a poetry_icon."
+        },
+        {
+          "name": "input_class",
+          "type": "string",
+          "description": "Classes for the native input inside."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The submitted param name."
+        },
+        {
+          "name": "optics",
+          "type": null,
+          "description": "Fine tuning, the original's GlassOptics with snake_case keys (border_alpha:, shadow:, dark: { tint_color: } ...), merged over the field's own."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "Native placeholder text: not a substitute for a label."
+        },
+        {
+          "name": "shake",
+          "type": "boolean",
+          "default": true,
+          "description": "Shakes when the value fails its check; inside a poetry_field the whole field shakes."
+        },
+        {
+          "name": "start",
+          "type": null,
+          "description": "Inside the glass, before the text: text such as https://, or a poetry_icon. Not part of the value."
+        },
+        {
+          "name": "tint",
+          "type": "float",
+          "default": 0.74,
+          "description": "Clear glass: how much tint covers the backdrop, 0 to 1."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "default": "text",
+          "description": "The input's native type (text, email, url, search, ...)."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The value it starts with; with one, the clear button is out from the first paint."
+        }
+      ],
+      "styles": [
+        {
+          "name": "material",
+          "type": "symbol",
+          "variants": [
+            "clear",
+            "tinted"
+          ],
+          "default": "clear",
+          "required": true,
+          "description": ":clear frosts and bends what is behind; :tinted is painted in the field's own bg-* class."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "required": true,
+          "description": ":sm, :md or :lg: 32, 40 or 48 px tall."
+        }
+      ],
+      "slots": [
+        {
+          "name": "errors",
+          "many": true,
+          "description": "A message, as the block: match: is the validity flag it answers (:value_missing, :type_mismatch, :pattern_mismatch, ...), true for the field marked invalid by the server, or nil for any failed check; hide_after: is how long its pill stays in ms (2000; 0 keeps it while the value is wrong); class: goes on the pill.",
+          "setter_args": {
+            "error": 0
+          },
+          "yieldless": [
+            "error"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "class: sizes the glass (w-72 unless a w-* class is given); every other keyword, id: and aria: included, goes to the input: spread a poetry_field's control_attributes into it.",
+        "start: and end: are short content inside the glass beside the text (text such as https:// or a poetry_icon).",
+        "Messages are input.with_error(match: :value_missing) { ... }, one per validity flag; they show when a submit fails that check, never a bare red line.",
+        "It is clear glass: put it over something to bend (a picture, colour, a grid), not on a flat card."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_input/component.html.erb",
+      "target": "app/components/community/liquid_glass_input/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_input/component.rb",
+      "target": "app/components/community/liquid_glass_input/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_input/preview.rb",
+      "target": "app/components/community/liquid_glass_input/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_input/style.rb",
+      "target": "app/components/community/liquid_glass_input/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_input_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_input_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_input(type: \"email\", name: \"email\", placeholder: \"Email\", clear_label: \"Clear email\", \"aria-label\": \"Email\"): Poetry's input inside Poetry's input group, the group a pill of frosted clear glass (w-72 unless class: gives a w-*). Type, and its clear button pinches off the field's end as a droplet, the body pulling back to make room; press it and the text goes, the caret stays in the input, and the droplet melts back in (it dispatches an input event and community--liquid-glass-input:clear). clearable: false leaves it out and clear_label: names it. size: is :sm, :md (the default) or :lg (32, 40 or 48 px tall). start: and end: sit inside the glass beside the text as Poetry's addons: text such as \"https://\" or \".com\", or a poetry_icon; pressing them focuses the input. class: (and style:) go to the glass; type:, name:, value:, placeholder:, disabled: and every other keyword (id:, aria:, data:, required:, autocomplete:, pattern:, readonly:) go to the input, so inside a poetry_field pass **field.control_attributes and the field's label names it. input_class: styles the input. A value that fails its check on a submit shakes the field from side to side (inside a poetry_field the whole field, its label with it; shake: false keeps it still), marks the input aria-invalid and the field data-invalid, and brings in the messages given as input.with_error(match: :value_missing) { \"Enter your email address.\" }: one per validity flag (:value_missing, :type_mismatch, :pattern_mismatch, :too_short and the rest), nil for any failed check, or true for a field the server marks invalid (poetry_field invalid:). A message describes the input to screen readers while its check fails, and its pill (a red tint; class: colours it) rises in 12 px under the field, takes no room, and goes up and out of a blur hide_after: ms later (2000; 0 keeps it while the value is wrong). With messages the browser's own bubble is held back and the input takes the focus. After a failed submit every change is checked again, and a right value takes the marks away. Each message carries data-shown while its pill is in and dispatches community--liquid-glass-input:shown ({ shown, match }), so what lies below can make room. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element) the field does not shake and the pill fades. material: :tinted paints the glass in the field's own bg-* class; tint: (0.74) and blur: (3.5) set the clear glass's frost, optics: the original's GlassOptics (snake_case keys). The server renders the finished field: a translucent, frosted pill with a hairline and a shadow, the clear button already out when it has a value; the glass takes over once its first frame is drawn, and without WebGL2 that look stays. It is clear glass: put it over something to bend. Builds on liquid-glass-liquid-glass, whose controller draws the glass (see its docs for the importmap pin that keeps the engine off pages without glass), and includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_input_controller.js."
+}

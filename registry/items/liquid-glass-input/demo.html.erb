@@ -1,0 +1,56 @@
+<%# The original's first example: an email field and a tinted Subscribe button beside it, over the
+    fine grid of 40 px hairlines, fainter towards the edge (the core's demo grid), centred on the
+    field. The field has no clear button here: Subscribe is the one thing to press. Press it with
+    the field empty or with a word that is not an address, and the Poetry field shakes, its label
+    with it, while the message rises in under it as a pill; two seconds later the pill goes up and
+    out. Where the column is narrow (the stage asks its own width) the button goes under the field,
+    and moves down out of the pill's way while one shows. The button is the original's system blue
+    as the theme's info colour. Then a field from the docs' usage with a value, so its clear button
+    is out as a droplet. The stages are tighter than the original's, so all the glass is in the
+    first window: it is drawn only once it is in view. %>
+<% grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],
+     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],
+     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]
+   ] %>
+<% hairlines = capture do %>
+  <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+    <% (grid + grid.first(3).reverse).flatten.each do |faded| %>
+      <%= tag.span(class: [ "relative size-10", faded ]) do %>
+        <span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span>
+        <span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+<% label = "[&>[data-slot=field-label]]:absolute [&>[data-slot=field-label]]:bottom-full [&>[data-slot=field-label]]:mb-2 [&>[data-slot=field-label]]:px-4" %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <div class="flex items-center justify-center overflow-hidden rounded-xl bg-muted px-6">
+    <div class="@container relative isolate flex h-80 w-full max-w-xl items-center justify-center">
+      <%= form_with url: "#", id: "glass-input-subscribe", class: "group/subscribe flex w-full max-w-md flex-col gap-2 @md:flex-row @md:items-center" do %>
+        <div class="relative min-w-0 @md:flex-1">
+          <%= hairlines %>
+          <%= poetry_field(id: "glass-input-email", label_text: "Email", class: "relative #{label}") do |field| %>
+            <%= liquid_glass_input(size: :lg, type: "email", name: "email", required: true, autocomplete: "email",
+                                   placeholder: "you@example.com", clearable: false, start: poetry_icon(name: :mail),
+                                   class: "w-full", **field.control_attributes) do |input| %>
+              <% input.with_error(match: :value_missing) { "Enter your email address." } %>
+              <% input.with_error(match: :type_mismatch) { "Enter a valid email address." } %>
+            <% end %>
+          <% end %>
+        </div>
+        <div class="transition-transform duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none @max-md:self-center @max-md:group-has-[[data-shown]]/subscribe:translate-y-11">
+          <%= liquid_glass_button(id: "glass-input-subscribe-button", type: :submit, size: :lg, material: :tinted, class: "bg-info text-background") { "Subscribe" } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  <div class="flex items-center justify-center overflow-hidden rounded-xl bg-muted px-6">
+    <div class="relative isolate flex h-40 w-full max-w-xl items-center justify-center">
+      <%= hairlines %>
+      <%= liquid_glass_input(id: "glass-input-website", start: "https://", value: "example.com", name: "website",
+                             clear_label: "Clear website", "aria-label": "Website") %>
+    </div>
+  </div>
+</div>
