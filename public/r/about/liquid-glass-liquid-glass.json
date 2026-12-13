@@ -1,0 +1,201 @@
+{
+  "name": "liquid-glass-liquid-glass",
+  "type": "registry:component",
+  "title": "Liquid glass",
+  "description": "A surface of liquid glass that bends the page behind it, swells under the pointer and stretches when pulled, drawn by one WebGL2 engine for the page; the core every Liquid Glass item builds on.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ef4f75bd6e26",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "liquid-glass",
+      "url": "https://liquid-glass-interface.pages.dev/r/liquid-glass.json",
+      "sha256": "15d66a9be7fab778331be111fec8a82e5efa347cd7cf33bed7092ef516a0f77b",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-liquid-glass.webp",
+      "width": 1344,
+      "height": 1208
+    },
+    "demo": "<%# A pill of clear glass over a fading grid, as the original shows its glass: 13 by 7 cells of\n    40 px hairlines, faded by the original's own opacities, centred behind the glass so the\n    bend shows. Below it, the same pill with disabled: true: the look the server renders,\n    which is all a browser without WebGL2 shows. %>\n<% grid = [\n     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],\n     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],\n     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],\n     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]\n   ] %>\n<% pill = \"inline-flex h-16 items-center px-8 text-lg font-semibold whitespace-nowrap\" %>\n<div class=\"flex w-full min-w-0 flex-col gap-4\">\n  <div class=\"relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-xl bg-muted p-6 sm:p-12\">\n    <div class=\"relative isolate flex h-72 w-full max-w-xl items-center justify-center\">\n      <div aria-hidden=\"true\" class=\"absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]\">\n        <% (grid + grid.first(3).reverse).flatten.each do |faded| %>\n          <%= tag.span(class: [ \"relative size-10\", faded ]) do %>\n            <span class=\"absolute inset-x-0 top-0 h-px bg-foreground/10\"></span>\n            <span class=\"absolute inset-y-0 left-0 w-px bg-foreground/10\"></span>\n          <% end %>\n        <% end %>\n      </div>\n      <%= liquid_glass_liquid_glass(id: \"glass-clear\", tint: 0, class: pill) { \"Clear glass\" } %>\n    </div>\n  </div>\n  <div class=\"flex flex-col items-center gap-3 rounded-xl bg-muted px-6 py-8\">\n    <%= liquid_glass_liquid_glass(id: \"glass-css\", tint: 0, disabled: true, class: pill) { \"The CSS look\" } %>\n    <p class=\"text-center text-muted-foreground text-xs\">disabled: true, or a browser without WebGL2: the look the server renders.</p>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_liquid_glass",
+      "options": [
+        {
+          "name": "backdrop",
+          "type": "string",
+          "description": "Clear glass: a selector of the ancestor whose content it bends (the page when unset)."
+        },
+        {
+          "name": "blur",
+          "type": "float",
+          "default": 0.0,
+          "description": "Clear glass: a frost of this many px over what it shows."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the surface's CSS look and draws no glass."
+        },
+        {
+          "name": "droplet",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "apart",
+            "merged"
+          ],
+          "default": "none",
+          "description": ":apart or :merged: the surface's data-liquid-glass-drop child as a gooey droplet."
+        },
+        {
+          "name": "except",
+          "type": "string",
+          "description": "Clear glass: a selector of elements left out of what it bends."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "default": false,
+          "description": "Clear glass: paints what lies behind it again on every frame (animated content)."
+        },
+        {
+          "name": "optics",
+          "type": null,
+          "description": "Fine tuning, the original's GlassOptics with snake_case keys: tint_color:, border_color:, border_alpha:, refraction:, saturation:, shadow:, dark: { tint: } and the rest."
+        },
+        {
+          "name": "pull",
+          "type": "boolean",
+          "default": true,
+          "description": "Held and dragged, it follows the pointer a little way and swings back."
+        },
+        {
+          "name": "pulse_hold",
+          "type": "float",
+          "description": "How long a pulse stays swollen, in seconds (0.16 when unset)."
+        },
+        {
+          "name": "rest_height",
+          "type": "float",
+          "description": "Shades the glass as if it were this many px tall (its own height when unset)."
+        },
+        {
+          "name": "slack",
+          "type": null,
+          "description": "Clear glass that travels over a still page: px of room in its picture of the page, or { x:, y:, fixed_width: }."
+        },
+        {
+          "name": "swell",
+          "type": "boolean",
+          "default": true,
+          "description": "Swells under the pointer and grows when pressed."
+        },
+        {
+          "name": "tag",
+          "type": "symbol",
+          "default": "div",
+          "description": "The surface's element."
+        },
+        {
+          "name": "tint",
+          "type": "float",
+          "default": 0.6,
+          "description": "Clear glass: how much tint covers what it shows, 0 (none) to 1 (solid)."
+        },
+        {
+          "name": "trigger",
+          "type": "string",
+          "description": "A selector of the ancestor that takes the hover and the press (the surface when unset)."
+        }
+      ],
+      "styles": [
+        {
+          "name": "material",
+          "type": "symbol",
+          "variants": [
+            "clear",
+            "tinted"
+          ],
+          "default": "clear",
+          "required": true,
+          "description": ":clear bends the page behind it; :tinted is painted in the surface's own CSS background."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "The block is the surface's content; class: sizes it and gives its corners (rounded-full unless told otherwise).",
+        "Tinted glass takes its colour from the surface's own CSS background: pass a bg-* class with material: :tinted.",
+        "To make another component's root glass, merge host_data(...) into its data:, add host_class to its classes and render tag.canvas(**canvas_attributes) inside it; never render liquid_glass_liquid_glass inside a button.",
+        "Focus rings on a glass host are outlines (outline-ring): once the glass draws, its box-shadow is dropped."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_liquid_glass/component.html.erb",
+      "target": "app/components/community/liquid_glass_liquid_glass/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_liquid_glass/component.rb",
+      "target": "app/components/community/liquid_glass_liquid_glass/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_liquid_glass/preview.rb",
+      "target": "app/components/community/liquid_glass_liquid_glass/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_liquid_glass/style.rb",
+      "target": "app/components/community/liquid_glass_liquid_glass/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_liquid_glass/dom_snapshot.js",
+      "target": "app/javascript/controllers/community/liquid_glass_liquid_glass/dom_snapshot.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_liquid_glass/draw.js",
+      "target": "app/javascript/controllers/community/liquid_glass_liquid_glass/draw.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_liquid_glass/engine.js",
+      "target": "app/javascript/controllers/community/liquid_glass_liquid_glass/engine.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_liquid_glass/glass_canvas.js",
+      "target": "app/javascript/controllers/community/liquid_glass_liquid_glass/glass_canvas.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_liquid_glass/glass_layer.js",
+      "target": "app/javascript/controllers/community/liquid_glass_liquid_glass/glass_layer.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_liquid_glass/physics.js",
+      "target": "app/javascript/controllers/community/liquid_glass_liquid_glass/physics.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_liquid_glass/runtime.js",
+      "target": "app/javascript/controllers/community/liquid_glass_liquid_glass/runtime.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_liquid_glass/tokens.js",
+      "target": "app/javascript/controllers/community/liquid_glass_liquid_glass/tokens.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_liquid_glass_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_liquid_glass_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_liquid_glass(class: \"inline-flex h-12 items-center px-6\") { \"Clear glass\" }: a pill of clear glass (class: gives other corners, as rounded-3xl) that bends what lies behind it, with a lit rim and a soft shadow. tint: (0 to 1, 0.6 by default) is how much of the page's own colour covers it, blur: frosts it by that many px, and material: :tinted paints it in the surface's own bg-* class instead. swell: false keeps it still under the pointer (a card), pull: false keeps it in place when held and dragged, disabled: true keeps the CSS look, and tag: sets the element. backdrop:, except:, trigger:, live:, slack:, rest_height:, droplet:, pulse_hold: and optics: (the original's GlassOptics, snake_case keys: tint_color:, border_alpha:, refraction:, shadow:, dark: { tint: } and the rest) are the original's GlassLayer props. The server renders the surface finished: a translucent fill, a hairline, a shadow and a backdrop blur, with text in the foreground colour. Once the glass's first frame is drawn the host carries data-liquid-glass-ready and that look gives way to the glass; clear glass also carries data-liquid-glass-tone (light or dark), which the text follows. Without WebGL2 the CSS look stays, and reduced motion draws the glass with every spring at rest. Another component makes its own root a glass host with the class methods: data: Community::LiquidGlassLiquidGlass::Component.host_data(tint: 0.6) (the same glass options) on its root, class: ...Component.host_class (the look before the glass draws, for clear glass) beside its classes, and tag.canvas(**...Component.canvas_attributes) anywhere inside it (the controller makes the canvas the host's first child, so a canvas inside Poetry's button label works). A focus ring on a glass host is an outline (focus-visible:outline-ring): the glass drops the host's box-shadow. A data-action of \"community--liquid-glass-liquid-glass#pulse\" makes the glass answer once, as if pressed. Includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_liquid_glass_controller.js and the original's engine, ported as modules under app/javascript/controllers/community/liquid_glass_liquid_glass/: engine.js (the shared WebGL2 renderer), dom_snapshot.js (the page painted for the glass to bend), glass_layer.js (mountGlassLayer, whenSettled, lightGlass, followGlass, swapContent), and the controls' renderer, runtime.js with physics.js, draw.js and tokens.js, which glass_canvas.js (createGlassCanvas) loads. The controller imports the glass layer only once a glass host that is not disabled connects in a browser with WebGL2. An importmap preloads every module it pins unless told not to: to keep the engine (about 320 KB, 100 KB gzipped) off pages without glass, add pin_all_from \"app/javascript/controllers/community/liquid_glass_liquid_glass\", under: \"controllers/community/liquid_glass_liquid_glass\", preload: false to config/importmap.rb after the line that pins the controllers."
+}

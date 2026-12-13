@@ -1,0 +1,73 @@
+name: liquid-glass-checkbox
+type: registry:component
+title: Checkbox
+description: "A checkbox under a cap of clear glass: the box fills and draws its check as it is ticked, and the glass over it bends it, lights its rim and swells while pressed."
+traits:
+  - glass
+registryDependencies:
+  - liquid-glass-liquid-glass
+docs: >-
+  Render liquid_glass_checkbox(name: "remember_device", label: "Remember
+  this device"): Poetry's checkbox under a cap of liquid glass, with its
+  label beside it (13 px, medium) and description: as a quieter line
+  under the label; a click on either toggles it. checked: is true by
+  default, as the original's is, so a form passes checked: from its
+  record. name: submits "1" when checked and "0" when not (value: changes
+  the first); a disabled: checkbox dims to 40%, does not toggle and
+  submits nothing. shape: is :rounded (corners at 30% of the box) or
+  :circle, size: is :sm, :md or :lg (an 18, 22 or 28 px box), swell: is
+  how much the cap grows while pressed (1.18), and id: sets the control's
+  id. color: fills the checked box with any CSS colour or var() (the
+  theme's primary by default, with a primary-foreground check; given a
+  colour, the check is white, as the original draws it). With
+  label: blank the box stands alone: name it with aria: { label: "..." },
+  which goes to the control. Toggling dispatches Poetry's
+  poetry:checkbox:change. The server renders Poetry's box, its border,
+  fill and check; once the glass has drawn, the root carries
+  data-liquid-glass-checkbox-ready and the box gives way to the canvas
+  (the well, the fill, the check and the glass). Without WebGL2 Poetry's
+  box stays, and reduced motion sets the fill and the cap at once.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/liquid_glass_checkbox_controller.js,
+  which draws through liquid-glass-liquid-glass's glass_canvas.js: the
+  controls' renderer and the engine it stands on (about 200 KB, 65 KB
+  gzipped) load only once a checkbox connects in a browser with WebGL2.
+  That item's docs give the importmap pin that keeps them from being
+  preloaded on other pages.
+css: |
+  /* Adapted from Liquid Glass's Checkbox (MIT, Copyright (c) 2026 Bilal
+     Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass. The
+     checked fill and the check are custom properties the controller reads
+     for the canvas and Poetry's box wears before it draws: color: sets
+     the fill (the controller writes it) and turns the check white, as
+     the original draws it; the theme's tokens are the defaults. */
+  [data-slot="liquid-glass-checkbox"] {
+    --liquid-glass-checkbox-fill: var(--primary);
+    --liquid-glass-checkbox-mark: var(--primary-foreground);
+  }
+  [data-slot="liquid-glass-checkbox"][data-color] {
+    --liquid-glass-checkbox-mark: #fff;
+  }
+  /* Once the glass has drawn, Poetry's box gives way to the canvas over
+     it: its border, fill, shadow and check clear. Unlayered and
+     important, to beat the box's own utilities. */
+  [data-slot="liquid-glass-checkbox"][data-liquid-glass-checkbox-ready] [data-slot="checkbox"] {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  [data-slot="liquid-glass-checkbox"][data-liquid-glass-checkbox-ready] [data-slot="checkbox-indicator"] {
+    visibility: hidden;
+  }
+  /* No grey flash on a tap: the glass answers the press itself. */
+  [data-slot="liquid-glass-checkbox-box"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+source:
+  registry: "@liquid-glass"
+  item: checkbox
+  url: https://liquid-glass-interface.pages.dev/r/checkbox.json
+  sha256: f5eaa6880b937e85677c85ed9eeee1e0f306a948aa88fdd14f2b9a76ecce541f
+  repository: bilalgursen/liquid-glass
+  license: MIT
+  copyright: Copyright (c) 2026 Bilal Abdullah Gürşen

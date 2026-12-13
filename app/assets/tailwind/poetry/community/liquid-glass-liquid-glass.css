@@ -1,0 +1,118 @@
+/* liquid-glass-liquid-glass - installed by bin/rails g poetry:add */
+/* Adapted from Liquid Glass's GLASS_CSS (glass-layer.tsx, with engine.ts's
+   TEMPO_CSS; MIT, Copyright (c) 2026 Bilal Abdullah Gürşen),
+   https://github.com/bilalgursen/liquid-glass, under the item's names:
+   data-glass-* is data-liquid-glass-*, --glass-* is --liquid-glass-*, and
+   the keyframes glass-<name> are community-liquid-glass-liquid-glass-<name>.
+   The canvas's inline style is the canvas rule, and reduced motion follows
+   Poetry's data-motion as well as the visitor's setting. */
+[data-liquid-glass-tempo="quick"] {
+  --liquid-glass-swap-time: .25s;
+  --liquid-glass-swap-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --liquid-glass-letter-time: .25s;
+  --liquid-glass-letter-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-liquid-glass-tempo="default"] {
+  --liquid-glass-swap-time: .38s;
+  --liquid-glass-swap-ease: cubic-bezier(.2, .8, .2, 1);
+  --liquid-glass-letter-time: .4s;
+  --liquid-glass-letter-ease: ease-out;
+}
+/* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
+@layer components {
+  :where([data-liquid-glass-host]) {
+    position: relative;
+    isolation: isolate;
+  }
+}
+/* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities.
+   No grey flash on a tap: the glass answers the press itself. */
+[data-liquid-glass-host],
+[data-liquid-glass-anchor] {
+  -webkit-tap-highlight-color: transparent;
+}
+[data-liquid-glass-host][data-liquid-glass-ready] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* The canvas the glass is drawn in, behind the host's content: the glass places and sizes it. */
+[data-slot="liquid-glass-liquid-glass-canvas"] {
+  position: absolute;
+  z-index: -1;
+  max-width: none;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+@keyframes community-liquid-glass-liquid-glass-marquee {
+  to { transform: translateX(-50%); }
+}
+[data-liquid-glass-marquee] {
+  animation: community-liquid-glass-liquid-glass-marquee var(--liquid-glass-marquee-duration, 5s) linear infinite;
+}
+/* Swapped labels and icons rise from a soft blur; a check draws itself in. */
+@keyframes community-liquid-glass-liquid-glass-in {
+  from { opacity: 0; filter: blur(3px); transform: translateY(4px); }
+}
+[data-liquid-glass-in] {
+  animation: community-liquid-glass-liquid-glass-in var(--liquid-glass-swap-time, .38s) var(--liquid-glass-swap-ease, cubic-bezier(.2, .8, .2, 1)) both;
+}
+/* What a button says changes letter by letter, each letter out of a blur and the dark (swapContent). */
+@keyframes community-liquid-glass-liquid-glass-letter {
+  from { opacity: 0; filter: blur(10px) brightness(0); }
+}
+[data-liquid-glass-letter] {
+  animation: community-liquid-glass-liquid-glass-letter var(--liquid-glass-letter-time, .4s) var(--liquid-glass-letter-ease, ease-out) both;
+  animation-delay: calc(var(--liquid-glass-c, 0) * .01s);
+}
+@keyframes community-liquid-glass-liquid-glass-draw {
+  from { stroke-dashoffset: 25; }
+}
+[data-liquid-glass-draw] {
+  stroke-dasharray: 25;
+  animation: community-liquid-glass-liquid-glass-draw .42s cubic-bezier(.65, 0, .35, 1) .12s both;
+}
+@keyframes community-liquid-glass-liquid-glass-spin {
+  to { transform: rotate(1turn); }
+}
+[data-liquid-glass-spin] {
+  animation: community-liquid-glass-liquid-glass-spin .8s linear infinite;
+}
+[data-liquid-glass-ready] [data-liquid-glass-fallback] {
+  visibility: hidden;
+}
+/* A hidden fallback stops moving too. */
+[data-liquid-glass-ready] [data-liquid-glass-fallback] [data-liquid-glass-marquee] {
+  animation: none;
+}
+/* Reduced motion keeps what is not movement: a swap fades, a spinner breathes instead of turning. */
+@keyframes community-liquid-glass-liquid-glass-fade {
+  from { opacity: 0; }
+}
+@keyframes community-liquid-glass-liquid-glass-breathe {
+  50% { opacity: .35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-liquid-glass-marquee], [data-liquid-glass-draw]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) :is([data-liquid-glass-in], [data-liquid-glass-letter]) {
+    animation: community-liquid-glass-liquid-glass-fade .15s ease-out both;
+  }
+  :root:not([data-motion="full"]) [data-liquid-glass-spin] {
+    animation: community-liquid-glass-liquid-glass-breathe 1.6s ease-in-out infinite;
+  }
+}
+:root[data-motion="reduce"] :is([data-liquid-glass-marquee], [data-liquid-glass-draw]) {
+  animation: none;
+}
+:root[data-motion="reduce"] :is([data-liquid-glass-in], [data-liquid-glass-letter]) {
+  animation: community-liquid-glass-liquid-glass-fade .15s ease-out both;
+}
+:root[data-motion="reduce"] [data-liquid-glass-spin] {
+  animation: community-liquid-glass-liquid-glass-breathe 1.6s ease-in-out infinite;
+}
+

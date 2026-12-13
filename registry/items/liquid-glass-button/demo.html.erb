@@ -1,0 +1,79 @@
+<%# The original's two examples. First an xl Play button of clear glass with no tint over a
+    fading grid, the core's demo grid: 13 by 7 cells of 40 px hairlines, centred behind the
+    glass so the bend shows. Then every option, row by row, at size lg: the material (clear,
+    then tinted Save, Delete and Share), the tint over a flat disc, the four sizes, an icon at
+    either side and alone, and the pull. The original's own colours stay where no token does
+    the job: the disc's orange, Next's violet and Add's amber. The stages are tighter than the
+    original's (less padding, closer rows), so the whole demo fits a desktop window: glass is
+    drawn only once it is in view. %>
+<% grid = [
+     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],
+     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],
+     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],
+     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]
+   ] %>
+<% row = "flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6" %>
+<% name = "w-20 shrink-0 font-mono text-muted-foreground text-xs" %>
+<% buttons = "relative isolate flex flex-wrap items-center gap-2.5" %>
+<div class="flex w-full min-w-0 flex-col gap-4">
+  <div class="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-xl bg-muted p-6">
+    <div class="relative isolate flex h-72 w-full max-w-xl items-center justify-center">
+      <div aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        <% (grid + grid.first(3).reverse).flatten.each do |faded| %>
+          <%= tag.span(class: [ "relative size-10", faded ]) do %>
+            <span class="absolute inset-x-0 top-0 h-px bg-foreground/10"></span>
+            <span class="absolute inset-y-0 left-0 w-px bg-foreground/10"></span>
+          <% end %>
+        <% end %>
+      </div>
+      <%= liquid_glass_button(id: "glass-button-play", size: :xl, tint: 0, icon: :play, icon_position: :start) { "Play" } %>
+    </div>
+  </div>
+  <div class="flex items-center justify-center rounded-xl bg-muted p-6 sm:px-8">
+    <div class="flex w-full max-w-xl flex-col gap-5">
+      <div class="<%= row %>">
+        <code class="<%= name %>">material</code>
+        <div class="<%= buttons %>">
+          <%= liquid_glass_button(id: "glass-button-clear", size: :lg) { "Clear" } %>
+          <%= liquid_glass_button(id: "glass-button-save", size: :lg, material: :tinted, class: "bg-primary text-primary-foreground") { "Save" } %>
+          <%= liquid_glass_button(size: :lg, material: :tinted, class: "bg-destructive text-background") { "Delete" } %>
+          <%= liquid_glass_button(size: :lg, material: :tinted, class: "border border-foreground/15 bg-background text-foreground") { "Share" } %>
+        </div>
+      </div>
+      <div class="<%= row %>">
+        <code class="<%= name %>">tint</code>
+        <div class="<%= buttons %>">
+          <% [ 0, 0.25, 0.5, 0.75, 1 ].each do |amount| %>
+            <span class="relative isolate">
+              <span aria-hidden="true" class="absolute top-1/2 left-1/2 -z-10 size-16 -translate-1/2 rounded-full bg-[#ff6b35]"></span>
+              <%= liquid_glass_button(size: :lg, tint: amount, class: "w-20 px-0") { amount.to_s } %>
+            </span>
+          <% end %>
+        </div>
+      </div>
+      <div class="<%= row %>">
+        <code class="<%= name %>">size</code>
+        <div class="<%= buttons %>">
+          <% %i[sm md lg xl].each do |size| %>
+            <%= liquid_glass_button(size: size, material: :tinted, class: "bg-success text-background") { size.to_s } %>
+          <% end %>
+        </div>
+      </div>
+      <div class="<%= row %>">
+        <code class="<%= name %>">icon</code>
+        <div class="<%= buttons %>">
+          <%= liquid_glass_button(size: :lg, icon: :"arrow-left", icon_position: :start) { "Back" } %>
+          <%= liquid_glass_button(id: "glass-button-next", size: :lg, material: :tinted, icon: :"arrow-right", class: "bg-[oklch(54.1%_0.281_293.009)] text-white") { "Next" } %>
+          <%= liquid_glass_button(size: :lg, material: :tinted, icon: :plus, label: "Add", class: "w-12 bg-[oklch(76.9%_0.188_70.08)] px-0 text-[oklch(14.5%_0_0)]") %>
+        </div>
+      </div>
+      <div class="<%= row %>">
+        <code class="<%= name %>">pull</code>
+        <div class="<%= buttons %>">
+          <%= liquid_glass_button(id: "glass-button-hold", size: :lg, material: :tinted, class: "bg-foreground text-background") { "Hold and drag" } %>
+          <%= liquid_glass_button(id: "glass-button-stays", size: :lg, pull: false) { "Stays put" } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

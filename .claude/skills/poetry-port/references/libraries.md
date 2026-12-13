@@ -1194,3 +1194,71 @@ the originals on neobrutalism.dev.
   - a restyle of a control: `neobrutalism-button`;
   - a restyle of a composite: `neobrutalism-accordion`;
   - a landing section: `neobrutalism-saas-features`.
+
+## Glass controls over one WebGL2 engine (@liquid-glass)
+
+Settled by n10-liquid-glass-00 (the core, button, checkbox) against the running originals on liquidglass.onemorethink.dev.
+
+- **The core is the item every other one builds on.** `liquid-glass-liquid-glass` carries the original's `engine.ts`, `dom-snapshot.ts` and `glass-layer.tsx`, plus the controls' second runtime (`runtime.ts`, `physics.ts`, `draw.ts`, `tokens.ts`, `useGlassCanvas`). Every later item names it under `registryDependencies:` and carries only its own component file. It never copies an engine file, even though the registry re-ships them in every item.
+- **The engine is ported, never re-written.**
+  - The modules under `files/app/javascript/controllers/community/liquid_glass_liquid_glass/` are the original's TypeScript with the types erased by Node's stripper (`orch/n10-liquid-glass-00/bin/strip_types.mjs`), so every line keeps its number.
+  - The imports become bare specifiers (`controllers/community/liquid_glass_liquid_glass/<module>`), and the names follow the map below.
+  - A port edit is one marked line that keeps the line count. Any helper it adds goes after the original's last line.
+  - Rebuild them all with `ruby scratch/port-work/n10-liquid-glass-00-scratch/build_modules.rb` (with `glass_layer.template.ts` beside it). A carry runs it on the new upstream; it never hand-edits a module.
+  - Port edits so far: the runtime's scheme reads `.dark` on any ancestor; the runtime's colours go through a 1x1 canvas (`cssHex`), so tokens work; reduced motion is `motionPolicy()` from engine.js, where Poetry's `data-motion` decides and then the visitor's setting.
+- **Shared modules a later item needs** (`glass-popup.tsx` for select, dropdown-menu, popover, menu and button-group; `glass-lens.tsx` for tabs; `glass-gather.ts` and `glass-wave-*.ts` for sweep, toast and action-button):
+  - They go into the core as a fix, in the batch of their first user, through `build_modules.rb` (type-erased where they are plain TypeScript).
+  - That fix launches first, in the same checkout as the item that needs it, which builds on it there.
+  - An item never carries its own copy.
+- **Names.**
+  - The original's `data-glass-*` is `data-liquid-glass-*` (host, ready, tone, drop, fallback, skip, anchor, item, pick, tempo, in, letter, marquee, draw, spin).
+  - `--glass-*` is `--liquid-glass-*` (bend, drop-x/-size/-out, surface, tint, swap and letter timings).
+  - The `glass-measure` event is `liquid-glass-measure`, and keyframes `glass-<name>` are `community-liquid-glass-liquid-glass-<name>`.
+  - The full table is in the core's notes (`orch/n10-liquid-glass-00/notes/core-NOTES.md`).
+- **Making an element glass (the seam).**
+  - Ruby: `data: Community::LiquidGlassLiquidGlass::Component.host_data(material:, tint:, blur:, swell:, pull:, ...)` on the root, `class: ...Component.host_class(material:)` beside its classes (clear glass's fallback and tone text; empty for tinted), and `tag.canvas(**...Component.canvas_attributes)` anywhere inside. In a component template that is `element_tag(:canvas, "", **...)`.
+  - The controller `community--liquid-glass-liquid-glass` moves the canvas to be the host's first child, so it may sit inside Poetry's button label span.
+  - A plain surface is `liquid_glass_liquid_glass(tint:, class:) { ... }`.
+  - JS: `mountGlassLayer(canvas, options)` (`update`, `pulse`, `nod`, `dispose`), `whenSettled`, `lightGlass`, `followGlass` and `swapContent` come from `.../glass_layer`, and everything engine.ts exports from `.../engine`. A canvas control uses `createGlassCanvas(canvas, getSpec)` from `.../glass_canvas`, which returns `{ invalidate, dispose, stats, ready }`.
+- **Shapes, by kind.**
+  - **A glass button or pill control** (button, action-button, badge, button-group members) puts Poetry's button at its root, `variant: :ghost`, with `root_attributes.except("data-component")` merged through `Attributes.merged` (it joins `data-controller`), the core's `host_data`/`host_class`, and the canvas in the content block. It has its own size axis (sm/md/lg/xl: 32/40/48/64 px, 13/14/15/18 px semibold, padding 16/20/24/32, gap 6/8/8/10, icons 14/16/18/20) and `rounded-full` unless the class gives its own corners.
+    - The button's undo list sits in the item's style: `transition-none` (Poetry's `transition-all` lags every frame the engine writes to `scale` and `translate`), `active:translate-y-0`, `normal-case tracking-normal`, `py-0`, `focus-visible:ring-0`, `disabled:opacity-40`, and `disabled:pointer-events-auto` with `cursor-not-allowed`.
+    - The focus mark is `focus-visible:outline-2 outline-offset-2 outline-solid outline-ring`. `outline-solid` is needed because Poetry's `outline-none` sets `--tw-outline-style: none`.
+    - `href:` is the original's `asChild`, and Poetry's `loading:` is its pending Promise.
+    - Icons are the item's own spans with `poetry_icon` (Lucide), so GlassSwap can target them. GlassSwap is a small controller of the item that watches the label and icon spans and plays the core's `swapContent`.
+  - **A canvas control of the second runtime** (checkbox, switch, slider) composes Poetry's control as the form participant and keyboard target.
+    - The item's controller ports the original's hook (`useGlassCap` and the like) line for line through `createGlassCanvas`.
+    - It follows the control's own state attribute (`aria-checked`) with one MutationObserver, which covers a click, the keyboard, a label click, a form reset and a morph.
+    - Where Poetry's control takes no content (the checkbox), the canvas is its sibling in a `relative` box span. That span is the glass's host, and it carries the disabled dimming.
+    - Poetry's control is the look until `ready` resolves true and the first frame draws. Then the item's css clears its fill, border, shadow and indicator, unlayered with `!important`.
+    - Colours are custom properties the controller reads on each draw: the fill defaults to `var(--primary)`; the check is `var(--primary-foreground)`, or white once `color:` is given, as the original draws it. The lens's surface is `surfaceColorOf(root)`, written to the canvas's `--liquid-glass-surface`, so no halo shows on any page.
+- **Server first.**
+  - Every item renders finished and readable without WebGL2. The host wears the original's fallback look until the first frame, then `data-liquid-glass-ready` drops its background, border, shadow and backdrop filter.
+  - Under reduced motion the glass still draws, with every spring at its target, as the original does. A probe that checks hover, press or pull turns motion on with `Emulation.setEmulatedMedia` (prefers-reduced-motion no-preference).
+  - The controller imports the layer only when a host connects with WebGL2. The docs give the host a `pin_all_from ... preload: false` line, so the 320 KB (104 KB gzipped) of modules stays off pages without glass.
+- **Token map.**
+
+  | In the original | In the port |
+  |---|---|
+  | Clear glass's fallback `bg-white/60`, `dark:bg-white/10` | `bg-background/60`, `dark:bg-foreground/10` |
+  | `border-black/10`, `dark:border-white/15` | `border-foreground/10`, `dark:border-foreground/15` |
+  | `text-neutral-900`, `dark:text-white` | `text-foreground` |
+  | Tone text (`data-[glass-tone=dark]:text-white`, light: neutral-900) | Tone dark: `--background` outside `.dark` and `--foreground` inside it. Tone light: the reverse |
+  | The kit's focus ring `#3291FF` | `outline-ring`, an outline, because the ready rule drops box-shadows |
+  | The docs stage `#ececee` / `rgb(18,19,21)` | `bg-muted` (lighter in both schemes; the glass reads the same relative to it) |
+  | Hairlines `black/10`, `white/10` | `foreground/10` |
+
+  The engine reads every colour through getComputedStyle and a 1x1 canvas, so tokens and oklch work. Tinted glass takes the host's own `bg-*` class.
+- **Motion.** The springs, the swell, the press and the pull are the engine's own, run unchanged. CSS keyframes (swap, letters, draw, spin) are in the core's `css` and follow `data-motion` as well as the visitor's setting.
+- **Shooting the original:** `orch/n10-liquid-glass-00/bin/shoot_lg.rb URL OUT.png WIDTH light|dark '.bg-stage@N' [hover:CSS|press:CSS|click:CSS]`, run from a checkout's bundle. The site picks its theme from `localStorage["liquid-glass-theme"]`, which the script sets, and defaults to dark in a headless browser. The docs previews are `.bg-stage`, in page order. `NOWEBGL=1` shoots the fallback look.
+- **Traps met:**
+  - The registry's source moves fast (engine.ts went from 3195 to 3576 lines between the batch's fetch and `port_start`). Read the port's own `tmp/upstream` copy, not `sources/`.
+  - The original's canvas controls (checkbox, switch, slider) draw nothing at all without WebGL2. The port keeps Poetry's control visible until `ready` resolves true and the first frame draws.
+  - The runtime reads colours as hex only, and its scheme from `[data-theme]` or `html.dark`. Both are port edits in the core; never patch them in an item.
+- **Glass draws only once it is in view** (the engine's IntersectionObserver), and the prove's full-page capture photographs hosts below the first window in their CSS look. Keep a demo's glass inside the first 900 px window, tightening the original's gaps if needed (the button's rows are `gap-5`, not `gap-10`), and say so in the notes.
+- **A demo's colours:** tinted glass in the demo takes tokens where one does the job (Save `bg-primary`, Delete `bg-destructive`, the size row `bg-success`, whose light value is the original's emerald-600). Colours that are only sample content (the tint row's `#ff6b35` disc, Next's violet, Add's amber) stay the original's as arbitrary values, with no `own-colors` trait. In the dark scheme the token rows follow the theme where the original keeps its colours: say so.
+- **Themes:** the pilot runs the default theme only, so the button's undo list is proven on the compiled utilities, not on a render under sera or luma. The first later batch with a spare minute renders one glass button under sera (uppercase) and one under a theme with the press nudge.
+- **Copy:**
+  - a plain glass surface, or anything that only needs the layer: `liquid-glass-liquid-glass` (its demo and its probe: pixels, ready, disabled, scheme, morph, hover with motion, pulse);
+  - a glass button or pill over Poetry's button: `liquid-glass-button` (sizes, undo list, GlassSwap, and a probe of hover, press, pull and swap with motion on);
+  - a canvas control of the second runtime: `liquid-glass-checkbox` (the box span, ready, colours, and a probe reading the drawn fill at the box's centre).

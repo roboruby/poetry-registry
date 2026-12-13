@@ -1,0 +1,164 @@
+{
+  "name": "liquid-glass-button",
+  "type": "registry:component",
+  "title": "Glass button",
+  "description": "A button made of liquid glass: clear glass bends the page behind it, tinted glass takes the button's own background colour, and it swells under the pointer, grows when pressed and stretches like gel when pulled.",
+  "registryDependencies": [
+    "liquid-glass-liquid-glass",
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "065f6091b1e6",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@liquid-glass",
+      "item": "button",
+      "url": "https://liquid-glass-interface.pages.dev/r/button.json",
+      "sha256": "50d1c08c49770ea2e11ab89a471e5bfa9d0ece9a9029467c770c67839566669f",
+      "repository": "https://github.com/bilalgursen/liquid-glass",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Bilal Abdullah Gürşen"
+    },
+    "traits": [
+      "glass"
+    ],
+    "screenshot": {
+      "path": "screenshots/liquid-glass-button.webp",
+      "width": 1344,
+      "height": 1576
+    },
+    "demo": "<%# The original's two examples. First an xl Play button of clear glass with no tint over a\n    fading grid, the core's demo grid: 13 by 7 cells of 40 px hairlines, centred behind the\n    glass so the bend shows. Then every option, row by row, at size lg: the material (clear,\n    then tinted Save, Delete and Share), the tint over a flat disc, the four sizes, an icon at\n    either side and alone, and the pull. The original's own colours stay where no token does\n    the job: the disc's orange, Next's violet and Add's amber. The stages are tighter than the\n    original's (less padding, closer rows), so the whole demo fits a desktop window: glass is\n    drawn only once it is in view. %>\n<% grid = [\n     %w[opacity-0 opacity-0 opacity-0 opacity-6 opacity-20 opacity-29 opacity-32 opacity-29 opacity-20 opacity-6 opacity-0 opacity-0 opacity-0],\n     %w[opacity-0 opacity-9 opacity-36 opacity-59 opacity-78 opacity-91 opacity-95 opacity-91 opacity-78 opacity-59 opacity-36 opacity-9 opacity-0],\n     %w[opacity-8 opacity-40 opacity-71 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-71 opacity-40 opacity-8],\n     %w[opacity-17 opacity-51 opacity-86 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-100 opacity-86 opacity-51 opacity-17]\n   ] %>\n<% row = \"flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6\" %>\n<% name = \"w-20 shrink-0 font-mono text-muted-foreground text-xs\" %>\n<% buttons = \"relative isolate flex flex-wrap items-center gap-2.5\" %>\n<div class=\"flex w-full min-w-0 flex-col gap-4\">\n  <div class=\"relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-xl bg-muted p-6\">\n    <div class=\"relative isolate flex h-72 w-full max-w-xl items-center justify-center\">\n      <div aria-hidden=\"true\" class=\"absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]\">\n        <% (grid + grid.first(3).reverse).flatten.each do |faded| %>\n          <%= tag.span(class: [ \"relative size-10\", faded ]) do %>\n            <span class=\"absolute inset-x-0 top-0 h-px bg-foreground/10\"></span>\n            <span class=\"absolute inset-y-0 left-0 w-px bg-foreground/10\"></span>\n          <% end %>\n        <% end %>\n      </div>\n      <%= liquid_glass_button(id: \"glass-button-play\", size: :xl, tint: 0, icon: :play, icon_position: :start) { \"Play\" } %>\n    </div>\n  </div>\n  <div class=\"flex items-center justify-center rounded-xl bg-muted p-6 sm:px-8\">\n    <div class=\"flex w-full max-w-xl flex-col gap-5\">\n      <div class=\"<%= row %>\">\n        <code class=\"<%= name %>\">material</code>\n        <div class=\"<%= buttons %>\">\n          <%= liquid_glass_button(id: \"glass-button-clear\", size: :lg) { \"Clear\" } %>\n          <%= liquid_glass_button(id: \"glass-button-save\", size: :lg, material: :tinted, class: \"bg-primary text-primary-foreground\") { \"Save\" } %>\n          <%= liquid_glass_button(size: :lg, material: :tinted, class: \"bg-destructive text-background\") { \"Delete\" } %>\n          <%= liquid_glass_button(size: :lg, material: :tinted, class: \"border border-foreground/15 bg-background text-foreground\") { \"Share\" } %>\n        </div>\n      </div>\n      <div class=\"<%= row %>\">\n        <code class=\"<%= name %>\">tint</code>\n        <div class=\"<%= buttons %>\">\n          <% [ 0, 0.25, 0.5, 0.75, 1 ].each do |amount| %>\n            <span class=\"relative isolate\">\n              <span aria-hidden=\"true\" class=\"absolute top-1/2 left-1/2 -z-10 size-16 -translate-1/2 rounded-full bg-[#ff6b35]\"></span>\n              <%= liquid_glass_button(size: :lg, tint: amount, class: \"w-20 px-0\") { amount.to_s } %>\n            </span>\n          <% end %>\n        </div>\n      </div>\n      <div class=\"<%= row %>\">\n        <code class=\"<%= name %>\">size</code>\n        <div class=\"<%= buttons %>\">\n          <% %i[sm md lg xl].each do |size| %>\n            <%= liquid_glass_button(size: size, material: :tinted, class: \"bg-success text-background\") { size.to_s } %>\n          <% end %>\n        </div>\n      </div>\n      <div class=\"<%= row %>\">\n        <code class=\"<%= name %>\">icon</code>\n        <div class=\"<%= buttons %>\">\n          <%= liquid_glass_button(size: :lg, icon: :\"arrow-left\", icon_position: :start) { \"Back\" } %>\n          <%= liquid_glass_button(id: \"glass-button-next\", size: :lg, material: :tinted, icon: :\"arrow-right\", class: \"bg-[oklch(54.1%_0.281_293.009)] text-white\") { \"Next\" } %>\n          <%= liquid_glass_button(size: :lg, material: :tinted, icon: :plus, label: \"Add\", class: \"w-12 bg-[oklch(76.9%_0.188_70.08)] px-0 text-[oklch(14.5%_0_0)]\") %>\n        </div>\n      </div>\n      <div class=\"<%= row %>\">\n        <code class=\"<%= name %>\">pull</code>\n        <div class=\"<%= buttons %>\">\n          <%= liquid_glass_button(id: \"glass-button-hold\", size: :lg, material: :tinted, class: \"bg-foreground text-background\") { \"Hold and drag\" } %>\n          <%= liquid_glass_button(id: \"glass-button-stays\", size: :lg, pull: false) { \"Stays put\" } %>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "liquid_glass_button",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Disables the button: faded, and the glass keeps still."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "The link target; renders an <a> in place of the <button>."
+        },
+        {
+          "name": "icon",
+          "type": "symbol",
+          "description": "A Lucide icon's name, drawn beside the label (alone, it needs label:)."
+        },
+        {
+          "name": "icon_position",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "end"
+          ],
+          "default": "end",
+          "description": ":start or :end: which side of the label the icon takes."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The accessible name, for a button whose content is not text."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Pending, set by the server: disabled, busy and a spinner."
+        },
+        {
+          "name": "pull",
+          "type": "boolean",
+          "default": true,
+          "description": "Held and dragged, it follows the pointer a little way, stretches and swings back."
+        },
+        {
+          "name": "tempo",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "quick"
+          ],
+          "description": ":quick changes a label or an icon in 250 ms instead of about 400 (:default)."
+        },
+        {
+          "name": "tint",
+          "type": "float",
+          "description": "Clear glass: how much tint covers what it shows, 0 (none) to 1 (solid); 0.6 when unset."
+        },
+        {
+          "name": "type",
+          "type": "symbol",
+          "variants": [
+            "button",
+            "submit",
+            "reset"
+          ],
+          "default": "button",
+          "description": "The native button type; ignored when the button is a link."
+        }
+      ],
+      "styles": [
+        {
+          "name": "material",
+          "type": "symbol",
+          "variants": [
+            "clear",
+            "tinted"
+          ],
+          "default": "clear",
+          "required": true,
+          "description": ":clear bends the page behind it; :tinted is painted in the button's own bg-* class."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "default": "md",
+          "required": true,
+          "description": ":sm (32px), :md (40px), :lg (48px) or :xl (64px) tall, with the type and icons to match."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "The visible text is the content block: liquid_glass_button { \"Save\" }; an icon alone needs label:.",
+        "Tinted glass takes its colour from the button's own background: material: :tinted with a bg-* and a text-* class.",
+        "Navigation passes href: (a real link); a pending action passes loading: true, set by the server.",
+        "Its corners are a pill unless class: carries a rounded-* class; its focus ring is an outline."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/liquid_glass_button/component.html.erb",
+      "target": "app/components/community/liquid_glass_button/component.html.erb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_button/component.rb",
+      "target": "app/components/community/liquid_glass_button/component.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_button/preview.rb",
+      "target": "app/components/community/liquid_glass_button/preview.rb"
+    },
+    {
+      "path": "app/components/community/liquid_glass_button/style.rb",
+      "target": "app/components/community/liquid_glass_button/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/liquid_glass_button_controller.js",
+      "target": "app/javascript/controllers/community/liquid_glass_button_controller.js"
+    }
+  ],
+  "docs": "Render liquid_glass_button { \"Get started\" }: Poetry's button as a pill of clear glass that bends what lies behind it. material: :tinted paints the glass in the button's own background, so colour it with classes (class: \"bg-primary text-primary-foreground\"); tint: (0 to 1, 0.6 when unset) is how much of the page's colour covers clear glass. size: is :sm, :md (the default), :lg or :xl. icon: takes a Lucide icon's name and icon_position: :start or :end (the default) says where it goes; an icon alone needs label:, its accessible name. pull: false keeps it in place when held and dragged, and tempo: :quick makes a change of label or icon take 250 ms instead of about 400. A rounded-* class gives it other corners. href: makes it a link; type:, disabled:, loading: (the server's pending state: disabled, busy and a spinner) and every other keyword (id:, data:, aria:) go to Poetry's button. The server renders the finished button, a translucent pill for clear glass; once the glass's first frame is drawn the glass takes over, and without WebGL2 that CSS look stays. A label or an icon the page changes later, by a Turbo morph or a script, comes in out of a blur, letter by letter for plain text, read once by a screen reader; what the server rendered does not play. Its focus mark is an outline in the ring colour. Builds on liquid-glass-liquid-glass, whose controller draws the glass (see its docs for the importmap pin that keeps the engine off pages without glass), and includes a Stimulus controller at app/javascript/controllers/community/liquid_glass_button_controller.js for the change of label or icon."
+}
