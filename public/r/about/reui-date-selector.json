@@ -1,0 +1,210 @@
+{
+  "name": "reui-date-selector",
+  "type": "registry:component",
+  "title": "Date Selector",
+  "description": "A date filter that picks an operator (is, before, after, between) over a day, month, quarter, half-year or year, or a range of them, from two calendars or grids of periods, with a field that reads typed dates.",
+  "registryDependencies": [
+    "button",
+    "calendar",
+    "icon",
+    "input",
+    "popover",
+    "scroll-area",
+    "tabs"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "2769dfb60c84",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@reui",
+      "item": "date-selector",
+      "url": "https://reui.io/r/styles/radix-vega/date-selector.json",
+      "sha256": "378835f33e9c04258783afe886923e2b169feed512bfc28a568a68f48f0a2f67",
+      "repository": "https://github.com/keenthemes/reui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Keenthemes Inc"
+    },
+    "screenshot": {
+      "path": "screenshots/reui-date-selector.webp",
+      "width": 1344,
+      "height": 2342
+    },
+    "demo": "<%# The original's four docs examples in its page order, each under its\n    heading. Today is pinned to December 14, 2026, so the calendars and the\n    Today button read the same on every load. The examples' page code is\n    the selector's own: the JSON under the first one and each trigger's\n    text are readouts naming their selector, and Cancel and Apply are\n    commands (with apply: true the picks wait for Apply), so the page needs\n    no script of its own. The i18n example renders one dialog per language\n    and shows the one the language menu has checked. %>\n<% today = Date.new(2026, 12, 14) %>\n<% languages = {\n     \"en\" => { label: \"English\", flag: \"🇺🇸\", day_format: \"%m/%d/%Y\", week_start: 0, title: \"Due date\",\n               placeholder: \"Select a date\", apply: \"Apply\", cancel: \"Cancel\", i18n: {} },\n     \"es\" => { label: \"Español\", flag: \"🇪🇸\", day_format: \"%d/%m/%Y\", week_start: 1, title: \"Fecha de vencimiento\",\n               placeholder: \"Seleccionar una fecha\", apply: \"Aplicar\", cancel: \"Cancelar\",\n               i18n: { select_date: \"Seleccionar fecha\", clear: \"Limpiar\", today: \"Hoy\",\n                       filter_types: { is: \"es\", before: \"antes de\", after: \"después de\", between: \"entre\" },\n                       period_types: { day: \"Día\", month: \"Mes\", quarter: \"Trimestre\", half_year: \"Semestre\", year: \"Año\" },\n                       months: %w[Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre],\n                       months_short: %w[Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic],\n                       quarters: %w[T1 T2 T3 T4], half_years: %w[S1 S2],\n                       weekdays: %w[Domingo Lunes Martes Miércoles Jueves Viernes Sábado],\n                       weekdays_short: %w[Do Lu Ma Mi Ju Vi Sá],\n                       placeholder: \"Seleccionar fecha...\", range_placeholder: \"Seleccionar rango de fechas...\",\n                       operator_label: \"Operador\", period_label: \"Periodo\", previous_month: \"Mes anterior\",\n                       next_month: \"Mes siguiente\" } },\n     \"fr\" => { label: \"Français\", flag: \"🇫🇷\", day_format: \"%d/%m/%Y\", week_start: 1, title: \"Date d'échéance\",\n               placeholder: \"Sélectionner une date\", apply: \"Appliquer\", cancel: \"Annuler\",\n               i18n: { select_date: \"Sélectionner une date\", clear: \"Effacer\", today: \"Aujourd'hui\",\n                       filter_types: { is: \"est\", before: \"avant\", after: \"après\", between: \"entre\" },\n                       period_types: { day: \"Jour\", month: \"Mois\", quarter: \"Trimestre\", half_year: \"Semestre\", year: \"Année\" },\n                       months: %w[Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre],\n                       months_short: %w[Jan Fév Mar Avr Mai Juin Juil Aoû Sep Oct Nov Déc],\n                       quarters: %w[T1 T2 T3 T4], half_years: %w[S1 S2],\n                       weekdays: %w[Dimanche Lundi Mardi Mercredi Jeudi Vendredi Samedi],\n                       weekdays_short: %w[Di Lu Ma Me Je Ve Sa],\n                       placeholder: \"Sélectionner une date...\", range_placeholder: \"Sélectionner une plage de dates...\",\n                       operator_label: \"Opérateur\", period_label: \"Période\", previous_month: \"Mois précédent\",\n                       next_month: \"Mois suivant\" } },\n     \"de\" => { label: \"Deutsch\", flag: \"🇩🇪\", day_format: \"%d.%m.%Y\", week_start: 1, title: \"Fälligkeitsdatum\",\n               placeholder: \"Datum auswählen\", apply: \"Anwenden\", cancel: \"Abbrechen\",\n               i18n: { select_date: \"Datum auswählen\", clear: \"Löschen\", today: \"Heute\",\n                       filter_types: { is: \"ist\", before: \"vor\", after: \"nach\", between: \"zwischen\" },\n                       period_types: { day: \"Tag\", month: \"Monat\", quarter: \"Quartal\", half_year: \"Halbjahr\", year: \"Jahr\" },\n                       months: %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember],\n                       months_short: %w[Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez],\n                       quarters: %w[Q1 Q2 Q3 Q4], half_years: %w[H1 H2],\n                       weekdays: %w[Sonntag Montag Dienstag Mittwoch Donnerstag Freitag Samstag],\n                       weekdays_short: %w[So Mo Di Mi Do Fr Sa],\n                       placeholder: \"Datum auswählen...\", range_placeholder: \"Datumsbereich auswählen...\",\n                       operator_label: \"Operator\", period_label: \"Zeitraum\", previous_month: \"Vorheriger Monat\",\n                       next_month: \"Nächster Monat\" } }\n   } %>\n<%# Each language's part shows while the language menu's group holds its value. %>\n<% shown_for = {\n     \"en\" => \"hidden [:root:has(#reui-date-selector-languages[data-value=en])_&]:flex\",\n     \"es\" => \"hidden [:root:has(#reui-date-selector-languages[data-value=es])_&]:flex\",\n     \"fr\" => \"hidden [:root:has(#reui-date-selector-languages[data-value=fr])_&]:flex\",\n     \"de\" => \"hidden [:root:has(#reui-date-selector-languages[data-value=de])_&]:flex\"\n   } %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-12 py-6\">\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Default</h2>\n    <div class=\"flex w-full min-w-0 flex-col items-center gap-5\">\n      <%= poetry_card(class: \"max-w-full p-0\", content_class: \"p-3\") do %>\n        <%= reui_date_selector(id: \"reui-date-selector-default\", label: \"Due date\",\n                               input_hint: \"Try: 2025, Q4, 05/10/2025\", today: today) %>\n      <% end %>\n      <pre data-reui-date-selector-for=\"reui-date-selector-default\" data-reui-date-selector-show=\"json\"\n           class=\"w-full overflow-auto rounded-md bg-muted p-3 font-mono text-xs md:w-[500px]\"><%= JSON.pretty_generate(Community::ReuiDateSelector::Component.normalize_value(period: :day, operator: :is)) %></pre>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">With Popover</h2>\n    <div class=\"flex w-full justify-center\">\n      <%= poetry_popover(label: \"Due date\", align: :start, content_class: \"w-auto max-w-[calc(100vw-2rem)] gap-3 p-0\") do |popover| %>\n        <% popover.with_trigger(variant: :outline, class: \"w-56 justify-start\") do %>\n          <%= poetry_icon(name: :calendar) %>\n          <span data-reui-date-selector-for=\"reui-date-selector-popover\" data-reui-date-selector-empty=\"Select a date\">Select a date</span>\n        <% end %>\n        <div class=\"p-3\">\n          <%= reui_date_selector(id: \"reui-date-selector-popover\", apply: true, label: \"Due date\",\n                                 input_hint: \"Try: 2025, Q4, 05/10/2025\", today: today) %>\n        </div>\n        <%= poetry_separator %>\n        <div class=\"flex justify-end gap-2 p-3\">\n          <%= poetry_button(variant: :outline, command: \"--cancel\", commandfor: \"reui-date-selector-popover\") { \"Cancel\" } %>\n          <%= poetry_button(command: \"--apply\", commandfor: \"reui-date-selector-popover\") { \"Apply\" } %>\n        </div>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">With Dialog</h2>\n    <div class=\"flex w-full justify-center\">\n      <%= poetry_dialog(content_class: \"sm:max-w-lg\", show_close_button: false) do |dialog| %>\n        <% dialog.with_trigger(variant: :outline, class: \"w-56 justify-start\", id: \"reui-date-selector-dialog-trigger\") do %>\n          <%= poetry_icon(name: :calendar) %>\n          <span data-reui-date-selector-for=\"reui-date-selector-dialog\" data-reui-date-selector-empty=\"Select a date\">Select a date</span>\n        <% end %>\n        <% dialog.with_title { \"Select Due Date\" } %>\n        <%= reui_date_selector(id: \"reui-date-selector-dialog\", apply: true, today: today) %>\n        <% dialog.with_footer do %>\n          <%= poetry_button(variant: :outline, command: \"--cancel\", commandfor: \"reui-date-selector-dialog\") { \"Cancel\" } %>\n          <%= poetry_button(command: \"--apply\", commandfor: \"reui-date-selector-dialog\") { \"Apply\" } %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">With i18n Support</h2>\n    <div class=\"flex w-full min-w-0 flex-col items-stretch gap-4\">\n      <div class=\"flex w-full justify-end\">\n        <%= poetry_dropdown_menu(align: :start) do |menu| %>\n          <% menu.with_trigger(variant: :outline, size: :sm, class: \"flex items-center gap-2\") do %>\n            <% languages.each do |code, language| %>\n              <span class=\"<%= shown_for[code] %> items-center gap-2\">\n                <span aria-hidden=\"true\"><%= language[:flag] %></span><span><%= language[:label] %></span>\n              </span>\n            <% end %>\n            <%= poetry_icon(name: :\"chevron-down\") %>\n          <% end %>\n          <% menu.with_radio_group(value: \"fr\", id: \"reui-date-selector-languages\") do |group| %>\n            <% languages.each do |code, language| %>\n              <% group.with_radio_item(value: code, class: \"flex items-center gap-2\") do %>\n                <span aria-hidden=\"true\"><%= language[:flag] %></span><span><%= language[:label] %></span>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      </div>\n      <% languages.each do |code, language| %>\n        <% selector = \"reui-date-selector-i18n-#{code}\" %>\n        <div class=\"<%= shown_for[code] %> w-full justify-center\">\n          <%= poetry_dialog(content_class: \"sm:max-w-lg\", show_close_button: false) do |dialog| %>\n            <% dialog.with_trigger(variant: :outline, class: \"w-56 justify-start\", id: \"#{selector}-trigger\") do %>\n              <%= poetry_icon(name: :calendar) %>\n              <span data-reui-date-selector-for=\"<%= selector %>\" data-reui-date-selector-empty=\"<%= language[:placeholder] %>\"><%= language[:placeholder] %></span>\n            <% end %>\n            <% dialog.with_title { language[:title] } %>\n            <%= reui_date_selector(id: selector, apply: true, today: today, i18n: language[:i18n],\n                                   day_format: language[:day_format], week_start: language[:week_start]) %>\n            <% dialog.with_footer do %>\n              <%= poetry_button(variant: :outline, command: \"--cancel\", commandfor: selector) { language[:cancel] } %>\n              <%= poetry_button(command: \"--apply\", commandfor: selector) { language[:apply] } %>\n            <% end %>\n          <% end %>\n        </div>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "reui_date_selector",
+      "options": [
+        {
+          "name": "allow_range",
+          "type": "boolean",
+          "default": true,
+          "description": "Offers \"between\": ranges of days, months, quarters and years."
+        },
+        {
+          "name": "apply",
+          "type": "boolean",
+          "default": false,
+          "description": "Picks are a draft until a button's --apply command commits them."
+        },
+        {
+          "name": "base_year",
+          "type": "integer",
+          "description": "The year that list centres on (today's by default)."
+        },
+        {
+          "name": "day_format",
+          "type": "string",
+          "default": "%m/%d/%Y",
+          "description": "How a day is written: %d, %-d, %m, %-m and %Y."
+        },
+        {
+          "name": "day_formats",
+          "type": null,
+          "description": "The formats a typed day is read in, after day_format:."
+        },
+        {
+          "name": "default_operator",
+          "type": "symbol",
+          "variants": [
+            "is",
+            "before",
+            "after",
+            "between"
+          ],
+          "default": "is",
+          "description": "The operator chosen when value: names none."
+        },
+        {
+          "name": "default_period",
+          "type": "symbol",
+          "default": "day",
+          "description": "The period shown when value: names none."
+        },
+        {
+          "name": "i18n",
+          "type": null,
+          "default": {},
+          "description": "Labels and names over the defaults (see DEFAULT_I18N)."
+        },
+        {
+          "name": "input_hint",
+          "type": "string",
+          "description": "Makes the field typeable, and is its placeholder while it has focus."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The heading beside the operator tabs (\"Due date\"); it names the selector."
+        },
+        {
+          "name": "max_year",
+          "type": "integer",
+          "default": 2026,
+          "description": "The last year the grids list."
+        },
+        {
+          "name": "min_year",
+          "type": "integer",
+          "default": 2015,
+          "description": "The first year the grids list."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form parameter the hidden inputs submit the value under."
+        },
+        {
+          "name": "period_types",
+          "type": null,
+          "description": "The period tabs offered, of :day, :month, :quarter, :half_year and :year (all by default)."
+        },
+        {
+          "name": "preset_mode",
+          "type": "symbol",
+          "variants": [
+            "is",
+            "before",
+            "after",
+            "between"
+          ],
+          "description": "Fixes the operator (:is, :before, :after or :between); its tabs are disabled."
+        },
+        {
+          "name": "show_input",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows the text field above the periods."
+        },
+        {
+          "name": "show_two_months",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows two months side by side from the md breakpoint up."
+        },
+        {
+          "name": "today",
+          "type": null,
+          "description": "Today, a Date or ISO text (Date.current by default)."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The value: a hash of period:, operator:, the dates and the indices."
+        },
+        {
+          "name": "week_start",
+          "type": "integer",
+          "default": 0,
+          "description": "The calendars' first weekday, 0 for Sunday to 6 for Saturday."
+        },
+        {
+          "name": "year_range",
+          "type": "integer",
+          "default": 10,
+          "description": "How many years the grids list when min_year: or max_year: is nil."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is a plain hash { period:, operator:, start_date:, end_date:, year:, month:, quarter:, half_year:, range_start: { year:, value: }, range_end: { year:, value: } }; month, quarter and half_year count from 0.",
+        "Listen for community--reui-date-selector:change (detail { value }); give it name: to post the value from hidden inputs (name[period], name[start_date], name[range_start][year]).",
+        "In a popover or dialog with Cancel and Apply, pass apply: true and an id:, and give the buttons command: \"--cancel\" or \"--apply\" with commandfor: that id; an element with data-reui-date-selector-for: that id shows the applied value.",
+        "Pass today: in tests and demos: the day view and the Today button read it.",
+        "Translate with i18n: { filter_types:, period_types:, months:, months_short:, quarters:, half_years:, weekdays:, weekdays_short:, placeholder: } or the community.reui_date_selector.* keys."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/reui_date_selector/calendar.rb",
+      "target": "app/components/community/reui_date_selector/calendar.rb"
+    },
+    {
+      "path": "app/components/community/reui_date_selector/component.html.erb",
+      "target": "app/components/community/reui_date_selector/component.html.erb"
+    },
+    {
+      "path": "app/components/community/reui_date_selector/component.rb",
+      "target": "app/components/community/reui_date_selector/component.rb"
+    },
+    {
+      "path": "app/components/community/reui_date_selector/preview.rb",
+      "target": "app/components/community/reui_date_selector/preview.rb"
+    },
+    {
+      "path": "app/components/community/reui_date_selector/style.rb",
+      "target": "app/components/community/reui_date_selector/style.rb"
+    },
+    {
+      "path": "app/components/community/reui_date_selector/value.rb",
+      "target": "app/components/community/reui_date_selector/value.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/reui_date_selector_controller.js",
+      "target": "app/javascript/controllers/community/reui_date_selector_controller.js"
+    }
+  ],
+  "docs": "reui_date_selector(label: \"Due date\") renders the operator tabs (is, before, after, between; allow_range: false drops between, preset_mode: fixes one), a text field showing the value, the period tabs (day, month, quarter, half-year, year; period_types: picks some) and the view for the period: two of Poetry's Calendars side by side (one below the md breakpoint, or with show_two_months: false), turned by the arrows beside the tabs and a Today button that shows while another month is shown, or a scrolling grid of months, quarters or half-years under each year, or a list of years (min_year: and max_year:, 2015 to 2026 by default, else year_range: years round base_year:). Changing the operator or the period empties the selection; under between a first pick starts a range and a second ends it, an earlier one swapping the ends, and the day view previews the range under the pointer. With input_hint: the field is typeable: a year (\"2025\"), a quarter (\"Q4\", \"Q1 2025\") or a day in day_format: (a strftime format, \"%m/%d/%Y\" by default) or day_formats: switches the period and picks it. value: is a plain hash { period:, operator:, start_date:, end_date:, year:, month:, quarter:, half_year:, range_start: { year:, value: }, range_end: { year:, value: } }, month, quarter and half_year counting from 0. A person's change updates data-community--reui-date-selector-value-value and dispatches community--reui-date-selector:change with detail { value } in that shape (ISO dates); with name: hidden inputs post it (name[period], name[start_date], name[range_start][year], ...). With apply: true and an id:, picks are a draft until a button with command: \"--apply\" and commandfor: that id commits them; \"--cancel\" puts the committed value back, and both close the Popover or Dialog the selector sits in (closing it otherwise puts the value back too); \"--clear\" empties the selection. An element with data-reui-date-selector-for: the id shows the committed value as text (or its data-reui-date-selector-empty text), or as JSON with data-reui-date-selector-show=\"json\". Community::ReuiDateSelector::Component.format_value(value, i18n:, day_format:) is the original's formatDateValue, for a trigger's text on the server. Labels come from t(\"community.reui_date_selector.*\") with the original's English defaults and month and weekday names from I18n's date.* names; i18n: overrides any of them (filter_types:, period_types:, months:, months_short:, quarters:, half_years:, weekdays:, weekdays_short:, placeholder:, clear:, today:). week_start: is the calendars' first weekday and today: pins today (Date.current by default). It includes a Stimulus controller at app/javascript/controllers/community/reui_date_selector_controller.js."
+}

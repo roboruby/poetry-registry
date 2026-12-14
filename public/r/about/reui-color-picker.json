@@ -1,0 +1,142 @@
+{
+  "name": "reui-color-picker",
+  "type": "registry:component",
+  "title": "Color Picker",
+  "description": "A colour picker with a saturation area, hue, opacity and OKLCH channel sliders, HEX, RGB, HSL, HSB and OKLCH fields behind a format menu, preset swatches, a copy button and an eye dropper, inline or in a popover.",
+  "registryDependencies": [
+    "button",
+    "dropdown-menu",
+    "icon",
+    "input-group",
+    "popover",
+    "separator"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "527b006fdf1e",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@reui",
+      "item": "color-picker",
+      "url": "https://reui.io/r/styles/radix-vega/color-picker.json",
+      "sha256": "7167259d14c27073b50b28f6bfa95a40b2ad9382e6786b31cf800d995f7040d6",
+      "repository": "https://github.com/keenthemes/reui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Keenthemes Inc"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "demoDependencies": [
+      "reui-badge"
+    ],
+    "screenshot": {
+      "path": "screenshots/reui-color-picker.webp",
+      "width": 1344,
+      "height": 4232
+    },
+    "demo": "<%# The original's six docs examples in its page order, each under its\n    heading. What a page drives from the colour (the banner's overlay, the\n    label's preview badge, the theme preview's --primary, the \"Outside\n    sRGB\" warning and the CSS variable's text) names its picker with\n    data-reui-color-picker-for, so the page needs no script of its own; the\n    first paint comes from the Ruby helpers. The popover picker takes a\n    name:, which the docs example does not, so its hidden form field is\n    on the page. %>\n<% label_colors = [ { value: \"#ef4444\", label: \"Red\" }, { value: \"#f97316\", label: \"Orange\" },\n                    { value: \"#eab308\", label: \"Yellow\" }, { value: \"#22c55e\", label: \"Green\" },\n                    { value: \"#14b8a6\", label: \"Teal\" }, { value: \"#3b82f6\", label: \"Blue\" },\n                    { value: \"#8b5cf6\", label: \"Violet\" }, { value: \"#ec4899\", label: \"Pink\" },\n                    { value: \"#64748b\", label: \"Slate\" } ] %>\n<% picker = Community::ReuiColorPicker::Component %>\n<% ink = { \"#ffffff\" => \"[--reui-color-picker-foreground:#ffffff]\", \"#0a0a0a\" => \"[--reui-color-picker-foreground:#0a0a0a]\" } %>\n<% primary = \"oklch(62.3% 0.214 259.815)\" %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-12 py-6\">\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Default</h2>\n    <div class=\"flex w-full justify-center\">\n      <%= poetry_card(class: \"w-full max-w-96\") do %>\n        <%= reui_color_picker(value: \"#6366f1\", alpha: true, label: \"Fill color\", id: \"reui-color-picker-fill\",\n                              swatches: %w[#ef4444 #f97316 #eab308 #22c55e #06b6d4 #3b82f6 #8b5cf6 #ec4899]) do |fill| %>\n          <%= fill.panel %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Popover picker</h2>\n    <div class=\"flex w-full justify-center\">\n      <div class=\"w-full max-w-xs\">\n        <%= poetry_field(id: \"accent-color-field\", label_text: \"Accent color\", group: true,\n                         hint: \"Used for links, focus rings and primary buttons.\") do |field| %>\n          <% wiring = field.control_attributes %>\n          <%= reui_color_picker(value: \"#0ea5e9\", id: \"accent-color\", name: \"accent_color\", labelledby: wiring[\"aria-labelledby\"],\n                                describedby: wiring[\"aria-describedby\"]) %>\n        <% end %>\n      </div>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Color input</h2>\n    <div class=\"flex w-full justify-center\">\n      <div class=\"w-full max-w-xs\">\n        <%= poetry_field(id: \"canvas-background-input\", label_text: \"Canvas background\",\n                         hint: \"Type a hex code, rgb(), hsl(), oklch() or a name like tomato.\") do |field| %>\n          <%= reui_color_picker(value: \"#f8fafc\", id: \"canvas-background\") do |background| %>\n            <%= background.input(describedby: field.control_attributes[\"aria-describedby\"]) %>\n            <%= background.popover %>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Opacity</h2>\n    <div class=\"flex w-full justify-center\">\n      <%= poetry_card(class: \"w-full max-w-sm overflow-hidden pt-0\", content_class: \"flex flex-col gap-6 px-0\") do %>\n        <div class=\"relative flex h-40 items-end bg-[linear-gradient(135deg,#f97316,#ec4899_45%,#6366f1)] p-5\">\n          <div aria-hidden=\"true\" class=\"absolute inset-0 bg-(--reui-color-picker-value) [--reui-color-picker-value:rgb(15_23_42/0.55)]\"\n               data-reui-color-picker-for=\"banner-overlay\"></div>\n          <div class=\"relative\">\n            <p class=\"text-xs font-medium tracking-wide text-white/80 uppercase\">New season</p>\n            <p class=\"text-lg font-semibold text-white\">Spring collection</p>\n          </div>\n        </div>\n        <div class=\"px-6\">\n          <%= poetry_field(id: \"banner-overlay-field\", label_text: \"Banner overlay\", group: true,\n                           hint: \"Darken the artwork so the headline stays readable.\") do |field| %>\n            <% wiring = field.control_attributes %>\n            <%= reui_color_picker(value: \"rgb(15 23 42 / 0.55)\", alpha: true, format: :rgb, id: \"banner-overlay\",\n                                  labelledby: wiring[\"aria-labelledby\"], describedby: wiring[\"aria-describedby\"]) %>\n          <% end %>\n        </div>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Preset swatches</h2>\n    <div class=\"flex w-full justify-center\">\n      <%= poetry_card(class: \"w-full max-w-sm\") do |card| %>\n        <% card.with_title { \"Edit label\" } %>\n        <% card.with_description { \"Labels group issues across projects.\" } %>\n        <%= poetry_field_group do %>\n          <%= poetry_field(id: \"label-name\", label_text: \"Name\") do |field| %>\n            <%= poetry_input(value: \"Needs design\", **field.control_attributes.symbolize_keys) %>\n          <% end %>\n          <%= poetry_field(id: \"label-color\", label_text: \"Color\", group: true) do |field| %>\n            <% wiring = field.control_attributes %>\n            <%= reui_color_picker(value: \"#8b5cf6\", id: \"label-color-picker\") do |label_color| %>\n              <div class=\"flex items-center gap-3\">\n                <%= label_color.swatch_list(colors: label_colors, shape: :circle, labelledby: wiring[\"aria-labelledby\"], class: \"flex-1\") %>\n                <%= label_color.trigger(size: :\"icon-sm\", label: \"Custom color\") do %>\n                  <%= poetry_icon(name: :plus, class: \"hidden group-data-empty/reui-color-picker:block group-has-[[data-selected]]/reui-color-picker:block\") %>\n                  <%= label_color.swatch(shape: :circle, class: \"group-data-empty/reui-color-picker:hidden group-has-[[data-selected]]/reui-color-picker:hidden\") %>\n                <% end %>\n                <%= label_color.popover(align: :end) %>\n              </div>\n            <% end %>\n          <% end %>\n          <div class=\"flex items-center gap-3\">\n            <span class=\"text-sm text-muted-foreground\">Preview</span>\n            <%= reui_badge(class: \"bg-(--reui-color-picker-value) text-(--reui-color-picker-foreground) [--reui-color-picker-value:#8b5cf6] #{ink.fetch(picker.foreground_color(\"#8b5cf6\"))}\",\n                           \"data-reui-color-picker-for\": \"label-color-picker\") { \"Needs design\" } %>\n          </div>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-6\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">OKLCH theme token</h2>\n    <div class=\"flex w-full justify-center\">\n      <%= poetry_card(class: \"w-full max-w-md\") do |card| %>\n        <% card.with_title { \"Primary color\" } %>\n        <% card.with_description { \"Tune the --primary token in OKLCH, the format shadcn and Tailwind v4 themes use.\" } %>\n        <div class=\"flex flex-col gap-5\">\n          <%= reui_color_picker(value: primary, format: :oklch, label: \"Primary color\", id: \"primary-color\", class: \"flex flex-col gap-5\") do |token| %>\n            <div class=\"grid gap-3\">\n              <% [ [ :lightness, \"L\" ], [ :chroma, \"C\" ], [ :hue, \"H\" ] ].each do |channel, short| %>\n                <div class=\"grid grid-cols-[1rem_1fr_4.5rem] items-center gap-3\">\n                  <span aria-hidden=\"true\" class=\"text-xs font-medium text-muted-foreground\"><%= short %></span>\n                  <%= token.slider(channel: channel, color_space: :oklch) %>\n                  <%= poetry_input_group { token.channel_input(channel: channel, color_space: :oklch) } %>\n                </div>\n              <% end %>\n            </div>\n            <%= poetry_input_group do %>\n              <%= poetry_input_group_input(readonly: true, value: \"--primary: #{primary};\", \"aria-label\": \"CSS variable\",\n                                           \"data-reui-color-picker-for\": \"primary-color\",\n                                           \"data-reui-color-picker-text\": \"--primary: %{value};\") %>\n              <%= poetry_input_group_addon(align: :\"inline-end\") do %>\n                <%= token.copy(size: :\"icon-xs\") %>\n              <% end %>\n            <% end %>\n          <% end %>\n          <%= tag.div(class: \"group/primary flex flex-wrap items-center gap-3 [--primary:var(--reui-color-picker-value)] \" \\\n                             \"[--primary-foreground:var(--reui-color-picker-foreground)] \" \\\n                             \"[--reui-color-picker-value:oklch(62.3%_0.214_259.815)] #{ink.fetch(picker.foreground_color(primary))}\",\n                      data: { reui_color_picker_for: \"primary-color\", reui_color_picker_in_srgb: picker.color_in_srgb?(primary).to_s }) do %>\n            <%= poetry_button { \"Save changes\" } %>\n            <%= reui_badge { \"New\" } %>\n            <div class=\"flex items-center gap-2\">\n              <%= poetry_checkbox(id: \"primary-notify\", checked: true) %>\n              <%= poetry_label(for_id: \"primary-notify\") { \"Notify team\" } %>\n            </div>\n            <%= reui_badge(variant: :warning_light, class: \"ms-auto group-data-[reui-color-picker-in-srgb=true]/primary:hidden\") { \"Outside sRGB\" } %>\n          <% end %>\n        </div>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "reui_color_picker",
+      "options": [
+        {
+          "name": "alpha",
+          "type": "boolean",
+          "default": false,
+          "description": "Adds the opacity slider and field, and lets the value carry alpha."
+        },
+        {
+          "name": "describedby",
+          "type": "string",
+          "description": "The id of a description of the trigger or the input."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Disables every part; the popover does not open."
+        },
+        {
+          "name": "format",
+          "type": "symbol",
+          "default": "hex",
+          "description": "How a change is written: hex, rgb, hsl, hsb or oklch."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Names the trigger or the input, the popover and an inline panel."
+        },
+        {
+          "name": "labelledby",
+          "type": "string",
+          "description": "The id of a visible label naming them; the trigger keeps its own text in the name."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form parameter a hidden input submits the value as."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "The trigger's and the input's text while empty (\"Select color\")."
+        },
+        {
+          "name": "read_only",
+          "type": "boolean",
+          "default": false,
+          "description": "The controls take focus, but nothing changes the value."
+        },
+        {
+          "name": "swatches",
+          "type": null,
+          "default": [],
+          "description": "Preset colours under the default panel: strings, or { value:, label: } hashes."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The colour: any CSS colour (hex, rgb(), hsl(), hsb(), hwb(), lab(), lch(), oklab(), oklch(), color() or a name). Blank is empty."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is any CSS colour; format: (hex, rgb, hsl, hsb, oklch) is how a change is written; alpha: true adds the opacity slider and field. With no block the picker is a trigger and its popover.",
+        "The block yields the picker: picker.panel renders the controls inline; picker.trigger or picker.input opens the popover, whose options and panel picker.popover sets; picker.area, picker.slider(channel:), picker.fields, picker.channel_input(channel:), picker.swatch_list(colors:), picker.swatch, picker.value_text, picker.copy, picker.clear and picker.eye_dropper arrange the parts freely.",
+        "Listen for community--reui-color-picker:change (detail { value }) on every change and :commit when an interaction ends; give it name: inside a form and a hidden input submits the value.",
+        "An element with data-reui-color-picker-for: the picker's id follows it: --reui-color-picker-value and --reui-color-picker-foreground on it, and the text of a data-reui-color-picker-text template.",
+        "Community::ReuiColorPicker::Component.parse_color, format_color, foreground_color, color_in_srgb? and contrast_ratio are the colour helpers for the server."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/reui_color_picker/color.rb",
+      "target": "app/components/community/reui_color_picker/color.rb"
+    },
+    {
+      "path": "app/components/community/reui_color_picker/component.rb",
+      "target": "app/components/community/reui_color_picker/component.rb"
+    },
+    {
+      "path": "app/components/community/reui_color_picker/preview.rb",
+      "target": "app/components/community/reui_color_picker/preview.rb"
+    },
+    {
+      "path": "app/components/community/reui_color_picker/style.rb",
+      "target": "app/components/community/reui_color_picker/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/reui_color_picker/color.js",
+      "target": "app/javascript/controllers/community/reui_color_picker/color.js"
+    },
+    {
+      "path": "app/javascript/controllers/community/reui_color_picker_controller.js",
+      "target": "app/javascript/controllers/community/reui_color_picker_controller.js"
+    }
+  ],
+  "docs": "reui_color_picker(value: \"#3b82f6\") with no block renders a trigger (the colour's chip, the value and a chevron) that opens a popover of the default panel: the area, the eye dropper and copy button beside the hue slider, the fields with their format menu, and swatches: presets. value: is any CSS colour (hex, rgb(), hsl(), hsb(), hwb(), lab(), lch(), oklab(), oklch(), color() or a name); format: (:hex, :rgb, :hsl, :hsb, :oklch) is how a change is written; alpha: true adds the opacity slider and field. With a block the picker yields its parts, each rendered where it is written: picker.panel (the controls inline, or the block's), picker.trigger (Poetry's Button options; a block replaces its content) or picker.input (a typable field whose swatch button opens the popover; Alt+ArrowDown opens it too), picker.popover(align:, side:, class:) for the popover's options and panel, picker.area, picker.slider(channel:, color_space:) for hue, saturation, brightness, lightness, chroma, red, green, blue or alpha, picker.fields(format:, formats:), picker.channel_input(channel:, color_space:) inside a poetry_input_group, picker.swatch_list(colors:, shape: :circle, labelledby:), picker.swatch (a chip of the value, or color:), picker.value_text, picker.copy, picker.clear and picker.eye_dropper (shown only where the browser has an EyeDropper). label:, labelledby: and describedby: name and describe the trigger or the input; the trigger's id is the picker's id with -popover-trigger, the input's with -input, for a label's for:. Drags, arrow keys (Shift by ten), typed fields, swatches, the eye dropper and Clear dispatch community--reui-color-picker:change with { value } on every change and community--reui-color-picker:commit with { value } when the interaction ends; a value written to data-community--reui-color-picker-value-value by a script or a morph repaints with no event. name: adds a hidden input for a form, and a form reset restores the first value. An element with data-reui-color-picker-for: the picker's id gets the colour as --reui-color-picker-value and its readable text colour as --reui-color-picker-foreground, data-reui-color-picker-in-srgb, and the text of a data-reui-color-picker-text template (\"--primary: %{value};\"). For the server, Community::ReuiColorPicker::Component.parse_color, format_color, foreground_color, color_in_srgb? and contrast_ratio are the original's parseColor, formatColor, getForegroundColor, isColorInSrgb and getContrastRatio, and its JavaScript module controllers/community/reui_color_picker/color exports the same for the browser. Labels are translated under community.reui_color_picker. Includes a Stimulus controller at app/javascript/controllers/community/reui_color_picker_controller.js."
+}

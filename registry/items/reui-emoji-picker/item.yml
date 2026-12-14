@@ -1,0 +1,69 @@
+name: reui-emoji-picker
+type: registry:component
+title: Emoji Picker
+description: An emoji picker in a popover or inline, with search by name, keyword and shortcode, category tabs, skin tones, frequently used and custom image emoji, its emoji fetched from emojibase's data.
+docs: 'reui_emoji_picker renders a trigger and its popover: a search, a tab per category, a grid of emoji under sticky category names, and a footer with the highlighted emoji''s preview and a skin tone menu. Its block yields the picker to arrange the parts: picker.trigger then picker.popup (side:, align:, side_offset:, label:) written together, or picker.panel inline; inside either picker.header { picker.search }, picker.categories, picker.list and picker.footer { picker.preview + picker.skin_tone }, each taking class:; picker.emoji draws the value (or value: a fixed one, toned: true in the skin tone) anywhere in the picker, its block shown while there is none. The emoji come from emojibase''s data, fetched in the browser from data_url: (the pinned jsDelivr release of emojibase-data by default) once per page; a strict content security policy allows that address in connect-src, or the host serves its own copy of the package and points data_url: there. locale: and shortcodes: pick the data''s language and shortcode sets, emoji_version: hides emoji newer than a version ("auto" hides what the device cannot draw). custom_emojis: [{ id:, label:, src:, shortcodes:, tags:, category: }] adds image emoji, custom_categories: [{ id:, label:, icon: or src: }] their tab, and sections: orders the sections ("recent", custom ids, the nine category keys). Typing searches names, shortcodes and keywords; the arrows move through the grid from the search, Enter picks, Shift+Enter keeps the popover open, Escape closes it. A pick sets value: (unless controlled: true), stores the emoji in the recent list (localStorage, recent_storage_key:), inserts it at the caret of insert_into:''s field and dispatches community--reui-emoji-picker:change with detail { value, emoji, skinTone }: value is the native emoji in its tone, or :shortcode: for a custom emoji. With name: a hidden input submits the value. The skin tone is stored under skin_tone_storage_key:. Buttons command it by commandfor: its id: "--select" (value: an emoji), "--random" (value: category keys) and "--clear". The controller module also exports searchEmojis, getEmojiValue, findEmoji and loadEmojiPickerData for a host''s own code. Includes a Stimulus controller at app/javascript/controllers/community/reui_emoji_picker_controller.js.'
+css: |
+  /* Adapted from ReUI's emoji-picker (MIT, Copyright (c) 2025 Keenthemes Inc),
+     https://github.com/keenthemes/reui. The panel's geometry by size and
+     column count (in the base layer, so a host's utilities win), the
+     surface its sticky section names paint, the emoji font, and the
+     grid's fades: an end with rows scrolled out of view fades, the top
+     one under the sticky name, and the keyboard pauses them so they
+     never cut its focus ring. Until the data arrives only the nine
+     categories' tabs show. */
+  @layer base {
+    [data-slot="reui-emoji-picker-panel"] {
+      --reui-emoji-picker-padding: 8px;
+      --reui-emoji-picker-cell: 30px;
+      --reui-emoji-picker-emoji: 20px;
+      --reui-emoji-picker-header: 28px;
+      --reui-emoji-picker-gutter: 3px;
+      --reui-emoji-picker-columns: 8;
+      --reui-emoji-picker-list-height: calc(var(--reui-emoji-picker-header) + var(--reui-emoji-picker-cell) * 7 + var(--reui-emoji-picker-gutter));
+      --reui-emoji-picker-surface: var(--color-card);
+    }
+    [data-slot="reui-emoji-picker-panel"][data-surface="popup"] { --reui-emoji-picker-surface: var(--color-popover); }
+    [data-slot="reui-emoji-picker-panel"][data-size="sm"] { --reui-emoji-picker-cell: 26px; --reui-emoji-picker-emoji: 16px; }
+    [data-slot="reui-emoji-picker-panel"][data-size="lg"] {
+      --reui-emoji-picker-cell: 38px;
+      --reui-emoji-picker-emoji: 26px;
+      --reui-emoji-picker-header: 32px;
+      --reui-emoji-picker-gutter: 2px;
+    }
+    [data-slot="reui-emoji-picker-panel"][data-columns="4"] { --reui-emoji-picker-columns: 4; }
+    [data-slot="reui-emoji-picker-panel"][data-columns="5"] { --reui-emoji-picker-columns: 5; }
+    [data-slot="reui-emoji-picker-panel"][data-columns="6"] { --reui-emoji-picker-columns: 6; }
+    [data-slot="reui-emoji-picker-panel"][data-columns="7"] { --reui-emoji-picker-columns: 7; }
+    [data-slot="reui-emoji-picker-panel"][data-columns="8"] { --reui-emoji-picker-columns: 8; }
+    [data-slot="reui-emoji-picker-panel"][data-columns="9"] { --reui-emoji-picker-columns: 9; }
+    [data-slot="reui-emoji-picker-panel"][data-columns="10"] { --reui-emoji-picker-columns: 10; }
+    [data-slot="reui-emoji-picker-panel"][data-columns="11"] { --reui-emoji-picker-columns: 11; }
+    [data-slot="reui-emoji-picker-panel"][data-columns="12"] { --reui-emoji-picker-columns: 12; }
+    [data-slot="reui-emoji-picker-glyph"] {
+      font-family: var(--reui-emoji-picker-font, "Apple Color Emoji", "Twemoji Mozilla", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif);
+    }
+    [data-slot="reui-emoji-picker-list"] {
+      mask-image: linear-gradient(to bottom, black var(--reui-emoji-picker-header), transparent var(--reui-emoji-picker-header),
+        black calc(var(--reui-emoji-picker-header) + var(--reui-emoji-picker-fade-start, 0px)),
+        black calc(100% - var(--reui-emoji-picker-fade-end, 0px)), transparent);
+    }
+    [data-slot="reui-emoji-picker-list"][data-keyboard] { --reui-emoji-picker-fade-size: 0px; }
+    [data-slot="reui-emoji-picker-list"][data-overflow-start] {
+      --reui-emoji-picker-fade-start: var(--reui-emoji-picker-fade-size, calc(var(--reui-emoji-picker-cell) * 2 / 3));
+    }
+    [data-slot="reui-emoji-picker-list"][data-overflow-end] {
+      --reui-emoji-picker-fade-end: var(--reui-emoji-picker-fade-size, calc(var(--reui-emoji-picker-cell) * 2 / 3));
+    }
+  }
+  [data-slot="reui-emoji-picker-panel"]:not([data-status="ready"]) [data-slot="reui-emoji-picker-categories"] [data-slot="tabs-trigger"]:not([data-value="smileys"], [data-value="people"], [data-value="nature"], [data-value="food"], [data-value="travel"], [data-value="activities"], [data-value="objects"], [data-value="symbols"], [data-value="flags"]) {
+    display: none;
+  }
+source:
+  registry: "@reui"
+  item: emoji-picker
+  url: https://reui.io/r/styles/radix-vega/emoji-picker.json
+  sha256: 3a53128e77ee679e1b7626ec9ecabf396a1777016cefca9c62524d65813489f7
+  repository: keenthemes/reui
+  license: MIT
+  copyright: Copyright (c) 2025 Keenthemes Inc

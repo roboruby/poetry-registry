@@ -1,0 +1,193 @@
+<%# The original's docs examples in its page order, each under its heading.
+    Each field takes a label: for its accessible name, as the original's
+    have only a placeholder. "With Groups" matches a person on their name,
+    team and role, as the original's filter does, through keywords:.
+    "Async Search" asks the original's fake service after a pause; a saved
+    demo has no server, so this one filters the same developers in the
+    browser (their role, place and skills as keywords:) and its status line
+    counts them at once. With url: the status line shows "Searching
+    developers..." while the host answers. The "Form" heading shows the
+    large field, as the original's preview under it does. %>
+<% items = [ "Feature", "Fix", "Bug", "Docs", "Internal", "Mobile",
+             *[ "Accordion", "Alert Dialog", "Autocomplete", "Avatar", "Checkbox", "Checkbox Group", "Collapsible",
+                "Combobox", "Context Menu", "Dialog", "Field", "Fieldset", "Filterable Menu", "Form", "Input", "Menu",
+                "Menubar", "Meter", "Navigation Menu", "Number Field", "Popover", "Preview Card", "Progress", "Radio",
+                "Scroll Area", "Select", "Separator", "Slider", "Switch", "Tabs", "Toast", "Toggle", "Toggle Group",
+                "Toolbar", "Tooltip" ].map { |name| "component: #{name}" } ] %>
+<% lower = items.map(&:downcase) %>
+<% portrait = ->(path) { "https://randomuser.me/api/portraits/#{path}.jpg" } %>
+<% initials = ->(name) { name.split.map { |word| word[0] }.join } %>
+<%# Each team in the original's order, Active people first, then Away, then Inactive. %>
+<% teams = {
+     "Management Team" => [ [ "Lucas Lee", "CEO", "men/19" ], [ "Charlotte Walker", "CTO", "women/20" ],
+                            [ "Benjamin Hall", "VP of Engineering", "men/21" ], [ "Amelia Allen", "VP of Marketing", "women/22" ] ],
+     "Development Team" => [ [ "John Doe", "Senior Frontend Developer", "men/1" ], [ "Jane Smith", "Full Stack Developer", "women/2" ],
+                             [ "Mike Wilson", "Backend Developer", "men/3" ], [ "David Brown", "Mobile Developer", "men/5" ],
+                             [ "Lisa Garcia", "UI/UX Developer", "women/6" ], [ "Sarah Johnson", "DevOps Engineer", "women/4" ] ],
+     "Design Team" => [ [ "Alex Martinez", "Lead UX Designer", "men/7" ], [ "Emma Davis", "UI Designer", "women/8" ],
+                        [ "Chris Taylor", "Product Designer", "men/9" ], [ "Olivia Anderson", "Visual Designer", "women/10" ] ],
+     "Marketing Team" => [ [ "James Moore", "Marketing Manager", "men/11" ],
+                           [ "Sophia White", "Content Marketing Specialist", "women/12" ],
+                           [ "William Harris", "Digital Marketing Specialist", "men/13" ],
+                           [ "Ava Martin", "Social Media Manager", "women/14" ] ],
+     "Sales Team" => [ [ "Ethan Thompson", "Sales Director", "men/15" ], [ "Mia Garcia", "Account Executive", "women/16" ],
+                       [ "Noah Martinez", "Sales Representative", "men/17" ],
+                       [ "Isabella Rodriguez", "Business Development Manager", "women/18" ] ],
+     "Support Team" => [ [ "Henry Young", "Customer Success Manager", "men/23" ],
+                         [ "Grace King", "Technical Support Specialist", "women/24" ],
+                         [ "Lily Lopez", "Help Desk Technician", "women/26" ],
+                         [ "Sebastian Wright", "Customer Support Representative", "men/25" ] ]
+   } %>
+<% developers = [
+     [ "Alex Chen", "Senior Full-Stack Developer", "San Francisco, CA", %w[React Node.js TypeScript AWS Docker], "men/1" ],
+     [ "Sarah Johnson", "Frontend Architect", "New York, NY", %w[Vue.js JavaScript CSS Webpack Figma], "women/2" ],
+     [ "Michael Rodriguez", "Backend Engineer", "Austin, TX", %w[Python Django PostgreSQL Redis Kubernetes], "men/3" ],
+     [ "Emily Wang", "DevOps Engineer", "Seattle, WA", %w[AWS Terraform Jenkins Docker Linux], "women/4" ],
+     [ "David Kim", "Mobile Developer", "Los Angeles, CA", [ "React Native", "Swift", "Kotlin", "Firebase", "GraphQL" ], "men/5" ],
+     [ "Lisa Thompson", "Data Engineer", "Boston, MA", %w[Python Spark Airflow Snowflake dbt], "women/6" ],
+     [ "James Wilson", "Cloud Solutions Architect", "Chicago, IL", %w[AWS Azure Terraform Kubernetes Microservices], "men/7" ],
+     [ "Maria Garcia", "UI/UX Developer", "Miami, FL", %w[React Figma CSS-in-JS Storybook Accessibility], "women/8" ],
+     [ "Robert Taylor", "Machine Learning Engineer", "Denver, CO", %w[Python TensorFlow PyTorch MLOps Docker], "men/9" ],
+     [ "Jennifer Lee", "Blockchain Developer", "San Diego, CA", [ "Solidity", "Web3.js", "Ethereum", "Smart Contracts", "Rust" ], "women/10" ],
+     [ "Christopher Brown", "Security Engineer", "Portland, OR", [ "Cybersecurity", "Penetration Testing", "OWASP", "SIEM", "Python" ], "men/11" ],
+     [ "Amanda Davis", "Game Developer", "Orlando, FL", [ "Unity", "C#", "Unreal Engine", "3D Modeling", "VR/AR" ], "women/12" ],
+     [ "Kevin Zhang", "AI Research Engineer", "Palo Alto, CA", [ "Python", "PyTorch", "Transformers", "NLP", "Computer Vision" ], "men/13" ],
+     [ "Rachel Green", "QA Automation Engineer", "Phoenix, AZ", [ "Selenium", "Cypress", "Jest", "Python", "Test Automation" ], "women/14" ],
+     [ "Daniel Martinez", "System Administrator", "Dallas, TX",
+       [ "Linux", "Windows Server", "Active Directory", "PowerShell", "VMware" ], "men/15" ],
+     [ "Sophie Anderson", "Product Manager", "San Jose, CA", [ "Product Strategy", "Agile", "Analytics", "User Research", "Figma" ], "women/16" ],
+     [ "Mark Thompson", "Database Administrator", "Atlanta, GA", [ "PostgreSQL", "MySQL", "MongoDB", "Redis", "Performance Tuning" ], "men/17" ],
+     [ "Jessica White", "Technical Writer", "Raleigh, NC",
+       [ "Technical Writing", "Markdown", "API Documentation", "Git", "Confluence" ], "women/18" ],
+     [ "Andrew Clark", "Site Reliability Engineer", "Nashville, TN",
+       [ "Monitoring", "Incident Response", "Python", "Terraform", "Kubernetes" ], "men/19" ],
+     [ "Nicole Taylor", "Frontend Developer", "Minneapolis, MN", %w[Angular TypeScript RxJS SCSS Jest], "women/20" ],
+     [ "Ryan Murphy", "Backend Developer", "Kansas City, MO", [ "Java", "Spring Boot", "Microservices", "MongoDB", "Docker" ], "men/21" ],
+     [ "Stephanie Lewis", "Full-Stack Developer", "Salt Lake City, UT", %w[React Node.js GraphQL PostgreSQL AWS], "women/22" ],
+     [ "Brandon Wright", "Cloud Engineer", "Las Vegas, NV", %w[AWS Terraform Docker Kubernetes Python], "men/23" ],
+     [ "Ashley Hall", "DevOps Engineer", "Columbus, OH", %w[CI/CD Jenkins GitLab Docker AWS], "women/24" ],
+     [ "Tyler Young", "Mobile App Developer", "Tampa, FL", [ "Flutter", "Dart", "Firebase", "REST APIs", "Git" ], "men/25" ]
+   ] %>
+<div class="mx-auto flex w-full min-w-0 max-w-xs flex-col gap-10 py-6">
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">Default</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-default", label: "Search items", placeholder: "Search items", items: items) %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">Disabled</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-disabled", label: "Search items", placeholder: "Search items",
+                            disabled: true, items: lower) %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">Auto Highlight</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-auto-highlight", label: "Search items", placeholder: "Search items",
+                            auto_highlight: true, items: lower) %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">With Label</h2>
+    <div class="w-full max-w-xs">
+      <div class="flex flex-col items-start gap-2">
+        <%= poetry_label(for_id: "reui-autocomplete-with-label") { "Label" } %>
+        <%= reui_autocomplete(id: "reui-autocomplete-with-label", placeholder: "e.g. feature", auto_highlight: true,
+                              items: lower) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">With Clear Button</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-clear", label: "Search items", placeholder: "e.g. feature",
+                            show_clear: true, items: lower) %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">With Trigger Button</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-trigger", label: "Search items", placeholder: "e.g. feature",
+                            show_trigger: true, items: lower) %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">With Trigger and Clear Buttons</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-trigger-clear", label: "Search items", placeholder: "e.g. feature",
+                            show_trigger: true, show_clear: true, items: lower) %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">With Groups</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-groups", label: "Search people",
+                            placeholder: "e.g. John, Developer, Marketing", empty_text: "No matching users found.",
+                            content_class: "pt-0", list_class: "py-0") do |autocomplete| %>
+        <% teams.each do |team, people| %>
+          <%= autocomplete.group(team, class: "py-0",
+                                       label_class: "sticky top-0 z-10 me-1.5 bg-background py-2.5 text-xs font-medium text-muted-foreground") do %>
+            <% people.each do |name, position, photo| %>
+              <%= autocomplete.item(name, keywords: [ team, position ], class: "flex items-center gap-2.5 rounded-lg") do %>
+                <%= poetry_avatar(src: portrait.(photo), class: "size-9") { initials.(name) } %>
+                <div class="min-w-0 flex-1">
+                  <div class="truncate font-medium"><%= name %></div>
+                  <div class="truncate text-sm text-muted-foreground"><%= position %></div>
+                </div>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">Async Search</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-async", label: "Search developers",
+                            placeholder: "e.g. John Smith, React, San Francisco", show_trigger: true, show_clear: true,
+                            status: { idle: "Start typing to search developers...", loading: "Searching developers...",
+                                      found: { one: "%{count} developer found", other: "%{count} developers found" },
+                                      none: "No developers found for \"%{query}\"",
+                                      error: "Failed to fetch developers. Please try again." }) do |autocomplete| %>
+        <% developers.each do |name, role, place, skills, photo| %>
+          <%= autocomplete.item(name, keywords: [ role, place, *skills ], class: "rounded-lg") do %>
+            <div class="flex items-center gap-2.5 truncate">
+              <%= poetry_avatar(src: portrait.(photo), class: "size-9") { initials.(name) } %>
+              <div class="min-w-0 flex-1">
+                <div class="truncate font-medium"><%= name %></div>
+                <div class="truncate text-sm text-muted-foreground"><%= role %> • <%= place %></div>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">Size</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-size", label: "Search items", placeholder: "Search items", size: :sm,
+                            show_trigger: true, show_clear: true, items: items) %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-medium text-muted-foreground">Form</h2>
+    <div class="w-full max-w-xs">
+      <%= reui_autocomplete(id: "reui-autocomplete-form", label: "Search items", placeholder: "Search items", size: :lg,
+                            show_trigger: true, show_clear: true, items: items) %>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,255 @@
+{
+  "name": "reui-data-grid",
+  "type": "registry:component",
+  "title": "Data Grid",
+  "description": "A data table of a host's rows with a rows-per-page and page-button footer, in dense, bordered, light, striped and auto-width layouts, whose headers sort by link or open a menu to pin and move columns, whose rows select with checkboxes and open as a tree, and whose columns resize.",
+  "registryDependencies": [
+    "button",
+    "checkbox",
+    "dropdown-menu",
+    "icon",
+    "scroll-area",
+    "select",
+    "skeleton",
+    "spinner"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8d72502f0c2e",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@reui",
+      "item": "data-grid",
+      "url": "https://reui.io/r/styles/radix-vega/data-grid.json",
+      "sha256": "c4d47491a0afc5efa717b89914f4d38bcffaafb2e0fbef18f7892affa88bf98a",
+      "repository": "https://github.com/keenthemes/reui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Keenthemes Inc"
+    },
+    "demoDependencies": [
+      "reui-badge"
+    ],
+    "screenshot": {
+      "path": "screenshots/reui-data-grid.webp",
+      "width": 1344,
+      "height": 8996
+    },
+    "demo": "<%# The original's docs examples in its page order, each under its heading;\n    \"Spreadsheet Editing\" and \"Column Virtualization\" belong to add-ons and\n    are left out. Each grid is handed the first page of a local array, sorted\n    as the original sorts it at load; its headers, menus and pages are links a\n    host's controller would answer. The raw sample colours are tokens (green\n    is success, yellow warning, orange destructive, gray the muted\n    foreground). The last section shows the loading and empty states, which\n    the docs show only while data loads. %>\n<% link = ->(params) { \"?#{params.to_query}\" } %>\n<% photo = ->(id) { \"https://images.unsplash.com/photo-#{id}?w=96&h=96&dpr=2&q=80\" } %>\n<% photos = %w[1535713875002-d1d0cf377fde 1519699047748-de8e457a634e 1584308972272-9e4e7685e80f 1485893086445-ed75865251e0 1607990281513-2c110a25bd8c 1527980965255-d3b416303d12 1543299750-19d1d6297053 1620075225255-8c2051b6c015 1485206412256-701ccc5b93ca 1542595913-85d69b0edbaf].map(&photo) %>\n<% initials = ->(name) { name.split.map { |part| part[0] }.join } %>\n<%# Sorted by name, last first, keeping equal names in their order. %>\n<% by_name_desc = ->(rows) { rows.each_with_index.sort_by { |row, index| [ row[:name], -index ] }.reverse.map(&:first) } %>\n<% names = [ \"Alex Johnson\", \"Sarah Chen\", \"Michael Rodriguez\", \"Emma Wilson\", \"David Kim\", \"Aron Thompson\", \"James Brown\", \"Maria Garcia\", \"Nick Johnson\", \"Liam Thompson\" ] %>\n<% users = names.each_with_index.map do |name, index|\n     { id: (index + 1).to_s, name: name, email: \"#{name.split.first.downcase}@example.com\", avatar: photos[index],\n       flag: %w[us gb ca au de my es jp fr it][index], company: %w[Apple OpenAI Meta Tesla SAP Keenthemes BBVA Sony LVMH ENI][index],\n       role: [ \"CEO\", \"CTO\", \"Designer\", \"Developer\", \"Lawyer\", \"Director\", \"Product Manager\", \"Marketing Lead\", \"Data Scientist\", \"Engineer\" ][index],\n       location: [ \"United States\", \"United Kingdom\", \"Canada\", \"Australia\", \"Germany\", \"Malaysia\", \"Spain\", \"Japan\", \"France\", \"Italy\" ][index],\n       balance: 5143.03 + (index * 100) }\n   end %>\n<% users.find { |user| user[:id] == \"6\" }[:email] = \"lisa@example.com\" %>\n<% people_rows = [\n     [ \"1\", \"Alex Johnson\", \"online\", \"active\", \"us\", \"alex@apple.com\", \"United States\", 5143.03, 0 ],\n     [ \"2\", \"Sarah Chen\", \"away\", \"inactive\", \"gb\", \"sarah@openai.com\", \"United Kingdom\", 4321.87, 1 ],\n     [ \"3\", \"Michael Rodriguez\", \"busy\", \"active\", \"ca\", \"michael@meta.com\", \"Canada\", 7654.98, 2 ],\n     [ \"4\", \"Emma Wilson\", \"offline\", \"inactive\", \"au\", \"emma@tesla.com\", \"Australia\", 3456.45, 3 ],\n     [ \"5\", \"David Kim\", \"online\", \"active\", \"de\", \"david@sap.com\", \"Germany\", 9876.54, 4 ],\n     [ \"6\", \"Aron Thompson\", \"away\", \"active\", \"my\", \"aron@keenthemes.com\", \"Malaysia\", 6214.22, 5 ],\n     [ \"7\", \"James Brown\", \"busy\", \"inactive\", \"es\", \"james@bbva.es\", \"Spain\", 5321.77, 6 ],\n     [ \"8\", \"Maria Garcia\", \"offline\", \"active\", \"jp\", \"maria@sony.jp\", \"Japan\", 8452.39, 7 ],\n     [ \"9\", \"Nick Johnson\", \"online\", \"active\", \"fr\", \"nick@lvmh.fr\", \"France\", 7345.1, 8 ],\n     [ \"10\", \"Liam Thompson\", \"away\", \"inactive\", \"it\", \"liam@eni.it\", \"Italy\", 5214.88, 9 ],\n     [ \"11\", \"Alex Johnson\", \"busy\", \"active\", \"br\", \"alex@vale.br\", \"Brazil\", 9421.5, 0 ],\n     [ \"12\", \"Sarah Chen\", \"offline\", \"active\", \"in\", \"sarah@tata.in\", \"India\", 4521.67, 1 ]\n   ] %>\n<% people = ->(joined) do\n     people_rows.zip(joined).map do |(id, name, availability, status, flag, email, location, balance, avatar), date|\n       { id: id, name: name, availability: availability, status: status, flag: flag, email: email,\n         location: location, balance: balance, avatar: photos[avatar], joined: date }\n     end\n   end %>\n<% people_light = people.call([ \"Jan, 2024\", \"Mar, 2023\", \"Jun, 2022\", \"Sep, 2024\", \"Nov, 2023\", \"Feb, 2022\", \"Aug, 2024\", \"Dec, 2023\", \"Apr, 2022\", \"Jul, 2024\", \"May, 2023\", \"Oct, 2024\" ]) %>\n<% people_auto = people.call([ \"Jan, 2026\", \"Jul, 2025\", \"Mar, 2019\", \"Jan, 2024\", \"May, 2023\", \"Nov, 2018\", \"Jun, 2021\", \"Oct, 2020\", \"Sep, 2019\", \"Feb, 2023\", \"Dec, 2022\", \"Mar, 2020\" ]) %>\n<% people_select = people.call([ \"Apr, 2021\", \"Jul, 2020\", \"Mar, 2019\", \"Jan, 2022\", \"May, 2023\", \"Nov, 2018\", \"Jun, 2021\", \"Oct, 2020\", \"Sep, 2019\", \"Feb, 2023\", \"Dec, 2022\", \"Mar, 2020\" ]) %>\n<% dots = { \"online\" => \"[&_[data-slot=avatar-badge]]:bg-success\", \"away\" => \"[&_[data-slot=avatar-badge]]:bg-warning\", \"busy\" => \"[&_[data-slot=avatar-badge]]:bg-destructive\", \"offline\" => \"[&_[data-slot=avatar-badge]]:bg-muted-foreground\" } %>\n<% money = ->(value) { \"$#{format(\"%.2f\", value)}\" } %>\n<% flag = lambda do |code, place, weight: \"font-medium\"| %>\n  <div class=\"flex items-center gap-1.5\">\n    <img src=\"https://flagcdn.com/<%= code %>.svg\" alt=\"<%= code %>\" class=\"size-4 rounded-full object-cover\">\n    <div class=\"text-foreground <%= weight %>\"><%= place %></div>\n  </div>\n<% end %>\n<%# An avatar beside the name; with email: the address under it, with dot: the presence dot. %>\n<% person = lambda do |row, size: :default, email: false, dot: false, gap: \"gap-3\", linked: false| %>\n  <div class=\"flex items-center <%= gap %>\">\n    <%= poetry_avatar(src: row[:avatar], size: size, class: dot ? \"[&_[data-slot=avatar-badge]]:size-1.5! #{dots.fetch(row[:availability])}\" : nil) do |avatar| %>\n      <% avatar.with_badge { \"\" } if dot %><%= initials.call(row[:name]) %>\n    <% end %>\n    <% if email %>\n      <div class=\"space-y-px\">\n        <div class=\"font-medium text-foreground\"><%= row[:name] %></div>\n        <div class=\"text-muted-foreground\"><%= row[:email] %></div>\n      </div>\n    <% elsif linked %>\n      <a href=\"#\" class=\"font-medium text-foreground hover:text-primary\"><%= row[:name] %></a>\n    <% else %>\n      <span class=\"font-medium text-foreground\"><%= row[:name] %></span>\n    <% end %>\n  </div>\n<% end %>\n<% mail = ->(address) { mail_to(address, address, class: \"hover:text-primary hover:underline\") } %>\n<% sorted = Poetry::Ui::DataTable::State.new(sort: \"name\", dir: \"desc\") %>\n<% heading = \"text-sm font-medium text-muted-foreground\" %>\n\n<div class=\"flex w-full min-w-0 flex-col gap-10 py-4\">\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Top</h2>\n    <%= reui_data_grid(id: \"data-grid-top\", rows: by_name_desc.call(users).first(5), total: users.size, state: sorted,\n                       per_page: 5, path: link, class: \"space-y-2.5\") do |grid| %>\n      <% grid.column(:name, title: \"Name\", size: 150) %>\n      <% grid.column(:email, title: \"Email\", size: 150) do |row| %>\n        <div class=\"truncate\"><%= mail_to(row[:email], row[:email], class: \"truncate hover:text-primary hover:underline\") %></div>\n      <% end %>\n      <% grid.column(:location, title: \"Location\", size: 175) { |row| flag.call(row[:flag], row[:location], weight: nil) } %>\n      <% grid.column(:balance, title: \"Balance ($)\", size: 100, header_class: \"text-right rtl:text-left\", cell_class: \"text-right rtl:text-left\") { |row| money.call(row[:balance]) } %>\n      <%= grid.container { grid.scroll_area { grid.table } } %>\n      <%= grid.pagination %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Cell Border</h2>\n    <%= reui_data_grid(id: \"data-grid-cell-border\", rows: by_name_desc.call(users).first(5), total: users.size, state: sorted,\n                       per_page: 5, path: link, cell_border: true, class: \"space-y-2.5\") do |grid| %>\n      <% grid.column(:name, title: \"Name\", size: 250) { |row| person.call(row, email: true) } %>\n      <% grid.column(:company, title: \"Company\", size: 100) %>\n      <% grid.column(:role, title: \"Occupation\", size: 100) %>\n      <% grid.column(:balance, title: \"Salary\", size: 100) { |row| tag.span(money.call(row[:balance]), class: \"font-semibold\") } %>\n      <%= poetry_card(class: \"gap-0 py-0\", content_class: \"px-0\") do %>\n        <%= grid.container { grid.scroll_area { grid.table } } %>\n      <% end %>\n      <%= grid.pagination %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Dense Table</h2>\n    <%= reui_data_grid(id: \"data-grid-dense\", rows: by_name_desc.call(users).first(5), total: users.size, state: sorted,\n                       per_page: 5, path: link, dense: true, class: \"space-y-2.5\") do |grid| %>\n      <% grid.column(:name, title: \"Name\", size: 200) { |row| person.call(row, size: :sm, gap: \"gap-2\", linked: true) } %>\n      <% grid.column(:email, title: \"Email\", size: 175) { |row| mail.call(row[:email]) } %>\n      <% grid.column(:location, title: \"Location\", size: 175, cell_class: \"text-start\") { |row| flag.call(row[:flag], row[:location]) } %>\n      <% grid.column(:balance, title: \"Balance ($)\", size: 125, header_class: \"text-right rtl:text-left\", cell_class: \"text-right rtl:text-left\") do |row| %>\n        <span class=\"font-semibold\"><%= money.call(row[:balance]) %></span>\n      <% end %>\n      <%= grid.container { grid.scroll_area { grid.table } } %>\n      <%= grid.pagination %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Light Table</h2>\n    <%= reui_data_grid(id: \"data-grid-light\", rows: by_name_desc.call(people_light).first(5), total: people_light.size,\n                       state: sorted, per_page: 5, path: link, row_border: false, row_rounded: true, class: \"space-y-2.5\") do |grid| %>\n      <% grid.column(:name, title: \"Name\", size: 225) { |row| person.call(row, email: true, dot: true) } %>\n      <% grid.column(:location, title: \"Location\", size: 160, cell_class: \"text-start\") { |row| flag.call(row[:flag], row[:location]) } %>\n      <% grid.column(:status, title: \"Status\", size: 100) do |row| %>\n        <%= row[:status] == \"active\" ? reui_badge(variant: :success_outline) { \"Approved\" } : reui_badge(variant: :warning_outline) { \"Pending\" } %>\n      <% end %>\n      <%= grid.container { grid.scroll_area { grid.table } } %>\n      <%= grid.pagination %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Striped Table</h2>\n    <%= reui_data_grid(id: \"data-grid-striped\", rows: by_name_desc.call(people_light).first(5), total: people_light.size,\n                       state: sorted, per_page: 5, path: link, striped: true, row_rounded: true, class: \"space-y-2.5\") do |grid| %>\n      <% grid.column(:name, title: \"Name\", size: 175) { |row| person.call(row, size: :sm, gap: \"gap-2\", linked: true) } %>\n      <% grid.column(:email, title: \"Email\", size: 180) { |row| mail.call(row[:email]) } %>\n      <% grid.column(:location, title: \"Location\", size: 170) { |row| flag.call(row[:flag], row[:location]) } %>\n      <% grid.column(:balance, title: \"Balance ($)\", size: 120, header_class: \"text-right rtl:text-left\", cell_class: \"text-right rtl:text-left\") do |row| %>\n        <span class=\"font-semibold\"><%= money.call(row[:balance]) %></span>\n      <% end %>\n      <%= grid.container { grid.scroll_area { grid.table } } %>\n      <%= grid.pagination %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Auto Width</h2>\n    <%= reui_data_grid(id: \"data-grid-auto\", rows: by_name_desc.call(people_auto).first(5), total: people_auto.size,\n                       state: sorted, per_page: 5, path: link, width: :auto, class: \"space-y-2.5\") do |grid| %>\n      <% grid.column(:name, title: \"Name\", size: 225) { |row| person.call(row, size: :sm, gap: \"gap-2\", linked: true) } %>\n      <% grid.column(:email, title: \"Email\", size: 200) { |row| mail.call(row[:email]) } %>\n      <% grid.column(:location, title: \"Location\", size: 175) { |row| flag.call(row[:flag], row[:location]) } %>\n      <% grid.column(:joined, title: \"Joined\", size: 120, cell_class: \"font-medium\") %>\n      <%= grid.container { grid.scroll_area { grid.table } } %>\n      <%= grid.pagination %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Row Selection</h2>\n    <%= reui_data_grid(id: \"data-grid-selection\", rows: by_name_desc.call(people_select).first(5), total: people_select.size,\n                       state: sorted, per_page: 5, path: link, class: \"space-y-2.5\") do |grid| %>\n      <% grid.column(:select, header: :select_all, size: 20) { grid.row_select } %>\n      <% grid.column(:name, title: \"Name\", size: 200) { |row| person.call(row, email: true, dot: true) } %>\n      <% grid.column(:location, title: \"Location\", size: 180, cell_class: \"text-start\") { |row| flag.call(row[:flag], row[:location]) } %>\n      <% grid.column(:joined, title: \"Joined\", size: 120, cell_class: \"font-medium\") %>\n      <%= grid.container { grid.scroll_area { grid.table } } %>\n      <%= grid.pagination %>\n    <% end %>\n  </section>\n\n  <% member = ->(id, name, role, avatar, code, place, status = \"active\") { { id: id, name: name, type: \"member\", status: status, role: role, avatar: photos[avatar], flag: code, location: place } } %>\n  <% team = ->(id, name, children) { { id: id, name: name, type: \"team\", status: \"active\", children: children } } %>\n  <% departments = [\n       { id: \"eng\", name: \"Engineering\", type: \"department\", status: \"active\", children: [\n         team.call(\"eng-platform\", \"Platform\", [\n           member.call(\"eng-platform-1\", \"Alex Johnson\", \"Staff Engineer\", 0, \"us\", \"United States\"),\n           member.call(\"eng-platform-2\", \"Sarah Chen\", \"Senior Engineer\", 1, \"gb\", \"United Kingdom\"),\n           member.call(\"eng-platform-3\", \"Michael Rodriguez\", \"Frontend Engineer\", 2, \"ca\", \"Canada\", \"inactive\")\n         ]),\n         team.call(\"eng-mobile\", \"Mobile\", [\n           member.call(\"eng-mobile-1\", \"Emma Wilson\", \"iOS Engineer\", 3, \"au\", \"Australia\"),\n           member.call(\"eng-mobile-2\", \"David Kim\", \"Android Engineer\", 4, \"de\", \"Germany\")\n         ])\n       ] },\n       { id: \"design\", name: \"Design\", type: \"department\", status: \"active\", children: [\n         team.call(\"design-product\", \"Product Design\", [\n           member.call(\"design-product-1\", \"Aron Thompson\", \"Design Lead\", 5, \"my\", \"Malaysia\"),\n           member.call(\"design-product-2\", \"Maria Garcia\", \"Product Designer\", 7, \"jp\", \"Japan\"),\n           member.call(\"design-product-3\", \"James Brown\", \"UX Researcher\", 6, \"es\", \"Spain\", \"inactive\")\n         ]),\n         team.call(\"design-brand\", \"Brand\", [\n           member.call(\"design-brand-1\", \"Nick Johnson\", \"Brand Designer\", 8, \"fr\", \"France\"),\n           member.call(\"design-brand-2\", \"Liam Thompson\", \"Motion Designer\", 9, \"it\", \"Italy\", \"inactive\")\n         ])\n       ] },\n       { id: \"marketing\", name: \"Marketing\", type: \"department\", status: \"active\", children: [\n         team.call(\"marketing-growth\", \"Growth\", [\n           member.call(\"marketing-growth-1\", \"Olivia Martin\", \"Growth Lead\", 1, \"us\", \"United States\"),\n           member.call(\"marketing-growth-2\", \"Ethan Clark\", \"Performance Marketer\", 0, \"ca\", \"Canada\")\n         ]),\n         team.call(\"marketing-content\", \"Content\", [\n           member.call(\"marketing-content-1\", \"Sofia Rossi\", \"Content Lead\", 3, \"it\", \"Italy\"),\n           member.call(\"marketing-content-2\", \"Lucas Meyer\", \"Copywriter\", 2, \"de\", \"Germany\", \"inactive\")\n         ])\n       ] },\n       { id: \"operations\", name: \"Operations\", type: \"department\", status: \"active\", children: [\n         team.call(\"operations-finance\", \"Finance\", [\n           member.call(\"operations-finance-1\", \"Grace Lee\", \"Finance Lead\", 7, \"kr\", \"South Korea\"),\n           member.call(\"operations-finance-2\", \"Daniel Novak\", \"Accountant\", 4, \"cz\", \"Czechia\")\n         ]),\n         team.call(\"operations-people\", \"People\", [\n           member.call(\"operations-people-1\", \"Chloe Dubois\", \"People Lead\", 1, \"fr\", \"France\"),\n           member.call(\"operations-people-2\", \"Ryan Walsh\", \"Recruiter\", 5, \"ie\", \"Ireland\")\n         ])\n       ] },\n       { id: \"sales\", name: \"Sales\", type: \"department\", status: \"active\", children: [\n         team.call(\"sales-accounts\", \"Accounts\", [\n           member.call(\"sales-accounts-1\", \"Mia Park\", \"Account Executive\", 3, \"kr\", \"South Korea\"),\n           member.call(\"sales-accounts-2\", \"Noah Fischer\", \"Account Manager\", 6, \"at\", \"Austria\", \"inactive\")\n         ])\n       ] }\n     ] %>\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Tree Rows</h2>\n    <%= reui_data_grid(id: \"data-grid-tree\", rows: departments.first(4), total: departments.size,\n                       state: Poetry::Ui::DataTable::State.new(sortable: %w[name role location status]),\n                       per_page: 4, path: link, children_key: :children, expanded: %w[eng eng-platform],\n                       columns_resizable: true, columns_movable: true, class: \"space-y-2.5\") do |grid| %>\n      <% grid.column(:name, title: \"Name\", size: 260, sortable: true, header: :column_header) do |item| %>\n        <div class=\"flex items-center gap-1\">\n          <%= grid.row_expand(class: \"-ms-1.5 -me-1\") %>\n          <% if item[:type] == \"member\" %>\n            <%= poetry_avatar(src: item[:avatar], size: :sm, class: \"shrink-0\") { initials.call(item[:name]) } %>\n            <a href=\"#\" class=\"font-medium text-foreground hover:text-primary\"><%= item[:name] %></a>\n          <% else %>\n            <span class=\"font-medium text-foreground\"><%= item[:name] %></span>\n          <% end %>\n        </div>\n      <% end %>\n      <% grid.column(:role, title: \"Role\", size: 180, sortable: true, header: :column_header) do |item| %>\n        <div class=\"text-muted-foreground\"><%= item[:role] || (item[:type] == \"department\" ? \"Department\" : \"Team\") %></div>\n      <% end %>\n      <% grid.column(:location, title: \"Location\", size: 180, sortable: true, header: :column_header) do |item| %>\n        <% if item[:location] %>\n          <% flag.call(item[:flag], item[:location]) %>\n        <% else %>\n          <span class=\"text-muted-foreground\">-</span>\n        <% end %>\n      <% end %>\n      <% grid.column(:status, title: \"Status\", size: 130, sortable: true, header: :column_header) do |item| %>\n        <%= item[:status] == \"active\" ? reui_badge(variant: :success_outline) { \"Active\" } : reui_badge(variant: :warning_outline) { \"Inactive\" } %>\n      <% end %>\n      <%= poetry_card(class: \"gap-0 overflow-hidden py-0\", content_class: \"px-0\") do %>\n        <%= grid.container { grid.scroll_area { grid.table } } %>\n      <% end %>\n      <%= grid.pagination(sizes: [ 4, 8, 16 ]) %>\n    <% end %>\n  </section>\n\n  <% orders = [\n       [ \"1\", \"ORD-4417\", \"Alex Johnson\", 0, \"Berlin\", \"shipped\", 249.9 ],\n       [ \"2\", \"ORD-4418\", \"Sarah Chen\", 1, \"Osaka\", \"processing\", 89.0 ],\n       [ \"3\", \"ORD-4421\", \"Michael Rodriguez\", 2, \"Madrid\", \"shipped\", 1290.5 ],\n       [ \"4\", \"ORD-4425\", \"Emma Wilson\", 3, \"Hamburg\", \"processing\", 45.25 ],\n       [ \"5\", \"ORD-4430\", \"David Kim\", 4, \"Seoul\", \"shipped\", 615.0 ],\n       [ \"6\", \"ORD-4433\", \"Maria Garcia\", 7, \"Lisbon\", \"processing\", 132.75 ],\n       [ \"7\", \"ORD-4440\", \"James Brown\", 6, \"Toronto\", \"shipped\", 78.4 ]\n     ].map { |id, reference, customer, avatar, city, status, total| { id: id, reference: reference, customer: customer, avatar: photos[avatar], city: city, status: status, total: total } } %>\n  <% order_state = Poetry::Ui::DataTable::State.new(sortable: %w[reference customer city status total]) %>\n  <% locales = {\n       \"en\" => { tab: \"EN\", columns: %w[Order Customer City Status Total], status: { \"shipped\" => \"Shipped\", \"processing\" => \"Processing\" },\n                 money: ->(value) { number_to_currency(value, unit: \"$\") }, labels: {} },\n       \"de\" => { tab: \"DE\", columns: %w[Bestellung Kunde Stadt Status Summe], status: { \"shipped\" => \"Versandt\", \"processing\" => \"In Bearbeitung\" },\n                 money: ->(value) { number_to_currency(value, unit: \"€\", separator: \",\", delimiter: \".\", format: \"%n %u\") },\n                 labels: { sort_ascending: \"Aufsteigend\", sort_descending: \"Absteigend\", pin_column_start: \"Links anheften\",\n                           pin_column_end: \"Rechts anheften\", move_column_start: \"Nach links verschieben\",\n                           move_column_end: \"Nach rechts verschieben\", select_all: \"Alle auswählen\", select_row: \"Zeile auswählen\",\n                           rows_per_page: \"Zeilen pro Seite\", pagination_info: \"%{from}-%{to} von %{count}\",\n                           previous_page: \"Vorherige Seite\", next_page: \"Nächste Seite\", go_to_page: \"Seite %{page}\",\n                           empty: \"Keine Daten vorhanden\" } },\n       \"ja\" => { tab: \"日本語\", columns: %w[注文 顧客 都市 状態 合計], status: { \"shipped\" => \"発送済み\", \"processing\" => \"処理中\" },\n                 money: ->(value) { number_to_currency(value, unit: \"￥\", precision: 0) },\n                 labels: { sort_ascending: \"昇順\", sort_descending: \"降順\", pin_column_start: \"左に固定\", pin_column_end: \"右に固定\",\n                           move_column_start: \"左へ移動\", move_column_end: \"右へ移動\", select_all: \"すべて選択\", select_row: \"行を選択\",\n                           rows_per_page: \"1ページの行数\", pagination_info: \"%{count}件中 %{from}-%{to}件\", previous_page: \"前のページ\",\n                           next_page: \"次のページ\", go_to_page: \"%{page}ページ目\", empty: \"データがありません\" } }\n     } %>\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Localized Labels</h2>\n    <%# The original's language toggle is page state; here each language is a tab holding its own grid. %>\n    <%= poetry_tabs(default: \"en\", label: \"Grid language\", class: \"relative w-full min-w-0 gap-0 [&>[data-slot=tabs-list]]:absolute [&>[data-slot=tabs-list]]:end-3.5 [&>[data-slot=tabs-list]]:top-2.5 [&>[data-slot=tabs-list]]:z-10\") do |tabs| %>\n      <% locales.each do |code, locale| %>\n        <% tabs.with_tab(locale[:tab], value: code) do %>\n          <%= reui_data_grid(id: \"data-grid-orders-#{code}\", rows: orders.first(5), total: orders.size, per_page: 5, path: link,\n                             labels: locale[:labels], state: order_state, columns_pinnable: true, columns_movable: true) do |grid| %>\n            <% grid.column(:select, header: :select_all, size: 44, pinnable: false) { grid.row_select } %>\n            <% grid.column(:reference, title: locale[:columns][0], size: 110, sortable: true, header: :column_header) do |row| %>\n              <span class=\"font-mono text-xs\"><%= row[:reference] %></span>\n            <% end %>\n            <% grid.column(:customer, title: locale[:columns][1], size: 200, sortable: true, header: :column_header) do |row| %>\n              <div class=\"flex items-center gap-2\">\n                <%= poetry_avatar(src: row[:avatar], size: :sm) { initials.call(row[:customer]) } %>\n                <span class=\"truncate font-medium text-foreground\"><%= row[:customer] %></span>\n              </div>\n            <% end %>\n            <% grid.column(:city, title: locale[:columns][2], size: 120, sortable: true, header: :column_header) { |row| tag.span(row[:city], class: \"truncate\") } %>\n            <% grid.column(:status, title: locale[:columns][3], size: 140, sortable: true, header: :column_header) do |row| %>\n              <%= reui_badge(variant: row[:status] == \"shipped\" ? :success_light : :warning_light) { locale[:status][row[:status]] } %>\n            <% end %>\n            <% grid.column(:total, title: locale[:columns][4], size: 130, sortable: true, header: :column_header, header_class: \"text-end [&>div]:justify-end\") do |row| %>\n              <span class=\"block text-end tabular-nums\"><%= locale[:money].call(row[:total]) %></span>\n            <% end %>\n            <%= poetry_card(class: \"w-full gap-3 py-3.5\", header_class: \"px-3.5\", content_class: \"px-0\") do |card| %>\n              <% card.with_title { \"Orders\" } %>\n              <% card.with_footer(class: \"border-none bg-transparent! px-3.5 py-0\") { grid.pagination } %>\n              <%= grid.container(class: \"border-y\") { grid.scroll_area { grid.table } } %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <% server_names = names %>\n  <% companies = %w[Apple OpenAI Meta Tesla SAP Keenthemes BBVA Sony LVMH ENI] %>\n  <% server_rows = Array.new(5) do |index|\n       name = server_names[index % 10]\n       { id: (index + 1).to_s, name: name, avatar: photos[index % 6], email: \"#{name.downcase.sub(\" \", \".\")}#{index + 1}@company.com\",\n         company: companies[(index * 3) % 10], status: %w[Active Inactive Pending][index % 3],\n         balance: ((1000 + ((index * 137.17) % 9000)) * 100).round / 100.0 }\n     end %>\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Server Side Pagination</h2>\n    <%= reui_data_grid(id: \"data-grid-server\", rows: server_rows, total: 487, per_page: 5, path: link,\n                       state: Poetry::Ui::DataTable::State.new(sortable: %w[name company status balance]),\n                       columns_resizable: true) do |grid| %>\n      <% grid.column(:name, title: \"User\", size: 220, sortable: true, header: :column_header, skeleton: poetry_skeleton(class: \"h-4 w-24\")) do |row| %>\n        <div class=\"flex items-center gap-3\">\n          <%= poetry_avatar(src: row[:avatar], class: \"size-7\") { initials.call(row[:name]) } %>\n          <div>\n            <div class=\"font-medium text-foreground\"><%= row[:name] %></div>\n            <div class=\"text-xs text-muted-foreground\"><%= row[:email] %></div>\n          </div>\n        </div>\n      <% end %>\n      <% grid.column(:company, title: \"Company\", size: 130, sortable: true, header: :column_header) { |row| tag.span(row[:company], class: \"text-foreground\") } %>\n      <% grid.column(:status, title: \"Status\", size: 120, sortable: true, header: :column_header) do |row| %>\n        <%= reui_badge(variant: { \"Active\" => :success_outline, \"Inactive\" => :info_outline }.fetch(row[:status], :warning_outline)) { row[:status] } %>\n      <% end %>\n      <% grid.column(:balance, title: \"Balance\", size: 140, sortable: true, header: :column_header) do |row| %>\n        <span class=\"tabular-nums\"><%= number_to_currency(row[:balance], unit: \"$\") %></span>\n      <% end %>\n      <%= poetry_card(class: \"w-full gap-3 py-3.5\", header_class: \"items-center px-3.5\", content_class: \"border-t px-0\") do |card| %>\n        <% card.with_title { tag.span(safe_join([ \"Users\", reui_badge(variant: :secondary, size: :sm, class: \"tabular-nums\") { \"487\" } ]), class: \"flex items-center gap-2\") } %>\n        <% card.with_action do %>\n          <%= grid.toolbar(class: \"min-w-0 justify-end gap-2\") do %>\n            <%= form_with(url: \"#\", method: :get, class: \"flex min-w-0 flex-wrap items-center justify-end gap-2\") do %>\n              <%= poetry_input(name: \"q\", placeholder: \"Search name, email, company...\", \"aria-label\": \"Search users\", class: \"w-full sm:w-56\") %>\n              <%= poetry_select(name: \"status\", value: \"all\", \"aria-label\": \"Filter by status\", trigger_class: \"w-32\") do |select| %>\n                <% select.with_item(value: \"all\") { \"All statuses\" } %>\n                <% %w[Active Inactive Pending].each { |status| select.with_item(value: status) { status } } %>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n        <% card.with_footer(class: \"border-none bg-transparent! px-3.5 py-0\") { grid.pagination } %>\n        <%= grid.scroll_area { grid.table } %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Loading and Empty</h2>\n    <div class=\"grid min-w-0 gap-6 md:grid-cols-2\">\n      <%= reui_data_grid(id: \"data-grid-loading\", rows: [], per_page: 3, path: link, loading: true, class: \"min-w-0\") do |grid| %>\n        <% grid.column(:name, title: \"Name\", size: 180, skeleton: poetry_skeleton(class: \"h-4 w-28\")) %>\n        <% grid.column(:company, title: \"Company\", size: 120, skeleton: poetry_skeleton(class: \"h-4 w-16\")) %>\n        <%= grid.container { grid.scroll_area { grid.table } } %>\n      <% end %>\n      <%= reui_data_grid(id: \"data-grid-empty\", rows: [], per_page: 3, path: link, class: \"min-w-0\") do |grid| %>\n        <% grid.column(:name, title: \"Name\", size: 180) %>\n        <% grid.column(:company, title: \"Company\", size: 120) %>\n        <%= grid.container { grid.scroll_area { grid.table } } %>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "reui_data_grid",
+      "options": [
+        {
+          "name": "cell_border",
+          "type": "boolean",
+          "default": false,
+          "description": "A rule between columns as well as rows."
+        },
+        {
+          "name": "children_key",
+          "type": null,
+          "description": "Tree rows: the key (or method) holding a row's child rows. Pages count the top rows only."
+        },
+        {
+          "name": "column_order",
+          "type": null,
+          "description": "Column ids in the order to draw them; columns it leaves out follow in declaration order."
+        },
+        {
+          "name": "columns_movable",
+          "type": "boolean",
+          "default": false,
+          "description": "The column menu moves a column left or right."
+        },
+        {
+          "name": "columns_pinnable",
+          "type": "boolean",
+          "default": false,
+          "description": "The column menu pins a column to either edge, where it stays while the rest scrolls."
+        },
+        {
+          "name": "columns_resizable",
+          "type": "boolean",
+          "default": false,
+          "description": "Columns keep their size: in pixels, a handle on each header resizes one, and a filler takes the room left."
+        },
+        {
+          "name": "dense",
+          "type": "boolean",
+          "default": false,
+          "description": "Tighter cells: 32px headers, 6px by 8px cell padding."
+        },
+        {
+          "name": "empty_message",
+          "type": "string",
+          "description": "The words of an empty table (the empty label by default)."
+        },
+        {
+          "name": "expanded",
+          "type": null,
+          "default": [],
+          "description": "The ids of the rows open at load, or true for every row."
+        },
+        {
+          "name": "footer_background",
+          "type": "boolean",
+          "default": false,
+          "description": "The foot rows in the muted colour."
+        },
+        {
+          "name": "header_background",
+          "type": "boolean",
+          "default": false,
+          "description": "The header row in the muted colour."
+        },
+        {
+          "name": "header_border",
+          "type": "boolean",
+          "default": true,
+          "description": "A rule under the header row."
+        },
+        {
+          "name": "header_sticky",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the header in view while a scroll area with a height scrolls."
+        },
+        {
+          "name": "id_key",
+          "type": null,
+          "default": "id",
+          "description": "The key (or method) of each row's id, written as data-row-id."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The scroll region's accessible name (\"Data grid\" by default)."
+        },
+        {
+          "name": "labels",
+          "type": null,
+          "default": {},
+          "description": "Overrides for the built-in strings, by LABELS key."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Draws the loading state in place of the rows."
+        },
+        {
+          "name": "loading_message",
+          "type": "string",
+          "description": "The spinner's words (the loading label by default)."
+        },
+        {
+          "name": "loading_mode",
+          "type": "symbol",
+          "variants": [
+            "skeleton",
+            "spinner"
+          ],
+          "default": "skeleton",
+          "description": "skeleton (a page of rows of each column's skeleton:) or spinner."
+        },
+        {
+          "name": "path",
+          "type": null,
+          "description": "->(params) { url } for every sort, page and page-size link; params carry sort, dir, page, q and per_page."
+        },
+        {
+          "name": "per_page",
+          "type": "integer",
+          "default": 10,
+          "description": "The page size, shown in the rows-per-page select."
+        },
+        {
+          "name": "render_row",
+          "type": null,
+          "description": "->(row, index, html) { html }: receives each body row's markup and returns what is drawn."
+        },
+        {
+          "name": "row_attributes",
+          "type": null,
+          "description": "->(row, index) { { data: {...} } }: attributes merged onto each body <tr>."
+        },
+        {
+          "name": "row_border",
+          "type": "boolean",
+          "default": true,
+          "description": "A rule under each row (false for the light table)."
+        },
+        {
+          "name": "row_detail",
+          "type": null,
+          "description": "->(row) { markup }: a full-width panel under each row, opened by grid.row_expand."
+        },
+        {
+          "name": "row_rounded",
+          "type": "boolean",
+          "default": false,
+          "description": "Rounds each row's ends, for stripes and the hover wash."
+        },
+        {
+          "name": "rows",
+          "type": null,
+          "default": [],
+          "description": "The rows of the current page: hashes (symbol or string keys) or objects, in the order the host's scope returned them."
+        },
+        {
+          "name": "state",
+          "type": null,
+          "description": "A Poetry::Ui::DataTable::State: the sorted column, its direction and the page. A sortable column must be in its sortable: list."
+        },
+        {
+          "name": "striped",
+          "type": "boolean",
+          "default": false,
+          "description": "Every odd row in the muted colour, with no rules."
+        },
+        {
+          "name": "total",
+          "type": "integer",
+          "description": "How many rows there are in all, for the range and the page count (the rows' count when unset)."
+        },
+        {
+          "name": "width",
+          "type": "symbol",
+          "variants": [
+            "fixed",
+            "auto"
+          ],
+          "default": "fixed",
+          "description": "fixed spreads the columns' size: over the width; auto sizes them by content."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Declare every column with grid.column(id, title:, size:) { |row| cell } BEFORE writing grid.table; the cell block returns or writes the cell's markup.",
+        "Sorting and paging are links: pass state: Poetry::Ui::DataTable::State.from_params(params, sortable: [...]), per_page:, total: and path: ->(params) { url }, and hand in only the current page of rows.",
+        "header: :column_header draws the sort button or the column menu; header: :select_all with { grid.row_select } as the cell makes a selection column; grid.row_expand goes in a tree column's cell.",
+        "Listen for community--reui-data-grid:selection-change, :expanded-change, :column-order-change, :column-pin-change and :column-resize to keep what a person changed."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/reui_data_grid/component.rb",
+      "target": "app/components/community/reui_data_grid/component.rb"
+    },
+    {
+      "path": "app/components/community/reui_data_grid/preview.rb",
+      "target": "app/components/community/reui_data_grid/preview.rb"
+    },
+    {
+      "path": "app/components/community/reui_data_grid/style.rb",
+      "target": "app/components/community/reui_data_grid/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/reui_data_grid_controller.js",
+      "target": "app/javascript/controllers/community/reui_data_grid_controller.js"
+    }
+  ],
+  "docs": "reui_data_grid(rows: @users, total: @count, state: state, per_page: per_page, path: ->(params) { users_path(**params) }) do |grid| ... end draws a table of the host's page of rows. In the host's controller, state = Poetry::Ui::DataTable::State.from_params(params, sortable: %w[name email]) and per_page = params.fetch(:per_page, 10).to_i; rows: is the scope ordered by state.order_clause with .offset((state.page - 1) * per_page).limit(per_page), and total: its count. Every sort, page and page-size link calls path: with sort, dir, page, q and per_page, so the sort and the page size ride along; the original sorts and pages in the browser, here each is a link.\nColumns come first: grid.column(:name, title: \"Name\", size: 150) { |row| cell } (no block prints the row's value at the id). size: is pixels, a share of the width unless columns_resizable:; sortable: true (or a key) must be in the state's sortable: list; header: nil prints the title, :column_header draws the original's header (a sort link cycling ascending, descending and none, or, with columns_movable: or columns_pinnable:, a menu of Asc, Desc, Pin to left and right, Move to left and right), :select_all the select-all box, or a proc called with the column draws anything; header_class:, cell_class:, skeleton:, pinned: (:start, :end), pinnable:, resizable: and hidden: follow. Then the parts, where they go: grid.container { grid.scroll_area { grid.table } } (scroll_area is Poetry's ScrollArea, named by label:, \"Data grid\" by default), grid.pagination(sizes: [5, 10, 25, 50, 100], more_limit: 5, info: \"{from}-{to} of {count}\") (rows per page, the range, the pages with an ellipsis button over each hidden stretch), grid.toolbar for controls above, and a block on grid.table holding grid.foot_row with grid.foot_cell(colspan:) for the table's foot.\nLayout options: dense:, cell_border:, row_border: (true), row_rounded:, striped:, header_background:, header_border: (true), header_sticky: (with a scroll area of fixed height), footer_background:, width: :fixed or :auto, columns_resizable: (pixel widths, a filler, a resize handle on each header that drags, takes the arrow keys and resets on a double click), columns_movable: and columns_pinnable:. Rows: a column with header: :select_all and { grid.row_select } as its cell selects rows with Poetry's Checkbox (Poetry's checkbox group keeps the select-all box checked, mixed or clear); children_key: draws tree rows, expanded: (ids, or true) opens them at load and grid.row_expand in a cell is each row's indent and toggle (--reui-data-grid-tree-indent, 20px a level); row_detail: ->(row) { } opens a panel under a row instead. loading: true draws a page of each column's skeleton: (loading_mode: :spinner a spinner), an empty page prints empty_message:. labels: { sort_ascending: \"Aufsteigend\", pagination_info: \"%{from}-%{to} von %{count}\" } overrides any built-in string (LABELS in the component), as do translations at community.reui_data_grid.<key>.\nSeam, markers: the root carries data-slot=\"reui-data-grid\" and an id (yours, or poetry_instance_id); each <th>, <td> and <col> carries data-column-id and data-column-index; each body <tr> data-row-id, data-row-index, and in a tree data-depth and data-parent-row-id; each <td> data-row-index; data-pinned, data-last-col, data-last and data-last-center mark the edges.\nSeam, the column list: column ids in column_order:, pinned: and hidden: are drawn on the server (a hidden column is rendered with hidden, so an add-on can show it), and in the browser the commands --order \"a,b,c\", --move \"id:start\", --pin \"id:end\" (or \"id:\" to unpin), --show-column and --hide-column change what is drawn without a round trip.\nSeam, the header menu and the toolbar: grid.column_header(column, icon:, filter:) { |menu| menu.with_item(...) } puts filter: markup at the top of the menu and yields Poetry's DropdownMenu for more rows after its own; grid.toolbar is the row above the table for an add-on's triggers.\nSeam, rows from outside: row_attributes: ->(row, index) { { data: {...} } } merges attributes onto each body <tr>, and render_row: ->(row, index, html) { html } receives each row's markup (with its detail row) and returns what is drawn, so an add-on can wrap or replace rows.\nSeam, events: the controller dispatches from the root community--reui-data-grid:selection-change { count, ids }, :expanded-change { row, expanded, rows }, :column-order-change { order }, :column-pin-change { column, pinned }, :column-visibility-change { column, visible }, :column-resize { column, size } and :page-size-change { pageSize, url } (cancel it to stay); a button with commandfor: the grid's id, or a \"command\" event with { command, value }, sends the commands above and --expand-all or --collapse-all. A morph keeps what a person changed. Includes a Stimulus controller at app/javascript/controllers/community/reui_data_grid_controller.js."
+}

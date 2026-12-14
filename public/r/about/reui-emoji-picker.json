@@ -1,0 +1,225 @@
+{
+  "name": "reui-emoji-picker",
+  "type": "registry:component",
+  "title": "Emoji Picker",
+  "description": "An emoji picker in a popover or inline, with search by name, keyword and shortcode, category tabs, skin tones, frequently used and custom image emoji, its emoji fetched from emojibase's data.",
+  "registryDependencies": [
+    "button",
+    "card",
+    "dropdown-menu",
+    "empty",
+    "icon",
+    "input-group",
+    "popover",
+    "skeleton",
+    "tabs"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "637042f2cd95",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@reui",
+      "item": "emoji-picker",
+      "url": "https://reui.io/r/styles/radix-vega/emoji-picker.json",
+      "sha256": "3a53128e77ee679e1b7626ec9ecabf396a1777016cefca9c62524d65813489f7",
+      "repository": "https://github.com/keenthemes/reui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Keenthemes Inc"
+    },
+    "screenshot": {
+      "path": "screenshots/reui-emoji-picker.webp",
+      "width": 1344,
+      "height": 6338
+    },
+    "demo": "<%# The original's docs examples in its page order, each under its heading.\n    The emoji arrive from emojibase's data in the browser; the skeleton\n    rows stand in until then. The pickers that insert into a field\n    (the composer, the team thread, the comment) name it with\n    insert_into:, and the page icon's Random and Remove buttons and the\n    quick reactions command their picker, so the page needs no script of\n    its own. What the examples' page code does after a pick (send a\n    message, add a reaction pill, follow a typed :shortcode with\n    suggestions) is the host's: the reaction pills and the suggestion\n    list show the examples' first state. %>\n<% photo = ->(id) { \"https://images.unsplash.com/photo-#{id}?w=96&h=96&dpr=2&q=80\" } %>\n<% people = {\n     amara: [ \"Amara Okafor\", \"AO\", photo.(\"1519699047748-de8e457a634e\") ],\n     lucas: [ \"Lucas Martin\", \"LM\", photo.(\"1527980965255-d3b416303d12\") ],\n     priya: [ \"Priya Shah\", \"PS\", photo.(\"1584308972272-9e4e7685e80f\") ],\n     mira: [ \"Mira Stone\", \"MS\", photo.(\"1494790108377-be9c29b29330\") ],\n     michael: [ \"Michael Rodriguez\", \"MR\", photo.(\"1500648767791-00dcc994a43e\") ],\n     daniel: [ \"Daniel Kim\", \"DK\", photo.(\"1535713875002-d1d0cf377fde\") ]\n   } %>\n<% avatar = ->(key, size: :default) { poetry_avatar(src: people[key][2], size: size) { people[key][1] } } %>\n<% dot = tag.span(\"\", \"aria-hidden\": \"true\", class: \"size-1 shrink-0 rounded-full bg-muted-foreground/40\") %>\n<%# The team's emoji are small square tiles, inline SVG so the demo ships\n    no image files: a word in white on a colour. %>\n<% tile = lambda do |text, color, size = 18|\n     fit = text.length >= 4 ? %( textLength=\"44\" lengthAdjust=\"spacingAndGlyphs\") : \"\"\n     svg = %(<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"16\" fill=\"#{color}\"/>) +\n           %(<text x=\"32\" y=\"#{32 + size * 0.35}\" font-family=\"system-ui,sans-serif\" font-size=\"#{size}\" font-weight=\"800\" ) +\n           %(letter-spacing=\"-0.5\" fill=\"white\" text-anchor=\"middle\"#{fit}>#{text}</text></svg>)\n     \"data:image/svg+xml,#{ERB::Util.url_encode(svg)}\"\n   end %>\n<% team = [\n     { id: \"lgtm\", label: \"Looks good to me\", src: tile.(\"LGTM\", \"rgb(22 163 74)\") },\n     { id: \"shipit\", label: \"Ship it\", src: tile.(\"SHIP\", \"rgb(124 58 237)\"), shortcodes: %w[shipit ship] },\n     { id: \"plusone\", label: \"Plus one\", src: tile.(\"+1\", \"rgb(37 99 235)\"), tags: %w[+1 agree yes] },\n     { id: \"wip\", label: \"Work in progress\", src: tile.(\"WIP\", \"rgb(217 119 6)\") },\n     { id: \"blocked\", label: \"Blocked\", src: tile.(\"STOP\", \"rgb(220 38 38)\"), shortcodes: %w[blocked stop] },\n     { id: \"ty\", label: \"Thank you\", src: tile.(\"TY\", \"rgb(219 39 119)\"), tags: %w[thanks] },\n     { id: \"ack\", label: \"Acknowledged\", src: tile.(\"ACK\", \"rgb(71 85 105)\") },\n     { id: \"hotfix\", label: \"Hotfix\", src: tile.(\"FIX\", \"rgb(234 88 12)\"), shortcodes: %w[hotfix fix] },\n     { id: \"nit\", label: \"Nitpick\", src: tile.(\"NIT\", \"rgb(8 145 178)\") },\n     { id: \"sync\", label: \"Let's sync\", src: tile.(\"SYNC\", \"rgb(101 163 13)\") },\n     { id: \"revert\", label: \"Revert\", src: tile.(\"UNDO\", \"rgb(192 38 211)\"), shortcodes: %w[revert undo] },\n     { id: \"live\", label: \"Live in production\", src: tile.(\"LIVE\", \"rgb(2 132 199)\"), tags: %w[deployed] },\n     { id: \"brb\", label: \"Be right back\", src: tile.(\"BRB\", \"rgb(202 138 4)\") },\n     { id: \"looking\", label: \"Taking a look\", src: tile.(\"LOOK\", \"rgb(13 148 136)\"), shortcodes: %w[looking look], tags: %w[eyes] },\n     { id: \"help\", label: \"Need a hand\", src: tile.(\"HELP\", \"rgb(225 29 72)\") },\n     { id: \"qa\", label: \"Ready for QA\", src: tile.(\"QA\", \"rgb(147 51 234)\") }\n   ].map { it.merge(category: \"northwind\") } %>\n<% workspace = { id: \"northwind\", label: \"Northwind Labs\", src: tile.(\"N\", \"rgb(79 70 229)\", 40) } %>\n<% by_code = team.to_h { [ \":#{it[:id]}:\", it ] } %>\n<%# Stored text keeps a custom emoji as :shortcode:, drawn as its image. %>\n<% render_text = lambda do |text|\n     safe_join(text.split(/(:[a-z0-9_+-]+:)/).map do |part|\n       emoji = by_code[part]\n       emoji ? tag.img(src: emoji[:src], alt: emoji[:label], title: part, width: 20, height: 20, class: \"inline-block h-lh w-auto align-top\") : part\n     end)\n   end %>\n<% send_button = ->(label, filled: false) { poetry_button(variant: filled ? :default : :ghost, size: :\"icon-sm\", label: label, \"aria-disabled\": (!filled).to_s) { poetry_icon(name: :send) } } %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-xl flex-col gap-12 py-6\">\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Top</h2>\n    <div class=\"flex justify-center\">\n      <%= poetry_card(class: \"w-fit gap-0 py-0\", content_class: \"p-0\") do %>\n        <%= reui_emoji_picker(id: \"reui-emoji-picker-inline\", name: \"emoji\") { |picker| picker.panel } %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Chat composer</h2>\n    <div class=\"flex justify-center\">\n      <%= poetry_card(class: \"w-full max-w-md\", content_class: \"p-0\") do |card| %>\n        <% card.with_title { \"#launch-crew\" } %>\n        <% card.with_description { \"4 members\" } %>\n        <% card.with_action do %>\n          <%= poetry_avatar_group(\"aria-hidden\": \"true\") do %>\n            <% %i[amara lucas priya mira].each do |key| %>\n              <%= avatar.(key, size: :sm) %>\n            <% end %>\n          <% end %>\n        <% end %>\n        <div>\n          <%= poetry_separator %>\n          <div role=\"log\" aria-label=\"Messages in #launch-crew\" tabindex=\"0\" class=\"max-h-160 overflow-y-auto px-6\">\n            <div class=\"flex flex-col gap-6 pt-4\">\n              <% [ [ :priya, \"9:05 AM\", [ \"Morning! Slides are in the shared drive.\" ] ],\n                   [ :amara, \"9:12 AM\", [ \"Launch review moved to 4 PM.\", \"Can everyone still make it?\" ] ],\n                   [ :lucas, \"9:14 AM\", [ \"Works for me 👍\" ] ],\n                   [ nil, \"9:15 AM\", [ \"I'm in. Demo build is ready.\" ] ],\n                   [ :priya, \"9:21 AM\", [ \"Same. Big room is booked.\" ] ] ].each do |author, time, lines| %>\n                <%= poetry_message(align: author ? :start : :end, class: \"[&>[data-slot=message-avatar]]:self-start\") do |message| %>\n                  <% message.with_avatar { avatar.(author) } if author %>\n                  <% message.with_header do %>\n                    <span class=\"flex items-center gap-1.5\">\n                      <% if author %>\n                        <span class=\"text-foreground\"><%= people[author][0] %></span><%= dot %>\n                      <% else %>\n                        <span class=\"sr-only\">You</span>\n                      <% end %>\n                      <span class=\"font-normal\"><%= time %></span>\n                    </span>\n                  <% end %>\n                  <%= poetry_bubble_group(class: \"w-full\") do %>\n                    <% lines.each do |line| %>\n                      <%= poetry_bubble(variant: author ? :muted : :default) { line } %>\n                    <% end %>\n                  <% end %>\n                <% end %>\n              <% end %>\n            </div>\n          </div>\n        </div>\n        <div class=\"px-6 pt-6\">\n          <%= poetry_input_group do %>\n            <%= poetry_input_group_input(id: \"reui-emoji-picker-composer-field\", placeholder: \"Message #launch-crew\", \"aria-label\": \"Message #launch-crew\") %>\n            <%= poetry_input_group_addon(align: :\"inline-end\") do %>\n              <%= reui_emoji_picker(id: \"reui-emoji-picker-composer\", controlled: true, insert_into: \"reui-emoji-picker-composer-field\") do |picker| %>\n                <%= picker.trigger(variant: :ghost, size: :\"icon-sm\") %>\n                <%= picker.popup(side: :top, align: :end) %>\n              <% end %>\n              <%= send_button.(\"Send message\") %>\n            <% end %>\n          <% end %>\n        </div>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Message reactions</h2>\n    <div class=\"flex justify-center\">\n      <%= poetry_item(variant: :outline, class: \"w-full max-w-md [&>[data-slot=item-media]]:self-start\") do |item| %>\n        <% item.with_media { avatar.(:lucas) } %>\n        <% item.with_title do %>\n          Lucas Martin<%= dot %><span class=\"font-normal text-muted-foreground\">10:42 AM</span>\n        <% end %>\n        <p class=\"text-pretty\">Dark mode is live for 10% of workspaces. If error rates hold, everyone gets it on Thursday.</p>\n        <div class=\"flex flex-wrap items-center gap-1.5 pt-2\">\n          <% [ [ \"🎉\", \"party popper\", [ \"Amara Okafor\", \"Priya Shah\" ], true ],\n               [ \"🚀\", \"rocket\", [ \"Daniel Kim\", \"Michael Rodriguez\", \"Priya Shah\" ], false ],\n               [ \"👍🏽\", \"thumbs up, medium skin tone\", [ \"Michael Rodriguez\", \"Amara Okafor\" ], false ],\n               [ \"👀\", \"eyes\", [ \"Daniel Kim\" ], false ] ].each do |emoji, label, others, mine| %>\n            <% count = others.size + (mine ? 1 : 0) %>\n            <% names = mine ? [ *others, \"you\" ] : others %>\n            <% said = names.size == 1 ? names.first : \"#{names[0..-2].join(\", \")} and #{names.last}\" %>\n            <%= poetry_tooltip do |tooltip| %>\n              <% tooltip.with_trigger(variant: mine ? :default : :secondary, size: :sm, \"aria-pressed\": mine.to_s,\n                                      label: \"#{label}, #{count} #{count == 1 ? \"reaction\" : \"reactions\"}\") do %>\n                <span aria-hidden=\"true\" class=\"text-sm leading-none\"><%= emoji %></span><span aria-hidden=\"true\" class=\"tabular-nums\"><%= count %></span>\n              <% end %>\n              <%= said %>\n            <% end %>\n          <% end %>\n          <%= reui_emoji_picker(id: \"reui-emoji-picker-reactions\", controlled: true, label: \"Add reaction\") do |picker| %>\n            <%= picker.trigger(variant: :secondary, size: :\"icon-sm\", title: \"Add reaction\") { poetry_icon(name: :\"face-slightly-smiling-plus\") } %>\n            <%= picker.popup(side: :bottom, align: :end, side_offset: 20) do %>\n              <div role=\"group\" aria-label=\"Quick reactions\" class=\"grid auto-cols-(--reui-emoji-picker-cell) grid-flow-col justify-start justify-items-center px-(--reui-emoji-picker-gutter) pt-(--reui-emoji-picker-padding)\">\n                <% [ [ \"👍\", \"Thumbs up\" ], [ \"❤️\", \"Red heart\" ], [ \"😂\", \"Face with tears of joy\" ], [ \"🎉\", \"Party popper\" ],\n                     [ \"🙏\", \"Folded hands\" ], [ \"👀\", \"Eyes\" ] ].each do |glyph, name| %>\n                  <%= poetry_button(variant: glyph == \"🎉\" ? :secondary : :ghost, size: :\"icon-sm\", label: name, \"aria-pressed\": (glyph == \"🎉\").to_s,\n                                    disabled: true, command: \"--select\", commandfor: \"reui-emoji-picker-reactions\", value: glyph) do %>\n                    <span aria-hidden=\"true\" class=\"text-(length:--reui-emoji-picker-emoji) leading-none\"><%= picker.emoji(value: glyph, toned: true) %></span>\n                  <% end %>\n                <% end %>\n              </div>\n              <%= picker.header { picker.search } %>\n              <%= picker.categories %>\n              <%= picker.list %>\n              <%= picker.footer { safe_join([ picker.preview, picker.skin_tone ]) } %>\n            <% end %>\n          <% end %>\n        </div>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Page icon</h2>\n    <div class=\"flex justify-center\">\n      <%= reui_emoji_picker(id: \"reui-emoji-picker-page-icon\", value: \"🎯\", label: \"Page icon\") do |picker| %>\n        <%= poetry_card(class: \"w-full max-w-xl\", header_class: \"border-b\") do |card| %>\n          <% card.with_media do %>\n            <%= poetry_breadcrumb do |crumbs| %>\n              <% crumbs.with_item(\"Workspace\", href: \"#\") %>\n              <% crumbs.with_item(\"Projects\", href: \"#\") %>\n              <% crumbs.with_item do %>\n                <span aria-current=\"page\" class=\"flex items-center gap-1.5 font-normal text-foreground\">\n                  <span aria-hidden=\"true\" class=\"flex size-4 shrink-0 items-center justify-center text-base\">\n                    <%= picker.emoji { poetry_icon(name: :\"file-text\", class: \"size-4\") } %>\n                  </span>\n                  Q4 planning\n                </span>\n              <% end %>\n            <% end %>\n          <% end %>\n          <div class=\"flex flex-col gap-5\">\n            <div class=\"flex flex-col gap-3\">\n              <div class=\"-ms-1.5 flex h-18 items-end has-data-placeholder:-ms-2.5\">\n                <%= picker.trigger(variant: :ghost, size: :sm, label: \"Add icon\", class: \"not-data-placeholder:size-18 not-data-placeholder:p-0\") do %>\n                  <%= picker.emoji(class: \"text-6xl data-placeholder:gap-1.5 data-placeholder:text-sm\") { poetry_icon(name: :\"face-slightly-smiling-plus\") + \"Add icon\" } %>\n                <% end %>\n                <%= picker.popup(align: :start, label: \"Icon\") do %>\n                  <div class=\"flex items-center justify-between gap-2 px-(--reui-emoji-picker-padding) pt-(--reui-emoji-picker-padding)\">\n                    <div class=\"text-sm font-medium\">Icon</div>\n                    <div class=\"flex items-center gap-1\">\n                      <%= poetry_button(variant: :ghost, size: :sm, disabled: true, command: \"--random\", commandfor: \"reui-emoji-picker-page-icon\",\n                                        value: \"nature food travel activities objects\") { \"Random\" } %>\n                      <%= poetry_button(variant: :ghost, size: :sm, command: \"--clear\", commandfor: \"reui-emoji-picker-page-icon\") { \"Remove\" } %>\n                    </div>\n                  </div>\n                  <%= picker.header { picker.search } %>\n                  <%= picker.categories %>\n                  <%= picker.list %>\n                  <%= picker.footer { safe_join([ picker.preview, picker.skin_tone ]) } %>\n                <% end %>\n              </div>\n              <div class=\"flex flex-col gap-2\">\n                <h3 class=\"text-3xl font-semibold tracking-tight\">Q4 planning</h3>\n                <p class=\"text-muted-foreground\">Goals, owners and launch dates for the quarter.</p>\n              </div>\n            </div>\n            <div class=\"overflow-x-clip\">\n              <div class=\"-ms-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-muted-foreground\">\n                <div class=\"flex items-center gap-2.5\">\n                  <%= dot %>\n                  <div class=\"flex items-center gap-2\">\n                    <%= avatar.(:amara, size: :sm) %>\n                    <span class=\"font-medium text-foreground\">Amara Okafor</span>\n                  </div>\n                </div>\n                <div class=\"flex items-center gap-2.5\"><%= dot %><%= poetry_badge(variant: :secondary) { \"On track\" } %></div>\n                <div class=\"flex items-center gap-2.5\"><%= dot %><span>Edited 2 days ago</span></div>\n              </div>\n            </div>\n          </div>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Custom team emoji</h2>\n    <div class=\"flex justify-center\">\n      <% post = lambda do |key, time, text, variant: :default| %>\n        <%= poetry_item(variant: variant, class: \"[&>[data-slot=item-media]]:self-start\") do |item| %>\n          <% item.with_media { avatar.(key) } %>\n          <% item.with_title do %>\n            <%= people[key][0] %><%= dot %><span class=\"font-normal text-muted-foreground\"><%= time %></span>\n          <% end %>\n          <p class=\"text-pretty wrap-break-word\"><%= render_text.(text) %></p>\n        <% end %>\n      <% end %>\n      <%= poetry_card(class: \"w-full max-w-md\") do |card| %>\n        <% card.with_title { \"Release 4.2\" } %>\n        <% card.with_description { \"#release-train\" } %>\n        <div class=\"flex flex-col gap-3\">\n          <% post.(:amara, \"9:36 AM\", \"Release candidate is on staging :shipit: and one flaky checkout spec is left :wip:\", variant: :muted) %>\n          <div class=\"flex flex-col gap-1\">\n            <div class=\"flex items-center gap-3\">\n              <span class=\"shrink-0 text-xs text-muted-foreground\">3 replies</span>\n              <div class=\"flex-1\"><%= poetry_separator %></div>\n            </div>\n            <div role=\"log\" aria-label=\"Replies\" class=\"flex flex-col\">\n              <% post.(:michael, \"9:48 AM\", \"Pinned the payment mock :hotfix:\") %>\n              <% post.(:daniel, \"9:52 AM\", \"Green on all three browsers :lgtm:\") %>\n              <% post.(:priya, \"9:55 AM\", \"Release notes are merged :ty: :plusone:\") %>\n            </div>\n          </div>\n        </div>\n        <% card.with_footer(class: \"border-t\") do %>\n          <%= poetry_input_group do %>\n            <%= poetry_input_group_input(id: \"reui-emoji-picker-team-field\", placeholder: \"Reply\", \"aria-label\": \"Reply to thread\") %>\n            <%= poetry_input_group_addon(align: :\"inline-end\") do %>\n              <%= reui_emoji_picker(id: \"reui-emoji-picker-team\", controlled: true, insert_into: \"reui-emoji-picker-team-field\",\n                                    custom_emojis: team, custom_categories: [ workspace ], sections: [ \"northwind\", \"recent\", *Community::ReuiEmojiPicker::Component::CATEGORIES ],\n                                    recent_storage_key: \"northwind-emoji-recent\") do |picker| %>\n                <%= picker.trigger(variant: :ghost, size: :\"icon-sm\") %>\n                <%= picker.popup(side: :top, align: :end) %>\n              <% end %>\n              <%= send_button.(\"Send reply\") %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Shortcode suggestions</h2>\n    <div class=\"flex justify-center\">\n      <%= poetry_card(class: \"w-full max-w-md\") do |card| %>\n        <% card.with_title { \"Mobile checkout\" } %>\n        <% card.with_description { \"Design review\" } %>\n        <div role=\"log\" aria-label=\"Comments\" class=\"flex flex-col gap-4\">\n          <% [ [ :priya, \"10:12 AM\", \"Moved the promo code field under the total and tightened the order summary. Ready for another look.\" ],\n               [ :lucas, \"10:20 AM\", \"Pay button stays above the fold on the smallest phones now.\" ] ].each do |key, time, text| %>\n            <div class=\"flex gap-3\">\n              <%= avatar.(key) %>\n              <div class=\"flex min-w-0 flex-1 flex-col gap-1\">\n                <div class=\"flex items-center gap-2 font-medium\"><%= people[key][0] %><%= dot %><span class=\"font-normal text-muted-foreground\"><%= time %></span></div>\n                <p class=\"text-pretty wrap-break-word\"><%= text %></p>\n              </div>\n            </div>\n          <% end %>\n        </div>\n        <% card.with_footer(class: \"border-t\") do %>\n          <div class=\"flex w-full flex-col gap-2\">\n            <%= poetry_input_group do %>\n              <%= poetry_input_group_input(id: \"reui-emoji-picker-comment-field\", value: \"So much cleaner now :fire\", placeholder: \"Add a comment\",\n                                           role: \"combobox\", \"aria-label\": \"Add a comment\", \"aria-expanded\": \"true\", \"aria-autocomplete\": \"list\",\n                                           \"aria-controls\": \"reui-emoji-picker-suggestions\", \"aria-activedescendant\": \"reui-emoji-picker-suggestion-1F525\") %>\n              <%= poetry_input_group_addon(align: :\"inline-end\") do %>\n                <%= reui_emoji_picker(id: \"reui-emoji-picker-comment\", controlled: true, insert_into: \"reui-emoji-picker-comment-field\") do |picker| %>\n                  <%= picker.trigger(variant: :ghost, size: :\"icon-sm\") %>\n                  <%= picker.popup(side: :top, align: :end) %>\n                <% end %>\n                <%= send_button.(\"Post comment\", filled: true) %>\n              <% end %>\n            <% end %>\n            <div id=\"reui-emoji-picker-suggestions\" role=\"listbox\" aria-label=\"Emoji suggestions\" class=\"flex flex-col\">\n              <% [ [ \"1F525\", \"🔥\", \"Fire\", \":fire:\" ], [ \"1F9D1-200D-1F692\", \"🧑‍🚒\", \"Firefighter\", \":firefighter:\" ],\n                   [ \"1F692\", \"🚒\", \"Fire engine\", \":fire_engine:\" ], [ \"1F386\", \"🎆\", \"Fireworks\", \":fireworks:\" ],\n                   [ \"1F9E8\", \"🧨\", \"Firecracker\", \":firecracker:\" ] ].each_with_index do |(code, glyph, name, shortcode), index| %>\n                <%= poetry_item(id: \"reui-emoji-picker-suggestion-#{code}\", role: \"option\", size: :xs, variant: index.zero? ? :outline : :default,\n                                \"aria-selected\": index.zero?.to_s) do |item| %>\n                  <% item.with_media { tag.span(glyph, \"aria-hidden\": \"true\", class: \"text-xl leading-none\") } %>\n                  <div class=\"flex min-w-0 items-baseline justify-between gap-2\">\n                    <span class=\"truncate text-sm font-medium\"><%= name %></span>\n                    <span class=\"block shrink-3 truncate text-xs text-muted-foreground\"><%= shortcode %></span>\n                  </div>\n                <% end %>\n              <% end %>\n            </div>\n          </div>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "reui_emoji_picker",
+      "options": [
+        {
+          "name": "close_on_select",
+          "type": "boolean",
+          "default": true,
+          "description": "A pick closes the popover (Shift keeps it open)."
+        },
+        {
+          "name": "columns",
+          "type": null,
+          "default": 8,
+          "description": "Cells per row, 4 to 12, or :auto to fill the panel."
+        },
+        {
+          "name": "controlled",
+          "type": "boolean",
+          "default": false,
+          "description": "A pick dispatches change and leaves the value to the host (the original's value= with onValueChange); with no value: the trigger keeps its icon."
+        },
+        {
+          "name": "custom_categories",
+          "type": null,
+          "default": [],
+          "description": "Tabs for custom emoji: [{ id:, label:, icon: (a Lucide name) or src: (an image) }]."
+        },
+        {
+          "name": "custom_emojis",
+          "type": null,
+          "default": [],
+          "description": "Image emoji: [{ id:, label:, src:, shortcodes:, tags:, category: }]."
+        },
+        {
+          "name": "data_url",
+          "type": "string",
+          "default": "https://cdn.jsdelivr.net/npm/emojibase-data@17.0.0",
+          "description": "Base address of an emojibase-data copy (the pinned CDN release)."
+        },
+        {
+          "name": "default_skin_tone",
+          "type": "integer",
+          "default": 0,
+          "description": "The skin tone before a person picks one: 0 (default) to 5 (dark)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Disables the trigger and the panel."
+        },
+        {
+          "name": "emoji_version",
+          "type": null,
+          "default": "auto",
+          "description": "Hides emoji newer than this Emoji version; \"auto\" hides what the device cannot draw."
+        },
+        {
+          "name": "form",
+          "type": "string",
+          "description": "The id of the form the hidden input belongs to, when outside it."
+        },
+        {
+          "name": "insert_into",
+          "type": "string",
+          "description": "The id of a text field each pick is inserted into at its caret; focus returns to it when the popover closes."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": false,
+          "description": "Marks the trigger aria-invalid."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Names the trigger, the popup and an inline panel (\"Add emoji\", \"Emoji picker\")."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "default": "en",
+          "description": "An emojibase locale: names, keywords and category names in it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form parameter a hidden input submits the value as."
+        },
+        {
+          "name": "recent",
+          "type": null,
+          "default": [],
+          "description": "A recent list to start from: [{ id: hexcode, count: }]."
+        },
+        {
+          "name": "recent_limit",
+          "type": "integer",
+          "description": "How many recent emoji show; two rows by default, 0 hides the section."
+        },
+        {
+          "name": "recent_mode",
+          "type": "symbol",
+          "variants": [
+            "frequent",
+            "recent"
+          ],
+          "default": "frequent",
+          "description": "frequent orders recent emoji by use count, recent by last use."
+        },
+        {
+          "name": "recent_storage_key",
+          "type": null,
+          "default": "reui-emoji-picker-recent",
+          "description": "localStorage key of the recent list; nil keeps it for the page only."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "A form will not submit without a value."
+        },
+        {
+          "name": "sections",
+          "type": null,
+          "description": "The sections in order: \"recent\", custom category ids and category keys. All by default."
+        },
+        {
+          "name": "shortcodes",
+          "type": null,
+          "default": [
+            "github"
+          ],
+          "description": "Shortcode sets searched and shown (github, iamcal, emojibase, cldr); false fetches none."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "default": "default",
+          "description": "sm, default or lg: 16, 20 or 26px glyphs in 26, 30 or 38px cells."
+        },
+        {
+          "name": "skin_tone_storage_key",
+          "type": null,
+          "default": "reui-emoji-picker-skin-tone",
+          "description": "localStorage key of the skin tone; nil keeps it for the page only."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The picked emoji: a native emoji, or :shortcode: for a custom one."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "With no block reui_emoji_picker renders a trigger and its popover. With a block, write picker.trigger then picker.popup together, or picker.panel inline; inside them picker.header { picker.search }, picker.categories, picker.list and picker.footer { picker.preview + picker.skin_tone }.",
+        "Listen for community--reui-emoji-picker:change (detail { value, emoji, skinTone }); value is the native emoji in its tone, or :shortcode: for a custom emoji.",
+        "A picker that inserts and keeps no value of its own is controlled: true (with insert_into: a field id to insert at its caret); a form field gives name:.",
+        "custom_emojis: [{ id:, label:, src:, shortcodes:, tags:, category: }] adds image emoji; custom_categories: [{ id:, label:, icon: or src: }] gives their tab; sections: orders the sections (\"recent\", custom ids, the nine category keys).",
+        "Buttons command it: command: \"--select\" with value: an emoji picks it, \"--clear\" empties the value, \"--random\" with value: category keys picks one at random; commandfor: the picker's id."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/reui_emoji_picker/component.rb",
+      "target": "app/components/community/reui_emoji_picker/component.rb"
+    },
+    {
+      "path": "app/components/community/reui_emoji_picker/preview.rb",
+      "target": "app/components/community/reui_emoji_picker/preview.rb"
+    },
+    {
+      "path": "app/components/community/reui_emoji_picker/style.rb",
+      "target": "app/components/community/reui_emoji_picker/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/reui_emoji_picker_controller.js",
+      "target": "app/javascript/controllers/community/reui_emoji_picker_controller.js"
+    }
+  ],
+  "docs": "reui_emoji_picker renders a trigger and its popover: a search, a tab per category, a grid of emoji under sticky category names, and a footer with the highlighted emoji's preview and a skin tone menu. Its block yields the picker to arrange the parts: picker.trigger then picker.popup (side:, align:, side_offset:, label:) written together, or picker.panel inline; inside either picker.header { picker.search }, picker.categories, picker.list and picker.footer { picker.preview + picker.skin_tone }, each taking class:; picker.emoji draws the value (or value: a fixed one, toned: true in the skin tone) anywhere in the picker, its block shown while there is none. The emoji come from emojibase's data, fetched in the browser from data_url: (the pinned jsDelivr release of emojibase-data by default) once per page; a strict content security policy allows that address in connect-src, or the host serves its own copy of the package and points data_url: there. locale: and shortcodes: pick the data's language and shortcode sets, emoji_version: hides emoji newer than a version (\"auto\" hides what the device cannot draw). custom_emojis: [{ id:, label:, src:, shortcodes:, tags:, category: }] adds image emoji, custom_categories: [{ id:, label:, icon: or src: }] their tab, and sections: orders the sections (\"recent\", custom ids, the nine category keys). Typing searches names, shortcodes and keywords; the arrows move through the grid from the search, Enter picks, Shift+Enter keeps the popover open, Escape closes it. A pick sets value: (unless controlled: true), stores the emoji in the recent list (localStorage, recent_storage_key:), inserts it at the caret of insert_into:'s field and dispatches community--reui-emoji-picker:change with detail { value, emoji, skinTone }: value is the native emoji in its tone, or :shortcode: for a custom emoji. With name: a hidden input submits the value. The skin tone is stored under skin_tone_storage_key:. Buttons command it by commandfor: its id: \"--select\" (value: an emoji), \"--random\" (value: category keys) and \"--clear\". The controller module also exports searchEmojis, getEmojiValue, findEmoji and loadEmojiPickerData for a host's own code. Includes a Stimulus controller at app/javascript/controllers/community/reui_emoji_picker_controller.js."
+}

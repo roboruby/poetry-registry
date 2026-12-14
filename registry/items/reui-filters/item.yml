@@ -1,0 +1,108 @@
+name: reui-filters
+type: registry:component
+title: Filters
+description: A filter bar over a schema of fields, as a row of chips or a builder of nested and/or groups, editing one query tree a host submits and matches records against on the server.
+docs: >-
+  reui_filters(fields:, value:) renders the query value: (a hash from
+  Community::ReuiFilters::Query.query, or its JSON) over fields:, a list of
+  hashes: id:, label:, icon: (a Lucide name, or markup), and either fields:
+  (a branch; a rule stores the whole path, ["company", "team", "lead"]) or
+  type: (:text, :number, :range, :select, :multiselect, :boolean) with
+  options: ([{ value:, label:, icon:, description:, exclusive: }]) for the
+  option types. A field also takes default_operator:, placeholder:,
+  searchable: false, pin_selected:, sort_selected: :label, keywords:,
+  count:, column:, class_name: (its editor panel's classes), display:
+  (:stack overlaps the picks' icons with a count, stack_max:,
+  stack_count: :overflow, stack_class:; :labels prints the first
+  labels_max: labels and "+N"; :pattern frames a text with ellipses by its
+  operator) with empty_text:, unit: ("$" prints 25000 as $25,000),
+  value_labels: ({ true => "on" }), and editor: (:toggles, :radios,
+  :checks, :switch or :native_select in place of the menu).
+  variant: :basic (the default) is a chip row with Add filter and, with
+  show_clear: true, Clear; variant: :advanced is the condition builder
+  (Where, And or Or, nested groups, Add filter, Add group, Clear all), in a
+  popover off an Advanced filter button carrying the rule count
+  (advanced_align: :end) or in place with advanced_mode: :inline;
+  panel_class: sets its cell widths ([--filter-field-width:9rem],
+  [--filter-operator-width:...], [--filter-value-width:...]). reorderable:
+  true adds a grip (drag a row between rows or into a group, Alt copies),
+  Alt with ArrowUp or ArrowDown, and Move up, Move down, Move to top and
+  Move to group N in each row's menu. operator_labels: rewords operators
+  ({ gte: "at least" }), path_collapse: :start with max_path_segments:
+  shortens long paths, size: :sm is the dense rung, and words come from
+  t("community.reui_filters.<key>"). A person's edit updates
+  data-community--reui-filters-query-value, writes the hidden input name:
+  carries the query in as JSON (Query.parse reads it back), and dispatches
+  community--reui-filters:change with { value, reason }; a value written by
+  a script or a morph redraws with no event. Give the filters an id: and a
+  button command: "--query", commandfor: that id and value: a query's JSON
+  sets it; an element with data-reui-filters-for: the id and
+  data-reui-filters-show: "count", "json" or "expression" shows the query
+  that way. On the server, Query.match?(record, query, read:) filters
+  records, Query.count, Query.rules and Query.conditions read the tree,
+  and Query.expression(query, columns:) prints it as one line. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/reui_filters_controller.js.
+registryDependencies:
+  - reui-cascader
+demoDependencies:
+  - reui-badge
+css: |
+  /* Adapted from ReUI's filters (MIT, Copyright (c) 2025 Keenthemes Inc),
+     https://github.com/keenthemes/reui. A rule sets a group of rows apart; a menu whose search is
+     hidden keeps its field for the keyboard. */
+  [data-reui-filters-divider] {
+    position: relative;
+    margin-top: 0.5rem;
+  }
+  [data-reui-filters-divider]::before {
+    content: "";
+    position: absolute;
+    inset-inline: -0.25rem;
+    top: -0.25rem;
+    height: 1px;
+    background: var(--border);
+  }
+  [data-reui-filters-searchable="false"] [data-slot="reui-cascader-nav"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* The radios editor draws each choice as a row: the radio first, the
+     label over its hint, no box round the row. */
+  [data-reui-filters-editor="custom:radios"] [data-slot="radio-group-card"] {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: calc(var(--radius) - 2px);
+    cursor: pointer;
+  }
+  [data-reui-filters-editor="custom:radios"] [data-slot="radio-group-card"]:hover {
+    background-color: var(--accent);
+  }
+  [data-reui-filters-editor="custom:radios"] [data-slot="radio-group-item"] {
+    margin-top: 0.125rem;
+  }
+  [data-reui-filters-editor="custom:radios"] [data-slot="radio-group-card-title"] {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-normal);
+  }
+  [data-reui-filters-editor="custom:radios"] [data-slot="radio-group-card-description"] {
+    font-size: 0.75rem;
+  }
+source:
+  registry: "@reui"
+  item: filters
+  url: https://reui.io/r/styles/radix-vega/filters.json
+  sha256: 3c46fa20a34a62b1e55ef1dbdb9cbe13618a041a0e4c2060edac7f001a6079e8
+  repository: keenthemes/reui
+  license: MIT
+  copyright: Copyright (c) 2025 Keenthemes Inc

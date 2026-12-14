@@ -1,0 +1,199 @@
+{
+  "name": "reui-code-block",
+  "type": "registry:component",
+  "title": "Code block",
+  "description": "Code highlighted on the server in a bordered card with an optional header, numbered, diff, highlighted, diagnostic and word-marked lines, a pinned or header copy button and a download link, folding by indentation, selectable lines, actions on the active line and a streaming caret.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "scroll-area"
+  ],
+  "dependencies": [
+    "rouge"
+  ],
+  "meta": {
+    "community": true,
+    "version": "a27ab57c83c6",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@reui",
+      "item": "code-block",
+      "url": "https://reui.io/r/styles/radix-vega/code-block.json",
+      "sha256": "63df6a082025b4432ecb7bd0246157f86fd741fc0eadeb46886cfb7c5c92ff1d",
+      "repository": "https://github.com/keenthemes/reui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Keenthemes Inc"
+    },
+    "demoDependencies": [
+      "reui-badge"
+    ],
+    "screenshot": {
+      "path": "screenshots/reui-code-block.webp",
+      "width": 1344,
+      "height": 9236
+    },
+    "demo": "<%# The original's docs examples in its page order, each under its heading.\n    ReUI's Frame has not landed: \"Framing\" and \"Markdown code fences\" draw\n    it with Poetry's Card and the Frame's classes, and \"Framing\" switches\n    files with Poetry's Tabs. The streamed examples render their finished\n    code (Replay stream plays it back); \"Fix with AI\" swaps to the patched\n    block and Undo swaps back, and the chat composer shows the block's\n    references, all by command, so the page needs no script of its own. %>\n<%\nbadge = ->(variant, text, **options) { reui_badge(variant:, **options) { text } }\ntotals = <<~TS.chomp\n  export function useTotals(items: Item[]) {\n    return useMemo(() => {\n      const subtotal = items.reduce((sum, item) => sum + item.price, 0)\n      const tax = Math.round(subtotal * 0.2)\n      return { subtotal, tax, total: subtotal + tax }\n    }, [items])\n  }\nTS\nsamples = [\n     { file: \"greeting.tsx\", language: \"tsx\", code: \"export function Greeting({ name }: { name: string }) {\\n  return <p>Hello {name}</p>\\n}\" },\n     { file: \"greeting.py\", language: \"python\", code: \"def greeting(name: str) -> str:\\n    return f\\\"Hello {name}\\\"\" },\n     { file: \"greeting.sql\", language: \"sql\", code: \"select id, email\\nfrom users\\nwhere created_at > now() - interval '7 days';\" },\n     { file: \"greeting.sh\", language: \"bash\", code: \"curl -s https://api.example.com/v1/users \\\\\\n  -H \\\"Authorization: Bearer $TOKEN\\\"\" }\n   ]\ntheme_code = <<~TS.chomp\n  export function useTheme() {\n    const [theme, setTheme] = useState<\"light\" | \"dark\">(\"light\")\n    const toggle = () => setTheme((value) => (value === \"light\" ? \"dark\" : \"light\"))\n    return { theme, toggle }\n  }\nTS\npalette = \"[--syntax-keyword:var(--color-rose-600)] [--syntax-function:var(--color-violet-600)] \" \\\n             \"[--syntax-string:var(--color-emerald-600)] [--syntax-constant:var(--color-sky-600)] \" \\\n             \"[--syntax-entity:var(--color-amber-600)] [--syntax-comment:var(--muted-foreground)] \" \\\n             \"dark:[--syntax-keyword:var(--color-rose-400)] dark:[--syntax-function:var(--color-violet-400)] \" \\\n             \"dark:[--syntax-string:var(--color-emerald-400)] dark:[--syntax-constant:var(--color-sky-400)] \" \\\n             \"dark:[--syntax-entity:var(--color-amber-400)]\"\nroute = <<~TS.chomp\n  export async function POST(request: Request) {\n    const { messages } = await request.json()\n\n    const result = streamText({\n      model: openai(\"gpt-5\"),\n      system: \"You are a concise assistant.\",\n      messages,\n      temperature: 0.2,\n      maxOutputTokens: 1024,\n    })\n\n    result.usage.then((usage) => {\n      metrics.record(\"chat.tokens\", usage.totalTokens)\n    })\n\n    return result.toUIMessageStreamResponse()\n  }\nTS\nreply = \"Use the streaming helper, then render it:\\n\\n```tsx\\nconst { messages } = useChat({ api: \\\"/api/chat\\\" })\\n```\\n\\nThat keeps the transcript in sync.\"\nhero = <<~TSX.chomp\n  export function Hero({ headline, snippet }: HeroProps) {\n    const seats = useSeatCount()\n\n    return (\n      <section className=\"dark bg-background py-24\">\n        <h1 className=\"text-4xl font-semibold\">{headline}</h1>\n        <img src={cover} />\n        <pre className=\"overflow-x-auto\">{snippet}</pre>\n        <CodeBlock code={snippet} language=\"tsx\" showLineNumbers />\n        <a onClick={goToPricing}>Start free</a>\n        <p>{seats} seats claimed</p>\n      </section>\n    )\n  }\nTSX\nseats = <<~'TS'.chomp\n  export async function resolveWorkspaceMembershipForActiveSubscription(workspaceId: string, userId: string) {\n    const membership = await db.membership.findFirst({ where: { workspaceId, userId, status: \"active\" } })\n    if (!membership) throw new WorkspaceAccessError(\"No active membership for this workspace\")\n    return membership\n  }\n\n  export function formatSeatSummary(seats: number, used: number) {\n    return `${used} of ${seats} seats in use, ${Math.max(0, seats - used)} remaining`\n  }\n\n  export function countBillableSeats(members: Member[]) {\n    return members.filter((member) => member.status === \"active\" && !member.isGuest).length\n  }\n\n  export function canInviteMember(seats: number, used: number) {\n    return used < seats\n  }\nTS\ncache_key = <<~TS.chomp\n  export function getCacheKey(request: Request) {\n    const url = new URL(request.url)\n    return url.href\n    url.searchParams.delete(\"utm_source\")\n    url.searchParams.delete(\"utm_medium\")\n    url.searchParams.sort()\n    return url.toString()\n  }\nTS\nsync = <<~TS.chomp\n  export async function syncWorkspace(workspaceId: string) {\n    const workspace = await db.workspace.findUnique({ where: { id: workspaceId } })\n\n    if (!workspace) {\n      throw new WorkspaceNotFoundError(workspaceId)\n    }\n\n    const members = await db.member.findMany({ where: { workspaceId } })\n\n    for (const member of members) {\n      if (member.status === \"invited\") {\n        await mail.send({\n          to: member.email,\n          template: \"workspace-reminder\",\n        })\n      }\n    }\n\n    return { synced: members.length }\n  }\nTS\nbroken = <<~TS.chomp\n  export function totalDue(invoice: Invoice) {\n    const lines = invoice.lines.map((line) => line.amount)\n    const subtotal = lines.reduce((sum, amount) => sum + amount)\n    return subtotal + invoice.tax\n  }\nTS\npatched = broken.sub(\"sum + amount)\", \"sum + amount, 0)\")\nmobile = <<~TS.chomp\n  import { useEffect, useState } from \"react\"\n\n  const MOBILE_BREAKPOINT = 768\n\n  export function useIsMobile() {\n    const [isMobile, setIsMobile] = useState<boolean>()\n\n    useEffect(() => {\n      const mql = window.matchMedia(\"(max-width: 767px)\")\n      const onChange = () => {\n        setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)\n      }\n      mql.addEventListener(\"change\", onChange)\n      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)\n      return () => mql.removeEventListener(\"change\", onChange)\n    }, [])\n\n    return !!isMobile\n  }\nTS\npatch = <<~PATCH.chomp\n  diff --git a/lib/seats.ts b/lib/seats.ts\n  --- a/lib/seats.ts\n  +++ b/lib/seats.ts\n  @@ -12,7 +12,8 @@ export async function countBillableSeats(workspaceId: string) {\n     const members = await db.member.findMany({ where: { workspaceId } })\n  -  const used = members.length\n  +  const used = members.filter((member) => !member.isGuest).length\n  +  if (used < 0) throw new SeatCountError(workspaceId)\n     return { used, total: await seatAllowance(workspaceId) }\n   }\n  diff --git a/app/api/invites/route.ts b/app/api/invites/route.ts\n  --- a/app/api/invites/route.ts\n  +++ b/app/api/invites/route.ts\n  @@ -3,6 +3,7 @@ export async function POST(request: Request) {\n     const { email } = await request.json()\n  +  if (!email) return new Response(\"email required\", { status: 422 })\n     const invite = await createInvite(session.workspaceId, email)\n     return Response.json(invite, { status: 201 })\n   }\nPATCH\nframe = \"gap-0 overflow-visible rounded-xl border border-border bg-muted/50 bg-clip-padding py-0 shadow-none ring-0\"\npanel = \"relative -mx-px -mb-px grow overflow-hidden rounded-xl border border-border bg-card bg-clip-padding shadow-xs\"\n%>\n<div class=\"mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-12 py-6\">\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Code block</h2>\n    <div class=\"w-full max-w-2xl\">\n      <%= reui_code_block(code: totals, language: \"typescript\", show_line_numbers: true, id: \"reui-code-block-totals\") do |block| %>\n        <%= block.header do %>\n          <%= block.title { \"use-totals.ts\" } %>\n          <%= block.language_label %>\n          <%= block.copy_button(class: \"ml-auto\") %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Framing</h2>\n    <%= poetry_card(class: \"#{frame} w-full max-w-2xl\", content_class: \"grid grid-cols-[auto_minmax(0,1fr)] items-center px-0\") do %>\n      <div class=\"col-start-1 row-start-1 px-3 py-2.5 text-sm font-semibold\">Examples</div>\n      <%= poetry_tabs(default: samples.first[:file], label: \"Examples\",\n                      class: \"contents [&>[data-slot=tabs-list]]:col-start-2 [&>[data-slot=tabs-list]]:row-start-1 \" \\\n                             \"[&>[data-slot=tabs-list]]:mr-1.5 [&>[data-slot=tabs-list]]:max-w-full \" \\\n                             \"[&>[data-slot=tabs-list]]:justify-self-end [&>[data-slot=tabs-list]]:justify-start \" \\\n                             \"[&>[data-slot=tabs-list]]:overflow-x-auto [&>[data-slot=tabs-list]]:bg-transparent \" \\\n                             \"[&>[data-slot=tabs-content]]:col-span-2 [&>[data-slot=tabs-content]]:row-start-2 \" \\\n                             \"[&>[data-slot=tabs-content]]:min-w-0 [&>[data-slot=tabs-content]]:relative [&>[data-slot=tabs-content]]:-mx-px [&>[data-slot=tabs-content]]:-mb-px [&>[data-slot=tabs-content]]:overflow-hidden [&>[data-slot=tabs-content]]:rounded-xl [&>[data-slot=tabs-content]]:border [&>[data-slot=tabs-content]]:border-border [&>[data-slot=tabs-content]]:bg-card [&>[data-slot=tabs-content]]:bg-clip-padding [&>[data-slot=tabs-content]]:shadow-xs\") do |tabs| %>\n        <% samples.each do |sample| %>\n          <% tabs.with_tab(sample[:file], value: sample[:file]) do %>\n            <%= reui_code_block(code: sample[:code], language: sample[:language], variant: :ghost, show_line_numbers: true) do |block| %>\n              <%= block.copy_button(variant: :outline, size: :\"icon-xs\", class: \"bg-card hover:bg-muted\") %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Scrolling</h2>\n    <%= reui_code_block(code: theme_code, language: \"typescript\", show_line_numbers: true, class: \"w-full max-w-2xl #{palette}\") do |block| %>\n      <%= block.header do %>\n        <%= block.title { \"use-theme.ts\" } %>\n        <div class=\"ml-auto flex items-center gap-1.5\">\n          <span class=\"text-xs text-muted-foreground\">Colors from design tokens</span>\n          <%= block.copy_button %>\n        </div>\n      <% end %>\n      <%= poetry_scroll_area(label: \"use-theme.ts\", class: \"rounded-[inherit] **:data-[slot=scroll-area-viewport]:max-h-72\") do %>\n        <%= block.code_content %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Streaming and AI SDK</h2>\n    <div class=\"flex w-full max-w-2xl flex-col gap-3\">\n      <%= reui_code_block(code: route, language: \"typescript\", show_line_numbers: true, id: \"reui-code-block-stream\") do |block| %>\n        <%= block.header do %>\n          <%= block.title { \"app/api/chat/route.ts\" } %>\n          <%= block.language_label %>\n          <div class=\"ml-auto flex items-center gap-1.5\">\n            <%= badge.call(:success_light, \"Complete\", class: \"group-data-[streaming]/reui-code-block:hidden\") %>\n            <%= badge.call(:info_light, \"Generating\", class: \"hidden group-data-[streaming]/reui-code-block:inline-flex\") %>\n            <%= block.copy_button %>\n          </div>\n        <% end %>\n        <%= poetry_scroll_area(label: \"app/api/chat/route.ts\", class: \"rounded-[inherit] **:data-[slot=scroll-area-viewport]:max-h-60\") do %>\n          <%= block.code_content %>\n        <% end %>\n      <% end %>\n      <%= poetry_button(variant: :outline, size: :sm, class: \"self-start\", command: \"--replay\", commandfor: \"reui-code-block-stream\") { \"Replay stream\" } %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Markdown code fences</h2>\n    <%= poetry_card(class: \"#{frame} w-full max-w-2xl\", header_class: \"gap-0 px-4 py-3 [&_[data-slot=card-title]]:text-sm [&_[data-slot=card-title]]:font-semibold\",\n                    content_class: \"#{panel} flex flex-col gap-4 p-4\") do |card| %>\n      <% card.with_title { \"Assistant\" } %>\n      <% card.with_description { \"Generated responses may contain mistakes.\" } %>\n      <div class=\"flex gap-3\">\n        <%= poetry_avatar(label: \"Mira Stone\", src: \"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&h=96&dpr=2&q=80\", class: \"size-7 shrink-0 rounded-full **:data-[slot=avatar-fallback]:text-[10px] **:data-[slot=avatar-fallback]:font-medium\") { \"MS\" } %>\n        <p class=\"pt-1 text-sm\">How do I stream chat messages?</p>\n      </div>\n      <div class=\"flex gap-3\">\n        <%= poetry_avatar(class: \"size-7 shrink-0 rounded-full **:data-[slot=avatar-fallback]:bg-muted **:data-[slot=avatar-fallback]:text-[10px] **:data-[slot=avatar-fallback]:font-medium **:data-[slot=avatar-fallback]:text-muted-foreground\") { \"AI\" } %>\n        <div class=\"flex min-w-0 flex-1 flex-col gap-2 pt-1\">\n          <% Community::ReuiCodeBlock::Component.markdown_fences(reply).each do |part| %>\n            <% if part.text? %>\n              <p class=\"text-sm whitespace-pre-wrap\"><%= part.content %></p>\n            <% else %>\n              <%= reui_code_block(code: part.content, language: part.language, streaming: part.open) do |block| %>\n                <%= block.copy_button %>\n              <% end %>\n            <% end %>\n          <% end %>\n        </div>\n      </div>\n    <% end %>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Dark Theme</h2>\n    <div class=\"dark w-full max-w-2xl\">\n      <%= reui_code_block(code: hero, language: \"tsx\", show_line_numbers: true, highlighted_lines: [ 5 ],\n                          highlighted_words: [ \"useSeatCount\" ], diff: { removed: [ 8 ], added: [ 9 ] },\n                          line_levels: { error: [ 10 ], warning: [ 7 ], info: [ 11 ] }) do |block| %>\n        <%= block.header do %>\n          <span aria-hidden=\"true\" class=\"flex shrink-0 items-center gap-1.5\">\n            <span class=\"size-2.5 rounded-full bg-[#ff5f57]\"></span>\n            <span class=\"size-2.5 rounded-full bg-[#febc2e]\"></span>\n            <span class=\"size-2.5 rounded-full bg-[#28c840]\"></span>\n          </span>\n          <%= block.title(class: \"ml-1\") { \"hero.tsx\" } %>\n          <%= block.copy_button(class: \"ml-auto\") %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Pinned copy button</h2>\n    <%= reui_code_block(code: seats, language: \"typescript\", class: \"w-full max-w-2xl\") do |block| %>\n      <%= block.copy_button(variant: :outline, size: :\"icon-sm\", class: \"bg-card hover:bg-muted\") %>\n      <%= poetry_scroll_area(label: \"Seat helpers\", class: \"rounded-[inherit] **:data-[slot=scroll-area-viewport]:max-h-56\") do %>\n        <%= block.code_content %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Diff</h2>\n    <div class=\"w-full max-w-2xl\">\n      <%= reui_code_block(code: cache_key, language: \"typescript\", show_line_numbers: true,\n                          diff: { added: [ 4, 5, 6, 7 ], removed: [ 3 ] }) do |block| %>\n        <%= block.header do %>\n          <%= block.title { \"lib/cache-key.ts\" } %>\n          <%= block.copy_button(class: \"ml-auto\") %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Nested code folding</h2>\n    <%= reui_code_block(code: sync, language: \"typescript\", show_line_numbers: true, foldable: true, folded: [ 11 ],\n                        id: \"reui-code-block-sync\", class: \"w-full max-w-2xl\") do |block| %>\n      <%= block.header(class: \"gap-1.5\") do %>\n        <%= block.title { \"sync-workspace.ts\" } %>\n        <div class=\"ml-auto flex items-center gap-1\">\n          <%= poetry_button(size: :xs, variant: :ghost, command: \"--fold-all\", commandfor: \"reui-code-block-sync\") { \"Fold all\" } %>\n          <%= poetry_button(size: :xs, variant: :ghost, command: \"--unfold-all\", commandfor: \"reui-code-block-sync\") { \"Unfold all\" } %>\n          <%= poetry_separator(orientation: :vertical, class: \"data-vertical:h-4 data-vertical:self-center\") %>\n          <%= block.copy_button %>\n        </div>\n      <% end %>\n      <%= poetry_scroll_area(label: \"sync-workspace.ts\", class: \"rounded-[inherit] **:data-[slot=scroll-area-viewport]:max-h-72\") do %>\n        <%= block.code_content %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Fix with AI on the failing line</h2>\n    <div class=\"w-full max-w-2xl\">\n      <%= reui_code_block(code: broken, language: \"typescript\", show_line_numbers: true, line_levels: { error: [ 3 ] },\n                          id: \"reui-code-block-invoice\") do |block| %>\n        <%= block.header do %>\n          <%= block.title { \"invoice.ts\" } %>\n          <div class=\"ml-auto flex items-center gap-1.5\">\n            <%= badge.call(:destructive_light, \"Empty array crashes reduce\") %>\n          </div>\n        <% end %>\n        <% block.line_actions do |line| %>\n          <% if line.level == :error %>\n            <%= poetry_button(size: :xs, command: \"--replace\", commandfor: \"reui-code-block-invoice\", value: \"reui-code-block-invoice-fixed\") do |button| %>\n              <% button.with_leading { poetry_icon(name: :sparkles) } %>\n              Fix with AI\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n      <%= reui_code_block(code: patched, language: \"typescript\", show_line_numbers: true, id: \"reui-code-block-invoice-fixed\", hidden: true) do |block| %>\n        <%= block.header do %>\n          <%= block.title { \"invoice.ts\" } %>\n          <div class=\"ml-auto flex items-center gap-1.5\">\n            <%= badge.call(:success_light, \"Patch applied\") %>\n            <%= poetry_button(size: :xs, variant: :ghost, command: \"--replace\", commandfor: \"reui-code-block-invoice-fixed\", value: \"reui-code-block-invoice\") { \"Undo\" } %>\n          </div>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Reference lines in chat</h2>\n    <div class=\"flex w-full max-w-2xl flex-col gap-3\">\n      <%= reui_code_block(code: mobile, language: \"typescript\", show_line_numbers: true, selectable: true, id: \"reui-code-block-mobile\") do |block| %>\n        <%= block.header do %>\n          <%= block.title { \"use-mobile.ts\" } %>\n          <span class=\"ml-auto text-xs text-muted-foreground\">Press + on a line to reference it</span>\n        <% end %>\n        <% block.line_actions(side: :gutter) do |line| %>\n          <%= poetry_button(size: :\"icon-xs\", label: \"Reference line #{line.number} in the chat\", title: \"Reference line #{line.number}\",\n                            command: \"--reference\", commandfor: \"reui-code-block-mobile\", value: line.number, class: \"size-5\") { poetry_icon(name: :plus) } %>\n        <% end %>\n      <% end %>\n      <%= poetry_card(class: \"group/references gap-2 p-3\", content_class: \"flex flex-col gap-2 px-0\",\n                      data: { reui_code_block_for: \"reui-code-block-mobile\", reference_count: 0 }) do %>\n        <div class=\"flex flex-wrap items-center gap-1.5\">\n          <span class=\"hidden px-1 text-sm text-muted-foreground group-data-[reference-count=0]/references:inline\">Ask about use-mobile.ts...</span>\n          <% 1.upto(mobile.lines.size) do |number| %>\n            <%= reui_badge(variant: :outline, title: \"src/hooks/use-mobile.ts:#{number}\", hidden: true,\n                           class: \"gap-0.5 font-mono [&[hidden]]:hidden has-[[aria-pressed=true]]:border-primary/10 has-[[aria-pressed=true]]:bg-primary/10 has-[[aria-pressed=true]]:text-primary\",\n                           data: { reui_code_block_reference: number }) do %>\n              <%= poetry_button(variant: :ghost, size: :xs, command: \"--highlight\", commandfor: \"reui-code-block-mobile\", value: number,\n                                \"aria-pressed\": \"false\", \"aria-label\": \"Highlight line #{number} in the code\",\n                                class: \"h-auto p-0 font-mono hover:bg-transparent\") { \"use-mobile.ts:#{number}\" } %>\n              <%= poetry_button(variant: :ghost, size: :\"icon-xs\", label: \"Remove the reference to line #{number}\", command: \"--unreference\",\n                                commandfor: \"reui-code-block-mobile\", value: number, class: \"size-4 hover:bg-transparent [&_svg]:size-2.5\") { poetry_icon(name: :x) } %>\n            <% end %>\n          <% end %>\n        </div>\n        <div class=\"flex items-center gap-2\">\n          <span class=\"text-xs text-muted-foreground\">\n            <span class=\"hidden group-data-[reference-count=0]/references:inline\">No context yet</span>\n            <span class=\"group-data-[reference-count=0]/references:hidden\"><span data-reui-code-block-reference-count>0</span>\n              <span class=\"hidden group-data-[reference-count=1]/references:inline\">line</span><span class=\"group-data-[reference-count=1]/references:hidden\">lines</span>\n              in context</span>\n          </span>\n          <%= poetry_button(size: :xs, class: \"ml-auto\", disabled: true, data: { reui_code_block_requires_reference: \"\" }) { \"Ask AI\" } %>\n        </div>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Unified patch review</h2>\n    <div class=\"flex w-full max-w-2xl flex-col gap-3\">\n      <% Community::ReuiCodeBlock::Component.parse_unified_diff(patch).each do |file| %>\n        <%= reui_code_block(lines: file.lines, show_line_numbers: true, label: \"Patch for #{file.file}\") do |block| %>\n          <%= block.header do %>\n            <%= block.title { file.file } %>\n            <div class=\"ml-auto flex items-center gap-1.5\">\n              <%= badge.call(:success_light, \"+#{file.added}\") %>\n              <%= badge.call(:destructive_light, \"-#{file.removed}\") %>\n              <%= block.download_button(filename: \"#{File.basename(file.file)}.patch\") %>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "reui_code_block",
+      "options": [
+        {
+          "name": "code",
+          "type": "string",
+          "description": "The source to show. Unknown languages and highlight: false show it plain."
+        },
+        {
+          "name": "complete_announcement",
+          "type": "string",
+          "description": "Read to a screen reader when a stream ends; \"Code generation complete, N lines.\" when blank."
+        },
+        {
+          "name": "diff",
+          "type": null,
+          "description": "{ added:, removed: } line specs."
+        },
+        {
+          "name": "focused_lines",
+          "type": null,
+          "description": "Lines kept sharp; the others dim until the block is hovered."
+        },
+        {
+          "name": "fold_regions",
+          "type": null,
+          "description": "Regions in place of indentation's: [{ start:, end: }] or ranges, source numbered."
+        },
+        {
+          "name": "foldable",
+          "type": "boolean",
+          "default": false,
+          "description": "A toggle in the gutter folds each region found by indentation."
+        },
+        {
+          "name": "folded",
+          "type": null,
+          "description": "The regions folded at first, by their start line."
+        },
+        {
+          "name": "highlight",
+          "type": "boolean",
+          "default": true,
+          "description": "false shows the code plain."
+        },
+        {
+          "name": "highlighted_lines",
+          "type": null,
+          "description": "Source lines to mark, [2, 3] or \"2-4,7\"."
+        },
+        {
+          "name": "highlighted_words",
+          "type": null,
+          "description": "Words to mark: strings, or { word:, lines: } to mark a word on some lines only."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The code region's accessible name; \"<language> code\" or \"Code\" when blank."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "description": "The grammar (typescript, tsx, ruby, python, ... and the original's aliases)."
+        },
+        {
+          "name": "line_levels",
+          "type": null,
+          "description": "{ error:, warning:, info: } line specs."
+        },
+        {
+          "name": "lines",
+          "type": null,
+          "description": "Lines made elsewhere (parse_unified_diff, ansi_to_lines, or hashes of text:, number:, gutter: and state), shown as given in place of code:."
+        },
+        {
+          "name": "notation",
+          "type": "boolean",
+          "default": false,
+          "description": "Reads [!code highlight], [!code ++], [!code --], [!code focus], [!code error], [!code warning] and [!code word:X] comments into line state and takes them out of the code."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "default": false,
+          "description": "The lines are a listbox: click, Shift-click and the arrows select them."
+        },
+        {
+          "name": "selected_lines",
+          "type": null,
+          "description": "Source lines selected at first."
+        },
+        {
+          "name": "show_line_numbers",
+          "type": "boolean",
+          "default": false,
+          "description": "Numbers the lines in a sticky gutter."
+        },
+        {
+          "name": "start_line",
+          "type": "integer",
+          "default": 1,
+          "description": "The first line's number; line specs stay source numbered."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "The code is still arriving: a caret after the last line, the region busy."
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "default": false,
+          "description": "Wraps long lines instead of scrolling sideways."
+        }
+      ],
+      "styles": [
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "ghost"
+          ],
+          "default": "default",
+          "required": true,
+          "description": "default is the bordered card; ghost has no border and no fill, for a block inside something that frames it."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "reui_code_block(code:, language:) is a whole block; the block yields parts: block.header with block.title, block.language and block.copy_button inside it; a copy_button outside a header is pinned over the code.",
+        "Mark lines with highlighted_lines:, diff: { added:, removed: }, line_levels: { error:, warning:, info: } and focused_lines: (specs like [2, 3] or \"2-4,7\", source numbered); highlighted_words: marks words.",
+        "A patch is Component.parse_unified_diff(patch): one file per entry, its lines: into a block; a chat reply is Component.markdown_fences(text): prose and code parts.",
+        "block.line_actions { |line| ... } draws on the line under the pointer or keyboard; line.number, line.text and line.state (highlighted, diff, level, focused) say which. Return nil for no actions.",
+        "Give the block an id: and drive it from buttons with command: (\"--fold-all\", \"--unfold-all\", \"--replay\", \"--reference\", \"--replace\") and commandfor: that id."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/reui_code_block/component.rb",
+      "target": "app/components/community/reui_code_block/component.rb"
+    },
+    {
+      "path": "app/components/community/reui_code_block/highlight.rb",
+      "target": "app/components/community/reui_code_block/highlight.rb"
+    },
+    {
+      "path": "app/components/community/reui_code_block/preview.rb",
+      "target": "app/components/community/reui_code_block/preview.rb"
+    },
+    {
+      "path": "app/components/community/reui_code_block/style.rb",
+      "target": "app/components/community/reui_code_block/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/reui_code_block_controller.js",
+      "target": "app/javascript/controllers/community/reui_code_block_controller.js"
+    }
+  ],
+  "docs": "reui_code_block(code:, language:) is a whole block; add gem \"rouge\" to the host for colours (Poetry's CodeBlock seam and its --syntax-* palette, GitHub light and dark as the original's default themes; set those properties on the block's class: to recolour it). The block yields the block's parts, each rendered where it is written and taking class:, merged after its own: block.header (the row over the code) holding block.title, block.language_label (the resolved language as a chip) and block.copy_button; a copy_button outside a header is pinned over the code's corner and shows on hover or focus (position: :pinned or :inline forces one; always_visible: true; variant: and size: are Poetry Button's, ghost and icon-sm in a header or icon pinned by default; value: copies other text; labels: { copy:, copied: } name it, from community.reui_code_block.copy and .copied; timeout: 2000 is how long the check shows). block.download_button(filename:) is the same as a link that saves the code (code.<ext> from the language by default). block.code_content places the code surface with no scroller of its own, so poetry_scroll_area(label:, class: \"**:data-[slot=scroll-area-viewport]:max-h-72\") { block.code_content } scrolls it under a header; without it the surface follows the parts and scrolls itself. block.line_actions(side: :end) { |line| ... } draws its markup on the line under the pointer or the keyboard: line.number, line.text and line.state ({ highlighted:, diff:, level:, focused: }) say which, and nil draws nothing; side: :gutter centres it on the code's start edge. Options: show_line_numbers:, start_line:, wrap:, variant: (:default card or :ghost, no border or fill), label: (the region's name), highlighted_lines:, focused_lines: (the rest dim until hovered), diff: { added:, removed: }, line_levels: { error:, warning:, info: } (line specs such as [2, 3] or \"2-4,7\", source numbered), highlighted_words: (strings or { word:, lines: }), notation: true (reads [!code ++], [!code --], [!code highlight], [!code focus], [!code error], [!code warning] and [!code word:X] comments and takes them out), lines: (lines made by Community::ReuiCodeBlock::Component.parse_unified_diff(patch), which returns files with file, lines, added, removed and hunks, by .ansi_to_lines(text), or hashes of text:, gutter: and state), streaming: (a caret after the last line, the region busy), selectable: and selected_lines: (the lines are a listbox), foldable:, fold_regions: and folded: (a toggle in the gutter per region found by indentation, by start line). .markdown_fences(text) splits a chat reply into prose and code parts (type, content, language, open for a fence not yet closed). The Stimulus controller (app/javascript/controllers/community/reui_code_block_controller.js) copies and dispatches community--reui-code-block:copy with { value } (copy-error with { error }), download with { filename }, fold-change with { folded }, selection-change with { lines } and reference with { lines, references }. Give the block an id: and drive it from a poetry_button with command: and commandfor: that id: \"--fold-all\", \"--unfold-all\" (disabled while nothing is folded), \"--toggle-fold\" (value: a start), \"--replay\" (plays the code back as a stream), \"--reference\" (value: a line; adds the selection or that line to the block's references), \"--unreference\", \"--highlight\" (value: a line; marks it, aria-pressed on the button) and \"--replace\" (value: another element's id; hides this block and shows that one, as a server's re-render would). An element with data-reui-code-block-for: that id shows the references: data-reference-count on it, children data-reui-code-block-reference=\"N\" shown while line N is referenced, a data-reui-code-block-reference-count element holding the count and data-reui-code-block-requires-reference controls disabled while there is none."
+}

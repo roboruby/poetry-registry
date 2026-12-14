@@ -1,0 +1,61 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:header)) do %>
+    <% if label.present? %>
+      <%= element_tag(:h3, label, **element_attributes(:label, { "id" => label_id })) %>
+    <% end %>
+    <%= operator_tabs %>
+  <% end %>
+  <% if show_input %>
+    <%= element_tag(:div, **element_attributes(:field)) do %>
+      <%= input_field %>
+      <%= element_tag(:button, **clear_attributes) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :x) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:periods)) do %>
+    <%= period_tabs %>
+    <%= element_tag(:div, **nav_attributes) do %>
+      <%= nav_button(:today, word(:today), today_icons, hidden: today_hidden?) %>
+      <%= nav_button(:previous, word(:previous_month), render(Poetry::Ui::Icon::Component.new(name: :"chevron-left"))) %>
+      <%= nav_button(:next, word(:next_month), render(Poetry::Ui::Icon::Component.new(name: :"chevron-right"))) %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **days_attributes) do %>
+    <%= element_tag(:div, **element_attributes(:months)) do %>
+      <% calendar_months.each_with_index do |month, index| %>
+        <%= calendar(month, index) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% offered.each do |type| %>
+    <% next if type == "day" %>
+    <%= element_tag(:div, **view_attributes(type)) do %>
+      <%= scroll_area(type) do %>
+        <% if type == "year" %>
+          <%= element_tag(:div, **element_attributes(:grid, { "class" => css(:grid) + " " + css(:columns_2) })) do %>
+            <% years.each do |year| %>
+              <%= year_cell(year) %>
+            <% end %>
+          <% end %>
+        <% else %>
+          <%= element_tag(:div, **element_attributes(:years)) do %>
+            <% years.each do |year| %>
+              <%= element_tag(:div, **element_attributes(:year)) do %>
+                <%= element_tag(:div, year.to_s, **element_attributes(:year_label, { "id" => year_heading_id(type, year) })) %>
+                <%= element_tag(:div, **grid_attributes(type, year)) do %>
+                  <% words[GRIDS.fetch(type)[1].to_sym].each_with_index do |name, index| %>
+                    <%= cell(type, year, index, name) %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if name.present? %>
+    <%= safe_join(fields) %>
+  <% end %>
+<% end %>

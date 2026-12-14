@@ -1,0 +1,158 @@
+<%# The original's six docs examples in its page order, each under its
+    heading. What a page drives from the colour (the banner's overlay, the
+    label's preview badge, the theme preview's --primary, the "Outside
+    sRGB" warning and the CSS variable's text) names its picker with
+    data-reui-color-picker-for, so the page needs no script of its own; the
+    first paint comes from the Ruby helpers. The popover picker takes a
+    name:, which the docs example does not, so its hidden form field is
+    on the page. %>
+<% label_colors = [ { value: "#ef4444", label: "Red" }, { value: "#f97316", label: "Orange" },
+                    { value: "#eab308", label: "Yellow" }, { value: "#22c55e", label: "Green" },
+                    { value: "#14b8a6", label: "Teal" }, { value: "#3b82f6", label: "Blue" },
+                    { value: "#8b5cf6", label: "Violet" }, { value: "#ec4899", label: "Pink" },
+                    { value: "#64748b", label: "Slate" } ] %>
+<% picker = Community::ReuiColorPicker::Component %>
+<% ink = { "#ffffff" => "[--reui-color-picker-foreground:#ffffff]", "#0a0a0a" => "[--reui-color-picker-foreground:#0a0a0a]" } %>
+<% primary = "oklch(62.3% 0.214 259.815)" %>
+<div class="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-12 py-6">
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Default</h2>
+    <div class="flex w-full justify-center">
+      <%= poetry_card(class: "w-full max-w-96") do %>
+        <%= reui_color_picker(value: "#6366f1", alpha: true, label: "Fill color", id: "reui-color-picker-fill",
+                              swatches: %w[#ef4444 #f97316 #eab308 #22c55e #06b6d4 #3b82f6 #8b5cf6 #ec4899]) do |fill| %>
+          <%= fill.panel %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Popover picker</h2>
+    <div class="flex w-full justify-center">
+      <div class="w-full max-w-xs">
+        <%= poetry_field(id: "accent-color-field", label_text: "Accent color", group: true,
+                         hint: "Used for links, focus rings and primary buttons.") do |field| %>
+          <% wiring = field.control_attributes %>
+          <%= reui_color_picker(value: "#0ea5e9", id: "accent-color", name: "accent_color", labelledby: wiring["aria-labelledby"],
+                                describedby: wiring["aria-describedby"]) %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Color input</h2>
+    <div class="flex w-full justify-center">
+      <div class="w-full max-w-xs">
+        <%= poetry_field(id: "canvas-background-input", label_text: "Canvas background",
+                         hint: "Type a hex code, rgb(), hsl(), oklch() or a name like tomato.") do |field| %>
+          <%= reui_color_picker(value: "#f8fafc", id: "canvas-background") do |background| %>
+            <%= background.input(describedby: field.control_attributes["aria-describedby"]) %>
+            <%= background.popover %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Opacity</h2>
+    <div class="flex w-full justify-center">
+      <%= poetry_card(class: "w-full max-w-sm overflow-hidden pt-0", content_class: "flex flex-col gap-6 px-0") do %>
+        <div class="relative flex h-40 items-end bg-[linear-gradient(135deg,#f97316,#ec4899_45%,#6366f1)] p-5">
+          <div aria-hidden="true" class="absolute inset-0 bg-(--reui-color-picker-value) [--reui-color-picker-value:rgb(15_23_42/0.55)]"
+               data-reui-color-picker-for="banner-overlay"></div>
+          <div class="relative">
+            <p class="text-xs font-medium tracking-wide text-white/80 uppercase">New season</p>
+            <p class="text-lg font-semibold text-white">Spring collection</p>
+          </div>
+        </div>
+        <div class="px-6">
+          <%= poetry_field(id: "banner-overlay-field", label_text: "Banner overlay", group: true,
+                           hint: "Darken the artwork so the headline stays readable.") do |field| %>
+            <% wiring = field.control_attributes %>
+            <%= reui_color_picker(value: "rgb(15 23 42 / 0.55)", alpha: true, format: :rgb, id: "banner-overlay",
+                                  labelledby: wiring["aria-labelledby"], describedby: wiring["aria-describedby"]) %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Preset swatches</h2>
+    <div class="flex w-full justify-center">
+      <%= poetry_card(class: "w-full max-w-sm") do |card| %>
+        <% card.with_title { "Edit label" } %>
+        <% card.with_description { "Labels group issues across projects." } %>
+        <%= poetry_field_group do %>
+          <%= poetry_field(id: "label-name", label_text: "Name") do |field| %>
+            <%= poetry_input(value: "Needs design", **field.control_attributes.symbolize_keys) %>
+          <% end %>
+          <%= poetry_field(id: "label-color", label_text: "Color", group: true) do |field| %>
+            <% wiring = field.control_attributes %>
+            <%= reui_color_picker(value: "#8b5cf6", id: "label-color-picker") do |label_color| %>
+              <div class="flex items-center gap-3">
+                <%= label_color.swatch_list(colors: label_colors, shape: :circle, labelledby: wiring["aria-labelledby"], class: "flex-1") %>
+                <%= label_color.trigger(size: :"icon-sm", label: "Custom color") do %>
+                  <%= poetry_icon(name: :plus, class: "hidden group-data-empty/reui-color-picker:block group-has-[[data-selected]]/reui-color-picker:block") %>
+                  <%= label_color.swatch(shape: :circle, class: "group-data-empty/reui-color-picker:hidden group-has-[[data-selected]]/reui-color-picker:hidden") %>
+                <% end %>
+                <%= label_color.popover(align: :end) %>
+              </div>
+            <% end %>
+          <% end %>
+          <div class="flex items-center gap-3">
+            <span class="text-sm text-muted-foreground">Preview</span>
+            <%= reui_badge(class: "bg-(--reui-color-picker-value) text-(--reui-color-picker-foreground) [--reui-color-picker-value:#8b5cf6] #{ink.fetch(picker.foreground_color("#8b5cf6"))}",
+                           "data-reui-color-picker-for": "label-color-picker") { "Needs design" } %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">OKLCH theme token</h2>
+    <div class="flex w-full justify-center">
+      <%= poetry_card(class: "w-full max-w-md") do |card| %>
+        <% card.with_title { "Primary color" } %>
+        <% card.with_description { "Tune the --primary token in OKLCH, the format shadcn and Tailwind v4 themes use." } %>
+        <div class="flex flex-col gap-5">
+          <%= reui_color_picker(value: primary, format: :oklch, label: "Primary color", id: "primary-color", class: "flex flex-col gap-5") do |token| %>
+            <div class="grid gap-3">
+              <% [ [ :lightness, "L" ], [ :chroma, "C" ], [ :hue, "H" ] ].each do |channel, short| %>
+                <div class="grid grid-cols-[1rem_1fr_4.5rem] items-center gap-3">
+                  <span aria-hidden="true" class="text-xs font-medium text-muted-foreground"><%= short %></span>
+                  <%= token.slider(channel: channel, color_space: :oklch) %>
+                  <%= poetry_input_group { token.channel_input(channel: channel, color_space: :oklch) } %>
+                </div>
+              <% end %>
+            </div>
+            <%= poetry_input_group do %>
+              <%= poetry_input_group_input(readonly: true, value: "--primary: #{primary};", "aria-label": "CSS variable",
+                                           "data-reui-color-picker-for": "primary-color",
+                                           "data-reui-color-picker-text": "--primary: %{value};") %>
+              <%= poetry_input_group_addon(align: :"inline-end") do %>
+                <%= token.copy(size: :"icon-xs") %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= tag.div(class: "group/primary flex flex-wrap items-center gap-3 [--primary:var(--reui-color-picker-value)] " \
+                             "[--primary-foreground:var(--reui-color-picker-foreground)] " \
+                             "[--reui-color-picker-value:oklch(62.3%_0.214_259.815)] #{ink.fetch(picker.foreground_color(primary))}",
+                      data: { reui_color_picker_for: "primary-color", reui_color_picker_in_srgb: picker.color_in_srgb?(primary).to_s }) do %>
+            <%= poetry_button { "Save changes" } %>
+            <%= reui_badge { "New" } %>
+            <div class="flex items-center gap-2">
+              <%= poetry_checkbox(id: "primary-notify", checked: true) %>
+              <%= poetry_label(for_id: "primary-notify") { "Notify team" } %>
+            </div>
+            <%= reui_badge(variant: :warning_light, class: "ms-auto group-data-[reui-color-picker-in-srgb=true]/primary:hidden") { "Outside sRGB" } %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>

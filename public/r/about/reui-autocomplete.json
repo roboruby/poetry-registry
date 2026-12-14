@@ -1,0 +1,166 @@
+{
+  "name": "reui-autocomplete",
+  "type": "registry:component",
+  "title": "Autocomplete",
+  "description": "A text input that suggests as you type from rows rendered on the server, in three heights, with clear and trigger buttons, group labels, a status line and rows loaded from the host.",
+  "registryDependencies": [
+    "avatar",
+    "icon",
+    "label"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "2e71e7f04678",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@reui",
+      "item": "autocomplete",
+      "url": "https://reui.io/r/styles/radix-vega/autocomplete.json",
+      "sha256": "0f7c7f63caf00b1fa60c34ec6aa7ee50cb66e5f4fe3e83ff424b33dadaf93dbd",
+      "repository": "https://github.com/keenthemes/reui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Keenthemes Inc"
+    },
+    "screenshot": {
+      "path": "screenshots/reui-autocomplete.webp",
+      "width": 1344,
+      "height": 2444
+    },
+    "demo": "<%# The original's docs examples in its page order, each under its heading.\n    Each field takes a label: for its accessible name, as the original's\n    have only a placeholder. \"With Groups\" matches a person on their name,\n    team and role, as the original's filter does, through keywords:.\n    \"Async Search\" asks the original's fake service after a pause; a saved\n    demo has no server, so this one filters the same developers in the\n    browser (their role, place and skills as keywords:) and its status line\n    counts them at once. With url: the status line shows \"Searching\n    developers...\" while the host answers. The \"Form\" heading shows the\n    large field, as the original's preview under it does. %>\n<% items = [ \"Feature\", \"Fix\", \"Bug\", \"Docs\", \"Internal\", \"Mobile\",\n             *[ \"Accordion\", \"Alert Dialog\", \"Autocomplete\", \"Avatar\", \"Checkbox\", \"Checkbox Group\", \"Collapsible\",\n                \"Combobox\", \"Context Menu\", \"Dialog\", \"Field\", \"Fieldset\", \"Filterable Menu\", \"Form\", \"Input\", \"Menu\",\n                \"Menubar\", \"Meter\", \"Navigation Menu\", \"Number Field\", \"Popover\", \"Preview Card\", \"Progress\", \"Radio\",\n                \"Scroll Area\", \"Select\", \"Separator\", \"Slider\", \"Switch\", \"Tabs\", \"Toast\", \"Toggle\", \"Toggle Group\",\n                \"Toolbar\", \"Tooltip\" ].map { |name| \"component: #{name}\" } ] %>\n<% lower = items.map(&:downcase) %>\n<% portrait = ->(path) { \"https://randomuser.me/api/portraits/#{path}.jpg\" } %>\n<% initials = ->(name) { name.split.map { |word| word[0] }.join } %>\n<%# Each team in the original's order, Active people first, then Away, then Inactive. %>\n<% teams = {\n     \"Management Team\" => [ [ \"Lucas Lee\", \"CEO\", \"men/19\" ], [ \"Charlotte Walker\", \"CTO\", \"women/20\" ],\n                            [ \"Benjamin Hall\", \"VP of Engineering\", \"men/21\" ], [ \"Amelia Allen\", \"VP of Marketing\", \"women/22\" ] ],\n     \"Development Team\" => [ [ \"John Doe\", \"Senior Frontend Developer\", \"men/1\" ], [ \"Jane Smith\", \"Full Stack Developer\", \"women/2\" ],\n                             [ \"Mike Wilson\", \"Backend Developer\", \"men/3\" ], [ \"David Brown\", \"Mobile Developer\", \"men/5\" ],\n                             [ \"Lisa Garcia\", \"UI/UX Developer\", \"women/6\" ], [ \"Sarah Johnson\", \"DevOps Engineer\", \"women/4\" ] ],\n     \"Design Team\" => [ [ \"Alex Martinez\", \"Lead UX Designer\", \"men/7\" ], [ \"Emma Davis\", \"UI Designer\", \"women/8\" ],\n                        [ \"Chris Taylor\", \"Product Designer\", \"men/9\" ], [ \"Olivia Anderson\", \"Visual Designer\", \"women/10\" ] ],\n     \"Marketing Team\" => [ [ \"James Moore\", \"Marketing Manager\", \"men/11\" ],\n                           [ \"Sophia White\", \"Content Marketing Specialist\", \"women/12\" ],\n                           [ \"William Harris\", \"Digital Marketing Specialist\", \"men/13\" ],\n                           [ \"Ava Martin\", \"Social Media Manager\", \"women/14\" ] ],\n     \"Sales Team\" => [ [ \"Ethan Thompson\", \"Sales Director\", \"men/15\" ], [ \"Mia Garcia\", \"Account Executive\", \"women/16\" ],\n                       [ \"Noah Martinez\", \"Sales Representative\", \"men/17\" ],\n                       [ \"Isabella Rodriguez\", \"Business Development Manager\", \"women/18\" ] ],\n     \"Support Team\" => [ [ \"Henry Young\", \"Customer Success Manager\", \"men/23\" ],\n                         [ \"Grace King\", \"Technical Support Specialist\", \"women/24\" ],\n                         [ \"Lily Lopez\", \"Help Desk Technician\", \"women/26\" ],\n                         [ \"Sebastian Wright\", \"Customer Support Representative\", \"men/25\" ] ]\n   } %>\n<% developers = [\n     [ \"Alex Chen\", \"Senior Full-Stack Developer\", \"San Francisco, CA\", %w[React Node.js TypeScript AWS Docker], \"men/1\" ],\n     [ \"Sarah Johnson\", \"Frontend Architect\", \"New York, NY\", %w[Vue.js JavaScript CSS Webpack Figma], \"women/2\" ],\n     [ \"Michael Rodriguez\", \"Backend Engineer\", \"Austin, TX\", %w[Python Django PostgreSQL Redis Kubernetes], \"men/3\" ],\n     [ \"Emily Wang\", \"DevOps Engineer\", \"Seattle, WA\", %w[AWS Terraform Jenkins Docker Linux], \"women/4\" ],\n     [ \"David Kim\", \"Mobile Developer\", \"Los Angeles, CA\", [ \"React Native\", \"Swift\", \"Kotlin\", \"Firebase\", \"GraphQL\" ], \"men/5\" ],\n     [ \"Lisa Thompson\", \"Data Engineer\", \"Boston, MA\", %w[Python Spark Airflow Snowflake dbt], \"women/6\" ],\n     [ \"James Wilson\", \"Cloud Solutions Architect\", \"Chicago, IL\", %w[AWS Azure Terraform Kubernetes Microservices], \"men/7\" ],\n     [ \"Maria Garcia\", \"UI/UX Developer\", \"Miami, FL\", %w[React Figma CSS-in-JS Storybook Accessibility], \"women/8\" ],\n     [ \"Robert Taylor\", \"Machine Learning Engineer\", \"Denver, CO\", %w[Python TensorFlow PyTorch MLOps Docker], \"men/9\" ],\n     [ \"Jennifer Lee\", \"Blockchain Developer\", \"San Diego, CA\", [ \"Solidity\", \"Web3.js\", \"Ethereum\", \"Smart Contracts\", \"Rust\" ], \"women/10\" ],\n     [ \"Christopher Brown\", \"Security Engineer\", \"Portland, OR\", [ \"Cybersecurity\", \"Penetration Testing\", \"OWASP\", \"SIEM\", \"Python\" ], \"men/11\" ],\n     [ \"Amanda Davis\", \"Game Developer\", \"Orlando, FL\", [ \"Unity\", \"C#\", \"Unreal Engine\", \"3D Modeling\", \"VR/AR\" ], \"women/12\" ],\n     [ \"Kevin Zhang\", \"AI Research Engineer\", \"Palo Alto, CA\", [ \"Python\", \"PyTorch\", \"Transformers\", \"NLP\", \"Computer Vision\" ], \"men/13\" ],\n     [ \"Rachel Green\", \"QA Automation Engineer\", \"Phoenix, AZ\", [ \"Selenium\", \"Cypress\", \"Jest\", \"Python\", \"Test Automation\" ], \"women/14\" ],\n     [ \"Daniel Martinez\", \"System Administrator\", \"Dallas, TX\",\n       [ \"Linux\", \"Windows Server\", \"Active Directory\", \"PowerShell\", \"VMware\" ], \"men/15\" ],\n     [ \"Sophie Anderson\", \"Product Manager\", \"San Jose, CA\", [ \"Product Strategy\", \"Agile\", \"Analytics\", \"User Research\", \"Figma\" ], \"women/16\" ],\n     [ \"Mark Thompson\", \"Database Administrator\", \"Atlanta, GA\", [ \"PostgreSQL\", \"MySQL\", \"MongoDB\", \"Redis\", \"Performance Tuning\" ], \"men/17\" ],\n     [ \"Jessica White\", \"Technical Writer\", \"Raleigh, NC\",\n       [ \"Technical Writing\", \"Markdown\", \"API Documentation\", \"Git\", \"Confluence\" ], \"women/18\" ],\n     [ \"Andrew Clark\", \"Site Reliability Engineer\", \"Nashville, TN\",\n       [ \"Monitoring\", \"Incident Response\", \"Python\", \"Terraform\", \"Kubernetes\" ], \"men/19\" ],\n     [ \"Nicole Taylor\", \"Frontend Developer\", \"Minneapolis, MN\", %w[Angular TypeScript RxJS SCSS Jest], \"women/20\" ],\n     [ \"Ryan Murphy\", \"Backend Developer\", \"Kansas City, MO\", [ \"Java\", \"Spring Boot\", \"Microservices\", \"MongoDB\", \"Docker\" ], \"men/21\" ],\n     [ \"Stephanie Lewis\", \"Full-Stack Developer\", \"Salt Lake City, UT\", %w[React Node.js GraphQL PostgreSQL AWS], \"women/22\" ],\n     [ \"Brandon Wright\", \"Cloud Engineer\", \"Las Vegas, NV\", %w[AWS Terraform Docker Kubernetes Python], \"men/23\" ],\n     [ \"Ashley Hall\", \"DevOps Engineer\", \"Columbus, OH\", %w[CI/CD Jenkins GitLab Docker AWS], \"women/24\" ],\n     [ \"Tyler Young\", \"Mobile App Developer\", \"Tampa, FL\", [ \"Flutter\", \"Dart\", \"Firebase\", \"REST APIs\", \"Git\" ], \"men/25\" ]\n   ] %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-xs flex-col gap-10 py-6\">\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Default</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-default\", label: \"Search items\", placeholder: \"Search items\", items: items) %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Disabled</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-disabled\", label: \"Search items\", placeholder: \"Search items\",\n                            disabled: true, items: lower) %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Auto Highlight</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-auto-highlight\", label: \"Search items\", placeholder: \"Search items\",\n                            auto_highlight: true, items: lower) %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">With Label</h2>\n    <div class=\"w-full max-w-xs\">\n      <div class=\"flex flex-col items-start gap-2\">\n        <%= poetry_label(for_id: \"reui-autocomplete-with-label\") { \"Label\" } %>\n        <%= reui_autocomplete(id: \"reui-autocomplete-with-label\", placeholder: \"e.g. feature\", auto_highlight: true,\n                              items: lower) %>\n      </div>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">With Clear Button</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-clear\", label: \"Search items\", placeholder: \"e.g. feature\",\n                            show_clear: true, items: lower) %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">With Trigger Button</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-trigger\", label: \"Search items\", placeholder: \"e.g. feature\",\n                            show_trigger: true, items: lower) %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">With Trigger and Clear Buttons</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-trigger-clear\", label: \"Search items\", placeholder: \"e.g. feature\",\n                            show_trigger: true, show_clear: true, items: lower) %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">With Groups</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-groups\", label: \"Search people\",\n                            placeholder: \"e.g. John, Developer, Marketing\", empty_text: \"No matching users found.\",\n                            content_class: \"pt-0\", list_class: \"py-0\") do |autocomplete| %>\n        <% teams.each do |team, people| %>\n          <%= autocomplete.group(team, class: \"py-0\",\n                                       label_class: \"sticky top-0 z-10 me-1.5 bg-background py-2.5 text-xs font-medium text-muted-foreground\") do %>\n            <% people.each do |name, position, photo| %>\n              <%= autocomplete.item(name, keywords: [ team, position ], class: \"flex items-center gap-2.5 rounded-lg\") do %>\n                <%= poetry_avatar(src: portrait.(photo), class: \"size-9\") { initials.(name) } %>\n                <div class=\"min-w-0 flex-1\">\n                  <div class=\"truncate font-medium\"><%= name %></div>\n                  <div class=\"truncate text-sm text-muted-foreground\"><%= position %></div>\n                </div>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Async Search</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-async\", label: \"Search developers\",\n                            placeholder: \"e.g. John Smith, React, San Francisco\", show_trigger: true, show_clear: true,\n                            status: { idle: \"Start typing to search developers...\", loading: \"Searching developers...\",\n                                      found: { one: \"%{count} developer found\", other: \"%{count} developers found\" },\n                                      none: \"No developers found for \\\"%{query}\\\"\",\n                                      error: \"Failed to fetch developers. Please try again.\" }) do |autocomplete| %>\n        <% developers.each do |name, role, place, skills, photo| %>\n          <%= autocomplete.item(name, keywords: [ role, place, *skills ], class: \"rounded-lg\") do %>\n            <div class=\"flex items-center gap-2.5 truncate\">\n              <%= poetry_avatar(src: portrait.(photo), class: \"size-9\") { initials.(name) } %>\n              <div class=\"min-w-0 flex-1\">\n                <div class=\"truncate font-medium\"><%= name %></div>\n                <div class=\"truncate text-sm text-muted-foreground\"><%= role %> • <%= place %></div>\n              </div>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Size</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-size\", label: \"Search items\", placeholder: \"Search items\", size: :sm,\n                            show_trigger: true, show_clear: true, items: items) %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Form</h2>\n    <div class=\"w-full max-w-xs\">\n      <%= reui_autocomplete(id: \"reui-autocomplete-form\", label: \"Search items\", placeholder: \"Search items\", size: :lg,\n                            show_trigger: true, show_clear: true, items: items) %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "reui_autocomplete",
+      "options": [
+        {
+          "name": "auto_highlight",
+          "type": "boolean",
+          "default": false,
+          "description": "Highlights the first match while filtering, so Enter picks it."
+        },
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes for the popup, merged after its own (\"pt-0\")."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the input, which can be neither typed into nor opened."
+        },
+        {
+          "name": "empty_text",
+          "type": "string",
+          "description": "What the list says when nothing matches (\"No items found.\"); a status line says it instead when status: is on."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The input's DOM id (a label's for= target); the root's, list's and rows' ids derive from it (-root, -list, -item-n)."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "The rows: strings, { value:, label:, keywords:, disabled: } hashes, or { group:, items: [...] } hashes for rows under a group label. Rows from the block follow them."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The input's accessible name, when no visible label names it."
+        },
+        {
+          "name": "list_class",
+          "type": "string",
+          "description": "Classes for the scrolling list, merged after its own."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form param the input's text submits under, as typed or as picked."
+        },
+        {
+          "name": "param",
+          "type": "string",
+          "default": "q",
+          "description": "The query parameter url: receives the typed text in."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "Placeholder text shown while the input is empty."
+        },
+        {
+          "name": "show_clear",
+          "type": "boolean",
+          "default": false,
+          "description": "A button at the input's end that empties it, shown while it holds text."
+        },
+        {
+          "name": "show_trigger",
+          "type": "boolean",
+          "default": false,
+          "description": "A chevron button at the input's end that opens and closes the list; the clear button takes its place while the input holds text."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "default": "default",
+          "description": "The input's height: sm 28px, default 32px, lg 36px."
+        },
+        {
+          "name": "status",
+          "type": null,
+          "default": false,
+          "description": "A polite status line over the list: true for the English texts, or a Hash of idle: (shown while the input is empty), loading:, found: (a String or { one:, other: } with %{count}), none: (with %{query}) and error:."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the rows come from for the typed text: the response renders reui_autocomplete with the matching rows, and they replace the list's."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The input's starting text."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The input IS the value: name: is the param key, free text submits as typed, and a picked row writes its value into the input. Listen for the input's own input event, or poetry:autocomplete:commit for a pick.",
+        "Rows come from items: (strings, { value:, label:, keywords:, disabled: } hashes, or { group:, items: [...] } hashes) or from the block: autocomplete.item(value, keywords:) { markup } and autocomplete.group(label) { rows }.",
+        "Give the input a name: label: when no visible label names it, or id: and a poetry_label(for_id:).",
+        "url: loads the rows from the host for the typed text (param: names the parameter); its response renders reui_autocomplete with the matching rows. Pair it with status: for the loading and count line."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/reui_autocomplete/component.html.erb",
+      "target": "app/components/community/reui_autocomplete/component.html.erb"
+    },
+    {
+      "path": "app/components/community/reui_autocomplete/component.rb",
+      "target": "app/components/community/reui_autocomplete/component.rb"
+    },
+    {
+      "path": "app/components/community/reui_autocomplete/preview.rb",
+      "target": "app/components/community/reui_autocomplete/preview.rb"
+    },
+    {
+      "path": "app/components/community/reui_autocomplete/style.rb",
+      "target": "app/components/community/reui_autocomplete/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/reui_autocomplete_controller.js",
+      "target": "app/javascript/controllers/community/reui_autocomplete_controller.js"
+    }
+  ],
+  "docs": "reui_autocomplete(name: \"tag\", label: \"Tag\", placeholder: \"Search items\", items: [\"Feature\", \"Fix\"]) renders a text input whose text is the value: free text submits under name: as typed, and a picked row writes its value into the input. The list opens on the first key and filters as the person types; the arrows move the highlight, Enter or a click picks, Escape closes and keeps focus in the input. items: takes strings, { value:, label:, keywords:, disabled: } hashes, or { group:, items: [...] } hashes for rows under a label. The block yields the autocomplete for rows of any markup: autocomplete.item(value, keywords: [...]) { avatar and two lines } inside autocomplete.group(\"Design Team\") { ... }; a row matches its value and its keywords, and a group with no match hides. size: is :sm, :default or :lg (28, 32 or 36px tall). auto_highlight: true highlights the first match while filtering. show_clear: true adds a button at the input's end that empties it while it holds text, show_trigger: true a chevron button that opens and closes the list. disabled: true dims the input, which can be neither typed into nor opened. empty_text: is the no-match message (\"No items found.\"). status: true (or a Hash of idle:, loading:, found: { one:, other: } with %{count}, none: with %{query} and error:) adds a polite status line over the list that counts the matches. url: loads the rows from the host instead: after a 300ms pause the controller asks the url for the typed text (param:, \"q\" by default) and shows the rows of the reui_autocomplete the response renders, the status line's loading text meanwhile. content_class: and list_class: style the popup and the list. A pick dispatches poetry:autocomplete:commit with { value }; the input's own input event follows every change. It is Poetry's autocomplete and popper underneath, on this item's markup."
+}

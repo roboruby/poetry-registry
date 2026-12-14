@@ -1,0 +1,130 @@
+name: reui-code-block
+type: registry:component
+title: Code block
+description: Code highlighted on the server in a bordered card with an optional header, numbered, diff, highlighted, diagnostic and word-marked lines, a pinned or header copy button and a download link, folding by indentation, selectable lines, actions on the active line and a streaming caret.
+dependencies:
+  - rouge
+demoDependencies:
+  - reui-badge
+docs: >-
+  reui_code_block(code:, language:) is a whole block; add gem "rouge" to the
+  host for colours (Poetry's CodeBlock seam and its --syntax-* palette,
+  GitHub light and dark as the original's default themes; set those
+  properties on the block's class: to recolour it). The block yields the
+  block's parts, each rendered where it is written and taking class:,
+  merged after its own: block.header (the row over the code) holding
+  block.title, block.language_label (the resolved language as a chip) and
+  block.copy_button; a copy_button outside a header is pinned over the
+  code's corner and shows on hover or focus (position: :pinned or :inline
+  forces one; always_visible: true; variant: and size: are Poetry Button's,
+  ghost and icon-sm in a header or icon pinned by default; value: copies
+  other text; labels: { copy:, copied: } name it, from
+  community.reui_code_block.copy and .copied; timeout: 2000 is how long the
+  check shows). block.download_button(filename:) is the same as a link
+  that saves the code (code.<ext> from the language by default).
+  block.code_content places the code surface with no scroller of its own,
+  so poetry_scroll_area(label:, class:
+  "**:data-[slot=scroll-area-viewport]:max-h-72") { block.code_content }
+  scrolls it under a header; without it the surface follows the parts and
+  scrolls itself. block.line_actions(side: :end) { |line| ... } draws its
+  markup on the line under the pointer or the keyboard: line.number,
+  line.text and line.state ({ highlighted:, diff:, level:, focused: }) say
+  which, and nil draws nothing; side: :gutter centres it on the code's
+  start edge. Options: show_line_numbers:, start_line:, wrap:, variant:
+  (:default card or :ghost, no border or fill), label: (the region's name),
+  highlighted_lines:, focused_lines: (the rest dim until hovered), diff: {
+  added:, removed: }, line_levels: { error:, warning:, info: } (line specs
+  such as [2, 3] or "2-4,7", source numbered), highlighted_words: (strings
+  or { word:, lines: }), notation: true (reads [!code ++], [!code --],
+  [!code highlight], [!code focus], [!code error], [!code warning] and
+  [!code word:X] comments and takes them out), lines: (lines made by
+  Community::ReuiCodeBlock::Component.parse_unified_diff(patch), which
+  returns files with file, lines, added, removed and hunks, by
+  .ansi_to_lines(text), or hashes of text:, gutter: and state), streaming:
+  (a caret after the last line, the region busy), selectable: and
+  selected_lines: (the lines are a listbox), foldable:, fold_regions: and
+  folded: (a toggle in the gutter per region found by indentation, by
+  start line). .markdown_fences(text) splits a chat reply into prose and
+  code parts (type, content, language, open for a fence not yet closed).
+  The Stimulus controller
+  (app/javascript/controllers/community/reui_code_block_controller.js)
+  copies and dispatches community--reui-code-block:copy with { value }
+  (copy-error with { error }), download with { filename }, fold-change
+  with { folded }, selection-change with { lines } and reference with {
+  lines, references }. Give the block an id: and drive it from a
+  poetry_button with command: and commandfor: that id: "--fold-all",
+  "--unfold-all" (disabled while nothing is folded), "--toggle-fold"
+  (value: a start), "--replay" (plays the code back as a stream),
+  "--reference" (value: a line; adds the selection or that line to the
+  block's references), "--unreference", "--highlight" (value: a line; marks
+  it, aria-pressed on the button) and "--replace" (value: another element's
+  id; hides this block and shows that one, as a server's re-render would).
+  An element with data-reui-code-block-for: that id shows the references:
+  data-reference-count on it, children
+  data-reui-code-block-reference="N" shown while line N is referenced, a
+  data-reui-code-block-reference-count element holding the count and
+  data-reui-code-block-requires-reference controls disabled while there is
+  none.
+css: |
+  /* Adapted from ReUI's code-block (MIT, Copyright (c) 2025 Keenthemes
+     Inc), https://github.com/keenthemes/reui. A line's actions show while
+     the line is active (under the pointer or the keyboard) or holds
+     focus; on a selectable block an inactive line's actions are out of
+     the tab order too. Terminal colours follow the theme's tokens, each
+     overridable as --reui-code-block-ansi-<slot>. */
+  [data-slot="reui-code-block-line"]:not([data-active]):not(:focus-within) > [data-slot="reui-code-block-line-actions"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-selectable] [data-slot="reui-code-block-line"]:not([data-active]) > [data-slot="reui-code-block-line-actions"] {
+    visibility: hidden;
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi="black"],
+  [data-slot="reui-code-block-line-text"] [data-ansi="bright-black"] {
+    color: var(--reui-code-block-ansi-black, var(--muted-foreground));
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi="red"],
+  [data-slot="reui-code-block-line-text"] [data-ansi="bright-red"] {
+    color: var(--reui-code-block-ansi-red, var(--destructive));
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi="green"],
+  [data-slot="reui-code-block-line-text"] [data-ansi="bright-green"] {
+    color: var(--reui-code-block-ansi-green, var(--success));
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi="yellow"],
+  [data-slot="reui-code-block-line-text"] [data-ansi="bright-yellow"] {
+    color: var(--reui-code-block-ansi-yellow, var(--warning));
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi="blue"],
+  [data-slot="reui-code-block-line-text"] [data-ansi="bright-blue"] {
+    color: var(--reui-code-block-ansi-blue, var(--info));
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi="magenta"],
+  [data-slot="reui-code-block-line-text"] [data-ansi="bright-magenta"] {
+    color: var(--reui-code-block-ansi-magenta, var(--syntax-function));
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi="cyan"],
+  [data-slot="reui-code-block-line-text"] [data-ansi="bright-cyan"] {
+    color: var(--reui-code-block-ansi-cyan, var(--syntax-constant));
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi="white"],
+  [data-slot="reui-code-block-line-text"] [data-ansi="bright-white"] {
+    color: var(--reui-code-block-ansi-white, var(--foreground));
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi-bold] {
+    font-weight: 700;
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi-italic] {
+    font-style: italic;
+  }
+  [data-slot="reui-code-block-line-text"] [data-ansi-underline] {
+    text-decoration-line: underline;
+  }
+source:
+  registry: "@reui"
+  item: code-block
+  url: https://reui.io/r/styles/radix-vega/code-block.json
+  sha256: 63df6a082025b4432ecb7bd0246157f86fd741fc0eadeb46886cfb7c5c92ff1d
+  repository: keenthemes/reui
+  license: MIT
+  copyright: Copyright (c) 2025 Keenthemes Inc

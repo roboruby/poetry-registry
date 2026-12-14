@@ -1,0 +1,73 @@
+name: reui-color-picker
+type: registry:component
+title: Color Picker
+description: A colour picker with a saturation area, hue, opacity and OKLCH channel sliders, HEX, RGB, HSL, HSB and OKLCH fields behind a format menu, preset swatches, a copy button and an eye dropper, inline or in a popover.
+docs: >-
+  reui_color_picker(value: "#3b82f6") with no block renders a trigger (the
+  colour's chip, the value and a chevron) that opens a popover of the
+  default panel: the area, the eye dropper and copy button beside the hue
+  slider, the fields with their format menu, and swatches: presets. value:
+  is any CSS colour (hex, rgb(), hsl(), hsb(), hwb(), lab(), lch(),
+  oklab(), oklch(), color() or a name); format: (:hex, :rgb, :hsl, :hsb,
+  :oklch) is how a change is written; alpha: true adds the opacity slider
+  and field. With a block the picker yields its parts, each rendered where
+  it is written: picker.panel (the controls inline, or the block's),
+  picker.trigger (Poetry's Button options; a block replaces its content)
+  or picker.input (a typable field whose swatch button opens the popover;
+  Alt+ArrowDown opens it too), picker.popover(align:, side:, class:) for
+  the popover's options and panel, picker.area, picker.slider(channel:,
+  color_space:) for hue, saturation, brightness, lightness, chroma, red,
+  green, blue or alpha, picker.fields(format:, formats:),
+  picker.channel_input(channel:, color_space:) inside a poetry_input_group,
+  picker.swatch_list(colors:, shape: :circle, labelledby:), picker.swatch
+  (a chip of the value, or color:), picker.value_text, picker.copy,
+  picker.clear and picker.eye_dropper (shown only where the browser has an
+  EyeDropper). label:, labelledby: and describedby: name and describe the
+  trigger or the input; the trigger's id is the picker's id with
+  -popover-trigger, the input's with -input, for a label's for:. Drags,
+  arrow keys (Shift by ten), typed fields, swatches, the eye dropper and
+  Clear dispatch community--reui-color-picker:change with { value } on
+  every change and community--reui-color-picker:commit with { value } when
+  the interaction ends; a value written to
+  data-community--reui-color-picker-value-value by a script or a morph
+  repaints with no event. name: adds a hidden input for a form, and a form
+  reset restores the first value. An element with
+  data-reui-color-picker-for: the picker's id gets the colour as
+  --reui-color-picker-value and its readable text colour as
+  --reui-color-picker-foreground, data-reui-color-picker-in-srgb, and the
+  text of a data-reui-color-picker-text template ("--primary: %{value};").
+  For the server, Community::ReuiColorPicker::Component.parse_color,
+  format_color, foreground_color, color_in_srgb? and contrast_ratio are the
+  original's parseColor, formatColor, getForegroundColor, isColorInSrgb and
+  getContrastRatio, and its JavaScript module
+  controllers/community/reui_color_picker/color exports the same for the
+  browser. Labels are translated under community.reui_color_picker.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/reui_color_picker_controller.js.
+traits:
+  - own-colors
+demoDependencies:
+  - reui-badge
+css: |
+  /* Adapted from ReUI's color-picker (MIT, Copyright (c) 2025 Keenthemes
+     Inc), https://github.com/keenthemes/reui. The grid behind a
+     translucent colour, in the theme's muted and background; the slash
+     through an empty chip, in the destructive colour; and the area's
+     fades over its hue, white to the right and black to the bottom. */
+  [data-reui-color-picker-checker] {
+    background: repeating-conic-gradient(var(--muted) 0 25%, var(--background) 0 50%) 50% / 8px 8px;
+  }
+  [data-slot="reui-color-picker-swatch"][data-empty] {
+    background: linear-gradient(to top right, transparent calc(50% - 0.75px), var(--destructive) calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+  }
+  [data-slot="reui-color-picker-area-shade"] {
+    background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  }
+source:
+  registry: "@reui"
+  item: color-picker
+  url: https://reui.io/r/styles/radix-vega/color-picker.json
+  sha256: 7167259d14c27073b50b28f6bfa95a40b2ad9382e6786b31cf800d995f7040d6
+  repository: keenthemes/reui
+  license: MIT
+  copyright: Copyright (c) 2025 Keenthemes Inc

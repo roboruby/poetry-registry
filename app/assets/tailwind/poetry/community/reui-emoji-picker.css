@@ -1,0 +1,57 @@
+/* reui-emoji-picker - installed by bin/rails g poetry:add */
+/* Adapted from ReUI's emoji-picker (MIT, Copyright (c) 2025 Keenthemes Inc),
+   https://github.com/keenthemes/reui. The panel's geometry by size and
+   column count (in the base layer, so a host's utilities win), the
+   surface its sticky section names paint, the emoji font, and the
+   grid's fades: an end with rows scrolled out of view fades, the top
+   one under the sticky name, and the keyboard pauses them so they
+   never cut its focus ring. Until the data arrives only the nine
+   categories' tabs show. */
+@layer base {
+  [data-slot="reui-emoji-picker-panel"] {
+    --reui-emoji-picker-padding: 8px;
+    --reui-emoji-picker-cell: 30px;
+    --reui-emoji-picker-emoji: 20px;
+    --reui-emoji-picker-header: 28px;
+    --reui-emoji-picker-gutter: 3px;
+    --reui-emoji-picker-columns: 8;
+    --reui-emoji-picker-list-height: calc(var(--reui-emoji-picker-header) + var(--reui-emoji-picker-cell) * 7 + var(--reui-emoji-picker-gutter));
+    --reui-emoji-picker-surface: var(--color-card);
+  }
+  [data-slot="reui-emoji-picker-panel"][data-surface="popup"] { --reui-emoji-picker-surface: var(--color-popover); }
+  [data-slot="reui-emoji-picker-panel"][data-size="sm"] { --reui-emoji-picker-cell: 26px; --reui-emoji-picker-emoji: 16px; }
+  [data-slot="reui-emoji-picker-panel"][data-size="lg"] {
+    --reui-emoji-picker-cell: 38px;
+    --reui-emoji-picker-emoji: 26px;
+    --reui-emoji-picker-header: 32px;
+    --reui-emoji-picker-gutter: 2px;
+  }
+  [data-slot="reui-emoji-picker-panel"][data-columns="4"] { --reui-emoji-picker-columns: 4; }
+  [data-slot="reui-emoji-picker-panel"][data-columns="5"] { --reui-emoji-picker-columns: 5; }
+  [data-slot="reui-emoji-picker-panel"][data-columns="6"] { --reui-emoji-picker-columns: 6; }
+  [data-slot="reui-emoji-picker-panel"][data-columns="7"] { --reui-emoji-picker-columns: 7; }
+  [data-slot="reui-emoji-picker-panel"][data-columns="8"] { --reui-emoji-picker-columns: 8; }
+  [data-slot="reui-emoji-picker-panel"][data-columns="9"] { --reui-emoji-picker-columns: 9; }
+  [data-slot="reui-emoji-picker-panel"][data-columns="10"] { --reui-emoji-picker-columns: 10; }
+  [data-slot="reui-emoji-picker-panel"][data-columns="11"] { --reui-emoji-picker-columns: 11; }
+  [data-slot="reui-emoji-picker-panel"][data-columns="12"] { --reui-emoji-picker-columns: 12; }
+  [data-slot="reui-emoji-picker-glyph"] {
+    font-family: var(--reui-emoji-picker-font, "Apple Color Emoji", "Twemoji Mozilla", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif);
+  }
+  [data-slot="reui-emoji-picker-list"] {
+    mask-image: linear-gradient(to bottom, black var(--reui-emoji-picker-header), transparent var(--reui-emoji-picker-header),
+      black calc(var(--reui-emoji-picker-header) + var(--reui-emoji-picker-fade-start, 0px)),
+      black calc(100% - var(--reui-emoji-picker-fade-end, 0px)), transparent);
+  }
+  [data-slot="reui-emoji-picker-list"][data-keyboard] { --reui-emoji-picker-fade-size: 0px; }
+  [data-slot="reui-emoji-picker-list"][data-overflow-start] {
+    --reui-emoji-picker-fade-start: var(--reui-emoji-picker-fade-size, calc(var(--reui-emoji-picker-cell) * 2 / 3));
+  }
+  [data-slot="reui-emoji-picker-list"][data-overflow-end] {
+    --reui-emoji-picker-fade-end: var(--reui-emoji-picker-fade-size, calc(var(--reui-emoji-picker-cell) * 2 / 3));
+  }
+}
+[data-slot="reui-emoji-picker-panel"]:not([data-status="ready"]) [data-slot="reui-emoji-picker-categories"] [data-slot="tabs-trigger"]:not([data-value="smileys"], [data-value="people"], [data-value="nature"], [data-value="food"], [data-value="travel"], [data-value="activities"], [data-value="objects"], [data-value="symbols"], [data-value="flags"]) {
+  display: none;
+}
+

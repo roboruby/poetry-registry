@@ -1555,6 +1555,68 @@ Settled by n10-reui-00 (badge, rating, stepper) against the originals on reui.io
   - `--focus` is used by four badge variants and defined nowhere.
   - `invert_outline` is background-coloured text on the background in light, invisible on reui.io too. It is ported as the original's.
   - The original's ids repeat across every instance on a page (`stepper-tab-1`), and its `aria-controls` names panels no element carries. Ids come from `poetry_instance_id`.
+- **Shoot the preview route, not the docs page.**
+  - The docs page frames each example in an iframe 254 px wide.
+  - Shoot `https://reui.io/preview/radix/example/<example>?base=base&style=nova&font=inter&fontHeading=inherit&iconLibrary=lucide` at a true window width.
+    - `orch/n10-reui-01/bin/shoot_frame.rb` shoots one example, with click, press, type and dump steps.
+    - `bin/shoot_frames.rb` shoots every example of an item at 1280 and 390, light and dark.
+    - `bin/fetch_previews.rb` reads the multi-line `ComponentPreview` tags the older fetcher missed.
+- **"Replaces a primitive Poetry ships" holds only where Poetry's template takes the original's arrangement.**
+  - Alert, autocomplete and code-block render fixed templates: a description wrapper, label-only rows, no per-line markup.
+  - Their ports render their own root and parts, wired to Poetry's machinery:
+    - the autocomplete controller and popper (as `astryx-component-typeahead`);
+    - `CodeBlockHighlighter` and the `--syntax-*` palette (as `tool-ui-code-diff`).
+  - Copy `reui-autocomplete` and `reui-code-block`. reui-badge's re-slotted root stays the rule where the template fits.
+- **A part named like an option breaks the component.**
+  - Poetry reads every option's reader when it builds a component, so a part helper named `value`, `items`, `language` or `swatches` renders at construction and fails.
+  - Rename the part: `selection`, `rows`, `language_label`, `swatch_list`, `value_text`.
+  - `content` collides with the block, so it becomes `popup`, `popover` or `code_content`.
+- **Popovers.**
+  - Poetry's Popover moves its open panel to the end of body. The item's controller sits on the root, finds the panel by id (the trigger's `aria-controls`) and listens on the panel element.
+  - Popover needs its trigger and panel in one render. Where ReUI writes Trigger and Content apart, the item records the trigger, or leaves a marker the root fills after the block. Copy `reui-emoji-picker` or `reui-color-picker`.
+- **Whole class names.** A class assembled at render never builds: `"[&_[data-slot=avatar-badge]]:#{color}"`, `"bg-#{name}"`. Write a hash of whole class names (the data-grid demo's presence dots).
+- **390 px.**
+  - The pilot frames the demo narrower than reui.io's full-bleed preview.
+  - Rows of cells (the filters builder) need a minimum width per cell, truncation, and sideways scroll inside their card, not shrinking cells.
+  - A header that pairs a title with buttons wraps rather than truncating the title away.
+- **A core that composes another core of the same batch** (filters over cascader):
+  - Launch both at once.
+  - The composer builds everything else first, with the composed part in its own partials.
+  - Once the composed core is accepted, it copies that folder into its own checkout byte for byte and never edits it.
+  - Diff the two copies before landing; identical copies land once.
+- **Not-landed ReUI components in a demo** (code-block's Frame, filters' data grid) are Poetry's component with the original's classes (Card, Table), as for parts; not a hold.
+- **Async examples in a saved demo.**
+  - The cascader answers its own levels: `url: "?"`, with every level a `reui_cascader(level:)` template in the page.
+  - The autocomplete filters locally and proves its `url:` path in the probe with a stubbed `fetch`.
+  - Remote data (emoji-picker) is a `data_url:` option defaulting to the original's pinned CDN release, fetched once per page. The docs name the CSP `connect-src` it needs.
+- **reui-data-grid's seams for its add-ons:**
+  - **Markers:**
+    - the root's `data-slot` and an id;
+    - `data-column-id` and `data-column-index` on th, td and col;
+    - `data-row-id`, `data-row-index`, `data-depth` and `data-parent-row-id` on body rows, and `data-row-index` on cells.
+  - **Column list:** `column_order:`, plus `pinned:` and `hidden:` on a column, honoured on the server. The commands `--order`, `--move`, `--pin`, `--show-column` and `--hide-column` change it in the browser.
+  - **Header menu:** `grid.column_header(column, filter:) { |menu| ... }` yields Poetry's DropdownMenu after its own items. `grid.toolbar` is the row above the table.
+  - **Rows from outside:** `row_attributes: ->(row, index) {}` and `render_row: ->(row, index, html) {}`.
+  - **Events:** `selection-change`, `expanded-change`, `column-order-change`, `column-pin-change`, `column-visibility-change`, `column-resize`, and `page-size-change` (cancelable).
+  - **Mapping for the add-ons:**
+    - virtual: `render_row` with `content-visibility`, plus server paging;
+    - column dnd: the drag controller over th markers, landing with `--move`;
+    - row dnd: `render_row` and `row_attributes`;
+    - column visibility: the menu yield and `--show-column` / `--hide-column`;
+    - column filter: `column_header(filter:)` over `State`'s filter;
+    - cell selection: the cell markers and an add-on controller on the root id.
+  - Sort, page and page size are URL state (`DataTable::State` plus `per_page:`). `DataTable::State` has no page size.
+- **reui-cascader's seams for its add-ons:**
+  - **Options:** `inline: true`, `indicator: false`, `search_scope:`, `multiple:`, `path:`, `value:`, `expanded:`.
+  - **Events:** `change` with `{ value, path, reason, node }`, `navigate` with `{ path, reason }`, and `expand`.
+  - **Footer:** markup written after `cascader.list` is the footer's place. An element marked `data-reui-cascader-footer` takes focus on ArrowDown past the last row.
+  - **Rows:** `cascader.rows` is the part the virtual add-on replaces. Rows carry `data-value`, `data-parent`, `data-depth`, `data-branch`, `data-selectable`, `data-disabled` and `data-state`.
+  - **Modes:** `Component.register_mode(:columns)` adds the columns mode.
+  - **Async:** `url:` answered by `reui_cascader(level:)`.
+- **Poetry gaps met more than once:**
+  - Popover renders its trigger and panel in one call (emoji-picker, color-picker).
+  - Tabs' `with_tab` takes no class or attributes (data-grid, emoji-picker, date-selector).
+  - Calendar shows one month and reads names from I18n only. reui-date-selector overrides three of its private methods, a coupling the closing sweep should watch.
 - **Copy:**
   - an item replacing a Poetry primitive, with variant, size and radius axes (alert, number-field, autocomplete): `reui-badge`;
   - a control with a value, change events, a form field, an own colour and a display-only mode (time-picker, color-picker, signature-pad): `reui-rating`;

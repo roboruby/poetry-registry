@@ -1,0 +1,137 @@
+name: reui-data-grid
+type: registry:component
+title: Data Grid
+description: A data table of a host's rows with a rows-per-page and page-button footer, in dense, bordered, light, striped and auto-width layouts, whose headers sort by link or open a menu to pin and move columns, whose rows select with checkboxes and open as a tree, and whose columns resize.
+docs: >-
+  reui_data_grid(rows: @users, total: @count, state: state, per_page:
+  per_page, path: ->(params) { users_path(**params) }) do |grid| ... end
+  draws a table of the host's page of rows. In the host's controller, state
+  = Poetry::Ui::DataTable::State.from_params(params, sortable: %w[name
+  email]) and per_page = params.fetch(:per_page, 10).to_i; rows: is the
+  scope ordered by state.order_clause with .offset((state.page - 1) *
+  per_page).limit(per_page), and total: its count. Every sort, page and
+  page-size link calls path: with sort, dir, page, q and per_page, so the
+  sort and the page size ride along; the original sorts and pages in the
+  browser, here each is a link.
+
+  Columns come first: grid.column(:name, title: "Name", size: 150) { |row|
+  cell } (no block prints the row's value at the id). size: is pixels, a
+  share of the width unless columns_resizable:; sortable: true (or a key)
+  must be in the state's sortable: list; header: nil prints the title,
+  :column_header draws the original's header (a sort link cycling
+  ascending, descending and none, or, with columns_movable: or
+  columns_pinnable:, a menu of Asc, Desc, Pin to left and right, Move to
+  left and right), :select_all the select-all box, or a proc called with
+  the column draws anything; header_class:, cell_class:, skeleton:,
+  pinned: (:start, :end), pinnable:, resizable: and hidden: follow. Then
+  the parts, where they go: grid.container { grid.scroll_area { grid.table
+  } } (scroll_area is Poetry's ScrollArea, named by label:, "Data grid" by
+  default), grid.pagination(sizes: [5, 10, 25, 50, 100], more_limit: 5,
+  info: "{from}-{to} of {count}") (rows per page, the range, the pages with
+  an ellipsis button over each hidden stretch), grid.toolbar for controls
+  above, and a block on grid.table holding grid.foot_row with
+  grid.foot_cell(colspan:) for the table's foot.
+
+  Layout options: dense:, cell_border:, row_border: (true), row_rounded:,
+  striped:, header_background:, header_border: (true), header_sticky: (with
+  a scroll area of fixed height), footer_background:, width: :fixed or
+  :auto, columns_resizable: (pixel widths, a filler, a resize handle on
+  each header that drags, takes the arrow keys and resets on a double
+  click), columns_movable: and columns_pinnable:. Rows: a column with
+  header: :select_all and { grid.row_select } as its cell selects rows with
+  Poetry's Checkbox (Poetry's checkbox group keeps the select-all box
+  checked, mixed or clear); children_key: draws tree rows, expanded: (ids,
+  or true) opens them at load and grid.row_expand in a cell is each row's
+  indent and toggle (--reui-data-grid-tree-indent, 20px a level);
+  row_detail: ->(row) { } opens a panel under a row instead. loading: true
+  draws a page of each column's skeleton: (loading_mode: :spinner a
+  spinner), an empty page prints empty_message:. labels: { sort_ascending:
+  "Aufsteigend", pagination_info: "%{from}-%{to} von %{count}" } overrides
+  any built-in string (LABELS in the component), as do translations at
+  community.reui_data_grid.<key>.
+
+  Seam, markers: the root carries data-slot="reui-data-grid" and an id
+  (yours, or poetry_instance_id); each <th>, <td> and <col> carries
+  data-column-id and data-column-index; each body <tr> data-row-id,
+  data-row-index, and in a tree data-depth and data-parent-row-id; each
+  <td> data-row-index; data-pinned, data-last-col, data-last and
+  data-last-center mark the edges.
+
+  Seam, the column list: column ids in column_order:, pinned: and hidden:
+  are drawn on the server (a hidden column is rendered with hidden, so an
+  add-on can show it), and in the browser the commands --order "a,b,c",
+  --move "id:start", --pin "id:end" (or "id:" to unpin), --show-column and
+  --hide-column change what is drawn without a round trip.
+
+  Seam, the header menu and the toolbar: grid.column_header(column, icon:,
+  filter:) { |menu| menu.with_item(...) } puts filter: markup at the top of
+  the menu and yields Poetry's DropdownMenu for more rows after its own;
+  grid.toolbar is the row above the table for an add-on's triggers.
+
+  Seam, rows from outside: row_attributes: ->(row, index) { { data: {...}
+  } } merges attributes onto each body <tr>, and render_row: ->(row, index,
+  html) { html } receives each row's markup (with its detail row) and
+  returns what is drawn, so an add-on can wrap or replace rows.
+
+  Seam, events: the controller dispatches from the root
+  community--reui-data-grid:selection-change { count, ids },
+  :expanded-change { row, expanded, rows }, :column-order-change { order },
+  :column-pin-change { column, pinned }, :column-visibility-change {
+  column, visible }, :column-resize { column, size } and :page-size-change
+  { pageSize, url } (cancel it to stay); a button with commandfor: the
+  grid's id, or a "command" event with { command, value }, sends the
+  commands above and --expand-all or --collapse-all. A morph keeps what a
+  person changed. Includes a Stimulus controller at
+  app/javascript/controllers/community/reui_data_grid_controller.js.
+demoDependencies:
+  - reui-badge
+css: |
+  /* Adapted from ReUI's data grid (MIT, Copyright (c) 2025 Keenthemes Inc),
+     https://github.com/keenthemes/reui: the pinned columns' surface and
+     edge, and the tree rows' indent. A pinned cell sticks at the offset
+     the controller measures, painted opaque over what scrolls under it:
+     the muted colour in the header, the page (or the card it sits in) in
+     the body, the row's hover and selection tints mixed over it. */
+  [data-slot="reui-data-grid-table"][data-pinnable] :is(th, td)[data-pinned] {
+    position: sticky;
+    z-index: 30;
+    isolation: isolate;
+    background-clip: padding-box;
+  }
+  [data-slot="reui-data-grid-table"][data-pinnable] th[data-pinned] {
+    background-color: var(--muted);
+  }
+  [data-slot="reui-data-grid-table"][data-pinnable] thead[data-sticky] th[data-pinned] {
+    top: 0;
+  }
+  [data-slot="reui-data-grid-table"][data-pinnable] td[data-pinned] {
+    background-color: var(--reui-data-grid-surface, var(--reui-data-grid-card-surface, var(--background)));
+  }
+  [data-slot="reui-data-grid-table"][data-pinnable] tbody > tr:hover > td[data-pinned] {
+    background-color: color-mix(in oklab, var(--muted) 40%, var(--reui-data-grid-surface, var(--reui-data-grid-card-surface, var(--background))));
+  }
+  [data-slot="reui-data-grid-table"][data-pinnable] tbody > tr:has([data-slot="reui-data-grid-row-select"][aria-checked="true"]) > td[data-pinned] {
+    background-color: color-mix(in oklab, var(--muted) 50%, var(--reui-data-grid-surface, var(--reui-data-grid-card-surface, var(--background))));
+  }
+  [data-slot="reui-data-grid-table"][data-pinnable] :is(th, td)[data-pinned="start"][data-last-col="start"] {
+    box-shadow: inset calc(-1px * var(--reui-data-grid-dir, 1)) 0 0 0 var(--border);
+  }
+  [data-slot="reui-data-grid-table"][data-pinnable] :is(th, td)[data-pinned="end"][data-last-col="end"] {
+    box-shadow: inset calc(1px * var(--reui-data-grid-dir, 1)) 0 0 0 var(--border);
+  }
+  [data-slot="reui-data-grid-row-expand"][data-depth="1"] { padding-inline-start: calc(var(--reui-data-grid-tree-indent, 20px) * 1); }
+  [data-slot="reui-data-grid-row-expand"][data-depth="2"] { padding-inline-start: calc(var(--reui-data-grid-tree-indent, 20px) * 2); }
+  [data-slot="reui-data-grid-row-expand"][data-depth="3"] { padding-inline-start: calc(var(--reui-data-grid-tree-indent, 20px) * 3); }
+  [data-slot="reui-data-grid-row-expand"][data-depth="4"] { padding-inline-start: calc(var(--reui-data-grid-tree-indent, 20px) * 4); }
+  [data-slot="reui-data-grid-row-expand"][data-depth="5"] { padding-inline-start: calc(var(--reui-data-grid-tree-indent, 20px) * 5); }
+  [data-slot="reui-data-grid-row-expand"][data-depth="6"] { padding-inline-start: calc(var(--reui-data-grid-tree-indent, 20px) * 6); }
+  [data-slot="reui-data-grid-row-expand"][data-depth="7"] { padding-inline-start: calc(var(--reui-data-grid-tree-indent, 20px) * 7); }
+  [data-slot="reui-data-grid-row-expand"][data-depth="8"] { padding-inline-start: calc(var(--reui-data-grid-tree-indent, 20px) * 8); }
+source:
+  registry: "@reui"
+  item: data-grid
+  url: https://reui.io/r/styles/radix-vega/data-grid.json
+  sha256: c4d47491a0afc5efa717b89914f4d38bcffaafb2e0fbef18f7892affa88bf98a
+  repository: keenthemes/reui
+  license: MIT
+  copyright: Copyright (c) 2025 Keenthemes Inc

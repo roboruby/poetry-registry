@@ -1,0 +1,212 @@
+<%# The original's docs examples in its page order, each under its heading:
+    ten formats, the four variants, the six sizes, the family glyphs, a
+    data grid file browser, resolving a name and a list of dotfiles. The
+    file browser is reui-data-grid, its rows sorted by name with folders
+    first as the original sorts them at load. The resolver is a form that
+    reads its field on the server (a host resolves with
+    Community::ReuiFileType::Component.get_file_type); typing does not
+    update the icons live. %>
+<% heading = "text-sm font-medium text-muted-foreground" %>
+<% file_type = Community::ReuiFileType::Component %>
+
+<% formats = %w[pdf docx xlsx pptx jpg mp4 mp3 zip fig html] %>
+
+<% sizes = [ [ :mini, 18 ], [ :xs, 24 ], [ :sm, 32 ], [ :default, 40 ], [ :lg, 48 ], [ :xl, 56 ] ] %>
+
+<% families = file_type::FILE_TYPE_CATEGORIES - %i[empty] + %i[empty] %>
+
+<% folder_names = [ "Brand assets", "Legal" ] %>
+<% files = [
+     [ "1", "Brand assets", :folder, nil, 24, "2026-10-02", "Ava Patel" ],
+     [ "2", "Legal", :folder, nil, 6, "2026-09-21", "Marco Silva" ],
+     [ "3", "Q3 financial report.pdf", :file, 2516582, nil, "2026-10-05", "Marco Silva" ],
+     [ "4", "Customer interviews - synthesis and next steps.docx", :file, 190464, nil, "2026-10-06", "You" ],
+     [ "5", "Revenue forecast 2027.xlsx", :file, 933888, nil, "2026-10-01", "Lena Fischer" ],
+     [ "6", "Waitlist export.csv", :file, 5033165, nil, "2026-09-29", "You" ],
+     [ "7", "Launch keynote.pptx", :file, 19503513, nil, "2026-10-04", "Ava Patel" ],
+     [ "8", "Homepage hero.png", :file, 1363149, nil, "2026-09-30", "Ava Patel" ],
+     [ "9", "Team offsite.jpg", :file, 3250586, nil, "2026-09-12", "Lena Fischer" ],
+     [ "10", "Product walkthrough.mp4", :file, 149631795, nil, "2026-10-03", "Noah Kim" ],
+     [ "11", "Podcast episode 12.mp3", :file, 40055603, nil, "2026-09-24", "Noah Kim" ],
+     [ "12", "Press kit.zip", :file, 59139686, nil, "2026-10-02", "Ava Patel" ],
+     [ "13", "Design system.fig", :file, 24012390, nil, "2026-10-06", "Ava Patel" ],
+     [ "14", "app.config.json", :file, 4301, nil, "2026-10-06", "Noah Kim" ],
+     [ "15", "Office floor plan.dwg", :file, 7864320, nil, "2026-08-27", "Lena Fischer" ]
+   ].map { |id, name, kind, bytes, items, modified, owner| { id: id, name: name, kind: kind, size: bytes, items: items, modified: modified, owner: owner } } %>
+<%# Folders group ahead of files; a name sorts with its numbers by value, so "episode 2" precedes "episode 12". %>
+<% natural = ->(name) { name.downcase.scan(/\d+|\D+/).map { |part| part.match?(/\A\d/) ? [ 0, part.to_i, "" ] : [ 1, 0, part ] } } %>
+<% files = files.sort_by { |file| [ file[:kind] == :folder ? 0 : 1, natural.call(file[:name]) ] } %>
+<% family_labels = { archive: "Archive", audio: "Audio", code: "Code", design: "Design", document: "Document", empty: "File",
+                     executable: "Application", folder: "Folder", font: "Font", image: "Image", presentation: "Presentation",
+                     spreadsheet: "Spreadsheet", video: "Video" } %>
+<% type_of = ->(file) { file[:kind] == :folder ? "folder" : file_type.get_file_type(file[:name]) } %>
+<% kind_of = lambda do |file|
+     type = type_of.call(file)
+     category = file_type.get_file_type_category(type)
+     category == :file ? "#{type.upcase} file" : family_labels.fetch(category)
+   end %>
+<% bytes_text = lambda do |bytes|
+     value = bytes.to_f
+     unit = 0
+     while value >= 1024 && unit < 3
+       value /= 1024
+       unit += 1
+     end
+     rounded = value.round(1)
+     "#{rounded == rounded.to_i ? rounded.to_i : rounded} #{%w[B KB MB GB][unit]}"
+   end %>
+<% date_text = ->(iso) { Date.iso8601(iso).strftime("%b %-d, %Y") } %>
+<% browser_state = Poetry::Ui::DataTable::State.new(sort: "name", dir: "asc", sortable: %w[name type size modified owner]) %>
+
+<% samples = [ "Q3 report.pdf", "photos/IMG_2041.HEIC", "video/quicktime", "assets/", ".env.local", "https://example.com/data.csv?v=2" ] %>
+<% resolver_value = "Q3 report.pdf" %>
+<% resolved = file_type.get_file_type(resolver_value) %>
+<% family = file_type.get_file_type_category(resolved) %>
+
+<% repo_files = %w[.env.local .gitignore .dockerignore Dockerfile Makefile wrangler.toml schema.prisma main.tf App.vue schema.graphql train.ipynb model.safetensors] %>
+
+<div class="flex w-full min-w-0 flex-col gap-10 py-4">
+  <section class="flex min-w-0 flex-col gap-4">
+    <h2 class="<%= heading %>">Top</h2>
+    <div class="mx-auto grid w-fit grid-cols-5 gap-x-4 gap-y-6">
+      <% formats.each do |type| %>
+        <%= reui_file_type(type: type) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-4">
+    <h2 class="<%= heading %>">Outline, solid, light and mono</h2>
+    <div class="mx-auto flex w-fit flex-col gap-5">
+      <% %i[outline solid light mono].each do |variant| %>
+        <div class="flex flex-col gap-2.5">
+          <span class="text-xs text-muted-foreground capitalize"><%= variant %></span>
+          <div class="flex gap-4">
+            <% %w[pdf docx xlsx jpg zip].each do |type| %>
+              <%= reui_file_type(type: type, variant: variant) %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-4">
+    <h2 class="<%= heading %>">Sizes</h2>
+    <div class="mx-auto flex w-fit items-end gap-3 sm:gap-6">
+      <% sizes.each do |size, px| %>
+        <div class="flex flex-col items-center gap-3">
+          <%= reui_file_type(type: "pdf", size: size) %>
+          <span class="flex w-0 flex-col items-center text-xs whitespace-nowrap">
+            <span class="font-medium"><%= size %></span>
+            <span class="text-muted-foreground tabular-nums"><%= px %>px</span>
+          </span>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-4">
+    <h2 class="<%= heading %>">Family glyphs</h2>
+    <ul class="mx-auto flex max-w-lg flex-wrap justify-center gap-x-1 gap-y-5">
+      <% families.each do |family_name| %>
+        <li class="flex w-22 flex-col items-center gap-2">
+          <%= reui_file_type(type: family_name.to_s, decorative: true) %>
+          <span class="text-xs text-muted-foreground capitalize"><%= family_name %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-4">
+    <h2 class="<%= heading %>">Data grid file browser</h2>
+    <%= reui_data_grid(id: "file-type-browser", rows: files, total: files.size, state: browser_state, per_page: files.size,
+                       path: ->(params) { "?#{params.to_query}" }, class: "space-y-2.5") do |grid| %>
+      <% grid.column(:name, title: "Name", size: 300, sortable: true, header: :column_header) do |file| %>
+        <div class="flex min-w-0 items-center gap-2">
+          <%= reui_file_type(type: type_of.call(file), size: :mini, decorative: file[:kind] != :folder) %>
+          <span class="truncate font-medium" title="<%= file[:name] %>"><%= file[:name] %></span>
+        </div>
+      <% end %>
+      <% grid.column(:type, title: "Type", size: 130, sortable: true, header: :column_header) { |file| kind_of.call(file) } %>
+      <% grid.column(:size, title: "Size", size: 100, sortable: true, header: :column_header,
+                            header_class: "text-end [&>div]:-me-2 [&>div]:justify-end", cell_class: "text-end tabular-nums") do |file| %>
+        <% if file[:size].nil? %>
+          <span class="text-muted-foreground"><%= file[:items] %> items</span>
+        <% else %>
+          <%= bytes_text.call(file[:size]) %>
+        <% end %>
+      <% end %>
+      <% grid.column(:modified, title: "Modified", size: 130, sortable: true, header: :column_header) { |file| date_text.call(file[:modified]) } %>
+      <% grid.column(:owner, title: "Owner", size: 140, sortable: true, header: :column_header) %>
+      <%= grid.container { grid.scroll_area(label: "Files") { grid.table } } %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-4">
+    <h2 class="<%= heading %>">Resolve from a file name</h2>
+    <%= form_with url: "", method: :get, class: "mx-auto flex w-full max-w-md min-w-0 flex-col gap-6", id: "file-type-resolver" do %>
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-2">
+          <%= poetry_label(for_id: "file-type-resolver-value") { "File name, path, URL or MIME type" } %>
+          <%= poetry_input_group do %>
+            <%= poetry_input_group_addon { reui_file_type(type: resolved, size: :mini, decorative: true) } %>
+            <%= poetry_input_group_input(id: "file-type-resolver-value", name: "name", value: resolver_value,
+                                         placeholder: "invoice.docx or image/png", autocomplete: "off", spellcheck: false) %>
+            <%= poetry_input_group_addon(align: :"inline-end") do %>
+              <%= poetry_input_group_button(size: :"icon-xs", label: "Clear", type: :submit, name: "name", value: "") do %>
+                <%= poetry_icon(name: :x) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+        <div role="group" aria-labelledby="file-type-resolver-samples" class="flex flex-wrap items-center gap-1.5">
+          <span id="file-type-resolver-samples" class="me-1 text-xs text-muted-foreground">Try</span>
+          <% samples.each do |sample| %>
+            <%= poetry_button(variant: :outline, size: :xs, type: :submit, name: "name", value: sample, class: "max-w-full") do %>
+              <span class="truncate"><%= sample %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+      <%= poetry_card do |card| %>
+        <div class="grid grid-cols-4 justify-items-center gap-4">
+          <% [ [ :outline, "Outline" ], [ :solid, "Solid" ], [ :light, "Light" ], [ :mono, "Mono" ] ].each do |variant, label| %>
+            <div class="flex flex-col items-center gap-2">
+              <%= reui_file_type(type: resolved, variant: variant, size: :lg) %>
+              <span class="text-xs text-muted-foreground"><%= label %></span>
+            </div>
+          <% end %>
+        </div>
+        <% card.with_footer do %>
+          <div role="status" class="flex min-w-0 flex-1 flex-col gap-1">
+            <dl class="flex min-w-0 flex-wrap gap-x-6 gap-y-1">
+              <div class="flex min-w-0 gap-2">
+                <dt class="text-muted-foreground">Type</dt>
+                <dd class="truncate font-mono"><%= resolved %></dd>
+              </div>
+              <div class="flex gap-2">
+                <dt class="text-muted-foreground">Family</dt>
+                <dd class="font-mono"><%= family %></dd>
+              </div>
+            </dl>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-4">
+    <h2 class="<%= heading %>">Dotfiles and build names</h2>
+    <div class="@container mx-auto w-full max-w-lg">
+      <ul aria-label="Repository files" class="grid gap-x-6 gap-y-3 @md:grid-cols-2">
+        <% repo_files.each do |name| %>
+          <li class="flex min-w-0 items-center gap-3">
+            <%= reui_file_type(type: file_type.get_file_type(name), decorative: true) %>
+            <span class="truncate text-sm" title="<%= name %>"><%= name %></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </section>
+</div>

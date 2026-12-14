@@ -1,0 +1,154 @@
+<%# The original's four docs examples in its page order, each under its
+    heading. Today is pinned to December 14, 2026, so the calendars and the
+    Today button read the same on every load. The examples' page code is
+    the selector's own: the JSON under the first one and each trigger's
+    text are readouts naming their selector, and Cancel and Apply are
+    commands (with apply: true the picks wait for Apply), so the page needs
+    no script of its own. The i18n example renders one dialog per language
+    and shows the one the language menu has checked. %>
+<% today = Date.new(2026, 12, 14) %>
+<% languages = {
+     "en" => { label: "English", flag: "🇺🇸", day_format: "%m/%d/%Y", week_start: 0, title: "Due date",
+               placeholder: "Select a date", apply: "Apply", cancel: "Cancel", i18n: {} },
+     "es" => { label: "Español", flag: "🇪🇸", day_format: "%d/%m/%Y", week_start: 1, title: "Fecha de vencimiento",
+               placeholder: "Seleccionar una fecha", apply: "Aplicar", cancel: "Cancelar",
+               i18n: { select_date: "Seleccionar fecha", clear: "Limpiar", today: "Hoy",
+                       filter_types: { is: "es", before: "antes de", after: "después de", between: "entre" },
+                       period_types: { day: "Día", month: "Mes", quarter: "Trimestre", half_year: "Semestre", year: "Año" },
+                       months: %w[Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre],
+                       months_short: %w[Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic],
+                       quarters: %w[T1 T2 T3 T4], half_years: %w[S1 S2],
+                       weekdays: %w[Domingo Lunes Martes Miércoles Jueves Viernes Sábado],
+                       weekdays_short: %w[Do Lu Ma Mi Ju Vi Sá],
+                       placeholder: "Seleccionar fecha...", range_placeholder: "Seleccionar rango de fechas...",
+                       operator_label: "Operador", period_label: "Periodo", previous_month: "Mes anterior",
+                       next_month: "Mes siguiente" } },
+     "fr" => { label: "Français", flag: "🇫🇷", day_format: "%d/%m/%Y", week_start: 1, title: "Date d'échéance",
+               placeholder: "Sélectionner une date", apply: "Appliquer", cancel: "Annuler",
+               i18n: { select_date: "Sélectionner une date", clear: "Effacer", today: "Aujourd'hui",
+                       filter_types: { is: "est", before: "avant", after: "après", between: "entre" },
+                       period_types: { day: "Jour", month: "Mois", quarter: "Trimestre", half_year: "Semestre", year: "Année" },
+                       months: %w[Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre],
+                       months_short: %w[Jan Fév Mar Avr Mai Juin Juil Aoû Sep Oct Nov Déc],
+                       quarters: %w[T1 T2 T3 T4], half_years: %w[S1 S2],
+                       weekdays: %w[Dimanche Lundi Mardi Mercredi Jeudi Vendredi Samedi],
+                       weekdays_short: %w[Di Lu Ma Me Je Ve Sa],
+                       placeholder: "Sélectionner une date...", range_placeholder: "Sélectionner une plage de dates...",
+                       operator_label: "Opérateur", period_label: "Période", previous_month: "Mois précédent",
+                       next_month: "Mois suivant" } },
+     "de" => { label: "Deutsch", flag: "🇩🇪", day_format: "%d.%m.%Y", week_start: 1, title: "Fälligkeitsdatum",
+               placeholder: "Datum auswählen", apply: "Anwenden", cancel: "Abbrechen",
+               i18n: { select_date: "Datum auswählen", clear: "Löschen", today: "Heute",
+                       filter_types: { is: "ist", before: "vor", after: "nach", between: "zwischen" },
+                       period_types: { day: "Tag", month: "Monat", quarter: "Quartal", half_year: "Halbjahr", year: "Jahr" },
+                       months: %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember],
+                       months_short: %w[Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez],
+                       quarters: %w[Q1 Q2 Q3 Q4], half_years: %w[H1 H2],
+                       weekdays: %w[Sonntag Montag Dienstag Mittwoch Donnerstag Freitag Samstag],
+                       weekdays_short: %w[So Mo Di Mi Do Fr Sa],
+                       placeholder: "Datum auswählen...", range_placeholder: "Datumsbereich auswählen...",
+                       operator_label: "Operator", period_label: "Zeitraum", previous_month: "Vorheriger Monat",
+                       next_month: "Nächster Monat" } }
+   } %>
+<%# Each language's part shows while the language menu's group holds its value. %>
+<% shown_for = {
+     "en" => "hidden [:root:has(#reui-date-selector-languages[data-value=en])_&]:flex",
+     "es" => "hidden [:root:has(#reui-date-selector-languages[data-value=es])_&]:flex",
+     "fr" => "hidden [:root:has(#reui-date-selector-languages[data-value=fr])_&]:flex",
+     "de" => "hidden [:root:has(#reui-date-selector-languages[data-value=de])_&]:flex"
+   } %>
+<div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-12 py-6">
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">Default</h2>
+    <div class="flex w-full min-w-0 flex-col items-center gap-5">
+      <%= poetry_card(class: "max-w-full p-0", content_class: "p-3") do %>
+        <%= reui_date_selector(id: "reui-date-selector-default", label: "Due date",
+                               input_hint: "Try: 2025, Q4, 05/10/2025", today: today) %>
+      <% end %>
+      <pre data-reui-date-selector-for="reui-date-selector-default" data-reui-date-selector-show="json"
+           class="w-full overflow-auto rounded-md bg-muted p-3 font-mono text-xs md:w-[500px]"><%= JSON.pretty_generate(Community::ReuiDateSelector::Component.normalize_value(period: :day, operator: :is)) %></pre>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">With Popover</h2>
+    <div class="flex w-full justify-center">
+      <%= poetry_popover(label: "Due date", align: :start, content_class: "w-auto max-w-[calc(100vw-2rem)] gap-3 p-0") do |popover| %>
+        <% popover.with_trigger(variant: :outline, class: "w-56 justify-start") do %>
+          <%= poetry_icon(name: :calendar) %>
+          <span data-reui-date-selector-for="reui-date-selector-popover" data-reui-date-selector-empty="Select a date">Select a date</span>
+        <% end %>
+        <div class="p-3">
+          <%= reui_date_selector(id: "reui-date-selector-popover", apply: true, label: "Due date",
+                                 input_hint: "Try: 2025, Q4, 05/10/2025", today: today) %>
+        </div>
+        <%= poetry_separator %>
+        <div class="flex justify-end gap-2 p-3">
+          <%= poetry_button(variant: :outline, command: "--cancel", commandfor: "reui-date-selector-popover") { "Cancel" } %>
+          <%= poetry_button(command: "--apply", commandfor: "reui-date-selector-popover") { "Apply" } %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">With Dialog</h2>
+    <div class="flex w-full justify-center">
+      <%= poetry_dialog(content_class: "sm:max-w-lg", show_close_button: false) do |dialog| %>
+        <% dialog.with_trigger(variant: :outline, class: "w-56 justify-start", id: "reui-date-selector-dialog-trigger") do %>
+          <%= poetry_icon(name: :calendar) %>
+          <span data-reui-date-selector-for="reui-date-selector-dialog" data-reui-date-selector-empty="Select a date">Select a date</span>
+        <% end %>
+        <% dialog.with_title { "Select Due Date" } %>
+        <%= reui_date_selector(id: "reui-date-selector-dialog", apply: true, today: today) %>
+        <% dialog.with_footer do %>
+          <%= poetry_button(variant: :outline, command: "--cancel", commandfor: "reui-date-selector-dialog") { "Cancel" } %>
+          <%= poetry_button(command: "--apply", commandfor: "reui-date-selector-dialog") { "Apply" } %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="text-sm font-medium text-muted-foreground">With i18n Support</h2>
+    <div class="flex w-full min-w-0 flex-col items-stretch gap-4">
+      <div class="flex w-full justify-end">
+        <%= poetry_dropdown_menu(align: :start) do |menu| %>
+          <% menu.with_trigger(variant: :outline, size: :sm, class: "flex items-center gap-2") do %>
+            <% languages.each do |code, language| %>
+              <span class="<%= shown_for[code] %> items-center gap-2">
+                <span aria-hidden="true"><%= language[:flag] %></span><span><%= language[:label] %></span>
+              </span>
+            <% end %>
+            <%= poetry_icon(name: :"chevron-down") %>
+          <% end %>
+          <% menu.with_radio_group(value: "fr", id: "reui-date-selector-languages") do |group| %>
+            <% languages.each do |code, language| %>
+              <% group.with_radio_item(value: code, class: "flex items-center gap-2") do %>
+                <span aria-hidden="true"><%= language[:flag] %></span><span><%= language[:label] %></span>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+      <% languages.each do |code, language| %>
+        <% selector = "reui-date-selector-i18n-#{code}" %>
+        <div class="<%= shown_for[code] %> w-full justify-center">
+          <%= poetry_dialog(content_class: "sm:max-w-lg", show_close_button: false) do |dialog| %>
+            <% dialog.with_trigger(variant: :outline, class: "w-56 justify-start", id: "#{selector}-trigger") do %>
+              <%= poetry_icon(name: :calendar) %>
+              <span data-reui-date-selector-for="<%= selector %>" data-reui-date-selector-empty="<%= language[:placeholder] %>"><%= language[:placeholder] %></span>
+            <% end %>
+            <% dialog.with_title { language[:title] } %>
+            <%= reui_date_selector(id: selector, apply: true, today: today, i18n: language[:i18n],
+                                   day_format: language[:day_format], week_start: language[:week_start]) %>
+            <% dialog.with_footer do %>
+              <%= poetry_button(variant: :outline, command: "--cancel", commandfor: selector) { language[:cancel] } %>
+              <%= poetry_button(command: "--apply", commandfor: selector) { language[:apply] } %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>

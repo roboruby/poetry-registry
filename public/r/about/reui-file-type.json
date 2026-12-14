@@ -1,0 +1,156 @@
+{
+  "name": "reui-file-type",
+  "type": "registry:component",
+  "title": "File Type",
+  "description": "A file type icon in the brand and family colours of its format, drawn as an outline, solid, light or mono page in six sizes from 18px (for a table row), with the type found from a file name, path, URL or MIME type on the server.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0ace04244949",
+    "javascript": "none",
+    "source": {
+      "registry": "@reui",
+      "item": "file-type",
+      "url": "https://reui.io/r/styles/radix-vega/file-type.json",
+      "sha256": "0db1da0c289ba9ee2a684c3ccc0f32ec779fb5eb35b1a89eb709b70530fe7cac",
+      "repository": "https://github.com/keenthemes/reui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Keenthemes Inc"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "demoDependencies": [
+      "reui-data-grid"
+    ],
+    "screenshot": {
+      "path": "screenshots/reui-file-type.webp",
+      "width": 1344,
+      "height": 5088
+    },
+    "demo": "<%# The original's docs examples in its page order, each under its heading:\n    ten formats, the four variants, the six sizes, the family glyphs, a\n    data grid file browser, resolving a name and a list of dotfiles. The\n    file browser is reui-data-grid, its rows sorted by name with folders\n    first as the original sorts them at load. The resolver is a form that\n    reads its field on the server (a host resolves with\n    Community::ReuiFileType::Component.get_file_type); typing does not\n    update the icons live. %>\n<% heading = \"text-sm font-medium text-muted-foreground\" %>\n<% file_type = Community::ReuiFileType::Component %>\n\n<% formats = %w[pdf docx xlsx pptx jpg mp4 mp3 zip fig html] %>\n\n<% sizes = [ [ :mini, 18 ], [ :xs, 24 ], [ :sm, 32 ], [ :default, 40 ], [ :lg, 48 ], [ :xl, 56 ] ] %>\n\n<% families = file_type::FILE_TYPE_CATEGORIES - %i[empty] + %i[empty] %>\n\n<% folder_names = [ \"Brand assets\", \"Legal\" ] %>\n<% files = [\n     [ \"1\", \"Brand assets\", :folder, nil, 24, \"2026-10-02\", \"Ava Patel\" ],\n     [ \"2\", \"Legal\", :folder, nil, 6, \"2026-09-21\", \"Marco Silva\" ],\n     [ \"3\", \"Q3 financial report.pdf\", :file, 2516582, nil, \"2026-10-05\", \"Marco Silva\" ],\n     [ \"4\", \"Customer interviews - synthesis and next steps.docx\", :file, 190464, nil, \"2026-10-06\", \"You\" ],\n     [ \"5\", \"Revenue forecast 2027.xlsx\", :file, 933888, nil, \"2026-10-01\", \"Lena Fischer\" ],\n     [ \"6\", \"Waitlist export.csv\", :file, 5033165, nil, \"2026-09-29\", \"You\" ],\n     [ \"7\", \"Launch keynote.pptx\", :file, 19503513, nil, \"2026-10-04\", \"Ava Patel\" ],\n     [ \"8\", \"Homepage hero.png\", :file, 1363149, nil, \"2026-09-30\", \"Ava Patel\" ],\n     [ \"9\", \"Team offsite.jpg\", :file, 3250586, nil, \"2026-09-12\", \"Lena Fischer\" ],\n     [ \"10\", \"Product walkthrough.mp4\", :file, 149631795, nil, \"2026-10-03\", \"Noah Kim\" ],\n     [ \"11\", \"Podcast episode 12.mp3\", :file, 40055603, nil, \"2026-09-24\", \"Noah Kim\" ],\n     [ \"12\", \"Press kit.zip\", :file, 59139686, nil, \"2026-10-02\", \"Ava Patel\" ],\n     [ \"13\", \"Design system.fig\", :file, 24012390, nil, \"2026-10-06\", \"Ava Patel\" ],\n     [ \"14\", \"app.config.json\", :file, 4301, nil, \"2026-10-06\", \"Noah Kim\" ],\n     [ \"15\", \"Office floor plan.dwg\", :file, 7864320, nil, \"2026-08-27\", \"Lena Fischer\" ]\n   ].map { |id, name, kind, bytes, items, modified, owner| { id: id, name: name, kind: kind, size: bytes, items: items, modified: modified, owner: owner } } %>\n<%# Folders group ahead of files; a name sorts with its numbers by value, so \"episode 2\" precedes \"episode 12\". %>\n<% natural = ->(name) { name.downcase.scan(/\\d+|\\D+/).map { |part| part.match?(/\\A\\d/) ? [ 0, part.to_i, \"\" ] : [ 1, 0, part ] } } %>\n<% files = files.sort_by { |file| [ file[:kind] == :folder ? 0 : 1, natural.call(file[:name]) ] } %>\n<% family_labels = { archive: \"Archive\", audio: \"Audio\", code: \"Code\", design: \"Design\", document: \"Document\", empty: \"File\",\n                     executable: \"Application\", folder: \"Folder\", font: \"Font\", image: \"Image\", presentation: \"Presentation\",\n                     spreadsheet: \"Spreadsheet\", video: \"Video\" } %>\n<% type_of = ->(file) { file[:kind] == :folder ? \"folder\" : file_type.get_file_type(file[:name]) } %>\n<% kind_of = lambda do |file|\n     type = type_of.call(file)\n     category = file_type.get_file_type_category(type)\n     category == :file ? \"#{type.upcase} file\" : family_labels.fetch(category)\n   end %>\n<% bytes_text = lambda do |bytes|\n     value = bytes.to_f\n     unit = 0\n     while value >= 1024 && unit < 3\n       value /= 1024\n       unit += 1\n     end\n     rounded = value.round(1)\n     \"#{rounded == rounded.to_i ? rounded.to_i : rounded} #{%w[B KB MB GB][unit]}\"\n   end %>\n<% date_text = ->(iso) { Date.iso8601(iso).strftime(\"%b %-d, %Y\") } %>\n<% browser_state = Poetry::Ui::DataTable::State.new(sort: \"name\", dir: \"asc\", sortable: %w[name type size modified owner]) %>\n\n<% samples = [ \"Q3 report.pdf\", \"photos/IMG_2041.HEIC\", \"video/quicktime\", \"assets/\", \".env.local\", \"https://example.com/data.csv?v=2\" ] %>\n<% resolver_value = \"Q3 report.pdf\" %>\n<% resolved = file_type.get_file_type(resolver_value) %>\n<% family = file_type.get_file_type_category(resolved) %>\n\n<% repo_files = %w[.env.local .gitignore .dockerignore Dockerfile Makefile wrangler.toml schema.prisma main.tf App.vue schema.graphql train.ipynb model.safetensors] %>\n\n<div class=\"flex w-full min-w-0 flex-col gap-10 py-4\">\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Top</h2>\n    <div class=\"mx-auto grid w-fit grid-cols-5 gap-x-4 gap-y-6\">\n      <% formats.each do |type| %>\n        <%= reui_file_type(type: type) %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Outline, solid, light and mono</h2>\n    <div class=\"mx-auto flex w-fit flex-col gap-5\">\n      <% %i[outline solid light mono].each do |variant| %>\n        <div class=\"flex flex-col gap-2.5\">\n          <span class=\"text-xs text-muted-foreground capitalize\"><%= variant %></span>\n          <div class=\"flex gap-4\">\n            <% %w[pdf docx xlsx jpg zip].each do |type| %>\n              <%= reui_file_type(type: type, variant: variant) %>\n            <% end %>\n          </div>\n        </div>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Sizes</h2>\n    <div class=\"mx-auto flex w-fit items-end gap-3 sm:gap-6\">\n      <% sizes.each do |size, px| %>\n        <div class=\"flex flex-col items-center gap-3\">\n          <%= reui_file_type(type: \"pdf\", size: size) %>\n          <span class=\"flex w-0 flex-col items-center text-xs whitespace-nowrap\">\n            <span class=\"font-medium\"><%= size %></span>\n            <span class=\"text-muted-foreground tabular-nums\"><%= px %>px</span>\n          </span>\n        </div>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Family glyphs</h2>\n    <ul class=\"mx-auto flex max-w-lg flex-wrap justify-center gap-x-1 gap-y-5\">\n      <% families.each do |family_name| %>\n        <li class=\"flex w-22 flex-col items-center gap-2\">\n          <%= reui_file_type(type: family_name.to_s, decorative: true) %>\n          <span class=\"text-xs text-muted-foreground capitalize\"><%= family_name %></span>\n        </li>\n      <% end %>\n    </ul>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Data grid file browser</h2>\n    <%= reui_data_grid(id: \"file-type-browser\", rows: files, total: files.size, state: browser_state, per_page: files.size,\n                       path: ->(params) { \"?#{params.to_query}\" }, class: \"space-y-2.5\") do |grid| %>\n      <% grid.column(:name, title: \"Name\", size: 300, sortable: true, header: :column_header) do |file| %>\n        <div class=\"flex min-w-0 items-center gap-2\">\n          <%= reui_file_type(type: type_of.call(file), size: :mini, decorative: file[:kind] != :folder) %>\n          <span class=\"truncate font-medium\" title=\"<%= file[:name] %>\"><%= file[:name] %></span>\n        </div>\n      <% end %>\n      <% grid.column(:type, title: \"Type\", size: 130, sortable: true, header: :column_header) { |file| kind_of.call(file) } %>\n      <% grid.column(:size, title: \"Size\", size: 100, sortable: true, header: :column_header,\n                            header_class: \"text-end [&>div]:-me-2 [&>div]:justify-end\", cell_class: \"text-end tabular-nums\") do |file| %>\n        <% if file[:size].nil? %>\n          <span class=\"text-muted-foreground\"><%= file[:items] %> items</span>\n        <% else %>\n          <%= bytes_text.call(file[:size]) %>\n        <% end %>\n      <% end %>\n      <% grid.column(:modified, title: \"Modified\", size: 130, sortable: true, header: :column_header) { |file| date_text.call(file[:modified]) } %>\n      <% grid.column(:owner, title: \"Owner\", size: 140, sortable: true, header: :column_header) %>\n      <%= grid.container { grid.scroll_area(label: \"Files\") { grid.table } } %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Resolve from a file name</h2>\n    <%= form_with url: \"\", method: :get, class: \"mx-auto flex w-full max-w-md min-w-0 flex-col gap-6\", id: \"file-type-resolver\" do %>\n      <div class=\"flex flex-col gap-3\">\n        <div class=\"flex flex-col gap-2\">\n          <%= poetry_label(for_id: \"file-type-resolver-value\") { \"File name, path, URL or MIME type\" } %>\n          <%= poetry_input_group do %>\n            <%= poetry_input_group_addon { reui_file_type(type: resolved, size: :mini, decorative: true) } %>\n            <%= poetry_input_group_input(id: \"file-type-resolver-value\", name: \"name\", value: resolver_value,\n                                         placeholder: \"invoice.docx or image/png\", autocomplete: \"off\", spellcheck: false) %>\n            <%= poetry_input_group_addon(align: :\"inline-end\") do %>\n              <%= poetry_input_group_button(size: :\"icon-xs\", label: \"Clear\", type: :submit, name: \"name\", value: \"\") do %>\n                <%= poetry_icon(name: :x) %>\n              <% end %>\n            <% end %>\n          <% end %>\n        </div>\n        <div role=\"group\" aria-labelledby=\"file-type-resolver-samples\" class=\"flex flex-wrap items-center gap-1.5\">\n          <span id=\"file-type-resolver-samples\" class=\"me-1 text-xs text-muted-foreground\">Try</span>\n          <% samples.each do |sample| %>\n            <%= poetry_button(variant: :outline, size: :xs, type: :submit, name: \"name\", value: sample, class: \"max-w-full\") do %>\n              <span class=\"truncate\"><%= sample %></span>\n            <% end %>\n          <% end %>\n        </div>\n      </div>\n      <%= poetry_card do |card| %>\n        <div class=\"grid grid-cols-4 justify-items-center gap-4\">\n          <% [ [ :outline, \"Outline\" ], [ :solid, \"Solid\" ], [ :light, \"Light\" ], [ :mono, \"Mono\" ] ].each do |variant, label| %>\n            <div class=\"flex flex-col items-center gap-2\">\n              <%= reui_file_type(type: resolved, variant: variant, size: :lg) %>\n              <span class=\"text-xs text-muted-foreground\"><%= label %></span>\n            </div>\n          <% end %>\n        </div>\n        <% card.with_footer do %>\n          <div role=\"status\" class=\"flex min-w-0 flex-1 flex-col gap-1\">\n            <dl class=\"flex min-w-0 flex-wrap gap-x-6 gap-y-1\">\n              <div class=\"flex min-w-0 gap-2\">\n                <dt class=\"text-muted-foreground\">Type</dt>\n                <dd class=\"truncate font-mono\"><%= resolved %></dd>\n              </div>\n              <div class=\"flex gap-2\">\n                <dt class=\"text-muted-foreground\">Family</dt>\n                <dd class=\"font-mono\"><%= family %></dd>\n              </div>\n            </dl>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-4\">\n    <h2 class=\"<%= heading %>\">Dotfiles and build names</h2>\n    <div class=\"@container mx-auto w-full max-w-lg\">\n      <ul aria-label=\"Repository files\" class=\"grid gap-x-6 gap-y-3 @md:grid-cols-2\">\n        <% repo_files.each do |name| %>\n          <li class=\"flex min-w-0 items-center gap-3\">\n            <%= reui_file_type(type: file_type.get_file_type(name), decorative: true) %>\n            <span class=\"truncate text-sm\" title=\"<%= name %>\"><%= name %></span>\n          </li>\n        <% end %>\n      </ul>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "reui_file_type",
+      "options": [
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "default": false,
+          "description": "Hides the icon from a screen reader, for one written beside its name."
+        },
+        {
+          "name": "glyph",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the family glyph instead of the label."
+        },
+        {
+          "name": "label",
+          "type": null,
+          "description": "Replaces the extension label (a version tag); false or an empty string hides it."
+        },
+        {
+          "name": "label_class",
+          "type": "string",
+          "description": "Classes for the label band, merged last."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The accessible name, replacing \"PDF file\"."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "description": "An extension (\"pdf\"), a family (\"image\") or \"empty\"; anything else is a neutral page."
+        }
+      ],
+      "styles": [
+        {
+          "name": "color",
+          "type": "symbol",
+          "variants": [
+            "neutral",
+            "yellow",
+            "amber",
+            "blue",
+            "cyan",
+            "emerald",
+            "fuchsia",
+            "green",
+            "indigo",
+            "orange",
+            "pink",
+            "purple",
+            "red",
+            "rose",
+            "sky",
+            "teal",
+            "violet",
+            "mono"
+          ],
+          "default": "dynamic",
+          "description": "The page's colour tone; the type's own by default, :mono under variant: :mono."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "mini",
+            "xs",
+            "sm",
+            "default",
+            "lg",
+            "xl"
+          ],
+          "default": "default",
+          "description": "mini 18px, xs 24, sm 32, default 40, lg 48 or xl 56."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "outline",
+            "solid",
+            "light",
+            "mono"
+          ],
+          "default": "outline",
+          "description": "outline (a bare page), solid (a filled page), light (a tinted page) or mono (the theme's grey)."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "type: is an extension (\"pdf\"), a family (\"image\", \"folder\") or \"empty\"; resolve a file name, path, URL or MIME type first with Community::ReuiFileType::Component.get_file_type(value).",
+        "Beside the file's name write the icon with decorative: true (the name is already read); alone it is one picture named \"PDF file\".",
+        "A type's colour is the original's brand or family colour; color: takes another tone (:red, :blue, :neutral...) and variant: :mono draws every type in the theme's grey."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/reui_file_type/component.html.erb",
+      "target": "app/components/community/reui_file_type/component.html.erb"
+    },
+    {
+      "path": "app/components/community/reui_file_type/component.rb",
+      "target": "app/components/community/reui_file_type/component.rb"
+    },
+    {
+      "path": "app/components/community/reui_file_type/preview.rb",
+      "target": "app/components/community/reui_file_type/preview.rb"
+    },
+    {
+      "path": "app/components/community/reui_file_type/style.rb",
+      "target": "app/components/community/reui_file_type/style.rb"
+    },
+    {
+      "path": "app/components/community/reui_file_type/types.rb",
+      "target": "app/components/community/reui_file_type/types.rb"
+    }
+  ],
+  "docs": "reui_file_type(type: \"pdf\") draws a page with a folded corner in the format's own colour (PDF orange, Word blue, Excel green, the language colours for code, neutral grey for archives, text, data and config) and the extension on a label band. type: is an extension (\"pdf\" or \".docx\", case ignored), a family (\"image\", \"folder\", \"archive\": a glyph in its family colour, no label), \"empty\" (a blank page) or any other string (a neutral page labelled with it). variant: is :outline (default), :solid, :light or :mono (every type in the theme's grey), and size: is :mini (18px, for a table row), :xs, :sm, :default (40px), :lg or :xl; the label, glyph and stroke are measured in container units, so a size class such as class: \"size-20\" resizes them with the box. label: replaces the extension text (a version tag; false hides it), glyph: true shows the family glyph instead of the label, label_class: styles the band, color: takes another tone (:red, :blue, :green, :violet, :neutral and the rest of Community::ReuiFileType::Types::TONES), and a block is an icon drawn on the page in place of the glyph and the label (a lock on a protected file). The icon is one picture named by its type (\"PDF file\", \"Folder\", \"V3, DOCX file\"); written beside the file's name it takes decorative: true and is hidden from a screen reader, and name: gives another name.\nTo find the type of a file name, path, URL, bare extension or MIME type, call Community::ReuiFileType::Component.get_file_type(\"Q3 report.xlsx\"), which returns \"xlsx\" (\"photos/a.HEIC\" is \"heic\", \"video/quicktime\" is \"mov\", \"assets/\" is \"folder\", \".env.local\" is \"env\", \"Dockerfile\" is \"dockerfile\", a name with no known type \"empty\", an unknown extension as it is), and Community::ReuiFileType::Component.get_file_type_category(type) for the family (:spreadsheet, :folder, :file for an unknown extension), to group or filter a file list. FILE_TYPE_CATEGORIES lists the families and FILE_TYPE_EXTENSION_NAMES the 171 known extensions. A folder's name is not a file name: pass type: \"folder\" for it. The tables are Ruby (Community::ReuiFileType::Types), so a host resolves on the server and renders the finished icon; the page, label and glyph carry no script."
+}

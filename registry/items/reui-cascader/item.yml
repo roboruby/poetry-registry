@@ -1,0 +1,69 @@
+name: reui-cascader
+type: registry:component
+title: Cascader
+description: A picker over a tree of options, opened from an outline trigger into a searchable panel that walks one level at a time or shows the whole tree, choosing one leaf, many, or a branch with its subtree, with levels a url loads on demand.
+docs: >-
+  reui_cascader(items: [...], placeholder:, trigger_label:) renders the
+  trigger and the panel. A node is { value:, label:, icon: (a Lucide name or
+  markup), description:, children:, disabled:, count:, keywords:,
+  has_children: }. To arrange the parts, write the block: |cascader|
+  cascader.trigger(show_icon:, class:) holding cascader.selection(placeholder:,
+  display: :path | :leaf | :count | :list, max_segments:, strategy:, count:),
+  then cascader.popup(class: "w-80") holding cascader.panel, and in it
+  cascader.nav { cascader.input(show_back:) }, cascader.breadcrumb,
+  cascader.empty, cascader.list { cascader.rows } and cascader.status;
+  cascader.group, cascader.label and cascader.separator compose rows of
+  your own. cascader.rows { |node| ... } replaces each row's label with
+  the block's markup. Options: value: (an array with multiple: true), name:
+  (hidden inputs, name[] when multiple), multiple:, max:, cascade: (with
+  selectable: :any a branch carries its subtree; partly chosen branches read
+  data-state="partial"), selectable: :leaf | :any | a callable, mode: :drill
+  | :tree (add-ons add theirs with Component.register_mode), expanded:,
+  path: (the starting level), search_scope: :level | :deep | :global,
+  indicator: false (no check and no gutter), close_on_select:,
+  reveal_selected:, disabled:. Seams for composing items - inline: true
+  renders the panel in place, open, with no trigger or popover; a person's
+  choice dispatches community--reui-cascader:change with { value, path,
+  reason, node } (path the values from the top to the node, reason select,
+  deselect or clear); opening or leaving a level dispatches
+  community--reui-cascader:navigate with { path, reason } (drill, back,
+  breadcrumb); a tree branch dispatches community--reui-cascader:expand
+  with { expanded, value, open }; anything written after cascader.list
+  renders between the rows and the status, and an element there marked
+  data-reui-cascader-footer takes focus on ArrowDown past the last row;
+  cascader.rows renders every row and can be replaced by any renderer of
+  the same rows; rows carry data-value, data-parent, data-depth,
+  data-branch, data-selectable, data-disabled, data-highlighted and
+  data-state (selected, partial, unselected). The controller (targets
+  display and fields on the root) finds the panel by its id and listens
+  there, as Poetry's popover moves it while open. A button with command:
+  "--clear" and commandfor: the cascader's id empties the choice. url:
+  loads a level on demand: a GET with ?parent=<value> (none for the top
+  level) and &cursor=, answered with reui_cascader(level: params[:parent],
+  items: children, cursor:, next_cursor:) and the same options; a branch
+  marked has_children: is fetched before it opens, its chevron spinning,
+  and next_cursor: adds a Load more row. Words are
+  t("community.reui_cascader.<key>"). Includes a Stimulus controller at
+  app/javascript/controllers/community/reui_cascader_controller.js.
+demoDependencies:
+  - reui-badge
+css: |
+  /* Adapted from ReUI's cascader (MIT, Copyright (c) 2025 Keenthemes Inc),
+     https://github.com/keenthemes/reui. A tree row is indented 16px for
+     each level below the top, from its depth. */
+  [data-slot="reui-cascader-item"][data-depth="1"] { --reui-cascader-indent: 16px; }
+  [data-slot="reui-cascader-item"][data-depth="2"] { --reui-cascader-indent: 32px; }
+  [data-slot="reui-cascader-item"][data-depth="3"] { --reui-cascader-indent: 48px; }
+  [data-slot="reui-cascader-item"][data-depth="4"] { --reui-cascader-indent: 64px; }
+  [data-slot="reui-cascader-item"][data-depth="5"] { --reui-cascader-indent: 80px; }
+  [data-slot="reui-cascader-item"][data-depth="6"] { --reui-cascader-indent: 96px; }
+  [data-slot="reui-cascader-item"][data-depth="7"] { --reui-cascader-indent: 112px; }
+  [data-slot="reui-cascader-item"][data-depth="8"] { --reui-cascader-indent: 128px; }
+source:
+  registry: "@reui"
+  item: cascader
+  url: https://reui.io/r/styles/radix-vega/cascader.json
+  sha256: d37b99b9f52b98019a11e3d251eb1f5694a41f680637a9eb00290cc6485f99b2
+  repository: keenthemes/reui
+  license: MIT
+  copyright: Copyright (c) 2025 Keenthemes Inc
