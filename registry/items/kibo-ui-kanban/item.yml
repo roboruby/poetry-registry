@@ -1,0 +1,40 @@
+name: kibo-ui-kanban
+type: registry:component
+title: Kanban
+description: A kanban board of columns, each a muted panel of cards a person drags into a new order or onto another column, by pointer or keyboard.
+docs: >-
+  kibo_ui_kanban(columns: [{ id: "planned", name: "Planned" }, ...], data:
+  [{ id: "1", name: "Write the changelog", column: "planned" }, ...], class:
+  "h-[26rem]") renders every column and card on the server, each card under
+  the column its column: names, in the order given; give the board a height
+  for its columns to scroll. Any other keys in the hashes ride along to two
+  blocks: kanban.with_header { |column| ... } draws a column's header (its
+  name without one) and kanban.with_card { |item| ... } a card's content (its
+  name in medium type without one); each card is Poetry's Card. A column is
+  at least --kibo-ui-kanban-column-min wide (12rem) and the board scrolls
+  sideways past that. Drag a card 5px and it lifts: a faded copy shows where
+  it will land, above or below the card nearest the lifted copy or at the end
+  of a column, and letting go drops it there; Escape puts it back. By
+  keyboard, Space or Enter lifts the focused card, the arrow keys move it
+  within its column or to the next, Space, Enter or Tab drops it and Escape
+  puts it back, each step announced politely. The board dispatches
+  community--kibo-ui-kanban:dragstart, :dragover, :dragend and :dragcancel
+  with { active, over } (card or column ids), and :change with { data },
+  every card as { id, column } column by column in order, after a drop that
+  changed the order; it posts nothing, so keep the move from :change.
+  column_class: and card_class: restyle the columns and the cards; label:
+  names the board ("Kanban board"). The Stimulus controller is
+  app/javascript/controllers/community/kibo_ui_kanban_controller.js, over
+  poetry-motion's useDrag.
+css: |
+  [data-slot="kibo-ui-kanban"][data-dragging] * {
+    cursor: grabbing;
+  }
+source:
+  registry: "@kibo-ui"
+  item: kanban
+  url: https://www.kibo-ui.com/r/kanban.json
+  sha256: 91362e12bece181864db090eda388117d29dc024ea0f9beda8ea425797309737
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks

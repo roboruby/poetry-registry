@@ -1,0 +1,28 @@
+<%# The original's two examples: three dialogs opened from a "Show me" button, and the same three with clickable, where a click on a panel behind goes back to it. Each stack opens over the whole window; the page at rest shows the two buttons. %>
+<% panels = lambda do |stack|
+     stack.with_panel(title: "I'm the first dialog", description: "With a fancy description") do
+       stack.next_button
+     end
+     stack.with_panel(title: "I'm the second dialog", description: "With a fancy description") do
+       safe_join([ stack.previous_button, stack.next_button ])
+     end
+     stack.with_panel(title: "I'm the third dialog", description: "With a fancy description") do
+       stack.previous_button
+     end
+   end %>
+<div class="flex w-full min-w-0 flex-wrap items-center justify-center gap-8 py-10">
+  <div class="flex flex-col items-center gap-2">
+    <p class="text-sm text-muted-foreground">Default</p>
+    <%= kibo_ui_dialog_stack(id: "kibo-ui-dialog-stack-default") do |stack| %>
+      <% stack.with_trigger(variant: :outline) { "Show me" } %>
+      <% panels.call(stack) %>
+    <% end %>
+  </div>
+  <div class="flex flex-col items-center gap-2">
+    <p class="text-sm text-muted-foreground">Clickable</p>
+    <%= kibo_ui_dialog_stack(clickable: true, id: "kibo-ui-dialog-stack-clickable") do |stack| %>
+      <% stack.with_trigger(variant: :outline) { "Show me, clickable" } %>
+      <% panels.call(stack) %>
+    <% end %>
+  </div>
+</div>

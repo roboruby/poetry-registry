@@ -1,0 +1,110 @@
+{
+  "name": "kibo-ui-marquee",
+  "type": "registry:component",
+  "title": "Marquee",
+  "description": "A row of items that scrolls sideways without end, faded into the page at both edges, holding still under the pointer.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "meta": {
+    "community": true,
+    "version": "4becb381fbbd",
+    "javascript": "none",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "marquee",
+      "url": "https://www.kibo-ui.com/r/marquee.json",
+      "sha256": "e390f61834414136efa002a39c61d72e945571d3161ed711f52122c4d63fbb4b",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/kibo-ui-marquee.webp",
+      "width": 1344,
+      "height": 696
+    },
+    "demo": "<% ids = [12, 47, 33, 5, 68, 25, 52, 15, 60, 8] %>\n<div class=\"flex w-full min-w-0 flex-col gap-10 bg-background\">\n  <%= kibo_ui_marquee(label: \"People\") do |marquee| %>\n    <% ids.each_with_index do |id, index| %>\n      <% marquee.with_item do %>\n        <%= image_tag(\"https://i.pravatar.cc/128?img=#{id}\", alt: \"Placeholder #{index}\", width: 128, height: 128, class: \"size-32 overflow-hidden rounded-full\") %>\n      <% end %>\n    <% end %>\n  <% end %>\n\n  <%= kibo_ui_marquee(fade: false, pause_on_hover: false, direction: :right, duration: 10, label: \"People, no fade\") do |marquee| %>\n    <% ids.first(6).each_with_index do |id, index| %>\n      <% marquee.with_item do %>\n        <%= image_tag(\"https://i.pravatar.cc/64?img=#{id}\", alt: \"Placeholder #{index}\", width: 64, height: 64, class: \"size-16 overflow-hidden rounded-full\") %>\n      <% end %>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "kibo_ui_marquee",
+      "options": [
+        {
+          "name": "direction",
+          "type": "symbol",
+          "variants": [
+            "left",
+            "right"
+          ],
+          "default": "left",
+          "description": "Which way the items travel: left or right."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "default": 29,
+          "description": "Seconds for one copy to travel its own length (1 to 600)."
+        },
+        {
+          "name": "fade",
+          "type": "boolean",
+          "default": true,
+          "description": "Draws the 96px fades into the page's background at both ends."
+        },
+        {
+          "name": "item_class",
+          "type": "string",
+          "description": "Classes added to every item's wrapper (the original's MarqueeItem className)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The region's accessible name, such as \"Our community\"."
+        },
+        {
+          "name": "pause_on_hover",
+          "type": "boolean",
+          "default": true,
+          "description": "Holds the loop still while the pointer is over it."
+        },
+        {
+          "name": "repeat",
+          "type": "integer",
+          "default": 4,
+          "description": "How many copies make the loop (2 to 6)."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One thing that scrolls: an image, a logo or text, in order."
+        }
+      ],
+      "agent_rules": [
+        "Each with_item is one thing that scrolls (an image, a logo, a word); the marquee repeats the items, so they carry no ids and no controls a reader needs (the copies are aria-hidden and inert).",
+        "Give label: so the region has a name; keep the pause control, a loop this long needs one.",
+        "duration: is seconds per copy: the copy's width in pixels divided by the speed you want in pixels a second."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_marquee/component.rb",
+      "target": "app/components/community/kibo_ui_marquee/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_marquee/preview.rb",
+      "target": "app/components/community/kibo_ui_marquee/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_marquee/style.rb",
+      "target": "app/components/community/kibo_ui_marquee/style.rb"
+    }
+  ],
+  "docs": "Fill it with items: kibo_ui_marquee(label: \"Our community\") { |marquee| marquee.with_item { ... } }, once per thing that scrolls. fade: (true) draws the 96px edge fades from the page's background, pause_on_hover: (true) holds the loop under the pointer, direction: is :left (the default) or :right, and item_class: adds classes to every item's wrapper (items sit 8px in on each side, so 16px apart). duration: is the seconds one copy takes to travel its own length (29, which is the original's 50px a second for ten 128px items 16px apart): divide the copy's width in pixels by the speed you want. repeat: sets how many copies make the loop (4, from 2 to 6), enough for a copy of a few hundred pixels on a wide screen. It composes poetry_marquee (poetry-motion): the loop is CSS, the copies after the first are aria-hidden and inert, focus inside and the pause control under the loop hold it still, and reduced motion stops it with the first copy showing. The loop always runs forever; the original's loop={1} (run once) is left out."
+}

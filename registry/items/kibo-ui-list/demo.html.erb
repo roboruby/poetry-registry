@@ -1,0 +1,46 @@
+<%# The original's top example with its random sample data fixed: three
+    groups with their dot colours (the original's hex, set as each group's
+    colour variable so a dot follows its row), fifteen features with an
+    owner's avatar. Drag a row onto another group, or focus it and press
+    Space, then the arrow keys. %>
+<%
+  owners = [
+    { name: "Lena Hartmann", image: "https://i.pravatar.cc/80?img=47" },
+    { name: "Marcus Bell", image: "https://i.pravatar.cc/80?img=12" },
+    { name: "Priya Raman", image: "https://i.pravatar.cc/80?img=32" },
+    { name: "Tomás Ortega", image: "https://i.pravatar.cc/80?img=68" }
+  ]
+  groups = [
+    { id: "planned", name: "Planned", color: "[--kibo-ui-list-color:#6B7280]" },
+    { id: "in-progress", name: "In Progress", color: "[--kibo-ui-list-color:#F59E0B]" },
+    { id: "done", name: "Done", color: "[--kibo-ui-list-color:#10B981]" }
+  ]
+  features = [
+    [ "Evolve dynamic metrics", "planned", 0 ],
+    [ "Brand smart functionalities", "planned", 0 ],
+    [ "Streamline synergistic lifetime value", "planned", 2 ],
+    [ "Facilitate cutting-edge partnerships", "planned", 1 ],
+    [ "Repurpose ubiquitous niches", "planned", 3 ],
+    [ "Scale viral blockchains", "planned", 1 ],
+    [ "Leverage world-class lifetime value", "in-progress", 3 ],
+    [ "Disintermediate B2B relationships", "in-progress", 0 ],
+    [ "Monetize cross-platform convergence", "in-progress", 3 ],
+    [ "Synthesize robust functionalities", "in-progress", 2 ],
+    [ "Exploit dynamic applications", "in-progress", 1 ],
+    [ "Cultivate global content", "done", 2 ],
+    [ "Evolve bleeding-edge solutions", "done", 0 ],
+    [ "Productize 24/7 channels", "done", 2 ],
+    [ "Transform innovative architectures", "done", 3 ]
+  ].each_with_index.map do |(name, group, owner), index|
+    { id: "feature-#{index + 1}", name: name, group: group, owner: owners[owner] }
+  end
+%>
+<div class="w-full min-w-0">
+  <%= kibo_ui_list(id: "kibo-ui-list-demo", groups: groups, data: features) do |list| %>
+    <% list.with_item do |feature| %>
+      <div class="h-2 w-2 shrink-0 rounded-full bg-[var(--kibo-ui-list-color)]"></div>
+      <p class="m-0 min-w-0 flex-1 text-sm font-medium"><%= feature[:name] %></p>
+      <%= poetry_avatar(src: feature[:owner][:image], label: feature[:owner][:name], class: "size-4 shrink-0") { feature[:owner][:name][0, 2] } %>
+    <% end %>
+  <% end %>
+</div>

@@ -1444,6 +1444,19 @@ Settled by n10-kibo-ui-00 (announcement, code-block, rating) against the running
 - shadcn's `Field` inside a `FieldLabel` (choicebox): Poetry's RadioGroup `variant: :card` is the same card, but it centres the radio and its description takes the label's medium weight. Set `align-items: flex-start` on `radio-group-card` and `font-weight: var(--font-weight-normal)` on `radio-group-card-description` in the item's css (the variable, since Lightning CSS drops a declaration equal to its initial value).
 - Brand marks from an npm package: take the license from the repository's LICENSE file; the payment-icons package says MIT in package.json and Apache-2.0 in its repository.
 - traps.md (item.yml): a top-level key written twice (`docs:`, `css:`) passes every step, because YAML keeps the last silently. Read item.yml back once before the last proof.
+- tiptap (editor): load the engine from esm.sh with `?deps=` pinning every tiptap and ProseMirror package (`%{package}@%{version}`), not jsDelivr's `+esm`: jsDelivr freezes each package's dependency versions at build, and tiptap 3's graph there loads four prosemirror-model copies whatever is pinned. Copy `kibo-ui-editor` (the server renders the JSON document with Kibo's node classes; the engine mounts on the same element).
+- Poetry refuses `content` as an option name (it is a rendering method): a document option is `value:` (kibo-ui-editor).
+- `port_start` copies the registry's lowercase title and its description ("marquee", "glimpse", "dialog-stack"); every landed Kibo port writes a sentence-case title ("Code block", "Image crop") and its own one-sentence description.
+- Copy list, by kind:
+  - sortable drag with a lifted copy and a ghost: `kibo-ui-kanban` (poetry-motion's `useDrag`, the item's own 5px threshold, closest-centre landing, the sortable keyboard path and announcements); drag between groups on one axis: `kibo-ui-list`;
+  - a timeline drawn in Ruby from dates with move-and-resize drag and Poetry's ContextMenu: `kibo-ui-gantt`;
+  - a file surface over Poetry's outline Button with react-dropzone's checks and messages: `kibo-ui-dropzone` (the real input sits beside the button, so `class:` is the wrapper's and `surface_class:` the button's);
+  - a pointer-and-key geometry engine of the item's own (crop box, handles, canvas output): `kibo-ui-image-crop`;
+  - a native modal dialog that flies an image to the window: `kibo-ui-image-zoom`; a stack of panels in a native dialog: `kibo-ui-dialog-stack`;
+  - a hover card over Poetry's HoverCard with a server-side page-metadata fetch: `kibo-ui-glimpse`;
+  - Kibo's marquee over `poetry_marquee`: `kibo-ui-marquee`. poetry_marquee stretches each copy and spaces items with its own gap; the motion stylesheet is unlayered, so the item's css that zeroes that gap sits outside `@layer base`.
+- Poetry gaps met: poetry-motion's `useDrag` has no activation distance and writes the translate from the first pixel (kanban, list, gantt keep their own threshold); Command always renders its input row (a menu driven from another field hides it); Popover's theme content is `grid gap-4` (stacked menu rows pass `gap-0`); ContextMenu has no as-child trigger (a sticky surface makes its wrapper sticky); poetry_marquee takes seconds per copy, not pixels per second, and has no run-once.
+- The running page can show a part broken by the original's own portal (the image-zoom unzoom button is 0 x 0 on kibo-ui.com because the zoom library portals the dialog outside the wrapper that styles it): port the source's intent and say so.
 - **Copy:**
   - a compound over one primitive (status, pill, the badge in tags): `kibo-ui-announcement`;
   - a control with a value, change events, a form field and page controls (theme-switcher, mini-calendar, relative-time, color-picker): `kibo-ui-rating`;

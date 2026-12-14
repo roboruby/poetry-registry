@@ -1,0 +1,23 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= trigger %>
+  <%= element_tag(:dialog, **dialog_attributes) do %>
+    <%= element_tag(:div, **element_attributes(:body)) do %>
+      <% panel_list.each_with_index do |panel, position| %>
+        <%= element_tag(:div, **panel_attributes(position, panel[:attributes])) do %>
+          <%= element_tag(:div, **body_attributes(position)) do %>
+            <%= element_tag(:div, **element_attributes(:header)) do %>
+              <%= element_tag(:h2, panel[:title], **element_attributes(:title, { "id" => title_id(position), "tabindex" => "-1" })) %>
+              <% if panel[:description].present? %>
+                <%= element_tag(:p, panel[:description], **element_attributes(:description)) %>
+              <% end %>
+            <% end %>
+            <% footer = footer_for(panel, position) %>
+            <% if footer.present? %>
+              <%= element_tag(:div, footer, **element_attributes(:footer)) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

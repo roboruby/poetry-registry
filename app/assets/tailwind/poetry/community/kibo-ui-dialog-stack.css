@@ -1,0 +1,44 @@
+/* kibo-ui-dialog-stack - installed by bin/rails g poetry:add */
+/* Adapted from Kibo UI's dialog-stack (MIT, Copyright (c) 2023 Present
+   shadcnblocks), https://github.com/shadcnblocks/kibo. A panel in front is
+   in the flow; the others lie over it from the top. The controller writes
+   each panel's distance from the active one, and its depth (the distance
+   without its sign): a panel behind steps up by the distance, every panel
+   is 10px narrower per step, and the deeper ones stack lower. Panels after
+   the active one are clear. */
+[data-slot="kibo-ui-dialog-stack-panel"] {
+  position: absolute;
+  top: 0;
+  width: calc(100% - var(--community-kibo-ui-dialog-stack-depth, 0) * 10px);
+  z-index: calc(50 - var(--community-kibo-ui-dialog-stack-depth, 0));
+  transform: translateY(calc(var(--community-kibo-ui-dialog-stack-distance, 0) * var(--community-kibo-ui-dialog-stack-offset, 10px)));
+}
+[data-slot="kibo-ui-dialog-stack-panel"][data-position="active"] {
+  position: relative;
+}
+[data-slot="kibo-ui-dialog-stack-panel"][data-position="after"] {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-clickable] > dialog [data-slot="kibo-ui-dialog-stack-panel"][data-position="before"] {
+  cursor: pointer;
+}
+[data-slot="kibo-ui-dialog-stack-panel-body"][inert] {
+  opacity: 0;
+  user-select: none;
+}
+@keyframes community-kibo-ui-dialog-stack-fade {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="kibo-ui-dialog-stack-dialog"]::backdrop {
+    animation: community-kibo-ui-dialog-stack-fade 150ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="kibo-ui-dialog-stack-panel"],
+  [data-slot="kibo-ui-dialog-stack-panel-body"] {
+    transition: none;
+  }
+}
+

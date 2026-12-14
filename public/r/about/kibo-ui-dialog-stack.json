@@ -1,0 +1,114 @@
+{
+  "name": "kibo-ui-dialog-stack",
+  "type": "registry:component",
+  "title": "Dialog stack",
+  "description": "Composable stacked dialogs, useful for creating a wizard, nested form or multi-step process. It provides a consistent layout and styling for each dialog, and includes navigation component.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f8be59d68440",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "dialog-stack",
+      "url": "https://www.kibo-ui.com/r/dialog-stack.json",
+      "sha256": "3884a33f9b44d10c838d6706909d1ec3c132d6b31097244768f543d42d44f3c4",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-dialog-stack.webp",
+      "width": 1344,
+      "height": 384
+    },
+    "demo": "<%# The original's two examples: three dialogs opened from a \"Show me\" button, and the same three with clickable, where a click on a panel behind goes back to it. Each stack opens over the whole window; the page at rest shows the two buttons. %>\n<% panels = lambda do |stack|\n     stack.with_panel(title: \"I'm the first dialog\", description: \"With a fancy description\") do\n       stack.next_button\n     end\n     stack.with_panel(title: \"I'm the second dialog\", description: \"With a fancy description\") do\n       safe_join([ stack.previous_button, stack.next_button ])\n     end\n     stack.with_panel(title: \"I'm the third dialog\", description: \"With a fancy description\") do\n       stack.previous_button\n     end\n   end %>\n<div class=\"flex w-full min-w-0 flex-wrap items-center justify-center gap-8 py-10\">\n  <div class=\"flex flex-col items-center gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Default</p>\n    <%= kibo_ui_dialog_stack(id: \"kibo-ui-dialog-stack-default\") do |stack| %>\n      <% stack.with_trigger(variant: :outline) { \"Show me\" } %>\n      <% panels.call(stack) %>\n    <% end %>\n  </div>\n  <div class=\"flex flex-col items-center gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Clickable</p>\n    <%= kibo_ui_dialog_stack(clickable: true, id: \"kibo-ui-dialog-stack-clickable\") do |stack| %>\n      <% stack.with_trigger(variant: :outline) { \"Show me, clickable\" } %>\n      <% panels.call(stack) %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "kibo_ui_dialog_stack",
+      "options": [
+        {
+          "name": "clickable",
+          "type": "boolean",
+          "default": false,
+          "description": "A click on a panel behind the active one goes back to it."
+        },
+        {
+          "name": "index",
+          "type": "integer",
+          "default": 0,
+          "description": "The panel that shows in full, counting from 0."
+        },
+        {
+          "name": "offset",
+          "type": "integer",
+          "default": 10,
+          "description": "How far each panel behind sits above the one in front, in pixels."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens the stack when the page arrives, and follows a render that changes it."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "trigger",
+          "many": false,
+          "description": "The control that opens the stack: a Button (keywords are Button props), wired for you.",
+          "component": "poetry/ui/button",
+          "setter_args": {
+            "trigger": 0
+          },
+          "yieldless": [
+            "trigger"
+          ]
+        },
+        {
+          "name": "panels",
+          "many": true,
+          "description": "One dialog: title: (its heading and the dialog's name while it shows), description: (muted copy under it); the block is its footer.",
+          "setter_args": {
+            "panel": 0
+          },
+          "yieldless": [
+            "panel"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "with_trigger takes Button props and opens the stack; with_panel(title:, description:) is one dialog, in order, and its block is the footer.",
+        "In a panel's footer put stack.previous_button and stack.next_button (the first panel has no previous, the last no next); both take the words as text and Button props as keywords.",
+        "open: opens the stack when the page arrives, index: names the panel that shows, clickable: lets a click on a panel behind go back to it, offset: is each step's height in pixels.",
+        "Listen for community--kibo-ui-dialog-stack:change (detail { open, index }) to act on a person's move."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_dialog_stack/component.html.erb",
+      "target": "app/components/community/kibo_ui_dialog_stack/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_dialog_stack/component.rb",
+      "target": "app/components/community/kibo_ui_dialog_stack/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_dialog_stack/preview.rb",
+      "target": "app/components/community/kibo_ui_dialog_stack/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_dialog_stack/style.rb",
+      "target": "app/components/community/kibo_ui_dialog_stack/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_dialog_stack_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_dialog_stack_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_dialog_stack(clickable: true) renders a trigger and a stack of dialogs in one native modal. with_trigger(variant: :outline) { \"Show me\" } is a Button that opens it. Each with_panel(title:, description:) is one dialog, in order, and its block is the footer: put stack.previous_button and stack.next_button in it (the block's argument is the component; the first panel has no previous and the last no next, and both take the words as text and Button props as keywords). The panel in front shows in full, at most 32rem wide; the panels before it sit behind it, each offset: pixels (10) higher and 10px narrower with their words hidden, and the ones after it wait hidden. With clickable: a click on a panel behind goes back to it. open: opens the stack when the page arrives, index: names the panel that shows. Escape, a click on the dimmed window and the browser's own close all close it and return focus to the trigger; the dialog is named by the active panel's title, which takes focus when the stack opens and when a panel takes over. A person's move updates data-community--kibo-ui-dialog-stack-open-value and -index-value and dispatches community--kibo-ui-dialog-stack:change with detail { open, index }; a value set by a script dispatches nothing. Includes a Stimulus controller at app/javascript/controllers/community/kibo_ui_dialog_stack_controller.js."
+}

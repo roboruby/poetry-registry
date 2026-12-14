@@ -1,0 +1,88 @@
+{
+  "name": "kibo-ui-image-zoom",
+  "type": "registry:component",
+  "title": "Image zoom",
+  "description": "An image a person clicks to zoom, flying from its place to fill the window over a blurred backdrop and back on a click, Escape or a turn of the wheel.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d9bdf10acb48",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "image-zoom",
+      "url": "https://www.kibo-ui.com/r/image-zoom.json",
+      "sha256": "be4da6efa81d6fbc53282011562a9ff147e8d5b4334a4bc3288614d5fa605f95",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-image-zoom.webp",
+      "width": 1344,
+      "height": 2024
+    },
+    "demo": "<%# The original's examples in its page order: the default zoom, a black\n    backdrop passed in, and a 100px margin round the zoomed image. Each is\n    the same 1200 by 800 photo shown 384px wide, as the original's\n    placeholder is. %>\n<% photo = \"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=800&fit=crop\" %>\n<% examples = [\n     [ \"Default\", { id: \"kibo-ui-image-zoom-default\" } ],\n     [ \"Custom backdrop\", { id: \"kibo-ui-image-zoom-backdrop\", backdrop_class: \"bg-black/80\" } ],\n     [ \"Custom margin\", { id: \"kibo-ui-image-zoom-margin\", zoom_margin: 100 } ]\n   ] %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-96 flex-col items-center gap-8 py-6\">\n  <% examples.each do |title, options| %>\n    <div class=\"flex w-full min-w-0 flex-col items-center gap-2\">\n      <p class=\"text-sm text-muted-foreground\"><%= title %></p>\n      <%= kibo_ui_image_zoom(**options) do %>\n        <%= image_tag photo, alt: \"Mountain ridge above the clouds\", width: 1200, height: 800, class: \"h-auto w-96\" %>\n      <% end %>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "kibo_ui_image_zoom",
+      "options": [
+        {
+          "name": "backdrop_class",
+          "type": "string",
+          "description": "Classes for the backdrop behind the zoomed image, such as bg-black/80; they replace the default colour or blur where they conflict."
+        },
+        {
+          "name": "zoom_margin",
+          "type": "integer",
+          "default": 0,
+          "description": "The pixels kept clear round the zoomed image at the window's edges."
+        },
+        {
+          "name": "zoom_src",
+          "type": "string",
+          "description": "A larger file shown once zoomed; the zoomed image then fills the window, less the margin."
+        },
+        {
+          "name": "zoomed",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens zoomed: the controller zooms the image as it connects, with no flight."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The block is the image: an img (image_tag) with its alt; the controller zooms the first img inside.",
+        "The zoomed image is never larger than the picture's own size; pass zoom_src: for a larger file, which then fills the window less zoom_margin:.",
+        "Listen for community--kibo-ui-image-zoom:change (detail { zoomed }) to act on a person's zoom; zoomed: true opens it zoomed when the controller connects.",
+        "backdrop_class: replaces the backdrop's colour or blur, such as bg-black/80."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_image_zoom/component.html.erb",
+      "target": "app/components/community/kibo_ui_image_zoom/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_image_zoom/component.rb",
+      "target": "app/components/community/kibo_ui_image_zoom/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_image_zoom/preview.rb",
+      "target": "app/components/community/kibo_ui_image_zoom/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_image_zoom/style.rb",
+      "target": "app/components/community/kibo_ui_image_zoom/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_image_zoom_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_image_zoom_controller.js"
+    }
+  ],
+  "docs": "Wrap an image in kibo_ui_image_zoom: <%= kibo_ui_image_zoom do %><%= image_tag(url, alt: \"A ridge at dawn\", class: \"h-auto w-96\") %><% end %>. The controller zooms the first img inside once it has loaded: a click on it, or Enter on the zoom button that shows at its top right when it takes focus, opens a modal dialog where a copy of the image flies from its place to the middle of the window, as large as the window allows (less zoom_margin: on every side) and never past the picture's own size, over bg-background/80 with a backdrop blur. A click anywhere, Escape, the round button at the top right or a turn of the mouse wheel flies it back; a vertical swipe of more than 10px does the same on a touch screen. The page does not scroll while zoomed, and focus goes back to where it was. backdrop_class: replaces the backdrop's colour or blur (bg-black/80). zoom_src: shows a larger file once zoomed, which then fills the window less the margin. zoomed: true opens it zoomed as the controller connects. A person's zoom and unzoom update data-community--kibo-ui-image-zoom-zoomed-value and dispatch community--kibo-ui-image-zoom:change with detail { zoomed }; a script that writes the value zooms or unzooms with no event. The flight is a 150ms transform transition, off under reduced motion. Includes a Stimulus controller at app/javascript/controllers/community/kibo_ui_image_zoom_controller.js."
+}

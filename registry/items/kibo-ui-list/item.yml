@@ -1,0 +1,41 @@
+name: kibo-ui-list
+type: registry:component
+title: List
+description: A list of tasks in groups, each a muted panel of rows a person drags into another group, by pointer or keyboard.
+docs: >-
+  kibo_ui_list(groups: [{ id: "planned", name: "Planned", color:
+  "[--kibo-ui-list-color:#6B7280]" }, ...], data: [{ id: "1", name: "Write
+  the changelog", group: "planned" }, ...]) renders every group and row on
+  the server, each row under the group its group: names, in the order
+  given. Any other keys in the hashes ride along to two blocks:
+  list.with_header { |group| ... } draws a group's header content (its dot
+  and name without one) and list.with_item { |item| ... } a row's content
+  (its name in medium type without one). A group's color: is a class that
+  sets --kibo-ui-list-color, which the default dot reads and a row can read
+  with bg-[var(--kibo-ui-list-color)], so a dot follows its row into the
+  group it is dropped in. Drag a row 5px and it follows the pointer up and
+  down while the group it overlaps most darkens; letting go over another
+  group moves it there, placed by its place in data, and anywhere else puts
+  it back; Escape puts it back too. By keyboard, Space or Enter lifts the
+  focused row, ArrowUp and ArrowDown move it to the group above or below,
+  Space, Enter or Tab drops it and Escape puts it back, each step announced
+  politely. The list dispatches community--kibo-ui-list:dragstart,
+  :dragover, :dragend and :dragcancel with { active, over } (row or group
+  ids), and :change with { data }, every row as { id, group } group by
+  group in order, after a drop that moved a row; it posts nothing, so keep
+  the move from :change. group_class: and item_class: restyle the groups
+  and the rows; label: names the list ("List"). The Stimulus controller is
+  app/javascript/controllers/community/kibo_ui_list_controller.js, over
+  poetry-motion's useDrag.
+css: |
+  [data-slot="kibo-ui-list"][data-dragging] * {
+    cursor: grabbing;
+  }
+source:
+  registry: "@kibo-ui"
+  item: list
+  url: https://www.kibo-ui.com/r/list.json
+  sha256: c35130e15fc8d476613e63e46514647340f10cfc38c7c4a31109f4a0fd251745
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks

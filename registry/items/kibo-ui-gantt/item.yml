@@ -1,0 +1,48 @@
+name: kibo-ui-gantt
+type: registry:component
+title: Gantt
+description: A timeline board of dated features, a sidebar of groups and durations beside a scrolling year, quarter or day timeline where each feature is a card that drags and stretches, with markers and a today line.
+docs: >-
+  kibo_ui_gantt(features: [{ id:, name:, start_at:, end_at:, status: { name:,
+  color: }, group:, lane:, owner: { name:, image: } }, ...], markers: [{ id:,
+  date:, label:, class: }, ...], today: Date.current, class: "h-96 border")
+  draws the board on the server: the sidebar (sidebar: false leaves it out)
+  lists the features by group: (in the order given) with a dot in the status
+  colour and the duration in Rails' distance words ("8 months"); the timeline
+  runs from the year before today to the year after, widened to the data,
+  as range: :monthly (years over months, 150px columns), :quarterly or
+  :daily, zoom: (100) scaling the columns. Each feature is Poetry's Card from
+  its start_at: to its end_at: (Dates, Times or ISO strings; a feature
+  without both is left off), its owner's Avatar at the end; features with
+  the same lane: share one row, stacked where they overlap, the sidebar
+  naming the lane. markers: hang a label and a line on their dates, class:
+  tinting both in place of bg-card; show_today: false drops the today line.
+  Give the board a height (class:), it scrolls inside it and opens with
+  today in the middle. The status colours and positions are written as
+  inline styles and written again by the controller, so a content security
+  policy that refuses inline styles still draws them once it runs. The
+  Stimulus controller (app/javascript/controllers/community/kibo_ui_gantt_controller.js,
+  over poetry-motion's useDrag, which poetry:add adds to
+  config/controllers_manifest.json) moves a card with the pointer and
+  stretches it by its edges, snapping to a day (a column when daily); the
+  arrow keys on a focused card move it a day and Shift with an arrow moves
+  its end. It dispatches community--kibo-ui-gantt:move with { id, startAt,
+  endAt } (ISO dates), :select with { id } (a card's click, a sidebar item,
+  which also scrolls to it, or the menu's View), :copy-link and :remove
+  with { id } from the card's right-click menu (Poetry's ContextMenu;
+  menu: false leaves it out; Remove hides the card), :remove-marker with
+  { id } from a marker's menu, :add with { date } from the add button in
+  the hovered column (add_item: false) and :create-marker with { date }
+  from the trigger over the header (create_marker: false). read_only: true
+  leaves out moving, the menus, the add button and the trigger. The words
+  (Issues, Duration, Today, the menu rows, the quarter and month titles,
+  the board's name) are under community.kibo_ui_gantt; the durations under
+  datetime.distance_in_words.
+source:
+  registry: "@kibo-ui"
+  item: gantt
+  url: https://www.kibo-ui.com/r/gantt.json
+  sha256: 34a1bfe1abfb8423b00e53fd1a9cfeb2c4504d4013e9a90200e4a735c87a7cb5
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks

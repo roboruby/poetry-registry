@@ -1,0 +1,57 @@
+<%# The original's top example with its random sample data fixed: three
+    columns with their dot colours (the original's hex, passed in), fifteen
+    features with an owner's avatar and a date range formatted in Ruby. Drag
+    a card within its column or onto another, or focus it and press Space,
+    then the arrow keys. %>
+<%
+  owners = [
+    { name: "Lena Hartmann", image: "https://i.pravatar.cc/80?img=47" },
+    { name: "Marcus Bell", image: "https://i.pravatar.cc/80?img=12" },
+    { name: "Priya Raman", image: "https://i.pravatar.cc/80?img=32" },
+    { name: "Tomás Ortega", image: "https://i.pravatar.cc/80?img=68" }
+  ]
+  columns = [
+    { id: "planned", name: "Planned", color: "bg-[#6B7280]" },
+    { id: "in-progress", name: "In Progress", color: "bg-[#F59E0B]" },
+    { id: "done", name: "Done", color: "bg-[#10B981]" }
+  ]
+  features = [
+    [ "Evolve dynamic metrics", "planned", "2026-07-27", "2027-01-14", 0 ],
+    [ "Brand smart functionalities", "planned", "2026-11-13", "2027-03-12", 0 ],
+    [ "Streamline synergistic lifetime value", "planned", "2026-08-18", "2027-03-03", 2 ],
+    [ "Facilitate cutting-edge partnerships", "planned", "2026-09-12", "2027-02-08", 1 ],
+    [ "Repurpose ubiquitous niches", "planned", "2026-10-04", "2027-05-21", 3 ],
+    [ "Scale viral blockchains", "planned", "2026-10-06", "2027-04-16", 1 ],
+    [ "Leverage world-class lifetime value", "in-progress", "2026-12-08", "2027-02-11", 3 ],
+    [ "Disintermediate B2B relationships", "in-progress", "2026-06-17", "2027-06-11", 0 ],
+    [ "Monetize cross-platform convergence", "in-progress", "2026-09-03", "2027-04-16", 3 ],
+    [ "Synthesize robust functionalities", "in-progress", "2026-08-01", "2027-03-10", 2 ],
+    [ "Exploit dynamic applications", "in-progress", "2026-12-11", "2027-06-10", 1 ],
+    [ "Cultivate global content", "done", "2026-08-22", "2026-12-30", 2 ],
+    [ "Evolve bleeding-edge solutions", "done", "2026-08-27", "2027-02-20", 0 ],
+    [ "Productize 24/7 channels", "done", "2026-10-16", "2027-03-03", 2 ],
+    [ "Transform innovative architectures", "done", "2026-07-15", "2027-01-09", 3 ]
+  ].each_with_index.map do |(name, column, start_at, end_at, owner), index|
+    { id: "feature-#{index + 1}", name: name, column: column, start_at: Date.parse(start_at), end_at: Date.parse(end_at),
+      owner: owners[owner] }
+  end
+%>
+<div class="w-full min-w-0">
+  <%= kibo_ui_kanban(id: "kibo-ui-kanban-demo", columns: columns, data: features, class: "h-[26rem]") do |kanban| %>
+    <% kanban.with_header do |column| %>
+      <div class="flex items-center gap-2">
+        <%= tag.div(class: [ "h-2 w-2 rounded-full", column[:color] ]) %>
+        <span><%= column[:name] %></span>
+      </div>
+    <% end %>
+    <% kanban.with_card do |feature| %>
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex flex-col gap-1">
+          <p class="m-0 flex-1 text-sm font-medium"><%= feature[:name] %></p>
+        </div>
+        <%= poetry_avatar(src: feature[:owner][:image], label: feature[:owner][:name], class: "size-4 shrink-0") { feature[:owner][:name][0, 2] } %>
+      </div>
+      <p class="m-0 text-xs text-muted-foreground"><%= feature[:start_at].strftime("%b %-d") %> - <%= feature[:end_at].strftime("%b %-d, %Y") %></p>
+    <% end %>
+  <% end %>
+</div>

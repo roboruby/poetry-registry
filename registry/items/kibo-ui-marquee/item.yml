@@ -1,0 +1,58 @@
+name: kibo-ui-marquee
+type: registry:component
+title: Marquee
+description: A row of items that scrolls sideways without end, faded into the page at both edges, holding still under the pointer.
+traits:
+  - animated
+docs: >-
+  Fill it with items: kibo_ui_marquee(label: "Our community") { |marquee|
+  marquee.with_item { ... } }, once per thing that scrolls. fade: (true) draws
+  the 96px edge fades from the page's background, pause_on_hover: (true) holds
+  the loop under the pointer, direction: is :left (the default) or :right,
+  and item_class: adds classes to every item's wrapper (items sit 8px in on
+  each side, so 16px apart). duration: is the seconds one copy takes to
+  travel its own length (29, which is the original's 50px a second for ten
+  128px items 16px apart): divide the copy's width in pixels by the speed you
+  want. repeat: sets how many copies make the loop (4, from 2 to 6), enough
+  for a copy of a few hundred pixels on a wide screen. It composes
+  poetry_marquee (poetry-motion): the loop is CSS, the copies after the first
+  are aria-hidden and inert, focus inside and the pause control under the
+  loop hold it still, and reduced motion stops it with the first copy
+  showing. The loop always runs forever; the original's loop={1} (run once)
+  is left out.
+css: |
+  /* Adapted from Kibo UI's marquee (MIT, Copyright (c) 2023 Present
+     shadcnblocks), https://github.com/shadcnblocks/kibo. The original's
+     copies are as long as their items, which sit one margin apart;
+     poetry_marquee stretches each copy to the viewport and spaces the items
+     out, so its gap is taken off and the copy is left at its content's size.
+     These rules sit outside the base layer to win over the motion
+     stylesheet's own gap. */
+  [data-slot="kibo-ui-marquee"] [data-slot="marquee-viewport"] {
+    --marquee-gap: 0px;
+    gap: 0;
+  }
+  [data-slot="kibo-ui-marquee"] [data-slot="marquee"] > [data-slot="marquee-viewport"] > [data-slot="marquee-track"] {
+    min-width: 0;
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 0;
+  }
+  /* poetry_marquee pauses on hover; without pause_on_hover the hover rule is
+     undone, while focus inside and the pause control still hold the loop. */
+  [data-slot="kibo-ui-marquee"]:not([data-pause-on-hover]) [data-slot="marquee"]:not([data-paused]):not(:focus-within):hover [data-slot="marquee-track"] {
+    animation-play-state: running;
+  }
+  /* The pause control sits above the edge fades. */
+  [data-slot="kibo-ui-marquee"] [data-slot="marquee-pause"] {
+    position: relative;
+    z-index: 20;
+  }
+source:
+  registry: "@kibo-ui"
+  item: marquee
+  url: https://www.kibo-ui.com/r/marquee.json
+  sha256: e390f61834414136efa002a39c61d72e945571d3161ed711f52122c4d63fbb4b
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks

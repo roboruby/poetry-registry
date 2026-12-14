@@ -1,0 +1,112 @@
+{
+  "name": "kibo-ui-list",
+  "type": "registry:component",
+  "title": "List",
+  "description": "A list of tasks in groups, each a muted panel of rows a person drags into another group, by pointer or keyboard.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "166185b0eaa2",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "list",
+      "url": "https://www.kibo-ui.com/r/list.json",
+      "sha256": "c35130e15fc8d476613e63e46514647340f10cfc38c7c4a31109f4a0fd251745",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-list.webp",
+      "width": 1344,
+      "height": 1836
+    },
+    "demo": "<%# The original's top example with its random sample data fixed: three\n    groups with their dot colours (the original's hex, set as each group's\n    colour variable so a dot follows its row), fifteen features with an\n    owner's avatar. Drag a row onto another group, or focus it and press\n    Space, then the arrow keys. %>\n<%\n  owners = [\n    { name: \"Lena Hartmann\", image: \"https://i.pravatar.cc/80?img=47\" },\n    { name: \"Marcus Bell\", image: \"https://i.pravatar.cc/80?img=12\" },\n    { name: \"Priya Raman\", image: \"https://i.pravatar.cc/80?img=32\" },\n    { name: \"Tomás Ortega\", image: \"https://i.pravatar.cc/80?img=68\" }\n  ]\n  groups = [\n    { id: \"planned\", name: \"Planned\", color: \"[--kibo-ui-list-color:#6B7280]\" },\n    { id: \"in-progress\", name: \"In Progress\", color: \"[--kibo-ui-list-color:#F59E0B]\" },\n    { id: \"done\", name: \"Done\", color: \"[--kibo-ui-list-color:#10B981]\" }\n  ]\n  features = [\n    [ \"Evolve dynamic metrics\", \"planned\", 0 ],\n    [ \"Brand smart functionalities\", \"planned\", 0 ],\n    [ \"Streamline synergistic lifetime value\", \"planned\", 2 ],\n    [ \"Facilitate cutting-edge partnerships\", \"planned\", 1 ],\n    [ \"Repurpose ubiquitous niches\", \"planned\", 3 ],\n    [ \"Scale viral blockchains\", \"planned\", 1 ],\n    [ \"Leverage world-class lifetime value\", \"in-progress\", 3 ],\n    [ \"Disintermediate B2B relationships\", \"in-progress\", 0 ],\n    [ \"Monetize cross-platform convergence\", \"in-progress\", 3 ],\n    [ \"Synthesize robust functionalities\", \"in-progress\", 2 ],\n    [ \"Exploit dynamic applications\", \"in-progress\", 1 ],\n    [ \"Cultivate global content\", \"done\", 2 ],\n    [ \"Evolve bleeding-edge solutions\", \"done\", 0 ],\n    [ \"Productize 24/7 channels\", \"done\", 2 ],\n    [ \"Transform innovative architectures\", \"done\", 3 ]\n  ].each_with_index.map do |(name, group, owner), index|\n    { id: \"feature-#{index + 1}\", name: name, group: group, owner: owners[owner] }\n  end\n%>\n<div class=\"w-full min-w-0\">\n  <%= kibo_ui_list(id: \"kibo-ui-list-demo\", groups: groups, data: features) do |list| %>\n    <% list.with_item do |feature| %>\n      <div class=\"h-2 w-2 shrink-0 rounded-full bg-[var(--kibo-ui-list-color)]\"></div>\n      <p class=\"m-0 min-w-0 flex-1 text-sm font-medium\"><%= feature[:name] %></p>\n      <%= poetry_avatar(src: feature[:owner][:image], label: feature[:owner][:name], class: \"size-4 shrink-0\") { feature[:owner][:name][0, 2] } %>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "kibo_ui_list",
+      "options": [
+        {
+          "name": "data",
+          "type": null,
+          "description": "The rows: { id:, name:, group: } hashes, group: naming a group's id, in order; any other keys ride along to the item block. A row whose group: names no group is not shown."
+        },
+        {
+          "name": "group_class",
+          "type": "string",
+          "description": "Classes for each group's panel."
+        },
+        {
+          "name": "groups",
+          "type": null,
+          "description": "The groups, top to bottom: { id:, name:, color: } hashes, with any other keys the header block reads."
+        },
+        {
+          "name": "item_class",
+          "type": "string",
+          "description": "Classes for each row."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The list's accessible name; \"List\" when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "header",
+          "many": false,
+          "description": "A group's header content, drawn from the group's hash (the block takes it). Without it the group's dot and name show.",
+          "setter_args": {
+            "header": 0
+          },
+          "yieldless": [
+            "header"
+          ]
+        },
+        {
+          "name": "item",
+          "many": false,
+          "description": "A row's content, drawn from the item's hash (the block takes it). Without it the item's name shows in medium type.",
+          "setter_args": {
+            "item": 0
+          },
+          "yieldless": [
+            "item"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "groups: is a list of { id:, name:, color: } hashes and data: a list of { id:, name:, group: } hashes, group: naming a group's id; any other keys ride along to the blocks. Ids are unique.",
+        "A group's color: is a class that sets --kibo-ui-list-color, such as [--kibo-ui-list-color:#10B981]; read it in a row with bg-[var(--kibo-ui-list-color)] so the dot follows the row into another group.",
+        "with_header { |group| } draws a group's header and with_item { |item| } a row's content, from the hashes as given; without them the group's dot and name and the row's name show.",
+        "Listen for community--kibo-ui-list:change (detail { data }, every row as { id, group } in order) to keep a move; it posts nothing."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_list/component.html.erb",
+      "target": "app/components/community/kibo_ui_list/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_list/component.rb",
+      "target": "app/components/community/kibo_ui_list/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_list/preview.rb",
+      "target": "app/components/community/kibo_ui_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_list/style.rb",
+      "target": "app/components/community/kibo_ui_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_list_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_list_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_list(groups: [{ id: \"planned\", name: \"Planned\", color: \"[--kibo-ui-list-color:#6B7280]\" }, ...], data: [{ id: \"1\", name: \"Write the changelog\", group: \"planned\" }, ...]) renders every group and row on the server, each row under the group its group: names, in the order given. Any other keys in the hashes ride along to two blocks: list.with_header { |group| ... } draws a group's header content (its dot and name without one) and list.with_item { |item| ... } a row's content (its name in medium type without one). A group's color: is a class that sets --kibo-ui-list-color, which the default dot reads and a row can read with bg-[var(--kibo-ui-list-color)], so a dot follows its row into the group it is dropped in. Drag a row 5px and it follows the pointer up and down while the group it overlaps most darkens; letting go over another group moves it there, placed by its place in data, and anywhere else puts it back; Escape puts it back too. By keyboard, Space or Enter lifts the focused row, ArrowUp and ArrowDown move it to the group above or below, Space, Enter or Tab drops it and Escape puts it back, each step announced politely. The list dispatches community--kibo-ui-list:dragstart, :dragover, :dragend and :dragcancel with { active, over } (row or group ids), and :change with { data }, every row as { id, group } group by group in order, after a drop that moved a row; it posts nothing, so keep the move from :change. group_class: and item_class: restyle the groups and the rows; label: names the list (\"List\"). The Stimulus controller is app/javascript/controllers/community/kibo_ui_list_controller.js, over poetry-motion's useDrag."
+}

@@ -1,0 +1,163 @@
+{
+  "name": "kibo-ui-image-crop",
+  "type": "registry:component",
+  "title": "Image crop",
+  "description": "An image cropper with a box a person moves and resizes by pointer or keys, free or held to an aspect, square or round, that draws the crop to a PNG.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "input"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "7d590d65d11d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "image-crop",
+      "url": "https://www.kibo-ui.com/r/image-crop.json",
+      "sha256": "ea8996e03afcffa4d82147bee6e31f66d9d741218c33c5dde3fe1f2d7f1e51c7",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-image-crop.webp",
+      "width": 1344,
+      "height": 2726
+    },
+    "sources": [
+      {
+        "registry": "@kibo-ui",
+        "item": "image-crop",
+        "url": "https://www.kibo-ui.com/r/image-crop.json",
+        "sha256": "ea8996e03afcffa4d82147bee6e31f66d9d741218c33c5dde3fe1f2d7f1e51c7",
+        "repository": "https://github.com/shadcnblocks/kibo",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+      },
+      {
+        "registry": "npm",
+        "item": "react-image-crop",
+        "url": "https://registry.npmjs.org/react-image-crop/11.1.2",
+        "sha256": "9a29ed8755889f014b1219738aec1d3a82c7a176b0dbd4143ba75e1293f44ecd",
+        "repository": "https://github.com/dominictobias/react-image-crop",
+        "license": "ISC",
+        "copyright": "Copyright (c) 2015, Dominic Tobias"
+      }
+    ],
+    "demo": "<%# The original's examples: the default is a file field until an image is\n    chosen, then the crop with Apply, Reset and X (back to the field), and\n    after Apply the cropped result. The next three already hold a photo so\n    the crop surface shows: the default buttons, the original's custom\n    buttons (outline buttons of the page's own that command the cropper by\n    its id, so the page needs no script), and the circular crop. Each\n    holds a square box and keeps its PNG under 1 MB, as the original's\n    examples do. %>\n<% shared = { aspect: 1, max_image_size: 1024 * 1024, picker: true, content_class: \"max-w-md\" } %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-md flex-col items-center gap-10 py-6\">\n  <div class=\"flex w-full min-w-0 flex-col items-center gap-3\">\n    <p class=\"text-sm text-muted-foreground\">Default</p>\n    <%= kibo_ui_image_crop(id: \"kibo-ui-image-crop-default\", name: \"avatar\", **shared) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col items-center gap-3\">\n    <p class=\"text-sm text-muted-foreground\">With an image</p>\n    <%= kibo_ui_image_crop(id: \"kibo-ui-image-crop-image\", src: \"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\",\n                           alt: \"Mountain peaks over a sea of clouds at dawn\", **shared) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col items-center gap-3\">\n    <p class=\"text-sm text-muted-foreground\">Custom buttons</p>\n    <%= kibo_ui_image_crop(id: \"kibo-ui-image-crop-custom\", src: \"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\",\n                           alt: \"A rowing boat on a turquoise mountain lake\", controls: false, **shared) do %>\n      <%= poetry_button(variant: :outline, size: :sm, command: \"--apply\", commandfor: \"kibo-ui-image-crop-custom\") { \"Apply Crop\" } %>\n      <%= poetry_button(variant: :outline, size: :sm, command: \"--reset\", commandfor: \"kibo-ui-image-crop-custom\") { \"Reset\" } %>\n      <%= poetry_button(variant: :outline, size: :sm, command: \"--clear\", commandfor: \"kibo-ui-image-crop-custom\") { \"Start Over\" } %>\n    <% end %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col items-center gap-3\">\n    <p class=\"text-sm text-muted-foreground\">Circular crop</p>\n    <%= kibo_ui_image_crop(id: \"kibo-ui-image-crop-circular\", src: \"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800\",\n                           alt: \"A path through a sunlit forest\", circular: true, **shared) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "kibo_ui_image_crop",
+      "options": [
+        {
+          "name": "alt",
+          "type": "string",
+          "description": "The image's alternative text; \"Image to crop\" when blank."
+        },
+        {
+          "name": "aspect",
+          "type": "float",
+          "description": "The box's width over its height (1 for a square, 16.0 / 9 for wide); free when blank."
+        },
+        {
+          "name": "circular",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the box and the dimmed outside as a circle (an oval when aspect: is not 1). The PNG stays a rectangle."
+        },
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes for the crop surface, such as its widest size (max-w-md)."
+        },
+        {
+          "name": "controls",
+          "type": "boolean",
+          "default": true,
+          "description": "Renders Apply and Reset (and with picker:, the button back to the field) as ghost icon buttons; false leaves the row to the block's buttons."
+        },
+        {
+          "name": "keep_selection",
+          "type": "boolean",
+          "default": false,
+          "description": "A drag outside the box does not draw a new one."
+        },
+        {
+          "name": "max_height",
+          "type": "integer",
+          "description": "The box's largest height, in pixels of the image as shown."
+        },
+        {
+          "name": "max_image_size",
+          "type": "integer",
+          "default": 5242880,
+          "description": "The PNG's largest size in bytes; a larger one is drawn smaller until it fits."
+        },
+        {
+          "name": "max_width",
+          "type": "integer",
+          "description": "The box's largest width, in pixels of the image as shown."
+        },
+        {
+          "name": "min_height",
+          "type": "integer",
+          "description": "The box's smallest height, in pixels of the image as shown."
+        },
+        {
+          "name": "min_width",
+          "type": "integer",
+          "description": "The box's smallest width, in pixels of the image as shown."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form parameter a hidden input submits the cropped PNG as, a data URL."
+        },
+        {
+          "name": "picker",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders a file field while there is no image, the cropped result after Apply, and a button that goes back to the field."
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "description": "The image's URL: the host's own file, or an Active Storage URL. An image from another address must answer with CORS headers for Apply to read it."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "src: is the image's URL; an image from another address must answer with CORS headers, or Apply cannot read it.",
+        "picker: true renders a file field while there is no image and the cropped result after Apply.",
+        "Listen for community--kibo-ui-image-crop:crop (detail { dataUrl }, a PNG) to act on Apply; give it name: inside a form and a hidden input submits the data URL.",
+        "Buttons of the page's own command it by its id: command: \"--apply\", \"--reset\" or \"--clear\" with commandfor: the cropper's id."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_image_crop/component.html.erb",
+      "target": "app/components/community/kibo_ui_image_crop/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_image_crop/component.rb",
+      "target": "app/components/community/kibo_ui_image_crop/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_image_crop/preview.rb",
+      "target": "app/components/community/kibo_ui_image_crop/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_image_crop/style.rb",
+      "target": "app/components/community/kibo_ui_image_crop/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_image_crop_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_image_crop_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_image_crop(src: url_for(@photo.image), aspect: 1) renders the image with a box over it, the outside dimmed, and Apply and Reset as ghost icon buttons under it. src: is the image's URL, rendered with crossorigin=\"anonymous\": an image from another address must answer with CORS headers, or the canvas cannot read it and Apply dispatches :error. The first box is centred, 90% of the image, or with aspect: (width over height) the largest box of that ratio 90% wide that fits. circular: true draws the box and the dimmed outside round (the PNG stays a rectangle). min_width:, min_height:, max_width: and max_height: bound the box in pixels of the image as shown; keep_selection: true stops a drag outside the box from drawing a new one. A drag inside the box moves it, a drag on a handle or an edge resizes it; the box is a group the arrow keys move when focused (Shift by 10px, Ctrl or Cmd by 100px), and each handle a button the arrow keys resize from. content_class: styles the crop surface (max-w-md, as the original's examples); the surface is never taller than 277px. Apply draws the box at the size it is shown to a PNG data URL, a tenth smaller at a time until it fits max_image_size: (bytes, 5 MB by default), and dispatches community--kibo-ui-image-crop:crop with detail { dataUrl }; with name:, a hidden input submits it. Reset puts the first box back. A move dispatches :change and the end of a drag or a key :complete, both with detail { crop, percentCrop } (unit, x, y, width and height in pixels of the image as shown, and in percents of it); :complete also fires when the first box is placed. picker: true is the original's example flow: a file field while there is no image, the cropped result (100px, round when circular:) in place of the surface after Apply, and an X button that goes back to the field. A file field anywhere on the page with data-kibo-ui-image-crop-for: the cropper's id loads its file into it. The block renders in the row of buttons; controls: false leaves the row to it, and buttons there or anywhere on the page command the cropper by its id with command: \"--apply\", \"--reset\" or \"--clear\" and commandfor: (Apply and Reset buttons hide while the result is shown). Words are translated under community.kibo_ui_image_crop (image, selection, handle_nw to handle_w, apply, reset, clear, picker, result). Includes a Stimulus controller at app/javascript/controllers/community/kibo_ui_image_crop_controller.js."
+}

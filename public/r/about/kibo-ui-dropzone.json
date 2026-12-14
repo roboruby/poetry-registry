@@ -1,0 +1,115 @@
+{
+  "name": "kibo-ui-dropzone",
+  "type": "registry:component",
+  "title": "Dropzone",
+  "description": "A file dropzone that is one large outline button, showing the accepted types and sizes until files are chosen or dropped and their names after.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "fcee3c852caa",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "dropzone",
+      "url": "https://www.kibo-ui.com/r/dropzone.json",
+      "sha256": "b044cc9a19a1601205e15cd42b400a98f0e1ce43e5aa3652c77f977b46aecda4",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-dropzone.webp",
+      "width": 1344,
+      "height": 1856
+    },
+    "demo": "<%# The original's top example (images from 1 KB to 10 MB, up to ten),\n    then its image preview and custom empty state examples, and a\n    disabled dropzone. %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-6 py-6\">\n  <%= kibo_ui_dropzone(id: \"kibo-ui-dropzone-photos\", name: \"photos[]\", accept: { \"image/*\" => [] }, max_files: 10,\n                       min_size: 1.kilobyte, max_size: 10.megabytes) %>\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Showing an image preview</p>\n    <%= kibo_ui_dropzone(id: \"kibo-ui-dropzone-cover\", name: \"cover\", accept: { \"image/*\" => [\".png\", \".jpg\", \".jpeg\"] },\n                         preview: true) %>\n  </div>\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-sm text-muted-foreground\">With custom empty state</p>\n    <%= kibo_ui_dropzone(id: \"kibo-ui-dropzone-custom\", name: \"document\") do |dropzone| %>\n      <% dropzone.with_empty_state do %>\n        <div class=\"flex w-full items-center gap-4 p-8\">\n          <div class=\"flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground\">\n            <%= poetry_icon(name: :upload, class: \"size-6\") %>\n          </div>\n          <div class=\"min-w-0 text-left text-wrap\">\n            <p>Upload a file</p>\n            <p class=\"text-xs text-muted-foreground\">Drag and drop or click to upload</p>\n          </div>\n        </div>\n      <% end %>\n    <% end %>\n  </div>\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Disabled</p>\n    <%= kibo_ui_dropzone(id: \"kibo-ui-dropzone-disabled\", name: \"attachment\", disabled: true) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "kibo_ui_dropzone",
+      "options": [
+        {
+          "name": "accept",
+          "type": null,
+          "description": "Accepted files: a map of MIME types to extensions ({ \"image/*\" => [\".png\"] }), a list, or \"image/*,.pdf\". The caption names the types."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the button and takes no click, key or drop."
+        },
+        {
+          "name": "max_files",
+          "type": "integer",
+          "default": 1,
+          "description": "The most files one choice may hold; 0 takes any number."
+        },
+        {
+          "name": "max_size",
+          "type": "integer",
+          "description": "The largest file accepted, in bytes (10.megabytes)."
+        },
+        {
+          "name": "min_size",
+          "type": "integer",
+          "description": "The smallest file accepted, in bytes (1.kilobyte)."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The file input's name, the param a form posts (ending in [] when max_files: is not 1)."
+        },
+        {
+          "name": "preview",
+          "type": "boolean",
+          "default": false,
+          "description": "Once an image is chosen, it covers the button in place of the names."
+        },
+        {
+          "name": "surface_class",
+          "type": "string",
+          "description": "Classes for the button itself, as the original's className."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "empty_state",
+          "many": false,
+          "description": "Replaces the empty state inside the button: the original's DropzoneEmptyState children."
+        }
+      ],
+      "agent_rules": [
+        "Render it inside the form that sends the files and give it name: (ending in [] when max_files: is not 1).",
+        "accept: is the original's map of MIME types to extensions ({ \"image/*\" => [\".png\"] }), or a list of types.",
+        "Listen for community--kibo-ui-dropzone:drop (detail { files }) and :error (detail { message }); the limits are checked in the browser only, so validate the files on the server too."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_dropzone/component.html.erb",
+      "target": "app/components/community/kibo_ui_dropzone/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_dropzone/component.rb",
+      "target": "app/components/community/kibo_ui_dropzone/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_dropzone/preview.rb",
+      "target": "app/components/community/kibo_ui_dropzone/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_dropzone/style.rb",
+      "target": "app/components/community/kibo_ui_dropzone/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_dropzone_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_dropzone_controller.js"
+    }
+  ],
+  "docs": "Render kibo_ui_dropzone(name:) inside the form that sends the files: a hidden file input with that name holds what the button shows. accept: takes the original's map of MIME types to extensions ({ \"image/*\" => [\".png\"] }) or a list of types, max_files: the most files at once (1 by default, 0 for any number; give name: a [] ending when it is not 1), min_size: and max_size: in bytes; the caption names them (\"Accepts image/* between 1.00KB and 10.00MB.\"). A click, or Enter or Space on the focused button, opens the picker, and files dragged over it ring it. When every file passes, the button lists their names and dispatches community--kibo-ui-dropzone:drop with detail { files }; when any fails it keeps what it showed and dispatches community--kibo-ui-dropzone:error with detail { message }, the first refusal (\"File is smaller than 1024 bytes\"). preview: true covers the button with the first image chosen, with_empty_state replaces the empty state inside the button, surface_class: restyles the button and disabled: true takes no click or drop. The limits are checked in the browser only: validate the files on the server too. Includes a Stimulus controller at app/javascript/controllers/community/kibo_ui_dropzone_controller.js."
+}

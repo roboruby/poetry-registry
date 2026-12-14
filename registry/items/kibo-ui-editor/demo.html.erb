@@ -1,0 +1,48 @@
+<%# The original's docs example: its document, a placeholder, the floating and bubble menus (the slash menu is always on) and a word count, in a box the docs page frames 32px in, which the count sits against. %>
+<%
+  text = ->(words, marks = nil) { { type: "text", text: words, marks: }.compact }
+  para = ->(*inline) { inline.empty? ? { type: "paragraph" } : { type: "paragraph", content: inline } }
+  item = ->(*blocks) { { type: "listItem", content: blocks } }
+  task = ->(words) { { type: "taskItem", attrs: { checked: false }, content: [ para.(text.(words)) ] } }
+  cell = ->(type, words) { { type:, attrs: { colspan: 1, rowspan: 1, colwidth: nil }, content: [ para.(text.(words)) ] } }
+  row = ->(type, *words) { { type: "tableRow", content: words.map { cell.(type, _1) } } }
+  doc = {
+    type: "doc",
+    content: [
+      *(1..6).map { |level| { type: "heading", attrs: { level: }, content: [ text.("Heading #{level}") ] } },
+      para.(),
+      para.(text.("Hello, world.")),
+      para.(),
+      { type: "taskList", content: [ task.("This is a todo list"), task.("With two items") ] },
+      para.(),
+      { type: "bulletList", content: [
+        item.(para.(text.("This is an unordered list")), { type: "bulletList", content: [ item.(para.(text.("With a nested item"))) ] })
+      ] },
+      para.(),
+      { type: "orderedList", attrs: { start: 1 }, content: [
+        item.(para.(text.("This is an ordered list"))), item.(para.(text.("With two items")))
+      ] },
+      para.(),
+      { type: "blockquote", content: [ para.(text.("This is a quote, probably by someone famous.")) ] },
+      para.(),
+      para.(text.("This is some "), text.("inline code", [ { type: "code" } ]), text.(", while this is a code block:")),
+      para.(),
+      { type: "codeBlock", attrs: { language: nil }, content: [ text.("function x () {\\n  console.log('hello, world.');\\n}") ] },
+      para.(),
+      para.(text.("You can also create complex tables, like so:")),
+      { type: "table", content: [
+        row.("tableHeader", "Here’s a column", "Another column", "Yet another"),
+        row.("tableCell", "Cell 1A", "Cell 2A", "Cell 3A"),
+        row.("tableCell", "Cell 1B", "Cell 2B", "Cell 3B")
+      ] }
+    ]
+  }
+%>
+<div class="relative h-[474px] w-full min-w-0 p-8">
+  <%= kibo_ui_editor(value: doc, placeholder: "Start typing...", name: "content", id: "kibo-ui-editor-demo",
+                     class: "h-full w-full overflow-y-auto rounded-lg border bg-background p-4") do |editor| %>
+    <% editor.with_floating_menu %>
+    <% editor.with_bubble_menu %>
+    <% editor.with_count(kind: :words) { "Words: " } %>
+  <% end %>
+</div>

@@ -1,0 +1,115 @@
+{
+  "name": "kibo-ui-kanban",
+  "type": "registry:component",
+  "title": "Kanban",
+  "description": "A kanban board of columns, each a muted panel of cards a person drags into a new order or onto another column, by pointer or keyboard.",
+  "registryDependencies": [
+    "card",
+    "scroll-area"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8a7e4ce722e1",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "kanban",
+      "url": "https://www.kibo-ui.com/r/kanban.json",
+      "sha256": "91362e12bece181864db090eda388117d29dc024ea0f9beda8ea425797309737",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-kanban.webp",
+      "width": 1344,
+      "height": 912
+    },
+    "demo": "<%# The original's top example with its random sample data fixed: three\n    columns with their dot colours (the original's hex, passed in), fifteen\n    features with an owner's avatar and a date range formatted in Ruby. Drag\n    a card within its column or onto another, or focus it and press Space,\n    then the arrow keys. %>\n<%\n  owners = [\n    { name: \"Lena Hartmann\", image: \"https://i.pravatar.cc/80?img=47\" },\n    { name: \"Marcus Bell\", image: \"https://i.pravatar.cc/80?img=12\" },\n    { name: \"Priya Raman\", image: \"https://i.pravatar.cc/80?img=32\" },\n    { name: \"Tomás Ortega\", image: \"https://i.pravatar.cc/80?img=68\" }\n  ]\n  columns = [\n    { id: \"planned\", name: \"Planned\", color: \"bg-[#6B7280]\" },\n    { id: \"in-progress\", name: \"In Progress\", color: \"bg-[#F59E0B]\" },\n    { id: \"done\", name: \"Done\", color: \"bg-[#10B981]\" }\n  ]\n  features = [\n    [ \"Evolve dynamic metrics\", \"planned\", \"2026-07-27\", \"2027-01-14\", 0 ],\n    [ \"Brand smart functionalities\", \"planned\", \"2026-11-13\", \"2027-03-12\", 0 ],\n    [ \"Streamline synergistic lifetime value\", \"planned\", \"2026-08-18\", \"2027-03-03\", 2 ],\n    [ \"Facilitate cutting-edge partnerships\", \"planned\", \"2026-09-12\", \"2027-02-08\", 1 ],\n    [ \"Repurpose ubiquitous niches\", \"planned\", \"2026-10-04\", \"2027-05-21\", 3 ],\n    [ \"Scale viral blockchains\", \"planned\", \"2026-10-06\", \"2027-04-16\", 1 ],\n    [ \"Leverage world-class lifetime value\", \"in-progress\", \"2026-12-08\", \"2027-02-11\", 3 ],\n    [ \"Disintermediate B2B relationships\", \"in-progress\", \"2026-06-17\", \"2027-06-11\", 0 ],\n    [ \"Monetize cross-platform convergence\", \"in-progress\", \"2026-09-03\", \"2027-04-16\", 3 ],\n    [ \"Synthesize robust functionalities\", \"in-progress\", \"2026-08-01\", \"2027-03-10\", 2 ],\n    [ \"Exploit dynamic applications\", \"in-progress\", \"2026-12-11\", \"2027-06-10\", 1 ],\n    [ \"Cultivate global content\", \"done\", \"2026-08-22\", \"2026-12-30\", 2 ],\n    [ \"Evolve bleeding-edge solutions\", \"done\", \"2026-08-27\", \"2027-02-20\", 0 ],\n    [ \"Productize 24/7 channels\", \"done\", \"2026-10-16\", \"2027-03-03\", 2 ],\n    [ \"Transform innovative architectures\", \"done\", \"2026-07-15\", \"2027-01-09\", 3 ]\n  ].each_with_index.map do |(name, column, start_at, end_at, owner), index|\n    { id: \"feature-#{index + 1}\", name: name, column: column, start_at: Date.parse(start_at), end_at: Date.parse(end_at),\n      owner: owners[owner] }\n  end\n%>\n<div class=\"w-full min-w-0\">\n  <%= kibo_ui_kanban(id: \"kibo-ui-kanban-demo\", columns: columns, data: features, class: \"h-[26rem]\") do |kanban| %>\n    <% kanban.with_header do |column| %>\n      <div class=\"flex items-center gap-2\">\n        <%= tag.div(class: [ \"h-2 w-2 rounded-full\", column[:color] ]) %>\n        <span><%= column[:name] %></span>\n      </div>\n    <% end %>\n    <% kanban.with_card do |feature| %>\n      <div class=\"flex items-start justify-between gap-2\">\n        <div class=\"flex flex-col gap-1\">\n          <p class=\"m-0 flex-1 text-sm font-medium\"><%= feature[:name] %></p>\n        </div>\n        <%= poetry_avatar(src: feature[:owner][:image], label: feature[:owner][:name], class: \"size-4 shrink-0\") { feature[:owner][:name][0, 2] } %>\n      </div>\n      <p class=\"m-0 text-xs text-muted-foreground\"><%= feature[:start_at].strftime(\"%b %-d\") %> - <%= feature[:end_at].strftime(\"%b %-d, %Y\") %></p>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "kibo_ui_kanban",
+      "options": [
+        {
+          "name": "card_class",
+          "type": "string",
+          "description": "Classes for each card's surface (Poetry's Card)."
+        },
+        {
+          "name": "column_class",
+          "type": "string",
+          "description": "Classes for each column's panel."
+        },
+        {
+          "name": "columns",
+          "type": null,
+          "description": "The columns, left to right: { id:, name: } hashes, with any other keys the header block reads."
+        },
+        {
+          "name": "data",
+          "type": null,
+          "description": "The cards: { id:, name:, column: } hashes, column: naming a column's id, in order; any other keys ride along to the card block. A card whose column: names no column is not shown."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The board's accessible name; \"Kanban board\" when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "header",
+          "many": false,
+          "description": "A column's header, drawn from the column's hash (the block takes it). Without it the column's name shows.",
+          "setter_args": {
+            "header": 0
+          },
+          "yieldless": [
+            "header"
+          ]
+        },
+        {
+          "name": "card",
+          "many": false,
+          "description": "A card's content, drawn from the item's hash (the block takes it). Without it the item's name shows in medium type.",
+          "setter_args": {
+            "card": 0
+          },
+          "yieldless": [
+            "card"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "columns: is a list of { id:, name: } hashes and data: a list of { id:, name:, column: } hashes, column: naming a column's id; any other keys ride along to the blocks. Ids are unique.",
+        "with_header { |column| } draws a column's header and with_card { |item| } a card's content, from the hashes as given; without them the column's and the card's name show.",
+        "Give the board a height with class: (h-[26rem]) for its columns to scroll; a column is at least --kibo-ui-kanban-column-min wide (12rem), and the board scrolls sideways past that.",
+        "Listen for community--kibo-ui-kanban:change (detail { data }, every card as { id, column } in order) to keep a move; it posts nothing."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_kanban/component.html.erb",
+      "target": "app/components/community/kibo_ui_kanban/component.html.erb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_kanban/component.rb",
+      "target": "app/components/community/kibo_ui_kanban/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_kanban/preview.rb",
+      "target": "app/components/community/kibo_ui_kanban/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_kanban/style.rb",
+      "target": "app/components/community/kibo_ui_kanban/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_kanban_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_kanban_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_kanban(columns: [{ id: \"planned\", name: \"Planned\" }, ...], data: [{ id: \"1\", name: \"Write the changelog\", column: \"planned\" }, ...], class: \"h-[26rem]\") renders every column and card on the server, each card under the column its column: names, in the order given; give the board a height for its columns to scroll. Any other keys in the hashes ride along to two blocks: kanban.with_header { |column| ... } draws a column's header (its name without one) and kanban.with_card { |item| ... } a card's content (its name in medium type without one); each card is Poetry's Card. A column is at least --kibo-ui-kanban-column-min wide (12rem) and the board scrolls sideways past that. Drag a card 5px and it lifts: a faded copy shows where it will land, above or below the card nearest the lifted copy or at the end of a column, and letting go drops it there; Escape puts it back. By keyboard, Space or Enter lifts the focused card, the arrow keys move it within its column or to the next, Space, Enter or Tab drops it and Escape puts it back, each step announced politely. The board dispatches community--kibo-ui-kanban:dragstart, :dragover, :dragend and :dragcancel with { active, over } (card or column ids), and :change with { data }, every card as { id, column } column by column in order, after a drop that changed the order; it posts nothing, so keep the move from :change. column_class: and card_class: restyle the columns and the cards; label: names the board (\"Kanban board\"). The Stimulus controller is app/javascript/controllers/community/kibo_ui_kanban_controller.js, over poetry-motion's useDrag."
+}

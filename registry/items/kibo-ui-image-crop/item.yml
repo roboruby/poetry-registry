@@ -1,0 +1,284 @@
+name: kibo-ui-image-crop
+type: registry:component
+title: Image crop
+description: An image cropper with a box a person moves and resizes by pointer or keys, free or held to an aspect, square or round, that draws the crop to a PNG.
+docs: >-
+  kibo_ui_image_crop(src: url_for(@photo.image), aspect: 1) renders the
+  image with a box over it, the outside dimmed, and Apply and Reset as
+  ghost icon buttons under it. src: is the image's URL, rendered with
+  crossorigin="anonymous": an image from another address must answer
+  with CORS headers, or the canvas cannot read it and Apply dispatches
+  :error. The first box is centred, 90% of the image, or with aspect:
+  (width over height) the largest box of that ratio 90% wide that fits.
+  circular: true draws the box and the dimmed outside round (the PNG stays
+  a rectangle). min_width:, min_height:, max_width: and max_height: bound
+  the box in pixels of the image as shown; keep_selection: true stops a
+  drag outside the box from drawing a new one. A drag inside the box moves
+  it, a drag on a handle or an edge resizes it; the box is a group the
+  arrow keys move when focused (Shift by 10px, Ctrl or Cmd by 100px), and
+  each handle a button the arrow keys resize from. content_class: styles
+  the crop surface (max-w-md, as the original's examples); the surface is
+  never taller than 277px. Apply draws the box at the size it is shown to
+  a PNG data URL, a tenth smaller at a time until it fits max_image_size:
+  (bytes, 5 MB by default), and dispatches
+  community--kibo-ui-image-crop:crop with detail { dataUrl }; with name:,
+  a hidden input submits it. Reset puts the first box back. A move
+  dispatches :change and the end of a drag or a key :complete, both with
+  detail { crop, percentCrop } (unit, x, y, width and height in pixels of
+  the image as shown, and in percents of it); :complete also fires when
+  the first box is placed. picker: true is the original's example flow: a
+  file field while there is no image, the cropped result (100px, round
+  when circular:) in place of the surface after Apply, and an X button
+  that goes back to the field. A file field anywhere on the page with
+  data-kibo-ui-image-crop-for: the cropper's id loads its file into it.
+  The block renders in the row of buttons; controls: false leaves the row
+  to it, and buttons there or anywhere on the page command the cropper by
+  its id with command: "--apply", "--reset" or "--clear" and commandfor:
+  (Apply and Reset buttons hide while the result is shown). Words are
+  translated under community.kibo_ui_image_crop (image, selection,
+  handle_nw to handle_w, apply, reset, clear, picker, result). Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/kibo_ui_image_crop_controller.js.
+source:
+  registry: "@kibo-ui"
+  item: image-crop
+  url: https://www.kibo-ui.com/r/image-crop.json
+  sha256: ea8996e03afcffa4d82147bee6e31f66d9d741218c33c5dde3fe1f2d7f1e51c7
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks
+sources:
+- registry: "@kibo-ui"
+  item: image-crop
+  url: https://www.kibo-ui.com/r/image-crop.json
+  sha256: ea8996e03afcffa4d82147bee6e31f66d9d741218c33c5dde3fe1f2d7f1e51c7
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks
+- registry: npm
+  item: react-image-crop
+  url: https://registry.npmjs.org/react-image-crop/11.1.2
+  sha256: 9a29ed8755889f014b1219738aec1d3a82c7a176b0dbd4143ba75e1293f44ecd
+  repository: dominictobias/react-image-crop
+  license: ISC
+  copyright: Copyright (c) 2015, Dominic Tobias
+  notice: LICENSE-react-image-crop
+css: |
+  /* Adapted from Kibo UI's image-crop (MIT, Copyright (c) 2023 — Present
+     shadcnblocks), https://github.com/shadcnblocks/kibo, and the stylesheet
+     of react-image-crop (ISC, Copyright (c) 2015, Dominic Tobias),
+     https://github.com/dominictobias/react-image-crop: the box's dashes
+     marching in white and dark grey, a 50% black over the outside, 12px
+     handles on a faint dark fill with the border colour round them (24px
+     on a coarse pointer, where the edge handles go), and the focused box
+     and handle in the primary colour. The image and the result are styled
+     here, since the controller makes them for a chosen file. */
+  @keyframes community-kibo-ui-image-crop-ants {
+    from {
+      background-position: 0 0, 0 100%, 0 0, 100% 0;
+    }
+    to {
+      background-position: 20px 0, -20px 100%, 0 -20px, 100% 20px;
+    }
+  }
+
+  .kibo-ui-image-crop {
+    --kibo-ui-image-crop-handle-size: 12px;
+    --kibo-ui-image-crop-bar-size: 6px;
+  }
+
+  /* Which part each state shows: the field while there is no image, the
+     surface while cropping, the result after Apply. */
+  .kibo-ui-image-crop:not([data-state="empty"]) [data-slot="kibo-ui-image-crop-picker"],
+  .kibo-ui-image-crop:not([data-state="cropping"]) [data-slot="kibo-ui-image-crop-content"],
+  .kibo-ui-image-crop:not([data-state="cropped"]) [data-slot="kibo-ui-image-crop-result"],
+  .kibo-ui-image-crop[data-state="empty"] [data-slot="kibo-ui-image-crop-actions"],
+  .kibo-ui-image-crop[data-state="cropped"] [data-slot="kibo-ui-image-crop-actions"] :is([data-slot="kibo-ui-image-crop-apply"], [data-slot="kibo-ui-image-crop-reset"], [command="--apply"], [command="--reset"]),
+  .kibo-ui-image-crop[data-invisible] :is([data-slot="kibo-ui-image-crop-shade"], [data-slot="kibo-ui-image-crop-selection"]) {
+    display: none;
+  }
+
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-image"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: inherit;
+    touch-action: none;
+  }
+
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-result-image"] {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+  }
+  .kibo-ui-image-crop[data-circular] [data-slot="kibo-ui-image-crop-result-image"] {
+    border-radius: calc(infinity * 1px);
+    object-fit: cover;
+  }
+
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-shade"],
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-selection"] {
+    position: absolute;
+    top: var(--kibo-ui-image-crop-y);
+    left: var(--kibo-ui-image-crop-x);
+    width: var(--kibo-ui-image-crop-width);
+    height: var(--kibo-ui-image-crop-height);
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-shade"] {
+    pointer-events: none;
+    box-shadow: 0 0 0 9999em rgb(0 0 0 / 0.5);
+  }
+
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-selection"] {
+    cursor: move;
+    touch-action: none;
+  }
+  .kibo-ui-image-crop:not([data-circular]) [data-slot="kibo-ui-image-crop-selection"] {
+    background-image:
+      linear-gradient(to right, #fff 50%, #444 50%), linear-gradient(to right, #fff 50%, #444 50%),
+      linear-gradient(to bottom, #fff 50%, #444 50%), linear-gradient(to bottom, #fff 50%, #444 50%);
+    background-size: 10px 1px, 10px 1px, 1px 10px, 1px 10px;
+    background-position: 0 0, 0 100%, 0 0, 100% 0;
+    background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kibo-ui-image-crop:not([data-circular]) [data-slot="kibo-ui-image-crop-selection"] {
+      animation: community-kibo-ui-image-crop-ants 1s linear infinite;
+    }
+  }
+
+  /* A round box: a dashed white edge and a faint square of the border
+     colour round it, with no marching. */
+  .kibo-ui-image-crop[data-circular] :is([data-slot="kibo-ui-image-crop-shade"], [data-slot="kibo-ui-image-crop-selection"]) {
+    border-radius: 50%;
+  }
+  .kibo-ui-image-crop[data-circular] [data-slot="kibo-ui-image-crop-selection"] {
+    outline: 1px dashed #fff;
+  }
+  .kibo-ui-image-crop[data-circular] [data-slot="kibo-ui-image-crop-selection"]::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--border);
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-selection"]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -1px;
+  }
+
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-bar"],
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"] {
+    position: absolute;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"] {
+    width: var(--kibo-ui-image-crop-handle-size);
+    height: var(--kibo-ui-image-crop-handle-size);
+    padding: 0;
+    border: 1px solid var(--border);
+    background-color: rgb(0 0 0 / 0.2);
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"]:focus-visible {
+    background-color: var(--primary);
+  }
+
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"][data-ord="nw"] {
+    top: 0;
+    left: 0;
+    translate: -50% -50%;
+    cursor: nw-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"][data-ord="n"] {
+    top: 0;
+    left: 50%;
+    translate: -50% -50%;
+    cursor: n-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"][data-ord="ne"] {
+    top: 0;
+    right: 0;
+    translate: 50% -50%;
+    cursor: ne-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"][data-ord="e"] {
+    top: 50%;
+    right: 0;
+    translate: 50% -50%;
+    cursor: e-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"][data-ord="se"] {
+    right: 0;
+    bottom: 0;
+    translate: 50% 50%;
+    cursor: se-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"][data-ord="s"] {
+    bottom: 0;
+    left: 50%;
+    translate: -50% 50%;
+    cursor: s-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"][data-ord="sw"] {
+    bottom: 0;
+    left: 0;
+    translate: -50% 50%;
+    cursor: sw-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-handle"][data-ord="w"] {
+    top: 50%;
+    left: 0;
+    translate: -50% -50%;
+    cursor: w-resize;
+  }
+
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-bar"][data-ord="n"] {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--kibo-ui-image-crop-bar-size);
+    translate: 0 -50%;
+    cursor: n-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-bar"][data-ord="e"] {
+    top: 0;
+    right: 0;
+    width: var(--kibo-ui-image-crop-bar-size);
+    height: 100%;
+    translate: 50% 0;
+    cursor: e-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-bar"][data-ord="s"] {
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--kibo-ui-image-crop-bar-size);
+    translate: 0 50%;
+    cursor: s-resize;
+  }
+  .kibo-ui-image-crop [data-slot="kibo-ui-image-crop-bar"][data-ord="w"] {
+    top: 0;
+    left: 0;
+    width: var(--kibo-ui-image-crop-bar-size);
+    height: 100%;
+    translate: -50% 0;
+    cursor: w-resize;
+  }
+
+  /* Drawing a new box shows no handles; an aspect hides the edges. */
+  .kibo-ui-image-crop[data-drawing] :is([data-slot="kibo-ui-image-crop-bar"], [data-slot="kibo-ui-image-crop-handle"]),
+  .kibo-ui-image-crop[data-fixed-aspect] [data-slot="kibo-ui-image-crop-bar"],
+  .kibo-ui-image-crop[data-fixed-aspect] [data-slot="kibo-ui-image-crop-handle"]:is([data-ord="n"], [data-ord="e"], [data-ord="s"], [data-ord="w"]) {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .kibo-ui-image-crop {
+      --kibo-ui-image-crop-handle-size: 24px;
+    }
+    .kibo-ui-image-crop :is([data-slot="kibo-ui-image-crop-bar"], [data-slot="kibo-ui-image-crop-handle"]):is([data-ord="n"], [data-ord="e"], [data-ord="s"], [data-ord="w"]) {
+      display: none;
+    }
+  }

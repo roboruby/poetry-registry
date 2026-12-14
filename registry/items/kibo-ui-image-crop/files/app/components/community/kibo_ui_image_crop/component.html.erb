@@ -1,0 +1,37 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if picker %>
+    <%= picker_field %>
+  <% end %>
+  <%= element_tag(:div, **content_attributes) do %>
+    <%= element_tag(:div, **element_attributes(:media)) do %>
+      <% if src.present? %>
+        <%= element_tag(:img, **image_attributes) %>
+      <% end %>
+      <%= element_tag(:div, "", **element_attributes(:shade)) %>
+    <% end %>
+    <%= element_tag(:div, **selection_attributes) do %>
+      <% EDGES.each do |ord| %>
+        <%= element_tag(:div, "", **bar_attributes(ord)) %>
+      <% end %>
+      <% ORDS.each do |ord| %>
+        <%= element_tag(:button, nil, **handle_attributes(ord)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if picker %>
+    <%= element_tag(:div, "", **element_attributes(:result)) %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:actions)) do %>
+    <% if controls %>
+      <%= control(:apply, :crop, "Apply crop") %>
+      <%= control(:reset, :"rotate-ccw", "Reset crop") %>
+      <% if picker %>
+        <%= control(:clear, :x, "Start over") %>
+      <% end %>
+    <% end %>
+    <%= content %>
+  <% end %>
+  <% if name.present? %>
+    <%= element_tag(:input, **input_attributes) %>
+  <% end %>
+<% end %>

@@ -1,0 +1,190 @@
+name: kibo-ui-editor
+type: registry:component
+title: Editor
+description: A rich text editor with headings, lists, to-do lists, quotes, code blocks, tables, links and inline marks, a floating menu on empty lines, a bubble menu over a selection, a slash command menu and a word or character count.
+source:
+  registry: "@kibo-ui"
+  item: editor
+  url: https://www.kibo-ui.com/r/editor.json
+  sha256: 709ea25233f16285947bc846adf78424d200e0457d3486571004a4f310962a01
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks
+dependencies:
+  - rouge
+docs: >-
+  kibo_ui_editor(value: doc, placeholder: "Start typing...", name:
+  "post[body]") renders the document on the server and makes it editable
+  once the tiptap engine (MIT) loads in the browser. value: is the
+  editor's JSON document (a Hash, or a String holding it) or HTML; the
+  server draws headings 1 to 6, paragraphs, bullet, numbered and to-do
+  lists, quotes, code blocks (coloured by rouge with Poetry's syntax
+  palette), horizontal rules, tables, links and the bold, italic,
+  underline, strike, code, subscript and superscript marks, with the
+  classes the editor gives them. Like the original it adds no frame: pass
+  class: ("h-full w-full overflow-y-auto rounded-lg border bg-background
+  p-4" in the docs example). placeholder: shows on an empty document;
+  limit: refuses typing past that many characters; editable: false shows
+  it read-only; label: names the editable area ("Editor"). name: posts the
+  document from a hidden field, as JSON (post_as: :json, the default) or
+  HTML (post_as: :html), and every change dispatches
+  community--kibo-ui-editor:update with { json, html }.
+  editor.with_floating_menu(nodes:) adds the icon buttons beside the caret
+  on an empty line (heading_1, bullet_list, quote, code, table by
+  default). editor.with_bubble_menu(nodes:, formats:, link: true,
+  clear_formatting: true) adds the menu over a selection: the Text
+  selector (text, heading_1 to heading_3, bullet_list, ordered_list,
+  task_list, quote, code), the Format selector (bold, italic, underline,
+  strike, code, superscript, subscript), the link popover (Enter or the
+  check applies the address, a bare host gets https://; on a link the
+  trash removes it) and clear formatting; Tab from the editor reaches it.
+  Typing "/" opens the slash command menu (always on, as in the
+  original): what follows filters it, arrows move, Enter runs, Escape
+  closes. editor.with_count(kind: :words or :characters) { "Words: " }
+  adds the count pill, absolutely placed at the bottom right of the
+  nearest positioned ancestor, as in the original, so give the editor's
+  container relative. Community::KiboUiEditor::Document.new(value).to_html
+  draws stored content anywhere, and #words and #characters count it as
+  the editor does. The words are looked up under community.kibo_ui_editor.
+  The engine, tiptap 3.35.2 with lowlight 3.3.0, loads as ES modules from
+  esm.sh with every ProseMirror package pinned to one version, so a strict
+  Content Security Policy must allow esm.sh in script-src; library: is the
+  address pattern, %{package} for each package's name and %{version} for
+  its version, and library: "%{package}" loads the bare names a host pins
+  in its importmap (the tiptap packages, lowlight and @floating-ui/dom).
+  Until it loads (or if it cannot) the document shows and is not editable.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/kibo_ui_editor_controller.js. The
+  table menu is left out.
+css: |
+  /* Adapted from Kibo UI's editor (MIT, Copyright (c) 2023 Present
+     shadcnblocks), https://github.com/shadcnblocks/kibo, and the engine's
+     own base rules (tiptap, MIT), which the controller does not inject.
+     The code block's GitHub light colours are Poetry's --syntax-* tokens,
+     which the cn-code-block-code class carries. */
+  .kibo-ui-editor .ProseMirror {
+    position: relative;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    white-space: break-spaces;
+    -webkit-font-variant-ligatures: none;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0;
+  }
+  .kibo-ui-editor .ProseMirror [contenteditable="false"] {
+    white-space: normal;
+  }
+  .kibo-ui-editor .ProseMirror [contenteditable="false"] [contenteditable="true"],
+  .kibo-ui-editor .ProseMirror pre {
+    white-space: pre-wrap;
+  }
+  .kibo-ui-editor img.ProseMirror-separator {
+    display: inline !important;
+    border: none !important;
+    margin: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .kibo-ui-editor .ProseMirror-gapcursor {
+    display: none;
+    pointer-events: none;
+    position: absolute;
+    margin: 0;
+  }
+  .kibo-ui-editor .ProseMirror-gapcursor::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: -2px;
+    width: 20px;
+    border-top: 1px solid var(--foreground);
+    animation: community-kibo-ui-editor-blink 1.1s steps(2, start) infinite;
+  }
+  @keyframes community-kibo-ui-editor-blink {
+    to { visibility: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kibo-ui-editor .ProseMirror-gapcursor::after { animation: none; }
+  }
+  .kibo-ui-editor .ProseMirror-hideselection *::selection { background: transparent; }
+  .kibo-ui-editor .ProseMirror-hideselection * { caret-color: transparent; }
+  .kibo-ui-editor .ProseMirror-focused .ProseMirror-gapcursor { display: block; }
+  .kibo-ui-editor .ProseMirror-focused { outline: none; }
+
+  /* The placeholder on an empty document. */
+  .kibo-ui-editor .ProseMirror .is-editor-empty::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+
+  /* The slash menu's Command has no field: the editor is its input. */
+  .kibo-ui-editor-slash [data-slot="command-input-wrapper"] { display: none; }
+  .kibo-ui-editor-slash [data-slot="command-empty"] {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--spacing) * 4);
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+  }
+  .kibo-ui-editor-slash [data-slot="command-empty"][hidden] { display: none; }
+
+  /* The bubble menu's ends follow its rounded edge. */
+  .kibo-ui-editor-bubble > :first-child,
+  .kibo-ui-editor-bubble > :first-child > [data-slot="popover-trigger"] {
+    border-top-left-radius: 9px;
+    border-bottom-left-radius: 9px;
+  }
+  .kibo-ui-editor-bubble > :last-child,
+  .kibo-ui-editor-bubble > :last-child > [data-slot="popover-trigger"] {
+    border-top-right-radius: 9px;
+    border-bottom-right-radius: 9px;
+  }
+
+  /* The code block's colours: the engine's classes, and rouge's on the
+     server. The original's built_in rule never applied on its page, so
+     built-ins stay the text colour. */
+  .kibo-ui-editor-code-block :is(.hljs-doctag, .hljs-keyword, .hljs-template-tag, .hljs-template-variable, .hljs-type),
+  .kibo-ui-editor-code-block .hljs-meta .hljs-keyword,
+  .kibo-ui-editor-code-block :is(.k, .kd, .kn, .kp, .kr, .kt, .kv) {
+    color: var(--syntax-keyword);
+  }
+  .kibo-ui-editor-code-block .hljs-title,
+  .kibo-ui-editor-code-block :is(.nd, .nf, .fm, .nc) {
+    color: var(--syntax-function);
+  }
+  .kibo-ui-editor-code-block :is(.hljs-attr, .hljs-attribute, .hljs-literal, .hljs-meta, .hljs-number, .hljs-operator, .hljs-selector-attr, .hljs-selector-class, .hljs-selector-id, .hljs-variable, .hljs-section),
+  .kibo-ui-editor-code-block :is(.kc, .l, .ld, .m, .mb, .mf, .mh, .mi, .il, .mo, .mx, .no, .nv, .vc, .vg, .vi, .vm, .na) {
+    color: var(--syntax-constant);
+  }
+  .kibo-ui-editor-code-block :is(.hljs-string, .hljs-regexp),
+  .kibo-ui-editor-code-block .hljs-meta .hljs-string,
+  .kibo-ui-editor-code-block :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .sx, .s1, .ss, .sr) {
+    color: var(--syntax-string);
+  }
+  .kibo-ui-editor-code-block :is(.hljs-symbol, .hljs-bullet) {
+    color: var(--syntax-entity);
+  }
+  .kibo-ui-editor-code-block :is(.hljs-code, .hljs-comment, .hljs-formula),
+  .kibo-ui-editor-code-block :is(.c, .ch, .cd, .cm, .cp, .cpf, .c1, .cs) {
+    color: var(--syntax-comment);
+  }
+  .kibo-ui-editor-code-block :is(.hljs-name, .hljs-quote, .hljs-selector-pseudo, .hljs-selector-tag),
+  .kibo-ui-editor-code-block :is(.nt) {
+    color: var(--syntax-markup);
+  }
+  .kibo-ui-editor-code-block .hljs-section,
+  .kibo-ui-editor-code-block .hljs-strong { font-weight: var(--font-weight-bold); }
+  .kibo-ui-editor-code-block .hljs-emphasis { font-style: italic; }
+  .kibo-ui-editor-code-block .hljs-addition {
+    color: var(--syntax-markup);
+    background-color: color-mix(in oklab, var(--success) 10%, transparent);
+  }
+  .kibo-ui-editor-code-block .hljs-deletion {
+    color: var(--destructive);
+    background-color: color-mix(in oklab, var(--destructive) 10%, transparent);
+  }

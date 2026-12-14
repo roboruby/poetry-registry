@@ -1,0 +1,169 @@
+{
+  "name": "kibo-ui-editor",
+  "type": "registry:component",
+  "title": "Editor",
+  "description": "A rich text editor with headings, lists, to-do lists, quotes, code blocks, tables, links and inline marks, a floating menu on empty lines, a bubble menu over a selection, a slash command menu and a word or character count.",
+  "registryDependencies": [
+    "button",
+    "command",
+    "icon",
+    "popover",
+    "separator"
+  ],
+  "dependencies": [
+    "rouge"
+  ],
+  "meta": {
+    "community": true,
+    "version": "9e31e5355625",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@kibo-ui",
+      "item": "editor",
+      "url": "https://www.kibo-ui.com/r/editor.json",
+      "sha256": "709ea25233f16285947bc846adf78424d200e0457d3486571004a4f310962a01",
+      "repository": "https://github.com/shadcnblocks/kibo",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 — Present shadcnblocks"
+    },
+    "screenshot": {
+      "path": "screenshots/kibo-ui-editor.webp",
+      "width": 1344,
+      "height": 1044
+    },
+    "demo": "<%# The original's docs example: its document, a placeholder, the floating and bubble menus (the slash menu is always on) and a word count, in a box the docs page frames 32px in, which the count sits against. %>\n<%\n  text = ->(words, marks = nil) { { type: \"text\", text: words, marks: }.compact }\n  para = ->(*inline) { inline.empty? ? { type: \"paragraph\" } : { type: \"paragraph\", content: inline } }\n  item = ->(*blocks) { { type: \"listItem\", content: blocks } }\n  task = ->(words) { { type: \"taskItem\", attrs: { checked: false }, content: [ para.(text.(words)) ] } }\n  cell = ->(type, words) { { type:, attrs: { colspan: 1, rowspan: 1, colwidth: nil }, content: [ para.(text.(words)) ] } }\n  row = ->(type, *words) { { type: \"tableRow\", content: words.map { cell.(type, _1) } } }\n  doc = {\n    type: \"doc\",\n    content: [\n      *(1..6).map { |level| { type: \"heading\", attrs: { level: }, content: [ text.(\"Heading #{level}\") ] } },\n      para.(),\n      para.(text.(\"Hello, world.\")),\n      para.(),\n      { type: \"taskList\", content: [ task.(\"This is a todo list\"), task.(\"With two items\") ] },\n      para.(),\n      { type: \"bulletList\", content: [\n        item.(para.(text.(\"This is an unordered list\")), { type: \"bulletList\", content: [ item.(para.(text.(\"With a nested item\"))) ] })\n      ] },\n      para.(),\n      { type: \"orderedList\", attrs: { start: 1 }, content: [\n        item.(para.(text.(\"This is an ordered list\"))), item.(para.(text.(\"With two items\")))\n      ] },\n      para.(),\n      { type: \"blockquote\", content: [ para.(text.(\"This is a quote, probably by someone famous.\")) ] },\n      para.(),\n      para.(text.(\"This is some \"), text.(\"inline code\", [ { type: \"code\" } ]), text.(\", while this is a code block:\")),\n      para.(),\n      { type: \"codeBlock\", attrs: { language: nil }, content: [ text.(\"function x () {\\\\n  console.log('hello, world.');\\\\n}\") ] },\n      para.(),\n      para.(text.(\"You can also create complex tables, like so:\")),\n      { type: \"table\", content: [\n        row.(\"tableHeader\", \"Here’s a column\", \"Another column\", \"Yet another\"),\n        row.(\"tableCell\", \"Cell 1A\", \"Cell 2A\", \"Cell 3A\"),\n        row.(\"tableCell\", \"Cell 1B\", \"Cell 2B\", \"Cell 3B\")\n      ] }\n    ]\n  }\n%>\n<div class=\"relative h-[474px] w-full min-w-0 p-8\">\n  <%= kibo_ui_editor(value: doc, placeholder: \"Start typing...\", name: \"content\", id: \"kibo-ui-editor-demo\",\n                     class: \"h-full w-full overflow-y-auto rounded-lg border bg-background p-4\") do |editor| %>\n    <% editor.with_floating_menu %>\n    <% editor.with_bubble_menu %>\n    <% editor.with_count(kind: :words) { \"Words: \" } %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "kibo_ui_editor",
+      "options": [
+        {
+          "name": "editable",
+          "type": "boolean",
+          "default": true,
+          "description": "false shows the document read-only."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The root's DOM id, and the start of its parts' ids."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The editable area's accessible name (\"Editor\" by default)."
+        },
+        {
+          "name": "library",
+          "type": "string",
+          "default": "https://esm.sh/%{package}@%{version}?deps=@tiptap/core@3.35.2,@tiptap/pm@3.35.2,@tiptap/starter-kit@3.35.2,@tiptap/extension-blockquote@3.35.2,@tiptap/extension-bold@3.35.2,@tiptap/extension-bubble-menu@3.35.2,@tiptap/extension-code@3.35.2,@tiptap/extension-code-block@3.35.2,@tiptap/extension-code-block-lowlight@3.35.2,@tiptap/extension-document@3.35.2,@tiptap/extension-floating-menu@3.35.2,@tiptap/extension-hard-break@3.35.2,@tiptap/extension-heading@3.35.2,@tiptap/extension-horizontal-rule@3.35.2,@tiptap/extension-italic@3.35.2,@tiptap/extension-link@3.35.2,@tiptap/extension-list@3.35.2,@tiptap/extension-paragraph@3.35.2,@tiptap/extension-strike@3.35.2,@tiptap/extension-subscript@3.35.2,@tiptap/extension-superscript@3.35.2,@tiptap/extension-table@3.35.2,@tiptap/extension-text@3.35.2,@tiptap/extension-text-style@3.35.2,@tiptap/extension-typography@3.35.2,@tiptap/extension-underline@3.35.2,@tiptap/extensions@3.35.2,@tiptap/suggestion@3.35.2,prosemirror-model@1.25.13,prosemirror-transform@1.13.0,prosemirror-state@1.4.4,prosemirror-view@1.44.3,prosemirror-commands@1.7.2,prosemirror-keymap@1.2.3,prosemirror-history@1.5.3,prosemirror-schema-list@1.6.1,prosemirror-dropcursor@1.8.4,prosemirror-gapcursor@1.4.1,prosemirror-tables@1.8.5,@floating-ui/dom@1.8.0,linkifyjs@4.4.0,highlight.js@11.11.1,lowlight@3.3.0",
+          "description": "Where the engine loads from: an address with %{package} for each package's name and %{version} for its version; \"%{package}\" loads the bare names a host pins."
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "description": "The most characters the document may hold; typing past it is refused."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form param the document posts under, from a hidden field."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "Shown while the document is empty."
+        },
+        {
+          "name": "post_as",
+          "type": "symbol",
+          "variants": [
+            "json",
+            "html"
+          ],
+          "default": "json",
+          "description": "json or html: what the hidden field holds."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The document at load: the editor's JSON (a Hash, or a String holding it) or HTML. Blank is empty."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "floating_menu",
+          "many": false,
+          "description": "The menu beside the caret on an empty line: nodes: the block types it sets, icons only (heading_1, bullet_list, quote, code, table by default).",
+          "setter_args": {
+            "floating_menu": 0
+          },
+          "setter_kwargs": {
+            "floating_menu": [
+              "nodes"
+            ]
+          }
+        },
+        {
+          "name": "bubble_menu",
+          "many": false,
+          "description": "The menu over a selection: nodes: the Text selector's block types, formats: the Format selector's marks, link: (true) and clear_formatting: (true).",
+          "setter_args": {
+            "bubble_menu": 0
+          },
+          "setter_kwargs": {
+            "bubble_menu": [
+              "nodes",
+              "formats",
+              "link",
+              "clear_formatting"
+            ]
+          }
+        },
+        {
+          "name": "count",
+          "many": false,
+          "description": "The count pill at the bottom right: kind: :words or :characters; the block is its label.",
+          "setter_args": {
+            "count": 0
+          },
+          "setter_kwargs": {
+            "count": [
+              "kind"
+            ]
+          },
+          "yieldless": [
+            "count"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "value: is the editor's JSON document (a Hash) or HTML; name: posts it from a hidden field (post_as: :json or :html).",
+        "with_floating_menu, with_bubble_menu and with_count(kind: :words) { \"Words: \" } add the parts; the slash menu is always on.",
+        "Render stored content read-only with Community::KiboUiEditor::Document.new(value).to_html."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/kibo_ui_editor/component.rb",
+      "target": "app/components/community/kibo_ui_editor/component.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_editor/document.rb",
+      "target": "app/components/community/kibo_ui_editor/document.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_editor/preview.rb",
+      "target": "app/components/community/kibo_ui_editor/preview.rb"
+    },
+    {
+      "path": "app/components/community/kibo_ui_editor/style.rb",
+      "target": "app/components/community/kibo_ui_editor/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/kibo_ui_editor_controller.js",
+      "target": "app/javascript/controllers/community/kibo_ui_editor_controller.js"
+    }
+  ],
+  "docs": "kibo_ui_editor(value: doc, placeholder: \"Start typing...\", name: \"post[body]\") renders the document on the server and makes it editable once the tiptap engine (MIT) loads in the browser. value: is the editor's JSON document (a Hash, or a String holding it) or HTML; the server draws headings 1 to 6, paragraphs, bullet, numbered and to-do lists, quotes, code blocks (coloured by rouge with Poetry's syntax palette), horizontal rules, tables, links and the bold, italic, underline, strike, code, subscript and superscript marks, with the classes the editor gives them. Like the original it adds no frame: pass class: (\"h-full w-full overflow-y-auto rounded-lg border bg-background p-4\" in the docs example). placeholder: shows on an empty document; limit: refuses typing past that many characters; editable: false shows it read-only; label: names the editable area (\"Editor\"). name: posts the document from a hidden field, as JSON (post_as: :json, the default) or HTML (post_as: :html), and every change dispatches community--kibo-ui-editor:update with { json, html }. editor.with_floating_menu(nodes:) adds the icon buttons beside the caret on an empty line (heading_1, bullet_list, quote, code, table by default). editor.with_bubble_menu(nodes:, formats:, link: true, clear_formatting: true) adds the menu over a selection: the Text selector (text, heading_1 to heading_3, bullet_list, ordered_list, task_list, quote, code), the Format selector (bold, italic, underline, strike, code, superscript, subscript), the link popover (Enter or the check applies the address, a bare host gets https://; on a link the trash removes it) and clear formatting; Tab from the editor reaches it. Typing \"/\" opens the slash command menu (always on, as in the original): what follows filters it, arrows move, Enter runs, Escape closes. editor.with_count(kind: :words or :characters) { \"Words: \" } adds the count pill, absolutely placed at the bottom right of the nearest positioned ancestor, as in the original, so give the editor's container relative. Community::KiboUiEditor::Document.new(value).to_html draws stored content anywhere, and #words and #characters count it as the editor does. The words are looked up under community.kibo_ui_editor. The engine, tiptap 3.35.2 with lowlight 3.3.0, loads as ES modules from esm.sh with every ProseMirror package pinned to one version, so a strict Content Security Policy must allow esm.sh in script-src; library: is the address pattern, %{package} for each package's name and %{version} for its version, and library: \"%{package}\" loads the bare names a host pins in its importmap (the tiptap packages, lowlight and @floating-ui/dom). Until it loads (or if it cannot) the document shows and is not editable. Includes a Stimulus controller at app/javascript/controllers/community/kibo_ui_editor_controller.js. The table menu is left out."
+}

@@ -1,0 +1,100 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if sidebar %>
+    <div data-slot="kibo-ui-gantt-sidebar" class="<%= css(:sidebar) %>">
+      <div data-slot="kibo-ui-gantt-sidebar-header" class="<%= css(:sidebar_header) %>">
+        <span class="<%= css(:sidebar_issues) %>"><%= say(:issues) %></span>
+        <span class="<%= css(:sidebar_duration) %>"><%= say(:duration) %></span>
+      </div>
+      <div class="<%= css(:sidebar_groups) %>">
+        <% groups.each do |group| %>
+          <%= element_tag(:div, **group_attributes(group)) do %>
+            <p data-slot="kibo-ui-gantt-sidebar-group-name" class="<%= css(:group_name) %>"><%= group.name %></p>
+            <div class="<%= css(:group_items) %>">
+              <% group.rows.each do |row| %>
+                <%= element_tag(:button, **item_attributes(row)) do %>
+                  <%= status_dot(row) %>
+                  <span data-slot="kibo-ui-gantt-sidebar-item-name" class="<%= css(:item_name) %>"><%= row.name %></span>
+                  <span data-slot="kibo-ui-gantt-sidebar-item-duration" class="<%= css(:item_duration) %>"><%= distance(row.start_at, row.end_at) %></span>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:timeline, { "class" => css(:timeline) })) do %>
+    <div data-slot="kibo-ui-gantt-header" class="<%= css(:header) %>">
+      <% blocks.each do |block| %>
+        <div data-slot="kibo-ui-gantt-header-block" class="<%= css(:block) %>">
+          <div><div data-slot="kibo-ui-gantt-header-title" class="<%= css(:title) %>"><%= block.title %></div></div>
+          <div class="<%= css(:cells) %>">
+            <% block.cells.each do |cell| %>
+              <% if cell.weekday %>
+                <div data-slot="kibo-ui-gantt-header-cell" class="<%= css(:cell) %>"><div class="<%= css(:day) %>"><span><%= cell.label %></span><span class="<%= css(:weekday) %>"><%= cell.weekday %></span></div></div>
+              <% else %>
+                <div data-slot="kibo-ui-gantt-header-cell" class="<%= css(:cell) %>"><%= cell.label %></div>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <div data-slot="kibo-ui-gantt-body" class="<%= css(:body) %>">
+      <div data-slot="kibo-ui-gantt-columns" class="<%= css(:columns) %>" aria-hidden="true">
+        <% blocks.each do |block| %>
+          <div class="<%= css(:column_block) %>">
+            <% block.cells.each do |cell| %>
+              <%= element_tag(:div, "", "data-slot" => "kibo-ui-gantt-column", "data-secondary" => ("" if cell.secondary), class: css(:column)) %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+      <% if adder? %>
+        <%= element_tag(:div, **element_attributes(:adder, { "class" => css(:adder), "hidden" => true })) do %>
+          <button type="button" class="<%= css(:adder_button) %>" aria-label="<%= say(:add) %>"><%= render(Poetry::Ui::Icon::Component.new(name: :plus, class: css(:adder_icon))) %></button>
+        <% end %>
+      <% end %>
+      <div data-slot="kibo-ui-gantt-features" class="<%= css(:features) %>">
+        <% groups.each do |group| %>
+          <div data-slot="kibo-ui-gantt-group" class="<%= css(:group) %>">
+            <% group.rows.each do |row| %>
+              <%= element_tag(:div, **row_attributes(row)) do %>
+                <% row.bars.each do |bar| %>
+                  <%= element_tag(:div, **feature_attributes(row, bar)) do %>
+                    <% unless read_only %><%= handle(bar.feature, :start) %><% end %>
+                    <%= feature_card(bar.feature) %>
+                    <% unless read_only %><%= handle(bar.feature, :end) %><% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    <% marker_list.each do |marker| %>
+      <%= element_tag(:div, **marker_attributes(marker)) do %>
+        <%= marker_label(marker) %>
+        <%= element_tag(:div, "", "data-slot" => "kibo-ui-gantt-marker-line", class: line_class(marker.tint)) %>
+      <% end %>
+    <% end %>
+    <% if show_today %>
+      <%= element_tag(:div, **today_attributes) do %>
+        <%= plain_label(say(:today), today_date, nil) %>
+        <%= element_tag(:div, "", "data-slot" => "kibo-ui-gantt-marker-line", class: line_class(nil)) %>
+      <% end %>
+    <% end %>
+    <% if creator? %>
+      <div class="<%= css(:creator) %>">
+        <%= element_tag(:div, **creator_attributes) do %>
+          <%= element_tag(:button, **creator_button_attributes) do %><%= render(Poetry::Ui::Icon::Component.new(name: :plus, class: css(:creator_icon))) %><% end %>
+          <div data-slot="kibo-ui-gantt-creator-date" class="<%= css(:creator_date) %>"><%= short_date(today_date) %></div>
+        <% end %>
+      </div>
+    <% end %>
+    <% unless read_only %>
+      <span id="<%= hint_id %>" class="<%= css(:sr_only) %>"><%= say(:hint) %></span>
+    <% end %>
+  <% end %>
+<% end %>

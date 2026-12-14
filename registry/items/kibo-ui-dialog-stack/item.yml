@@ -1,0 +1,76 @@
+name: kibo-ui-dialog-stack
+type: registry:component
+title: Dialog stack
+description: "Composable stacked dialogs, useful for creating a wizard, nested form or multi-step process. It provides a consistent layout and styling for each dialog, and includes navigation component."
+source:
+  registry: "@kibo-ui"
+  item: dialog-stack
+  url: https://www.kibo-ui.com/r/dialog-stack.json
+  sha256: 3884a33f9b44d10c838d6706909d1ec3c132d6b31097244768f543d42d44f3c4
+  repository: shadcnblocks/kibo
+  license: MIT
+  copyright: Copyright (c) 2023 — Present shadcnblocks
+docs: >-
+  kibo_ui_dialog_stack(clickable: true) renders a trigger and a stack of
+  dialogs in one native modal. with_trigger(variant: :outline) { "Show me" }
+  is a Button that opens it. Each with_panel(title:, description:) is one
+  dialog, in order, and its block is the footer: put stack.previous_button
+  and stack.next_button in it (the block's argument is the component; the
+  first panel has no previous and the last no next, and both take the words
+  as text and Button props as keywords). The panel in front shows in full,
+  at most 32rem wide; the panels before it sit behind it, each offset:
+  pixels (10) higher and 10px narrower with their words hidden, and the ones
+  after it wait hidden. With clickable: a click on a panel behind goes back
+  to it. open: opens the stack when the page arrives, index: names the
+  panel that shows. Escape, a click on the dimmed window and the browser's
+  own close all close it and return focus to the trigger; the dialog is
+  named by the active panel's title, which takes focus when the stack opens
+  and when a panel takes over. A person's move updates
+  data-community--kibo-ui-dialog-stack-open-value and -index-value and
+  dispatches community--kibo-ui-dialog-stack:change with detail
+  { open, index }; a value set by a script dispatches nothing. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/kibo_ui_dialog_stack_controller.js.
+css: |
+  /* Adapted from Kibo UI's dialog-stack (MIT, Copyright (c) 2023 Present
+     shadcnblocks), https://github.com/shadcnblocks/kibo. A panel in front is
+     in the flow; the others lie over it from the top. The controller writes
+     each panel's distance from the active one, and its depth (the distance
+     without its sign): a panel behind steps up by the distance, every panel
+     is 10px narrower per step, and the deeper ones stack lower. Panels after
+     the active one are clear. */
+  [data-slot="kibo-ui-dialog-stack-panel"] {
+    position: absolute;
+    top: 0;
+    width: calc(100% - var(--community-kibo-ui-dialog-stack-depth, 0) * 10px);
+    z-index: calc(50 - var(--community-kibo-ui-dialog-stack-depth, 0));
+    transform: translateY(calc(var(--community-kibo-ui-dialog-stack-distance, 0) * var(--community-kibo-ui-dialog-stack-offset, 10px)));
+  }
+  [data-slot="kibo-ui-dialog-stack-panel"][data-position="active"] {
+    position: relative;
+  }
+  [data-slot="kibo-ui-dialog-stack-panel"][data-position="after"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-clickable] > dialog [data-slot="kibo-ui-dialog-stack-panel"][data-position="before"] {
+    cursor: pointer;
+  }
+  [data-slot="kibo-ui-dialog-stack-panel-body"][inert] {
+    opacity: 0;
+    user-select: none;
+  }
+  @keyframes community-kibo-ui-dialog-stack-fade {
+    from { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="kibo-ui-dialog-stack-dialog"]::backdrop {
+      animation: community-kibo-ui-dialog-stack-fade 150ms ease-out;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="kibo-ui-dialog-stack-panel"],
+    [data-slot="kibo-ui-dialog-stack-panel-body"] {
+      transition: none;
+    }
+  }
