@@ -121,6 +121,9 @@ probe find them.
 - `object_id` as an id changes on every render and breaks a morph.
 - A class whose name has single-letter segments (`AZ`) may not load under
   the name printed: use the one Rails loads from the folder.
+- A part's `states:` key that is not `data-*`: an `aria-*` state raises
+  at class load and leaves a broken pilot copy, which blocks the next
+  build until the copy is deleted.
 
 ## Composing Poetry components
 
@@ -190,6 +193,17 @@ probe find them.
   (`x & 0xffffffff`, then subtract `2**32` above `2**31 - 1`): Ruby's
   integers never overflow, so the numbers drift. Compare a few outputs
   with the original's.
+
+## Probes
+
+- `press("Shift+ArrowRight")` in `script/probe` holds no modifier under
+  Ferrum 0.20.1: it sends Shift as a key of its own. Hold it with
+  `@page.keyboard.hold(:shift) { @page.keyboard.type(:right) }`. An
+  existing probe that relies on `press("Shift+...")`, `Meta+` or
+  `Control+` may be testing the bare key (cult-ui's Control+Enter note in
+  libraries.md is the same bug).
+- A probe `js(...)` of two statements runs only the first: wrap it in an
+  IIFE.
 
 ## Maps
 
