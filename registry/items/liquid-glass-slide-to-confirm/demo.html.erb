@@ -1,13 +1,20 @@
-<%# Two of the original's examples. First its demo, an alarm laid on its side: the clock on the left,
-    Snooze and the slide stacked on the right (where the two would not fit side by side, as on a
-    phone, the clock moves on top). Snooze is a plain button with no glass, in the original's flat
-    orange as an arbitrary value; the track is bare (fill: false), so the thumb bends the label
-    alone, and with mirror: the held thumb's rim picks up the orange above it. The original's clock
-    ticks with the visitor's time; the demo shows a fixed time, so it reads the same on every load.
-    Then "A fill": the xl track in a narrow width with the original's blue fill passed in. In the
-    original its action takes 1.4 s; a page gives the slide a promise through
+<%# Two of the original's examples, and the sweep docs' "After a slide". First its demo, an alarm laid
+    on its side: the clock on the left, Snooze and the slide stacked on the right (where the two would
+    not fit side by side, as on a phone, the clock moves on top). Snooze is a plain button with no
+    glass, in the original's flat orange as an arbitrary value; the track is bare (fill: false), so
+    the thumb bends the label alone, and with mirror: the held thumb's rim picks up the orange above
+    it. The original's clock ticks with the visitor's time; the demo shows a fixed time, so it reads
+    the same on every load. Then "A fill": the xl track in a narrow width with the original's blue
+    fill passed in. In the original its action takes 1.4 s; a page gives the slide a promise through
     event.detail.waitUntil for that (see the docs), and with none, as here, it succeeds at once.
-    The stages are bg-muted, the original's grey stage. %>
+    Last, "After a slide": with pull_page: the page leans in as the thumb is pulled and goes back
+    when it is let go early, and the slide sits in the box the page leans in around
+    (data-liquid-glass-sweep-keep, with room for the thumb's shadow below it). Its :confirm is the
+    sweep's play (liquid-glass-sweep's controller, standing in for a page's listener), which turns
+    Page one to Page two behind a wave from the top, taking the page from where the slide left it;
+    the line under the page's name is the call that listener makes. The stages are bg-muted, the
+    original's grey stage. %>
+<% sweep = "community--liquid-glass-sweep" %>
 <div class="flex w-full min-w-0 flex-col gap-4">
   <div class="flex justify-center rounded-xl bg-muted px-6 py-12">
     <div class="@container w-full max-w-2xl">
@@ -32,4 +39,13 @@
   <div class="flex justify-center rounded-xl bg-muted px-6 py-12">
     <%= liquid_glass_slide_to_confirm(id: "slide-send", size: :xl, fill_class: "bg-[#3291ff] text-white", pending_label: "Sending", success_label: "Sent", reset_after: 2600, class: "max-w-64") { "Send" } %>
   </div>
+  <%= tag.div(class: "flex flex-col items-center rounded-xl bg-muted px-6 pt-8", data: { controller: sweep }) do %>
+    <%= tag.p("Page one", id: "slide-page-one", class: "font-medium text-sm text-foreground", data: { "#{sweep}-target": "page", liquid_glass_sweep_page: 1 }) %>
+    <%= tag.p("Page two", id: "slide-page-two", class: "font-medium text-sm text-foreground", hidden: true, data: { "#{sweep}-target": "page", liquid_glass_sweep_page: 2 }) %>
+    <code class="mt-1 max-w-full break-words text-center font-mono text-muted-foreground text-xs">sweepPage({ ...sweepFrom(slider), work, change })</code>
+    <div data-liquid-glass-sweep-keep class="w-full max-w-md rounded-[80px] px-8 pt-3 pb-16">
+      <%= liquid_glass_slide_to_confirm(id: "slide-open", pull_page: true, success_label: "Opened", reset_after: 2600,
+                                        data: { action: "community--liquid-glass-slide-to-confirm:confirm->#{sweep}#play" }) { "Slide to open" } %>
+    </div>
+  <% end %>
 </div>

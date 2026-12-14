@@ -3,7 +3,7 @@
 // Ported from glass-layer.tsx of Liquid Glass (MIT, Copyright (c) 2026 Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass, as plain functions: its types erased, its
 // imports bare specifiers.
 // GlassLayer's effect is mountGlassLayer(canvas, options) below, its body line for line (the
-// original's lines 560-1317). The module's own parts are exported as they are: whenSettled,
+// original's lines 560-1323). The module's own parts are exported as they are: whenSettled,
 // lightGlass, followGlass and the constants. GlassSwap is swapContent(element, content), a DOM
 // function. GLASS_CSS is the item's stylesheet. GlassStyles, GlassReveal, GLASS_REVEAL,
 // useGlassTempo and sameLook serve the original's components only and are left out (the item that needs GlassReveal adds
@@ -729,14 +729,19 @@ export function mountGlassLayer(element, options = {}) {
         const bezel = bevelWidth > 0 ? { depth: bevelWidth, bend: (tuned?.refraction ?? 2) * 0.5 * bevelWidth, zoom: tuned?.zoom, split: 0.2 * Math.max(0, tuned?.dispersion ?? 0.6), shine: tuned?.rimShine } : undefined
         // (One that bends the other way reads the page past its own edge: room for that.)
         const outward = bezel && bezel.bend < 0 ? Math.ceil(-bezel.bend) + 2 : 0
-        const padX = Math.max(8, Math.ceil(reach * (1 + most) - w / 2 + 2), melt, swing, beside, outward, budSide ? Math.ceil(Math.abs(budSide)) + 10 : 0)
-        const above = Math.max(10, Math.ceil(hy * (1 + most) - h / 2 + 2), melt, Math.ceil(beside / 3), outward, budRise ? Math.ceil(budRise) + 10 : 0)
+        const besideFor = (stretch        ) => Math.max(8, Math.ceil(reach * (1 + stretch) - w / 2 + 2), melt, swing, beside, outward, budSide ? Math.ceil(Math.abs(budSide)) + 10 : 0)
+        const aboveFor = (stretch        ) => Math.max(10, Math.ceil(hy * (1 + stretch) - h / 2 + 2), melt, Math.ceil(beside / 3), outward, budRise ? Math.ceil(budRise) + 10 : 0)
+        const padX = besideFor(most)
+        const above = aboveFor(most)
         // Below the glass the canvas keeps room for its drop shadow. Glass that casts none (a card:
         // its shadow is CSS) needs no more there than above it, and a canvas that much smaller is
         // that much less to paint, upload, shade and copy on every frame.
         const padBottom = Math.max(!cast ? above : Math.round(sh * Math.max(0.8, below + 0.08) + 4) + (beside ? 8 : 0), outward)
         // Glass that grows keeps its canvas to steps of GROW: the rest of a step is spare room above it.
         const padTop = above + (roomX > 0 || roomY > 0 ? (GROW - ((Math.ceil(h) + above + padBottom) % GROW)) % GROW : 0)
+        // The room a pull takes is for the glass alone: the shadow ends where it did before the
+        // pull (it fades out before the canvas's edge, and would jump with that edge otherwise).
+        const pullRoom = most ? { x: padX - besideFor(0), top: above - aboveFor(0) } : undefined
         // Glass that grows sideways keeps its canvas's width to steps of GROW_WIDE: the rest of a step is spare room past its right edge.
         const spare = roomX > 0 && !fixedWidth ? (GROW_WIDE - ((Math.ceil(w) + 2 * padX) % GROW_WIDE)) % GROW_WIDE : 0
         const origin = `${padX + w / 2}px ${padTop + h / 2}px`
@@ -781,6 +786,7 @@ export function mountGlassLayer(element, options = {}) {
           top: -padTop - host.clientTop,
           width: w + 2 * padX + spare,
           height: h + padTop + padBottom,
+          room: pullRoom,
           unit,
           cx: padX + w / 2,
           cy: padTop + h / 2 - rise / 2,
@@ -1168,7 +1174,7 @@ export function mountGlassLayer(element, options = {}) {
     const from = lastDroplet.current
     lastDroplet.current = droplet
     if (from !== undefined && from !== droplet && from !== 'none' && droplet !== 'none') nodRef.current?.()
-    // The effect runs again when what it was built with changes (its dependencies, line 1318).
+    // The effect runs again when what it was built with changes (its dependencies, line 1324).
     const deps = [material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, pull]
     if (built && deps.every((value, i) => Object.is(value, built[i]))) return
     cleanup?.()

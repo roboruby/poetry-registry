@@ -29,6 +29,12 @@
 // label replaces the instruction until the next slide and :error is dispatched with the reason.
 // With no promise it succeeds at once.
 //
+// With pull-page the page leans in as the thumb is pulled and goes back with it when it is let go
+// early: the core's pullPage (glass_sweep.js), as the original's docs have the page around the
+// slide call it, so that the sweepPage a :confirm listener plays takes the page from where the
+// slide left it. It is loaded only where a sweep can play (WebGL2, view transitions, motion not
+// reduced), and stopped when the slide disconnects.
+//
 // The springs are the glass engine's (stepSpring and its SPRINGS), imported when a slide connects.
 // In a browser with WebGL2 the engine also draws the thumb as glass into the slide's canvas (one
 // WebGL2 context for every glass on the page), the page snapshot painting the track, the fill and
@@ -45,7 +51,15 @@ import { scopeOf, teardown } from "@poetry/controllers/helpers/scope"
 
 const ENGINE = "controllers/community/liquid_glass_liquid_glass/engine"
 const SNAPSHOT = "controllers/community/liquid_glass_liquid_glass/dom_snapshot"
+const SWEEP = "controllers/community/liquid_glass_liquid_glass/glass_sweep"
 const SLOT = "liquid-glass-slide-to-confirm"
+/** Where the sweep after the slide may come from (pull-from); any other is the sweep's own default. */
+const SIDES = ["top", "bottom", "left", "right", "center"]
+/** Poetry's data-motion on <html> decides, else the visitor's setting (the engine's motionPolicy, copied). */
+const motionReduced = () => {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
 
 /**
  * The engine's module, and the page snapshot's in a browser with WebGL2 (it paints the track for
@@ -941,7 +955,11 @@ export default class extends Controller {
     disabled: { type: Boolean, default: false },
     pendingLabel: String,
     successLabel: String,
-    errorLabel: String
+    errorLabel: String,
+    // The page leans in as the thumb is pulled (the core's pullPage), for the sweep a :confirm listener plays.
+    pullPage: { type: Boolean, default: false },
+    // Where that sweep comes from (top, bottom, left, right or center); unset, the sweep's own default.
+    pullFrom: String
   }
 
   #slide = null
@@ -955,6 +973,9 @@ export default class extends Controller {
   #drawn = { state: "idle", shimmers: null, text: null }
   #resetTimer = 0
   #morphing = false
+  /** What stops the page's lean (pullPage's return), and a count that drops a load that came too late. */
+  #unpull = () => {}
+  #pulls = 0
 
   connect() {
     const scope = scopeOf(this)
@@ -972,9 +993,11 @@ export default class extends Controller {
     })
     scope.defer(() => this.#unmount())
     scope.defer(() => clearTimeout(this.#resetTimer))
+    scope.defer(() => this.#stopPull())
     this.#alive = true
     this.#render()
     this.#mount()
+    this.#pull(scope)
   }
 
   disconnect() {
@@ -1110,5 +1133,45 @@ export default class extends Controller {
   #remount() {
     this.#unmount()
     this.#mount()
+  }
+
+  /**
+   * With pull-page, the page around the slide leans in with the pull: the core's pullPage on the
+   * slider, as the original's page calls it on mount. Only where a sweep can play: WebGL2 and view
+   * transitions, and once motion is not reduced (a page that turns motion on later gets it then).
+   */
+  #pull(scope) {
+    if (!this.pullPageValue) return
+    if (typeof WebGL2RenderingContext === "undefined" || typeof document.startViewTransition !== "function") return
+    const ticket = ++this.#pulls
+    // (undefined takes the sweep's own default side, SWEEP.from.)
+    const from = SIDES.includes(this.pullFromValue) ? this.pullFromValue : undefined
+    let started = false
+    const watch = new MutationObserver(() => start())
+    const unlisten = scope.listen(window.matchMedia("(prefers-reduced-motion: reduce)"), "change", () => start())
+    const stopWaiting = () => {
+      watch.disconnect()
+      unlisten()
+    }
+    const start = () => {
+      if (started || ticket !== this.#pulls || motionReduced()) return
+      started = true
+      stopWaiting()
+      import(SWEEP)
+        .then(({ pullPage }) => {
+          if (ticket === this.#pulls && this.element.isConnected) this.#unpull = pullPage(this.element, from)
+        })
+        .catch(() => {})
+    }
+    scope.defer(stopWaiting)
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] })
+    start()
+  }
+
+  /** The lean stopped: the page is the page again. */
+  #stopPull() {
+    this.#pulls++
+    this.#unpull()
+    this.#unpull = () => {}
   }
 }

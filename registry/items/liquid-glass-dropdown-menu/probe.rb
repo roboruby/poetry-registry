@@ -11,7 +11,8 @@
 # closes it by the glass's exit: the list is held, its own 60 s wait running,
 # until the glass is back in, then hidden. Enter on the focused button opens
 # it with focus on the first row. Options opens over its button, centred on
-# it. Every delayed state is polled with a deadline.
+# it. Delete's red follows the tone of the glass in both schemes, and stays
+# when focused. Every delayed state is polled with a deadline.
 host = ->(id) { %{document.querySelector("##{id} [aria-haspopup]")} }
 content = ->(id) { %{document.getElementById(#{host.call(id)}.getAttribute("aria-controls"))} }
 
@@ -153,3 +154,89 @@ press "Escape"
 expect("Escape closes Options, with focus back on its button") do
   within.call(3) { hidden.call("menu-over") } && within.call(2) { on_button.call("menu-over") }
 end
+
+# A destructive item's red follows the tone of the glass. The glass writes the list's tone once it
+# draws; here the tone is also set on the open pane by hand, and the colours of Delete's words and
+# of its icon are resolved to sRGB through a 1x1 canvas and held to the page's --destructive: the
+# same on glass of the page's scheme or with no tone yet, darker on light glass on a dark page, and
+# lighter on dark glass on a light page. A focused Delete keeps its red.
+reds = lambda do |tones|
+  js(<<~JS)
+    (() => {
+      const paint = (colour) => {
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        context.canvas.width = context.canvas.height = 1;
+        context.fillStyle = colour;
+        context.fillRect(0, 0, 1, 1);
+        return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+      };
+      const pane = #{content.call("menu-stretch")};
+      const row = pane.querySelector('[data-variant="destructive"]');
+      const held = pane.getAttribute("data-liquid-glass-tone");
+      const seen = {};
+      for (const value of #{tones.to_json}) {
+        if (value) pane.setAttribute("data-liquid-glass-tone", value);
+        else pane.removeAttribute("data-liquid-glass-tone");
+        seen[value || "none"] = { delete: paint(getComputedStyle(row).color), icon: paint(getComputedStyle(row.querySelector("svg")).color) };
+      }
+      pane.setAttribute("data-liquid-glass-tone", held);
+      seen.page = paint(getComputedStyle(document.documentElement).getPropertyValue("--destructive"));
+      return seen;
+    })()
+  JS
+end
+# Relative luminance of an sRGB triple, to tell a darker red from a lighter one.
+luminance = lambda do |rgb|
+  rgb.map { |c| c / 255.0 }.map { |c| c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055)**2.4 }
+     .zip([ 0.2126, 0.7152, 0.0722 ]).sum { |c, w| c * w }
+end
+near = ->(a, b) { a.zip(b).all? { |x, y| (x - y).abs <= 2 } }
+js(%{void document.documentElement.classList.add("dark")})
+sleep 0.5
+click "#menu-stretch [aria-haspopup]"
+within.call(2) { open.call("menu-stretch") }
+expect("in the dark scheme the glass writes a tone on the list") do
+  within.call(5) { js(%{#{content.call("menu-stretch")}.hasAttribute("data-liquid-glass-tone")}) }
+end
+dark = reds.call([ "dark", nil, "light" ])
+note("dark scheme: page red, then Delete and its icon by tone", dark)
+expect("on a dark page, Delete on dark glass or with no tone is the page's red, its icon too") do
+  %w[dark none].all? { |tone| near.call(dark[tone]["delete"], dark["page"]) && near.call(dark[tone]["icon"], dark["page"]) }
+end
+expect("on a dark page, Delete on light glass is a darker red, its icon too") do
+  %w[delete icon].all? { |part| luminance.call(dark["light"][part]) < luminance.call(dark["page"]) * 0.75 }
+end
+press "ArrowUp"
+expect("a focused Delete keeps its red: the same as at rest on the same glass") do
+  within.call(1) { focused.call == "Delete" } &&
+    near.call(js(<<~JS), dark["light"]["delete"])
+      (() => {
+        const pane = #{content.call("menu-stretch")};
+        const held = pane.getAttribute("data-liquid-glass-tone");
+        pane.setAttribute("data-liquid-glass-tone", "light");
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        context.canvas.width = context.canvas.height = 1;
+        context.fillStyle = getComputedStyle(document.activeElement).color;
+        context.fillRect(0, 0, 1, 1);
+        pane.setAttribute("data-liquid-glass-tone", held);
+        return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+      })()
+    JS
+end
+press "Escape"
+within.call(3) { hidden.call("menu-stretch") }
+js(%{void document.documentElement.classList.remove("dark")})
+sleep 0.5
+click "#menu-stretch [aria-haspopup]"
+within.call(2) { open.call("menu-stretch") }
+within.call(5) { js(%{#{content.call("menu-stretch")}.hasAttribute("data-liquid-glass-tone")}) }
+light = reds.call([ "light", nil, "dark" ])
+note("light scheme: page red, then Delete and its icon by tone", light)
+expect("on a light page, Delete on light glass or with no tone is the page's red, its icon too") do
+  %w[light none].all? { |tone| near.call(light[tone]["delete"], light["page"]) && near.call(light[tone]["icon"], light["page"]) }
+end
+expect("on a light page, Delete on dark glass is a lighter red, its icon too") do
+  %w[delete icon].all? { |part| luminance.call(light["dark"][part]) > luminance.call(light["page"]) * 1.5 }
+end
+press "Escape"
+expect("Escape closes the list") { within.call(3) { hidden.call("menu-stretch") } }

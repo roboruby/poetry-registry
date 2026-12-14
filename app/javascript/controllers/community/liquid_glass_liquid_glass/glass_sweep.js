@@ -1,15 +1,17 @@
-/* Ported from glass-sweep.ts of Liquid Glass (MIT, Copyright (c) 2026 Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass: its types erased, its imports bare specifiers, its data-glass-* names under the liquid-glass- prefix, its data-sweep* names under data-liquid-glass-sweep and its keyframes under the core's prefix; every line keeps the original's number. Port edit: reduced motion is Poetry's data-motion over the visitor's setting (lines 96 and 1025). */ // glass-sweep — a page turns behind a wave of colour.
+/* Ported from glass-sweep.ts of Liquid Glass (MIT, Copyright (c) 2026 Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass: its types erased, its imports bare specifiers, its data-glass-* names under the liquid-glass- prefix, its data-sweep* names under data-liquid-glass-sweep and its keyframes under the core's prefix; every line keeps the original's number. Port edit: reduced motion is Poetry's data-motion over the visitor's setting (lines 98 and 1069). */ // glass-sweep — a page turns behind a wave of colour.
 //
 // For the one moment a page is asked for something and becomes another (a slide that opens the
-// next step, a button that signs in): the page leans in towards where the wave will come from
-// while the work runs and is struck further in when it is done, a wave of colour crosses the
-// screen, bending and blurring the page as it passes, and the new page is there behind it. It is
-// a moment, not a habit: one place in an app, not every link.
+// next step, a button that signs in): when the work is done a wave of colour gathers where it
+// will leave from, drawing the page a little towards it, and crosses the screen, bending and
+// blurring the page as it passes, and the new page is there behind it. It is a moment, not a
+// habit: one place in an app, not every link.
 //
-// What crosses the screen is Jakub Antalik's Distortion Waves, written up above `waveOf` below.
-// Where there is no WebGL2 a band plays in its place: glimm's band, which came first and is
-// described from here on. It is not a choice a caller makes; the lean and the blow before either
-// are the same, and so are `from`, `colors` and everything a caller passes.
+// What crosses the screen is Jakub Antalik's Distortion Waves, written up above `waveOf` below,
+// and its way in is his too (see AT_ONCE). Where there is no WebGL2 a band plays in its place:
+// glimm's band, which came first and is described from here on, with a way in of its own: the
+// page leans in while the work runs and is struck further in when it is done. The wave keeps
+// that lean and that blow only for a page a slide has already pulled in (`pullPage`). Neither is
+// a choice a caller makes; `from`, `colors` and everything a caller passes are the same.
 //
 //   sweepPage({ ...sweepFrom(button), work, change })   // false: nothing plays, turn the page yourself
 //   sweepPage({ ...sweepFrom(button), work, change, from: 'left', colors: ['#18c8ff', '#2f6bff', '#5b3dff', '#19e0c4'] })
@@ -95,7 +97,7 @@
 import { drawDom } from 'controllers/community/liquid_glass_liquid_glass/dom_snapshot'
 import { clamp, getGlassEngine, surfaceColorOf, motionPolicy } from 'controllers/community/liquid_glass_liquid_glass/engine'
 import { GATHER, leanPage, warmLean,               } from 'controllers/community/liquid_glass_liquid_glass/glass_gather'
-import { COVER_ZONE, defaultStyle, duration, makeParticles, newFront, particleAt, rimLumps, waveFront,                                                                  } from 'controllers/community/liquid_glass_liquid_glass/glass_wave_model'
+import { COVER_ZONE, defaultStyle, duration, lightStyle, makeParticles, newFront, particleAt, rimLumps, waveFront,                                                                  } from 'controllers/community/liquid_glass_liquid_glass/glass_wave_model'
 import { WaveRenderer,                } from 'controllers/community/liquid_glass_liquid_glass/glass_wave_renderer'
 
 /**
@@ -550,7 +552,12 @@ let wave
 const PHONE = 393 * 852
 /** The most pixels a picture of the page is taken at. */
 const MOST = 9_000_000
-/** The wave leaves at once: the page has leaned in and been struck already. */
+/**
+ * The wave gathers first, as his does (`anticipation`): the page is drawn towards where it will
+ * leave from (what was pressed, for a ring; an edge of the screen, where light gathers and
+ * particles run in), and then it leaves. Only a ring that a slide has pulled the page in for
+ * (`pullPage`) leaves at once: that page has leaned in and been struck already.
+ */
 const AT_ONCE            = { anticipation: 0, pull: 0, inhale: 0, gatherGlow: 0, gatherDots: 0 }
 
 /** The wave's canvas, its renderer and its two pictures of the page, made on the first sweep. `null`: no WebGL2. */
@@ -617,6 +624,27 @@ function paletteOf(colors                          , pal                        
   return { colors: [0, 1, 2, 3, 4, 5, 6].map((i) => at(i / 7)), ahead: blend(at(0.2), [255, 255, 255], 0.45), behind: blend(at(0.7), [0, 0, 0], 0.3) }
 }
 
+let swatch                                  = null
+/**
+ * Whether a colour is a light surface: Distortion Waves' own rule (onLightSurface in its
+ * capture.ts). The colour is read off a canvas of one pixel that is never in the page: nothing
+ * in the DOM is touched as a turn begins.
+ */
+function onLight(css        )          {
+  if (!swatch) {
+    const made = document.createElement('canvas')
+    made.width = made.height = 1
+    swatch = made.getContext('2d', { willReadFrequently: true })
+  }
+  if (!swatch) return false
+  swatch.clearRect(0, 0, 1, 1)
+  swatch.fillStyle = css
+  swatch.fillRect(0, 0, 1, 1)
+  const [r, g, b] = swatch.getImageData(0, 0, 1, 1).data
+  const lin = (x        ) => ((x /= 255) <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.3
+}
+
 
 
 
@@ -646,7 +674,11 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
 
   // (A lean that a scroll ended on the way has left the page: the sweep starts one of its own, flat.)
   const held = taken?.lean.canvas.isConnected ? taken : null
-  let lean                  = held ? held.lean : leanAround(point, span, keep, above)
+  // The wave brings its own way in (it gathers: see AT_ONCE), a ring as a front from an edge: the
+  // page is not leaned in or struck first, in a picture of its own, and nothing waits for a lean.
+  // Only a page a slide has already pulled in keeps its lean, and is struck from there.
+  const plain = !held
+  let lean                  = held ? held.lean : plain ? null : leanAround(point, span, keep, above)
   const leanFrom = held?.gather ?? 0
   const hazeFrom = held?.haze ?? 0
   const sunk = sinking(keep, point, S.sink, leanFrom)
@@ -662,14 +694,18 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
   const k = clamp(Math.sqrt((W * H) / PHONE), 0.6, 2.2)
   const vw = W / k
   const vh = H / k
-  const style = defaultStyle(type)
-  const into = style
-  for (const [key, v] of Object.entries({ ...AT_ONCE, ...S.wave })) if (typeof v === 'number' && Number.isFinite(v)) into[key] = v
-  style.palette = paletteOf(colors, S.palette)
-  style.cornerRadius = 0
+  const base = defaultStyle(type)
+  const into = base
+  for (const [key, v] of Object.entries({ ...(ring && !plain ? AT_ONCE : null), ...S.wave })) if (typeof v === 'number' && Number.isFinite(v)) into[key] = v
+  base.palette = paletteOf(colors, S.palette)
+  base.cornerRadius = 0
   // The hairline and the particles grow with the square root of the scale: a screen twice the size wants a firmer line, not one twice as thick.
-  style.hairlineWidth /= Math.sqrt(k)
-  style.particleSize /= Math.sqrt(k)
+  base.hairlineWidth /= Math.sqrt(k)
+  base.particleSize /= Math.sqrt(k)
+  // On a light page the wave takes his look for a light surface (lightStyle, and uLight in the
+  // shader), by his rule: the luminance of the page's own colour, read as the wave leaves.
+  const light = onLight(surfaceColorOf(document.body))
+  const style = light ? lightStyle(base) : base
   const total = duration(style)
   const particles = makeParticles(style)
   const dots            = { data: new Float32Array(particles.length * 3), count: 0 }
@@ -684,11 +720,13 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
   let css
   if (ring) css = over && over.width > 0 ? { x: over.left, y: over.top, w: over.width, h: over.height } : { x: px - 29 * k, y: py - 29 * k, w: 58 * k, h: 58 * k }
   else if (type === 'horizontal') {
-    const long = Math.min(H * 0.5, 240 * k)
-    css = { x: -20 * k, y: py - long / 2, w: 40 * k, h: long }
+    // From a side it leaves along the whole of that edge, top to bottom.
+    const long = H - 48 * k
+    css = { x: -20 * k, y: (H - long) / 2, w: 40 * k, h: long }
   } else {
-    const long = Math.min(W - 48 * k, 345 * k)
-    css = { x: px - long / 2, y: H - 20 * k, w: long, h: 40 * k }
+    // From the top or the bottom too: the whole of that edge, side to side.
+    const long = W - 48 * k
+    css = { x: (W - long) / 2, y: H - 20 * k, w: long, h: 40 * k }
   }
   const src       = { x: css.x / k, y: css.y / k, w: css.w / k, h: css.h / k }
 
@@ -861,7 +899,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     giveBack()
   }
   // (The page is given the time it takes to lean in, however soon the work is done.)
-  Promise.all([work, wait(S.gather)]).then(after).then(
+  Promise.all([work, wait(plain ? 0 : S.gather)]).then(after).then(
     () => {
       readyAt = performance.now()
       snapFrom = now.gather
@@ -878,6 +916,11 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     if (!playing) return false
     const time = performance.now()
     let { gather, haze } = now
+    if (plain && phase === 'snap') {
+      turn()
+      return true
+    }
+    if (plain && phase === 'waiting') return true
     if (phase === 'waiting' || phase === 'snap') {
       // (Over the beat as well: the page must not stand still while the blow waits.)
       const pull = clamp((time - began) / (S.gather + S.beat))
@@ -908,7 +951,8 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
       const since = time - runAt
       const p = clamp(since / (total * 1000))
       // The wave leaves and the page is let go: what the blow drew in springs back as the front opens.
-      const go = Math.max(0, 1 - since / Math.max(1, S.letGo)) ** 2
+      // (A ring out of a slide leaves at once: its `anticipation` is 0. A wave that gathers first has no lean to let go.)
+      const go = Math.max(0, 1 - Math.max(0, since - style.anticipation * 1000) / Math.max(1, S.letGo)) ** 2
       gather = breakFrom * go
       haze = Math.min(1, breakFrom) * go
       if (p >= 1) {
@@ -938,7 +982,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
       dots.count = count
       renderer.setSize(vw, vh)
       renderer.setBlur(style.blur)
-      renderer.render(front, style, rimLumps(p * total, vw, vh, 0, style.rimPulse), dots, { floor: 0, gain: 1, round: true, same: !two, release: two ? release : 0 })
+      renderer.render(front, style, rimLumps(p * total, vw, vh, 0, style.rimPulse), dots, { floor: 0, gain: 1, round: true, same: !two, light, release: two ? release : 0 })
     }
     now = { gather, haze }
     lean?.lean(gather, haze)
@@ -1071,6 +1115,7 @@ function sinking(keep                     , point                          , sin
 /** The lean a slide has the page in before its sweep: how far in, and how soft. `sweepPage` takes it from there. */
 
 let pulled                = null
+
 
 
 

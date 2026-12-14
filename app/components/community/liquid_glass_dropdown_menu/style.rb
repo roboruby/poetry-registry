@@ -16,12 +16,22 @@ module Community
     # text in the tone of the glass), frosted until the glass draws: the
     # popover colour at 86%, a hairline and a 16 px backdrop blur, with the
     # card's shadow from the item's stylesheet. Items are 40 px rows with
-    # 16 px corners, lit by the current colour where focus is; the
+    # 16 px corners, lit by the current colour where focus is, a
+    # destructive one in the red that reads on the tone of the glass; the
     # separator is a hairline of the current colour.
     class Style < Poetry::Core::Style
       # Text on the glass, following the tone it ends up (the core's map).
       TONE = "data-[liquid-glass-tone=dark]:text-background dark:data-[liquid-glass-tone=dark]:text-foreground " \
              "data-[liquid-glass-tone=light]:text-foreground dark:data-[liquid-glass-tone=light]:text-background"
+
+      # The red of a destructive row, set on the list's pane by the tone of its glass, as the
+      # original keys red-600 on light glass and red-400 on dark: the theme's --destructive where the
+      # tone matches the page's scheme or is not known yet; where it does not (dark glass on a light
+      # page, light glass on a dark one), the theme's red moved in lightness, chroma and hue by the
+      # step between the default theme's two (red-600 and red-400), which lands on the other scheme's.
+      DESTRUCTIVE = "[--liquid-glass-dropdown-menu-destructive:var(--destructive)] " \
+                    "not-dark:data-[liquid-glass-tone=dark]:[--liquid-glass-dropdown-menu-destructive:oklch(from_var(--destructive)_calc(l*1.22)_calc(c*0.78)_calc(h-5.1))] " \
+                    "dark:data-[liquid-glass-tone=light]:[--liquid-glass-dropdown-menu-destructive:oklch(from_var(--destructive)_calc(l*0.82)_calc(c*1.28)_calc(h+5.1))]"
 
       base "contents"
 
@@ -36,7 +46,7 @@ module Community
 
       element :content, "liquid-glass-dropdown-menu-content w-auto min-w-44 rounded-3xl border border-foreground/10 " \
                         "bg-popover/86 p-1.5 text-[15px] text-foreground backdrop-blur-[16px] dark:border-foreground/15 " \
-                        "#{TONE}"
+                        "#{TONE} #{DESTRUCTIVE}"
 
       # The original's classes that lay the menu over its button (OVER_CENTER and OVER_EDGE in
       # glass_popup.js): pulled back by the button's height (--anchor-height, which Poetry's
@@ -50,8 +60,11 @@ module Community
 
       element :list, "flex flex-col"
 
+      # A destructive item takes the pane's red as its own --destructive, so its words, its icon
+      # (red in Poetry's theme rule) and its focus all follow the glass.
       element :item, "h-10 cursor-pointer gap-2.5 rounded-2xl px-3.5 py-0 [font-size:inherit] font-medium " \
                      "whitespace-nowrap focus:bg-current/10 focus:text-current data-highlighted:bg-current/10 " \
+                     "data-[variant=destructive]:[--destructive:var(--liquid-glass-dropdown-menu-destructive)] " \
                      "data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:text-destructive " \
                      "data-disabled:cursor-not-allowed [&_svg]:size-4 [&_svg]:text-current"
 

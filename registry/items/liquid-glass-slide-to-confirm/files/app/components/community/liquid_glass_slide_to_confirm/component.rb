@@ -26,6 +26,12 @@ module Community
     # slide pending until it settles: fulfilled it succeeds, rejected it
     # springs back with error_label: and dispatches :error.
     #
+    # With pull_page: the page leans in as the thumb is pulled and goes back
+    # with it when it is let go early (the core's pullPage), so that the
+    # sweepPage a :confirm listener plays takes the page from where the
+    # slide left it. The slide sits in a box marked
+    # data-liquid-glass-sweep-keep, which the page leans in around.
+    #
     # Adapted from Liquid Glass's GlassSlideToConfirm (MIT, Copyright (c)
     # 2026 Bilal Abdullah Gürşen), https://github.com/bilalgursen/liquid-glass.
     # The glass is drawn by the engine of liquid-glass-liquid-glass.
@@ -41,10 +47,16 @@ module Community
     #   <% end %>
     # @example A fill in colours of its own, in a narrow width
     #   <%= liquid_glass_slide_to_confirm(size: :lg, fill_class: "bg-success text-white", class: "max-w-64") { "Unlock" } %>
+    # @example After a slide: the page leans in with the pull (a :confirm listener then calls sweepPage)
+    #   <div data-liquid-glass-sweep-keep class="rounded-[80px] px-8 pt-3 pb-16">
+    #     <%= liquid_glass_slide_to_confirm(id: "open", pull_page: true) { "Slide to open" } %>
+    #   </div>
     class Component < Poetry::Core::Component
       helper :liquid_glass_slide_to_confirm
 
       SIZES = %i[sm md lg xl].freeze
+      # Where the sweep after the slide comes from, for pull_page:.
+      SIDES = %w[top bottom left right center].freeze
       # The default mark: one stroke of three points, a chevron that bends into the check.
       CHEVRON = "M9.5 5.5L16 12L9.5 18.5"
       CHECK = "M4.5 12.75L10.5 18.75L19.5 5.25"
@@ -55,7 +67,9 @@ module Community
         "Listen for community--liquid-glass-slide-to-confirm:confirm; pass a promise to event.detail.waitUntil " \
         "to stay pending until it settles (a rejection springs it back with error_label:).",
         "It fills its container: set its width on a parent or with class: (max-w-64).",
-        "fill_class: takes the fill's bg-* and the text-* written on it; fill: false leaves the track bare."
+        "fill_class: takes the fill's bg-* and the text-* written on it; fill: false leaves the track bare.",
+        "pull_page: true leans the page in with the pull, for a :confirm listener that calls sweepPage with " \
+        "sweepFrom(event.target); wrap the slide in a box marked data-liquid-glass-sweep-keep."
       ].freeze
 
       use_stimulus do
@@ -72,6 +86,8 @@ module Community
             value :pending_label, if: :pending_label
             value :success_label, if: :success_label
             value :error_label, if: :error_label
+            value :pull_page, true, if: :pull_page?
+            value :pull_from, from: :pull_side, if: :pull_side
           end
         end
       end
@@ -99,9 +115,14 @@ module Community
       option :mirror, :boolean, default: false,
                                 doc: "The held thumb's rim mirrors the page round the track, and the icon glows."
       option :disabled, :boolean, default: false, doc: "Dims the control and ignores the pointer and the keyboard."
+      option :pull_page, ActiveModel::Type::Value.new, default: false,
+             doc: "true, or the side the sweep after it comes from (:top, :bottom, :left, :right or :center; true is " \
+                  "the sweep's own default): the page leans in as the thumb is pulled, for a sweepPage the :confirm " \
+                  "listener plays. Only where a sweep can play."
 
       validates :threshold, numericality: { greater_than: 0, less_than_or_equal_to: 1 }
       validates :reset_after, numericality: { greater_than_or_equal_to: 0 }
+      validate :pull_page_is_valid
 
       part "liquid-glass-slide-to-confirm", "The slider: the track the thumb runs in, named by the instruction",
            states: {
@@ -126,7 +147,8 @@ module Community
       part "liquid-glass-slide-to-confirm-fill", "The fill the thumb pulls behind it"
       part "liquid-glass-slide-to-confirm-copy", "The label's copy written on the fill"
       part "liquid-glass-slide-to-confirm-thumb", "The thumb"
-      part "liquid-glass-slide-to-confirm-disc", "The white disc: the thumb's look until its glass draws"
+      part "liquid-glass-slide-to-confirm-disc", "The white disc: the thumb's look until its glass draws; " \
+                                                 "data-liquid-glass-slide=\"disc\" is where a sweep's ring opens"
       part "liquid-glass-slide-to-confirm-mark", "The thumb's icon at rest"
       part "liquid-glass-slide-to-confirm-glyph", "The icon: the chevron, or the icon slot"
       part "liquid-glass-slide-to-confirm-ink", "The chevron's stroke, which bends into the check"
@@ -169,6 +191,18 @@ module Community
       def shimmer_flag = shimmer == true
 
       def fill_flag = fill == true
+
+      # The page leans in with the pull: true, or the side its sweep comes from.
+      def pull_page? = pull_page.present? && pull_page != false
+
+      # The side given to pull_page:, nil for true (the sweep's own default).
+      def pull_side = (pull_page.to_s if pull_page? && pull_page != true)
+
+      def pull_page_is_valid
+        return if !pull_page? || pull_page == true || SIDES.include?(pull_side)
+
+        errors.add(:pull_page, "must be true or one of #{SIDES.join(', ')}")
+      end
 
       # Only the instruction shimmers: not the label of a disabled slide.
       def shimmers? = shimmer == true && !disabled

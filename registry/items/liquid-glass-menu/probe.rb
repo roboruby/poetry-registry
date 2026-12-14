@@ -14,8 +14,10 @@
 # running, until the glass is back in, then hidden. In the view menu, Enter
 # on a checkbox item toggles it and a radio item takes the group's choice,
 # both keeping the menu open. The menus that open above, to the left and to
-# the right lie on that side of their buttons. Every delayed state is polled
-# with a deadline.
+# the right lie on that side of their buttons. A destructive row's red follows
+# the tone of the glass it lies on, the menu's or its submenu's, in both
+# schemes, and stays when focused. Every delayed state is polled with a
+# deadline.
 trigger = ->(id) { %{document.querySelector("##{id} [aria-haspopup]")} }
 content = ->(id) { %{document.getElementById(#{trigger.call(id)}.getAttribute("aria-controls"))} }
 sub_trigger = %{#{content.call("menu-more")}.querySelector('[data-slot="dropdown-menu-sub-trigger"]')}
@@ -211,3 +213,118 @@ end
     within.call(3) { hidden.call(content.call(id)) } && within.call(2) { on_button.call(id) }
   end
 end
+
+# A destructive row's red follows the tone of the glass it lies on, the nearest surface's. The
+# glass writes each surface's tone once it draws; here the tones are also set on the open panes by
+# hand, and the colours of the row's words and of its icon are resolved to sRGB through a 1x1
+# canvas and held to the page's --destructive: the same on glass of the page's scheme or with no
+# tone yet, darker on light glass on a dark page, and lighter on dark glass on a light page. The
+# submenu's Archive row is marked destructive for the check, and follows the submenu's tone, not
+# the menu's. A focused row keeps its red.
+reds = lambda do |tones|
+  js(<<~JS)
+    (() => {
+      const paint = (colour) => {
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        context.canvas.width = context.canvas.height = 1;
+        context.fillStyle = colour;
+        context.fillRect(0, 0, 1, 1);
+        return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+      };
+      const menu = #{content.call("menu-more")};
+      const sub = #{sub};
+      const rows = { delete: menu.querySelector('[data-variant="destructive"]'),
+                     archive: [...sub.querySelectorAll('[role="menuitem"]')].find((row) => row.innerText.trim() === "Archive") };
+      const held = [menu.getAttribute("data-liquid-glass-tone"), sub.getAttribute("data-liquid-glass-tone")];
+      const tone = (element, value) => value ? element.setAttribute("data-liquid-glass-tone", value) : element.removeAttribute("data-liquid-glass-tone");
+      rows.archive.setAttribute("data-variant", "destructive");
+      const seen = {};
+      for (const [name, [onMenu, onSub]] of Object.entries(#{tones.to_json})) {
+        tone(menu, onMenu);
+        tone(sub, onSub);
+        seen[name] = { delete: paint(getComputedStyle(rows.delete).color), icon: paint(getComputedStyle(rows.delete.querySelector("svg")).color),
+                       archive: paint(getComputedStyle(rows.archive).color) };
+      }
+      tone(menu, held[0]);
+      tone(sub, held[1]);
+      rows.archive.removeAttribute("data-variant");
+      seen.page = paint(getComputedStyle(document.documentElement).getPropertyValue("--destructive"));
+      return seen;
+    })()
+  JS
+end
+# Relative luminance of an sRGB triple, to tell a darker red from a lighter one.
+luminance = lambda do |rgb|
+  rgb.map { |c| c / 255.0 }.map { |c| c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055)**2.4 }
+     .zip([ 0.2126, 0.7152, 0.0722 ]).sum { |c, w| c * w }
+end
+near = ->(a, b) { a.zip(b).all? { |x, y| (x - y).abs <= 2 } }
+cases = { "matching" => %w[dark dark], "none" => [ nil, nil ], "menu light, submenu dark" => %w[light dark],
+          "menu dark, submenu light" => %w[dark light] }
+js(%{void document.documentElement.classList.add("dark")})
+js(%{void #{trigger.call("menu-more")}.scrollIntoView({ block: "center" })})
+sleep 0.5
+click "#menu-more [aria-haspopup]"
+within.call(2) { open.call(content.call("menu-more")) }
+press "ArrowDown"
+3.times { press "ArrowDown" }
+press "ArrowRight"
+within.call(2) { open.call(sub) }
+expect("in the dark scheme the glass writes a tone on the menu and on its submenu") do
+  within.call(5) { js(%{#{content.call("menu-more")}.hasAttribute("data-liquid-glass-tone") && #{sub}.hasAttribute("data-liquid-glass-tone")}) }
+end
+dark = reds.call(cases)
+note("dark scheme: page red, then Delete and Archive by tones", [ dark["page"], dark.except("page").transform_values(&:values) ])
+expect("on a dark page, a destructive row on dark glass or with no tone is the page's red, its icon too") do
+  %w[matching none].all? { |name| %w[delete icon archive].all? { |row| near.call(dark[name][row], dark["page"]) } }
+end
+expect("on a dark page, a destructive row on light glass is a darker red, its icon too, the nearest surface's") do
+  darker = ->(rgb) { luminance.call(rgb) < luminance.call(dark["page"]) * 0.75 }
+  darker.call(dark["menu light, submenu dark"]["delete"]) && darker.call(dark["menu light, submenu dark"]["icon"]) &&
+    near.call(dark["menu light, submenu dark"]["archive"], dark["page"]) &&
+    darker.call(dark["menu dark, submenu light"]["archive"]) && near.call(dark["menu dark, submenu light"]["delete"], dark["page"])
+end
+press "ArrowLeft"
+within.call(2) { hidden.call(sub) }
+press "ArrowDown"
+expect("a focused destructive row keeps its red: the same as at rest on the same glass") do
+  within.call(1) { focused.call == "Delete" } &&
+    near.call(js(<<~JS), dark["menu light, submenu dark"]["delete"])
+      (() => {
+        const pane = #{content.call("menu-more")};
+        const held = pane.getAttribute("data-liquid-glass-tone");
+        pane.setAttribute("data-liquid-glass-tone", "light");
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        context.canvas.width = context.canvas.height = 1;
+        context.fillStyle = getComputedStyle(document.activeElement).color;
+        context.fillRect(0, 0, 1, 1);
+        pane.setAttribute("data-liquid-glass-tone", held);
+        return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+      })()
+    JS
+end
+press "Escape"
+within.call(3) { hidden.call(content.call("menu-more")) }
+js(%{void document.documentElement.classList.remove("dark")})
+sleep 0.5
+click "#menu-more [aria-haspopup]"
+within.call(2) { open.call(content.call("menu-more")) }
+press "ArrowDown"
+3.times { press "ArrowDown" }
+press "ArrowRight"
+within.call(2) { open.call(sub) }
+within.call(5) { js(%{#{content.call("menu-more")}.hasAttribute("data-liquid-glass-tone") && #{sub}.hasAttribute("data-liquid-glass-tone")}) }
+light = reds.call(cases.merge("matching" => %w[light light]))
+note("light scheme: page red, then Delete and Archive by tones", [ light["page"], light.except("page").transform_values(&:values) ])
+expect("on a light page, a destructive row on light glass or with no tone is the page's red") do
+  %w[matching none].all? { |name| %w[delete icon archive].all? { |row| near.call(light[name][row], light["page"]) } }
+end
+expect("on a light page, a destructive row on dark glass is a lighter red, the nearest surface's") do
+  lighter = ->(rgb) { luminance.call(rgb) > luminance.call(light["page"]) * 1.5 }
+  lighter.call(light["menu dark, submenu light"]["delete"]) && lighter.call(light["menu dark, submenu light"]["icon"]) &&
+    near.call(light["menu dark, submenu light"]["archive"], light["page"]) &&
+    lighter.call(light["menu light, submenu dark"]["archive"]) && near.call(light["menu light, submenu dark"]["delete"], light["page"])
+end
+press "ArrowLeft"
+press "Escape"
+expect("Escape closes the menu") { within.call(3) { hidden.call(content.call("menu-more")) } }

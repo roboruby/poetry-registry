@@ -16,7 +16,8 @@ module Community
     # tone of the glass), frosted until the glass draws: the popover colour
     # at 86%, a hairline and a 16 px backdrop blur, with the card's shadow
     # from the item's stylesheet. Rows are 40 px with 16 px corners, lit by
-    # the current colour where focus is; a group's label is quiet 12 px
+    # the current colour where focus is, a destructive one in the red that
+    # reads on the tone of its glass; a group's label is quiet 12 px
     # text, the separator a hairline of the current colour. A submenu's
     # pane has the same words and fades and scales in where it lies, its
     # look the card it wears.
@@ -24,6 +25,16 @@ module Community
       # Text on the glass, following the tone it ends up (the core's map).
       TONE = "data-[liquid-glass-tone=dark]:text-background dark:data-[liquid-glass-tone=dark]:text-foreground " \
              "data-[liquid-glass-tone=light]:text-foreground dark:data-[liquid-glass-tone=light]:text-background"
+
+      # The red of a destructive row, set on each surface by the tone of its own glass, as the
+      # original keys red-600 on light glass and red-400 on dark: the theme's --destructive where the
+      # tone matches the page's scheme or is not known yet; where it does not (dark glass on a light
+      # page, light glass on a dark one), the theme's red moved in lightness, chroma and hue by the
+      # step between the default theme's two (red-600 and red-400), which lands on the other scheme's.
+      # The nearest surface wins, so a submenu's rows follow the submenu's own glass.
+      DESTRUCTIVE = "[--liquid-glass-menu-destructive:var(--destructive)] " \
+                    "not-dark:data-[liquid-glass-tone=dark]:[--liquid-glass-menu-destructive:oklch(from_var(--destructive)_calc(l*1.22)_calc(c*0.78)_calc(h-5.1))] " \
+                    "dark:data-[liquid-glass-tone=light]:[--liquid-glass-menu-destructive:oklch(from_var(--destructive)_calc(l*0.82)_calc(c*1.28)_calc(h+5.1))]"
 
       # One row: an action, a checkbox, a radio or a submenu's trigger.
       ROW = "h-10 cursor-pointer gap-2.5 rounded-2xl px-3.5 py-0 [font-size:inherit] font-medium whitespace-nowrap " \
@@ -44,13 +55,16 @@ module Community
       element :label, "inline-flex items-center gap-[inherit]"
 
       element :content, "liquid-glass-menu-content w-auto min-w-44 rounded-3xl border border-foreground/10 bg-popover/86 " \
-                        "p-1.5 text-[15px] text-foreground backdrop-blur-[16px] dark:border-foreground/15 #{TONE}"
+                        "p-1.5 text-[15px] text-foreground backdrop-blur-[16px] dark:border-foreground/15 #{TONE} #{DESTRUCTIVE}"
 
       element :list, "flex flex-col"
 
       element :group, "flex flex-col"
 
-      element :item, "#{ROW} data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:text-destructive"
+      # A destructive row takes its surface's red as its own --destructive, so its words, its icon
+      # (red in Poetry's theme rule) and its focus all follow the glass.
+      element :item, "#{ROW} data-[variant=destructive]:[--destructive:var(--liquid-glass-menu-destructive)] " \
+                     "data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:text-destructive"
 
       # Checkbox and radio rows, their mark at the end (placed by the item's stylesheet).
       element :choice, "liquid-glass-menu-choice #{ROW}"
@@ -66,7 +80,8 @@ module Community
                             "outline-none overflow-visible! animate-none shadow-none origin-(--transform-origin) " \
                             "transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] " \
                             "data-ending-style:duration-100 data-ending-style:scale-[0.97] data-ending-style:opacity-0 " \
-                            "data-starting-style:scale-[0.97] data-starting-style:opacity-0 motion-reduce:scale-100! #{TONE}"
+                            "data-starting-style:scale-[0.97] data-starting-style:opacity-0 motion-reduce:scale-100! #{TONE} " \
+                            "#{DESTRUCTIVE}"
 
       # The template of the card a submenu wears, and the card's corners (the submenu's).
       element :card, ""

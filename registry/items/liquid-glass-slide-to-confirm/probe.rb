@@ -11,7 +11,12 @@
 # returns it, and ten ArrowRights confirm. A promise given to waitUntil keeps
 # it pending with a spinner; a rejected one springs it back with :error.
 # Without WebGL2 the white disc still drags, confirms and shows the success
-# in the fill's colour. After a morph the slide is bound again.
+# in the fill's colour. After a morph the slide is bound again. The third
+# slide pulls the page (pull_page:): pulled part of the way the page leans
+# in around its box, let go early it goes back, a slide without the option
+# leaves the page as it is, and carried to the end the sweep plays (the
+# sweep item's play standing in for a page's :confirm listener) and Page
+# two is there behind it.
 alarm = "#slide-alarm"
 send = "#slide-send"
 slot = "liquid-glass-slide-to-confirm"
@@ -225,5 +230,46 @@ away.call
 js(%{#{host.call(alarm)}.dispatchEvent(new CustomEvent("turbo:morph-element", { bubbles: true }))})
 expect("after a morph the slide is bound again and its glass draws") do
   within.call(5) { reading.call(alarm)&.dig("glass") && js(%{#{host.call(alarm)}.hasAttribute("data-liquid-glass-moving")}) }
+end
+
+# After a slide (pull_page:): the page leans in with the pull. The lean is the canvas the core's
+# leanPage puts on the page while it lasts; the sweep marks <html> while it turns the page.
+open = "#slide-open"
+leaning = -> { js(%{!!document.querySelector("canvas[data-liquid-glass-gather]")}) }
+js(<<~JS)
+  (() => {
+    window.slideSwept = 0;
+    new MutationObserver(() => {
+      if (document.documentElement.hasAttribute("data-liquid-glass-sweep")) window.slideSwept++;
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-liquid-glass-sweep"] });
+    return true;
+  })()
+JS
+expect("the slide that pulls the page is bound, and sits in the box the page leans in around") do
+  within.call(8) { reading.call(open)&.dig("glass") } &&
+    js(%{!!#{host.call(open)}.closest("[data-liquid-glass-sweep-keep]")}) && attr(open, "aria-valuenow") == "0"
+end
+drag.call(send, 0.6)
+sleep 0.8
+expect("a slide without pull_page: leaves the page as it is") { !leaning.call && way.call(send) > 0.4 }
+@page.mouse.up
+within.call(3) { way.call(send).abs < 0.01 }
+drag.call(open, 0.6)
+expect("pulled part of the way, the page leans in around the slide") { within.call(4) { leaning.call } }
+note("the finger at 60 % (the thumb trails it)", { "valuenow" => attr(open, "aria-valuenow"), "leaning" => leaning.call })
+@page.mouse.up
+expect("let go early, the thumb springs back and the page with it") do
+  within.call(4) { way.call(open).abs < 0.01 && attr(open, "aria-valuenow") == "0" } && within.call(3) { !leaning.call } &&
+    state.call(open) == "idle"
+end
+drag.call(open, 1.15)
+expect("carried to the end it confirms, and the sweep plays from where the slide left the page") do
+  within.call(3) { %w[pending success].include?(state.call(open)) } && within.call(15) { js("window.slideSwept") > 0 }
+end
+@page.mouse.up
+expect("Page two is there behind the wave") { within.call(30) { visible?("#slide-page-two") && !visible?("#slide-page-one") } }
+expect("the turn ends: the mark and the lean go, and the slide opens again") do
+  within.call(60) { !js("document.documentElement.hasAttribute('data-liquid-glass-sweep')") } && within.call(5) { !leaning.call } &&
+    within.call(8) { state.call(open) == "idle" && way.call(open).abs < 0.01 }
 end
 motion.call("reduce")
