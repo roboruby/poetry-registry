@@ -109,13 +109,14 @@
     end
   end
 
-  # One menu: a ghost trigger with no chevron, its rows in groups split by
-  # rules, a row's keys at its end. The rows stand for actions you wire.
+  # One menu: a ghost trigger with no chevron, its small rows (a small
+  # trigger's) in groups split by plain rules, a row's keys at its end. The
+  # rows stand for actions you wire.
   bar_menu = lambda do |menu|
-    poetry_dropdown_menu(align: :start, content_class: "astryx-component-dropdown-menu #{scope}-menu") do |dropdown|
+    poetry_dropdown_menu(align: :start, content_class: "astryx-component-dropdown-menu astryx-component-dropdown-menu-sm #{scope}-menu") do |dropdown|
       dropdown.with_trigger(variant: :ghost, size: :sm) { menu[:label] }
       menu[:groups].each_with_index do |group, index|
-        dropdown.with_separator if index.positive?
+        dropdown.with_separator(class: "astryx-component-dropdown-menu-plain-divider") if index.positive?
         group.each do |label, keys|
           dropdown.with_item do
             keys.present? ? safe_join([ tag.span(label, class: "#{scope}-menu-label"), astryx_component_kbd(keys: keys) ]) : label
@@ -129,7 +130,7 @@
   placeholder = ->(css) { poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-0 shrink-0 #{css}") }
 %>
 <%= tag.div(class: "#{scope} astryx-component-button astryx-component-icon astryx-component-card astryx-component-dropdown-menu flex h-full w-full min-w-0 flex-col",
-            data: { slot: scope, controller: controller, action: "click->#{controller}#command input->#{controller}#hold",
+            data: { slot: scope, controller: controller, action: "click->#{controller}#press input->#{controller}#hold",
                     "#{controller}-id-value": id }) do %>
   <%= astryx_component_app_shell(content_padding: 0, class: "h-full min-h-0") do |shell| %>
     <% shell.with_top_nav do %>
@@ -154,12 +155,10 @@
       <% end %>
     <% end %>
     <% shell.with_side_nav do %>
-      <%= astryx_component_side_nav(id: "#{id}-nav") do %>
+      <%# The original's resizable side navigation: 240px, 180 to 400, its width not kept across visits. %>
+      <%= astryx_component_side_nav(id: "#{id}-nav", resizable: { default_width: 240, min_width: 180, max_width: 400 }) do %>
         <%= astryx_component_tree_list(id: "#{id}-tree", density: :compact, items: tree_rows.(files)) %>
       <% end %>
-      <%# The original's resizable side navigation: 240px, 180 to 400. %>
-      <%= astryx_component_resize_handle(controls: "#{id}-nav", id: "#{id}-nav-handle", default_size: 240, min_size: 180, max_size: 400,
-                                         always_visible: false, pill_placement: :end, label: "Resize sidebar", class: "#{scope}-nav-handle") %>
     <% end %>
 
     <%= astryx_component_layout(height: :fill) do |layout| %>
@@ -187,7 +186,8 @@
     <% end %>
   <% end %>
 
-  <%= astryx_component_command_palette(label: search_label, content_class: "#{scope}-palette") do |palette| %>
+  <%# Its root is "<id>-palette": the controller sends it the --open command. %>
+  <%= astryx_component_command_palette(id: id, label: search_label, content_class: "#{scope}-palette") do |palette| %>
     <% commands.each do |command| %>
       <% palette.with_item(value: command[:id]) { command[:label] } %>
     <% end %>

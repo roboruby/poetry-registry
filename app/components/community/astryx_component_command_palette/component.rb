@@ -25,6 +25,11 @@ module Community
     # its Input, List, Item, Group, Empty and Footer), with its English from
     # locales/en.json.
     #
+    # A host's own button opens and closes the dialog with no script:
+    # <button command="--open" commandfor="<id>-palette">, where id: is the
+    # one given to the component (its root takes that id with "-palette"
+    # after it). --close and --toggle answer too.
+    #
     # @example Opened from a button
     #   <%= astryx_component_command_palette do |palette| %>
     #     <% palette.with_trigger(variant: :secondary) { "Open command palette" } %>
@@ -55,8 +60,18 @@ module Community
         "Commands are poetry_command's: palette.with_item(value:) and palette.with_group(heading:) { |group| ... }, " \
         "each value unique; a trailing shortcut goes in shortcut:, not in the label.",
         "Act on a pick by listening for poetry:command:select (detail.value); the palette closes itself.",
-        "Open it with palette.with_trigger(...); inline: true is for documentation previews only."
+        "Open it with palette.with_trigger(...), or from any button with id: set: <button command=\"--open\" commandfor=\"<id>-palette\"> (also --close and --toggle).",
+        "inline: true is for documentation previews only."
       ].freeze
+
+      use_stimulus do
+        on :root do
+          controller :"community--astryx-component-command-palette" do
+            register
+            action :command, on: :command
+          end
+        end
+      end
 
       # The commands, the zero-results message and the pending row are the
       # embedded palette's; the trigger is the dialog's.
@@ -77,7 +92,7 @@ module Community
       option :filter, :boolean, default: true,
                                 doc: "Filters as the person types; false leaves the list to the host's own search."
       option :content_class, :string, doc: "Classes for the panel, such as a width (w-120) or a max height."
-      option :id, :string, doc: "The embedded palette's base id: its input is <id>-input and its list <id>-list."
+      option :id, :string, doc: "The embedded palette's base id: its input is <id>-input and its list <id>-list, and its root <id>-palette, which a button's commandfor names with command \"--open\", \"--close\" or \"--toggle\"."
 
       part "astryx-component-command-palette", "The palette's root, around the trigger and the dialog or the panel"
       part "astryx-component-command-palette-panel", "The inline panel; in a dialog the panel is the dialog itself"
@@ -121,6 +136,14 @@ module Community
       def prepared_dialog
         dialog.with_title_content(label.presence || say("label"))
         dialog
+      end
+
+      # The root's attributes: its id, which a host's command names.
+      # @api private
+      def root_attributes
+        own = {}
+        own["id"] = "#{id}-palette" if id.present? && !inline
+        super(own)
       end
 
       # The column inside the panel, closing the dialog on a pick.

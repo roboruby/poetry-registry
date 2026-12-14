@@ -18,8 +18,21 @@
 //   the stepper buttons move along the step's grid from min and stop at
 //   the bounds; a held stepper repeats into the field, faster as it goes,
 //   and commits once when it is let go;
-// - the number in words at rest (valueFormat) and the plain number while
-//   focused, the clear button, and a disabled field's tooltip.
+// - the number in words at rest (valueFormat, its number written with
+//   fractionDigits digits after the point when that is set) and the plain
+//   number while focused, the clear button, and a disabled field's
+//   tooltip, which opens only while the field is disabled.
+//
+// The bounds and disabled are read from the root as they are written: a
+// host's script that writes the min, max or disabled value gets what the
+// server renders for them. The input's aria-valuemin and aria-valuemax and
+// the steppers at the bounds follow min and max, as the clamp and the
+// refusal at the next commit do. Disabled sets the root's data-disabled
+// (the dimmed box and the hidden clear button), the field label's
+// data-disabled, the input's aria-disabled and readonly, the steppers'
+// aria-disabled, and disables the hidden field so it posts nothing; it
+// drops a draft and a held stepper, as the original's field does when it
+// turns disabled. The disabled message's tooltip and description follow it.
 //
 // With the field's status seam (live: the field round the box has
 // live_status:), the host's status is the field's status and message
@@ -60,6 +73,9 @@ const FIELD = '[data-controller~="community--astryx-component-field"]'
 const FIELD_STATUS = "data-community--astryx-component-field-status-value"
 const FIELD_MESSAGE = "data-community--astryx-component-field-message-value"
 const STATUSES = [ "error", "warning", "success" ]
+const LABEL = '[data-slot="field-label"]'
+const TOOLTIP = "poetry--core--tooltip"
+const TOOLTIP_WRAPPER = '[data-slot="tooltip"]'
 
 /**
  * The value of any Unicode decimal digit: each script lays its ten digits
@@ -274,6 +290,7 @@ export default class extends Controller {
     step: { type: Number, default: 1 },
     integerOnly: Boolean,
     valueFormat: String,
+    fractionDigits: Number,
     clearable: Boolean,
     wheel: Boolean,
     disabled: Boolean,
@@ -337,6 +354,35 @@ export default class extends Controller {
 
     this.#value = number
     this.#endDraft()
+    this.#render()
+  }
+
+  /** A least number written from outside: the input and the steppers follow. */
+  minValueChanged() {
+    if (this.#booted) this.#render()
+  }
+
+  /** A greatest number written from outside: the input and the steppers follow. */
+  maxValueChanged() {
+    if (this.#booted) this.#render()
+  }
+
+  /**
+   * Disabled written from outside: the field takes the server's disabled
+   * markup, or gives it up. Turning disabled drops a draft and a held
+   * stepper; turning enabled shuts the disabled message's tooltip.
+   *
+   * @param {boolean} disabled
+   */
+  disabledValueChanged(disabled) {
+    if (!this.#booted) return
+
+    if (disabled) {
+      this.#cancelHold()
+      this.#endDraft()
+    } else {
+      this.#tooltip()?.blurClose()
+    }
     this.#render()
   }
 
@@ -451,11 +497,22 @@ export default class extends Controller {
   }
 
   /**
+   * A pointer moving over a disabled box opens its tooltip; over an
+   * enabled one it opens nothing.
+   *
+   * @param {PointerEvent} event
+   */
+  hover(event) {
+    if (this.disabledValue) this.#tooltip()?.pointerMove(event)
+  }
+
+  /**
    * Focus inside a disabled box opens its tooltip, as focus on the box would.
    *
    * @param {FocusEvent} event
    */
   reveal(event) {
+    if (!this.disabledValue) return
     if (event.target !== this.boxTarget) this.boxTarget.dispatchEvent(new FocusEvent("focus"))
   }
 
@@ -663,8 +720,8 @@ export default class extends Controller {
    * @returns {number | null}
    */
   #next(current, direction) {
-    const min = this.hasMinValue ? this.minValue : null
-    const max = this.hasMaxValue ? this.maxValue : null
+    const min = this.#bound("min")
+    const max = this.#bound("max")
     const integer = this.integerOnlyValue
     const step = this.#effectiveStep()
     const base = min !== null && (!integer || Number.isInteger(min)) ? min : 0
@@ -753,9 +810,24 @@ export default class extends Controller {
   /** The bounds a commit clamps to, rounded inward for an integer-only field. */
   #range() {
     const integer = this.integerOnlyValue
-    const min = this.hasMinValue ? (integer ? Math.ceil(this.minValue) : this.minValue) : null
-    const max = this.hasMaxValue ? (integer ? Math.floor(this.maxValue) : this.maxValue) : null
-    return [ min, max ]
+    const min = this.#bound("min")
+    const max = this.#bound("max")
+    return [ min !== null && integer ? Math.ceil(min) : min, max !== null && integer ? Math.floor(max) : max ]
+  }
+
+  /**
+   * A bound as the root holds it now, or null when it is absent, empty or
+   * no number.
+   *
+   * @param {"min" | "max"} key
+   * @returns {number | null}
+   */
+  #bound(key) {
+    const written = this.element.getAttribute(`data-${this.identifier}-${key}-value`)
+    if (written === null || written.trim() === "") return null
+
+    const value = Number(written)
+    return Number.isFinite(value) ? value : null
   }
 
   #parse(text) {
@@ -767,9 +839,11 @@ export default class extends Controller {
   /** The number typed text names when it lies within the bounds, else null. */
   #inRange(text) {
     const value = this.#parse(text)
+    const min = this.#bound("min")
+    const max = this.#bound("max")
     if (value === null) return null
-    if (this.hasMinValue && value < this.minValue) return null
-    if (this.hasMaxValue && value > this.maxValue) return null
+    if (min !== null && value < min) return null
+    if (max !== null && value > max) return null
     return value
   }
 
@@ -808,9 +882,21 @@ export default class extends Controller {
     return decimal === "." ? raw : raw.replace(".", decimal)
   }
 
-  /** The number at rest: the template filled, or the plain number. */
+  /**
+   * The number at rest: the template filled, or the number alone, written
+   * with fractionDigits digits after the point when that is set.
+   *
+   * @param {number} value
+   * @returns {string}
+   */
   #formatted(value) {
-    return this.valueFormatValue ? this.valueFormatValue.replaceAll("%{value}", String(value)) : String(value)
+    const written = this.hasFractionDigitsValue ? value.toFixed(Math.min(20, Math.max(0, Math.trunc(this.fractionDigitsValue) || 0))) : String(value)
+    return this.valueFormatValue ? this.valueFormatValue.replaceAll("%{value}", written) : written
+  }
+
+  /** Whether the number at rest is written other than plain, which aria-valuetext then says. */
+  #formats() {
+    return this.valueFormatValue !== "" || this.hasFractionDigitsValue
   }
 
   /** Writes the state into the page, each attribute only when it changes. */
@@ -828,13 +914,49 @@ export default class extends Controller {
     if (this.hasValueTarget && this.valueTarget.value !== raw) this.valueTarget.value = raw
     if (this.numberValue !== raw) this.numberValue = raw
     this.#write(input, "aria-valuenow", value === null ? null : raw)
-    this.#write(input, "aria-valuetext", value !== null && this.valueFormatValue ? this.#formatted(value) : null)
+    this.#write(input, "aria-valuetext", value !== null && this.#formats() ? this.#formatted(value) : null)
+    for (const key of [ "min", "max" ]) {
+      const bound = this.#bound(key)
+      this.#write(input, `aria-value${key}`, bound === null ? null : String(bound))
+    }
     this.#flag(this.element, "data-has-value", value !== null)
+    this.#reflectDisabled()
     for (const direction of [ 1, -1 ]) {
       const button = direction === 1 ? (this.hasIncrementTarget && this.incrementTarget) : (this.hasDecrementTarget && this.decrementTarget)
       if (button) this.#write(button, "aria-disabled", this.#locked() || !this.#canStep(direction) ? "true" : null)
     }
     this.#reflectRefusal()
+  }
+
+  /**
+   * Disabled as the server renders it: the root's and the label's marks
+   * (the dimmed box and label, the hidden clear button), the input's
+   * aria-disabled and readonly (a read-only field stays read only), and the
+   * hidden field disabled so it posts nothing.
+   */
+  #reflectDisabled() {
+    const disabled = this.disabledValue
+    const input = this.inputTarget
+    this.#flag(this.element, "data-disabled", disabled)
+    this.#write(input, "aria-disabled", disabled ? "true" : null)
+    this.#flag(input, "readonly", disabled || this.readonlyValue)
+    if (this.hasValueTarget && this.valueTarget.disabled !== disabled) this.valueTarget.disabled = disabled
+    for (const label of input.labels ?? []) {
+      if (label.matches(LABEL)) this.#write(label, "data-disabled", disabled ? "true" : null)
+    }
+  }
+
+  /**
+   * The disabled message's tooltip controller, once it has connected; null
+   * for a field with no message.
+   *
+   * @returns {Object | null}
+   */
+  #tooltip() {
+    const wrapper = this.boxTarget.closest(TOOLTIP_WRAPPER)
+    if (!wrapper || !this.element.contains(wrapper)) return null
+
+    return this.application.getControllerForElementAndIdentifier(wrapper, TOOLTIP)
   }
 
   /**
@@ -886,7 +1008,7 @@ export default class extends Controller {
   /**
    * The ids that describe the input: the server's, with the host's message
    * after the description while it shows, or the refusal's own status in
-   * its place.
+   * its place, and the disabled message while the field is disabled.
    *
    * @param {{ box: boolean | null }} host
    * @param {boolean} own
@@ -894,7 +1016,10 @@ export default class extends Controller {
    */
   #described(host, own) {
     const status = `${this.inputTarget.id}-status`
+    const reason = `${this.inputTarget.id}-disabled-reason`
     let ids = this.describedByValue.split(/\s+/).filter(Boolean)
+    if (!this.disabledValue) ids = ids.filter((id) => id !== reason)
+    else if (!ids.includes(reason) && this.element.contains(document.getElementById(reason))) ids.push(reason)
     if (host.box !== null) {
       ids = ids.filter((id) => id !== status)
       const description = ids.indexOf(`${this.inputTarget.id}-desc`)

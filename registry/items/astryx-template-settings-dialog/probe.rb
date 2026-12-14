@@ -58,6 +58,12 @@ expect("the panel is 1120px wide, or its box less 16px a side") do
      "const room = document.querySelector(#{block.to_json}).getBoundingClientRect(); " \
      "return Math.abs(panel.width - Math.min(1120, room.width - 32, innerWidth - 32)) < 1 && panel.height <= room.height - 31 })()")
 end
+expect("both search boxes are their own list's combobox, closed at rest") do
+  { "settings-search" => "settings-results", "settings-narrow-search" => "settings-narrow-results" }.all? do |box, list|
+    attr("##{box}", "role") == "combobox" && attr("##{box}", "aria-autocomplete") == "list" &&
+      attr("##{box}", "aria-controls") == list && attr("##{box}", "aria-expanded") == "false" && attr("##{box}", "aria-activedescendant").nil?
+  end
+end
 
 if narrow
   # --- the phone's form -------------------------------------------------------

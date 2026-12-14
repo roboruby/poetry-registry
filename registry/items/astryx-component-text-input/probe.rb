@@ -5,7 +5,8 @@
 # Enter dispatches enter; a disabled field keeps its tab stop, takes no
 # typing and explains itself on focus; a read only field posts its value
 # and has no clear button; required and the error status set their aria
-# attributes; a busy field is aria-busy and announces itself.
+# attributes; a busy field is aria-busy and announces itself;
+# input_attributes: reach the input itself beside the port's own.
 field = ->(name) { "astryx-text-input-demo-#{name}" }
 input = ->(name) { "##{field.call(name)}" }
 root = ->(name) { %([data-slot="astryx-component-text-input"]:has(##{field.call(name)})) }
@@ -63,6 +64,24 @@ expect("an error with no message is described by hidden text") do
 end
 expect("the label names the input") do
   js(%(document.getElementById(#{field.call("name").to_json}).labels[0]?.textContent.trim())) == "Name"
+end
+
+# The seat: input_attributes: reach the input itself, beside the port's own.
+code = input.call("code")
+expect("input_attributes land on the input, not the control's root") do
+  attr(code, "inputmode") == "numeric" && attr(code, "enterkeyhint") == "done" && attr(code, "maxlength") == "6" &&
+    attr(code, "autocapitalize") == "off" && attr(root.call("code"), "inputmode").nil?
+end
+expect("the port's own attributes stay beside them") do
+  attr(code, "name") == "code" && attr(code, "type") == "text" && attr(code, "autocomplete") == "one-time-code" &&
+    attr(code, "aria-describedby") == "#{field.call("code")}-desc" &&
+    attr(code, "data-action").to_s.include?("input->community--astryx-component-text-input#typed")
+end
+reach.call("code")
+focus(code)
+type("4821907")
+expect("typing in it dispatches change, held to its six digits") do
+  soon.call { value(code) == "482190" && events.call("change", "code").last == "482190" }
 end
 
 # Typing dispatches change.

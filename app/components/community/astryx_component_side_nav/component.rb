@@ -29,12 +29,21 @@ module Community
     # poetry_button the options of one anywhere on the page, which commands
     # the nav by its id.
     #
+    # resizable: true (260px, 180 to 480) or { default_width:, min_width:,
+    # max_width: } lays astryx_component_resize_handle over the column's
+    # end edge: a drag, the arrows, Home and End size the column, and with
+    # auto_save_id: the width is saved for the next visit. The handle is
+    # hidden while the column is the rail, which stays 48px whatever width
+    # the handle wrote; expanding brings that width back. In a collapsible
+    # nav, Enter or a double-click on the handle, or a drag released under
+    # 160px, narrows the column to the rail.
+    #
     # Adapted from Astryx's SideNav (MIT, Copyright (c) 2026 Meta Platforms,
     # Inc.), https://github.com/meta/astryx, packages/core/src/SideNav/
     # (SideNav.tsx, SideNavSection.tsx, SideNavItem.tsx, SideNavHeading.tsx,
     # SideNavCollapseButton.tsx) and NavItem/navItemStyles.stylex.ts at
-    # v0.7.22. Its resize handle, its rail's clip motion and its mobile
-    # drawer and top bar modes are not ported.
+    # v0.7.22. Its rail's clip motion and its mobile drawer and top bar
+    # modes are not ported.
     #
     # @example Sections of rows under a heading, a footer section with its header hidden
     #   <%= astryx_component_side_nav do |nav| %>
@@ -76,6 +85,12 @@ module Community
     #   <%= astryx_component_side_nav(id: "app-nav", collapsible: true, button: false) do |nav| %>
     #     <%= nav.item(label: "Home", icon: :house, href: root_path, selected: true) %>
     #   <% end %>
+    # @example A resizable column, its width saved for the next visit
+    #   <%= astryx_component_side_nav(id: "workspace-nav", collapsible: true,
+    #                                 resizable: { default_width: 260, min_width: 220, max_width: 360,
+    #                                              auto_save_id: "workspace-nav" }) do |nav| %>
+    #     <%= nav.item(label: "Home", icon: :house, href: root_path, selected: true) %>
+    #   <% end %>
     class Component < Poetry::Core::Component
       helper :astryx_component_side_nav
 
@@ -85,6 +100,9 @@ module Community
       # The tooltip's own opening actions the controller answers instead: a
       # rail row's name shows only while the column is a rail.
       GATED = /\A(pointermove|focus)->poetry--core--tooltip#/
+      # The original's resizable: true, in pixels.
+      RESIZABLE_DEFAULTS = { default_width: 260, min_width: 180, max_width: 480 }.freeze
+      RESIZABLE_KEYS = %i[default_width min_width max_width auto_save_id].freeze
 
       AGENT_RULES = [
         "Build the navigation in the block with nav.section(title:) { nav.item(label:, ...) }; nav.item with a block nests rows.",
@@ -94,7 +112,9 @@ module Community
         "A collapse button outside the nav is poetry_button(**Community::AstryxComponentSideNav::Component" \
         ".collapse_button_options(controls: <the nav's id:>)); give that nav collapsible: true and button: false.",
         "Give every row an icon: in a collapsible nav; the rail shows only rows with an icon.",
-        "end_content: is passive (a badge, a count); controls go in actions:."
+        "end_content: is passive (a badge, a count); controls go in actions:.",
+        "resizable: true or { default_width:, min_width:, max_width: } adds the resize handle; never compose " \
+        "astryx_component_resize_handle beside the nav yourself. Give the nav an id: to keep the width across visits."
       ].freeze
 
       requires_content "the navigation: nav.section and nav.item rows"
@@ -113,6 +133,10 @@ module Community
                                      "false leaves it for nav.collapse_button wherever the page puts it."
       option :collapse_label, :string, doc: "The collapse button's name while expanded; \"Collapse sidebar\" when blank."
       option :expand_label, :string, doc: "The collapse button's name while a rail; \"Expand sidebar\" when blank."
+      option :resizable, ActiveModel::Type::Value.new, default: false,
+                                                       doc: "true (260px, 180 to 480) or { default_width:, min_width:, max_width:, " \
+                                                            "auto_save_id: }: a resize handle over the end edge. auto_save_id: names " \
+                                                            "the key the width is saved under; without it nothing is saved."
 
       use_stimulus do
         on :root do
@@ -120,6 +144,11 @@ module Community
             register
             value :collapsed, from: :rail_now
             action :command, on: :command
+            action :resize_key, on: :keydown, if: :resizable?
+            action :resize_double_click, on: :dblclick, if: :resizable?
+            action :resize_pointer_move, on: :pointermove, if: :resizable?
+            action :resize_pointer_up, on: :pointerup, if: :resizable?
+            action :resize_pointer_cancel, on: :pointercancel, if: :resizable?
           end
         end
         on :collapse_button do
@@ -138,7 +167,8 @@ module Community
 
       part "astryx-component-side-nav", "The <nav> landmark, 260px wide (48px as a rail) and as tall as its container",
            states: { "data-collapsible" => "set with collapsible: true",
-                     "data-collapsed" => "set while the column is the rail" }
+                     "data-collapsed" => "set while the column is the rail",
+                     "data-resizable" => "set with resizable:; the resize handle is its last child" }
       part "astryx-component-side-nav-sticky-top", "The header and the top content, held at the top"
       part "astryx-component-side-nav-header", "The header slot, display: contents"
       part "astryx-component-side-nav-top", "The top content"
@@ -174,7 +204,7 @@ module Community
         flags["data-after-top"] = "" if top
         flags["data-before-bottom"] = "" if bottom
         scroller = element_tag(:div, rows, **element_attributes(:content, flags))
-        element_tag(:nav, safe_join([ top, scroller, bottom ].compact), **root_attributes)
+        element_tag(:nav, safe_join([ top, scroller, bottom, resize_handle ].compact), **root_attributes)
       end
 
       # The landmark's attributes: its id (the collapse button controls it),
@@ -183,12 +213,17 @@ module Community
         attrs = { "id" => nav_id, "aria-label" => label.presence || phrase(:label, "Side navigation") }
         attrs["data-collapsible"] = "" if collapsible
         attrs["data-collapsed"] = "" if rail_now
+        attrs["data-resizable"] = "" if resizable?
         super(attrs)
       end
 
       # Whether the column renders as the rail.
       # @return [Boolean]
       def rail_now = collapsible && collapsed
+
+      # Whether the column carries a resize handle.
+      # @return [Boolean]
+      def resizable? = !resize_config.nil?
 
       # A section: a small muted title above its rows, role=group named by it.
       # @param title [String] the title, which names the group
@@ -393,6 +428,57 @@ module Community
       end
 
       def nav_id = @nav_id ||= poetry_instance_id("astryx-component-side-nav")
+
+      # resizable: as widths in pixels and a save key, or nil when the
+      # column is not resizable.
+      def resize_config
+        return @resize_config if defined?(@resize_config)
+
+        @resize_config = case resizable
+        when nil, false then nil
+        when true then RESIZABLE_DEFAULTS.merge(auto_save_id: nil)
+        when Hash then resize_options(resizable)
+        else raise ArgumentError, "astryx_component_side_nav resizable: must be true, false or a Hash of #{RESIZABLE_KEYS.inspect}"
+        end
+      end
+
+      def resize_options(given)
+        options = given.to_h.transform_keys(&:to_sym)
+        unknown = options.keys - RESIZABLE_KEYS
+        raise ArgumentError, "astryx_component_side_nav resizable: does not take #{unknown.inspect}" if unknown.any?
+
+        widths = RESIZABLE_DEFAULTS.to_h do |key, fallback|
+          width = options.fetch(key, nil) || fallback
+          raise ArgumentError, "astryx_component_side_nav resizable: #{key} must be a number of pixels" unless width.is_a?(Numeric) && width.positive?
+
+          [ key, width ]
+        end
+        widths.merge(auto_save_id: options.fetch(:auto_save_id, nil))
+      end
+
+      # The localStorage key the width is saved under: auto_save_id:, as the
+      # original's autoSaveId; without it nothing is saved.
+      def save_key
+        key = resize_config[:auto_save_id]
+        return if key.blank? || key == false
+
+        key.to_s
+      end
+
+      # The original's overlay handle: Astryx's ResizeHandle laid over the
+      # column's end edge inside it, its grip shown on hover, focus and
+      # drag, sizing the column by its id.
+      def resize_handle
+        return unless resizable?
+
+        config = resize_config
+        handle = Community::AstryxComponentResizeHandle::Component.new(
+          controls: nav_id, id: "#{nav_id}-handle", default_size: config[:default_width], min_size: config[:min_width],
+          max_size: config[:max_width], always_visible: false, pill_placement: :end, auto_save_id: save_key,
+          label: phrase(:resize_sidebar, "Resize sidebar"), class: css(:resize_handle)
+        )
+        render(handle)
+      end
 
       # The header and the top content, held at the top.
       def sticky_top

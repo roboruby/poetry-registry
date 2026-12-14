@@ -10,7 +10,9 @@ module Community
     # supports works: with_item (href:, variant: :destructive, disabled:),
     # with_separator, with_group with a with_label, with_checkbox_item and
     # with_sub. The panel wears the dropdown menu restyle and the tooltip
-    # its own.
+    # its own. The panel's rows take the button's size, as the original's
+    # menu does (size: :sm gives the small rows, :lg the large ones), and
+    # content_class: joins the host's classes to the panel's.
     #
     # The button is the menu's trigger. The tooltip's trigger is the span
     # round it, because Poetry's menu and tooltip each find their trigger by
@@ -34,12 +36,27 @@ module Community
     #   <%= astryx_component_more_menu(label: "Document actions", variant: :secondary, size: :sm) do |menu| %>
     #     <% menu.with_item(href: document_path(@document)) { "Open" } %>
     #   <% end %>
+    # @example A small menu with a sub-menu, its flyout given the panel's classes
+    #   <%= astryx_component_more_menu(label: "Conversation options", size: :sm) do |menu| %>
+    #     <% menu.with_item { "Rename" } %>
+    #     <% menu.with_sub(content_class: "astryx-component-dropdown-menu astryx-component-dropdown-menu-sm") do |sub| %>
+    #       <% sub.with_trigger { "Move to" } %>
+    #       <% sub.with_item { "Archive" } %>
+    #     <% end %>
+    #   <% end %>
     class Component < Poetry::Core::Component
       helper :astryx_component_more_menu
 
       VARIANTS = %i[default secondary ghost destructive].freeze
       # The original's button sizes as the icon-only sizes of Poetry's button.
       SIZES = { sm: :"icon-sm", md: :icon, lg: :"icon-lg" }.freeze
+      # The dropdown menu restyle's panel classes for each size: the
+      # original's menu takes its button's size for its rows.
+      PANEL_CLASSES = {
+        sm: "astryx-component-dropdown-menu astryx-component-dropdown-menu-sm",
+        md: "astryx-component-dropdown-menu",
+        lg: "astryx-component-dropdown-menu astryx-component-dropdown-menu-lg"
+      }.freeze
       # The tooltip's own pointer and focus actions, which the controller
       # answers instead.
       GATED = /\A(pointermove|focus|blur)->poetry--core--tooltip#/
@@ -62,7 +79,9 @@ module Community
 
       option :label, :string, doc: "The button's name and its tooltip; \"More options\" when blank."
       option :variant, :symbol, default: :ghost, doc: "The button's look: :default, :secondary, :ghost or :destructive."
-      option :size, :symbol, default: :md, doc: "The button's size: :sm (28px), :md (32px) or :lg (36px), square."
+      option :size, :symbol, default: :md,
+                             doc: "The button's size, :sm (28px), :md (32px) or :lg (36px), square; the menu's rows " \
+                                  "take the same size."
       option :icon, ActiveModel::Type::Value.new, doc: "A Lucide name or markup drawn in place of the three dots."
       option :disabled, :boolean, default: false, doc: "Dims the button to half; it opens nothing."
       option :side, :symbol, default: :bottom, doc: "The side of the button the menu opens on: :top, :right, :bottom or :left."
@@ -70,6 +89,7 @@ module Community
       option :open, :boolean, default: false, doc: "Renders the menu already open."
       option :modal, :boolean, default: true,
                               doc: "While the menu is open, pointer interaction outside it is blocked; false keeps the page live."
+      option :content_class, :string, doc: "Classes joined to the menu panel's own (the dropdown menu restyle's and its size's)."
 
       validates :variant, inclusion: { in: VARIANTS }
       validates :size, inclusion: { in: SIZES.keys }
@@ -107,10 +127,12 @@ module Community
         Poetry::Core::HTML::Attributes.merged(tip, stimulus_attributes_for(:wrapper), { "class" => css })
       end
 
-      # The menu: Poetry's dropdown on the composed three-dot button.
+      # The menu: Poetry's dropdown on the composed three-dot button, its
+      # panel in the restyle at the button's size with the host's classes.
       def menu
+        panel = [ PANEL_CLASSES.fetch(size), content_class.presence ].compact.join(" ")
         dropdown = Poetry::Ui::DropdownMenu::Component.new(side:, align:, open:, modal:, class: "contents",
-                                                           content_class: "astryx-component-dropdown-menu")
+                                                           content_class: panel)
         render(dropdown) do |built|
           built.with_trigger(compose: true) { |wiring| trigger(wiring) }
           capture(built, &@menu_block)

@@ -32,7 +32,8 @@ tip_shown = lambda do |words|
   JS
 end
 # The open mega menu's panel: its links as [title, description], its
-# featured card's title and link, and the two columns' widths.
+# featured card's title and link, whether it wears the block's panel
+# class, and the two columns' widths.
 open_panel = lambda do
   js(<<~JS)
     (() => {
@@ -44,6 +45,7 @@ open_panel = lambda do
       return {
         links: Array.from(items.querySelectorAll('[data-slot="astryx-component-top-nav-mega-item"]')).map((item) => [text(item, "mega-title"), text(item, "mega-description"), item.getAttribute("href")]),
         title: text(featured, "featured-title"),
+        classed: panel.classList.contains("astryx-template-shell-top-nav-panel"),
         link: featured.querySelector("a")?.getAttribute("href"),
         itemsWidth: Math.round(items.getBoundingClientRect().width),
         featuredWidth: Math.round(featured.getBoundingClientRect().width)
@@ -78,7 +80,9 @@ unless phone
         panel["links"].last == [ "Gift Cards", "The perfect present", "#" ] && panel["title"] == "The Autumn Edit" && panel["link"] == "#autumn-edit"
     end
   end
-  expect("the links' grid is 520px and the card 240px") { (panel = open_panel.call) && panel["itemsWidth"] == 520 && panel["featuredWidth"] == 240 }
+  expect("the panel wears the block's panel class: the links' grid is 520px and the card 240px") do
+    (panel = open_panel.call) && panel["classed"] && panel["itemsWidth"] == 520 && panel["featuredWidth"] == 240
+  end
   note("the Shop panel", open_panel.call)
   shot("shop-open")
   press "Escape"

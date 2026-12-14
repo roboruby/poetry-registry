@@ -27,6 +27,11 @@ module Community
                          disabled_message: "Editing is locked while the order is processing")
       end
 
+      def formatted
+        render_component(id: "preview-price", name: "price", label: "List price", value: 19, min: 0.99, max: 99,
+                         value_format: "$%{value}", fraction_digits: 2, width: 200)
+      end
+
       def alone
         render_component(id: "preview-seats", label: "Seats", labelled_by: "preview-seats-heading", value: 2, size: :sm, steppers: true)
       end

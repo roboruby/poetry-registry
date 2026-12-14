@@ -69,6 +69,7 @@ module Community
 
       element :collapse_button, "astryx-component-side-nav-collapse-button"
       element :collapse_chevron, "astryx-component-side-nav-collapse-chevron"
+      element :resize_handle, "astryx-component-side-nav-resize-handle"
     end
   end
 end

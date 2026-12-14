@@ -5,7 +5,6 @@ description: "Application frame with a single collapsible, resizable left rail c
 registryDependencies:
   - astryx-component-app-shell
   - astryx-component-side-nav
-  - astryx-component-resize-handle
   - astryx-component-status-dot
   - astryx-component-more-menu
   - astryx-component-stack
@@ -46,7 +45,8 @@ docs: >-
   workspace there opens its conversations in a flyout). A conversation is
   a link with an astryx_component_status_dot at its end, named by its
   status, and an astryx_component_more_menu named "Conversation options"
-  in its actions. That button stays in the tab order and is hidden at rest
+  in its actions (size: :sm, so its menu has small rows, 28px tall). That
+  button stays in the tab order and is hidden at rest
   (out of the row's flow, transparent): it shows while the row is hovered,
   while focus is anywhere in the row, under a coarse pointer and while its
   menu is open. Pin, Rename and Archive toast "Demo: <conversation> would be
@@ -55,9 +55,13 @@ docs: >-
   ("Delete <conversation>?", "This demo won't delete anything.", Cancel and
   a destructive Delete), and its Delete toasts "Demo: <conversation> would
   be deleted here"; closing it returns focus to the options button. The
-  navigation is 300px wide, sized by astryx_component_resize_handle (220 to
-  420, its grip shown on hover and focus, laid over the nav's end edge,
-  hidden while the nav is the rail). The page is an astryx_component_layout
+  navigation is resizable: { default_width: 300, min_width: 220,
+  max_width: 420 }, 300px wide, its handle's grip
+  shown on hover and focus over the nav's end edge and hidden while the
+  nav is the rail; Enter or a double-click on the handle, or a drag
+  released under 160px, narrows it to the rail, as the original's does.
+  The width is not kept across visits, as the original's keeps none. The
+  page is an astryx_component_layout
   held to 768px: the content (padding 6) holds four message placeholders as
   muted cards 20px apart, the assistant's at the start and yours at the
   end, and the footer a full-width 56px card where the composer goes. Below
@@ -125,46 +129,6 @@ css: |
     .astryx-template-shell-side-nav-reveal {
       transition-duration: 0s, 0s;
       transition-delay: 0s, 0s;
-    }
-  }
-
-  /* A small options button's menu has small rows, 4px by 8px and 28px
-     tall (the original's menu takes its button's size). Poetry moves the
-     open panel to body, so the rule finds it by the block's own rows. */
-  [data-slot="dropdown-menu-content"]:has([data-astryx-template-shell-side-nav-verb]) [data-slot="dropdown-menu-item"] {
-    padding-block: var(--spacing);
-  }
-
-  /* The side navigation's resize handle lies over the nav's end edge, its
-     16px grab zone inside the panel, as the original's overlay handle
-     does; its focus ring stays inside the panel's clip. */
-  .astryx-template-shell-side-nav .astryx-template-shell-side-nav-nav-handle {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    width: calc(var(--spacing) * 4);
-    height: auto;
-    background-color: transparent;
-  }
-  .astryx-template-shell-side-nav .astryx-template-shell-side-nav-nav-handle:focus-visible {
-    outline-offset: -2px;
-  }
-  /* The rail is 48px whatever width the handle wrote, and has no handle. */
-  .astryx-template-shell-side-nav .astryx-component-side-nav[data-collapsed] {
-    width: calc(var(--spacing) * 12) !important;
-  }
-  .astryx-template-shell-side-nav .astryx-component-side-nav[data-collapsed] ~ .astryx-template-shell-side-nav-nav-handle {
-    display: none;
-  }
-  /* Below the app shell's breakpoint the navigation is the bar and the
-     drawer's, at their own width, with no handle. */
-  @media (width < 768px) {
-    .astryx-template-shell-side-nav .astryx-template-shell-side-nav-nav-handle {
-      display: none;
-    }
-    .astryx-template-shell-side-nav .astryx-component-side-nav,
-    .astryx-template-shell-side-nav .astryx-component-side-nav[data-collapsed] {
-      width: auto !important;
     }
   }
 source:

@@ -1,4 +1,4 @@
-<%# The original's AppShell examples at v0.7.22, each in a bounded box with the shell held to it (h-full min-h-0, as the original's examples pass height 100%): its showcase (a side navigation only, elevated), a top bar with a side navigation (the rounded corner), the same under a banner, a top bar only, content only, then the section and wash variants. Below 768px each shows its phone form: the menu toggle opens the drawer. The logos are plain icons where the original draws its nav icon's circle. %>
+<%# The original's AppShell examples at v0.7.22, each in a bounded box with the shell held to it (h-full min-h-0, as the original's examples pass height 100%): its showcase (a side navigation only, elevated), a top bar with a side navigation (the rounded corner), the same under a banner, a top bar only, content only, then the section and wash variants. One more shell, not among the original's examples, gives its bar a long heading and end content. Below 768px each shows its phone form: the bar is one row whose heading yields, and the menu toggle opens the drawer. The logos are plain icons where the original draws its nav icon's circle. %>
 <%
   lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
   page = lambda do
@@ -28,7 +28,7 @@
   end
   box = "w-full overflow-hidden rounded-xl border"
 %>
-<div class="astryx-component-icon w-full min-w-0 max-w-4xl flex flex-col gap-6">
+<div class="astryx-component-icon astryx-component-button w-full min-w-0 max-w-4xl flex flex-col gap-6">
   <section class="flex min-w-0 flex-col gap-2">
     <p class="text-xs text-muted-foreground">Side navigation only (the showcase)</p>
     <div class="<%= box %> h-80" id="astryx-app-shell-showcase">
@@ -80,6 +80,28 @@
     <div class="<%= box %> h-72" id="astryx-app-shell-top">
       <%= astryx_component_app_shell(content_padding: 6, class: "h-full min-h-0") do |shell| %>
         <% shell.with_top_nav { top_nav.call("Top bar example navigation") } %>
+        <%= page.call %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">A long heading with end content</p>
+    <div class="<%= box %> h-72" id="astryx-app-shell-long">
+      <%= astryx_component_app_shell(content_padding: 6, class: "h-full min-h-0") do |shell| %>
+        <% shell.with_top_nav do %>
+          <%= astryx_component_top_nav(label: "Long heading example navigation") do |nav| %>
+            <% nav.with_heading(heading: "Northwind Customer Analytics") { poetry_icon(name: :package) } %>
+            <% nav.with_start_content do %>
+              <%= nav.item(label: "Home", href: "#", selected: true) %>
+              <%= nav.item(label: "Reports", href: "#") %>
+            <% end %>
+            <% nav.with_end_content do %>
+              <%= poetry_button(variant: :ghost, size: :icon, label: "Search") { poetry_icon(name: :search) } %>
+              <%= poetry_button(variant: :ghost) { "Invite" } %>
+            <% end %>
+          <% end %>
+        <% end %>
         <%= page.call %>
       <% end %>
     </div>

@@ -14,7 +14,10 @@ module Community
     #
     # Below the breakpoint (md, 768px, by default) a media query hides the
     # side panel and the top bar's start and center regions and shows a
-    # menu toggle after the bar: it opens a drawer from the end edge
+    # menu toggle after the bar. The bar is then one row that never wraps:
+    # its heading yields first, cut with an ellipsis, and its end content
+    # keeps its width, never wider than the bar, so a fluid item there
+    # narrows. The toggle opens a drawer from the end edge
     # (Poetry's sheet in the astryx-component-mobile-nav look) holding the
     # bar's items as rows, a rule, then the side navigation. The controller
     # moves those nodes into the drawer as it opens and back as it closes,

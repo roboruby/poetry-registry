@@ -9,6 +9,8 @@
 # paints the tint, and Delete is red. A checkbox row toggles its mark and a
 # radio row moves the mark, both keeping the menu open. A disabled row does
 # nothing when clicked. A sub-menu opens beside its row, at least 160px wide.
+# A small trigger's menu, and its flyout, take the small rows and markers,
+# and a plain rule sits with no margin.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -191,3 +193,61 @@ expect("a row with a description is 52px: the 14px label over the muted 12px des
 end
 press "Escape"
 expect("Escape closes the descriptions menu") { soon.call { js(%(#{described}.hidden)) } }
+
+# A small trigger's menu takes the small rows, as the original's menu takes
+# its button's size: action and sub-menu rows 4px by 8px (28px), checkbox
+# and radio rows 36px with a 20px marker, a 12px check and an 8px dot; its
+# flyout the same. A plain rule has no margin, 2px from the rows either
+# side; with_separator keeps its 4px.
+small = "astryx-component-dropdown-menu-small"
+leads = ->(menu, words) { %(Array.from(#{panel.call(menu)}.querySelectorAll('[role^="menuitem"]')).find((element) => element.textContent.trim().startsWith(#{words.to_json}))) }
+rules = ->(menu) { %(#{panel.call(menu)}.querySelectorAll('[data-slot="dropdown-menu-separator"]')) }
+expect("the small trigger is the original's 28px button") { height.call(trigger.call(small)) == 28 }
+expect("its panel carries the small class beside the restyle's") do
+  js(%(#{panel.call(small)}.classList.contains("astryx-component-dropdown-menu") && #{panel.call(small)}.classList.contains("astryx-component-dropdown-menu-sm")))
+end
+click "##{small} [data-slot='dropdown-menu-trigger']"
+expect("the small menu opens") { soon.call { open.call(small) } }
+expect("its rows fit under the 300px cap with no scrolling") do
+  js(%(#{panel.call(small)}.scrollHeight <= #{panel.call(small)}.clientHeight && #{panel.call(small)}.getBoundingClientRect().height <= 300))
+end
+expect("a small action row is 28px tall, 4px by 8px") do
+  soon.call { height.call(leads.call(small, "Undo")) == 28 } &&
+    css.call(leads.call(small, "Undo"), "padding-top") == "4px" && css.call(leads.call(small, "Undo"), "padding-bottom") == "4px" &&
+    css.call(leads.call(small, "Undo"), "padding-left") == "8px" && css.call(leads.call(small, "Undo"), "padding-right") == "8px"
+end
+expect("a small sub-menu row is 28px too") { height.call(leads.call(small, "Find")) == 28 }
+expect("a small checkbox row is 36px with a 20px box and a 12px check") do
+  box = marker.call(small, "Word wrap")
+  height.call(row.call(small, "Word wrap")) == 36 && height.call(box) == 20 && js(%(#{box}.getBoundingClientRect().width)) == 20 &&
+    height.call(%(#{box}.querySelector("svg"))) == 12
+end
+expect("a small radio row's circle is 20px with an 8px dot when chosen") do
+  circle = marker.call(small, "Indent with spaces")
+  height.call(circle) == 20 && js(%(getComputedStyle(#{circle}, "::after").width)) == "8px"
+end
+expect("the plain rule has no margin: 2px from the rows on either side") do
+  js(%((() => { const rule = #{rules.call(small)}[0]; const box = rule.getBoundingClientRect();
+    const above = rule.previousElementSibling.getBoundingClientRect(); const below = rule.nextElementSibling.getBoundingClientRect();
+    return getComputedStyle(rule).marginTop === "0px" && getComputedStyle(rule).marginBottom === "0px" &&
+      Math.abs(box.top - above.bottom - 2) < 0.5 && Math.abs(below.top - box.bottom - 2) < 0.5; })()))
+end
+expect("with_separator keeps its 4px above and below") do
+  js(%((() => { const rule = getComputedStyle(#{rules.call(small)}[1]); return rule.marginTop === "4px" && rule.marginBottom === "4px"; })()))
+end
+small_sub = %(#{panel.call(small)}.querySelector('[data-slot="dropdown-menu-sub-trigger"]'))
+small_flyout = %(document.getElementById(#{small_sub}.getAttribute("aria-controls")))
+click text: "Find"
+expect("Find opens its flyout") { soon.call { js(%(#{small_sub}.getAttribute("aria-expanded") === "true" && !#{small_flyout}.hidden)) } }
+expect("the flyout's rows are small too") do
+  soon.call { js(%(Array.from(#{small_flyout}.querySelectorAll('[role="menuitem"]')).every((item) => item.getBoundingClientRect().height === 28))) }
+end
+press "Escape"
+press "Escape"
+expect("Escape closes the small menu") { soon.call { closed.call(small) } }
+expect("a default menu's action row stays 32px") do
+  click "##{actions} [data-slot='dropdown-menu-trigger']"
+  held = soon.call { open.call(actions) && height.call(row.call(actions, "Edit")) == 32 }
+  press "Escape"
+  held && soon.call { closed.call(actions) }
+end

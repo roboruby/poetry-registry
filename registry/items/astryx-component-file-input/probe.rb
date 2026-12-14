@@ -104,6 +104,20 @@ expect("clear gives focus back to the box's button") { soon.call { js(%(document
 expect("clear dispatches change with no files") { last_change.call == { "id" => upload, "names" => [], "count" => 0 } }
 expect("clear opened no picker") { stays.call { picks.call(upload).size == 2 } }
 
+# The prompt a host's script writes: it shows while no file is chosen and
+# is back after a clear.
+js(%(void #{root.call(upload)}.setAttribute("data-community--astryx-component-file-input-placeholder-value", "Drop your cover image")))
+expect("a placeholder written on the root shows in the prompt") do
+  soon.call { js(%(#{part.call(upload, "prompt")}.textContent)) == "Drop your cover image" }
+end
+shot "host-placeholder"
+choose.call(upload, [ [ "cover.png", 1200, "image/png" ] ])
+expect("a chosen file hides the prompt and shows its name") { soon.call { names.call(upload) == "cover.png" && !shown.call(upload, "prompt") } }
+click %(#{scope.call(upload)} [data-slot="astryx-component-file-input-clear"] button)
+expect("after a clear the host's placeholder is the prompt") do
+  soon.call { names.call(upload) == "" && shown.call(upload, "prompt") && js(%(#{part.call(upload, "prompt")}.textContent)) == "Drop your cover image" }
+end
+
 # The resume field: a type and a size limit.
 resume = "astryx-file-input-resume"
 reach.call(resume)

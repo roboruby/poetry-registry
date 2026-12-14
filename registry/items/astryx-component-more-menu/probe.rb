@@ -4,7 +4,8 @@
 # to the button, Enter and ArrowDown open it from the keyboard. Hovering the
 # button shows its name in a tooltip, and so does focusing it by keyboard;
 # the tooltip is gone while the menu is open and does not return for the
-# focus a mouse choice hands back. A disabled menu opens nothing.
+# focus a mouse choice hands back. A disabled menu opens nothing. The rows
+# take the button's size, and content_class: reaches the panel.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -118,3 +119,54 @@ expect("a disabled menu button is disabled") { js(%(#{el.(locked)}.disabled)) }
 click locked
 expect("clicking a disabled menu opens nothing") { stays.call { expanded.(locked) == "false" } }
 
+
+# The menu's rows take the button's size, as the original's menu does:
+# 28px rows (4px by 8px) under a small button, 32px under the default one,
+# 36px under a large one. content_class: joins the host's classes to the
+# panel's, and a small menu's flyout, given the panel's classes, is small too.
+# The panel's own rows (a closed flyout's rows wait inside it, unseen).
+row_heights = lambda do |selector|
+  js(%((() => { const menu = #{panel.(selector)};
+    return [...menu.querySelectorAll('[role="menuitem"]')].filter((row) => row.closest('[role="menu"]') === menu).map((row) => row.getBoundingClientRect().height); })()))
+end
+{ "SM actions" => 28, "MD actions" => 32, "LG actions" => 36 }.each do |name, tall|
+  sized = %(button[aria-label="#{name}"])
+  park.call
+  into_view.(sized)
+  click sized
+  expect("#{name} opens its menu") { soon.call { expanded.(sized) == "true" } }
+  expect("#{name}'s rows are #{tall}px tall") { soon.call { row_heights.(sized).all? { _1 == tall } } }
+  press "Escape"
+  expect("#{name} closes on Escape") { soon.call { expanded.(sized) == "false" } }
+end
+expect("the default size's panel carries the restyle's class alone") do
+  js(%((() => { const list = #{panel.(more)}.classList; return list.contains("astryx-component-dropdown-menu") && !list.contains("astryx-component-dropdown-menu-sm") && !list.contains("astryx-component-dropdown-menu-lg"); })()))
+end
+
+row_menu = %(button[aria-label="Conversation options"])
+expect("a small menu's panel carries the small class and the host's content_class") do
+  js(%((() => { const list = #{panel.(row_menu)}.classList; return list.contains("astryx-component-dropdown-menu") && list.contains("astryx-component-dropdown-menu-sm") && list.contains("[--astryx-component-dropdown-menu-width:10rem]"); })()))
+end
+expect("the small button is 28px square") { js(%((() => { const box = #{el.(row_menu)}.getBoundingClientRect(); return box.width === 28 && box.height === 28; })())) }
+park.call
+into_view.(row_menu)
+click row_menu
+expect("the small menu opens") { soon.call { expanded.(row_menu) == "true" } }
+expect("its action and sub-menu rows are 28px, 4px by 8px") do
+  first = %(#{panel.(row_menu)}.querySelector('[role="menuitem"]'))
+  soon.call { row_heights.(row_menu).all? { _1 == 28 } } &&
+    js(%((() => { const style = getComputedStyle(#{first}); return style.paddingTop === "4px" && style.paddingLeft === "8px"; })()))
+end
+expect("the host's content_class sets the panel's 160px minimum width") { js(%(#{panel.(row_menu)}.getBoundingClientRect().width)) >= 160 }
+flyout_row = %(#{panel.(row_menu)}.querySelector('[data-slot="dropdown-menu-sub-trigger"]'))
+click text: "Move to"
+expect("Move to opens its flyout of small rows") do
+  soon.call do
+    js(%((() => { const flyout = document.getElementById(#{flyout_row}.getAttribute("aria-controls"));
+      return #{flyout_row}.getAttribute("aria-expanded") === "true" && !flyout.hidden &&
+        [...flyout.querySelectorAll('[role="menuitem"]')].every((row) => row.getBoundingClientRect().height === 28); })()))
+  end
+end
+press "Escape"
+press "Escape"
+expect("Escape twice closes the flyout and the menu") { soon.call { expanded.(row_menu) == "false" } }

@@ -423,11 +423,13 @@
     end
   }
 
-  # The search box, in both navigations; the controller makes it the
-  # results' combobox.
-  search_box = lambda do |input_id|
+  # The search box, in both navigations: the combobox of its own results
+  # list, closed at load. The controller flips aria-expanded and names the
+  # highlighted result in aria-activedescendant.
+  search_box = lambda do |input_id, list_id|
     astryx_component_text_input(id: input_id, label: "Search settings", label_hidden: true, placeholder: "Search settings", size: :sm,
-                                start_icon: :search, clear: true, autocomplete: "off", data: mark.("search"))
+                                start_icon: :search, clear: true, autocomplete: "off", data: mark.("search"),
+                                input_attributes: { role: "combobox", aria: { autocomplete: "list", controls: list_id, expanded: "false" } })
   end
 
   # The results: every setting rendered once, hidden until a query finds it.
@@ -479,7 +481,7 @@
             <%= close_button.() %>
           </div>
           <%= poetry_separator %>
-          <div class="astryx-template-settings-dialog-narrow-search"><%= search_box.("#{id}-narrow-search") %></div>
+          <div class="astryx-template-settings-dialog-narrow-search"><%= search_box.("#{id}-narrow-search", "#{id}-narrow-results") %></div>
           <%= tag.div(results.("#{id}-narrow"), class: "astryx-template-settings-dialog-narrow-results") %>
           <%= tag.nav(class: "astryx-template-settings-dialog-strip", aria: { label: "Settings sections" }) do %>
             <% panels.each do |panel| %>
@@ -498,7 +500,7 @@
               <%= astryx_component_heading(level: 4, accessibility_level: 1, id: "#{id}-title") { "Settings" } %>
             </div>
           <% end %>
-          <% nav.with_top_content { search_box.("#{id}-search") } %>
+          <% nav.with_top_content { search_box.("#{id}-search", "#{id}-results") } %>
           <%= results.(id) %>
           <% panel_groups.each do |group| %>
             <%= nav.section(title: group[:label], class: "astryx-template-settings-dialog-section") do %>

@@ -234,3 +234,20 @@ expect("clearing again leaves nothing behind") do
 end
 click "#{row.(topics, 3)} [data-slot='astryx-component-checkbox-list-label']"
 expect("the group still toggles with the status gone") { soon.call { checked.(topics, 3) == "true" } }
+
+# The list's line clamps, and a row that overrides them.
+lines = "astryx-checkbox-list-demo-lines"
+js(%(void document.getElementById(#{lines.to_json}).scrollIntoView({ block: "center" })))
+clamp = lambda do |n, slot|
+  js(%(((el) => [el.dataset.lines, getComputedStyle(el).webkitLineClamp].join("|"))(document.querySelector(#{"#{row.(lines, n)} [data-slot='astryx-component-item-#{slot}']".to_json}))))
+end
+expect("the list's label_lines: and description_lines: clamp the first row") do
+  clamp.call(1, "label") == "2|2" && clamp.call(1, "description") == "3|3"
+end
+expect("a row's own label_lines: and description_lines: win over the list's") do
+  clamp.call(2, "label").start_with?("1|") && js(%(getComputedStyle(document.querySelector(#{"#{row.(lines, 2)} [data-slot='astryx-component-item-label']".to_json})).whiteSpace)) == "nowrap" && clamp.call(2, "description") == "2|2"
+end
+expect("a clamped label shows two lines at most, a longer one is cut") do
+  js(%(((el) => el.scrollHeight > el.clientHeight && el.clientHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1)(document.querySelector(#{"#{row.(lines, 1)} [data-slot='astryx-component-item-label']".to_json}))))
+end
+shot "lines"

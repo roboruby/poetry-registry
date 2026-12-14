@@ -37,6 +37,16 @@ module Community
     # aria-invalid. The description and the status message describe the
     # checkbox. width: sizes the whole field.
     #
+    # live_status: true is the field's status seam: the item renders each
+    # status's message box in a <template> and carries the field's
+    # controller, so a host's script sets or clears the status by writing the
+    # root's status and message values
+    # (data-community--astryx-component-field-status-value and
+    # -message-value). The message box is then stamped or removed, an error
+    # sets or clears aria-invalid on the checkbox, and its aria-describedby
+    # names the message right after the description. It needs the field form,
+    # so it is ignored with labelled_by:.
+    #
     # Adapted from Astryx's CheckboxInput (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/CheckboxInput/CheckboxInput.tsx at v0.7.22, the box
@@ -56,6 +66,9 @@ module Community
     # @example Disabled, with the reason in a tooltip
     #   <%= astryx_component_checkbox_input(label: "Accept terms", checked: true, disabled: true, disabled_message: "Terms are managed by your administrator") %>
     #
+    # @example A status a host's script sets
+    #   <%= astryx_component_checkbox_input(id: "terms", label: "I accept the terms", name: "terms", live_status: true) %>
+    #
     # @example An error under the row
     #   <%= astryx_component_checkbox_input(label: "I accept the terms", name: "terms", required: true, status: :error, status_message: "You must accept the terms to continue") %>
     class Component < Poetry::Core::Component
@@ -66,6 +79,8 @@ module Community
       # A width the field takes as written: a number with one of these units.
       WIDTH = /\A\d+(\.\d+)?(px|rem|em|%|ch|vw)\z/
       # The marks' English, the field item's default for the same lookups.
+      # The field's controller, which stamps a live status.
+      FIELD = :"community--astryx-component-field"
       ENGLISH = { required: "Required", optional: "Optional" }.freeze
 
       AGENT_RULES = [
@@ -83,6 +98,18 @@ module Community
             register
           end
         end
+        on :root do
+          controller FIELD do
+            register if: :live?
+            value :status, from: :status_name, if: :live?
+            value :message, from: :message_text, if: :live?
+            action :morphed, on: "turbo:morph-element", if: :live?
+          end
+          controller :"community--astryx-component-checkbox-input" do
+            value :live, from: :live?
+          end
+        end
+        on(:status_template) { controller(FIELD) { target :status_template } }
         on :description do
           controller :"community--astryx-component-checkbox-input" do
             action :forward, on: :click
@@ -112,6 +139,9 @@ module Community
       option :label_icon, :symbol, format: :"icon-name", doc: "An icon before the label's text, by its Lucide name."
       option :status, :symbol, doc: "error, warning or success; error sets aria-invalid on the checkbox."
       option :status_message, :string, doc: "The status's message, shown in a tinted box under the row."
+      option :live_status, :boolean, default: false,
+                                    doc: "The status can change in the browser: a host's script writes the root's status and message values " \
+                                         "(astryx-component-field's live_status:); not with labelled_by:."
       option :width, ActiveModel::Type::Value.new,
              doc: "The whole field's width: a number of pixels, or a number with px, rem, em, %, ch or vw (\"100%\")."
       option :checkbox_attributes, ActiveModel::Type::Value.new,
@@ -141,13 +171,15 @@ module Community
       part "astryx-component-checkbox-input-text", "The label column: the label and the description under it"
       part "astryx-component-checkbox-input-label", "The label pointing at the checkbox: an icon, the text and the field item's mark"
       part "astryx-component-checkbox-input-description", "The description; a click on it toggles the checkbox"
+      part "astryx-component-checkbox-input-status-template", "With live_status: the message box of one status, which the field's controller stamps",
+           states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) } }
       part "astryx-component-checkbox-input-reason", "The disabled message's hidden copy, named by the checkbox's aria-describedby"
 
       # The row, the status under it and the disabled message's copy, after
       # the width's <style> block.
       # @api private
       def call
-        element_tag(:div, safe_join([ width_style, body, status_box, reason_tag ].compact), **root_attributes)
+        element_tag(:div, safe_join([ width_style, body, status_box, *status_templates, reason_tag ].compact), **root_attributes)
       end
 
       # The root's attributes: its size and states as data the stylesheet
@@ -161,6 +193,15 @@ module Community
         attrs["data-astryx-component-checkbox-input-width"] = width_scope if width_value
         super(attrs)
       end
+
+      # The status the field's controller starts from, "" without one.
+      def status_name = status.to_s
+
+      # The status's message, "" without a status.
+      def message_text = status.present? ? status_message.to_s : ""
+
+      # Whether a host's script sets the status: the field form only.
+      def live? = live_status && labelled_by.blank?
 
       # The checkbox's id, the label's for.
       def control_id = @control_id ||= id.presence || poetry_instance_id("astryx-component-checkbox-input")
@@ -287,6 +328,18 @@ module Community
 
       # The disabled message for assistive technology, which the checkbox's
       # aria-describedby names from the first render.
+      # With live_status: each status's message box, behind the box's place.
+      # Its words are the status's name until the controller writes the
+      # host's message in.
+      def status_templates
+        return [] unless live?
+
+        STATUSES.map do |type|
+          model = render(Community::AstryxComponentFieldStatus::Component.new(type:, message: type.to_s, variant: :detached, id: status_id))
+          element_tag(:template, model, **element_attributes(:status_template, { "data-status" => type.to_s }))
+        end
+      end
+
       def reason_tag
         return unless tooltip?
 

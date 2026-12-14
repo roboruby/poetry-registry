@@ -10,9 +10,9 @@
 # the confirmation named for the conversation, Escape returns focus to the
 # options button, and its Delete toasts. A workspace shuts and opens. The
 # collapse button narrows the navigation to the 48px rail and back. The
-# handle's keys size the navigation. Below 768px of the window
-# (script/probe --width 390) the navigation's heading is the bar and its
-# rows open in the shell's drawer.
+# handle's keys size the navigation, and Enter on it makes the rail. Below
+# 768px of the window (script/probe --width 390) the navigation's heading
+# is the bar and its rows open in the shell's drawer.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -259,6 +259,12 @@ unless phone
   expect("Home to its 220px minimum") { soon.call { (width.(nav) - 220).abs < 1 } }
   8.times { press "ArrowRight" }
   expect("and back to 300px") { soon.call { (width.(nav) - 300).abs < 1 && attr(handle, "aria-valuenow").to_f.round == 300 } }
+  press "Enter"
+  expect("Enter on the handle narrows the navigation to the rail, as the original's does") do
+    soon.call { !attr(nav, "data-collapsed").nil? && (width.(nav) - 48).abs < 1 && attr(collapse, "aria-label") == "Expand sidebar" }
+  end
+  click collapse
+  expect("and the collapse button brings back its 300px") { soon.call { attr(nav, "data-collapsed").nil? && (width.(nav) - 300).abs < 1 } }
 end
 
 if phone

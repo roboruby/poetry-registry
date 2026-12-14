@@ -9,7 +9,9 @@
 //   chosen, marks it in both navigations, and empties the search;
 // - filters the search catalog by title, description or panel name as
 //   the query changes, in both result lists, with the search box as their
-//   combobox: ArrowDown and ArrowUp move the highlight and wrap, Enter
+//   combobox (the server renders its role and the list it controls; this
+//   flips aria-expanded and names the highlight in aria-activedescendant):
+//   ArrowDown and ArrowUp move the highlight and wrap, Enter
 //   opens the highlighted result's panel, Escape with a query empties it
 //   first, and the pointer highlights the row it rests on;
 // - records a new chord for a shortcut: the chord's button gives way to a
@@ -281,15 +283,10 @@ export default class extends Controller {
     })
   }
 
-  // The two boxes hold one query; each is the combobox of its own list.
+  // The two boxes hold one query. Each is the combobox of its own list as
+  // the server renders it (role, aria-autocomplete, aria-controls).
   #syncBoxes() {
     this.#searchBoxes().forEach((input) => {
-      if (!input.hasAttribute("role")) {
-        input.setAttribute("role", "combobox")
-        input.setAttribute("aria-autocomplete", "list")
-      }
-      const list = this.#listFor(input)
-      if (list && input.getAttribute("aria-controls") !== list.id) input.setAttribute("aria-controls", list.id)
       if (input.value !== this.query) {
         input.value = this.query
         // The box's own controller shows its clear button from this.

@@ -31,6 +31,11 @@ module Community
                          disabled_message: "You need the Editor role to change this")
       end
 
+      def code
+        render_component(id: "preview-code", name: "code", label: "Verification code", autocomplete: "one-time-code",
+                         input_attributes: { inputmode: "numeric", enterkeyhint: "done", maxlength: 6 })
+      end
+
       def alone
         render_component(id: "preview-seats", label: "Seats", labelled_by: "preview-seats-heading", size: :sm)
       end

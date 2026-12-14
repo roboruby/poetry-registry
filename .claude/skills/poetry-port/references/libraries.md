@@ -1021,6 +1021,18 @@ docs pages default to dark under a sticky header).
 - **Many groupings of the same rows** (table-grouped): draw each row once, and move rows into the chosen grouping's order. Drawing each grouping once (the dashboards rule) cost 2.9MB for five groupings of 30 rich rows, and timed out the shots step.
 - **An original that drops its nav on a phone with no toggle** passes `mobile_nav: false` to the app shell, and hides the centre links below 768px (theme-showcase).
 - **Previews the templates page lacks:** add `template-theme-showcase` (`shoot_play.rb theme-showcase`).
+- **Field status seam** (extend "The seam does not yet reach ..."): `live_status:` now also reaches checkbox-input. Its root carries the field's controller and templates itself, since the port draws its own row. No error edge is painted, as the original's.
+- **Field:** the control column has `min-width: 0` in the port. Replace "Fields in a narrow column": a template no longer carries `[data-slot="astryx-component-field-control"] { min-width: 0; }`.
+- **Number input** (add): the root's `-min-value`, `-max-value` and `-disabled-value` are live seams; writing one moves `aria-valuemin`/`-max`, the steppers, the clamp and the whole disabled look. `fraction_digits:` keeps fixed decimals ("$19.00"). `width:` sizes the field (a length or pixels) through a nonce'd style.
+- **File input** (add): `data-community--astryx-component-file-input-placeholder-value` rewrites the prompt while no file is chosen.
+- **Checkbox list** (add): `label_lines:` and `description_lines:` on the list are row defaults; a row's own value wins.
+- **Text input** (add): `input_attributes:` puts a host's attributes on the `<input>` (role, aria-autocomplete, -controls, -expanded, -activedescendant). The port's own keys win; `aria-describedby`, class, `data-controller` and `data-action` join.
+- **Dropdown menu** (add): a sized trigger's panel takes `astryx-component-dropdown-menu-sm` or `-lg` through `content_class:`, and so does every `with_sub`. A plain rule between groups is `with_separator(class: "astryx-component-dropdown-menu-plain-divider")`. more-menu's `size:` sets the panel class itself and takes `content_class:`.
+- **Command palette** (add): with `id:`, its root is `<id>-palette` and answers `command` events `--open`, `--close` and `--toggle`. `<button command="--open" commandfor="<id>-palette">` needs no script, and a controller dispatches the event with its source. Never reach Poetry's dialog controller.
+- **Side nav** (replace the resize-handle stand-in pattern): `resizable: true | { default_width:, min_width:, max_width:, auto_save_id: }` composes the resize handle inside the nav, with id `<nav id>-handle`. The width is saved only with `auto_save_id:`, as the original's. The handle hides in the rail; Enter, a double-click or a drag under 160px makes the rail; the drawer form takes the drawer's width. Templates never compose a handle over a side nav.
+- **App shell** (replace "Phone bar on the app shell"): the app shell carries the mobile bar's nowrap row, and a template adds nothing.
+- **Top nav** (add): `nav.mega_menu(content_class:)` classes the panel that is moved to body; a block sizes its grid and featured card on that class, never through `:has()`.
+- **Quick proof:** `orch/n10-astryx-27/bin/quick_prove.rb NAME...`, run from a checkout, runs every `script/prove` step on the named items alone and writes no record. Use it to iterate on a port with many dependents.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

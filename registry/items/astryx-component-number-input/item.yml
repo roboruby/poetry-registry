@@ -31,10 +31,16 @@ docs: >-
   aria-disabled at its bound. Holding one with a mouse or a pen repeats
   the step after half a second, faster as it goes, and commits once when
   let go. value: is a number; name: posts the committed number from a
-  hidden field (never the typed text), empty when none is set and absent
-  while disabled. value_format: "%{value} items" writes the number at rest
-  in words, and aria-valuetext with it; focused, the field shows the plain
-  number with the locale's decimal separator. units: "%" writes a muted
+  hidden field (never the typed text), empty when none is set and disabled
+  (posting nothing) while the field is. value_format: "%{value} items"
+  writes the number at rest in words, and aria-valuetext with it; focused,
+  the field shows the plain number with the locale's decimal separator.
+  fraction_digits: (0 to 20) writes the number at rest with that many
+  digits after the point, on the server and after every commit, as the
+  original's formatValue with toFixed does: value_format: "$%{value}",
+  fraction_digits: 2 shows 19 as "$19.00" (focused, "19"), and
+  aria-valuetext says "$19.00"; it works without value_format: too
+  ("19.00"). units: "%" writes a muted
   unit at the box's end, which also describes the input. start_icon: puts
   a Lucide icon at the box's start. Other start content takes the icon's
   place: a string, astryx_component_number_input(...) { |field|
@@ -50,10 +56,23 @@ docs: >-
   inside its own scope. clear: true puts a 20px clear button,
   named "Clear <label>", at the end while a number is set; it empties the
   number and focuses the input. size: (:sm, :md, :lg) is 28, 32 or 36px.
-  disabled: dims the field to half, which keeps its tab stop
+  disabled: dims the field to half and its label, which keeps its tab stop
   (aria-disabled, read only) and takes no key; disabled_message: adds a
-  tooltip above the field on hover and focus and describes the input with
-  it. readonly: shows the number at full strength and posts it, with no
+  tooltip above the field on hover and focus while it is disabled and
+  describes the input with it. The bounds and disabled follow the root in
+  the browser, with no other write: a host's script that writes
+  data-community--astryx-component-number-input-min-value or -max-value
+  ("10"; removed or "" for none) on the root
+  (data-slot="astryx-component-number-input") moves the input's
+  aria-valuemin and aria-valuemax, the steppers' aria-disabled at the
+  bounds, and the clamp and refusal at the next commit (a number already
+  past a new bound stays until then, as in the original); one that writes
+  -disabled-value ("true" or "false") sets or clears the root's
+  data-disabled (the half-strength box, the hidden clear button), the
+  label's data-disabled, the input's aria-disabled and readonly, the
+  steppers' aria-disabled, the hidden field's disabled, and the disabled
+  message's tooltip and description, drops a draft or a held stepper, and
+  dispatches nothing. readonly: shows the number at full strength and posts it, with no
   clear button and no stepping. status: (:error, :warning, :success)
   colours the edge, with status_message: shown as astryx_component_field's
   status: status_variant: :attached tucks it under the field with the
@@ -93,9 +112,13 @@ docs: >-
   host's status shows again (or, when the host clears its status under a
   refusal, Invalid number does). The tooltip variant's glyph button draws
   its glyph as the attached glyph is drawn: 20px in the status colour.
-  Width is a class on a wrapper
-  (w-75); in a row narrower than the input's own width (a min-w-0 flex-1
-  wrapper beside another) the field shrinks to the row. The words are
+  width: sizes the whole field, its label, box and status, as the
+  original's width does: a number is pixels (width: 164), a string a
+  number with px, rem, em, %, ch or vw ("100%"); it never outgrows its
+  container, and it is written in a <style> block that carries the page's
+  Content Security Policy nonce. A class on a wrapper (w-75) still works;
+  in a row narrower than the input's own width (a min-w-0 flex-1 wrapper
+  beside another) the field shrinks to the row. The words are
   looked up under
   community.astryx_component_number_input (invalid, clear, increment and
   decrement with %{label}, error, warning, success). Includes a Stimulus
@@ -103,8 +126,8 @@ docs: >-
   app/javascript/controllers/community/astryx_component_number_input_controller.js.
   From the original's packages/core/src/NumberInput/ at v0.7.22
   (NumberInput.tsx, numberParser.ts, numberInputCommit.ts); the original's
-  formatValue function is the value_format: template here, and its theme
-  padding tokens are left out.
+  formatValue function is the value_format: template with fraction_digits:
+  here, and its theme padding tokens are left out.
 css: |
   /* Adapted from Astryx's NumberInput (MIT, Copyright (c) 2026 Meta
      Platforms, Inc.), meta/astryx: packages/core/src/NumberInput/NumberInput.tsx
@@ -455,7 +478,10 @@ css: |
     height: calc(var(--spacing) * 4);
     stroke-width: 1.5px;
   }
-  .astryx-component-number-input:not([data-has-value]) button[data-slot="astryx-component-number-input-clear"] {
+  /* The clear button shows while a number is set and the field is not
+     disabled, as the original renders it. */
+  .astryx-component-number-input:not([data-has-value]) button[data-slot="astryx-component-number-input-clear"],
+  .astryx-component-number-input[data-disabled] button[data-slot="astryx-component-number-input-clear"] {
     display: none;
   }
   @media (hover: hover) {

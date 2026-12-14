@@ -6,7 +6,6 @@ registryDependencies:
   - astryx-component-app-shell
   - astryx-component-top-nav
   - astryx-component-side-nav
-  - astryx-component-resize-handle
   - astryx-component-tree-list
   - astryx-component-text
   - astryx-component-text-input
@@ -40,27 +39,39 @@ docs: >-
   (content_padding: 0). Its bar is astryx_component_top_nav, named "Astryx
   Studio menu bar": at the start five poetry_dropdown_menus (File, Edit,
   View, Window, Help) with ghost small triggers and no chevron, each panel
-  at least 280px wide in the dropdown restyle, its rows in groups split by
-  rules and a row's shortcut shown as one astryx_component_kbd key cap at
-  its end (written as it reads, "⌘N"; the keys are a picture, not a
-  binding); at the end a small search field (240px, the one bar item that
-  narrows on a phone) whose click opens the command palette, Run (a ghost
-  icon button named "Run project" with a Run tooltip) and Share (secondary).
-  The side navigation is astryx_component_side_nav holding a compact
+  at least 280px wide in the dropdown restyle with its small rows
+  (content_class: "astryx-component-dropdown-menu
+  astryx-component-dropdown-menu-sm ...", 28px tall, as a small button's
+  menu), its rows in groups split by plain rules
+  (with_separator(class: "astryx-component-dropdown-menu-plain-divider"))
+  and a row's shortcut shown as one astryx_component_kbd key cap at its
+  end (written as it reads, "⌘N"; the keys are a picture, not a binding);
+  at the end a small search field (240px, the one bar item that narrows on
+  a phone) whose click opens the command palette, Run (a ghost icon button
+  named "Run project" with a Run tooltip) and Share (secondary). The side
+  navigation is astryx_component_side_nav(resizable: { default_width: 240,
+  min_width: 180, max_width: 400 }) holding a compact
   astryx_component_tree_list of folders and documents, labels cut to one
-  line, sized 240px by astryx_component_resize_handle (180 to 400, its grip
-  shown on hover and focus, laid over the nav's end edge). The page is an
+  line: 240px wide, its handle's grip shown on hover and focus over the
+  nav's end edge, the width not kept across visits, as the original's
+  keeps none. The page is an
   astryx_component_layout: a header with a rule holding three muted cards
   where the editor's tabs go, and the content holding the code lines as
   muted cards (a 20px gutter mark and a line of its width, a blank line a
-  1px mark). The palette is astryx_component_command_palette named "Search
-  files and commands"; a click in the search field opens it, and so do
-  Cmd+K and Ctrl+K on every platform, inside a field too, as the original's
-  two hotkeys; typing filters it and choosing a command closes it. The
+  1px mark). The palette is astryx_component_command_palette(id: id)
+  named "Search files and commands", its root "<id>-palette"; a click in
+  the search field opens it, and so do Cmd+K and Ctrl+K on every
+  platform, inside a field too, as the original's two hotkeys: the
+  controller sends the palette's --open command to that root, the field
+  (or what had focus) as its source, so focus comes back there when it
+  closes. A host's own button opens it with no script, command="--open"
+  commandfor="<id>-palette". Typing filters it and choosing a command
+  closes it. The
   search field itself holds no text, as the original's empty, unchanging
   field. Below the app shell's breakpoint (768px of the window) the menus
   and the tree move into the shell's drawer behind its toggle, as
-  astryx-component-app-shell does, and the resize handle hides. Landmarks:
+  astryx-component-app-shell does, the bar stays one row with the search
+  narrowing, and the resize handle hides. Landmarks:
   the app shell renders a skip link and a <main> landmark round the page,
   so the block is a page's whole body, not content inside another main.
   Includes a Stimulus controller at
@@ -85,20 +96,13 @@ css: |
   }
 
   /* Each menu's panel is at least 280px wide (the original's menuWidth),
-     a row's key cap at its end. A small trigger gives its menu small
-     rows, 4px by 8px (28px tall), and the groups are split by a plain
-     rule with no margin of its own, 2px from the rows on either side. */
+     a row's key cap at its end. Its small rows and plain rules are the
+     dropdown restyle's -sm and -plain-divider classes. */
   .astryx-template-shell-nav-menu {
     --astryx-component-dropdown-menu-width: 280px;
   }
   .astryx-template-shell-nav-menu [data-slot="astryx-component-kbd"] {
     margin-inline-start: auto;
-  }
-  [data-slot="dropdown-menu-content"].astryx-template-shell-nav-menu [data-slot="dropdown-menu-item"] {
-    padding-block: var(--spacing);
-  }
-  [data-slot="dropdown-menu-content"].astryx-template-shell-nav-menu [data-slot="dropdown-menu-separator"] {
-    margin-block: calc(var(--spacing) * 0);
   }
 
   /* The original's neutral fill is a tint that darkens what it sits on.
@@ -107,44 +111,6 @@ css: |
   @layer base {
     html:not(.dark) .astryx-template-shell-nav [data-slot="astryx-component-app-shell-bar"] [data-slot="button"][data-variant="secondary"] {
       --astryx-component-button-fill: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
-    }
-  }
-
-  /* The side navigation's resize handle lies over the nav's end edge, its
-     16px grab zone inside the panel, as the original's overlay handle
-     does; its focus ring stays inside the panel's clip. */
-  .astryx-template-shell-nav .astryx-template-shell-nav-nav-handle {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    width: calc(var(--spacing) * 4);
-    height: auto;
-    background-color: transparent;
-  }
-  .astryx-template-shell-nav .astryx-template-shell-nav-nav-handle:focus-visible {
-    outline-offset: -2px;
-  }
-  /* Below the app shell's breakpoint the navigation is the drawer's, at its
-     own width, with no handle. */
-  @media (width < 768px) {
-    .astryx-template-shell-nav .astryx-template-shell-nav-nav-handle {
-      display: none;
-    }
-    .astryx-template-shell-nav .astryx-component-side-nav {
-      width: auto !important;
-    }
-    /* The phone bar keeps its end content and the menu button on one row:
-       the end content never wraps and is never wider than the bar, so the
-       search, the one fluid item, narrows (the original's mobile bar). */
-    @layer base {
-      .astryx-template-shell-nav [data-slot="astryx-component-app-shell-bar"] .astryx-component-top-nav[data-slot="astryx-component-top-nav"] {
-        flex-wrap: nowrap;
-      }
-      .astryx-template-shell-nav [data-slot="astryx-component-app-shell-bar"] .astryx-component-top-nav [data-slot="astryx-component-top-nav-end"] {
-        flex-wrap: nowrap;
-        flex-shrink: 1;
-        min-width: 0;
-      }
     }
   }
 source:

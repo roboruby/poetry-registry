@@ -147,3 +147,42 @@ click box.call("topic-engineering")
 expect("checking another adds its value") { topics.call == "design,engineering,research" }
 click box.call("topic-design")
 expect("unchecking one drops it, with no 0 posted") { topics.call == "engineering,research" }
+
+# A status a host's script sets: writing the root's two values shows the
+# message box, marks the checkbox invalid and describes it by the message;
+# writing "" takes all of it away. (The original's checkbox draws no edge of
+# its own for an error: its signal is aria-invalid and the message.)
+soon = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 3
+  loop do
+    return true if check.call
+    return false if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+    sleep 0.05
+  end
+end
+live = "#astryx-checkbox-input-demo-live"
+root = %(document.querySelector(#{live.to_json}).closest(".astryx-component-checkbox-input"))
+write = ->(status, message) { js(%(void (() => { const r = #{root}; r.setAttribute("data-community--astryx-component-field-status-value", #{status.to_json}); r.setAttribute("data-community--astryx-component-field-message-value", #{message.to_json}) })())) }
+status_box = %(#{root}.querySelector(":scope > [data-slot='astryx-component-field-status']"))
+js(%(void document.querySelector(#{live.to_json}).scrollIntoView({ block: "center" })))
+expect("a live checkbox starts valid, with no message box") do
+  attr(live, "aria-invalid").nil? && attr(live, "aria-describedby").nil? && js(%(#{status_box} === null))
+end
+write.call("error", "You must accept the terms to continue")
+expect("an error written on the root shows its message box") do
+  soon.call { js(%(#{status_box}?.textContent.includes("You must accept the terms to continue") === true)) }
+end
+expect("the checkbox is aria-invalid") { soon.call { attr(live, "aria-invalid") == "true" } }
+expect("and its aria-describedby names the message box") do
+  soon.call { attr(live, "aria-describedby") == "astryx-checkbox-input-demo-live-status" && js(%(!!document.getElementById("astryx-checkbox-input-demo-live-status"))) }
+end
+write.call("", "")
+expect("writing nothing takes the message box away") { soon.call { js(%(#{status_box} === null)) } }
+expect("and the invalid mark and the description") { soon.call { attr(live, "aria-invalid").nil? && attr(live, "aria-describedby").nil? } }
+write.call("warning", "Heads up")
+expect("a warning shows its message and does not mark the checkbox invalid") do
+  soon.call { js(%(#{status_box}?.textContent.includes("Heads up") === true)) } && attr(live, "aria-invalid").nil? &&
+    attr(live, "aria-describedby") == "astryx-checkbox-input-demo-live-status"
+end
+write.call("error", "You must accept the terms to continue")

@@ -35,6 +35,10 @@ module Community
     #   <%= astryx_component_file_input(id: "resume", name: "resume", label: "Resume", accept: ".pdf,.docx",
     #                                   max_size: 5 * 1024 * 1024, description: "PDF or Word document, up to 5 MB") %>
     #
+    # The prompt is a browser seam too: a host's script writes the root's
+    # data-community--astryx-component-file-input-placeholder-value, and the
+    # box shows it while no file is chosen, and again after a clear.
+    #
     # @example A status a host's script sets on the field's root
     #   <%= astryx_component_file_input(id: "resume", name: "resume", label: "Resume", live_status: true) %>
     #
@@ -83,6 +87,7 @@ module Community
             value :rules
             value :messages
             value :live, from: :live_status
+            value :placeholder, from: :prompt_text
             action :morphed, on: "turbo:morph-element"
           end
           controller(FIELD) { target :edge, if: :live_status }
@@ -112,6 +117,9 @@ module Community
             action :guard, on: :click
           end
         end
+        on :prompt do
+          controller(IDENTIFIER) { target :prompt }
+        end
         on :names do
           controller(IDENTIFIER) { target :names }
         end
@@ -130,7 +138,7 @@ module Community
       option :label_hidden, :boolean, default: false, doc: "Keeps the label and the description for assistive technology only."
       option :label_tooltip, :string, doc: "Help shown by an info tip after the label."
       option :description, :string, doc: "Help text under the label, above the box."
-      option :placeholder, :string, doc: "What the box says with no file chosen (\"Choose file\", \"Choose files\" with multiple:)."
+      option :placeholder, :string, doc: "What the box says with no file chosen (\"Choose file\", \"Choose files\" with multiple:). A host's script can change it in the browser by writing the root's placeholder value."
       option :mode, :symbol, default: :input,
                              doc: "input, a box the height of a text input; dropzone, a taller dashed area that takes dragged files."
       option :accept, :string, doc: "The accepted types in the native accept grammar: \".pdf,.docx\", \"image/*\", \"image/png\"."
@@ -175,7 +183,7 @@ module Community
       part "astryx-component-file-input-trigger", "The visually hidden button: the tab stop, named by the label and the names"
       part "astryx-component-file-input-input", "The native file input, hidden from assistive technology; it holds and posts the files"
       part "astryx-component-file-input-glyph", "The upload glyph, 16px in the box, 20px in a dropzone"
-      part "astryx-component-file-input-prompt", "The placeholder, shown while no file is chosen"
+      part "astryx-component-file-input-prompt", "The placeholder, shown while no file is chosen; the controller rewrites it when the root's placeholder value changes"
       part "astryx-component-file-input-hint", "A dropzone's \"Drop files here\", shown while files are dragged over it"
       part "astryx-component-file-input-names", "The chosen names, joined by \", \""
       part "astryx-component-file-input-spinner", "With loading: the spinner"
@@ -231,6 +239,12 @@ module Community
         words[:count] = say(:max_files, max_files:) if max_files && multiple
         words
       end
+
+      # The prompt's words: placeholder:, or the original's English. The
+      # controller's placeholder value carries them, so a host's script can
+      # write new ones on the root.
+      # @api private
+      def prompt_text = placeholder.presence || say(multiple ? :placeholder_multiple : :placeholder)
 
       # Whether the box takes dragged files.
       # @api private
@@ -335,7 +349,7 @@ module Community
       def prompt
         return if loading && dropzone?
 
-        element_tag(:span, placeholder.presence || say(multiple ? :placeholder_multiple : :placeholder), **element_attributes(:prompt))
+        element_tag(:span, prompt_text, **element_attributes(:prompt))
       end
 
       def hint

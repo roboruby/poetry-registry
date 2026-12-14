@@ -39,7 +39,8 @@ module Community
     # https://github.com/meta/astryx, packages/core/src/TopNav/ and
     # NavMenu/NavHeadingMenu.tsx and NavHeadingMenuItem.tsx at v0.7.22, the
     # hover opening from hooks/useMenuHover.ts. The mobile bar and drawer
-    # the original draws only inside its app shell are not ported.
+    # the original draws only inside its app shell are the app shell
+    # port's (astryx-component-app-shell), below its breakpoint.
     #
     # @example A product's bar with its pages and three icon buttons
     #   <%= astryx_component_top_nav(label: "Main navigation") do |nav| %>
@@ -297,22 +298,26 @@ module Community
       # in. The block's output is the panel's two-column grid (menu.item)
       # and menu.with_featured { } its muted featured column. It opens and
       # closes as nav.menu does; the arrows move between its links, and a
-      # keyboard or touch pick closes it.
+      # keyboard or touch pick closes it. content_class: adds classes to the
+      # panel beside its own: Poetry moves the panel to body while it is
+      # open, so a page sizes its grid and featured column from that class.
       # @param label [String] the trigger's words and the panel's name
       # @param delay [Integer] ms the pointer rests on the trigger before it opens
       # @param hide_delay [Integer] ms after the pointer leaves before it closes
+      # @param content_class [String, nil] classes added to the panel, beside astryx-component-top-nav-mega-panel
       # @param attributes [Hash] the trigger's own attributes
       # @yieldparam menu [MegaMenu] item(...), featured_card(...) and with_featured { }
       # @return [ActiveSupport::SafeBuffer] the mega menu
-      def mega_menu(label:, delay: 150, hide_delay: 250, **attributes, &block)
+      def mega_menu(label:, delay: 150, hide_delay: 250, content_class: nil, **attributes, &block)
         raise ArgumentError, "astryx_component_top_nav mega_menu needs a block of items: menu.item(...)" unless block
 
         builder = MegaMenu.new(self)
         grid = capture(builder, &block)
         featured = capture(&builder.featured_block) if builder.featured_block
+        panel_class = [ css(:mega_panel), content_class.presence ].compact.join(" ")
         popover = Poetry::Ui::Popover::Component.new(
           align: region_align, side_offset: 0, avoid_collisions: false, label:, class: "contents",
-          content_class: css(:mega_panel), data: { "poetry--core--popper-anchor-value" => anchor_selector }
+          content_class: panel_class, data: { "poetry--core--popper-anchor-value" => anchor_selector }
         )
         built_menu = render(popover) do |pop|
           pop.with_trigger(compose: true) { |wiring| menu_trigger(wiring, label, attributes) }

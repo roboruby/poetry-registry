@@ -18,6 +18,7 @@ module Community
       element :description, ""
       element :spinner, ""
       element :reason, ""
+      element :status_template, ""
       element :bubble, "astryx-component-tooltip"
     end
   end

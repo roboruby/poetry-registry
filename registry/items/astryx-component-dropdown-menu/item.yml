@@ -26,9 +26,23 @@ docs: >-
   words, filled with the primary colour when checked (pass
   close_on_select: false on them, the original's default for a checkbox
   row), with_group holds a run of rows under a with_label heading in the
-  original's 12px muted type, with_separator is the 1px rule, shortcut:
-  is the muted hint at the row's end, and with_sub opens a flyout at
-  least 160px wide. A row with a description wraps its words in a span
+  original's 12px muted type, with_separator is the 1px rule with 4px
+  above and below (the original's DropdownMenuDivider), shortcut: is the
+  muted hint at the row's end, and with_sub opens a flyout at least 160px
+  wide. A plain rule among the rows, the original's Divider with no margin
+  of its own (2px from the rows on either side), is
+  with_separator(class: "astryx-component-dropdown-menu-plain-divider").
+  The rows follow the trigger's size, as the original's menu takes its
+  button's: a small trigger (size: :sm, or :"icon-sm" icon-only) passes
+  the class astryx-component-dropdown-menu-sm beside the restyle's,
+  content_class: "astryx-component-dropdown-menu
+  astryx-component-dropdown-menu-sm", and every with_sub inside it the
+  same, for the small rows (an action or sub-menu row 4px by 8px, 28px
+  tall; a checkbox or radio row's marker 20px with a 12px check or an 8px
+  dot); a large trigger (size: :lg or :"icon-lg") passes
+  astryx-component-dropdown-menu-lg (an action or sub-menu row 8px round,
+  36px tall). Poetry moves the open panel to the end of body, where no
+  rule can see its trigger's size, so the class is the seam. A row with a description wraps its words in a span
   with the class astryx-component-dropdown-menu-text holding the label
   and a span with astryx-component-dropdown-menu-description. The panel
   is as wide as its widest row and never narrower than its trigger,
@@ -51,7 +65,8 @@ css: |
      (DropdownMenu.tsx, DropdownMenuItem.tsx, DropdownMenuCheckboxItem.tsx,
      DropdownMenuRadioItem.tsx, DropdownMenuRadioGroup.tsx,
      DropdownMenuGroup.tsx, DropdownMenuDivider.tsx, DropdownMenuSubMenu.tsx,
-     menuRowCorners.stylex.ts), the row from Item/Item.tsx, the markers from
+     DropdownMenuContext.tsx, menuRowCorners.stylex.ts), the plain rule from
+     Divider/Divider.tsx, the row from Item/Item.tsx, the markers from
      Indicator/CheckboxIndicator.tsx and RadioIndicator.tsx, the surface from
      Popover/usePopover.tsx and the entrance from Layer/layerAnimations.stylex.ts.
      A restyle of poetry_dropdown_menu through its data-slot seam, scoped to
@@ -354,6 +369,12 @@ css: |
     margin: var(--spacing) 0px;
     background-color: var(--border);
   }
+  /* A plain rule, the original's Divider set among the rows in place of
+     DropdownMenuDivider: no margin of its own, so the panel's 2px gap is
+     all that parts it from the rows. */
+  .astryx-component-dropdown-menu [data-slot="dropdown-menu-separator"].astryx-component-dropdown-menu-plain-divider {
+    margin-block: calc(var(--spacing) * 0);
+  }
   /* The shortcut hint at the row's end, in the muted supporting type. */
   .astryx-component-dropdown-menu [data-slot="dropdown-menu-shortcut"] {
     margin-inline-start: auto;
@@ -361,6 +382,34 @@ css: |
     font-size: var(--text-xs);
     line-height: calc(var(--spacing) * 5);
     letter-spacing: normal;
+  }
+
+  /* The menu's size, which the original takes from its trigger's button
+     (menuSize = button.size). Poetry moves the open panel to the end of
+     body, out of reach of its trigger, so the size is a class on the panel
+     beside the restyle's, given through content_class: (and on each
+     with_sub's panel, as the original's flyout keeps its menu's size).
+     Small: an action or sub-menu row is 4px by 8px, 28px tall, and a
+     checkbox or radio row keeps its 8px round with a 20px marker, a 12px
+     check and an 8px dot. Large: an action or sub-menu row is 8px round,
+     36px tall. The rest (the panel, headings, icons, rules) is one size. */
+  .astryx-component-dropdown-menu-sm :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"]) {
+    padding-block: var(--spacing);
+  }
+  .astryx-component-dropdown-menu-sm :is([data-slot="dropdown-menu-checkbox-item-indicator"], [data-slot="dropdown-menu-radio-item-indicator"]) {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+  }
+  .astryx-component-dropdown-menu-sm [data-slot="dropdown-menu-checkbox-item-indicator"] > svg {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+  }
+  .astryx-component-dropdown-menu-sm [data-checked] > [data-slot="dropdown-menu-radio-item-indicator"]::after {
+    width: 8px;
+    height: 8px;
+  }
+  .astryx-component-dropdown-menu-lg :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"]) {
+    padding-block: calc(var(--spacing) * 2);
   }
   @media (prefers-reduced-motion: reduce) {
     .astryx-component-dropdown-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="dropdown-menu-checkbox-item-indicator"], [data-slot="dropdown-menu-radio-item-indicator"]) {

@@ -3,9 +3,12 @@
 # The block at rest: the menu bar named "Astryx Studio menu bar" with its
 # five menus, the search field, Run and Share; the file tree with
 # AppShell.tsx selected and public shut, in a 240px side navigation. File
-# opens its rows with their key caps and Escape closes it back to its
-# trigger. A click in the search field opens the command palette, typing
-# filters it and choosing a command closes it; Ctrl+K and Cmd+K open it
+# opens its rows with their key caps, each 28px tall (a small trigger's
+# menu), and Escape closes it back to its trigger. A click in the search
+# field opens the command palette by sending its --open command to the
+# palette's root, the field as the source, and Escape gives focus back to
+# the field; typing filters it and choosing a command closes it; Ctrl+K
+# and Cmd+K open it
 # from inside the field. The search field takes no text. Run and Share
 # toast, one of each at a time. A folder shuts and opens. The handle's
 # keys size the side navigation. Run's tooltip opens on hover and on
@@ -33,6 +36,7 @@ end
 block = "[data-slot='astryx-template-shell-nav']"
 bar = "#{block} nav[aria-label='Astryx Studio menu bar']"
 search = "#shell-nav-search"
+palette_root = "#shell-nav-palette"
 palette = "#{block} [data-slot='astryx-component-command-palette'] dialog"
 palette_input = "#{palette} [data-slot='command-input']"
 run = "#{bar} button[aria-label='Run project']"
@@ -111,6 +115,7 @@ expect("the rows are New Window, Open..., Save, Save As... and Close Editor with
   open_rows.call.map { _1[1] } == %w[⌘N ⇧⌘N ⌘O ⌘S ⇧⌘S ⌘W]
 end
 expect("its panel is 280px wide") { open_panel_width.call == 280 }
+expect("every File row is 28px tall, a small trigger's menu") { open_rows.call.map(&:last) == [ 28 ] * 6 }
 press "Escape"
 expect("Escape closes it") { soon.call { open_rows.call.nil? } }
 expect("and focus is back on File") { soon.call { active.include?("File") && attr(triggers, "aria-expanded", nth: menu_index["File"]) == "false" } }
@@ -122,6 +127,24 @@ expect("Escape closes Help") { soon.call { open_rows.call.nil? } }
 
 # --- the command palette ---------------------------------------------------
 
+# The commands the palette's root receives, as [command, source's id].
+js(<<~JS)
+  (() => {
+    const root = document.querySelector(#{palette_root.to_json});
+    window.shellNavCommands = [];
+    root.addEventListener("command", (event) => window.shellNavCommands.push([event.command, event.source?.id ?? null]));
+  })()
+JS
+received = -> { js("window.shellNavCommands") }
+click search
+expect("a click in the search field sends the palette's root its --open command, the field as the source") do
+  soon.call { received.call == [ [ "--open", "shell-nav-search" ] ] }
+end
+expect("which opens the palette with focus in its search") { soon.call { palette_open.call && active.include?("command-input") } }
+press "Escape"
+expect("Escape closes it and gives focus back to the search field") do
+  soon.call { !palette_open.call && js("document.activeElement.id") == "shell-nav-search" }
+end
 click search
 expect("a click in the search field opens the palette, named Search files and commands") do
   soon.call do

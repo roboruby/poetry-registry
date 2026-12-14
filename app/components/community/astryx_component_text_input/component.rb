@@ -26,6 +26,13 @@ module Community
     # and a host's script sets or clears the status by writing the field's
     # status and message values.
     #
+    # input_attributes: is the seat for a host's attributes on the <input>
+    # itself (a combobox's role and aria-*, inputmode, maxlength): they
+    # join the port's own, which keep their values (OWN_INPUT_KEYS and any
+    # attribute the port writes), while aria-describedby, class,
+    # data-controller and data-action take the host's tokens after the
+    # port's. Other keywords still land on the control's root.
+    #
     # Adapted from Astryx's TextInput (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/TextInput/TextInput.tsx at v0.7.22, the field
@@ -44,6 +51,12 @@ module Community
     #
     # @example A status a host's script sets on the field's root
     #   <%= astryx_component_text_input(id: "email", name: "email", label: "Email", live_status: true) %>
+    #
+    # @example A search box that is the combobox of a results list
+    #   <%= astryx_component_text_input(id: "search", label: "Search settings", label_hidden: true, start_icon: :search,
+    #                                   autocomplete: "off",
+    #                                   input_attributes: { role: "combobox",
+    #                                                       aria: { autocomplete: "list", controls: "results", expanded: "false" } }) %>
     class Component < Poetry::Core::Component
       helper :astryx_component_text_input
 
@@ -53,6 +66,14 @@ module Community
       STATUS_VARIANTS = %i[attached detached tooltip].freeze
       GLYPHS = { error: :"circle-x", warning: :"triangle-alert", success: :"circle-check" }.freeze
       FIELD = Community::AstryxComponentField::Component::CONTROLLER
+      # The input's attributes the port owns: a host's value for one in
+      # input_attributes: is dropped, as is one for any attribute the port
+      # writes (data-slot, its controller's target, and placeholder,
+      # autocomplete, spellcheck or autofocus when their option is set).
+      OWN_INPUT_KEYS = %w[id name type value readonly disabled aria-disabled aria-invalid aria-required aria-busy
+                          aria-labelledby].freeze
+      # Token lists a host's input_attributes: join after the port's own.
+      JOINED_INPUT_KEYS = %w[class data-controller data-action].freeze
 
       # The original's English, the default of each lookup.
       ENGLISH = {
@@ -62,7 +83,9 @@ module Community
 
       AGENT_RULES = [
         "value: is the text at load; listen for community--astryx-component-text-input:change (detail { value }) to act on typing.",
-        "type: is text, password, email, search, tel or url; width is a class on a wrapper (w-75), never an option."
+        "type: is text, password, email, search, tel or url; width is a class on a wrapper (w-75), never an option.",
+        "Attributes for the <input> itself (role: \"combobox\", aria-controls, inputmode) go in input_attributes:; " \
+        "other keywords land on the control's root."
       ].freeze
 
       use_stimulus do
@@ -139,6 +162,10 @@ module Community
       option :live_status, :boolean, default: false,
                                      doc: "The status can change in the browser: a host's script writes the field's status and " \
                                           "message values (astryx-component-field's live_status:); not with labelled_by:."
+      option :input_attributes, ActiveModel::Type::Value.new,
+             doc: "HTML attributes for the <input> itself (a role, aria-*, inputmode, data-*), joined to the port's own: " \
+                  "its id, name, type, value, readonly and aria-disabled, -invalid, -required, -busy and -labelledby win, " \
+                  "aria-describedby takes these ids after its own, class, data-controller and data-action join."
 
       validates :size, inclusion: { in: SIZES }
       validates :type, inclusion: { in: TYPES }
@@ -156,7 +183,7 @@ module Community
            }
       part "astryx-component-text-input-box", "The bordered field: the icon, the input, the spinner, the clear button and the glyph"
       part "astryx-component-text-input-icon", "The start icon"
-      part "astryx-component-text-input-input", "The text input"
+      part "astryx-component-text-input-input", "The text input, wearing input_attributes:"
       part "astryx-component-text-input-spinner", "The busy spinner while loading:"
       part "astryx-component-text-input-clear", "The clear button, shown while text is set"
       part "astryx-component-text-input-status", "The status glyph (a button with the tooltip variant)"
@@ -259,7 +286,22 @@ module Community
         attrs["readonly"] = true if disabled || readonly
         attrs["aria-disabled"] = "true" if disabled
         attrs.merge!(control_attributes)
-        element_tag(:input, **element_attributes(:input, attrs.compact))
+        element_tag(:input, **joined_input_attributes(element_attributes(:input, attrs.compact)).symbolize_keys)
+      end
+
+      # The host's input_attributes: joined to the port's own: a key the
+      # port owns or writes keeps its value, aria-describedby takes the
+      # host's ids after the port's, and class, data-controller and
+      # data-action join after the port's own wiring.
+      def joined_input_attributes(own)
+        host = Poetry::Core::HTML::Attributes.merged(input_attributes.presence || {})
+        return own if host.empty?
+
+        described = [ own["aria-describedby"], host["aria-describedby"] ].join(" ").split.uniq.join(" ").presence
+        added = host.reject do |key, _|
+          key == "aria-describedby" || OWN_INPUT_KEYS.include?(key) || (own.key?(key) && JOINED_INPUT_KEYS.exclude?(key))
+        end
+        Poetry::Core::HTML::Attributes.merged(own, added).merge("aria-describedby" => described).compact
       end
 
       # The id, the description and aria-invalid and aria-required: the

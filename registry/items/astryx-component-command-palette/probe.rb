@@ -104,3 +104,19 @@ expect("its footer holds the three hints in key caps") do
 end
 hover "#{showcase}-item-2"
 expect("the pointer moves the highlight") { soon.call { attr("#{showcase}-input", "aria-activedescendant") == "#{showcase.delete("#")}-item-2" } }
+
+# A plain button's command opens the palette with no trigger, with focus in
+# the search; Escape closes it and gives focus back to that button.
+button = "#astryx-command-palette-command"
+js(%(void document.querySelector(#{button.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+click button
+expect("a button's --open command opens the palette") { soon.call { open.call } }
+expect("focus lands in the search") { soon.call { js("document.activeElement.id") == "#{base}-input" } }
+press "Escape"
+expect("Escape closes it") { soon.call { open.call == false } }
+expect("focus goes back to the button that opened it") { soon.call { js("document.activeElement.id") == "astryx-command-palette-command" } }
+click button
+expect("it opens by the command again") { soon.call { open.call } }
+js(%(void document.getElementById("#{base}-palette").dispatchEvent(Object.assign(new Event("command", { cancelable: true }), { command: "--close", source: null }))))
+expect("a --close command closes it") { soon.call { open.call == false } }

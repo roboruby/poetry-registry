@@ -8,8 +8,11 @@
 # and a hold that commits once; a fraction refused in a whole-number
 # field; cents stepping; a host's warning replaced and a host's error
 # kept; a number written by a host's script and a morph; a disabled field
-# that takes nothing and explains itself; a read-only field; the box alone.
-field = ->(name) { "astryx-number-input-demo-#{name}" }
+# that takes nothing and explains itself; a read-only field; the box alone;
+# the status a host's script sets; cents kept at rest (fraction_digits:) and
+# a field's width; the bounds and disabled a host's script writes on the
+# root, with the disabled reason and the clear button following.
+field =->(name) { "astryx-number-input-demo-#{name}" }
 input = ->(name) { "##{field.call(name)}" }
 root = ->(name) { %([data-slot="astryx-component-number-input"]:has(##{field.call(name)})) }
 hidden = ->(name) { "#{root.call(name)} input[type='hidden']" }
@@ -317,8 +320,8 @@ expect("a morph that renders a new number shows 4 items") { soon.call { value(qu
 # A disabled field takes nothing and explains itself.
 locked = input.call("locked")
 reach.call("locked")
-expect("the disabled field keeps a tab stop, aria-disabled and read only, and posts nothing") do
-  attr(locked, "aria-disabled") == "true" && !attr(locked, "readonly").nil? && count(hidden.call("locked")).zero? &&
+expect("the disabled field keeps a tab stop, aria-disabled and read only, and posts nothing (its hidden field is disabled)") do
+  attr(locked, "aria-disabled") == "true" && !attr(locked, "readonly").nil? && !attr(hidden.call("locked"), "disabled").nil? &&
     disabled.call("locked", "increment") && disabled.call("locked", "decrement")
 end
 js("document.activeElement?.blur()")
@@ -485,3 +488,161 @@ expect("a status with no message shows the plain glyph, not a button") do
   soon.call { glyphs.call("attendees") == [ "warning" ] } && count(tip).zero? && boxes.call("attendees").zero? &&
     described.call("attendees") == "#{field.call("attendees")}-units"
 end
+press("Escape")
+
+# fraction_digits: a whole number keeps its cents at rest, on the server
+# and after a commit; focused, the plain number. width: sizes the field.
+list_price = input.call("list-price")
+reach.call("list-price")
+expect("List price reads $19.00 at rest, says it as its value text, and posts 19") do
+  value(list_price) == "$19.00" && attr(list_price, "aria-valuetext") == "$19.00" && value(hidden.call("list-price")) == "19"
+end
+expect("width: 200 sizes the whole field, its label row included, to 200px") do
+  js(%((() => { const field = document.getElementById(#{field.call("list-price").to_json}).closest('[data-slot="field"]');
+    return Math.round(field.getBoundingClientRect().width) === 200 &&
+      Math.round(field.querySelector('[data-slot="field-label"]').getBoundingClientRect().width) <= 200 })()))
+end
+focus(list_price)
+expect("focused, the plain 19") { soon.call { value(list_price) == "19" } }
+press("ArrowUp")
+press("Tab")
+expect("a step on the grid from 0.99 commits 19.99 and writes $19.99 at rest") do
+  soon.call { value(list_price) == "$19.99" && value(hidden.call("list-price")) == "19.99" }
+end
+reach.call("list-price")
+focus(list_price)
+select_all.call("list-price")
+type("20")
+press("Tab")
+expect("20 typed commits and writes $20.00 at rest") { soon.call { value(list_price) == "$20.00" && value(hidden.call("list-price")) == "20" } }
+reach.call("list-price")
+focus(list_price)
+select_all.call("list-price")
+type("12.5")
+press("Tab")
+expect("12.5 commits and writes $12.50") { soon.call { value(list_price) == "$12.50" && attr(list_price, "aria-valuetext") == "$12.50" } }
+
+# The bounds a host's script writes on the root: aria-valuemin and
+# aria-valuemax, the steppers and the clamp follow with no other write.
+bound = lambda do |name, key, number|
+  js(%(void document.querySelector(#{root.call(name).to_json}).setAttribute("data-community--astryx-component-number-input-#{key}-value", #{number.to_json})))
+end
+guests = input.call("guests")
+reach.call("guests")
+expect("Guests rests at its greatest number, 8") { value(hidden.call("guests")) == "8" && disabled.call("guests", "increment") }
+bound.call("guests", "max", "10")
+expect("a max of 10 written on the root moves aria-valuemax and frees the increment") do
+  soon.call { attr(guests, "aria-valuemax") == "10" && !disabled.call("guests", "increment") }
+end
+click(button.call("guests", "increment"))
+click(button.call("guests", "increment"))
+expect("the increment now steps to 10 and stops there") { soon.call { value(hidden.call("guests")) == "10" && disabled.call("guests", "increment") } }
+bound.call("guests", "min", "9")
+expect("a min of 9 moves aria-valuemin") { soon.call { attr(guests, "aria-valuemin") == "9" } }
+reach.call("guests")
+focus(guests)
+select_all.call("guests")
+type("3")
+press("Enter")
+expect("3 now commits at the new least number, 9") { soon.call { value(hidden.call("guests")) == "9" && value(guests) == "9" } }
+expect("and at 9 the decrement is disabled") { soon.call { disabled.call("guests", "decrement") } }
+press("Tab")
+bound.call("guests", "min", "1")
+bound.call("guests", "max", "8")
+expect("the server's bounds written back: 1 to 8, the 9 kept until the next commit as in the original") do
+  soon.call { attr(guests, "aria-valuemin") == "1" && attr(guests, "aria-valuemax") == "8" } && value(hidden.call("guests")) == "9" &&
+    !disabled.call("guests", "decrement")
+end
+js(%(void document.querySelector(#{root.call("guests").to_json}).setAttribute("data-community--astryx-component-number-input-number-value", "8")))
+expect("a number written back to 8 disables the increment again") { soon.call { value(hidden.call("guests")) == "8" && disabled.call("guests", "increment") } }
+
+# Disabled a host's script writes on the root: the field takes exactly the
+# markup the server renders for disabled: true (the locked field), its
+# reason included, and gives it up when written back.
+switch = lambda do |name, on|
+  js(%(void document.querySelector(#{root.call(name).to_json}).setAttribute("data-community--astryx-component-number-input-disabled-value", #{on.to_s.to_json})))
+end
+label_of = ->(name) { %([data-slot="field-label"][for="#{field.call(name)}"]) }
+look = lambda do |name|
+  JSON.parse(js(<<~JS))
+    (() => {
+      const root = document.querySelector(#{root.call(name).to_json});
+      const input = document.getElementById(#{field.call(name).to_json});
+      const label = document.querySelector(#{label_of.call(name).to_json});
+      const box = root.querySelector(".astryx-component-number-input-box");
+      return JSON.stringify({ root: root.hasAttribute("data-disabled"), aria: input.getAttribute("aria-disabled"), readonly: input.hasAttribute("readonly"),
+        label: label?.getAttribute("data-disabled") ?? null, labelColor: label && getComputedStyle(label).color, opacity: getComputedStyle(box).opacity,
+        border: getComputedStyle(box).borderTopColor });
+    })()
+  JS
+end
+reason = "Seating is fixed once the table is booked"
+reach.call("guests")
+expect("Guests starts enabled: its reason is rendered but neither shown nor describing the input") do
+  look.call("guests")["root"] == false && !attr(guests, "aria-describedby").to_s.include?("#{field.call("guests")}-disabled-reason") &&
+    js(%(document.querySelectorAll(#{"##{field.call("guests")}-disabled-reason".to_json}).length)) == 1 && !visible?(text: reason)
+end
+hover("#{root.call("guests")} .astryx-component-number-input-box")
+expect("hovering the enabled box shows no reason") { stays.call { !visible?(text: reason) } }
+js("document.activeElement?.blur()")
+switch.call("guests", true)
+expect("disabled written on the root gives the locked field's marks: the root, the label, aria-disabled and read only") do
+  soon.call { look.call("guests").then { |now| now["root"] && now["aria"] == "true" && now["readonly"] && now["label"] == "true" } }
+end
+expect("and its look: the half-strength box, the dimmed label, the resting edge") do
+  soon.call do
+    now = look.call("guests")
+    server = look.call("locked")
+    now["opacity"] == server["opacity"] && now["labelColor"] == server["labelColor"] && now["border"] == server["border"]
+  end
+end
+expect("both steppers are disabled and the hidden field posts nothing") do
+  disabled.call("guests", "increment") && disabled.call("guests", "decrement") && !attr(hidden.call("guests"), "disabled").nil?
+end
+expect("the reason now describes the input") { attr(guests, "aria-describedby").to_s.split.last == "#{field.call("guests")}-disabled-reason" }
+shot("seam-disabled")
+click(button.call("guests", "decrement"))
+reach.call("guests")
+focus(guests)
+expect("its reason shows in a tooltip on focus") { soon.call { visible?(text: reason) } }
+press("ArrowDown")
+type("3")
+expect("clicks and keys change nothing") { stays.call { value(guests) == "8" && value(hidden.call("guests")) == "8" } }
+js("document.activeElement?.blur()")
+switch.call("guests", false)
+expect("disabled written back to false gives every mark up") do
+  soon.call { look.call("guests").then { |now| !now["root"] && now["aria"].nil? && !now["readonly"] && now["label"].nil? } } &&
+    attr(hidden.call("guests"), "disabled").nil? && !disabled.call("guests", "decrement") &&
+    !attr(guests, "aria-describedby").to_s.include?("disabled-reason")
+end
+expect("the reason's tooltip is shut") { soon.call { !visible?(text: reason) } }
+reach.call("guests")
+focus(guests)
+press("ArrowDown")
+expect("and the field steps again: 7") { soon.call { value(hidden.call("guests")) == "7" } }
+press("Tab")
+
+# The server's disabled field, enabled by the script: its reason stays shut.
+reach.call("locked")
+switch.call("locked", false)
+expect("the locked field enabled in the browser takes keys") do
+  soon.call { attr(locked, "aria-disabled").nil? && attr(locked, "readonly").nil? && attr(hidden.call("locked"), "disabled").nil? } &&
+    !attr(locked, "aria-describedby").to_s.include?("disabled-reason")
+end
+hover("#{root.call("locked")} .astryx-component-number-input-box")
+expect("hovering it shows no reason") { stays.call { !visible?(text: "Editing is locked while the order is processing") } }
+reach.call("locked")
+focus(locked)
+press("ArrowUp")
+expect("and ArrowUp steps it to 5") { soon.call { value(hidden.call("locked")) == "5" } }
+press("Tab")
+
+# The clear button follows disabled: hidden while disabled, back after.
+progress_clear = "#{root.call("progress")} [data-slot='astryx-component-number-input-clear']"
+js(%(void document.querySelector(#{root.call("progress").to_json}).setAttribute("data-community--astryx-component-number-input-number-value", "50")))
+reach.call("progress")
+expect("Progress with a number shows its clear button") { soon.call { visible?(progress_clear) } }
+switch.call("progress", true)
+expect("disabled hides the clear button") { soon.call { !visible?(progress_clear) } }
+switch.call("progress", false)
+expect("enabled shows it again") { soon.call { visible?(progress_clear) } }

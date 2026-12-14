@@ -22,6 +22,10 @@ module Community
     # box is checked; disabled: and read_only: hold every row, and
     # disabled_message: says why in a tooltip on hover and focus.
     #
+    # label_lines: and description_lines: (1 to 10) clamp every row's label
+    # and description with an ellipsis; list.item takes its own to override
+    # them for one row.
+    #
     # live_status: true is the field's status seam: the field renders its
     # message box for each status in a <template>, and a host's script sets
     # or clears the status by writing the field's status and message
@@ -92,6 +96,8 @@ module Community
       option :status_message, :string, doc: "The status's message, under the group with its glyph."
       option :density, :symbol, default: :balanced,
                                 doc: "The rows' block padding: compact 4px (with 20px boxes), balanced 8px, spacious 12px."
+      option :label_lines, :integer, doc: "Every row's label is clamped to 1 to 10 lines with an ellipsis (one line by default); a row's own label_lines: wins."
+      option :description_lines, :integer, doc: "Every row's description is clamped to 1 to 10 lines with an ellipsis (one line by default); a row's own description_lines: wins."
       option :dividers, :boolean, default: false, doc: "Rules a line between the rows, which are then square."
       option :disabled, :boolean, default: false,
                                   doc: "Holds and dims every row; the checkboxes stay focusable and post nothing."
@@ -102,6 +108,7 @@ module Community
                                 "message values (astryx-component-field's live_status:)."
 
       validates :density, inclusion: { in: DENSITIES }
+      validates :label_lines, :description_lines, inclusion: { in: 1..Community::AstryxComponentItem::Component::MAX_LINES }, allow_nil: true
       validates :status, inclusion: { in: STATUSES }, allow_nil: true
 
       part "astryx-component-checkbox-list", "The role=group holding the rows, named by the label and described by the description",
@@ -134,9 +141,11 @@ module Community
       # @param disabled [Boolean] holds and dims this row
       # @param loading [Boolean] a spinner over the box; the row refuses every toggle
       # @param checked [Boolean, Symbol, nil] true, false or :indeterminate, without the list's value:
+      # @param label_lines [Integer, nil] clamps this row's label to 1 to 10 lines; the list's label_lines: otherwise
+      # @param description_lines [Integer, nil] clamps this row's description to 1 to 10 lines; the list's description_lines: otherwise
       # @param attributes [Hash] HTML attributes for the row
       # @return [ActiveSupport::SafeBuffer] the row
-      def item(label:, value: nil, description: nil, align: :center, disabled: false, loading: false, checked: nil, **attributes, &block)
+      def item(label:, value: nil, description: nil, align: :center, disabled: false, loading: false, checked: nil, label_lines: nil, description_lines: nil, **attributes, &block)
         raise ArgumentError, "astryx_component_checkbox_list item: call it on the list the block yields" unless @list
 
         row_value = value&.to_s.presence
@@ -153,7 +162,9 @@ module Community
         aria = (attributes.delete(:aria) || {}).merge(busy: ("true" if loading)).compact
         own = label_tag(label, row)
         start = box(row)
-        @list.item(label:, description:, align:, disabled: row.disabled, label_lines: 1, data:, aria:, **attributes) do |item|
+        @list.item(label:, description:, align:, disabled: row.disabled, data:, aria:,
+                   label_lines: label_lines || self.label_lines || 1, description_lines: description_lines || self.description_lines,
+                   **attributes) do |item|
           item.with_start_content_content(start)
           block&.call(item)
           own

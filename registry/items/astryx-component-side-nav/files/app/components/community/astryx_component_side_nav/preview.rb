@@ -28,6 +28,13 @@ module Community
         end
       end
 
+      def resizable
+        render_component(collapsible: true, resizable: { default_width: 260, min_width: 200, max_width: 360 }) do |nav|
+          safe_join([ nav.item(label: "Home", icon: :house, href: "#", selected: true),
+                      nav.item(label: "Projects", icon: :folder, href: "#") ])
+        end
+      end
+
       def heading_links
         render_component(collapsible: true, button: false) do |nav|
           nav.with_header do

@@ -19,8 +19,22 @@ module Community
     # holding one repeats the step, faster as it goes, and commits once on
     # release. units: writes a muted unit at the end of the box;
     # value_format: writes the number in words at rest ("%{value} items")
-    # and the plain number while the field is focused. clear: puts a clear
-    # button at the end while a number is set.
+    # and the plain number while the field is focused; fraction_digits:
+    # writes the number at rest with that many digits after the point, so
+    # value_format: "$%{value}" with fraction_digits: 2 shows "$19.00", as
+    # the original's formatValue with toFixed(2) does. clear: puts a clear
+    # button at the end while a number is set. width: sizes the whole field,
+    # its label, box and status, as the original's width does.
+    #
+    # The bounds and disabled follow the root in the browser: a host's
+    # script that writes the controller's min, max or disabled value on the
+    # root (data-community--astryx-component-number-input-max-value="10")
+    # gets what the server renders for that bound or state: the input's
+    # aria-valuemin and aria-valuemax, the steppers at the bounds and the
+    # clamp and refusal on commit; for disabled the dimmed box and label,
+    # the input's aria-disabled and read only, the steppers, the clear
+    # button, the hidden field that stops posting, and the disabled
+    # message's tooltip.
     #
     # The start of the box holds start_icon:'s Lucide icon, or any other
     # content given to with_start_content (a string, or a block): a letter
@@ -64,6 +78,10 @@ module Community
     # @example A status a host's script sets on the field's root
     #   <%= astryx_component_number_input(id: "seats", name: "seats", label: "Seats", min: 1, integer_only: true,
     #                                     live_status: true) %>
+    #
+    # @example A price that keeps its cents at rest, in a field 200px wide
+    #   <%= astryx_component_number_input(id: "price", name: "price", label: "List price", value: 19, min: 0.99, max: 99,
+    #                                     value_format: "$%{value}", fraction_digits: 2, width: 200) %>
     class Component < Poetry::Core::Component
       helper :astryx_component_number_input
 
@@ -74,6 +92,11 @@ module Community
       FIELD = Community::AstryxComponentField::Component::CONTROLLER
       # The original's stepper glyph, a chevron narrower than Lucide's.
       CHEVRON = "M7.5 9.75l4.5 4.5 4.5-4.5"
+      # A width the field takes as written: a number with one of these units.
+      WIDTH = /\A\d+(\.\d+)?(px|rem|em|%|ch|vw)\z/
+      # The tooltip's own opening action on the box, which the controller
+      # answers instead, so a disabled message shows only while disabled.
+      GATED = /\Apointermove->/
 
       # The original's English, the default of each lookup.
       ENGLISH = {
@@ -85,6 +108,9 @@ module Community
         "value:, min:, max: and step: are numbers; name: posts the committed number from a hidden field, never the typed text.",
         "Listen for community--astryx-component-number-input:change (detail { value }, null when cleared) to act on a number.",
         "value_format: is a template holding %{value} (\"%{value} items\"); units: is a short unit shown at the box's end (\"%\").",
+        "fraction_digits: 2 keeps a whole number's cents at rest (\"$19.00\"); width: is pixels or a length (\"100%\") for the whole field.",
+        "To change the bounds or disable the field in the browser, write the root's " \
+        "data-community--astryx-component-number-input-min-value, -max-value or -disabled-value; nothing else.",
         "start_icon: takes a Lucide name; other start content (a letter, a symbol) is with_start_content(\"X\") or a block. " \
         "It is decorative and hidden from assistive technology: the label names the input, so never put a control there."
       ].freeze
@@ -99,6 +125,7 @@ module Community
             value :step, from: :step_number
             value :integer_only
             value :value_format, if: -> { value_format.present? }
+            value :fraction_digits, if: -> { !fraction_digits.nil? }
             value :clearable, from: :clear
             value :wheel
             value :disabled
@@ -119,8 +146,9 @@ module Community
           controller :"community--astryx-component-number-input" do
             target :box
             action :press, on: :click
-            action :reveal, on: :focusin, if: :disabled_message?
-            action :conceal, on: :focusout, if: :disabled_message?
+            action :hover, on: :pointermove, if: :reason?
+            action :reveal, on: :focusin, if: :reason?
+            action :conceal, on: :focusout, if: :reason?
           end
         end
         on :input do
@@ -185,15 +213,23 @@ module Community
       option :units, :string, doc: "A unit written muted at the box's end (\"%\", \"GB\")."
       option :value_format, :string,
              doc: "The number at rest in words, a template holding %{value} (\"%{value} items\"); focused, the plain number."
+      option :fraction_digits, :integer,
+             doc: "The digits after the point at rest, 0 to 20 (2 writes 19 as \"19.00\"), with or without value_format:; " \
+                  "focused, the plain number."
       option :steppers, :boolean, default: false, doc: "Shows the column of increment and decrement buttons at the end, for a fine pointer."
       option :clear, :boolean, default: false, doc: "Shows a clear button at the field's end while a number is set."
       option :start_icon, :symbol, format: :"icon-name",
                                    doc: "An icon at the start of the box, by its Lucide name; with_start_content takes its place."
       option :wheel, :boolean, default: true, doc: "The wheel over the focused input steps the number."
       option :size, :symbol, default: :md, doc: "The field's height: sm 28px, md 32px, lg 36px."
+      option :width, ActiveModel::Type::Value.new,
+             doc: "The whole field's width (label, box and status): a number of pixels, or a number with px, rem, em, %, ch or " \
+                  "vw; it never outgrows its container."
       option :disabled, :boolean, default: false,
-                                  doc: "Dims the field, which keeps its tab stop and reads only; the number does not post."
-      option :disabled_message, :string, doc: "With disabled:, why: a tooltip above the field and the input's description."
+                                  doc: "Dims the field, which keeps its tab stop and reads only; the number does not post. " \
+                                       "A host's script may flip it on the root's disabled value."
+      option :disabled_message, :string,
+             doc: "Why the field is disabled: a tooltip above the field and the input's description, while it is disabled."
       option :readonly, :boolean, default: false, doc: "Shows the number at full strength and posts it, but nothing edits or steps it."
       option :autofocus, :boolean, default: false, doc: "Focuses the input when the page loads."
       option :autocomplete, :string, doc: "The input's autocomplete attribute."
@@ -215,13 +251,15 @@ module Community
       validates :status, inclusion: { in: STATUSES }, allow_nil: true
       validates :status_variant, inclusion: { in: STATUS_VARIANTS }
       validates :step, numericality: { greater_than: 0 }
+      validates :fraction_digits, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 20 },
+                                  allow_nil: true
       validate :value_reads
 
       part "astryx-component-number-input", "The control: the field box, the hidden value and the refusal's status, inside the field's column",
            states: {
              "data-size" => { condition: "always - the field's height", values: SIZES.map(&:to_s) },
              "data-status" => { condition: "set when status: is", values: STATUSES.map(&:to_s) },
-             "data-disabled" => "set when disabled: is",
+             "data-disabled" => "set when disabled: is, and while the root's disabled value is true (the controller follows it)",
              "data-readonly" => "set when readonly: is",
              "data-steppers" => "set when steppers: is",
              "data-has-value" => "a number is set (the controller flips it)",
@@ -238,7 +276,9 @@ module Community
       part "astryx-component-number-input-steppers", "The stepper column at the box's end"
       part "astryx-component-number-input-increment", "The increment button, aria-disabled at the greatest number or while disabled or read only"
       part "astryx-component-number-input-decrement", "The decrement button, aria-disabled at the least number or while disabled or read only"
-      part "astryx-component-number-input-value", "The hidden field posting the committed number under name:"
+      part "astryx-component-number-input-value", "The hidden field posting the committed number under name:, disabled (posting nothing) " \
+                                                   "while the field is"
+      part "astryx-component-number-input-width", "With width: the width's <style> block, scoped to the field"
       part "astryx-component-number-input-error", "The refusal's Invalid number status, hidden until the controller shows it"
       part "astryx-component-number-input-error-message", "With the tooltip variant, the refusal's message for assistive technology only"
       part "astryx-component-number-input-alert", "The alert region that announces a refusal"
@@ -246,6 +286,12 @@ module Community
                                                            "controller stamps in the glyph's place",
            states: { "data-status" => { condition: "always - the status it holds", values: STATUSES.map(&:to_s) },
                      "data-plain" => "the tooltip variant's glyph for a status with no message" }
+
+      # Checks the width.
+      # @api private
+      def before_render
+        width_value
+      end
 
       # The field round the control, or the control alone with labelled_by:.
       # @api private
@@ -256,13 +302,14 @@ module Community
       end
 
       # The control's attributes: its size, status, steppers and states,
-      # beside the host's.
+      # beside the host's; alone, the width's scope too.
       def root_attributes
         attrs = { "data-size" => size.to_s, "data-status" => status&.to_s }
         attrs["data-disabled"] = "" if disabled
         attrs["data-readonly"] = "" if readonly
         attrs["data-steppers"] = "" if steppers
         attrs["data-has-value"] = "" unless number.nil?
+        attrs.merge!(width_attributes.transform_keys(&:to_s)) if lone?
         super(attrs.compact)
       end
 
@@ -314,6 +361,12 @@ module Community
       # @api private
       def disabled_message? = disabled && disabled_message.present?
 
+      # Whether the field has a disabled message: its tooltip and hidden
+      # copy render whether or not the field starts disabled, and show
+      # only while it is.
+      # @api private
+      def reason? = disabled_message.present?
+
       # Whether the field's status seam is on: never for the box alone.
       # @api private
       def live_status? = live_status && !lone?
@@ -332,12 +385,12 @@ module Community
       def field
         @field ||= Community::AstryxComponentField::Component.new(
           id: input_id, label:, label_hidden:, description:, required:, optional:, label_icon:, label_tooltip:, disabled:,
-          status:, status_message:, status_variant:, live_status: live_status?
+          status:, status_message:, status_variant:, live_status: live_status?, **width_attributes
         )
       end
 
       def control
-        parts = [ disabled_message? ? tooltip_box : box, value_field, entry_error, alert_region, disabled_reason ]
+        parts = [ width_style, reason? ? tooltip_box : box, value_field, entry_error, alert_region, disabled_reason ]
         element_tag(:div, safe_join(parts.compact), **root_attributes)
       end
 
@@ -350,9 +403,9 @@ module Community
         element_tag(:div, inner, **Poetry::Core::HTML::Attributes.merged(element_attributes(:box), extra).symbolize_keys)
       end
 
-      # A disabled field with a reason: the box is the trigger of Poetry's
-      # tooltip, above it, and the controller hands it the focus of the
-      # input inside.
+      # A field with a disabled message: the box is the trigger of Poetry's
+      # tooltip, above it. The controller hands it the focus of the input
+      # inside and the pointer's moves, only while the field is disabled.
       def tooltip_box
         render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, class: "contents",
                                                   content_class: "astryx-component-tooltip")) do |tooltip|
@@ -361,8 +414,11 @@ module Community
         end
       end
 
+      # The tooltip's trigger wiring, flat, without the opening move the
+      # controller answers instead.
       def trigger_wiring(wiring)
         data = wiring.fetch(:data, {}).transform_keys { "data-#{it.to_s.dasherize}" }
+        data["data-action"] = data["data-action"].to_s.split.grep_v(GATED).join(" ") if data.key?("data-action")
         { "id" => wiring[:id] }.merge(data)
       end
 
@@ -408,8 +464,10 @@ module Community
         element_tag(:span, units, **element_attributes(:units, { "id" => "#{input_id}-units" }))
       end
 
+      # The clear button; the stylesheet hides it while the field is
+      # disabled, so a field the browser enables has it.
       def clear_button
-        return if disabled || readonly || !clear
+        return if readonly || !clear
 
         attrs = element_attributes(:clear, { "type" => "button" }).symbolize_keys
         render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-xs", label: say(:clear, label:), **attrs)) do
@@ -494,10 +552,12 @@ module Community
         direction == :increment ? max.present? && number >= max : min.present? && number <= min
       end
 
+      # The hidden field, disabled while the field is, so it posts nothing.
       def value_field
-        return if name.blank? || disabled
+        return if name.blank?
 
-        element_tag(:input, **element_attributes(:value, { "type" => "hidden", "name" => name, "value" => number_text }))
+        attrs = { "type" => "hidden", "name" => name, "value" => number_text, "disabled" => (true if disabled) }
+        element_tag(:input, **element_attributes(:value, attrs.compact))
       end
 
       # The refusal's Invalid number, the field's status in the host's
@@ -519,18 +579,92 @@ module Community
       end
 
       def disabled_reason
-        return unless disabled_message?
+        return unless reason?
 
         content_tag(:span, disabled_message, id: "#{input_id}-disabled-reason", hidden: true)
       end
 
-      def formatted? = value_format.present? && !number.nil?
+      def formatted? = (value_format.present? || !fraction_digits.nil?) && !number.nil?
 
-      # The text at rest: the template filled, or the plain number.
+      # The text at rest: the template filled with the number, written with
+      # fraction_digits: when it is set, or the plain number.
       def shown_text
         return number_text unless formatted?
 
-        value_format.gsub("%{value}", number_text) # rubocop:disable Style/FormatStringToken
+        written = fraction_digits.nil? ? number_text : fixed(number, fraction_digits)
+        value_format.present? ? value_format.gsub("%{value}", written) : written # rubocop:disable Style/FormatStringToken
+      end
+
+      # A number with a fixed count of digits after the point, as the
+      # browser's toFixed writes it: the exact value rounded half away from
+      # zero, the sign kept.
+      def fixed(numeric, digits)
+        float = Float(numeric)
+        return as_text(float) unless float.finite? && float.abs < 1e21
+
+        whole, part = (float.abs.to_r * (10**digits)).round(half: :up).divmod(10**digits)
+        text = digits.zero? ? whole.to_s : "#{whole}.#{part.to_s.rjust(digits, "0")}"
+        float.negative? ? "-#{text}" : text
+      end
+
+      # The field's width scope, when width: is set.
+      def width_attributes
+        width_value ? { "data-astryx-component-number-input-width": width_scope } : {}
+      end
+
+      # The width's <style> block, scoped to the field. The value is a
+      # number and a unit from a fixed list, so nothing a caller passes can
+      # close the rule or the element.
+      def width_style
+        return unless width_value
+
+        sheet = "[data-astryx-component-number-input-width=\"#{width_scope}\"] { width: #{width_value}; max-width: 100%; }"
+        element_tag(:style, sheet.html_safe, **element_attributes(:width, { "nonce" => style_nonce }.compact)) # rubocop:disable Rails/OutputSafety -- a number and a listed unit
+      end
+
+      # Named for the value, so two fields of one width share one name.
+      def width_scope = @width_scope ||= Digest::SHA256.hexdigest(width_value)[0, 12]
+
+      # width: as CSS: a number of pixels, or a number with a listed unit.
+      def width_value
+        return @width_value if defined?(@width_value)
+
+        @width_value = case width
+        when nil, "" then nil
+        when Numeric then pixels(width)
+        else
+          written = width.to_s.strip
+          written.match?(WIDTH) ? written : refuse("width: #{width.inspect[0, 40]} is not a number or a number with px, rem, em, %, ch or vw")
+        end
+      end
+
+      # A finite number of zero or more as CSS pixels.
+      def pixels(value)
+        return refuse("width: #{value.inspect} is not a finite number of zero or more") unless value.real? && value.to_f.finite? && !value.negative?
+
+        "#{value.is_a?(Integer) ? value : value.to_f.to_s.delete_suffix(".0")}px"
+      end
+
+      # Raises in development and test; logs elsewhere and leaves the width
+      # unset.
+      def refuse(message)
+        message = "astryx_component_number_input #{message}"
+        raise ArgumentError, message if strict_passthrough?
+
+        log_misuse(message)
+        nil
+      end
+
+      # The nonce of the page's Content Security Policy for the <style>
+      # block: nil where the app sets no policy, and where the render has
+      # no request or session to keep one in (a broadcast rendered in a
+      # job).
+      def style_nonce
+        return unless helpers.respond_to?(:content_security_policy_nonce) && helpers.try(:request)
+
+        helpers.content_security_policy_nonce
+      rescue ActionDispatch::Request::Session::DisabledSessionError
+        nil
       end
 
       # A number as the browser writes it: 5, not 5.0.

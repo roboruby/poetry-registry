@@ -9,6 +9,7 @@ registryDependencies:
   - astryx-component-popover
   - astryx-component-dropdown-menu
   - astryx-component-link
+  - astryx-component-resize-handle
 docs: >-
   astryx_component_side_nav do |nav| ... end renders a <nav> named "Side
   navigation" (label: to rename it), 260px wide and as tall as its
@@ -92,10 +93,33 @@ docs: >-
   in a section, an 8px corner, a 5% foreground tint on hover and 10% on
   press, the 2px ring 3px out on keyboard focus. The root wears the button
   and icon restyles' classes, so icon buttons in the footer take the
-  original's look. From the original's packages/core/src/SideNav/,
+  original's look. resizable: is the original's prop, true or a hash:
+  resizable: true lays a resize handle over the column's end edge at the
+  original's defaults (260px, 180 to 480), and resizable: { default_width:
+  260, min_width: 220, max_width: 360 } sets them (pixels). The handle is
+  astryx_component_resize_handle inside the nav, named "Resize sidebar",
+  its id the nav's id with -handle, controlling the nav: a transparent
+  16px grab zone (never more than half the column) inside the column's
+  clip, its grip shown on hover, focus and drag, its focus ring drawn
+  inside. A drag, the arrows (10px, 50 with Shift), Home and End size the
+  column within its bounds; the handle dispatches
+  community--astryx-component-resize-handle:resize with { size }. With
+  auto_save_id: "key" the width is kept in localStorage under
+  "astryx-resizable:key" for the next visit, as the original's autoSaveId;
+  without it the width is kept for the page only. While the column is the rail the handle is hidden
+  and the rail stays 48px whatever width the handle wrote; expanding
+  brings that width back. In a collapsible nav, Enter or a double-click on
+  the handle, or a drag released (or thrown) under 160px, narrows the
+  column to the rail, and focus goes to the collapse button (or the first
+  row). In an astryx_component_app_shell's phone form the column takes the
+  bar's and the drawer's width and shows no handle. Give a resizable nav
+  no width of its own and never put another resize handle beside it. From
+  the original's packages/core/src/SideNav/,
   NavItem/navItemStyles.stylex.ts and NavMenu/NavHeadingMenu.tsx and
-  NavHeadingMenuItem.tsx at v0.7.22. Not ported: the resize handle
-  (resizable, autoSaveId), the rail's clip-and-fade motion (the width
+  NavHeadingMenuItem.tsx at v0.7.22. Not ported: the collapse state kept
+  across visits (the original saves it with autoSaveId), onWidthChange
+  (listen for the handle's :resize event) and a useResizable region
+  given as resizable:, the rail's clip-and-fade motion (the width
   changes at once), the mobile drawer and top bar modes (AppShell's), the
   flyout opening on hover, the heading menu's panel laid over the heading
   with a copy of it, and in the rail the menu of a heading whose lines
@@ -725,6 +749,79 @@ css: |
     @media (hover: hover) {
       .astryx-component-side-nav[data-collapsed] .astryx-component-side-nav-heading-icon-link:hover {
         background-color: var(--astryx-component-side-nav-hover);
+      }
+    }
+
+    /* Resizable (SideNav.tsx's resizable): the resize handle's starting
+       rule and the width it writes size the column. The handle lies over
+       the column's end edge, inside its clip, as the original's overlay
+       ResizeHandle: transparent, 16px across and never more than half the
+       column, its ring drawn inside. The rail is 48px whatever width the
+       handle wrote, and has no handle; expanding brings the width back.
+       The drawer has no handle either. */
+    .astryx-component-side-nav[data-resizable] {
+      position: relative;
+    }
+    .astryx-component-side-nav[data-resizable] > .astryx-component-side-nav-resize-handle[data-slot="astryx-component-resize-handle"] {
+      position: absolute;
+      z-index: 2;
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: min(calc(var(--spacing) * 4), 50%);
+      height: auto;
+      background-color: transparent;
+    }
+    .astryx-component-side-nav[data-resizable] > .astryx-component-side-nav-resize-handle[data-slot="astryx-component-resize-handle"]:focus-visible {
+      outline-offset: -2px;
+    }
+    .astryx-component-side-nav[data-resizable][data-collapsed] {
+      width: calc(var(--spacing) * 12) !important;
+    }
+    .astryx-component-side-nav[data-collapsed] > .astryx-component-side-nav-resize-handle,
+    [data-slot="astryx-component-app-shell-drawer-side"] .astryx-component-side-nav-resize-handle {
+      display: none;
+    }
+    /* In an app shell's phone form the column is the bar's and the
+       drawer's, at their width, with no handle: the same rules at each
+       breakpoint, since a media query cannot read the shell's. */
+    @media (width < 640px) {
+      .astryx-component-app-shell[data-breakpoint="sm"] .astryx-component-side-nav[data-resizable] {
+        width: auto !important;
+      }
+      .astryx-component-app-shell[data-breakpoint="sm"] .astryx-component-side-nav-resize-handle {
+        display: none;
+      }
+    }
+    @media (width < 768px) {
+      .astryx-component-app-shell[data-breakpoint="md"] .astryx-component-side-nav[data-resizable] {
+        width: auto !important;
+      }
+      .astryx-component-app-shell[data-breakpoint="md"] .astryx-component-side-nav-resize-handle {
+        display: none;
+      }
+    }
+    @media (width < 1024px) {
+      .astryx-component-app-shell[data-breakpoint="lg"] .astryx-component-side-nav[data-resizable] {
+        width: auto !important;
+      }
+      .astryx-component-app-shell[data-breakpoint="lg"] .astryx-component-side-nav-resize-handle {
+        display: none;
+      }
+    }
+    @media (width < 1280px) {
+      .astryx-component-app-shell[data-breakpoint="xl"] .astryx-component-side-nav[data-resizable] {
+        width: auto !important;
+      }
+      .astryx-component-app-shell[data-breakpoint="xl"] .astryx-component-side-nav-resize-handle {
+        display: none;
+      }
+    }
+    @media (width < 1536px) {
+      .astryx-component-app-shell[data-breakpoint="2xl"] .astryx-component-side-nav[data-resizable] {
+        width: auto !important;
+      }
+      .astryx-component-app-shell[data-breakpoint="2xl"] .astryx-component-side-nav-resize-handle {
+        display: none;
       }
     }
 

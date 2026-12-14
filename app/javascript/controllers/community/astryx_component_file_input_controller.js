@@ -18,6 +18,10 @@
 //   original's status prop does: any status the host writes shows in its
 //   place, and the rejection shows again when the host clears it.
 //
+// - the root's placeholder value is the prompt's words: a host's script
+//   writes it and the prompt shows it while no file is chosen, and again
+//   after a clear.
+//
 // Each choice and clear dispatches
 // community--astryx-component-file-input:change with { files, names }.
 // A choice is announced politely and a rejection assertively.
@@ -41,8 +45,8 @@ const TOKENS = /\{(name|names|count)\}/g
 
 /** The chosen files of a File Input, checked and shown on one line. */
 export default class extends Controller {
-  static targets = ["box", "trigger", "input", "names"]
-  static values = { rules: Object, messages: Object, live: Boolean }
+  static targets = ["box", "trigger", "input", "names", "prompt"]
+  static values = { rules: Object, messages: Object, live: Boolean, placeholder: String }
   static events = ["change"]
 
   // The files the input holds, as the box shows them.
@@ -74,6 +78,13 @@ disconnect() {
   this.#watch = null
   release()
 }
+
+  /** The prompt shows the placeholder value, whenever it is written. */
+  placeholderValueChanged() {
+    if (this.hasPromptTarget && this.placeholderValue && this.promptTarget.textContent !== this.placeholderValue) {
+      this.promptTarget.textContent = this.placeholderValue
+    }
+  }
 
   /**
    * A press on the box opens the picker, unless it lands on a control

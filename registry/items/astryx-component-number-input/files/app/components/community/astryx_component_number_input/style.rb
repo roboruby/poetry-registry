@@ -24,6 +24,7 @@ module Community
       element :error_message, ""
       element :alert, ""
       element :glyph_template, ""
+      element :width, ""
     end
   end
 end
