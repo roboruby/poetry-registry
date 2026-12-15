@@ -48,8 +48,10 @@ end
 # The Poetry family from the sibling checkout, so every item proves
 # against the tree that becomes the next release, never a published gem
 # that lags it; the CI checks that tree out beside this repository.
-# POETRY_ROOT points elsewhere when the checkout is not a sibling.
-poetry_root = ENV.fetch("POETRY_ROOT") { File.expand_path("../poetry", __dir__) }
+# POETRY_ROOT points elsewhere when the checkout is not a sibling. The
+# default is relative (Bundler reads it from this file's folder), so the
+# lock records ../poetry and no machine's own path.
+poetry_root = ENV.fetch("POETRY_ROOT", "../poetry")
 gem "poetry", path: poetry_root
 %w[poetry-core poetry-lucide poetry-ui poetry-charts poetry-motion poetry-island].each do |name|
   gem name, path: File.join(poetry_root, "gems", name)
