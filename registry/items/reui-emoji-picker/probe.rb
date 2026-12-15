@@ -29,6 +29,21 @@ open_of = ->(id) { js(%(#{panel_of.(id)}.hasAttribute("data-open"))) }
 # Closed and done closing: the panel is hidden again.
 shut_of = ->(id) { js(%(#{panel_of.(id)}.hidden)) }
 reveal = ->(selector) { js(%(void document.querySelector(#{selector.to_json}).scrollIntoView({ block: "center" }))) }
+# Clicks a trigger once it is on screen and has held still between two
+# looks. A popover that finishes closing hands focus back to its trigger,
+# and that focus can scroll the page; under load it lands late.
+steady_click = lambda do |selector|
+  last = nil
+  soon.call do
+    now = js(%((() => { const t = document.querySelector(#{selector.to_json}); const b = t.getBoundingClientRect();
+      const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return [ Math.round(b.left), Math.round(b.top), Math.round(scrollY), !!at && t.contains(at) ].join(","); })()))
+    held = now == last && now.end_with?("true")
+    last = now
+    held
+  end
+  click selector
+end
 
 js(%(void (() => { window.reuiEmojiChanges = [];
   document.addEventListener("community--reui-emoji-picker:change", (event) =>
@@ -145,7 +160,7 @@ press "Escape"
 expect("Escape closes the popover") { soon.call { !open_of.(icon) } }
 expect("focus returns to the trigger") { soon.call { js("document.activeElement.hasAttribute('data-reui-emoji-picker-trigger')") && js("document.activeElement.closest('##{icon}') !== null") } }
 expect("the popover finishes closing") { soon.call { shut_of.(icon) } }
-click icon_trigger
+steady_click.(icon_trigger)
 expect("it opens again") { soon.call { open_of.(icon) } }
 js(%(void document.querySelector('[commandfor="#{icon}"][command="--clear"]').click()))
 expect("Remove empties the value and closes the popover") do
@@ -153,18 +168,21 @@ expect("Remove empties the value and closes the popover") do
 end
 expect("the trigger reads Add icon") { soon.call { attr(icon_trigger, "aria-label") == "Add icon" } }
 expect("the popover has finished closing") { soon.call { shut_of.(icon) } }
-click icon_trigger
+steady_click.(icon_trigger)
 expect("it opens once more") { soon.call { open_of.(icon) } }
 js(%(void document.querySelector('[commandfor="#{icon}"][command="--random"]').click()))
 expect("Random picks an emoji and closes the popover") do
   soon.call { attr("##{icon}", "data-community--reui-emoji-picker-value-value") != "" && !open_of.(icon) }
 end
+# Done closing, with focus back on its trigger, before the page moves on.
+expect("the popover finishes closing and focus is back on its trigger") do
+  soon.call { shut_of.(icon) && js("document.activeElement.closest('##{icon}') !== null") }
+end
 
 team = "reui-emoji-picker-team"
 team_trigger = "##{team} [data-reui-emoji-picker-trigger]"
 reveal.(team_trigger)
-wait 0.2
-click team_trigger
+steady_click.(team_trigger)
 expect("the team picker opens") { soon.call { open_of.(team) } }
 expect("its custom emoji come first, in their own category, as images") do
   soon.call do
