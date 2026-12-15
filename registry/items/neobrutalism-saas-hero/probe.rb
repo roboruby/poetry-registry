@@ -106,11 +106,12 @@ boxed = lambda do |now, fill, shadow|
     now["corners"].uniq == ["5px"] && now["shadow"].include?(shadow)
 end
 
-# At rest.
+# At rest. The grid's size is one value for both layers: Chrome 159 gives it
+# once, where Chrome 158 gave it once per layer.
 expect("the section is the card's surface in the page's text, under a 56px grid, over a 4px ink rule") do
   now = look.call(section)
   now["background"] == card_fill && now["color"] == ink && now["widths"] == ["0px", "0px", "4px", "0px"] &&
-    now["colors"][2] == ink && now["image"].scan("linear-gradient").size == 2 && now["size"] == "56px 56px, 56px 56px"
+    now["colors"][2] == ink && now["image"].scan("linear-gradient").size == 2 && now["size"].split(", ").uniq == ["56px 56px"]
 end
 expect("the headline reads Plan less. Ship more., bold, #{large ? 60 : wide ? 48 : 36}px") do
   now = look.call("#{section} h1")

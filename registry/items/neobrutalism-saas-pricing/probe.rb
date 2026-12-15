@@ -94,9 +94,10 @@ end
 
 expect("the section is the card's surface with the page's text on it, over a 4px ink rule, with the faint 56px grid") do
   now = look.call(section)
+  # One size for both layers: Chrome 159 gives it once, Chrome 158 once per layer.
   grid = js("getComputedStyle(document.querySelector(#{section.to_json})).backgroundSize")
   now["background"] == card && now["color"] == ink && now["widths"] == ["0px", "0px", "4px", "0px"] && now["colors"][2] == ink &&
-    grid == "56px 56px, 56px 56px"
+    grid.split(", ").uniq == ["56px 56px"]
 end
 expect("the eyebrow reads PRICING in yellow, outlined in the ink") do
   eyebrow = js("(() => { const element = document.querySelector('.neobrutalism-saas-pricing-eyebrow'); const style = getComputedStyle(element); " \
