@@ -1677,18 +1677,35 @@ docs pages default to dark under a sticky header).
 - **Quick proof:** `ruby script/port_tools/quick_prove.rb NAME...` runs every `script/prove` step on the named items alone and writes no record.
   - Use it to iterate on a port with many dependents.
 - **Table** (extends the batch-25 "Table" bullet; replaces "Rows a filter hides" and "Columns that come and go"):
-  - Heading seats: `table.column(..., header_before:, header_after:, header_overlay:, header_below:)`; a funnel trigger wears `astryx-component-table-heading-control`. The Sort button is named only by `aria-labelledby`.
+  - Heading seats: `table.column(..., header_before:, header_after:, header_overlay:, header_below:)`:
+    - a funnel trigger wears `astryx-component-table-heading-control`. The Sort button is named only by `aria-labelledby`.
   - `row_status: ->(row) { { color:, label: } }` draws the leading status column (`__rowStatus`) before the boxes.
-  - `group_by:` (a key or a hash of groupings), `grouping:`, `group_order:`, `collapsed_groups:`, `table.group_header { |group, count, collapsed| }`; `--toggle-group`, `--expand-groups`, `--collapse-groups`, `--group-by`; `:group-change`.
+  - `group_by:` (a key or a hash of groupings), `grouping:`, `group_order:`, `collapsed_groups:`, `table.group_header { |group, count, collapsed| }`:
+    - `--toggle-group`, `--expand-groups`, `--collapse-groups`, `--group-by`
+    - `:group-change`.
   - `sticky_columns: { start: [keys], end: [keys] }`, the edge shadow `--astryx-component-table-pin-shadow` (foreground 12% light, background 75% dark).
   - `row_filter: true` and `--filter` with the keys shown (`""` all); `:filter-change` `{ shown, count }`; `with_empty_state` shows when nothing is left.
   - `hidden_columns:` and `--hide-columns`; `:columns-change`; widths, floors, pinned offsets and `table.cell(colspan: :all)` follow.
-  - Select-all and its mixed state read the rows shown; its press (and `--select-all`) changes only the rows shown and keeps a hidden row's choice, as onSelectAll does; `--clear-selection` empties the selection. `--resort` dispatches `sort-change`. Stripes and the last-row rule skip hidden rows.
+  - Select-all and its mixed state read the rows shown:
+    - its press (and `--select-all`) changes only the rows shown and keeps a hidden row's choice, as onSelectAll does
+    - `--clear-selection` empties the selection. `--resort` dispatches `sort-change`. Stripes and the last-row rule skip hidden rows.
   - A template must not write `hidden` on rows of a `row_filter:` or `group_by:` table, nor move rows between groups.
-- **Selector:** option `icon:` takes markup (`html_safe?` tells it from a Lucide name; markup there must hold no tab stop, so an avatar passes `tooltip: false`); `value_content:` is renderValue (follows every choice, `--value` and the value attribute); `row_content:` is renderOption.
-- **Multi selector:** `value_format:` (`%{count}`, `%{labels}`, `%{first}`, `%{rest}`) and `value_format_one:`, refilled on each choice. **Complex selector:** `choice_attributes(value:, label:, value_content:)`.
-- **Tokenizer:** items take `color:` (the token's 11); a script writes `data-community--astryx-component-tokenizer-value-value` (ids, or `{id,label,color}`) or sends `--value`, with no event. **Power search:** the same for its filters (`-value-value`, `--value`), `-result-count-value` or `--result-count` for the count, `is_value_only_match_allowed: true` per operator for value-only matches.
-- **Stepper:** a script writes `data-astryx-component-stepper-status`, `-indicator` or `-disabled` on a step (or sends `--status`/`--indicator`); `stepper.glyph(name) { }` declares a page's own glyphs. Replaces "Wizards"' "Until the stepper has a seam ..." line.
+- **Selector:**
+  - Option `icon:` takes markup; `html_safe?` tells it from a Lucide name.
+    Markup there must hold no tab stop, so an avatar passes `tooltip: false`.
+  - `value_content:` is renderValue (follows every choice, `--value` and the value attribute).
+  - `row_content:` is renderOption.
+- **Multi selector:** `value_format:` (`%{count}`, `%{labels}`, `%{first}`, `%{rest}`) and
+  `value_format_one:`, refilled on each choice.
+- **Complex selector:** `choice_attributes(value:, label:, value_content:)`.
+- **Tokenizer:** items take `color:` (the token's 11).
+  - A script writes `data-community--astryx-component-tokenizer-value-value`
+    (ids, or `{id,label,color}`) or sends `--value`, with no event.
+- **Power search:** the same for its filters (`-value-value`, `--value`).
+  - `-result-count-value` or `--result-count` sets the count.
+  - `is_value_only_match_allowed: true` per operator allows value-only matches.
+- **Stepper:** a script writes `data-astryx-component-stepper-status`, `-indicator` or `-disabled` on a step (or sends `--status`/`--indicator`):
+  - `stepper.glyph(name) { }` declares a page's own glyphs. Replaces "Wizards"' "Until the stepper has a seam ..." line.
 - **Tab list:** `controlled: true`: a press only dispatches `:change`; the page moves the value with `--value` or the value attribute.
 - **Toggle button group:** `<%= group.toggle(...) %>` placed inside host markup (an overflow list's items) seats the toggle; replaces "Toggles inside an overflow list".
 - **Overflow list:** `list.overflow_count(...)` draws its words from an attribute and names its button unless the host's `aria-label` does; replaces "A width-dependent count".
@@ -1696,7 +1713,9 @@ docs pages default to dark under a sticky header).
 - **Selectable card:** at `padding: 0` its content fills the card.
 - **Code block:** markdown's code blocks carry the opt-in copy controller (`copy_label:`, `copied_label:`, `copy_failed_label:`).
 - **Overlays:** mobile-nav and lightbox clear `--astryx-component-section-propagated` too.
-- **Copies between checkouts:** a template that adopts a fix made in another checkout gets the fixed port copied whole (`orch/n10-astryx-25/bin/copy_table.rb`) once it is reviewed, then `script/build_registry <port>` and `bin/rails g poetry:add ./public/r/<port>.json --force` in the target: no prove of the copy's dependents there. Its final `--install` prove names only the ports edited there.
+- **Copies between checkouts:** a template that adopts a fix made in another checkout gets the fixed port copied whole once it is reviewed.
+  - In the target: `script/build_registry <port>` and `bin/rails g poetry:add ./public/r/<port>.json --force`, with no prove of the copy's dependents there.
+  - Its final `--install` prove names only the ports edited there.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.
