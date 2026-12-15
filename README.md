@@ -336,3 +336,9 @@ script/check_registry --install       # the rules and the names, then install al
                                       # when the pilot host's copies of Poetry's styles are not
                                       # what poetry:install writes from the Poetry beside it
 ```
+
+## License
+
+The repository's own code (the scripts, the pilot host, the agent skills)
+is under the MIT License in LICENSE.txt. Each port keeps its origin's
+license beside its item.yml, and THIRD_PARTY_NOTICES.md gathers them.
