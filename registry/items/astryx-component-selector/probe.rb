@@ -11,7 +11,11 @@
 # the trigger as SelectorOption draws them: a stacked trigger one line
 # taller whose label and description follow each choice, an inline
 # trigger and inline rows on one line (cleared, the description hides),
-# a count at a row's end before the chosen row's check.
+# a count at a row's end before the chosen row's check. Last, host markup:
+# status dots and avatars as icons, copied into the trigger by keyboard
+# and by click; badges as the rows and the value; filter chips whose
+# trigger reads the whole clause, following a choice, a value written
+# from outside and a clear.
 id = ->(name) { "astryx-selector-demo-#{name}" }
 trigger = ->(name) { "##{id.call(name)}" }
 root = ->(name) { %([data-slot="astryx-component-selector"]:has(##{id.call(name)})) }
@@ -578,3 +582,145 @@ reach.call("density")
       (hover("#{root.call("density")} [data-slot='astryx-component-selector-status'] button"); sleep 0.3; glyph_drawn.call("density", type))
   end
 end
+
+# Host markup in the rows and the trigger (the original's ReactNode icon,
+# renderValue and renderOption): the server draws it once per option and a
+# choice only copies it, with no id on the page twice.
+dot_in = ->(selector) { js(%(document.querySelector(#{selector.to_json})?.querySelector('[data-slot="astryx-component-status-dot"]')?.dataset.variant ?? null)) }
+ids_in = ->(selector) { js(%(document.querySelector(#{selector.to_json})?.querySelectorAll("[id]").length ?? -1)) }
+shown_slot = ->(name, slot) { js(%((() => { const el = document.querySelector(#{part.call(name, slot).to_json}); return !!el && !el.hidden && el.getBoundingClientRect().width > 0; })())) }
+last_change = -> { changes.call.last }
+
+# Status dots: in every row and, for the chosen row, in the trigger.
+expect("each status row leads with its status dot, 8px, hidden from assistive technology") do
+  js(%(Array.from(document.querySelectorAll("##{id.call("status")}-listbox [data-slot='astryx-component-selector-option-icon'] [data-slot='astryx-component-status-dot']")).map((dot) => dot.dataset.variant))) ==
+    %w[neutral accent warning success] &&
+    attr("##{id.call("status")}-option-0 [data-slot='astryx-component-selector-option-icon']", "aria-hidden") == "true"
+end
+expect("the server draws In Progress with its accent dot in the trigger, 8px") do
+  text(trigger.call("status")) == "In Progress" && dot_in.call(part.call("status", "value-icon")) == "accent" &&
+    js(%(Math.round(document.querySelector(#{"#{part.call("status", "value-icon")} [data-slot='astryx-component-status-dot']".to_json}).getBoundingClientRect().width))) == 8
+end
+before = changes.call.length
+reach.call("status")
+focus(trigger.call("status"))
+press("ArrowDown")
+expect("ArrowDown opens the status list on In Progress") { soon.call { open.call("status") && lit.call("status") == "In Progress" } }
+press("ArrowDown")
+press("Enter")
+expect("Enter chooses In Review: its warning dot is copied into the trigger, alone") do
+  soon.call do
+    !open.call("status") && text(trigger.call("status")) == "In Review" && dot_in.call(part.call("status", "value-icon")) == "warning" &&
+      js(%(document.querySelectorAll(#{"#{part.call("status", "value-icon")} [data-slot='astryx-component-status-dot']".to_json}).length)) == 1 &&
+      value(hidden.call("status")) == "in_review"
+  end
+end
+expect("and dispatches change with In Review's value and label") do
+  changes.call.length == before + 1 && last_change.call == { "value" => "in_review", "label" => "In Review" }
+end
+click(trigger.call("status"))
+expect("a click opens it again") { soon.call { open.call("status") } }
+click("##{id.call("status")}-option-3")
+expect("a click on Done copies its success dot into the trigger") do
+  soon.call { !open.call("status") && text(trigger.call("status")) == "Done" && dot_in.call(part.call("status", "value-icon")) == "success" }
+end
+expect("the copied dot carries no id") { ids_in.call(part.call("status", "value-icon")).zero? }
+
+# Avatars: the chosen person's initials in the trigger.
+initials = ->(name) { text("#{part.call(name, "value-icon")} [data-slot='astryx-component-avatar']") }
+expect("the server draws Priya Shah's 20px avatar in the trigger") do
+  initials.call("person") == "PS" &&
+    js(%(Math.round(document.querySelector(#{"#{part.call("person", "value-icon")} [data-slot='astryx-component-avatar']".to_json}).getBoundingClientRect().width))) == 20
+end
+reach.call("person")
+click(trigger.call("person"))
+expect("the searchable list opens") { soon.call { open.call("person") } }
+click("##{id.call("person")}-option-1")
+expect("a click on Marcus Chen copies his avatar into the trigger") do
+  soon.call { !open.call("person") && text("##{id.call("person")}-value") == "Marcus Chen" && initials.call("person") == "MC" }
+end
+
+# Badges: the rows are badges (row_content:) and so is the value
+# (value_content:), in place of the icon and the label.
+badge_in = ->(selector) { js(%((() => { const badge = document.querySelector(#{selector.to_json})?.querySelector('[data-slot="badge"]'); return badge ? [badge.innerText.trim(), Array.from(badge.classList).find((name) => name.startsWith("astryx-component-badge-")) ?? null] : null; })())) }
+expect("each priority row is its badge alone") do
+  js(%(Array.from(document.querySelectorAll("##{id.call("work-priority")}-listbox [data-slot='astryx-component-selector-row-content']")).map((row) => row.innerText.trim()))) == %w[High Mid Low None] &&
+    count("##{id.call("work-priority")}-listbox [data-slot='astryx-component-selector-option-label']").zero?
+end
+expect("the trigger shows High's red badge alone: no label, no icon") do
+  badge_in.call(part.call("work-priority", "value-content")) == [ "High", "astryx-component-badge-red" ] &&
+    shown_slot.call("work-priority", "value-content") && !shown_slot.call("work-priority", "value-label") &&
+    !shown_slot.call("work-priority", "value-icon") && text(trigger.call("work-priority")) == "High"
+end
+reach.call("work-priority")
+focus(trigger.call("work-priority"))
+press("ArrowDown")
+expect("ArrowDown opens the priorities on High") { soon.call { open.call("work-priority") && lit.call("work-priority") == "High" } }
+press("ArrowDown")
+press("Enter")
+expect("Enter chooses Mid: the trigger shows Mid's orange badge, and change carries its label") do
+  soon.call do
+    !open.call("work-priority") && badge_in.call(part.call("work-priority", "value-content")) == [ "Mid", "astryx-component-badge-orange" ] &&
+      value("#{root.call("work-priority")} input[type='hidden'][name='work_priority']") == "mid"
+  end && last_change.call == { "value" => "mid", "label" => "Mid" }
+end
+press("l")
+expect("a letter on the shut trigger chooses Low by its label, its badge copied in") do
+  soon.call { badge_in.call(part.call("work-priority", "value-content")) == [ "Low", "astryx-component-badge-yellow" ] }
+end
+expect("the copied badge carries no id") { ids_in.call(part.call("work-priority", "value-content")).zero? }
+
+# Filter chips: the bare field name unset, the whole clause once set.
+expect("the unset status chip reads Status, with no value content shown") do
+  text(trigger.call("status-filter")) == "Status" && shown_slot.call("status-filter", "value-label") &&
+    !shown_slot.call("status-filter", "value-content") && attr(root.call("status-filter"), "data-has-value").nil?
+end
+expect("the server draws the set priority chip as the whole clause") do
+  text(trigger.call("priority-filter")) == "Priority is Urgent" && shown_slot.call("priority-filter", "value-content") &&
+    !shown_slot.call("priority-filter", "value-label") &&
+    js(%(document.getElementById(#{"#{id.call("priority-filter")}-value".to_json}).textContent)) == "Priority is Urgent"
+end
+before = changes.call.length
+reach.call("status-filter")
+click(trigger.call("status-filter"))
+expect("a click opens the status chip's list") { soon.call { open.call("status-filter") } }
+click("##{id.call("status-filter")}-option-3")
+expect("a click on Overdue reads Status is Overdue; change carries the row's own label") do
+  soon.call { !open.call("status-filter") && text(trigger.call("status-filter")) == "Status is Overdue" } &&
+    !shown_slot.call("status-filter", "value-label") && last_change.call == { "value" => "overdue", "label" => "Overdue" } &&
+    changes.call.length == before + 1
+end
+reach.call("priority-filter")
+# A pointer resting where the list opens would highlight the row under it,
+# as the original's row hover does: rest it on the words above the chips.
+hover(text: "Filter chips: the bare field name unset, the whole clause once set.")
+focus(trigger.call("priority-filter"))
+press("ArrowDown")
+expect("ArrowDown opens the priority chip on Urgent") { soon.call { open.call("priority-filter") && lit.call("priority-filter") == "Urgent" } }
+press("ArrowDown")
+press("Enter")
+expect("Enter chooses High: Priority is High") do
+  soon.call { !open.call("priority-filter") && text(trigger.call("priority-filter")) == "Priority is High" } &&
+    value("#{root.call("priority-filter")} input[type='hidden'][name='priority_filter']") == "high"
+end
+js(%(void document.querySelector(#{root.call("priority-filter").to_json}).setAttribute(#{value_attribute.to_json}, "normal")))
+expect("a value written from outside reads Priority is Normal, with no change event") do
+  soon.call { text(trigger.call("priority-filter")) == "Priority is Normal" } && changes.call.length == before + 2
+end
+click("#{root.call("priority-filter")} [data-slot='astryx-component-selector-clear']")
+expect("the clear button takes the clause out: the chip reads Priority again") do
+  soon.call do
+    text(trigger.call("priority-filter")) == "Priority" && shown_slot.call("priority-filter", "value-label") &&
+      !shown_slot.call("priority-filter", "value-content") && count(part.call("priority-filter", "value-content")).zero? &&
+      js(%(document.querySelector(#{part.call("priority-filter", "value-content").to_json}).childNodes.length)).zero?
+  end && last_change.call == { "value" => nil, "label" => nil }
+end
+js(%(void document.getElementById("astryx-selector-demo-markup").scrollIntoView({ block: "start" })))
+sleep 0.3
+shot("markup")
+reach.call("status")
+click(trigger.call("status"))
+expect("the status list opens over its trigger once more") { soon.call { open.call("status") } }
+shot("markup-open")
+press("Escape")
+expect("and Escape shuts it") { soon.call { !open.call("status") } }

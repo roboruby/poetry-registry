@@ -15,6 +15,7 @@ registryDependencies:
   - astryx-component-list
   - astryx-component-card
   - astryx-component-code-block
+  - astryx-component-tooltip
   - astryx-component-divider
   - astryx-component-button
   - astryx-component-icon
@@ -51,8 +52,11 @@ docs: >-
   code-block restyle, the language as its title; the bullets are
   astryx_component_list(density: :compact, list_style: :disc), named by
   their heading; the rules between sections are poetry_separator(decorative:
-  false). Copy prompt and the code blocks' copy buttons show only once the
-  block's controller has connected, as the original's wait for script.
+  false). Copy prompt shows only once the block's controller has connected, as the
+  original's waits for script. Each code block's copy button is named "Copy
+  code" with its tooltip and says "Copied" after a click, by the code block's
+  opt-in controller on the block's root (its words are the data values and the
+  parts template beside it), and stays hidden until that controller has wrapped it.
   Nothing is role="main". Includes a Stimulus controller at
   app/javascript/controllers/community/astryx_template_documentation_technical_controller.js
   (identifier community--astryx-template-documentation-technical) for that
@@ -92,9 +96,11 @@ css: |
     }
   }
 
-  /* Copy needs script: Copy prompt and each code block's copy button show
-     once the block's controller has connected. */
-  .astryx-template-documentation-technical:not([data-astryx-template-documentation-technical-ready]) :is(.astryx-template-documentation-technical-copy, [data-slot="code-block-copy-button"]) {
+  /* Copy prompt needs script: it shows once the block's controller has
+     connected. A code block's copy button shows once the code block
+     controller has wrapped it in its tooltip. */
+  .astryx-template-documentation-technical:not([data-astryx-template-documentation-technical-ready]) .astryx-template-documentation-technical-copy,
+  .astryx-template-documentation-technical [data-slot="code-block-actions"] > [data-slot="code-block-copy-button"] {
     display: none;
   }
 source:

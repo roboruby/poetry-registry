@@ -157,7 +157,7 @@ end
 
 # The events each table dispatched, as their details.
 js(%(void (() => { window.astryxTableEvents = [];
-  for (const name of ["sort-change", "selection-change", "expansion-change"]) {
+  for (const name of ["sort-change", "selection-change", "expansion-change", "group-change", "filter-change", "columns-change"]) {
     document.addEventListener(`community--astryx-component-table:${name}`, (event) => window.astryxTableEvents.push({ name, target: event.target.id, detail: event.detail }));
   } })()))
 events = ->(name) { js(%(window.astryxTableEvents.filter((entry) => entry.name === #{name.to_json}))) }
@@ -339,3 +339,196 @@ expect("Enter opens its panel") { soon.call { attr(toggle_of.("ord-1001"), "aria
 press " "
 expect("Space closes it") { soon.call { attr(toggle_of.("ord-1001"), "aria-expanded") == "false" && !open_panel.("ord-1001") } }
 js(%(void document.getElementById("astryx-component-table-probe-before")?.remove()))
+
+# --- the seams templates build on ------------------------------------------------
+#
+# A Sort button named by its label alone; --resort sends sort-change; a
+# heading's after seat (a filter funnel) after the Sort button; the row
+# status gutter before the boxes; grouped rows that fold; pinned columns
+# that hold their edges; columns hidden and shown with the widths
+# following; --filter hiding rows, with select-all over the rows shown,
+# the stripes and the last rule following them, and the empty state when
+# nothing is left.
+
+muted = js(%((() => { const probe = document.createElement("div"); probe.style.background = "var(--muted)"; document.body.append(probe);
+  const colour = getComputedStyle(probe).backgroundColor; probe.remove(); return colour })()))
+command = lambda do |table, name, value = nil|
+  js(%(void document.querySelector(#{table.to_json}).dispatchEvent(new CustomEvent("command", { detail: { command: #{name.to_json}, value: #{value.to_json} } }))))
+end
+into_view = ->(selector) { js(%(void document.querySelector(#{selector.to_json}).scrollIntoView({ block: "center" }))) }
+
+sorted_before = events.("sort-change").size
+command.(sortable, "--resort")
+expect("--resort sends sort-change with the sort it applied") do
+  soon.call { events.("sort-change").size == sorted_before + 1 } &&
+    events.("sort-change").last&.dig("detail", "sort") == [ { "sortKey" => "name", "direction" => "descending" } ]
+end
+
+# Row status.
+status = "#astryx-component-table-status"
+mark = ->(key) { "#{status} tbody tr[data-key='#{key}'] .astryx-component-table-status" }
+expect("the status gutter is the first column, 28px, and the boxes come after it") do
+  js(%([...document.querySelectorAll(#{"#{status} thead th".to_json})].slice(0, 2).map((th) => th.dataset.columnKey).join("|"))) == "__rowStatus|__selection" &&
+    (width.("#{status} thead th:nth-child(1)") - 28).abs < 0.5 &&
+    js(%(document.querySelector(#{"#{status} thead th[data-column-key=__rowStatus]".to_json}).textContent.trim())) == "Row status"
+end
+expect("a failed job shows the error icon named Failed; a queued one an 8px grey dot named Queued") do
+  attr(mark.("j1"), "role") == "img" && attr(mark.("j1"), "aria-label") == "Failed" && attr(mark.("j1"), "data-color") == "error" &&
+    count("#{mark.("j1")} svg") == 1 && attr(mark.("j4"), "data-color") == "gray" && attr(mark.("j4"), "aria-label") == "Queued" &&
+    count("#{mark.("j4")} svg").zero? && (width.(mark.("j4")) - 8).abs < 0.5
+end
+expect("a running job wears its own icon in the warning colour") do
+  attr(mark.("j2"), "data-color") == "warning" && count("#{mark.("j2")} svg") == 1 &&
+    style.(mark.("j2"), "color") == style.(mark.("j6"), "color")
+end
+into_view.(status)
+wait 0.2
+hover mark.("j3")
+expect("hovering a mark shows its label in a tooltip") { soon.call { bubble.(mark.("j3")) == "Succeeded" } }
+
+# Grouped rows.
+grouped = "#astryx-component-table-grouped"
+header_of = ->(group) { "#{grouped} tbody > tr[data-group-header][data-group='#{group}']" }
+chevron_of = ->(group) { "#{header_of.(group)} [data-slot=astryx-component-table-group-toggle]" }
+shown_people = lambda do
+  js(%([...document.querySelectorAll(#{"#{grouped} tbody > tr".to_json})].filter((row) => !row.hidden)
+    .map((row) => row.hasAttribute("data-group-header") ? `[${row.dataset.group}]` : row.dataset.key).join("|")))
+end
+expect("each team is a header row across both columns with its name and count, open, in the rows' order") do
+  shown_people.() == "[Design Systems]|1|2|3|[Infra]|4|5|[Growth]|6" &&
+    js(%(document.querySelector(#{header_of.("Infra").to_json}).cells[0].colSpan)) == 2 &&
+    js(%(document.querySelector(#{header_of.("Infra").to_json}).textContent.replace(/\\s+/g, " ").trim())) == "Infra (2)" &&
+    attr(chevron_of.("Infra"), "aria-expanded") == "true" && attr(chevron_of.("Infra"), "aria-label") == "Collapse group Infra"
+end
+expect("a header row is the muted colour") { fill.(header_of.("Growth")) == muted }
+into_view.(grouped)
+wait 0.2
+click "#{header_of.("Design Systems")} [data-slot=astryx-component-table-group-label]"
+expect("a press on a header folds its team, and group-change carries the folded keys") do
+  soon.call { shown_people.() == "[Design Systems]|[Infra]|4|5|[Growth]|6" } &&
+    attr(chevron_of.("Design Systems"), "aria-expanded") == "false" &&
+    attr(chevron_of.("Design Systems"), "aria-label") == "Expand group Design Systems" &&
+    events.("group-change").last&.dig("detail", "collapsedGroups") == [ "Design Systems" ]
+end
+expect("the folded header keeps the muted colour") { stays.call { fill.(header_of.("Design Systems")) == muted } }
+focus chevron_of.("Design Systems")
+press "Enter"
+expect("Enter on its chevron opens it again") { soon.call { shown_people.() == "[Design Systems]|1|2|3|[Infra]|4|5|[Growth]|6" } }
+command.(grouped, "--collapse-groups")
+expect("--collapse-groups folds every team") { soon.call { shown_people.() == "[Design Systems]|[Infra]|[Growth]" } }
+command.(grouped, "--expand-groups")
+expect("--expand-groups opens them") { soon.call { shown_people.() == "[Design Systems]|1|2|3|[Infra]|4|5|[Growth]|6" } }
+click text: "Group by level"
+expect("--group-by moves the rows under the other grouping's headers, its counts its own") do
+  soon.call { shown_people.() == "[Senior]|1|3|4|[Mid]|2|5|6" } && attr(grouped, "data-grouping") == "level" &&
+    js(%(document.querySelector(#{header_of.("Mid").to_json}).textContent.replace(/\\s+/g, " ").trim())) == "Mid (3)"
+end
+click text: "Group by team"
+expect("and back under the teams") { soon.call { shown_people.() == "[Design Systems]|1|2|3|[Infra]|4|5|[Growth]|6" } }
+
+# Pinned columns, and columns that come and go.
+sticky = "#astryx-component-table-sticky"
+cell_of = ->(key, part = "tbody tr:first-child td") { "#{sticky} #{part}[data-column-key=#{key}]" }
+expect("Name and Status are pinned, Email is not") do
+  style.(cell_of.("name", "thead th"), "position") == "sticky" && style.(cell_of.("status"), "position") == "sticky" &&
+    style.(cell_of.("email"), "position") != "sticky" && attr(cell_of.("name"), "data-pinned") == "start" && attr(cell_of.("status"), "data-pinned") == "end"
+end
+into_view.(sticky)
+js(%(void (document.querySelector(#{sticky.to_json}).scrollLeft = 300)))
+edges = lambda do
+  js(%((() => { const region = document.querySelector(#{sticky.to_json}).getBoundingClientRect();
+    const name = document.querySelector(#{cell_of.("name").to_json}).getBoundingClientRect();
+    const status = document.querySelector(#{cell_of.("status").to_json}).getBoundingClientRect();
+    return Math.abs(name.left - region.left) < 1.5 && Math.abs(status.right - region.right) < 1.5 })()))
+end
+shadow = ->(selector) { js(%(getComputedStyle(document.querySelector(#{selector.to_json}), "::after").opacity)) }
+expect("scrolled, Name holds the start edge and Status the end edge, each casting its shadow") do
+  soon.call { edges.() && shadow.(cell_of.("name")) == "1" && shadow.(cell_of.("status")) == "1" }
+end
+js(%(void (document.querySelector(#{sticky.to_json}).scrollLeft = 0)))
+expect("at the start edge, the start shadow goes") { soon.call { shadow.(cell_of.("name")) == "0" && shadow.(cell_of.("status")) == "1" } }
+table_width = -> { js(%(document.querySelector(#{"#{sticky} table".to_json}).getBoundingClientRect().width)) }
+expect("the seven columns keep their 1220px") { (table_width.() - 1220).abs < 1 }
+click text: "Hide email, team and location"
+expect("--hide-columns hides the three, heading and cells, and columns-change says which") do
+  soon.call { count("#{sticky} thead th:not([hidden])") == 4 } && count("#{sticky} tbody td[data-column-key=email]:not([hidden])").zero? &&
+    events.("columns-change").last&.dig("detail", "hidden") == %w[email team location]
+end
+expect("the widths follow the four left: the table's floor is 660px") { soon.call { (table_width.() - 660).abs < 1 } }
+js(%(void (document.querySelector(#{sticky.to_json}).scrollLeft = 60)))
+expect("and the pins still hold their edges") { soon.call { edges.() } }
+click text: "Show every column"
+expect("shown again, every column and its 1220px are back") { soon.call { count("#{sticky} thead th:not([hidden])") == 7 && (table_width.() - 1220).abs < 1 } }
+
+# Filtering, with selection.
+filtered = "#astryx-component-table-filtered"
+shown_names = lambda do
+  js(%([...document.querySelectorAll(#{"#{filtered} tbody > tr[data-key]".to_json})].filter((row) => !row.hidden)
+    .map((row) => row.querySelector("td[data-column-key=name]").textContent.trim()).join("|")))
+end
+filter_all = "#{filtered} thead [data-astryx-component-table-select-all]"
+filter_count = -> { attr(filtered, "data-selected-count") }
+role_heading = "#{filtered} thead th[data-column-key=role]"
+expect("the Sort button has no aria-label: the heading's label names it, and the funnel after it does not") do
+  js(%((() => { const th = document.querySelector(#{role_heading.to_json});
+    const sort = th.querySelector("[data-astryx-component-table-sort-button]"); const funnel = th.querySelector(".astryx-component-table-heading-control");
+    const a = sort.getBoundingClientRect(); const b = funnel.getBoundingClientRect();
+    return !sort.hasAttribute("aria-label") && document.getElementById(sort.getAttribute("aria-labelledby")).textContent === "Role" &&
+      document.getElementById(th.getAttribute("aria-labelledby")).textContent === "Role" &&
+      b.left >= a.right && Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 2 })()))
+end
+into_view.(filtered)
+wait 0.2
+click "#{role_heading} .astryx-component-table-heading-control"
+expect("the funnel opens its choices and sorts nothing") do
+  soon.call { js(%([...document.querySelectorAll('[data-slot="popover-content"]')].some((panel) => panel.checkVisibility() && panel.textContent.includes("Manager")))) } &&
+    attr(role_heading, "aria-sort").nil?
+end
+js(%(void [...document.querySelectorAll('[data-slot="popover-content"] button[command="--filter"]')].find((button) => button.checkVisibility() && button.textContent.trim() === "Designer")?.click()))
+expect("a choice in the funnel filters the rows") { soon.call { shown_names.() == "Bob" } }
+press "Escape"
+click text: "Engineers only"
+expect("--filter shows the engineers alone, and filter-change carries their keys") do
+  soon.call { shown_names.() == "Alice|Diana" } && events.("filter-change").last&.dig("detail", "shown") == %w[1 4]
+end
+expect("the stripes follow the rows shown: the second engineer is striped, the first is not") do
+  fill.("#{filtered} tbody > tr[data-key='4']") == muted && clear.(fill.("#{filtered} tbody > tr[data-key='1']"))
+end
+expect("the last engineer shown has no rule under it; the first keeps hers") do
+  style.("#{filtered} tbody > tr[data-key='4'] > td[data-column-key=name]", "borderBottomWidth") == "0px" &&
+    style.("#{filtered} tbody > tr[data-key='1'] > td[data-column-key=name]", "borderBottomWidth") == "1px"
+end
+click filter_all
+expect("select-all over the filter selects the two engineers shown, and reads checked") do
+  soon.call { filter_count.() == "2" && attr(filter_all, "aria-checked") == "true" } &&
+    events.("selection-change").last&.dig("detail", "selected") == %w[1 4]
+end
+click text: "Everyone"
+expect("with everyone back, select-all is mixed: two of five") do
+  soon.call { shown_names.() == "Alice|Bob|Charlie|Diana|Eve" && attr(filter_all, "aria-checked") == "mixed" && filter_count.() == "2" }
+end
+click text: "Engineers only"
+click filter_all
+expect("a press on a checked select-all clears the selection") { soon.call { filter_count.() == "0" && attr(filter_all, "aria-checked") == "false" } }
+click text: "Everyone"
+click "#{filtered} tbody [data-astryx-component-table-select='2']"
+expect("Bob chosen with everyone shown") { soon.call { filter_count.() == "1" } }
+click text: "Engineers only"
+click filter_all
+expect("select-all over the filter adds the engineers shown and keeps Bob, whom the filter hides") do
+  soon.call { filter_count.() == "3" && attr(filter_all, "aria-checked") == "true" }
+end
+click filter_all
+expect("a press on a checked select-all lets go of the rows shown and keeps Bob") do
+  soon.call { filter_count.() == "1" && attr(filter_all, "aria-checked") == "false" }
+end
+js(%(void document.querySelector(#{filtered.to_json}).dispatchEvent(new CustomEvent("command", { detail: { command: "--clear-selection" } }))))
+expect("--clear-selection lets go of every row, Bob too") { soon.call { filter_count.() == "0" } }
+click text: "Nobody"
+expect("a filter that leaves nothing shows the empty state across the columns") do
+  soon.call { shown_names.() == "" } &&
+    js(%((() => { const row = document.querySelector(#{"#{filtered} tbody > tr[data-filter-empty]".to_json});
+      return !row.hidden && row.cells[0].colSpan === 5 && row.textContent.trim() === "No data" })()))
+end
+click text: "Everyone"
+expect("and hides it when rows come back") { soon.call { shown_names.() == "Alice|Bob|Charlie|Diana|Eve" && js(%(document.querySelector(#{"#{filtered} tbody > tr[data-filter-empty]".to_json}).hidden)) } }

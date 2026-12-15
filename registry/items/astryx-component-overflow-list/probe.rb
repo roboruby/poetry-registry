@@ -7,6 +7,9 @@
 # before collapsing, and a menu indicator lists exactly the hidden items.
 # A frame that narrows hides more; one that widens brings items back. Each
 # change of the hidden set dispatches overflow-change with its indexes.
+# The count's words are drawn from an attribute, never written as text, so
+# the row's text is the same at every width; the button round them is
+# named with them unless the host named it, and a morph is answered.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -32,11 +35,29 @@ shown = lambda do |name|
   js(%([...document.querySelectorAll(#{"#{list.(name)} > [data-slot='astryx-component-overflow-list-item']".to_json})]
     .filter((e) => !e.hidden && e.offsetParent !== null).map((e) => e.innerText.trim()).join(",")))
 end
-# The indicator's words while it shows, else "".
+# The indicator's words while it shows, else "": the text of its button (or
+# of the whole box when it has none, a badge), each count standing for the
+# words its ::before draws (a count holds no text). A menu's closed panel
+# sits beside its button and is left out.
 indicator = lambda do |name|
-  js(%((() => { const e = document.querySelector(#{"#{list.(name)} > [data-slot='astryx-component-overflow-list-overflow']".to_json});
-    return e && !e.hidden && e.offsetParent !== null ? e.innerText.trim() : ""; })()))
+  js(%((() => { const box = document.querySelector(#{"#{list.(name)} > [data-slot='astryx-component-overflow-list-overflow']".to_json});
+    if (!box || box.hidden || box.offsetParent === null) return "";
+    const e = box.querySelector("button, [role='button']") ?? box;
+    const count = "[data-slot='astryx-component-overflow-list-count']";
+    const drawn = [...e.querySelectorAll(count)].map((c) => { const content = getComputedStyle(c, "::before").content;
+      return content.startsWith('"') ? JSON.parse(content) : ""; });
+    const copy = e.cloneNode(true);
+    copy.querySelectorAll("svg, [aria-hidden='true']").forEach((q) => q.remove());
+    copy.querySelectorAll(count).forEach((c, i) => { c.textContent = drawn[i]; });
+    return copy.textContent.replace(/\\s+/g, " ").trim(); })()))
 end
+# The aria-label of the control round a list's count, or nil.
+named = lambda do |name|
+  js(%((() => { const c = document.querySelector(#{"#{list.(name)} [data-slot='astryx-component-overflow-list-count']".to_json});
+    const control = c && c.closest("button, a[href], [role='button']"); return control ? control.getAttribute("aria-label") : null; })()))
+end
+# Every word of a list, hidden or shown, as a saved page is held to them.
+words = ->(name) { js(%(document.querySelector(#{list.(name).to_json}).textContent.replace(/\\s+/g, " ").trim())) }
 resize = ->(selector, px) { js(%(void (document.querySelector(#{selector.to_json}).style.width = "#{px}px"))) }
 # The rows of a list's menu that show, wherever the menu's panel is.
 rows = lambda do |name|
@@ -62,11 +83,20 @@ expect("an item and the indicator are boxes that keep their width, 8px apart") d
 end
 resize.(showcase, 390)
 expect("a resize that hides nothing dispatches nothing") { stays.call { changes.call == "" && indicator.("showcase") == "" } }
+showcase_words = words.("showcase")
+expect("every count holds no text of its own: its words are drawn") do
+  js(%([...document.querySelectorAll("[data-slot='astryx-component-overflow-list-count']")].every((c) => c.textContent === "")))
+end
 
 resize.(showcase, 260)
 expect("a 260px frame keeps Edit and Duplicate and reads +3 more after them") do
   soon.call { shown.("showcase") == "Edit,Duplicate" && indicator.("showcase") == "+3 more" }
 end
+expect("the +3 more button's name is its drawn words") { named.("showcase") == "+3 more" }
+expect("the count's attribute holds the words it draws") do
+  attr("#{list.("showcase")} [data-slot='astryx-component-overflow-list-count']", "data-astryx-component-overflow-list-text") == "+3 more"
+end
+expect("the row's text is the same whatever it hides") { words.("showcase") == showcase_words }
 expect("the indicator sits after the last shown item") do
   js(%((() => { const list = document.querySelector(#{list.("showcase").to_json});
     const shown = [...list.querySelectorAll("[data-slot='astryx-component-overflow-list-item']")].filter((e) => !e.hidden);
@@ -81,6 +111,7 @@ shot("showcase-260")
 
 resize.(showcase, 120)
 expect("a 120px frame shows the indicator alone, +5 more") { soon.call { shown.("showcase") == "" && indicator.("showcase") == "+5 more" } }
+expect("named +5 more, the row's text still the same") { named.("showcase") == "+5 more" && words.("showcase") == showcase_words }
 resize.(showcase, 400)
 expect("widened again, every action comes back and the indicator hides") do
   soon.call { shown.("showcase") == "Edit,Duplicate,Share,Archive,Delete" && indicator.("showcase") == "" }
@@ -93,6 +124,9 @@ end
 expect("the badge card keeps three tags and a +2 badge") do
   soon.call { shown.("badges") == "React,TypeScript,StyleX" && indicator.("badges") == "+2" }
 end
+expect("a badge is no control, so nothing names it") do
+  js(%(document.querySelector(#{"#{list.("badges")} [data-slot='astryx-component-overflow-list-overflow']".to_json}).querySelector("[aria-label]") === null))
+end
 resize.("#astryx-component-overflow-list-badges-card", 160)
 expect("a 160px card keeps React and +4") { soon.call { shown.("badges") == "React" && indicator.("badges") == "+4" } }
 resize.("#astryx-component-overflow-list-badges-card", 300)
@@ -101,6 +135,11 @@ expect("back at 300px it shows three again") { soon.call { shown.("badges") == "
 # The cap: three actions however wide, the other three in the menu.
 expect("the capped toolbar shows three actions and +3") do
   soon.call { shown.("capped") == "Save,Edit,Duplicate" && indicator.("capped") == "+3" }
+end
+expect("its menu's trigger is named +3, and the menu takes the trigger's name") do
+  named.("capped") == "+3" &&
+    js(%((() => { const t = document.querySelector(#{trigger.("capped").to_json});
+      return document.getElementById(t.getAttribute("aria-controls")).getAttribute("aria-labelledby") === t.id; })()))
 end
 resize.("#astryx-component-overflow-list-capped-frame", 900)
 expect("a 900px frame still caps it at three") { stays.call { shown.("capped") == "Save,Edit,Duplicate" && indicator.("capped") == "+3" } }
@@ -158,6 +197,26 @@ resize.("#astryx-component-overflow-list-menu-card", 350)
 expect("widened while open, the open menu drops Duplicate") { soon.call { rows.("menu") == "Share,Archive,Delete" && indicator.("menu") == "+3" } }
 press "Escape"
 expect("Escape closes the menu") { soon.call { attr(trigger.("menu"), "aria-expanded") == "false" } }
+
+# A name the host gives its trigger stays; the drawn count still follows.
+js(%(void (() => { const t = document.querySelector(#{trigger.("menu").to_json});
+  t.removeAttribute("data-astryx-component-overflow-list-named"); t.setAttribute("aria-label", "More actions"); })()))
+resize.("#astryx-component-overflow-list-menu-card", 220)
+expect("a trigger the host named keeps its name while the drawn count follows the row") do
+  soon.call { indicator.("menu") == "+4" && named.("menu") == "More actions" }
+end
+js(%(void document.querySelector(#{trigger.("menu").to_json}).removeAttribute("aria-label")))
+resize.("#astryx-component-overflow-list-menu-card", 350)
+expect("with that name gone, the next measure names it with its words again") { soon.call { indicator.("menu") == "+3" && named.("menu") == "+3" } }
+
+# A morph puts the server's markup back (the server's words, no name); the
+# list measures again, draws the count and names its trigger.
+js(%(void (() => { const list = document.querySelector(#{list.("menu").to_json});
+  const count = list.querySelector("[data-slot='astryx-component-overflow-list-count']"); const t = count.closest("button");
+  count.setAttribute("data-astryx-component-overflow-list-text", "+0"); t.removeAttribute("aria-label");
+  t.removeAttribute("data-astryx-component-overflow-list-named");
+  list.dispatchEvent(new Event("turbo:morph-element", { bubbles: true })); })()))
+expect("after a morph the count draws +3 again and names its trigger") { soon.call { indicator.("menu") == "+3" && named.("menu") == "+3" } }
 
 # Two rows, then the indicator.
 expect("ten tags wrap onto two rows, then +5") do

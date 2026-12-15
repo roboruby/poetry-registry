@@ -1,9 +1,15 @@
-<%# The original's showcase (Tags, Design and Engineering chosen), people with Clear all, a field that creates tags, people with an Apply button at the end, a search icon, skills capped at three, a field folded to one line with "+N more" (held to 256px, so it folds alike at every width), and the states: disabled with its reason, an error, a warning and a success. The Apply button wears the astryx-component-button restyle. %>
+<%# The original's showcase (Tags, Design and Engineering chosen), people with Clear all, a field that creates tags, people with an Apply button at the end, a search icon, skills capped at three, a field folded to one line with "+N more" (held to 256px, so it folds alike at every width), the states: disabled with its reason, an error, a warning and a success, then labels each in its own colour (the original's renderToken with a coloured Token, as on its work item page) and recipients a script sets with the --value command. The buttons wear the astryx-component-button restyle. %>
 <%
   tags = %w[Design Engineering Marketing Product Research Sales].map { |name| { id: name.downcase, label: name } }
   people = ["Alice Johnson", "Bob Smith", "Charlie Brown", "Diana Prince", "Eve Williams", "Frank Miller"]
            .map { |name| { id: name.split.first.downcase, label: name } }
   skills = %w[React TypeScript GraphQL Node.js Python Rust Go Swift].map { |name| { id: name.downcase.delete("."), label: name } }
+  labels = [
+    { id: "onboarding", label: "Onboarding", color: :purple }, { id: "q1-goal", label: "Q1 goal", color: :blue },
+    { id: "growth", label: "Growth", color: :green }, { id: "bug", label: "Bug", color: :red },
+    { id: "docs", label: "Docs", color: :teal }, { id: "design", label: "Design", color: :pink }
+  ]
+  guest = { id: "sam@example.com", label: "Sam Lee", color: :orange }
 %>
 <div class="astryx-component-button mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2" id="astryx-tokenizer-demo">
   <div class="min-w-0">
@@ -46,5 +52,16 @@
   </div>
   <div class="min-w-0">
     <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-tip", name: "cc", label: "Copy to", placeholder: "Search people...", items: people.first(5), value: %w[bob], live_status: true, status: :warning, status_message: "Bob is out of office", status_variant: :tooltip) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-colors", name: "topics", label: "Colored labels", placeholder: "Search labels...", items: labels, value: %w[onboarding q1-goal growth]) %>
+  </div>
+  <div class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-set", name: "to", label: "Recipients", placeholder: "Search people...", items: people, value: %w[alice]) %>
+    <div class="flex flex-wrap gap-2">
+      <%= poetry_button(variant: :secondary, size: :sm, command: "--value", commandfor: "astryx-tokenizer-demo-set", value: %w[bob diana].to_json) { "Reply to Bob and Diana" } %>
+      <%= poetry_button(variant: :secondary, size: :sm, command: "--value", commandfor: "astryx-tokenizer-demo-set", value: [ "alice", guest ].to_json) { "Alice and a guest" } %>
+      <%= poetry_button(variant: :secondary, size: :sm, command: "--value", commandfor: "astryx-tokenizer-demo-set", value: "[]") { "Clear recipients" } %>
+    </div>
   </div>
 </div>

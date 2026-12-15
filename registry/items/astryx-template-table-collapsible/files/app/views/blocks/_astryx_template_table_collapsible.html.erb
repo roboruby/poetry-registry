@@ -2,10 +2,8 @@
 <%# Adapted from Astryx's template-table-collapsible (MIT, Copyright (c)
     2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
     template's page.jsx as @astryxdesign/cli 0.7.23 ships it, over the
-    components of packages/core/src at v0.7.22, with the Table's sortable
-    and row-expansion plugins (Table/plugins/sortable/useTableSortable.tsx,
-    useTableSortableState.tsx, plugins/rowExpansion/useTableRowExpansion.tsx
-    and tableHeaderControl.stylex.ts) carried here.
+    components of packages/core/src at v0.7.22. Each table sorts and opens
+    its rows with its own sortable and row-expansion plugins.
 
     A block is a template to adapt in place: replace the four groups below
     with your own accounts (amounts in cents), their columns and their
@@ -24,12 +22,8 @@
   today = Date.new(2025, 9, 30)
   history_days = 365
 
-  # The words the browser writes (the original's en.json defaults).
-  words = {
-    sortAscending: "Sort ascending", sortDescending: "Sort descending", sortClear: "Clear sort",
-    expandRow: "Expand row", collapseRow: "Collapse row", expandAll: "Expand all", collapseAll: "Collapse all"
-  }
-  expansion_heading = "Row expansion"
+  # The words the browser writes on the page's button (the original's).
+  words = { expandAll: "Expand all", collapseAll: "Collapse all" }
 
   # The four groups. headline: is the figure a group totals in its trigger,
   # shows in its compact column and follows in its history; liability: true
@@ -124,7 +118,6 @@
 
   controller = "community--astryx-template-table-collapsible"
   key = "astryx_template_table_collapsible"
-  data = "data-astryx-template-table-collapsible"
 
   money = ->(cents) { number_to_currency(cents / 100.0) }
   totals = groups.to_h { |group| [ group[:key], group[:rows].sum { |row| row[group[:headline]] } ] }
@@ -132,8 +125,7 @@
   account_count = groups.sum { |group| group[:rows].size }
 
   groups.each do |group|
-    group[:rows].each_with_index do |row, index|
-      row[:index] = index
+    group[:rows].each do |row|
       row[:history] = history_for.(row[:id], row[group[:headline]], row[:trend], group[:volatility])
       row[:change] = ranges.transform_values do |days|
         points = row[:history].last(days)
@@ -213,26 +205,6 @@
     end
   end
 
-  # A sortable heading: the label and the Sort button on one line, the
-  # button named by the label and described by what a press does next.
-  # The label is hidden from assistive tech, so the heading's name is the
-  # button's alone.
-  sort_heading = lambda do |group, column_key, sort_key, header, align|
-    next_id = "#{id}-#{group[:key]}-#{column_key}-sort-next"
-    tag.div(class: "astryx-template-table-collapsible-sort", data: { "#{key}_sort": sort_key, align: align, action: "click->#{controller}#sort" }) do
-      safe_join([
-        tag.span(words[:sortAscending], id: next_id, hidden: true),
-        tag.span(header, class: "astryx-template-table-collapsible-sort-label", aria: { hidden: true }),
-        poetry_button(variant: :ghost, size: :"icon-sm", label: header, class: "astryx-template-table-collapsible-sort-button",
-                      aria: { describedby: next_id }) do
-          safe_join([ poetry_icon(name: :"arrow-up-down", class: "astryx-template-table-collapsible-sort-none"),
-                      poetry_icon(name: :"arrow-up", class: "astryx-template-table-collapsible-sort-ascending"),
-                      poetry_icon(name: :"arrow-down", class: "astryx-template-table-collapsible-sort-descending") ])
-        end
-      ])
-    end
-  end
-
   # The detail panel: the account's area chart over the range, a skeleton
   # of its height until the chart is laid out at its size. Its values run
   # 0 to 1000 between the window's low and high, as the original's axis
@@ -277,47 +249,29 @@
     end
   end
 
-  # One group's table: the expansion column, the name, the group's own
-  # columns, the change and the compact column (shown below 720px of
-  # content, when every other figure column hides), with each account's
-  # detail panel after its row, hidden until the row opens.
+  # One group's table: the table's chevron column, the name, the group's
+  # own columns, the change and the compact column (shown below 720px of
+  # content, when every other figure column hides, and sorting by the
+  # headline), every heading sortable, with each account's detail panel
+  # under its row, hidden until its chevron opens it. Each row carries its
+  # change over every range, which the controller writes into the Change
+  # cell's sort value when the range changes.
   declare_table = lambda do |table, group|
-    toggle_label = words[:expandRow]
-    table.column(key: :__expansion, header: tag.span(expansion_heading, class: "sr-only"), width: table.pixel(40)) do |row|
-      tag.button(type: "button", class: "astryx-template-table-collapsible-toggle", aria: { label: toggle_label, expanded: false },
-                 data: { "#{key}_toggle": row[:id], action: "click->#{controller}#toggle" }) do
-        poetry_icon(name: :"chevron-right")
-      end
-    end
-    table.column(key: :name, header: sort_heading.(group, "name", "name", group[:name_header], "start"), width: table.proportional(2)) do |row|
-      name_cell.(row)
-    end
+    table.column(key: :name, header: group[:name_header], width: table.proportional(2), sortable: true) { |row| name_cell.(row) }
     group[:columns].each do |column|
       align = column[:cell] == :money ? :end : nil
-      table.column(key: column[:key], header: sort_heading.(group, column[:key], column[:key], column[:header], align || "start"),
-                   width: table.pixel(150), align:) { |row| cell_for.(column, row) }
+      table.column(key: column[:key], header: column[:header], width: table.pixel(150), align:, sortable: true,
+                   sort_value: ->(row) { sort_value.(column, row) }) { |row| cell_for.(column, row) }
     end
-    table.column(key: :change, header: sort_heading.(group, "change", "change", "Change", :end), width: table.pixel(110), align: :end) do |row|
-      change_cell.(group, row)
-    end
+    table.column(key: :change, header: "Change", width: table.pixel(110), align: :end, sortable: true,
+                 sort_value: ->(row) { row[:change][range] }) { |row| change_cell.(group, row) }
     headline = group[:columns].find { |column| column[:key] == group[:headline] }
-    table.column(key: :compact, header: sort_heading.(group, "compact", headline[:key], headline[:header], :end), width: table.pixel(150), align: :end) do |row|
+    table.column(key: :compact, header: headline[:header], width: table.pixel(150), align: :end, sortable: headline[:key].to_s) do |row|
       compact_cell.(group, row)
     end
-    table.custom_row(->(row) { row[:panel] }) do |row|
-      table.cell(colspan: table.column_count) { detail.(group, row[:panel]) }
-    end
-    table.row_attributes do |row, _index|
-      if row[:panel]
-        { hidden: true, data: { expansion_panel: "", "#{key}_panel": row[:panel][:id] } }
-      else
-        sorts = { index: row[:index], name: row[:name], change: row[:change] }
-        group[:columns].each { |column| sorts[column[:key]] = sort_value.(column, row) }
-        { data: { "#{key}_row": sorts.to_json } }
-      end
-    end
+    table.expanded_row { |row| detail.(group, row) }
+    table.row_attributes { |row, _index| { data: { "#{key}_changes": row[:change].to_json } } }
   end
-  table_rows = ->(group) { group[:rows].flat_map { |row| [ row, { panel: row } ] } }
 
   # One group: a card whose collapsible trigger carries the icon tile, the
   # name, the count and the running total, open at load, around its table.
@@ -346,8 +300,8 @@
           ])
         end
         astryx_component_v_stack(padding_block_start: 3, class: "astryx-template-table-collapsible-table", data: { "#{key}_table": group[:key] }) do
-          astryx_component_table(rows: table_rows.(group), label: group[:title], density: :compact, dividers: :rows,
-                                 id_key: ->(row) { row[:panel] ? "#{row[:panel][:id]}-panel" : row[:id] }) do |table|
+          astryx_component_table(rows: group[:rows], id: "#{id}-#{group[:key]}-table", label: group[:title], density: :compact,
+                                 dividers: :rows, id_key: :id) do |table|
             declare_table.(table, group)
           end
         end
@@ -366,6 +320,7 @@
   actions = [
     "poetry:toggle-group:change->#{controller}#choose",
     "poetry:state-change->#{controller}#changed",
+    "community--astryx-component-table:expansion-change->#{controller}#changed",
     "poetry--charts--live:updated->#{controller}#mark",
     "poetry--charts--fit:fitted->#{controller}#mark",
     "poetry--charts--tooltip:show->#{controller}#tip"

@@ -5,8 +5,12 @@
    TableCell.tsx, TableHeaderCell.tsx, table.stylex.ts, rowPaint.ts and
    useTableCellStyles.ts, its fades from hooks/scrollEdgeFade.ts, and its
    plugins' looks from plugins/sortable/useTableSortable.tsx,
-   tableHeaderControl.stylex.ts, plugins/selection/useTableSelection.tsx
-   and plugins/rowExpansion/useTableRowExpansion.tsx, at v0.7.22. The
+   tableHeaderControl.stylex.ts, plugins/selection/useTableSelection.tsx,
+   plugins/rowExpansion/useTableRowExpansion.tsx,
+   plugins/rowStatus/useTableRowStatus.tsx,
+   plugins/groupedRows/useTableGroupedRows.tsx,
+   plugins/stickyColumns/useTableStickyColumns.tsx and
+   plugins/filtering/useTableFiltering.tsx, at v0.7.22. The
    table, sections, rows and cells are Poetry's table parts
    inside the root's class. Colours are Poetry tokens: text-primary ->
    foreground, text-secondary -> muted-foreground, border -> border,
@@ -36,6 +40,7 @@
     --astryx-component-table-fade-start: 0px;
     --astryx-component-table-fade-end: 0px;
     --astryx-component-table-lead: 0px;
+    --astryx-component-table-pinned-ground: var(--background);
     display: block;
     box-sizing: border-box;
     min-width: 0;
@@ -171,7 +176,7 @@
     border-width: 0;
     background-color: var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent)));
   }
-  .astryx-component-table[data-slot="astryx-component-table"][data-striped] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"]:nth-child(even of :not([data-expansion-panel])) {
+  .astryx-component-table[data-slot="astryx-component-table"][data-striped] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"]:nth-child(even of :not([data-expansion-panel], [hidden])) {
     --astryx-component-table-row-stripe: var(--muted);
   }
   @media (hover: hover) {
@@ -217,8 +222,9 @@
     color: inherit;
     font-weight: 400;
   }
-  /* No rule under a section's last row. */
-  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"]:last-child > td[data-slot="table-cell"] {
+  /* No rule under a section's last row, nor under the last row shown
+     when a filter, a folded group or the host hides the rows after it. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"]:is(:last-child, :not(:has(~ tr:not([hidden])))) > td[data-slot="table-cell"] {
     border-bottom-width: 0;
   }
   /* Headings: semibold in the muted colour, always ruled below. */
@@ -237,7 +243,7 @@
     border-bottom-width: var(--astryx-component-table-row-divider);
     vertical-align: var(--astryx-component-table-valign);
   }
-  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"]:last-child > th[data-slot="table-head"] {
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"]:is(:last-child, :not(:has(~ tr:not([hidden])))) > th[data-slot="table-head"] {
     border-bottom-width: 0;
   }
   .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"])[data-align="center"] {
@@ -348,7 +354,7 @@
   .astryx-component-table[data-slot="astryx-component-table"][data-expansion][data-selection] {
     --astryx-component-table-lead: 76px;
   }
-  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"])[data-column-key="__expansion"] {
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"]):is([data-column-key="__expansion"], [data-column-key="__rowStatus"]) {
     padding-inline: 0;
     text-align: center;
   }
@@ -420,11 +426,278 @@
     line-height: var(--text-sm--line-height);
     text-align: start;
   }
-  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-expansion-panel]:last-child > td[data-slot="astryx-component-table-panel-cell"] {
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-expansion-panel]:is(:last-child, :not(:has(~ tr:not([hidden])))) > td[data-slot="astryx-component-table-panel-cell"] {
     border-bottom-width: 0;
   }
   .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-slot="table-row"]:has(+ tr[data-expansion-panel]:is(:not([hidden]), :last-child)) > :is(td[data-slot="table-cell"], th[data-slot="table-head"]) {
     border-bottom-width: 0;
+  }
+
+  /* Heading seats (the original's header cell slots): an inline row of
+     what goes before the label, the label (or the sort row) and what
+     goes after it, which may grow into the cell's end padding; the label
+     gives up its width first and cuts its own text, so the cell does not
+     clip the controls. What goes over the cell is positioned against it;
+     what goes below sits 4px under the row. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > thead > tr[data-slot="table-row"] > th[data-slot="table-head"]:has(> [data-slot="astryx-component-table-heading"]) {
+    overflow: visible;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > thead > tr[data-slot="table-row"] > th[data-slot="table-head"][data-has-overlay]:not([data-pinned]) {
+    position: relative;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-heading"] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    max-width: calc(100% + var(--astryx-component-table-pad-inline));
+    vertical-align: middle;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-heading-label"] {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-overflow: ellipsis;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-heading-label"]:has(> [data-slot="astryx-component-table-sort"]) {
+    display: flex;
+    overflow: visible;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-heading-label"] > [data-slot="astryx-component-table-sort"] {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-heading-after"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+  /* A heading control's look (the original's tableHeaderControl, as its
+     filter trigger wears it): a 20px ghost icon button in the muted
+     colour, at 35% until the heading is hovered or it has keyboard
+     focus; data-active (a filter applied) shows it in the accent colour
+     at full strength. */
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-heading-control:is(button, a, [role="button"]) {
+    flex-shrink: 0;
+    width: 1.25rem;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    opacity: 0.35;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] th:hover .astryx-component-table-heading-control:is(button, a, [role="button"]),
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-heading-control:is(button, a, [role="button"]):is(:focus-visible, [aria-expanded="true"], [data-active]) {
+    opacity: 1;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-heading-control:is(button, a, [role="button"])[data-active] {
+    color: var(--primary);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-heading-control:is(button, a, [role="button"]) svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-heading-below"] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    margin-top: calc(var(--spacing) * 1);
+  }
+
+  /* Row status: a 28px gutter whose mark is centred, an 8px dot in its
+     colour or a 12px icon. The original's colours are theme tokens. */
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    color: var(--muted-foreground);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-status:not([data-icon]) {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: currentColor;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-status[data-icon] > svg {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-status[data-color="accent"] { color: var(--primary); }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-status:is([data-color="success"], [data-color="green"]) { color: var(--success-strong, var(--success)); }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-status:is([data-color="error"], [data-color="red"]) { color: var(--destructive); }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-status:is([data-color="warning"], [data-color="orange"]) { color: var(--warning-strong, var(--warning)); }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-status[data-color="yellow"] { color: var(--warning); }
+  .astryx-component-table[data-slot="astryx-component-table"] .astryx-component-table-status[data-color="blue"] { color: var(--info); }
+
+  /* Grouped rows: a header row per group in the muted colour, ruled
+     below, a press anywhere on it folding the group; its chevron and
+     label held at the start edge while the region scrolls sideways. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-group-header] {
+    cursor: pointer;
+    user-select: none;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-group-header] > td[data-slot="astryx-component-table-group-cell"] {
+    box-sizing: border-box;
+    padding-block: calc(var(--spacing) * 2);
+    padding-inline: 0 calc(var(--spacing) * 3);
+    border: 0 solid var(--border);
+    border-bottom-width: 1px;
+    vertical-align: middle;
+    text-align: start;
+    white-space: nowrap;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    width: fit-content;
+    padding-inline-start: calc(var(--spacing) * 1);
+    position: sticky;
+    inset-inline-start: 0;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group"][data-custom] {
+    position: static;
+    width: auto;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group"][data-custom] > [data-slot="astryx-component-table-group-toggle"] {
+    position: sticky;
+    inset-inline-start: calc(var(--spacing) * 1);
+    z-index: 1;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-toggle"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-toggle"]:hover {
+      color: var(--foreground);
+    }
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-toggle"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-toggle"] > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    transition: transform 150ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-toggle"][aria-expanded="true"] > svg {
+    transform: rotate(90deg);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-toggle"]:dir(rtl) > svg {
+    transform: scaleX(-1);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-toggle"][aria-expanded="true"]:dir(rtl) > svg {
+    transform: scaleX(-1) rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-toggle"] > svg {
+      transition-duration: 0s;
+    }
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-label"] {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] [data-slot="astryx-component-table-group-count"] {
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+
+  /* Pinned columns (sticky_columns:): each cell holds its place at its
+     edge (the offsets are the nonce'd sheet's) over the ground it sits
+     on (the page's background, a card's inside a card) carrying its
+     row's fill, headings above the body; past the
+     columns it covers it casts a 6px shadow while content scrolls under
+     it, and that edge does not fade. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"])[data-pinned] {
+    position: sticky;
+    z-index: 1;
+    overflow: visible;
+    background-color: var(--astryx-component-table-pinned-ground);
+    background-image: linear-gradient(var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent))), var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent))));
+    background-clip: padding-box;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > thead > tr[data-slot="table-row"] > th[data-slot="table-head"][data-pinned] {
+    z-index: 3;
+  }
+  [data-slot="card"] .astryx-component-table[data-slot="astryx-component-table"] {
+    --astryx-component-table-pinned-ground: var(--card);
+  }
+  /* The pinned edge's shadow: the foreground at 12% in light; in dark the
+     background at 75%, so it darkens what scrolls under it, as the
+     original's --color-shadow (black at 30%) does. */
+  .astryx-component-table[data-slot="astryx-component-table"] {
+    --astryx-component-table-pin-shadow: color-mix(in oklab, var(--foreground) 12%, transparent);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"]:where(.dark, .dark *) {
+    --astryx-component-table-pin-shadow: color-mix(in oklab, var(--background) 75%, transparent);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > [data-pinned]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > [data-pinned="start"]::after {
+    inset-inline-end: 0;
+    translate: 100% 0;
+    background-image: linear-gradient(to right, var(--astryx-component-table-pin-shadow), transparent);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > [data-pinned="end"]::after {
+    inset-inline-start: 0;
+    translate: -100% 0;
+    background-image: linear-gradient(to left, var(--astryx-component-table-pin-shadow), transparent);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > [data-pinned="start"]:dir(rtl)::after {
+    translate: -100% 0;
+    background-image: linear-gradient(to left, var(--astryx-component-table-pin-shadow), transparent);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > [data-pinned="end"]:dir(rtl)::after {
+    translate: 100% 0;
+    background-image: linear-gradient(to right, var(--astryx-component-table-pin-shadow), transparent);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-scroll-start] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > [data-pinned="start"]::after,
+  .astryx-component-table[data-slot="astryx-component-table"][data-scroll-end] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > [data-pinned="end"]::after {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .astryx-component-table[data-slot="astryx-component-table"][data-sticky-start][data-scroll-start] {
+      --astryx-component-table-fade-start: 0px;
+    }
+    .astryx-component-table[data-slot="astryx-component-table"][data-sticky-end][data-scroll-end] {
+      --astryx-component-table-fade-end: 0px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > [data-pinned]::after {
+      transition-duration: 0s;
+    }
   }
 }
 
@@ -451,5 +724,10 @@
    was. */
 .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"]:has([aria-expanded="true"]) {
   background-color: var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent)));
+}
+/* A group header row is the muted colour, open (its chevron expanded)
+   or folded. */
+.astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > tbody > tr[data-slot="table-row"][data-group-header] {
+  background-color: var(--muted);
 }
 

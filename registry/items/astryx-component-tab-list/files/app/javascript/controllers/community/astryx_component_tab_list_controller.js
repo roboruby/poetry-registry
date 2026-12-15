@@ -1,7 +1,14 @@
 // Tab list: what changes after load. The server renders the selection;
 // a press on a tab (or a choice in a tab menu) moves it at once, shows the
 // chosen tab's panel in the tabs pattern, and dispatches
-// community--astryx-component-tab-list:change with { value }. The strip is
+// community--astryx-component-tab-list:change with { value }. Controlled
+// (the server's controlled: true), a press only dispatches the change:
+// the selection stays until the page sets the value, as the original's
+// value and onChange do. Either way a host sets the value from outside
+// with a button's command "--value" (commandfor the list, its value the
+// tab's) or by writing the value attribute: the tabs, the menus and the
+// panels follow, and nothing is dispatched. The attribute follows every
+// selection the strip shows, so a host can always read it. The strip is
 // one Tab stop: the arrow keys (both axes in the landmark, the horizontal
 // ones in a tablist), Home and End move focus along the tabs and menu
 // triggers, wrapping and passing disabled tabs over. A strip narrower than
@@ -28,15 +35,23 @@ const PAGE = 0.8
 
 export default class extends Controller {
   static targets = ["strip", "startArrow", "endArrow"]
-  static values = { tabs: Boolean, scrolls: Boolean }
+  static values = { tabs: Boolean, scrolls: Boolean, value: String, controlled: Boolean }
 
+  #booted = false
   #resize = null
   #morphing = false
   #frame = 0
 
-  /** Repairs the Tab stop, then measures the edges and shows the selected tab once laid out. */
+  /**
+   * Shows a value attribute written before the controller connected (it
+   * differs from what the strip shows), with no change event; repairs the
+   * Tab stop, then measures the edges and shows the selected tab once laid
+   * out.
+   */
   connect() {
+    if (this.hasValueValue && this.valueValue !== this.#current()) this.#show(this.valueValue)
     this.#repair()
+    this.#booted = true
     if (!this.scrollsValue) return
 
     this.#resize = new ResizeObserver(() => {
@@ -48,9 +63,33 @@ export default class extends Controller {
 
   /** Stops measuring. */
   disconnect() {
+    this.#booted = false
     this.#resize?.disconnect()
     this.#resize = null
     cancelAnimationFrame(this.#frame)
+  }
+
+  /**
+   * A host's new value attribute shows at once, with no change event.
+   *
+   * @param {string} value
+   */
+  valueValueChanged(value) {
+    if (this.#booted && value !== this.#current()) this.#show(value)
+  }
+
+  /**
+   * command, from a button whose commandfor is the list: "--value" sets
+   * the value to the button's value, with no change event.
+   *
+   * @param {CommandEvent} event
+   */
+  command(event) {
+    if (event.command !== "--value") return
+
+    const value = event.source?.value ?? ""
+    this.#show(value)
+    this.#keep(value)
   }
 
   /**
@@ -182,12 +221,40 @@ export default class extends Controller {
   }
 
   /**
-   * Moves the selection to value: the tabs, each menu's trigger and rows,
-   * and in a tablist the panels; then shows the selected tab and says so.
+   * A person chose value. Uncontrolled, the selection moves there and the
+   * value attribute follows. Controlled, nothing moves, and a menu's rows,
+   * which the menu checked as it was chosen, go back to the value. Either
+   * way the change is said.
    *
    * @param {string} value
    */
   #select(value) {
+    if (this.controlledValue) {
+      for (const trigger of this.#triggers()) this.#rows(trigger, this.valueValue)
+    } else {
+      this.#show(value)
+      this.#keep(value)
+    }
+    this.dispatch("change", { detail: { value } })
+  }
+
+  /**
+   * Keeps the value attribute true to the selection shown.
+   *
+   * @param {string} value
+   */
+  #keep(value) {
+    if (this.valueValue !== value) this.valueValue = value
+  }
+
+  /**
+   * Moves the selection to value: the tabs, each menu's trigger and rows,
+   * and in a tablist the panels; then shows the selected tab. Dispatches
+   * nothing.
+   *
+   * @param {string} value
+   */
+  #show(value) {
     for (const tab of this.#tabs()) {
       const selected = tab.dataset.value === value
       this.#flag(tab, "data-selected", selected)
@@ -206,7 +273,25 @@ export default class extends Controller {
     for (const trigger of this.#triggers()) this.#menu(trigger, value)
     cancelAnimationFrame(this.#frame)
     this.#frame = requestAnimationFrame(() => this.#revealSelected())
-    this.dispatch("change", { detail: { value } })
+  }
+
+  /**
+   * The value the strip shows selected: a tab's, or the checked row's of
+   * the menu whose trigger holds the selection; "" for none.
+   *
+   * @returns {string}
+   */
+  #current() {
+    const tab = this.#tabs().find((each) => each.hasAttribute("data-selected"))
+    if (tab) return tab.dataset.value ?? ""
+
+    for (const trigger of this.#triggers()) {
+      if (!trigger.hasAttribute("data-selected")) continue
+      const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "")
+      const row = panel?.querySelector(`${ROW}[aria-checked="true"]`)
+      if (row) return row.dataset.value ?? ""
+    }
+    return ""
   }
 
   /**
@@ -218,6 +303,24 @@ export default class extends Controller {
    * @param {string} value
    */
   #menu(trigger, value) {
+    const chosen = this.#rows(trigger, value)
+    this.#flag(trigger, "data-selected", Boolean(chosen))
+    this.#write(trigger, "tabindex", chosen ? "0" : "-1")
+    const words = chosen ? chosen.dataset.textValue ?? chosen.textContent.trim() : trigger.dataset.astryxComponentTabListMenu
+    for (const slot of ["text", "sizer"]) {
+      const span = trigger.querySelector(`[data-slot="astryx-component-tab-list-tab-label-${slot}"]`)
+      if (span && words != null && span.textContent !== words) span.textContent = words
+    }
+  }
+
+  /**
+   * A menu's rows for value: the row that holds it checked, the others not.
+   *
+   * @param {HTMLElement} trigger
+   * @param {string} value
+   * @returns {HTMLElement | undefined} the checked row
+   */
+  #rows(trigger, value) {
     const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "")
     const rows = panel ? Array.from(panel.querySelectorAll(ROW)) : []
     const chosen = rows.find((row) => row.dataset.value === value)
@@ -229,14 +332,7 @@ export default class extends Controller {
     }
     const group = rows[0]?.closest('[data-slot="dropdown-menu-radio-group"]')
     if (group) this.#write(group, "data-value", chosen ? value : "")
-
-    this.#flag(trigger, "data-selected", Boolean(chosen))
-    this.#write(trigger, "tabindex", chosen ? "0" : "-1")
-    const words = chosen ? chosen.dataset.textValue ?? chosen.textContent.trim() : trigger.dataset.astryxComponentTabListMenu
-    for (const slot of ["text", "sizer"]) {
-      const span = trigger.querySelector(`[data-slot="astryx-component-tab-list-tab-label-${slot}"]`)
-      if (span && words != null && span.textContent !== words) span.textContent = words
-    }
+    return chosen
   }
 
   /**

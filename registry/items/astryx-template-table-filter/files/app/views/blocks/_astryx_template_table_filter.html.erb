@@ -1,10 +1,9 @@
-<%# poetry:block title="Service Jobs Table" description="A field-service job list built around progressive filtering: a search box and a row of filter chips (Upcoming, Status, Customer, Technician, Priority and a Quote range) that folds what does not fit behind +N, the result count and Clear all, view options for density, sticky columns and grouping, and saved views. Rows group under collapsible customer headings with counts, every column sorts (Shift adds a tie-breaker), selecting rows swaps the filters for a bulk-edit bar, and a row opens its details in a resizable end panel, a bottom sheet on a phone." keywords="table, filter, filters, chips, search, saved views, view options, grouping, group rows, collapsible, sort, multi-sort, selection, bulk actions, detail panel, resizable, bottom sheet, jobs, field service, dispatch" %>
+<%# poetry:block title="Service Jobs Table" description="A field-service job list built around progressive filtering: a search box and a row of filter chips (Upcoming, Status, Customer, Technician, Priority and a Quote range) that folds what does not fit behind +N, the result count and Clear all, a power search that edits the same filters as a query, view options for density, sticky columns and grouping, and saved views. Rows group under collapsible customer headings with counts, every column sorts (Shift adds a tie-breaker), selecting rows swaps the filters for a bulk-edit bar, and a row opens its details in a resizable end panel, a bottom sheet on a phone." keywords="table, filter, filters, chips, search, power search, query, saved views, view options, grouping, group rows, collapsible, sort, multi-sort, selection, bulk actions, detail panel, resizable, bottom sheet, jobs, field service, dispatch" %>
 <%# Adapted from Astryx's template-table-filter (MIT, Copyright (c) 2026
     Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
     page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
-    packages/core/src at v0.7.22, with the Table's groupedRows and
-    stickyColumns plugins (Table/plugins/groupedRows/useTableGroupedRows.tsx,
-    plugins/stickyColumns/useTableStickyColumns.tsx) carried here.
+    packages/core/src at v0.7.22 (its filters are PowerSearch's, from
+    PowerSearch/usePowerSearchConfig.ts).
 
     A block is a template to adapt in place: replace the jobs below with
     your own, and give each demo action its own work (New job, the bulk
@@ -70,29 +69,31 @@
   ]
 
   # The filters at load: every status but Completed, as the original opens.
+  # Every filter is one of power search's: { field:, operator:, value: }.
   initial_statuses = %w[scheduled in_progress on_hold overdue]
+  initial_filters = [ { field: "status", operator: "is_any_of", value: { type: "enum_list", value: initial_statuses } } ]
 
   # The view at load: balanced rows, the Job column frozen at the start,
   # rows grouped by customer and sorted by priority.
   initial_view = { density: "balanced", sticky_start: "one", sticky_end: "none", grouping: "customer" }
 
-  # Saved views: each restores its filters and its view. A filter is
-  # [field, value]: a list for the many-of fields, a [low, high] range for
-  # the quote.
+  # Saved views: each restores its filters and its view.
   saved_views = [
-    { id: "needs-dispatch", name: "Needs dispatch", filters: { status: [ "scheduled" ] }, view: initial_view },
-    { id: "luis-open", name: "Luis's jobs", filters: { technician: [ "Luis Camarena" ] }, view: initial_view.merge(grouping: "status") },
-    { id: "high-value", name: "High value", filters: { quote: [ 1000, nil ] }, view: initial_view.merge(density: "compact", sticky_end: "one") }
+    { id: "needs-dispatch", name: "Needs dispatch",
+      filters: [ { field: "status", operator: "is", value: { type: "enum", value: "scheduled" } } ], view: initial_view },
+    { id: "luis-open", name: "Luis's jobs",
+      filters: [ { field: "technician", operator: "is", value: { type: "enum", value: "Luis Camarena" } } ], view: initial_view.merge(grouping: "status") },
+    { id: "high-value", name: "High value",
+      filters: [ { field: "quoted", operator: "greater_than_or_equal", value: { type: "integer", value: 1000 } } ],
+      view: initial_view.merge(density: "compact", sticky_end: "one") }
   ]
 
-  # The words the browser writes (the original's, and en.json's defaults
-  # for the grouped rows).
+  # The words the browser writes (the original's).
   words = {
     results: { one: "%{count} result", other: "%{count} results" },
     selected: { one: "%{count} job selected", other: "%{count} jobs selected" },
     loaded: "All %{count} jobs loaded",
     moreFilters: { one: "%{count} more filter", other: "%{count} more filters" },
-    collapseGroup: "Collapse group %{group}", expandGroup: "Expand group %{group}",
     quoteBetween: "Quote %{low} – %{high}", quoteOver: "Quote over %{low}", quoteUnder: "Quote under %{high}",
     toasts: {
       newJob: "Demo: a new job form would open here",
@@ -106,12 +107,12 @@
   sticky_message = "Freezing is off on a narrow screen: a pinned column would leave too little width to scroll the rest."
   # The view options' sections: their rail button's words and icon.
   view_sections = [ [ "density", "Density", :table ], [ "sticky", "Sticky Columns", :pin ], [ "grouping", "Grouping", :"table-2" ] ]
+  power_placeholder = %(Try "quote > 1000" or "status is Overdue")
 
   # --- what the page derives -----------------------------------------------
 
   controller = "community--astryx-template-table-filter"
   key = "astryx_template_table_filter"
-  attr = "data-astryx-template-table-filter"
   scope = "astryx-template-table-filter"
   day = 86_400
   months = %w[Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec]
@@ -147,54 +148,54 @@
   customers = jobs.map { |job| job[:customer] }.uniq.sort
   quote_max = (jobs.map { |job| job[:quoted] }.max / 500.0).ceil * 500
 
-  # The fields rows group under, each with its sections in their order.
-  groupings = {
+  # The groupings, each a section key per job and its sections' order (the
+  # original's GROUP_ORDERS). None is one section whose heading stays out
+  # of sight, so the rows read ungrouped.
+  group_by = {
+    none: ->(_job) { "" },
+    status: ->(job) { statuses.dig(job[:status], :label) },
+    priority: ->(job) { priorities.dig(job[:priority], :label) },
+    technician: :technician,
+    customer: :customer
+  }
+  group_order = {
     status: statuses.values.map { |status| status[:label] },
     priority: priorities.values.map { |priority| priority[:label] },
     technician: technicians,
     customer: customers
   }
-  group_key = lambda do |job, field|
-    case field
-    when :status then statuses.dig(job[:status], :label)
-    when :priority then priorities.dig(job[:priority], :label)
-    else job[field]
-    end
-  end
   matches = ->(job) { initial_statuses.include?(job[:status].to_s) }
-  load_grouping = initial_view[:grouping].to_sym
-  load_rank = ->(job) { groupings[load_grouping].index(group_key.(job, load_grouping)) }
 
-  # The table's rows: a heading row for every section of every grouping
-  # (those of other groupings and of empty sections wait hidden), then the
-  # jobs in their own order. The heading rows sort to the top of their
-  # section at load; the controller keeps them there after.
-  headings = groupings.flat_map do |field, sections|
-    sections.each_with_index.map do |section, rank|
-      count = field == load_grouping ? jobs.count { |job| matches.(job) && group_key.(job, field) == section } : 0
-      { group: field, section:, rank:, count:, shown: count.positive? }
-    end
+  # The filters' fields as power search reads them, with the operators the
+  # original's usePowerSearchConfig gives each type.
+  choices = ->(pairs) { pairs.map { |value, label| { value: value.to_s, label: } } }
+  enum_operators = lambda do |values|
+    [ [ "is", "enum" ], [ "is_not", "enum" ], [ "is_any_of", "enum_list" ], [ "is_none_of", "enum_list" ] ]
+      .map { |operator, type| { key: operator, value: { type:, values: } } }
   end
-  rows = headings + jobs.each_with_index.map { |job, index| job.merge(index:) }
+  search_config = {
+    name: "Jobs",
+    fields: [
+      { key: "summary", label: "Summary",
+        operators: %w[contains not_contains starts_with not_starts_with ends_with not_ends_with is is_not].map { |operator| { key: operator, value: { type: "string" } } } },
+      { key: "customer", label: "Customer", operators: enum_operators.(choices.(customers.map { |name| [ name, name ] })) },
+      { key: "technician", label: "Technician", operators: enum_operators.(choices.(technicians.map { |name| [ name, name ] })) },
+      { key: "status", label: "Status", operators: enum_operators.(choices.(statuses.map { |status, entry| [ status, entry[:label] ] })) },
+      { key: "priority", label: "Priority", operators: enum_operators.(choices.(priorities.map { |priority, entry| [ priority, entry[:label] ] })) },
+      { key: "quoted", label: "Quote",
+        operators: %w[equals not_equals greater_than less_than greater_than_or_equal less_than_or_equal].map { |operator| { key: operator, value: { type: "float" } } } },
+      { key: "scheduledOn", label: "Scheduled",
+        operators: [ { key: "before", value: { type: "date_absolute" } }, { key: "after", value: { type: "date_absolute" } },
+                     { key: "between", value: { type: "date_range" } } ] }
+    ]
+  }
 
-  # What a job row carries for the browser: what the filters, the sort and
-  # the detail panel read.
+  # What a job row carries for the browser: what the filters and the detail
+  # panel read.
   row_json = lambda do |job|
     { id: job[:id], summary: job[:summary], customer: job[:customer], address: job[:address], technician: job[:technician],
-      status: job[:status], priority: job[:priority], quoted: job[:quoted], at: job[:at].to_i, equipment: job[:equipment],
-      day: day_text.(job[:at], true), when: "#{day_text.(job[:at], true)}, #{clock.(job[:at])}", money: money.(job[:quoted]),
-      groups: groupings.keys.to_h { |field| [ field, group_key.(job, field) ] } }.to_json
-  end
-
-  # Priority sorts the load: its value leads with the row's section, so the
-  # server's sort keeps the sections whole and puts each heading first. The
-  # controller writes the plain rank back once it runs.
-  priority_value = lambda do |row|
-    if row.key?(:group)
-      "#{row[:group] == load_grouping ? row[:rank] : 99}|"
-    else
-      "#{load_rank.(row)}|#{priorities.dig(row[:priority], :rank)}"
-    end
+      status: job[:status], priority: job[:priority], quoted: job[:quoted], scheduledOn: job[:at].to_i, equipment: job[:equipment],
+      day: day_text.(job[:at], true), when: "#{day_text.(job[:at], true)}, #{clock.(job[:at])}", money: money.(job[:quoted]) }.to_json
   end
 
   # A status badge: a hue badge, or the neutral one.
@@ -219,27 +220,11 @@
     end
   end
 
-  # A section's heading row: the chevron button (the disclosure, named for
-  # what it does) and the section's name with its count.
-  heading_row = lambda do |heading|
-    name = heading[:section]
-    collapse = format(words[:collapseGroup], group: name)
-    tag.span(class: "#{scope}-group") do
-      safe_join([
-        tag.button(poetry_icon(name: :"chevron-right"), type: "button", class: "#{scope}-group-toggle",
-                                                       aria: { label: collapse, expanded: true }, data: { "#{key}_fold": "" }),
-        tag.span(class: "#{scope}-group-label") do
-          safe_join([ name, " ", tag.span("(#{heading[:count]})", class: "#{scope}-group-count", data: { "#{key}_count": "" }) ])
-        end
-      ])
-    end
-  end
-
   # An icon-only toggle with a tooltip, as the original passes one.
-  tip_toggle = lambda do |label, icon, data: {}|
+  tip_toggle = lambda do |label, icon, pressed: false, data: {}|
     poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip|
       tooltip.with_trigger(compose: true) do |wiring|
-        poetry_toggle(**wiring.merge(size: :sm, label:, data: (wiring[:data] || {}).merge(data))) do
+        poetry_toggle(**wiring.merge(size: :sm, label:, pressed:, data: (wiring[:data] || {}).merge(data))) do
           safe_join([ poetry_icon(name: icon, class: "astryx-component-toggle-button-icon"),
                       poetry_icon(name: icon, class: "astryx-component-toggle-button-pressed-icon astryx-component-toggle-button-filled") ])
         end
@@ -299,17 +284,16 @@
     "#{controller}-words-value": words.to_json,
     "#{controller}-statuses-value": statuses.to_h { |status, entry| [ status, { label: entry[:label], rank: entry[:rank], next: entry[:next] } ] }.to_json,
     "#{controller}-priorities-value": priorities.to_h { |priority, entry| [ priority, { label: entry[:label], rank: entry[:rank] } ] }.to_json,
-    "#{controller}-groupings-value": groupings.to_json,
     "#{controller}-views-value": saved_views.to_json,
-    "#{controller}-initial-value": { statuses: initial_statuses, view: initial_view }.to_json,
+    "#{controller}-initial-value": { filters: initial_filters, view: initial_view }.to_json,
     "#{controller}-quote-max-value": quote_max
   }
   actions = [
     "click->#{controller}#press",
     "keydown->#{controller}#key",
-    "community--astryx-component-table:sort-change->#{controller}#sorted",
     "community--astryx-component-table:selection-change->#{controller}#selected",
     "community--astryx-component-text-input:change->#{controller}#searched",
+    "community--astryx-component-power-search:change->#{controller}#queried",
     "community--astryx-component-multi-selector:change->#{controller}#filtered",
     "community--astryx-component-selector:change->#{controller}#filtered",
     "community--astryx-component-complex-selector:change->#{controller}#filtered",
@@ -321,17 +305,6 @@
     "turbo:morph-element->#{controller}#morphed"
   ].join(" ")
   results = jobs.count { |job| matches.(job) }
-
-  # Each body row: a heading row names its grouping and section and waits
-  # hidden unless it heads a section at load; a job row is a tab stop
-  # carrying what the browser reads, hidden while the filters leave it out.
-  row_attributes = lambda do |row, _place|
-    if row.key?(:group)
-      { hidden: !row[:shown], data: { "#{key}_group": row[:group], "#{key}_section": row[:section] } }
-    else
-      { tabindex: 0, hidden: !matches.(row), data: { "#{key}_job": row_json.(row) } }
-    end
-  end
 %>
 <%= tag.div(id:, class: "#{scope} astryx-component-button astryx-component-icon astryx-component-badge astryx-component-toggle-button astryx-component-tooltip astryx-component-divider astryx-component-popover astryx-component-bottom-sheet flex h-full w-full min-w-0 flex-col",
             data: { slot: scope, controller:, action: actions, "#{key}_grouping": initial_view[:grouping], "#{key}_sticky_start": initial_view[:sticky_start],
@@ -349,7 +322,7 @@
               <%= poetry_button(data: { "#{key}_toast": "newJob" }) { "New job" } %>
             <% end %>
 
-            <%# The toolbar: the filter row (or the saved views) and the view controls; a selection swaps it for the bulk bar. %>
+            <%# The toolbar: the filter row, the power search or the saved views, and the view controls; a selection swaps it for the bulk bar. %>
             <%= tag.div(class: "#{scope}-toolbar", data: { "#{key}_toolbar": "" }) do %>
               <%= tag.div(class: "#{scope}-toolbar-primary") do %>
                 <%= tag.div(class: "#{scope}-filter-row", data: { "#{key}_filters": "" }) do %>
@@ -364,14 +337,15 @@
                         <% list.item do %>
                           <%= filter_item.(field.to_s) do %>
                             <%= astryx_component_multi_selector(id: "#{id}-#{field}", label: "#{label} filter", label_hidden: true, placeholder: label, size: :sm, clear: true,
-                                                                trigger_display: :labels, options:, value: field == :status ? initial_statuses : []) %>
+                                                                trigger_display: :labels, value_format: "%{first}, +%{rest}", value_format_one: "%{first}",
+                                                                options:, value: field == :status ? initial_statuses : []) %>
                           <% end %>
                         <% end %>
                       <% end %>
                       <% list.item do %>
                         <%= filter_item.("priority") do %>
                           <%= astryx_component_selector(id: "#{id}-priority", label: "Priority filter", label_hidden: true, placeholder: "Priority", size: :sm, clear: true,
-                                                        options: priorities.map { |priority, entry| { value: priority.to_s, label: entry[:label] } }) %>
+                                                        options: priorities.map { |priority, entry| { value: priority.to_s, label: entry[:label], value_content: "Priority is #{entry[:label]}" } }) %>
                         <% end %>
                       <% end %>
                       <% list.item do %>
@@ -385,15 +359,16 @@
                       <% list.with_overflow do %>
                         <%= poetry_popover(align: :end, content_class: "astryx-component-popover astryx-component-button astryx-component-toggle-button #{scope}-more-panel",
                                            data: { "#{key}_more": "" }) do |popover| %>
-                          <%# The count is drawn from an attribute, so the row's words are the same at every width. %>
-                          <% popover.with_trigger(variant: :ghost, size: :sm, class: "#{scope}-more", aria: { label: plural.(words[:moreFilters], 6) }) do %>
-                            <%= tag.span(class: "#{scope}-more-count", data: { "#{key}_more_count": "+6" }) %>
+                          <%# The page names the button itself ("2 more filters"); the list draws the count. %>
+                          <% popover.with_trigger(variant: :ghost, size: :sm, class: "#{scope}-more", aria: { label: plural.(words[:moreFilters], 0) }) do %>
+                            <%= list.overflow_count("+%{count}") %>
                           <% end %>
                           <%= tag.div("", class: "#{scope}-more-body", data: { "#{key}_more_body": id, "#{key}_owner": id }) %>
                         <% end %>
                       <% end %>
                     <% end %>
                     <%= astryx_component_h_stack(gap: 2, v_align: :center, class: "#{scope}-readout") do %>
+                      <%= tip_toggle.("Advanced search", :"sliders-horizontal", data: { "#{key}_power_toggle": "on" }) %>
                       <%= astryx_component_text(type: :supporting, color: :secondary, data: { "#{key}_results": "" }) { plural.(words[:results], results) } %>
                       <%= tag.span(class: "#{scope}-clear", data: { "#{key}_clear": "" }) do %>
                         <%= astryx_component_text(type: :supporting, color: :secondary, aria: { hidden: true }) { "•" } %>
@@ -401,6 +376,12 @@
                       <% end %>
                     <% end %>
                   <% end %>
+                <% end %>
+
+                <%# Power search: the same filters as a query, in the filter row's place. %>
+                <%= tag.div(class: "#{scope}-power", hidden: true, data: { "#{key}_power": "" }) do %>
+                  <%= astryx_component_power_search(id: "#{id}-power-search", name: "#{id}-filters", config: search_config, filters: initial_filters,
+                                                    placeholder: power_placeholder, result_count: results) %>
                 <% end %>
 
                 <%# Saved views: one chip per view, All for none. %>
@@ -417,6 +398,10 @@
 
               <%= astryx_component_h_stack(gap: 3, v_align: :center, class: "#{scope}-toolbar-end") do %>
                 <%= tag.span(class: "#{scope}-view-options", data: { "#{key}_view_options": "" }) do %>
+                  <%# While power search is up, its way back leads the cluster. %>
+                  <%= tag.span(class: "#{scope}-power-end", hidden: true, data: { "#{key}_power_end": "" }) do %>
+                    <%= tip_toggle.("Switch to filter tokens", :"sliders-horizontal", pressed: true, data: { "#{key}_power_toggle": "off" }) %>
+                  <% end %>
                   <%= poetry_popover(align: :end, content_class: "astryx-component-popover astryx-component-button astryx-component-popover-padding-0 #{scope}-view-panel") do |popover| %>
                     <% popover.with_trigger(variant: :ghost, size: :sm) do %>View options<%= poetry_icon(name: :"chevron-down") %><% end %>
                     <%= tag.div(class: "#{scope}-view", data: { "#{key}_view_body": id, "#{key}_owner": id }) do %>
@@ -452,8 +437,7 @@
                         <% end %>
                         <%= tag.div(class: "#{scope}-view-body", hidden: true, data: { "#{key}_pane": "grouping", "#{key}_option": "grouping" }) do %>
                           <%= astryx_component_radio_list(label: "Grouping", label_hidden: true, name: "#{id}-grouping", value: initial_view[:grouping]) do |list| %>
-                            <%= list.item(label: "None", value: "none") %>
-                            <% groupings.each_key do |field| %>
+                            <% group_by.each_key do |field| %>
                               <%= list.item(label: field.to_s.capitalize, value: field.to_s) %>
                             <% end %>
                           <% end %>
@@ -492,11 +476,13 @@
     <% end %>
 
     <%= astryx_component_layout_content(padding: 4, label: title, class: "#{scope}-content") do %>
+      <%# Grouped by customer, sorted by priority, the open jobs shown; the edges every view option can freeze are pinned, and the page's CSS lets go of those the view leaves free. %>
       <%= tag.div(class: "#{scope}-table", data: { "#{key}_table": "" }) do %>
-        <%= astryx_component_table(rows:, id: "#{id}-table", labelled_by: "#{id}-title", density: initial_view[:density].to_sym, dividers: :rows, hover: true,
+        <%= astryx_component_table(rows: jobs, id: "#{id}-table", labelled_by: "#{id}-title", density: initial_view[:density].to_sym, dividers: :rows, hover: true,
                                    vertical_align: :top, id_key: :id, selection: true, selected: [], selection_highlight: false,
                                    row_label: ->(job) { "#{job[:id]} #{job[:summary]}" }, sort: { key: :priority, direction: :ascending },
-                                   allow_unsorted: true, multi_sort: true) do |table| %>
+                                   allow_unsorted: true, multi_sort: true, group_by:, grouping: initial_view[:grouping], group_order:,
+                                   sticky_columns: { start: [ :customer ], end: [ :scheduledAt ] }, row_filter: matches, empty_row: false) do |table| %>
           <% table.column(key: :summary, header: "Job", width: table.proportional(2, min_width: 240), sortable: true) { |job| job_cell.(job) } %>
           <% table.column(key: :customer, header: "Customer", width: table.proportional(1, min_width: 180), sortable: true) do |job| %>
             <%= astryx_component_text { job[:customer] } %>
@@ -510,7 +496,7 @@
           <% table.column(key: :status, header: "Status", width: table.pixel(150), sortable: true, sort_value: ->(job) { statuses.dig(job[:status], :rank) }) do |job| %>
             <%= status_badge.(job[:status]) %>
           <% end %>
-          <% table.column(key: :priority, header: "Priority", width: table.pixel(120), sortable: true, sort_value: priority_value) do |job| %>
+          <% table.column(key: :priority, header: "Priority", width: table.pixel(120), sortable: true, sort_value: ->(job) { priorities.dig(job[:priority], :rank) }) do |job| %>
             <% priority = priorities.fetch(job[:priority]) %>
             <%= astryx_component_h_stack(gap: 2, v_align: :center, class: "#{scope}-priority") do %>
               <%= astryx_component_status_dot(variant: priority[:dot], label: priority[:label], pulsing: job[:priority] == :urgent) %>
@@ -523,18 +509,18 @@
           <% table.column(key: :quoted, header: "Quote", width: table.pixel(110), align: :end, sortable: true) do |job| %>
             <%= astryx_component_text { money.(job[:quoted]) } %>
           <% end %>
-          <% table.custom_row(->(row) { row.key?(:group) }) do |heading| %>
-            <%= table.cell(colspan: table.column_count, class: "#{scope}-group-cell") { heading_row.(heading) } %>
-          <% end %>
-          <% table.row_attributes(&row_attributes) %>
+          <% table.row_attributes { |job, _place| { tabindex: 0, data: { "#{key}_job": row_json.(job) } } } %>
         <% end %>
       <% end %>
-      <%= tag.div(class: "#{scope}-empty", hidden: true, data: { "#{key}_empty": "" }) do %>
+      <%= tag.div(class: "#{scope}-empty", hidden: results.positive?, data: { "#{key}_empty": "" }) do %>
         <%= poetry_empty(class: "astryx-component-empty-state") do |empty| %>
           <% empty.with_media(variant: :icon) { poetry_icon(name: :search) } %>
           <% empty.with_title { "No jobs match these filters" } %>
-          <% empty.with_description { "Try clearing a filter." } %>
-          <%= poetry_button(variant: :secondary, data: { "#{key}_clear_all": "" }) { "Clear all" } %>
+          <% empty.with_description { "Try clearing a filter, or switch to power search to build a broader query." } %>
+          <%= tag.div(class: "#{scope}-empty-actions") do %>
+            <%= poetry_button(variant: :secondary, data: { "#{key}_clear_all": "" }) { "Clear all" } %>
+            <%= poetry_button(variant: :secondary, data: { "#{key}_power_open": "" }) { "Power search" } %>
+          <% end %>
         <% end %>
       <% end %>
       <%= tag.div(class: "#{scope}-loaded") do %>
@@ -609,11 +595,6 @@
                     class: "astryx-component-bottom-sheet-tall astryx-component-bottom-sheet-padding-0 #{scope}-sheet") do |drawer| %>
     <% drawer.with_title(class: "sr-only") { "Job details" } %>
     <%= tag.div("", class: "#{scope}-sheet-home", data: { "#{key}_sheet_home": "" }) %>
-  <% end %>
-
-  <%# The rows the filters leave out wait here, outside the table, so its selection counts only the rows it shows. %>
-  <%= tag.table(class: "#{scope}-holder", hidden: true, aria: { hidden: true }) do %>
-    <%= tag.tbody("", data: { "#{key}_holder": "" }) %>
   <% end %>
 
   <% toast_kinds.each do |kind| %>

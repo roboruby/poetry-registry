@@ -9,10 +9,13 @@ module Community
     # list.item { ... } adds an item; list.with_overflow { ... } is the
     # indicator, shown only while something is hidden, after the items (or
     # before them with collapse_from: :start). Inside it,
-    # list.overflow_count("+%{count} more") is text the browser rewrites
-    # with the number of hidden items, and list.row_attributes(index) marks
-    # a menu row that stands for item index, shown only while that item is
-    # hidden. A small Stimulus controller measures the items on connect and
+    # list.overflow_count("+%{count} more") is words the browser draws with
+    # the number of hidden items, from an attribute the controller rewrites,
+    # so the page's text is the same whatever the row hides; the controller
+    # names the button or link round them with the same words.
+    # list.row_attributes(index) marks a menu row that stands for item index,
+    # shown only while that item is hidden. A small Stimulus controller
+    # measures the items on connect and
     # whenever the row or its parent resizes, reserving the indicator's
     # width at its widest count, hides what does not fit and dispatches
     # community--astryx-component-overflow-list:overflow-change with
@@ -62,7 +65,8 @@ module Community
 
       AGENT_RULES = [
         "Add each item with list.item { ... }; one block is one item, however much markup it holds.",
-        "The indicator is list.with_overflow { ... }: put list.overflow_count(\"+%{count} more\") inside a button, a badge or a menu trigger.",
+        "The indicator is list.with_overflow { ... }: put list.overflow_count(\"+%{count} more\") inside a button, a badge or a menu trigger. " \
+        "Give that button no aria-label of your own: the controller names it with the drawn words, count included.",
         "A menu indicator lists every item as a row with list.row_attributes(index); the browser shows only the hidden ones.",
         "Make the indicator a control (a dropdown menu) when people need the hidden items; a count alone only says they exist.",
         "Listen for community--astryx-component-overflow-list:overflow-change ({ indexes }) to feed hidden items into a menu the page already has."
@@ -131,8 +135,9 @@ module Community
       part "astryx-component-overflow-list-item", "One item's box, hidden while it does not fit",
            states: { "data-astryx-component-overflow-list-index" => "always: the item's place in the list, from 0" }
       part "astryx-component-overflow-list-overflow", "The indicator's box, hidden while every item shows"
-      part "astryx-component-overflow-list-count", "Text the controller rewrites with the hidden count",
-           states: { "data-astryx-component-overflow-list-template" => "always: the text, %{count} standing for the number" }
+      part "astryx-component-overflow-list-count", "Words drawn from an attribute with the hidden count; the span holds no text",
+           states: { "data-astryx-component-overflow-list-template" => "always: the words, %{count} standing for the number",
+                     "data-astryx-component-overflow-list-text" => "always: the words drawn, the number in place; the controller rewrites it" }
 
       # Runs the block, which adds the items and fills the indicator, and
       # raises without one.
@@ -163,15 +168,20 @@ module Community
         nil
       end
 
-      # Text inside the indicator that reads the hidden count: %{count} in
-      # the template stands for the number, which the controller writes.
+      # Words inside the indicator that read the hidden count: %{count} in
+      # the template stands for the number. The span holds no text: its
+      # words are drawn from its data-astryx-component-overflow-list-text
+      # attribute, which the controller rewrites, so the page's text is the
+      # same whatever the row hides. The controller names the button or link
+      # round it (aria-label) with its words, unless the host named it.
       #
-      # @param template [String] the text, e.g. "+%{count} more"
+      # @param template [String] the words, e.g. "+%{count} more"
       # @return [ActiveSupport::SafeBuffer] the span
       def overflow_count(template = COUNT)
         template = template.to_s
-        element_tag(:span, template.gsub(COUNT, hidden_indexes.size.to_s),
-                    **element_attributes(:count, { "data-astryx-component-overflow-list-template" => template }))
+        attrs = { "data-astryx-component-overflow-list-template" => template,
+                  "data-astryx-component-overflow-list-text" => template.gsub(COUNT, hidden_indexes.size.to_s) }
+        element_tag(:span, "", **element_attributes(:count, attrs))
       end
 
       # The attributes of a menu row that stands for item index: the row

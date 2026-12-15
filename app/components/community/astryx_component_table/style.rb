@@ -6,7 +6,8 @@ module Community
     # its rows and cells (Poetry's table parts inside the root's class) and
     # the empty row are rules on this class, the root's data attributes and
     # the parts' slots. The sort row wears the button restyle's scope, so
-    # its Sort button takes the original's ghost button look.
+    # its Sort button takes the original's ghost button look. A row status
+    # mark is found by its class, since a tooltip takes over its slot.
     class Style < Poetry::Core::Style
       base "astryx-component-table"
 
@@ -19,6 +20,16 @@ module Community
       element :toggle, ""
       element :panel, ""
       element :panel_cell, ""
+      element :heading, ""
+      element :heading_label, ""
+      element :heading_after, ""
+      element :heading_below, ""
+      element :group_cell, ""
+      element :group, ""
+      element :group_toggle, ""
+      element :group_label, ""
+      element :group_count, ""
+      element :status, "astryx-component-table-status"
     end
   end
 end

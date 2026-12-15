@@ -35,7 +35,8 @@ docs: >-
   for its row; else a calendar, clock, menu or search glyph by its type),
   group: (rows of a group follow the ungrouped ones), default_operator:,
   typeahead_aliases: (more words that find it),
-  typeahead_min_query_length: and is_value_match_allowed: false. config:
+  typeahead_min_query_length: and is_value_match_allowed: false. An
+  operator may take is_value_only_match_allowed: true (below). config:
   content_search_field_key: names a string field the first row searches
   for whatever was typed ("dashboard" adds Title: contains dashboard).
   filters: are the filters at load, hashes of field:, operator:, value: {
@@ -46,7 +47,16 @@ docs: >-
   every field; typing filters them by label and aliases and adds "Title
   contains" rows and value matches ("Title contains "foo"", "Status is
   Open"), at most max_search_results: (10) rows, says how many match or
-  shows and says "No results found". The arrows move the highlight, Enter
+  shows and says "No results found". A value typed with no field's name
+  (two characters or more, or the field's typeahead_min_query_length:)
+  adds, after those rows, the complete filters of each operator with
+  is_value_only_match_allowed: true: a string or string_list operator's
+  'Title contains "partner"', the enum and enum_list values with a word
+  that starts with the text ("progress" finds 'Status is In Progress'),
+  and the entity_list entities whose label holds it, after the other
+  fields'. A field shows three such rows; a fourth becomes "More Status
+  matching 'in'", which opens the field's editor on the text (a string
+  editor holds it, a list editor searches it). The arrows move the highlight, Enter
   or a click chooses, Escape and Tab shut the list. A row that carries a
   value, or a field whose operator takes none, adds its filter at once;
   any other field opens the editor under the field at its width (at
@@ -70,7 +80,24 @@ docs: >-
   with { filters, changeType: "add" | "edit" | "remove", index }.
   max_token_length: (40) cuts a long value with "..." and folds a long
   list to "3 items". result_count: shows "12 results" (or a string as
-  given) at the field's end and says a new count after a morph;
+  given) at the field's end and says a new count after a morph. A page's
+  script sets the count after load by writing
+  data-community--astryx-component-power-search-result-count-value on the
+  control (the [data-slot="astryx-component-power-search"] element round
+  the input): a whole number reads "12 results" (or "1 result"), other
+  text shows as given and "" hides it, and new words are said politely;
+  a button does it with poetry_button(command: "--result-count",
+  commandfor: "issues", value: 12), the power search's id:. The same page
+  sets every filter by writing the posted JSON (an array of { field,
+  operator, value, isReadOnly }) to
+  data-community--astryx-component-power-search-value-value, or with
+  poetry_button(command: "--value", commandfor: "issues", value:
+  filters.to_json) ("[]" clears): the tokens (a filter already shown
+  keeps its token), the hidden field and the editor follow, and nothing
+  is dispatched or said. An entry whose field or operator is not in the
+  config is dropped; anything but an array changes nothing. The
+  controller writes that attribute after every change a person makes, so
+  a page can read it;
   with_end_content holds the host's controls there, before Clear all
   (clear: false drops it). size: (:sm, :md, :lg) is 28, 32 or 36px tall
   at one row; start_icon: puts a muted icon at the start; placeholder:
@@ -88,9 +115,9 @@ docs: >-
   at app/javascript/controllers/community/astryx_component_power_search_controller.js.
   From the original's packages/core/src/PowerSearch/ at v0.7.22.
   Not ported: the bottom sheet presentation, the components overrides,
-  custom and nested value types, async entity sources, values matched
-  without a field's name, date_time values, timezone_id and the
-  one-line token overflow.
+  custom and nested value types, async entity sources (entity_list's
+  entities: stand in for its search source, value matches included),
+  date_time values, timezone_id and the one-line token overflow.
 css: |
   /* Adapted from Astryx's PowerSearch (MIT, Copyright (c) 2026 Meta
      Platforms, Inc.), meta/astryx: packages/core/src/PowerSearch/

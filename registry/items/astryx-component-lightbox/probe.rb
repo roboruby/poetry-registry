@@ -67,6 +67,12 @@ expect("the page behind it blurs 2px") { js(%(getComputedStyle(#{dialog.(one)}, 
 expect("a caption that fits two lines shows no more link") do
   !js(%(document.querySelector('#{one} [data-slot="astryx-component-lightbox-toggle"]').checkVisibility()))
 end
+expect("a section with no padding of its own inside the open viewer, inside a padded section, pads the default 16px, not the outer section's 40px") do
+  js(%((() => { const open = #{dialog.(one)}; open.parentElement.style.setProperty("--astryx-component-section-propagated", "40px"); open.insertAdjacentHTML("beforeend", '<div id="astryx-overlay-reset-probe" data-slot="astryx-component-section"><div data-slot="astryx-component-section-container">Nested</div></div>'); return true; })()))
+  held = soon.call { js(%((() => { const box = document.querySelector("#astryx-overlay-reset-probe > [data-slot='astryx-component-section-container']"); return box ? getComputedStyle(box).paddingLeft : null; })())) == "16px" }
+  js(%((() => { document.getElementById("astryx-overlay-reset-probe")?.remove(); #{dialog.(one)}.parentElement.style.removeProperty("--astryx-component-section-propagated"); return true; })()))
+  held
+end
 press "Escape"
 expect("Escape closes it") { soon.call { !open.(one) } }
 expect("focus goes back to the button") { soon.call { active.include?("View image") } }

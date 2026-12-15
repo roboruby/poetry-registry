@@ -32,7 +32,18 @@ docs: >-
   multiple. size: :sm, :md (the default) or :lg is every member's size unless
   a member passes its own (28, 32 and 36px). orientation: :vertical stacks and
   stretches the members. disabled: true disables every member, and an enabled
-  group never re-enables a member that disables itself. The row wraps onto
+  group never re-enables a member that disables itself. Members can sit inside
+  host markup: group.toggle returns its toggle, so a block that writes its own
+  markup places each member where it goes, at any depth, with <%=
+  group.toggle(...) %>, and the group draws that markup as it is, e.g. <%=
+  astryx_component_toggle_button_group(label: "Category", value: "All") do
+  |group| %><div class="flex flex-wrap gap-1"><% %w[All Layout Forms].each do
+  |c| %><div><%= group.toggle(value: c, label: c, size: :lg) %></div><% end
+  %></div><% end %>, or inside an overflow list's list.item { group.toggle(value:
+  c, label: c) }. They keep one value, their Tab stops, the re-press clear and
+  the change event, and a member belongs to the nearest group round it.
+  Without host markup, <% group.toggle %> lines draw the group's own row; a
+  <% group.toggle %> line beside host markup is never shown and raises. The row wraps onto
   more lines, and the group is at most as wide as its container. The selection
   is UI state and posts nothing: the group dispatches
   community--astryx-component-toggle-button-group:change on its root with

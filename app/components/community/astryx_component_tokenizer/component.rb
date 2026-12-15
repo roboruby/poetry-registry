@@ -24,6 +24,18 @@ module Community
     # line with "+N more", and end_content holds the host's controls at the
     # field's end.
     #
+    # An item's color: (one of the token's colours) colours its token, the
+    # original's renderToken with a Token of the item's colour. The server
+    # draws it, and a token the browser adds takes the colour of the row it
+    # came from.
+    #
+    # A host's script sets the whole value by writing the value attribute
+    # (data-community--astryx-component-tokenizer-value-value, a JSON array
+    # of ids or { id, label, color } objects) or with a button's command
+    # "--value" (commandfor the input's id, its value the same JSON): the
+    # tokens, the posted fields and the count follow, and nothing is
+    # dispatched or said. The attribute follows every change a person makes.
+    #
     # live_status: true is the field's status seam: the field and this box
     # render their status parts in <template>s (the box's glyph for each
     # status), and a host's script sets or clears the status by writing the
@@ -51,6 +63,12 @@ module Community
     #   <%= astryx_component_tokenizer(id: "reviewers", name: "reviewers", label: "Reviewers", live_status: true,
     #                                  items: [{ id: "ana", label: "Ana" }]) %>
     #
+    # @example Labels in their own colours, and a button that sets them
+    #   <%= astryx_component_tokenizer(id: "labels", name: "labels", label: "Labels",
+    #                                  items: [{ id: "bug", label: "Bug", color: :red }, { id: "docs", label: "Docs", color: :blue }],
+    #                                  value: %w[bug]) %>
+    #   <%= poetry_button(variant: :secondary, command: "--value", commandfor: "labels", value: %w[docs].to_json) { "Docs only" } %>
+    #
     # @example Up to three skills, with a Clear all button
     #   <%= astryx_component_tokenizer(id: "skills", name: "skills", label: "Top Skills", max_entries: 3, clear: true,
     #                                  items: [{ id: "ruby", label: "Ruby" }, { id: "go", label: "Go" }]) %>
@@ -74,10 +92,12 @@ module Community
       }.freeze
 
       AGENT_RULES = [
-        "items: is the whole source: [{ id:, label:, description:, icon:, keywords: }]; the browser filters it, " \
-        "so render fewer items from the server for a large list.",
-        "value: is an array of chosen ids (or { id:, label: } hashes for values outside items:); name: posts them " \
+        "items: is the whole source: [{ id:, label:, description:, icon:, keywords:, color: }]; the browser filters it, " \
+        "so render fewer items from the server for a large list. color: is a token colour; most sets keep the default.",
+        "value: is an array of chosen ids (or { id:, label:, color: } hashes for values outside items:); name: posts them " \
         "as name[] after a blank name[], so an empty choice posts [\"\"].",
+        "A host's script sets the value by writing data-community--astryx-component-tokenizer-value-value (a JSON array " \
+        "of ids or { id, label, color }) or a button's command \"--value\" (commandfor the id:); neither dispatches.",
         "Listen for community--astryx-component-tokenizer:change (detail { value, change: { type, item, query } }) " \
         "to act on a change; type is add, create or remove.",
         "Put an action button in with_end_content; use max_entries: rather than refusing values on the server."
@@ -122,6 +142,7 @@ module Community
         on :input do
           controller :"community--astryx-component-tokenizer" do
             target :input
+            action :command, on: :command
             action :typed, on: :input
             action :keydown, on: :keydown
             action :focused, on: :focus
@@ -174,9 +195,10 @@ module Community
       option :optional, :boolean, default: false, doc: "Shows the Optional mark; it wins over required:."
       option :label_tooltip, :string, doc: "Help shown by an info tip after the label."
       option :items, ActiveModel::Type::Value.new, default: [].freeze,
-                     doc: "The source: hashes of id:, label: and optionally description:, icon: (a Lucide name) and keywords:."
+                     doc: "The source: hashes of id:, label: and optionally description:, icon: (a Lucide name), " \
+                          "keywords: and color: (its token's colour)."
       option :value, ActiveModel::Type::Value.new, default: [].freeze,
-                     doc: "The chosen ids in order; a { id:, label: } hash stands for a value items: does not hold."
+                     doc: "The chosen ids in order; a { id:, label:, color: } hash stands for a value items: does not hold."
       option :name, :string, doc: "The form param: name[] after a blank name[], one per chosen id."
       option :placeholder, :string, doc: "The input's placeholder while no token shows."
       option :entries_on_focus, :boolean, default: false, doc: "Opens the list on focus, before anything is typed, and keeps it open after each pick."
@@ -235,7 +257,7 @@ module Community
       part "astryx-component-tokenizer-clear", "The Clear all button, shown while a token shows"
       part "astryx-component-tokenizer-status", "The status glyph (a button with the tooltip variant)"
       part "astryx-component-tokenizer-values", "The hidden fields posting name[]"
-      part "astryx-component-tokenizer-template", "The <template> of a token the browser adds"
+      part "astryx-component-tokenizer-template", "The <template> of a token the browser adds, or a host's script writes"
       part "astryx-component-tokenizer-menu", "The popup, a manual popover placed under the field",
            states: { "data-open" => "the list is open", "data-closed" => "the list is shut" }
       part "astryx-component-tokenizer-list", "The listbox, named Search results"
@@ -244,6 +266,7 @@ module Community
            states: {
              "data-value" => "always - the item's id",
              "data-label" => "always - the text the filter matches: the label, then the keywords",
+             "data-color" => "set when the item has color: - the colour its token takes",
              "data-highlighted" => "the keyboard or pointer highlight",
              "data-create" => "the Create \"query\" row"
            }
@@ -255,7 +278,11 @@ module Community
 
       # One item of the source.
       # @api private
-      Entry = Struct.new(:id, :label, :description, :icon, :keywords, keyword_init: true)
+      Entry = Struct.new(:id, :label, :description, :icon, :keywords, :color, keyword_init: true)
+
+      # The colours a token takes.
+      # @api private
+      COLORS = Community::AstryxComponentToken::Component::COLORS
 
       # The field round the control.
       # @api private
@@ -343,16 +370,27 @@ module Community
 
       def entry(raw)
         Entry.new(id: raw.fetch(:id).to_s, label: raw.fetch(:label).to_s, description: raw[:description].presence,
-                  icon: raw[:icon].presence, keywords: Array(raw[:keywords]).map(&:to_s))
+                  icon: raw[:icon].presence, keywords: Array(raw[:keywords]).map(&:to_s), color: color_of(raw[:color]))
+      end
+
+      # A token colour, or none for the default.
+      def color_of(color)
+        return if color.blank?
+        raise ArgumentError, "astryx_component_tokenizer color: is one of #{COLORS.join(", ")}" unless COLORS.include?(color.to_sym)
+
+        color.to_sym
       end
 
       # The chosen items in order: an id finds its item, a hash or an id
-      # items: does not hold stands for itself.
+      # items: does not hold stands for itself (a hash with no label or
+      # colour takes its item's).
       def chosen
         @chosen ||= Array(value).filter_map do |raw|
           if raw.is_a?(Hash)
             raw = raw.symbolize_keys
-            Entry.new(id: raw.fetch(:id).to_s, label: (raw[:label] || raw[:id]).to_s)
+            known = entries.find { |item| item.id == raw.fetch(:id).to_s }
+            Entry.new(id: raw.fetch(:id).to_s, label: (raw[:label] || known&.label || raw[:id]).to_s,
+                      color: color_of(raw[:color]) || known&.color)
           elsif raw.present?
             entries.find { |item| item.id == raw.to_s } || Entry.new(id: raw.to_s, label: raw.to_s)
           end
@@ -390,11 +428,11 @@ module Community
                     **element_attributes(:start, { "aria-hidden" => "true" }))
       end
 
-      # A chosen item: a token of the field's size, its X removing it,
-      # disabled with the field.
+      # A chosen item: a token of the field's size in the item's colour, its
+      # X removing it, disabled with the field.
       def token(item)
-        render(Community::AstryxComponentToken::Component.new(label: item.label, size:, removable: !disabled, disabled:,
-                                                              data: { value: item.id }))
+        render(Community::AstryxComponentToken::Component.new(label: item.label, size:, color: item.color || :default,
+                                                              removable: !disabled, disabled:, data: { value: item.id }))
       end
 
       def more_tag
@@ -498,12 +536,11 @@ module Community
         element_tag(:span, safe_join(fields), **element_attributes(:values, { "hidden" => true }))
       end
 
-      # The token the browser copies for an added item, its label and
-      # remove button's name filled in there.
+      # The token the browser copies for an added item or for a value a
+      # host's script writes, its label, colour and remove button's name
+      # filled in there. A disabled field's has no X.
       def template
-        return if disabled
-
-        sample = render(Community::AstryxComponentToken::Component.new(label: "%{label}", size:, removable: true))
+        sample = render(Community::AstryxComponentToken::Component.new(label: "%{label}", size:, removable: !disabled, disabled:))
         element_tag(:template, sample, **element_attributes(:template))
       end
 
@@ -531,8 +568,8 @@ module Community
       def option(item, index)
         attrs = {
           "id" => "#{id}-option-#{index}", "role" => "option", "aria-selected" => "false", "hidden" => true,
-          "data-value" => item.id, "data-label" => [ item.label, *item.keywords ].join("\n")
-        }
+          "data-value" => item.id, "data-label" => [ item.label, *item.keywords ].join("\n"), "data-color" => item.color&.to_s
+        }.compact
         element_tag(:div, item_content(item), **element_attributes(:option, attrs))
       end
 

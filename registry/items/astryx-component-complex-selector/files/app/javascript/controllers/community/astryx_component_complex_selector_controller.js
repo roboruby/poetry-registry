@@ -9,7 +9,9 @@
 // community--astryx-component-complex-selector:choose with { value, label }:
 // it commits and closes, as a choice does. With close: false as well it
 // commits (the hidden field, the trigger's label, the change event) and
-// leaves the panel open, the original's commit without its close.
+// leaves the panel open, the original's commit without its close. A choice
+// with value_content: (and a choose event's value_content) gives the trigger
+// that text in place of its label; the change event keeps the label.
 // A role="grid" in the panel takes the arrow keys across its cells, row by
 // row, Home and End to a row's ends (with Ctrl, the grid's), one tab stop.
 //
@@ -23,6 +25,7 @@ import { Controller } from "@hotwired/stimulus"
 const POPOVER = "poetry--core--popover"
 const CHOICE = "data-astryx-component-complex-selector-value"
 const CHOICE_LABEL = "data-astryx-component-complex-selector-label"
+const CHOICE_TEXT = "data-astryx-component-complex-selector-value-content"
 const APPLY = "data-astryx-component-complex-selector-apply"
 const CLOSE = "data-astryx-component-complex-selector-close"
 const SELECTABLE_ROLES = ["gridcell", "option", "row", "tab", "treeitem"]
@@ -34,6 +37,7 @@ export default class extends Controller {
 
   #value = ""
   #label = ""
+  #text = ""
   #panel = null
   #onClick = (event) => this.#panelClick(event)
   #onKeydown = (event) => this.#panelKeydown(event)
@@ -43,6 +47,7 @@ export default class extends Controller {
   connect() {
     this.#value = this.valueValue
     this.#label = this.labelValue
+    this.#text = this.labelValue
     this.element.addEventListener("turbo:morph-element", this.#reapply)
     this.#bindPanel()
     this.#rove()
@@ -82,10 +87,10 @@ export default class extends Controller {
       this.#close()
     } else if (control.hasAttribute(APPLY)) {
       const draft = this.#choices().find((choice) => this.#isDraft(choice) && this.#isChecked(choice))
-      if (draft) this.#commit(draft.getAttribute(CHOICE), this.#labelOf(draft))
+      if (draft) this.#commit(draft.getAttribute(CHOICE), this.#labelOf(draft), this.#textOf(draft))
       this.#close()
     } else if (!this.#isDraft(control)) {
-      this.#commit(control.getAttribute(CHOICE), this.#labelOf(control))
+      this.#commit(control.getAttribute(CHOICE), this.#labelOf(control), this.#textOf(control))
       this.#close()
     }
   }
@@ -103,9 +108,9 @@ export default class extends Controller {
 
   // A host's choose commits, then closes unless it says close: false.
   #panelChoose(event) {
-    const { value, label, close } = event.detail ?? {}
+    const { value, label, close, value_content: content } = event.detail ?? {}
     if (value === undefined || value === null) return
-    this.#commit(String(value), String(label ?? value))
+    this.#commit(String(value), String(label ?? value), content === undefined || content === null ? undefined : String(content))
     if (close !== false) this.#close()
   }
 
@@ -163,10 +168,12 @@ export default class extends Controller {
 
   // --- choosing ---
 
-  #commit(value, label) {
-    const changed = value !== this.#value || label !== this.#label
+  #commit(value, label, content) {
+    const text = content ?? label
+    const changed = value !== this.#value || text !== this.#text
     this.#value = value
     this.#label = label
+    this.#text = text
     this.#render()
     if (!changed) return
     if (this.hasInputTarget) this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
@@ -174,10 +181,10 @@ export default class extends Controller {
   }
 
   #render() {
-    if (this.hasTextTarget && this.#label && this.textTarget.textContent !== this.#label) {
-      this.textTarget.textContent = this.#label
+    if (this.hasTextTarget && this.#text && this.textTarget.textContent !== this.#text) {
+      this.textTarget.textContent = this.#text
     }
-    if (this.#label) this.element.removeAttribute("data-placeholder")
+    if (this.#text) this.element.removeAttribute("data-placeholder")
     if (this.hasInputTarget && this.inputTarget.value !== this.#value) this.inputTarget.value = this.#value
     this.#choices().forEach((choice) => {
       const on = choice.getAttribute(CHOICE) === this.#value
@@ -227,6 +234,11 @@ export default class extends Controller {
 
   #labelOf(choice) {
     return choice.getAttribute(CHOICE_LABEL) ?? choice.textContent.trim()
+  }
+
+  // What the trigger shows for a choice: its value_content:, else its label.
+  #textOf(choice) {
+    return choice.getAttribute(CHOICE_TEXT) ?? this.#labelOf(choice)
   }
 
   #panelElement() {

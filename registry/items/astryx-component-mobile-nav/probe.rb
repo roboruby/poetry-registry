@@ -45,6 +45,12 @@ expect("the navigation rows are 32px high and 34px apart, the selected one fille
   js(%(Math.round(#{panel}.querySelector("a").getBoundingClientRect().height))) == 32 && (rows[1] - rows[0]).round(1) == 34 &&
     js(%(getComputedStyle(#{panel}.querySelector('a[aria-current="page"]')).backgroundColor)) != "rgba(0, 0, 0, 0)"
 end
+expect("a section with no padding of its own inside the open panel, inside a padded section, pads the default 16px, not the outer section's 40px") do
+  js(%((() => { const open = #{panel}; open.parentElement.style.setProperty("--astryx-component-section-propagated", "40px"); open.insertAdjacentHTML("beforeend", '<div id="astryx-overlay-reset-probe" data-slot="astryx-component-section"><div data-slot="astryx-component-section-container">Nested</div></div>'); return true; })()))
+  held = soon.call { js(%((() => { const box = document.querySelector("#astryx-overlay-reset-probe > [data-slot='astryx-component-section-container']"); return box ? getComputedStyle(box).paddingLeft : null; })())) == "16px" }
+  js(%((() => { document.getElementById("astryx-overlay-reset-probe")?.remove(); #{panel}.parentElement.style.removeProperty("--astryx-component-section-propagated"); return true; })()))
+  held
+end
 expect("the page's own scrim styles no other sheet or dialog") { js(%(document.querySelectorAll('[data-slot="sheet-content"]:not(.astryx-component-mobile-nav)').length)) == 0 }
 shot "basic-open"
 

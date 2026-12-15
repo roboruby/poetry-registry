@@ -1,4 +1,4 @@
-<%# The original's showcase (Fruit), rows with an icon and a description, offices in sections, a clearable department, the three statuses, the role picker with a description under each role, a calendar toolbar with two ghost selectors (one warning in a tooltip), a searchable country list, priorities with a divider and a disabled row, the three heights, and a disabled and a read-only selector. Then the original's SelectorOption rows: the role picker of its showcase (a user icon and a description on each row, the trigger reading the role alone), the visibility pair of its descriptions example (the default trigger, then the chosen row stacked in the trigger), an assignee picker whose rows and trigger keep the description beside the name, and folders with a count at each row's end. The toolbar's buttons wear the astryx-component-button restyle. A button under Fruit chooses Mango from outside with its --value command, and the role with the error and the density take live_status:. %>
+<%# The original's showcase (Fruit), rows with an icon and a description, offices in sections, a clearable department, the three statuses, the role picker with a description under each role, a calendar toolbar with two ghost selectors (one warning in a tooltip), a searchable country list, priorities with a divider and a disabled row, the three heights, and a disabled and a read-only selector. Then the original's SelectorOption rows: the role picker of its showcase (a user icon and a description on each row, the trigger reading the role alone), the visibility pair of its descriptions example (the default trigger, then the chosen row stacked in the trigger), an assignee picker whose rows and trigger keep the description beside the name, and folders with a count at each row's end. Last, host markup in the rows and the trigger, from the original's work-item-detail and table-filter pages: a status picker whose icons are status dots, an assignee picker whose icons are avatars, a priority picker whose rows and value are badges (row_content: and value_content:), and two filter chips that read the bare field name unset and the whole clause once set (value_content: "Priority is Urgent"). The toolbar's buttons wear the astryx-component-button restyle and the badges the astryx-component-badge restyle. A button under Fruit chooses Mango from outside with its --value command, and the role with the error and the density take live_status:. %>
 <%
   fruits = %w[Apple Banana Orange Mango Pineapple]
   visibility = [
@@ -35,6 +35,22 @@
     { value: "bob", label: "Bob Smith", description: "Editor", layout: :inline },
     { value: "carol", label: "Carol Diaz", description: "Viewer", layout: :inline }
   ]
+  statuses = [
+    { value: "todo", label: "To Do", icon: astryx_component_status_dot(variant: :neutral, label: "To Do") },
+    { value: "in_progress", label: "In Progress", icon: astryx_component_status_dot(variant: :accent, label: "In Progress") },
+    { value: "in_review", label: "In Review", icon: astryx_component_status_dot(variant: :warning, label: "In Review") },
+    { value: "done", label: "Done", icon: astryx_component_status_dot(variant: :success, label: "Done") }
+  ]
+  assignees = [ "Priya Shah", "Marcus Chen", "Sofia Alvarez" ].map do |name|
+    { value: name.parameterize, label: name, icon: astryx_component_avatar(name:, size: :xsm, tooltip: false) }
+  end
+  badge = lambda do |label, hue|
+    poetry_badge(variant: :secondary, class: ("astryx-component-badge-#{hue}" if hue)) { tag.span(label, class: "astryx-component-badge-label") }
+  end
+  work_priorities = [ [ "high", "High", "red" ], [ "mid", "Mid", "orange" ], [ "low", "Low", "yellow" ], [ "none", "None", nil ] ].map do |value, label, hue|
+    { value:, label:, row_content: badge.call(label, hue), value_content: badge.call(label, hue) }
+  end
+  clause = ->(field, labels) { labels.map { |label| { value: label.parameterize, label:, value_content: "#{field} is #{label}" } } }
   folders = [
     { value: "inbox", label: "Inbox", icon: :inbox, end_content: "12" },
     { value: "drafts", label: "Drafts", icon: :"file-pen", end_content: "3" },
@@ -42,7 +58,7 @@
     { value: "archive", label: "Archive", icon: :archive }
   ]
 %>
-<div class="astryx-component-button mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2" id="astryx-selector-demo">
+<div class="astryx-component-button astryx-component-badge mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2" id="astryx-selector-demo">
   <div class="flex min-w-0 max-w-xs flex-col gap-2">
     <%= astryx_component_selector(id: "astryx-selector-demo-fruit", name: "fruit", label: "Fruit", placeholder: "Select a fruit...", options: fruits) %>
     <div><%= poetry_button(variant: :secondary, size: :sm, command: "--value", commandfor: "astryx-selector-demo-fruit", value: "Mango") { "Choose Mango" } %></div>
@@ -98,6 +114,28 @@
     </div>
     <div class="w-80 max-w-full">
       <%= astryx_component_selector(id: "astryx-selector-demo-visibility-stacked", name: "visibility_stacked", label: "Visibility", description: "A stacked SelectorOption: the description gets its own line, and the trigger grows by exactly one line.", options: visibility, value: "private", value_layout: :stacked) %>
+    </div>
+  </div>
+  <div class="flex min-w-0 flex-col gap-6" id="astryx-selector-demo-markup">
+    <div class="w-56 max-w-full">
+      <%= astryx_component_selector(id: "astryx-selector-demo-status", name: "status", label: "Status", options: statuses, value: "in_progress") %>
+    </div>
+    <div class="w-56 max-w-full">
+      <%= astryx_component_selector(id: "astryx-selector-demo-person", name: "person", label: "Assignee", options: assignees, value: "priya-shah", search: true, search_placeholder: "Search assignees...") %>
+    </div>
+    <div class="w-56 max-w-full">
+      <%= astryx_component_selector(id: "astryx-selector-demo-work-priority", name: "work_priority", label: "Priority", options: work_priorities, value: "high") %>
+    </div>
+  </div>
+  <div class="flex min-w-0 flex-col gap-2">
+    <p class="text-sm text-muted-foreground">Filter chips: the bare field name unset, the whole clause once set.</p>
+    <div class="flex min-w-0 flex-wrap items-start gap-2" id="astryx-selector-demo-filters">
+      <div class="w-52 max-w-full">
+        <%= astryx_component_selector(id: "astryx-selector-demo-status-filter", name: "status_filter", label: "Status filter", label_hidden: true, placeholder: "Status", size: :sm, clear: true, options: clause.call("Status", [ "Scheduled", "In progress", "On hold", "Overdue", "Completed" ])) %>
+      </div>
+      <div class="w-52 max-w-full">
+        <%= astryx_component_selector(id: "astryx-selector-demo-priority-filter", name: "priority_filter", label: "Priority filter", label_hidden: true, placeholder: "Priority", size: :sm, clear: true, options: clause.call("Priority", [ "Urgent", "High", "Normal" ]), value: "urgent") %>
+      </div>
     </div>
   </div>
 </div>

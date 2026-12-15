@@ -1,14 +1,16 @@
 # frozen_string_literal: true
 
 # The comparison at rest: three models, every group open, Highlight best
-# on and each ranked row's best figure marked over the models shown. The
-# switch takes the marks off and puts them back. Add model appends the
-# first catalog model not shown and the marks follow it; a heading's clear
-# control drops its column, never below two. Choosing a model in a
-# column's selector moves its cells in and every mark is worked out again,
-# the models of the other columns disabled in each list. A group's row
-# folds and unfolds the rows under it. With every model shown the models
-# scroll sideways under the pinned label column. A strip reads the day
+# on and each ranked row's best figure marked over the models shown; the
+# five other models wait in columns the table hides. The switch takes the
+# marks off and puts them back. Add model appends the first catalog model
+# not shown and the marks follow it, the table's floor and the group
+# rows' span following the columns shown; a heading's clear control drops
+# its column, never below two. Choosing a model in a column's selector
+# moves its cells in and every mark is worked out again, the models of the
+# other columns disabled in each list. The table's group header rows fold
+# and unfold the rows under them. With every model shown the models scroll
+# sideways under the table's pinned label column. A strip reads the day
 # under the pointer, and the modality rail's tooltip opens on focus.
 
 # Polls until the block holds or about five seconds pass.
@@ -39,7 +41,7 @@ clear = ->(slot) { "#{heading.(slot)} button[data-slot='astryx-component-selecto
 cell = ->(row, slot) { "#{table} tr[#{data}-row='#{row}'] > td[data-column-key='slot-#{slot}']" }
 switch = "[#{data}-highlight]"
 add = "[#{data}-add]"
-column_count = -> { attr(block, "#{data}-count").to_i }
+column_count = -> { JSON.parse(attr(block, "data-community--astryx-template-table-comparison-slots-value")).size }
 shows = ->(selector) { js("(() => { const node = document.querySelector(#{selector.to_json}); return !!node && node.getClientRects().length > 0 })()") }
 # The model each shown column holds, by its selector's value.
 columns = lambda do
@@ -63,13 +65,34 @@ weight = ->(row, slot) { js("getComputedStyle(document.querySelector(#{"#{cell.(
 clear_shows = ->(slot) { js("getComputedStyle(document.querySelector(#{clear.(slot).to_json})).display") != "none" }
 option = ->(slot, index) { "#table-comparison-model-#{slot + 1}-option-#{index}" }
 blank = "rgba(0, 0, 0, 0)"
-# How many of a model's cells wait in the hidden store.
-stored = ->(model) { js("document.querySelectorAll(#{"[#{data}-store] [#{data}-model='#{model}']".to_json}).length") }
+# How many of a model's cells wait in a column the table hides.
+stored = ->(model) { js("document.querySelectorAll(#{"#{table} td[hidden] > [#{data}-model='#{model}']".to_json}).length") }
+# The table's floor, and the span of its group header rows' cells.
+floor = -> { js("getComputedStyle(document.querySelector(#{"#{table} table".to_json})).minWidth") }
+spans = -> { js("Array.from(document.querySelectorAll(#{"#{table} tr[data-group-header] > td".to_json})).map((td) => td.colSpan).join(',')") }
+width = ->(selector) { js("Math.round(document.querySelector(#{selector.to_json}).getBoundingClientRect().width)") }
 
 # --- at rest ---
 
 expect("three models open the page, the other five columns undrawn") do
   columns.() == %w[atlas-4-flash meridian-2-5-flash kestrel-v4-turbo] && column_count.() == 3 && !shows.(heading.(3))
+end
+expect("the table hides the five other models' columns, each model's cells drawn once") do
+  js("Array.from(document.querySelectorAll(#{"#{table} th[hidden]".to_json})).map((th) => th.dataset.columnKey).join(',')") ==
+    "slot-3,slot-4,slot-5,slot-6,slot-7" && attr(table, "data-columns") == "" &&
+    js("document.querySelectorAll(#{"#{table} [#{data}-cell]".to_json}).length") == 8 * 21 && stored.("atlas-4-pro") == 21
+end
+expect("the table's floor is the label column and three model columns; each group row spans the four") do
+  floor.() == "928px" && spans.() == "4,4,4,4,4,4"
+end
+expect("the label column is the table's pinned start column, on the card's fill") do
+  attr("#{table} th[data-column-key='spec']", "data-pinned") == "start" && attr(cell.("provider", 0).sub("slot-0", "spec"), "data-pinned") == "start" &&
+    js("getComputedStyle(document.querySelector(#{cell.('provider', 0).sub('slot-0', 'spec').to_json})).backgroundColor") != blank &&
+    width.("#{table} th[data-column-key='spec']") == 220
+end
+expect("each score bar is sized by its own class, 56px beside its figure") do
+  js("Array.from(document.querySelectorAll(#{"#{table} td:not([hidden]) .astryx-component-progress-bar".to_json})).map((bar) => Math.round(bar.getBoundingClientRect().width)).join(',')") ==
+    ([ 56 ] * 9).join(",")
 end
 expect("the cells derive from the specs: compact counts, prices with their units, a blended price") do
   words.("context", 1) == "1.05M tokens" && words.("max-output", 0) == "65.54K tokens" &&
@@ -100,16 +123,22 @@ end
 
 # --- the groups ---
 
-overview = "#{table} tr[data-key='__group_Overview']"
-chevron = "#{overview} [#{data}-chevron]"
+overview = "#{table} tr[data-group-header][data-group='Overview']"
+chevron = "#{overview} [data-slot='astryx-component-table-group-toggle']"
+expect("the six groups are the table's header rows, in the original's order") do
+  js("Array.from(document.querySelectorAll(#{"#{table} tr[data-group-header]".to_json})).map((row) => row.dataset.group).join(',')") ==
+    "Overview,Pricing,Performance,Availability,Benchmarks,Limits" && attr(table, "data-grouped") == ""
+end
 click chevron
 expect("Overview's chevron folds its seven rows, named for what it does next") do
   soon.() { !shows.("#{table} tr[#{data}-row='provider']") && !shows.("#{table} tr[#{data}-row='open-weights']") } &&
-    attr(chevron, "aria-expanded") == "false" && attr(chevron, "aria-label") == "Expand group Overview" && shows.("#{table} tr[#{data}-row='input-price']")
+    attr(chevron, "aria-expanded") == "false" && attr(chevron, "aria-label") == "Expand group Overview" && shows.("#{table} tr[#{data}-row='input-price']") &&
+    attr(overview, "data-collapsed") == ""
 end
 click "#{overview} h3"
 expect("a press anywhere on the group's row unfolds it") do
-  soon.() { shows.("#{table} tr[#{data}-row='provider']") } && attr(chevron, "aria-expanded") == "true" && attr(chevron, "aria-label") == "Collapse group Overview"
+  soon.() { shows.("#{table} tr[#{data}-row='provider']") } && attr(chevron, "aria-expanded") == "true" && attr(chevron, "aria-label") == "Collapse group Overview" &&
+    attr(overview, "data-collapsed").nil?
 end
 expect("the group headings are h3, read as level 2 under the page's h1") do
   attr("#{overview} h3", "aria-level") == "2" && count("#{block} h1") == 1
@@ -117,10 +146,22 @@ end
 
 # --- Add model, and the marks it moves ---
 
+js(<<~JS)
+  (() => {
+    window.astryxTemplateTableComparisonHidden = []
+    document.querySelector(#{table.to_json}).addEventListener("community--astryx-component-table:columns-change",
+      (event) => window.astryxTemplateTableComparisonHidden.push(event.detail.hidden.join(",")))
+    return true
+  })()
+JS
 click add
 expect("Add model appends the first catalog model not shown, and the marks move to it") do
   soon.() { columns.() == %w[atlas-4-flash meridian-2-5-flash kestrel-v4-turbo atlas-4-pro] } && column_count.() == 4 &&
     words.("context", 3) == "2M tokens" && marked.("context") == %w[slot-3] && marked.("max-output") == %w[slot-3] && marked.("mmlu") == %w[slot-3]
+end
+expect("the table shows the fourth column: its floor, the group rows' span and columns-change follow") do
+  floor.() == "1164px" && spans.() == "5,5,5,5,5,5" &&
+    js("window.astryxTemplateTableComparisonHidden.join('|')") == "slot-4,slot-5,slot-6,slot-7"
 end
 expect("a model shown in another column is disabled in a list; the column's own is not") do
   attr(option.(0, 1), "aria-disabled") == "true" && attr(option.(0, 0), "aria-disabled").nil? && attr(option.(3, 0), "aria-disabled") == "true" &&
@@ -141,7 +182,7 @@ expect("choosing Meridian 2.5 Pro rewrites its column and moves every mark it wi
     words.("context", 0) == "2.1M tokens" && marked.("context") == %w[slot-0] && marked.("math") == %w[slot-0] && marked.("mmlu") == %w[slot-0] &&
     marked.("input-price") == %w[slot-1] && words.("provider", 0) == "Calder Labs"
 end
-expect("Atlas 4 Flash, swapped out, waits in the store and is free again in every list") do
+expect("Atlas 4 Flash, swapped out, waits in a hidden column and is free again in every list") do
   stored.("atlas-4-flash") == 21 && attr(option.(1, 0), "aria-disabled").nil? && attr(option.(2, 3), "aria-disabled") == "true"
 end
 
@@ -158,7 +199,7 @@ expect("pointing at a heading shows its clear control") { soon.() { clear_shows.
 click clear.(3)
 expect("the clear control drops the column, and the marks are worked out again") do
   soon.() { columns.() == %w[meridian-2-5-pro meridian-2-5-flash kestrel-v4-turbo] } && column_count.() == 3 && !shows.(heading.(3)) &&
-    marked.("max-output") == %w[slot-0] && stored.("atlas-4-pro") == 21
+    marked.("max-output") == %w[slot-0] && stored.("atlas-4-pro") == 21 && floor.() == "928px" && spans.() == "4,4,4,4,4,4"
 end
 hover heading.(0)
 click clear.(0)
@@ -202,8 +243,8 @@ end
 expect("the pinned column's edge casts its shadow once the models have scrolled") do
   soon.() { js("getComputedStyle(document.querySelector(#{spec.to_json}), '::after').opacity") == "1" }
 end
-expect("the group headings stay pinned beside their chevrons") do
-  left.("#{overview} .astryx-template-table-comparison-group-heading") - left.(table) == 24
+expect("the group headings stay pinned beside the table's chevrons") do
+  left.("#{overview} .astryx-template-table-comparison-group-heading") - left.(table) == 24 && left.(chevron) - left.(table) == 4
 end
 js("document.querySelector(#{table.to_json}).scrollLeft = 0")
 

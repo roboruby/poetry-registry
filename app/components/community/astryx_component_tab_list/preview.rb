@@ -40,6 +40,13 @@ module Community
                       list.tab(value: "advanced", label: "Advanced") ])
         end
       end
+
+      def controlled
+        render_component(value: "overview", controlled: true, label: "Project pages") do |list|
+          safe_join([ list.tab(value: "overview", label: "Overview"), list.tab(value: "activity", label: "Activity"),
+                      list.tab(value: "files", label: "Files") ])
+        end
+      end
     end
   end
 end

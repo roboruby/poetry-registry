@@ -432,3 +432,33 @@ live.call("toolbar-status", "", "")
 expect("cleared, the ghost selector's chevron comes back") do
   soon.call { glyphs.call("toolbar-status").empty? } && chevron.call("toolbar-status") == 1 && boxes.call("toolbar-status").zero?
 end
+
+# value_format: the trigger's text follows every choice made in the browser
+# (the server writes the first text, the controller the rest).
+reach.call("job-status")
+job = trigger.call("job-status")
+opt = ->(name, n) { "##{id.call(name)}-option-#{n}" }
+expect("value_format: the server draws the first name and a count of the rest") { display.call("job-status") == "Scheduled, +3" }
+expect("a format with a noun draws its count") { display.call("spaces") == "2 spaces selected" }
+click(job)
+expect("the list opens") { soon.call { open.call("job-status") } }
+click(opt.call("job-status", 0))
+expect("choosing the first row away reads the next first name and a count of the rest") do
+  soon.call { display.call("job-status") == "Dispatched, +2" }
+end
+click(opt.call("job-status", 1))
+click(opt.call("job-status", 2))
+expect("with one left, value_format_one: reads the name alone") { soon.call { display.call("job-status") == "Cancelled" } }
+click(opt.call("job-status", 3))
+expect("with none left the placeholder shows, the format is not used") { soon.call { display.call("job-status") == "Status" } }
+click(opt.call("job-status", 2))
+click(opt.call("job-status", 0))
+expect("choosing again reads the first chosen, not the list's first: Done, +1") { soon.call { display.call("job-status") == "Done, +1" } }
+expect("the change event still carries the values") { changes.call.last["value"] == %w[Done Scheduled] }
+press("Escape")
+reach.call("spaces")
+click(trigger.call("spaces"))
+click(opt.call("spaces", 0))
+expect("the count format follows a click: 1 spaces selected") { soon.call { display.call("spaces") == "1 spaces selected" } }
+press("Escape")
+shot("value-format")

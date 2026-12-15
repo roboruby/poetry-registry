@@ -225,10 +225,36 @@
   .astryx-component-selector[data-value-layout="inline"] [data-slot="astryx-component-selector-value-description"] {
     flex: 0 1 auto;
   }
-  :is([data-slot="astryx-component-selector-start"], [data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-chevron"], [data-slot="astryx-component-selector-search-icon"], [data-slot="astryx-component-selector-option-icon"], [data-slot="astryx-component-selector-status"]) svg {
+  /* A Lucide glyph is the slot's own child at 16px; markup a host puts
+     in an icon slot (a status dot, an avatar) keeps its own sizes. */
+  :is([data-slot="astryx-component-selector-start"], [data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-chevron"], [data-slot="astryx-component-selector-search-icon"], [data-slot="astryx-component-selector-option-icon"], [data-slot="astryx-component-selector-status"]) > svg {
     width: calc(var(--spacing) * 4);
     height: calc(var(--spacing) * 4);
     stroke-width: 1.5px;
+  }
+
+  /* The original's renderValue: an option's value_content: in the
+     trigger in place of its icon and label, on one line and clipped
+     with an ellipsis; the label hides while it shows. Markup in it (a
+     badge) sits on the line. */
+  [data-slot="astryx-component-selector-value-content"] {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :is([data-slot="astryx-component-selector-value-content"], [data-slot="astryx-component-selector-value-label"])[hidden] {
+    display: none;
+  }
+
+  /* The original's renderOption: a row's row_content: after its icon, in
+     place of the label, description and end content. */
+  [data-slot="astryx-component-selector-row-content"] {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
   }
 
   /* The chevron turns over while the list is open. */

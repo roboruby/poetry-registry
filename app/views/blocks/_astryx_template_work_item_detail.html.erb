@@ -163,45 +163,13 @@
     menu.with_item(variant: :destructive, data: { "#{key}_act": "delete", "#{key}_attachment": attachment[:id], "#{key}_title": attachment[:title] }) { safe_join([ icon.(:"trash-2", "sm"), "Delete" ]) }
   end
 
-  # The header's controls. Status and Assignee show an icon in the trigger
-  # and the rows: a dot in the status's colour, the person's initials.
-  status_options = statuses.map { { value: _1[:value], label: _1[:label], icon: :circle } }
-  assignee_options = assignees.map { { value: _1[:value], label: _1[:label], icon: :circle } }
-  priority_options = priorities.map { { value: _1[:value], label: _1[:label] } }
-  label_items = labels.map { { id: _1[:id], label: _1[:label] } }
-
-  # The rules that follow the data, in a nonce'd <style>: a status's dot
-  # colour, a person's initials, a priority's tint and a label's tint, each
-  # for the control's trigger and rows (a selector's own icon is an icon
-  # name, so the dot and the initials are drawn from these) and for the
-  # tokenizer's tokens. The tints are the original's badge and token hues:
-  # a fill, the text on it, and the text in dark.
-  nonce = begin
-    content_security_policy_nonce if respond_to?(:content_security_policy_nonce) && try(:request)
-  end
-  dot_colors = { neutral: "var(--muted-foreground)", accent: "var(--primary)", warning: "var(--warning-strong, var(--warning))", success: "var(--success-strong, var(--success))" }
-  hues = {
-    red: [ "#E3193B33", "#7B0210", "#FFB2B8" ], orange: [ "#F2790233", "#6B2203", "#FDB876" ], yellow: [ "#E2A40033", "#753F07", "#FBCE03" ],
-    green: [ "#24BB5E33", "#09441F", "#A5F690" ], blue: [ "#0171E333", "#042F97", "#AFD7FF" ], purple: [ "#7952FF33", "#3E0697", "#B3B0FE" ]
-  }
-  initials = ->(name) { name.split.map { _1[0] }.join }
-  selector = "community--astryx-component-selector"
-  field_rule = lambda do |field, value, css|
-    base = ".#{scope}[data-scope=\"#{id}\"] [data-#{key.dasherize}-field=\"#{field}\"]"
-    "#{base} :is([data-slot=\"astryx-component-selector-option\"][data-value=\"#{value}\"], .astryx-component-selector[data-#{selector}-value-value=\"#{value}\"]) { #{css} }"
-  end
-  rules = []
-  statuses.each { |status| rules << field_rule.("status", status[:value], "--#{scope}-dot: #{dot_colors[status[:dot]]};") }
-  assignees.each { |person| rules << field_rule.("assignee", person[:value], "--#{scope}-initials: \"#{initials.(person[:label])}\";") }
-  priorities.each do |priority|
-    fill, ink, dark = hues[priority[:hue]]
-    rules << field_rule.("priority", priority[:value], "--#{scope}-fill: #{fill}; --#{scope}-ink: #{ink}; --#{scope}-ink-dark: #{dark};") if fill
-  end
-  labels.each do |label|
-    fill, ink, dark = hues[label[:color]]
-    token = ".#{scope}[data-scope=\"#{id}\"] [data-#{key.dasherize}-field=\"labels\"] [data-slot=\"astryx-component-token\"][data-value=\"#{label[:id]}\"]"
-    rules << "#{token} { background-color: #{fill}; color: #{ink}; }" << ".dark #{token} { color: #{dark}; }"
-  end
+  # The header's controls. Status and Assignee show their mark in the rows
+  # and the trigger: the status's dot, the person's avatar. Priority's rows
+  # and value are its badge. A label's token is in the label's colour.
+  status_options = statuses.map { { value: _1[:value], label: _1[:label], icon: astryx_component_status_dot(variant: _1[:dot], label: _1[:label]) } }
+  assignee_options = assignees.map { { value: _1[:value], label: _1[:label], icon: astryx_component_avatar(name: _1[:label], size: :xsm, tooltip: false) } }
+  priority_options = priorities.map { { value: _1[:value], label: _1[:label], row_content: priority_badge.(_1), value_content: priority_badge.(_1) } }
+  label_items = labels.map { { id: _1[:id], label: _1[:label], color: _1[:color] } }
 
   controls = {
     "#{controller}-id-value": id,
@@ -221,7 +189,6 @@
     "turbo:morph-element->#{controller}#morphed"
   ].join(" ")
 %>
-<%= tag.style(rules.join("\n").html_safe, nonce: nonce) %>
 <%= tag.div(class: "#{scope} astryx-component-button astryx-component-icon astryx-component-badge astryx-component-card astryx-component-divider astryx-component-alert-dialog astryx-component-dropdown-menu astryx-component-aspect-ratio flex h-full w-full min-w-0 flex-col",
             data: { slot: scope, scope: id, details: "open", controller:, action: actions, **controls }) do %>
   <%= astryx_component_layout(height: :fill, content_width: 1260, default_has_dividers: true, class: "#{scope}-layout") do |layout| %>

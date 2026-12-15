@@ -34,12 +34,33 @@
 // aria-expanded and name follow, its row takes data-expanded, and
 // expansion-change carries the open keys.
 //
+// Grouping. A press on a group header row (or its chevron) folds or opens
+// its group: the chevron's aria-expanded and name follow, the header takes
+// data-collapsed, the group's rows are hidden or shown, and group-change
+// carries the folded keys. --group-by moves the rows under another
+// grouping's headers, in the current sort within each group.
+//
+// Filtering. --filter shows the rows whose keys it lists (every row for
+// "") and hides the rest; group headers count what they show and hide when
+// empty, the empty row shows when nothing is left, and filter-change
+// carries the keys shown. A row is hidden while it is filtered out or its
+// group is folded; its open panel goes with it. Select-all and its mixed
+// state count the rows shown.
+//
+// Columns. --hide-columns hides the columns whose keys it lists ("" shows
+// every one): their cells, then the widths, the floors and the pinned
+// offsets laid out again for the columns left, and every spanning cell's
+// colspan. columns-change carries the keys hidden.
+//
 // From outside, a button with commandfor the table's id sends a command:
 // --clear-selection, --select-all, --expand-all, --collapse-all, --sort
-// (the button's value: "key", "key:descending", or "" to clear) and
-// --resort (the rows in the current sort again, after a host changed a
-// sort value). A script sends the same as a "command" CustomEvent whose
-// detail is { command, value }.
+// (the button's value: "key", "key:descending", or "" to clear), --resort
+// (the rows in the current sort again, after a host changed a sort value;
+// it dispatches sort-change as a press does), --filter, --toggle-group
+// (value: the group's key), --expand-groups, --collapse-groups, --group-by
+// (value: the grouping's name) and --hide-columns. A list value is JSON
+// ('["a","b"]') or comma-separated. A script sends the same as a "command"
+// CustomEvent whose detail is { command, value } (value may be an array).
 //
 // Adapted from Astryx's Table (MIT, Copyright (c) 2026 Meta Platforms,
 // Inc.), https://github.com/meta/astryx: the scroll wrapper in
@@ -47,8 +68,10 @@
 // hooks/useScrollableArea.ts and its fades from hooks/scrollEdgeFade.ts,
 // the plugins plugins/sortable/useTableSortable.tsx,
 // useTableSortableState.tsx, plugins/selection/useTableSelection.tsx,
-// useTableSelectionState.tsx and plugins/rowExpansion/useTableRowExpansion.tsx
-// at v0.7.22.
+// useTableSelectionState.tsx, plugins/rowExpansion/useTableRowExpansion.tsx,
+// plugins/groupedRows/useTableGroupedRows.tsx,
+// plugins/stickyColumns/useTableStickyColumns.tsx, plugins/filtering and
+// columnUtils.ts at v0.7.22.
 import { Controller } from "@hotwired/stimulus"
 
 // A pixel of rounding is no overflow.
@@ -63,7 +86,8 @@ const NEXT_WORDS = { ascending: "ascending", descending: "descending", none: "cl
 // A sort value both sides read as a number.
 const NUMBER = /^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i
 // Controls in a heading that keep their own press.
-const OWN_PRESS = 'a, button, input, select, textarea, [role="button"], [role="checkbox"], [role="menuitem"]'
+const OWN_PRESS = 'a, button, input, select, textarea, [role="button"], [role="checkbox"], [role="menuitem"], [role="separator"]'
+const GROUP_TOGGLE = '[data-slot="astryx-component-table-group-toggle"]'
 
 export default class extends Controller {
   static values = {
@@ -149,6 +173,14 @@ export default class extends Controller {
       return
     }
 
+    const header = target.closest("tr[data-group-header]")
+    if (header && this.#owns(header)) {
+      const control = target.closest(OWN_PRESS)
+      if (control && header.contains(control) && !control.matches(GROUP_TOGGLE)) return
+      this.#toggleGroup(header.getAttribute("data-group") ?? "")
+      return
+    }
+
     const heading = target.closest("th[data-sort-key]")
     if (!heading || !this.#owns(heading) || event.defaultPrevented) return
     const control = target.closest(OWN_PRESS)
@@ -172,7 +204,13 @@ export default class extends Controller {
       case "--expand-all": this.#expandEvery(true); break
       case "--collapse-all": this.#expandEvery(false); break
       case "--sort": this.#sortFrom(String(value)); break
-      case "--resort": this.#sortRows(this.#sortState()); break
+      case "--resort": this.#resort(); break
+      case "--filter": this.#filter(value); break
+      case "--toggle-group": this.#toggleGroup(String(value)); break
+      case "--expand-groups": this.#foldEvery(false); break
+      case "--collapse-groups": this.#foldEvery(true); break
+      case "--group-by": this.#groupBy(String(value)); break
+      case "--hide-columns": this.#hideColumns(value); break
     }
   }
 
@@ -309,13 +347,51 @@ export default class extends Controller {
       }
       return a.order - b.order
     })
-    if (ordered.every((entry, place) => entry.row === rows[place])) return
+    const sequence = this.#sequence(ordered)
+    const current = [...body.children]
+    if (sequence.length === current.length && sequence.every((node, place) => node === current[place])) return
 
     const move = (node) => (typeof body.moveBefore === "function" ? body.moveBefore(node, null) : body.append(node))
-    for (const { row, panel } of ordered) {
-      move(row)
-      if (panel) move(panel)
+    for (const node of sequence) move(node)
+  }
+
+  /**
+   * The body's rows in their final order: each row with its panel; when
+   * grouped, under the current grouping's headers in their order, the
+   * other groupings' headers after them; the empty row last.
+   *
+   * @param {Array<{row: Element, panel: Element | null}>} ordered
+   * @returns {Element[]}
+   */
+  #sequence(ordered) {
+    const body = this.#table()?.tBodies[0]
+    const withPanels = (list) => list.flatMap(({ row, panel }) => (panel ? [row, panel] : [row]))
+    const others = [...(body?.children ?? [])].filter((node) => node.matches(`[data-slot="astryx-component-table-empty"]`))
+    if (!this.element.hasAttribute("data-grouped")) return [...withPanels(ordered), ...others]
+
+    const grouping = this.element.getAttribute("data-grouping") ?? ""
+    const headers = this.#groupHeaders()
+    const active = headers.filter((header) => header.getAttribute("data-grouping") === grouping)
+    const byGroup = new Map(active.map((header) => [header.getAttribute("data-group"), []]))
+    const loose = []
+    for (const entry of ordered) {
+      const bucket = byGroup.get(this.#groupOf(entry.row, grouping))
+      if (bucket) bucket.push(entry)
+      else loose.push(entry)
     }
+    return [
+      ...active.flatMap((header) => [header, ...withPanels(byGroup.get(header.getAttribute("data-group")))]),
+      ...withPanels(loose),
+      ...headers.filter((header) => header.getAttribute("data-grouping") !== grouping),
+      ...others
+    ]
+  }
+
+  /** --resort: the rows in the current sort again, and sort-change as a press sends it. */
+  #resort() {
+    const sort = this.#sortState()
+    this.#sortRows(sort)
+    if (this.element.hasAttribute(`data-${this.identifier}-sort-value`)) this.dispatch("sort-change", { detail: { sort } })
   }
 
   /** @returns {Map} each sort key's column key, from the first heading that sorts by it */
@@ -424,8 +500,7 @@ export default class extends Controller {
     if (!(box instanceof Element) || !this.#owns(box)) return
 
     if (box.hasAttribute(`${DATA}-select-all`)) {
-      const on = event.detail?.checked === true
-      for (const each of this.#boxes()) this.#check(each, on)
+      this.#setEvery(event.detail?.checked === true)
     } else if (!box.hasAttribute(`${DATA}-select`)) {
       return
     }
@@ -433,14 +508,30 @@ export default class extends Controller {
   }
 
   /**
-   * --select-all and --clear-selection: every row's box.
+   * --select-all: every row shown, as select-all's press; --clear-selection:
+   * every row's box, hidden rows too.
    *
    * @param {boolean} on
    */
   #selectEvery(on) {
     if (!this.element.hasAttribute("data-selection")) return
-    for (const box of this.#boxes()) this.#check(box, on)
+    if (on) this.#setEvery(true)
+    else for (const box of this.#boxes()) this.#check(box, false)
     this.#syncSelection(true)
+  }
+
+  /**
+   * Select-all's press, as the original's onSelectAll: on, every row shown
+   * is selected; off, every row shown is let go. A row a filter or a
+   * folded group hides keeps its state either way (--clear-selection
+   * empties the selection).
+   *
+   * @param {boolean} on
+   */
+  #setEvery(on) {
+    for (const box of this.#boxes()) {
+      if (!box.closest("tr")?.hidden) this.#check(box, on)
+    }
   }
 
   /**
@@ -453,6 +544,8 @@ export default class extends Controller {
   #syncSelection(announce) {
     const boxes = this.#boxes()
     const chosen = []
+    let shown = 0
+    let shownOn = 0
     for (const box of boxes) {
       const on = box.getAttribute("aria-checked") === "true"
       const row = box.closest("tr")
@@ -461,9 +554,13 @@ export default class extends Controller {
         this.#attribute(row, "aria-selected", on ? "true" : null)
       }
       if (on) chosen.push(box.getAttribute(`${DATA}-select`))
+      if (row?.hidden) continue
+      shown += 1
+      if (on) shownOn += 1
     }
+    // Select-all reads the rows shown; the count and the event every row.
     const all = this.#table()?.tHead?.querySelector(`[${DATA}-select-all]`)
-    this.#check(all, chosen.length === 0 ? false : chosen.length === boxes.length ? true : "indeterminate")
+    this.#check(all, shownOn === 0 ? false : shownOn === shown ? true : "indeterminate")
 
     const before = this.element.getAttribute("data-selected-count")
     this.#attribute(this.element, "data-selected-count", String(chosen.length))
@@ -515,7 +612,7 @@ export default class extends Controller {
     if (label) toggle.setAttribute("aria-label", label)
     const row = toggle.closest("tr")
     if (row) this.#attribute(row, "data-expanded", open ? "" : null)
-    if (panel) panel.hidden = !open
+    if (panel) panel.hidden = !open || row?.hidden === true
     if (announce) this.#announceExpansion(toggle.getAttribute(`${DATA}-toggle`), open)
   }
 
@@ -548,6 +645,286 @@ export default class extends Controller {
     this.dispatch("expansion-change", { detail: { expanded, key, open } })
   }
 
+  // -- grouping and filtering -------------------------------------------------------
+
+  /**
+   * Folds or opens a group of the current grouping, then shows it.
+   *
+   * @param {string} key - the group's key
+   * @param {boolean} [collapsed] - its new state; the other one when unset
+   */
+  #toggleGroup(key, collapsed) {
+    const header = this.#activeHeaders().find((each) => each.getAttribute("data-group") === key)
+    if (!header) return
+    const fold = collapsed ?? !header.hasAttribute("data-collapsed")
+    if (fold === header.hasAttribute("data-collapsed")) return
+    this.#fold(header, fold)
+    this.#applyVisibility()
+    this.#announceGroups(key, fold)
+  }
+
+  /**
+   * --expand-groups and --collapse-groups: every group of the current grouping.
+   *
+   * @param {boolean} collapsed
+   */
+  #foldEvery(collapsed) {
+    let changed = false
+    for (const header of this.#activeHeaders()) {
+      if (header.hasAttribute("data-collapsed") === collapsed) continue
+      this.#fold(header, collapsed)
+      changed = true
+    }
+    if (!changed) return
+    this.#applyVisibility()
+    this.#announceGroups(null, collapsed)
+  }
+
+  /**
+   * A header's state: data-collapsed, and its chevron's aria-expanded and name.
+   *
+   * @param {Element} header
+   * @param {boolean} collapsed
+   */
+  #fold(header, collapsed) {
+    this.#attribute(header, "data-collapsed", collapsed ? "" : null)
+    const toggle = header.querySelector(GROUP_TOGGLE)
+    if (!toggle) return
+    this.#attribute(toggle, "aria-expanded", String(!collapsed))
+    const label = toggle.getAttribute(collapsed ? "data-expand-label" : "data-collapse-label")
+    if (label) this.#attribute(toggle, "aria-label", label)
+  }
+
+  /**
+   * --group-by: the rows under another grouping's headers, in the current
+   * sort within each group.
+   *
+   * @param {string} name - the grouping
+   */
+  #groupBy(name) {
+    if (!this.element.hasAttribute("data-grouped") || name === this.element.getAttribute("data-grouping")) return
+    if (!this.#groupHeaders().some((header) => header.getAttribute("data-grouping") === name)) return
+    this.element.setAttribute("data-grouping", name)
+    for (const row of this.#rows()) this.#attribute(row, "data-group", this.#groupOf(row, name))
+    this.#sortRows(this.#sortState())
+    this.#applyVisibility()
+    this.#announceGroups(null, null)
+  }
+
+  /**
+   * group-change: the grouping, the group that changed (null for every
+   * group), its state, and the folded keys.
+   *
+   * @param {string | null} group
+   * @param {boolean | null} collapsed
+   */
+  #announceGroups(group, collapsed) {
+    const collapsedGroups = this.#activeHeaders()
+      .filter((header) => header.hasAttribute("data-collapsed"))
+      .map((header) => header.getAttribute("data-group"))
+    const grouping = this.element.getAttribute("data-grouping")
+    this.dispatch("group-change", { detail: { grouping, group, collapsed, collapsedGroups } })
+  }
+
+  /**
+   * --filter: shows the rows whose keys the value lists (every row for an
+   * empty value), hides the rest, and sends filter-change.
+   *
+   * @param {string | string[]} value
+   */
+  #filter(value) {
+    if (!this.element.hasAttribute("data-filterable")) return
+    const keys = this.#list(value)
+    const shown = keys == null ? null : new Set(keys)
+    for (const row of this.#rows()) {
+      const out = shown != null && !shown.has(row.getAttribute("data-key") ?? "")
+      this.#attribute(row, `${DATA}-filtered`, out ? "" : null)
+    }
+    this.#applyVisibility()
+    const kept = this.#rows().filter((row) => !row.hasAttribute(`${DATA}-filtered`)).map((row) => row.getAttribute("data-key"))
+    this.dispatch("filter-change", { detail: { shown: kept, count: kept.length } })
+  }
+
+  /**
+   * Shows what the filter and the folded groups leave: each row, its
+   * panel, each group header and its count, and the empty row; then the
+   * selection over the rows shown.
+   */
+  #applyVisibility() {
+    const grouped = this.element.hasAttribute("data-grouped")
+    if (!grouped && !this.element.hasAttribute("data-filterable")) return
+    const grouping = this.element.getAttribute("data-grouping") ?? ""
+    const headers = grouped ? this.#groupHeaders() : []
+    const folded = new Set(headers
+      .filter((header) => header.getAttribute("data-grouping") === grouping && header.hasAttribute("data-collapsed"))
+      .map((header) => header.getAttribute("data-group")))
+    const counts = new Map()
+    let left = 0
+    for (const row of this.#rows()) {
+      const filtered = row.hasAttribute(`${DATA}-filtered`)
+      const groups = grouped ? this.#groupsOf(row) : {}
+      if (!filtered) {
+        left += 1
+        for (const [name, group] of Object.entries(groups)) counts.set(`${name}\n${group}`, (counts.get(`${name}\n${group}`) ?? 0) + 1)
+      }
+      const hide = filtered || (grouped && folded.has(groups[grouping]))
+      if (row.hidden !== hide) row.hidden = hide
+      const panel = this.#panelOf(row)
+      if (panel && panel.hidden !== (hide || !row.hasAttribute("data-expanded"))) panel.hidden = !panel.hidden
+    }
+    for (const header of headers) {
+      const count = counts.get(`${header.getAttribute("data-grouping")}\n${header.getAttribute("data-group")}`) ?? 0
+      const hide = header.getAttribute("data-grouping") !== grouping || count === 0
+      if (header.hidden !== hide) header.hidden = hide
+      for (const number of header.querySelectorAll(`[${DATA}-group-count]`)) this.#text(number, String(count))
+    }
+    const empty = this.#table()?.tBodies[0]?.querySelector(':scope > tr[data-filter-empty]')
+    if (empty && empty.hidden !== left > 0) empty.hidden = left > 0
+    if (this.element.hasAttribute("data-selection")) this.#syncSelection(true)
+  }
+
+  /**
+   * A row's group in every grouping: its JSON with several, else its data-group.
+   *
+   * @param {Element} row
+   * @returns {Object<string, string>}
+   */
+  #groupsOf(row) {
+    const own = row.getAttribute(`${DATA}-groups`)
+    if (own) {
+      try {
+        return JSON.parse(own) ?? {}
+      } catch {
+        return {}
+      }
+    }
+    return { [this.element.getAttribute("data-grouping") ?? ""]: row.getAttribute("data-group") ?? "" }
+  }
+
+  /**
+   * @param {Element} row
+   * @param {string} grouping
+   * @returns {string} the row's group in a grouping
+   */
+  #groupOf(row, grouping) {
+    return this.#groupsOf(row)[grouping] ?? row.getAttribute("data-group") ?? ""
+  }
+
+  /** @returns {HTMLTableRowElement[]} every group header row, in order */
+  #groupHeaders() {
+    const body = this.#table()?.tBodies[0]
+    return body ? [...body.rows].filter((row) => row.hasAttribute("data-group-header")) : []
+  }
+
+  /** @returns {HTMLTableRowElement[]} the current grouping's header rows */
+  #activeHeaders() {
+    const grouping = this.element.getAttribute("data-grouping")
+    return this.#groupHeaders().filter((header) => header.getAttribute("data-grouping") === grouping)
+  }
+
+  /**
+   * A list a command carries: an array, JSON, or comma-separated words;
+   * null for an empty value.
+   *
+   * @param {unknown} value
+   * @returns {string[] | null}
+   */
+  #list(value) {
+    if (Array.isArray(value)) return value.map(String)
+    const text = String(value ?? "").trim()
+    if (text === "") return null
+    if (text.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(text)
+        if (Array.isArray(parsed)) return parsed.map(String)
+      } catch {
+        // Not JSON: read it as words.
+      }
+    }
+    return text.split(",").map((word) => word.trim()).filter(Boolean)
+  }
+
+  // -- columns ------------------------------------------------------------------------
+
+  /**
+   * --hide-columns: hides the columns the value lists and shows the rest,
+   * then lays the table out again and sends columns-change.
+   *
+   * @param {string | string[]} value
+   */
+  #hideColumns(value) {
+    if (!this.element.hasAttribute("data-columns")) return
+    const table = this.#table()
+    if (!table) return
+    const hidden = new Set(this.#list(value) ?? [])
+    let changed = false
+    for (const row of table.rows) {
+      for (const cell of row.cells) {
+        const key = cell.getAttribute("data-column-key")
+        if (key == null || cell.hidden === hidden.has(key)) continue
+        cell.hidden = hidden.has(key)
+        changed = true
+      }
+    }
+    if (!changed) return
+    this.#layout()
+    const keys = this.#headings().filter((heading) => heading.hidden).map((heading) => heading.getAttribute("data-column-key"))
+    this.dispatch("columns-change", { detail: { hidden: keys } })
+  }
+
+  /**
+   * The server's width rules again for the columns shown: each heading's
+   * width and floor, the table's floor, each pinned column's offset (the
+   * widths, at the floor, of the shown columns between it and its edge),
+   * written through the stylesheet's object model; and every spanning
+   * cell's colspan.
+   */
+  #layout() {
+    const table = this.#table()
+    if (!table) return
+    const headings = this.#headings()
+    const count = Math.max(1, headings.filter((heading) => !heading.hidden).length)
+    for (const cell of table.querySelectorAll(`:scope > :is(tbody, tfoot) > tr > [${DATA}-span]`)) {
+      if (cell.colSpan !== count) cell.colSpan = count
+    }
+
+    const specs = headings.map((heading) => {
+      const [type, value, floor] = (heading.getAttribute(`${DATA}-width`) ?? "flexible 1 60").split(" ")
+      return { heading, type, value: Number(value), floor: type === "pixel" ? Number(value) : Number(floor) }
+    })
+    const shown = specs.filter((spec) => !spec.heading.hidden)
+    const total = shown.filter((spec) => spec.type !== "pixel").reduce((sum, spec) => sum + spec.value, 0)
+    const pixels = shown.filter((spec) => spec.type === "pixel").reduce((sum, spec) => sum + spec.value, 0)
+    const room = total > 0 ? Math.max(0, ...shown.filter((spec) => spec.type !== "pixel").map((spec) => spec.floor * total / spec.value)) : 0
+    const number = (value) => String(Math.round(value * 10000) / 10000)
+    const rules = []
+    if (pixels + room > 0) rules.push(`TABLE { min-width: ${number(pixels + room)}px; }`)
+    specs.forEach((spec, index) => {
+      if (spec.heading.hidden) return
+      const pixel = spec.type === "pixel"
+      spec.atFloor = pixel ? spec.value : room * spec.value / total
+      const width = pixel ? `${number(spec.value)}px` : total > 0 ? `${number(spec.value / total * 100)}%` : null
+      rules.push(`TABLE > thead > tr > th:nth-child(${index + 1}) { ${width ? `width: ${width}; ` : ""}min-width: ${number(spec.floor)}px; }`)
+    })
+    for (const edge of ["start", "end"]) {
+      const pinned = specs.map((spec, index) => ({ spec, index })).filter(({ spec }) => spec.heading.getAttribute("data-pinned") === edge)
+      if (edge === "end") pinned.reverse()
+      let travelled = 0
+      for (const { spec, index } of pinned) {
+        if (spec.heading.hidden) continue
+        rules.push(`TABLE > :is(thead, tbody, tfoot) > tr > [data-pinned]:nth-child(${index + 1}) { inset-inline-${edge}: ${number(travelled)}px; }`)
+        travelled += spec.atFloor
+      }
+    }
+
+    const scope = this.element.getAttribute(`${DATA}-widths`)
+    const sheet = this.element.querySelector(":scope > style")?.sheet
+    if (!scope || !sheet) return
+    const prefix = `[${DATA}-widths="${scope}"] > [data-slot="table-container"] > table`
+    while (sheet.cssRules.length > 0) sheet.deleteRule(0)
+    for (const rule of rules) sheet.insertRule(rule.replaceAll("TABLE", prefix), sheet.cssRules.length)
+  }
+
   // -- the table -------------------------------------------------------------------
 
   /** @returns {HTMLTableElement | null} this region's table */
@@ -561,11 +938,12 @@ export default class extends Controller {
     return row ? [...row.cells] : []
   }
 
-  /** @returns {HTMLTableRowElement[]} the body's rows, panels and the empty row aside */
+  /** @returns {HTMLTableRowElement[]} the body's rows, panels, group headers and the empty row aside */
   #rows() {
     const body = this.#table()?.tBodies[0]
     if (!body) return []
-    return [...body.rows].filter((row) => row.getAttribute("data-slot") === "table-row" && !row.hasAttribute("data-expansion-panel"))
+    return [...body.rows].filter((row) => row.getAttribute("data-slot") === "table-row" &&
+      !row.hasAttribute("data-expansion-panel") && !row.hasAttribute("data-group-header"))
   }
 
   /**

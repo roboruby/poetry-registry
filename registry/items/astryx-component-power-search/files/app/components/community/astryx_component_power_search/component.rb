@@ -15,6 +15,10 @@ module Community
     # and aliases and adds "Field operator" rows, value matches
     # ("Title contains "foo"", "Status is Open") and, with
     # content_search_field_key:, a row searching that field for the text.
+    # A value typed with no field's name ("progress") lists the complete
+    # filters of each operator that sets is_value_only_match_allowed:
+    # ("Status is In Progress"), at most three per field and then a "More"
+    # row that opens the field's editor on the text.
     # Choosing a field opens the editor under the field: Field and Operator
     # selectors, the value's own editor, then Cancel and Apply (Delete too
     # when a token is edited). A click on a token edits it, its X removes
@@ -25,6 +29,13 @@ module Community
     # community--astryx-component-power-search:change with { filters,
     # changeType, index } and is said politely.
     #
+    # A page's script sets the filters after load by writing the control's
+    # data-community--astryx-component-power-search-value-value (the posted
+    # JSON) or with a button's command "--value"; the tokens and the hidden
+    # field follow and nothing is dispatched. It sets the result count with
+    # data-community--astryx-component-power-search-result-count-value or the
+    # command "--result-count"; the new words are said politely.
+    #
     # The label, description, marks and status are the astryx-component-field
     # item's; the tokens are astryx-component-token items; the editor is
     # Poetry's popover in the astryx-component-popover restyle around the
@@ -34,8 +45,9 @@ module Community
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/PowerSearch/ (PowerSearch.tsx,
     # PowerSearchEditPopover.tsx, PowerSearchValueEditor.tsx,
-    # usePowerSearchSource.ts, formatTokenValue.ts, relativeDateOptions.ts)
-    # at v0.7.22, the field surface from Tokenizer/Tokenizer.tsx.
+    # usePowerSearchSource.ts, valueOnlyMatches.ts, formatTokenValue.ts,
+    # relativeDateOptions.ts) at v0.7.22, the field surface from
+    # Tokenizer/Tokenizer.tsx.
     #
     # @example Issues filtered by status and title
     #   <%= astryx_component_power_search(
@@ -45,6 +57,17 @@ module Community
     #             { key: "is", i18n_key: "is", value: { type: "enum", values: [{ value: "open", label: "Open" }, { value: "closed", label: "Closed" }] } }] },
     #           { key: "title", label: "Title", operators: [{ key: "contains", i18n_key: "contains", value: { type: "string" } }] }] },
     #         filters: [{ field: "status", operator: "is", value: { type: "enum", value: "open" } }]) %>
+    #
+    # @example Value matches, and filters and a count set from the page
+    #   <%= astryx_component_power_search(
+    #         id: "jobs", name: "filters", result_count: 30,
+    #         config: { name: "Jobs", fields: [
+    #           { key: "status", label: "Status", operators: [
+    #             { key: "is", label: "is", is_value_only_match_allowed: true,
+    #               value: { type: "enum", values: [{ value: "open", label: "Open" }, { value: "done", label: "Done" }] } }] }] }) %>
+    #   <%= poetry_button(variant: :secondary, command: "--value", commandfor: "jobs",
+    #                     value: [{ field: "status", operator: "is", value: { type: "enum", value: "open" } }].to_json) { "Open jobs" } %>
+    #   <%= poetry_button(variant: :secondary, command: "--result-count", commandfor: "jobs", value: 4) { "Four results" } %>
     class Component < Poetry::Core::Component
       helper :astryx_component_power_search
 
@@ -86,7 +109,9 @@ module Community
         days_from_now: "%{count} days from now", week_ago: "%{count} week ago", weeks_ago: "%{count} weeks ago",
         week_from_now: "%{count} week from now", weeks_from_now: "%{count} weeks from now",
         month_ago: "%{count} month ago", months_ago: "%{count} months ago", month_from_now: "%{count} month from now",
-        months_from_now: "%{count} months from now"
+        months_from_now: "%{count} months from now",
+        value_only_text: "%{field} %{operator} \"%{value}\"", value_only_value: "%{field} %{operator} %{value}",
+        value_only_more: "More %{field} matching '%{text}'"
       }.freeze
 
       AGENT_RULES = [
@@ -95,7 +120,11 @@ module Community
         "filters: and the posted JSON share one shape: [{ field:, operator:, value: { type:, value: | unixSeconds: }, " \
         "isReadOnly: }]; parse params[name] with JSON.parse on the server.",
         "Listen for community--astryx-component-power-search:change (detail { filters, changeType, index }) to " \
-        "refresh results; pass result_count: so the field says how many matched.",
+        "refresh results; pass result_count: so the field says how many matched, and after a change in the " \
+        "browser write data-community--astryx-component-power-search-result-count-value on the control.",
+        "To set the filters from the page, write the posted JSON to " \
+        "data-community--astryx-component-power-search-value-value, or press a button with command: \"--value\" " \
+        "and commandfor: the id:; no change event follows.",
         "custom and nested value types are not supported: raise them as separate controls."
       ].freeze
 
@@ -133,6 +162,7 @@ module Community
         on :input do
           controller :"community--astryx-component-power-search" do
             target :input
+            action :command, on: :command
             action :typed, on: :input
             action :keydown, on: :keydown
             action :focused, on: :focus
@@ -198,7 +228,8 @@ module Community
       option :start_icon, :symbol, format: :"icon-name", doc: "An icon at the field's start, by its Lucide name."
       option :clear, :boolean, default: true, doc: "Shows a Clear all button at the field's end while a filter shows."
       option :result_count, ActiveModel::Type::Value.new,
-                            doc: "How many results the filters match: a number reads \"12 results\", a string shows as is."
+                            doc: "How many results the filters match: a number reads \"12 results\", a string shows as is. " \
+                                 "A page's script changes it with the control's result-count value or \"--result-count\"."
       option :max_search_results, :integer, default: 10, doc: "The most rows the list shows for a typed query."
       option :max_token_length, :integer, default: 40, doc: "The longest token text before its value is cut."
       option :size, :symbol, default: :md, doc: "The field's height: sm 28px, md 32px, lg 36px; the tokens follow."
@@ -241,7 +272,7 @@ module Community
       part "astryx-component-power-search-input", "The text input, role=combobox"
       part "astryx-component-power-search-end", "The end lane at the first row's end: the spinner, the result " \
                                                 "count, the end content, Clear all and the status glyph"
-      part "astryx-component-power-search-count", "The result count, said politely when it changes"
+      part "astryx-component-power-search-count", "The result count, said politely when it changes; hidden while there is none"
       part "astryx-component-power-search-end-content", "The host's end content"
       part "astryx-component-power-search-clear", "The Clear all button, shown while a token shows"
       part "astryx-component-power-search-status", "The status glyph (a button with the tooltip variant)"
@@ -269,7 +300,7 @@ module Community
                          :default_operator, keyword_init: true)
       # One operator of a field: its key, words, value type and that type's settings.
       # @api private
-      Operator = Struct.new(:key, :label, :type, :settings, keyword_init: true)
+      Operator = Struct.new(:key, :label, :type, :settings, :value_only, keyword_init: true)
       # One filter: its field, operator, value (the posted shape) and lock.
       # @api private
       Filter = Struct.new(:uid, :field, :operator, :value, :read_only, keyword_init: true)
@@ -325,7 +356,9 @@ module Community
               key: field.key, label: field.label, description: field.description, group: field.group,
               icon: field.icon, aliases: field.aliases, minQuery: field.min_query, valueMatch: field.value_match,
               defaultOperator: field.default_operator.key,
-              operators: field.operators.map { |op| { key: op.key, label: op.label, type: op.type, choices: choices(op) } }
+              operators: field.operators.map do |op|
+                { key: op.key, label: op.label, type: op.type, choices: choices(op), valueOnly: op.value_only }
+              end
             }
           end,
           contentField: content_field&.key
@@ -342,7 +375,7 @@ module Community
       # @api private
       def words
         %i[added removed all_removed editable_removed result results field_operator label_value item items date_range
-           empty].index_with { |key| say(key, **slots_for(key)) }
+           empty value_only_text value_only_value value_only_more].index_with { |key| say(key, **slots_for(key)) }
       end
 
       private
@@ -392,7 +425,8 @@ module Community
                                "is not supported (#{TYPES.join(", ")})"
         end
 
-        Operator.new(key: raw.fetch(:key).to_s, label: operator_label(raw), type:, settings: value)
+        Operator.new(key: raw.fetch(:key).to_s, label: operator_label(raw), type:, settings: value,
+                     value_only: raw[:is_value_only_match_allowed] == true)
       end
 
       def operator_label(raw)
@@ -636,11 +670,11 @@ module Community
         render(Community::AstryxComponentSpinner::Component.new(size: :sm))
       end
 
+      # The count, rendered while there is none too (hidden), so a page's
+      # script can give it one.
       def count_tag
         text = count_text
-        return if text.nil?
-
-        element_tag(:span, text, **element_attributes(:count))
+        element_tag(:span, text.to_s, **element_attributes(:count, text.nil? ? { "hidden" => true } : {}))
       end
 
       def count_text
@@ -698,15 +732,18 @@ module Community
 
       # --- what the browser copies ---
 
-      # The token, the list row, each row icon and every editor control,
-      # each in a <template>: a field's Field selector, a field and
-      # operator's Operator selector and empty value editor, and each
-      # filter's value editor as it was loaded.
+      # The tokens, the list row, each row icon and every editor control,
+      # each in a <template>: a token as a person can change it and one
+      # locked (a read-only filter's, or any in an inert field), a field's
+      # Field selector, a field and operator's Operator selector and empty
+      # value editor, and each filter's value editor as it was loaded. An
+      # inert field has the locked token alone, for a page's script.
       def templates
-        return if inert?
+        locked = template(:token, "locked", token_tag(title: "%{title}", text: "%{value}", whole: "%{label}", uid: "", live: false))
+        return element_tag(:span, locked, **element_attributes(:templates, { "hidden" => true })) if inert?
 
         list = [ template(:token, "", token_tag(title: "%{title}", text: "%{value}", whole: "%{label}", uid: "", live: true)),
-                 template(:row, "", row_content), *icon_templates ]
+                 locked, template(:row, "", row_content), *icon_templates ]
         fields.each do |field|
           list << template(:field, field.key, field_selector(field))
           field.operators.each do |op|
@@ -884,6 +921,8 @@ module Community
         when :result, :results, :item, :items then { count: "%{count}" }
         when :field_operator then { field: "%{field}", operator: "%{operator}" }
         when :label_value then { label: "%{label}", value: "%{value}" }
+        when :value_only_text, :value_only_value then { field: "%{field}", operator: "%{operator}", value: "%{value}" }
+        when :value_only_more then { field: "%{field}", text: "%{text}" }
         else {}
         end
       end

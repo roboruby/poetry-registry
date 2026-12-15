@@ -1,12 +1,12 @@
 // The technical documentation block's browser work, nothing the server
-// owns. On connect it marks the block ready, which shows Copy prompt and
-// each code block's copy button: they need script, so a page without it
-// shows no button that does nothing. Copy prompt puts the prompt on the
+// owns. On connect it marks the block ready, which shows Copy prompt: it
+// needs script, so a page without it shows no button that does nothing. Copy prompt puts the prompt on the
 // clipboard. The rows of the prompt's menu stamp their demo toasts from
 // the block's templates, one of each kind at a time, so a second press
 // replaces the first. A Turbo morph puts the server's markup back, so the
-// mark is written again after one. The outline and the code blocks are
-// their own components' work.
+// mark is written again after one. The outline and the code blocks (Copy
+// included, through the code block restyle's own controller) are their own
+// components' work.
 //
 // Adapted from Astryx's template-documentation-technical (MIT, Copyright
 // (c) 2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the

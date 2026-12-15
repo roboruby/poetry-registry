@@ -159,3 +159,11 @@ hover card.("seats")
 wait 0.4
 expect("a disabled card paints no hover") { style.(card.("seats"), "--astryx-component-selectable-card-overlay") == "transparent" }
 note("hover media", hovering)
+
+# At padding 0 the content fills the card: its height is the card's.
+expect("a card at no padding has its content fill the card's height") do
+  soon.call do
+    js(%(((c, k) => Math.abs(c.getBoundingClientRect().height - k.getBoundingClientRect().height) <= 2 && k.getBoundingClientRect().height > 100)(document.querySelector(#{card.("bleed").to_json}), document.querySelector(#{(card.("bleed") + " [data-slot='card-content']").to_json})))) == true
+  end
+end
+shot("selectable-card-bleed")

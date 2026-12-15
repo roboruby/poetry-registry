@@ -27,6 +27,17 @@ module Community
     # be chosen. The switch is a container query written from the step
     # count, so the server's page is already in its narrow form.
     #
+    # A script changes a step after load by writing on its <li>
+    # data-astryx-component-stepper-status (accent, success, warning,
+    # error; removed for none), -indicator (auto, number, none, custom or a
+    # glyph declared with stepper.glyph(name)) and -disabled, as the
+    # original re-renders a Step with new props. The controller re-paints
+    # that step (its glyph, the words a screen reader hears, its button's
+    # name, its summary entry) from the glyphs and words the server
+    # rendered once in the stepper's <template>, and dispatches nothing. A
+    # button's command "--status" or "--indicator" (its value "2 error")
+    # writes the same attributes.
+    #
     # Adapted from Astryx's Stepper and Step (MIT, Copyright (c) 2026 Meta
     # Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/Stepper/Stepper.tsx, Step.tsx, StepperContext.ts and
@@ -46,6 +57,13 @@ module Community
     #     <% end %>
     #     <% stepper.step(label: "Payment", status: :error, description: "Card declined") %>
     #   <% end %>
+    # @example A step a script marks busy, then in error
+    #   <%= astryx_component_stepper(active_step: 1, id: "checkout-steps") do |stepper| %>
+    #     <% stepper.glyph(:busy, icon: :"loader-circle") %>
+    #     <% %w[Cart Shipping Payment].each { stepper.step(label: it) } %>
+    #   <% end %>
+    #   <%= poetry_button(command: "--status", commandfor: "checkout-steps", value: "1 error") { "Reject shipping" } %>
+    #   <%# A script: step.setAttribute("data-astryx-component-stepper-indicator", "busy") %>
     class Component < Poetry::Core::Component
       helper :astryx_component_stepper
 
@@ -58,6 +76,13 @@ module Community
       INDICATORS = %i[auto number none].freeze
       # The status glyphs of the original's icon registry, as Lucide names.
       STATUS_GLYPHS = { success: :"circle-check", warning: :"triangle-alert", error: :"circle-x" }.freeze
+      # A glyph's name, which a script writes as a step's indicator; never
+      # one of the presets.
+      GLYPH_NAME = /\A[a-z][a-z0-9_-]*\z/
+      RESERVED_GLYPHS = %w[auto number none custom].freeze
+      # The attributes a script writes on a step's <li> to change it.
+      SEAM = { status: "data-astryx-component-stepper-status", indicator: "data-astryx-component-stepper-indicator",
+               disabled: "data-astryx-component-stepper-disabled" }.freeze
       # The width a step needs to keep its label, as the original's default.
       MINIMUM_STEP_WIDTH = 112
       # The original's English for each string, the default of its lookup.
@@ -74,7 +99,9 @@ module Community
         "clickable: true makes each step a button that dispatches community--astryx-component-stepper:step-click " \
         "with { index } and moves there unless a listener cancels it; href: on a step makes it a link.",
         "status: colours a step's indicator (accent, success, warning, error); it never colours the track.",
-        "Keep labels short; a horizontal stepper narrower than minimum_step_width: a step shows a summary row instead."
+        "Keep labels short; a horizontal stepper narrower than minimum_step_width: a step shows a summary row instead.",
+        "To change a step after load, write data-astryx-component-stepper-status, -indicator or -disabled on its <li>; " \
+        "never copy or rewrite the stepper's inner markup. Declare a glyph a script will switch to with stepper.glyph(name)."
       ].freeze
 
       requires_content "the steps: stepper.step(label:) for each"
@@ -123,7 +150,10 @@ module Community
              "data-layout" => { condition: "always", values: %w[separated-x separated-y track-x track-y] },
              "data-status" => "set with status:",
              "data-disabled" => "set when the step is disabled",
-             "data-fill" => "leaving or arriving while a one-step advance grows the fill"
+             "data-fill" => "leaving or arriving while a one-step advance grows the fill",
+             SEAM[:status] => "the status a script asks for (accent, success, warning, error); absent for none",
+             SEAM[:indicator] => "the indicator a script asks for (number, none, custom or a declared glyph); absent for auto",
+             SEAM[:disabled] => "present while a script (or disabled:) asks for the step disabled"
            }
       part "astryx-component-stepper-bar", "A separated step's 4px bar segment"
       part "astryx-component-stepper-connector", "An on-track step's line segment before, after or beside its content"
@@ -147,6 +177,9 @@ module Community
       part "astryx-component-stepper-summary", "The narrow form's row under the track"
       part "astryx-component-stepper-summary-body", "The summary's centred column, hidden from assistive technology"
       part "astryx-component-stepper-summary-entry", "One step's summary; only the current one shows"
+      part "astryx-component-stepper-parts",
+           "The <template> of glyphs and words the controller re-paints a step from: the check, number, ring and " \
+           "status glyphs, the status words, the button names' formats and the glyphs declared with stepper.glyph"
 
       # Runs the block that declares the steps, and raises without one.
       # @api private
@@ -159,7 +192,7 @@ module Community
       # The frame: the narrow form's <style> block, the list, the summary.
       # @api private
       def call
-        element_tag(:div, safe_join([ collapse_style, list, summary ].compact), **root_attributes)
+        element_tag(:div, safe_join([ collapse_style, list, summary, parts ].compact), **root_attributes)
       end
 
       # The root's layout, and the narrow width its <style> block names.
@@ -192,6 +225,26 @@ module Community
         nil
       end
 
+      # Declares a glyph a script may make a step's indicator by writing its
+      # name as the step's data-astryx-component-stepper-indicator: a Lucide
+      # icon by icon:, or the markup the block returns (a small spinner for
+      # a step being checked). It is rendered once, in the stepper's
+      # <template>.
+      # @return [nil]
+      def glyph(name, icon: nil, &block)
+        key = name.to_s
+        unless key.match?(GLYPH_NAME) && !RESERVED_GLYPHS.include?(key)
+          raise ArgumentError, "astryx_component_stepper glyph name must be a lowercase word other than #{RESERVED_GLYPHS.join(", ")}, " \
+                               "not #{name.inspect}"
+        end
+
+        markup = icon.present? ? render(Poetry::Ui::Icon::Component.new(name: icon)) : (helpers.capture(&block) if block)
+        raise ArgumentError, "astryx_component_stepper glyph #{key} needs icon: or a block" if markup.blank?
+
+        glyphs[key] = markup
+        nil
+      end
+
       # One declared step.
       Step = Data.define(:position, :index, :label, :description, :status, :indicator, :glyph, :disabled, :optional,
                          :href, :end_content, :density, :content)
@@ -199,6 +252,8 @@ module Community
       private
 
       def steps = @steps ||= []
+
+      def glyphs = @glyphs ||= {}
 
       def horizontal? = orientation == :horizontal
       def on_track? = indicator_position == :on_track
@@ -250,7 +305,18 @@ module Community
         attrs["data-status"] = step.status.to_s if step.status
         attrs["data-disabled"] = "" if step.disabled
         attrs["aria-current"] = "step" if progress == "in-progress"
+        attrs.merge!(seam_attributes(step))
         element_tag(:li, safe_join(step_parts(step, progress).compact), **element_attributes(:step, attrs))
+      end
+
+      # What the server drew, in the attributes a script writes to change
+      # it: each is absent at its default.
+      def seam_attributes(step)
+        attrs = {}
+        attrs[SEAM[:status]] = step.status.to_s if step.status
+        attrs[SEAM[:indicator]] = step.indicator unless step.indicator == "auto"
+        attrs[SEAM[:disabled]] = "" if step.disabled
+        attrs
       end
 
       def step_parts(step, progress)
@@ -403,18 +469,21 @@ module Community
       # word and, when disabled, "unavailable".
       def compact_name(step, progress)
         parts = [ element_tag(:span, step.label), status_text(step, progress) ]
-        parts << element_tag(:span, say(:unavailable)) if step.disabled
+        parts << unavailable_word if step.disabled
         element_tag(:span, safe_join(parts, " "), **element_attributes(:name))
       end
+
+      def unavailable_word = element_tag(:span, say(:unavailable), "data-astryx-component-stepper-word" => "unavailable")
 
       # The indicator, holding every form the step can take so a move in
       # the browser only rewrites its progress: the number, the check and
       # the ring for :auto (a status glyph in place of the first two), the
-      # number for :number, the host's glyph for a custom one.
+      # number for :number, the host's glyph for a custom one. :none keeps
+      # an empty, hidden box, which a script's later indicator fills.
       def indicator(step, progress)
-        return if step.indicator == "none"
-
         attrs = state_attributes(step, progress).merge("aria-hidden" => "true", "data-indicator" => step.indicator)
+        return element_tag(:span, "", **element_attributes(:indicator, attrs.merge("hidden" => true))) if step.indicator == "none"
+
         forms = case step.indicator
         when "custom" then step.glyph
         when "number" then number_form(step)
@@ -424,10 +493,11 @@ module Community
       end
 
       def auto_forms(step)
-        glyph = STATUS_GLYPHS[step.status]
-        first = glyph ? [ form("status", render(Poetry::Ui::Icon::Component.new(name: glyph))) ] : [ form("check", check_glyph), number_form(step) ]
+        first = step.status && STATUS_GLYPHS.key?(step.status) ? [ status_form(step.status) ] : [ form("check", check_glyph), number_form(step) ]
         [ *first, form("current", current_glyph) ]
       end
+
+      def status_form(status) = form("status", render(Poetry::Ui::Icon::Component.new(name: STATUS_GLYPHS.fetch(status))))
 
       def form(name, glyph) = element_tag(:span, glyph, "data-form" => name)
 
@@ -449,6 +519,29 @@ module Community
                                       element_tag(:circle, "", cx: 8, cy: 8, r: 4, fill: "currentColor")
                                     ]), width: 16, height: 16, viewBox: "0 0 16 16", fill: "none")
       end
+
+      # What the controller re-paints a step from when a script changes it,
+      # rendered once: every indicator form (the number left empty, the
+      # controller writes the step's), the status words, the formats of a
+      # button's name, the word a disabled narrow step adds, and the
+      # declared glyphs. Each entry's children are what is copied.
+      def parts
+        entries = [
+          part_entry("check", form("check", check_glyph)),
+          part_entry("number", element_tag(:span, "", "data-form" => "number")),
+          part_entry("current", form("current", current_glyph)),
+          *STATUS_GLYPHS.keys.map { part_entry(it.to_s, status_form(it)) },
+          *%i[completed warning error].map { part_entry("word-#{it}", say(it)) },
+          part_entry("go-to-step", say(:go_to_step, step_number: "%{step_number}", label: "%{label}")),
+          part_entry("go-to-step-with-status",
+                     say(:go_to_step_with_status, step_number: "%{step_number}", label: "%{label}", status: "%{status}")),
+          part_entry("unavailable", safe_join([ " ", unavailable_word ])),
+          *glyphs.map { |name, markup| element_tag(:span, markup, "data-astryx-component-stepper-glyph" => name) }
+        ]
+        element_tag(:template, safe_join(entries), **element_attributes(:parts))
+      end
+
+      def part_entry(name, content) = element_tag(:span, content, "data-astryx-component-stepper-part" => name)
 
       # The narrow form's row: the current step's summary, between Previous
       # and Next when steps can be chosen.

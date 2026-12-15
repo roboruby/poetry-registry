@@ -18,7 +18,8 @@ docs: >-
   astryx_component_progress_bar(value: 60, label: "Progress") renders
   Poetry's progress (role=progressbar named by label:, with its value in
   aria) in the original's look, in a column 4px apart, full width and at
-  least 48px wide (give it a width with a class on the helper). label: shows
+  least 48px wide. A width class on the helper (class: "w-40", "w-[200px]",
+  "max-w-xs") sizes the column and wins over the full width. label: shows
   above the track in 14px medium; label_hidden: true keeps it as the name
   only. value_label: true shows the value at the row's end in the muted
   colour, the rounded percent by default; value_format: "%{value} of %{max}"
@@ -62,8 +63,13 @@ css: |
     --astryx-component-progress-bar-disabled-text: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
     position: relative;
     box-sizing: border-box;
-    width: 100%;
     min-width: 48px;
+  }
+  /* The column's own width is the one rule a host's class overrides
+     (w-40, w-[200px], max-w-*): it sits in the base layer, below every
+     utility. */
+  @layer base {
+    .astryx-component-progress-bar { width: 100%; }
   }
   .astryx-component-progress-bar[data-variant="success"] { --astryx-component-progress-bar-fill: var(--success-strong, var(--success)); }
   .astryx-component-progress-bar[data-variant="warning"] { --astryx-component-progress-bar-fill: var(--warning-strong, var(--warning)); }

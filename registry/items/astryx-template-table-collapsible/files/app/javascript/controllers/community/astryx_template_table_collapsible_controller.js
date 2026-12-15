@@ -1,38 +1,26 @@
-// The connected-accounts page's browser work: sorting each table by a
-// heading, opening a row's detail panel, Expand all and Collapse all, and
-// the time range. The server draws every group open, every row closed and
-// every change figure once per range (data-astryx-template-table-collapsible-when-range),
-// hiding those of the other ranges; the controller shows the chosen
-// range's, sends each detail chart its window, and sorts a table again
-// when its order follows the change.
-//
-// Sorting is the original's sortable plugin: a press on a heading's label
-// or its Sort button cycles that column ascending, descending and back to
-// the rows' own order, ties kept in that order. The table's state is
-// data-astryx-template-table-collapsible-sort-key and -sort-direction on
-// the element naming the table; each heading's sort row carries
-// data-direction, its cell aria-sort, and its hidden description what the
-// next press does. The rows carry their sort values as JSON
-// (data-astryx-template-table-collapsible-row), and a row's detail panel
-// moves with it.
+// The connected-accounts page's browser work: Expand all and Collapse
+// all, the time range, and the detail charts. Each table sorts and opens
+// its rows on its own. The server draws every group open, every row
+// closed and every change figure once per range
+// (data-astryx-template-table-collapsible-when-range), hiding those of the
+// other ranges; the controller shows the chosen range's, writes each
+// Change cell's sort value for it and sends every table --resort, and
+// sends each detail chart its window.
 //
 // Adapted from Astryx's template-table-collapsible (MIT, Copyright (c)
 // 2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
-// template's page.jsx as @astryxdesign/cli 0.7.23 ships it, with
-// packages/core/src/Table/plugins/sortable/useTableSortable.tsx,
-// useTableSortableState.tsx and plugins/rowExpansion/useTableRowExpansion.tsx
-// at v0.7.22.
+// template's page.jsx as @astryxdesign/cli 0.7.23 ships it, over
+// packages/core/src at v0.7.22.
 import { Controller } from "@hotwired/stimulus"
 
 const DATA = "data-astryx-template-table-collapsible"
 const TICK = `${DATA}-tick`
 const LIVE = "poetry--charts--live"
 const STATE = "poetry--core--state"
+const TABLE = '[data-slot="astryx-component-table"]'
+const TOGGLE = "[data-astryx-component-table-toggle]"
 // The least room, in pixels, between two date labels the axis keeps.
 const MIN_TICK_GAP = 5
-// Each direction's next, the original's cycle with the unsorted state.
-const SORT_NEXT = { none: "ascending", ascending: "descending", descending: "none" }
-const SORT_WORD = { ascending: "sortAscending", descending: "sortDescending", none: "sortClear" }
 const WHOLE_CURRENCY = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
 
 export default class extends Controller {
@@ -59,120 +47,7 @@ export default class extends Controller {
     this.#observer = null
   }
 
-  // -- sorting ------------------------------------------------------------------
-
-  /**
-   * A press on a sortable heading's sort row (its label or its Sort
-   * button): the column's next direction, then the rows in that order.
-   *
-   * @param {Event} event
-   */
-  sort(event) {
-    const control = event.target.closest(`[${DATA}-sort]`)
-    const table = control?.closest(`[${DATA}-table]`)
-    if (!table) return
-
-    const key = control.getAttribute(`${DATA}-sort`)
-    const current = table.getAttribute(`${DATA}-sort-key`) === key ? table.getAttribute(`${DATA}-sort-direction`) : null
-    const next = SORT_NEXT[current ?? "none"]
-    if (next === "none") {
-      table.removeAttribute(`${DATA}-sort-key`)
-      table.removeAttribute(`${DATA}-sort-direction`)
-    } else {
-      table.setAttribute(`${DATA}-sort-key`, key)
-      table.setAttribute(`${DATA}-sort-direction`, next)
-    }
-    this.#sortRows(table)
-    this.#sortHeadings(table)
-  }
-
-  /**
-   * Puts a table's rows in its sort's order, each detail panel after its
-   * row; with no sort, in their own order. Moves nothing when the order
-   * holds.
-   *
-   * @param {Element} table - the element naming the table
-   */
-  #sortRows(table) {
-    const body = table.querySelector("tbody")
-    if (!body) return
-
-    const key = table.getAttribute(`${DATA}-sort-key`)
-    const sign = table.getAttribute(`${DATA}-sort-direction`) === "descending" ? -1 : 1
-    const rows = [...body.querySelectorAll(`:scope > tr[${DATA}-row]`)]
-    const entries = rows.map((row) => ({
-      row,
-      panel: row.nextElementSibling?.hasAttribute(`${DATA}-panel`) ? row.nextElementSibling : null,
-      values: JSON.parse(row.getAttribute(`${DATA}-row`))
-    }))
-    const ordered = [...entries].sort((a, b) => {
-      const order = key ? this.#sortCompare(a.values, b.values, key) * sign : 0
-      return order || a.values.index - b.values.index
-    })
-    if (ordered.every((entry, index) => entry.row === rows[index])) return
-
-    for (const { row, panel } of ordered) {
-      body.append(row)
-      if (panel) body.append(panel)
-    }
-  }
-
-  /**
-   * The original's comparators: text by the locale's order, figures by
-   * size, and the change by its percent over the chosen range.
-   *
-   * @param {Object} a - one row's sort values
-   * @param {Object} b - the other's
-   * @param {string} key - the sort key
-   * @returns {number}
-   */
-  #sortCompare(a, b, key) {
-    const left = key === "change" ? a.change?.[this.rangeValue] : a[key]
-    const right = key === "change" ? b.change?.[this.rangeValue] : b[key]
-    if (typeof left === "string" && typeof right === "string") return left.localeCompare(right)
-    return (Number(left) || 0) - (Number(right) || 0)
-  }
-
-  /**
-   * Shows a table's sort on its headings: the direction on each sort row
-   * (its glyph), aria-sort on the sorted cell, and on every button the
-   * words of what its next press does.
-   *
-   * @param {Element} table - the element naming the table
-   */
-  #sortHeadings(table) {
-    const key = table.getAttribute(`${DATA}-sort-key`)
-    const direction = table.getAttribute(`${DATA}-sort-direction`)
-    for (const control of table.querySelectorAll(`[${DATA}-sort]`)) {
-      const own = key != null && control.getAttribute(`${DATA}-sort`) === key ? direction : null
-      if (own) control.setAttribute("data-direction", own)
-      else control.removeAttribute("data-direction")
-
-      const cell = control.closest("th")
-      if (own) cell?.setAttribute("aria-sort", own)
-      else cell?.removeAttribute("aria-sort")
-
-      const next = control.querySelector("[id][hidden]")
-      const words = this.wordsValue[SORT_WORD[SORT_NEXT[own ?? "none"]]]
-      if (next && words && next.textContent !== words) next.textContent = words
-    }
-  }
-
-  // -- rows and groups ------------------------------------------------------------
-
-  /**
-   * A row's toggle: opens or closes its detail panel.
-   *
-   * @param {Event} event
-   */
-  toggle(event) {
-    const button = event.target.closest(`[${DATA}-toggle]`)
-    const row = button?.closest("tr")
-    if (!row) return
-
-    this.#expand(row, button.getAttribute("aria-expanded") !== "true")
-    this.#label()
-  }
+  // -- groups, rows and Expand all ---------------------------------------------------
 
   /**
    * Expand all opens every group and every row; once everything is open
@@ -186,40 +61,22 @@ export default class extends Controller {
       if (open) state?.open()
       else state?.close()
     }
-    for (const row of this.element.querySelectorAll(`tr[${DATA}-row]`)) this.#expand(row, open)
+    for (const table of this.#tables()) this.#command(table, open ? "--expand-all" : "--collapse-all")
     this.#label()
   }
 
   /**
-   * A group opened or closed (Poetry's poetry:state-change): Expand all
-   * reads again.
+   * A group opened or closed (Poetry's poetry:state-change), or a row
+   * (the table's expansion-change): Expand all reads again.
    */
   changed() {
     this.#label()
   }
 
-  /**
-   * Opens or closes a row's detail panel: the panel takes the row's rule,
-   * and the toggle says what its next press does.
-   *
-   * @param {Element} row
-   * @param {boolean} open
-   */
-  #expand(row, open) {
-    const button = row.querySelector(`[${DATA}-toggle]`)
-    const panel = row.nextElementSibling?.hasAttribute(`${DATA}-panel`) ? row.nextElementSibling : null
-    if (!button || !panel || (button.getAttribute("aria-expanded") === "true") === open) return
-
-    button.setAttribute("aria-expanded", String(open))
-    button.setAttribute("aria-label", this.wordsValue[open ? "collapseRow" : "expandRow"])
-    row.toggleAttribute(`${DATA}-expanded`, open)
-    panel.toggleAttribute("hidden", !open)
-  }
-
   /** @returns {boolean} whether every group and every row is open */
   #everything() {
     const groups = [...this.element.querySelectorAll(`[${DATA}-group] [data-slot="collapsible"]`)]
-    const toggles = [...this.element.querySelectorAll(`[${DATA}-toggle]`)]
+    const toggles = [...this.element.querySelectorAll(`${TABLE} ${TOGGLE}`)]
     return groups.every((group) => group.hasAttribute("data-open")) &&
       toggles.every((toggle) => toggle.getAttribute("aria-expanded") === "true")
   }
@@ -236,7 +93,8 @@ export default class extends Controller {
 
   /**
    * The range's segmented control chose a value: every change figure and
-   * chart shows it, and a table sorted by its change sorts again.
+   * chart shows it, each Change cell sorts by it, and every table sorts
+   * again (a table sorted by its change moves; the others stay).
    *
    * @param {CustomEvent} event - poetry:toggle-group:change
    */
@@ -251,7 +109,29 @@ export default class extends Controller {
       if (piece.hasAttribute("hidden") !== hidden) piece.toggleAttribute("hidden", hidden)
     }
     for (const plot of this.element.querySelectorAll(`[${DATA}-plot]`)) this.#plot(plot)
-    for (const table of this.element.querySelectorAll(`[${DATA}-table][${DATA}-sort-key="change"]`)) this.#sortRows(table)
+    for (const table of this.#tables()) {
+      for (const row of table.querySelectorAll(`tbody > tr[${DATA}-changes]`)) this.#change(row, value)
+      this.#command(table, "--resort")
+    }
+  }
+
+  /**
+   * Writes a row's change over the range into its Change cell's sort value.
+   *
+   * @param {Element} row
+   * @param {string} range
+   */
+  #change(row, range) {
+    let change
+    try {
+      change = JSON.parse(row.getAttribute(`${DATA}-changes`))?.[range]
+    } catch {
+      return
+    }
+    const cell = [...row.cells].find((each) => each.getAttribute("data-column-key") === "change")
+    if (!cell || typeof change !== "number") return
+    const sortValue = String(change)
+    if (cell.getAttribute("data-sort-value") !== sortValue) cell.setAttribute("data-sort-value", sortValue)
   }
 
   // -- the detail charts ---------------------------------------------------------------
@@ -383,5 +263,22 @@ export default class extends Controller {
       const live = frame && this.application.getControllerForElementAndIdentifier(frame, LIVE)
       live?.relayout({ width, height })
     }
+  }
+
+  // -- helpers -------------------------------------------------------------------
+
+  /** @returns {Element[]} each group's table root */
+  #tables() {
+    return [...this.element.querySelectorAll(`[${DATA}-table] ${TABLE}`)]
+  }
+
+  /**
+   * Sends a table a command.
+   *
+   * @param {Element} table - its root
+   * @param {string} command
+   */
+  #command(table, command) {
+    table.dispatchEvent(new CustomEvent("command", { detail: { command } }))
   }
 }

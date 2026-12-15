@@ -46,6 +46,18 @@ module Community
     # The controller does the rest in the browser and dispatches
     # sort-change, selection-change and expansion-change.
     #
+    # The original's other header and row plugins come with it too. A
+    # column's header_before:, header_after:, header_overlay: and
+    # header_below: seat a host's controls in its heading (a filter funnel
+    # after the Sort button). row_status: adds a status gutter before the
+    # boxes; group_by: draws a header row per group that folds it;
+    # sticky_columns: pins columns to the region's edges; row_filter: wires
+    # --filter, which hides the rows it does not list; hidden_columns:
+    # wires --hide-columns, the widths and spans following the columns
+    # shown. Select-all reads the rows shown, the stripes and the last rule
+    # skip hidden rows, and group-change, filter-change and columns-change
+    # say what changed.
+    #
     # Adapted from Astryx's Table (MIT, Copyright (c) 2026 Meta Platforms,
     # Inc.), https://github.com/meta/astryx, packages/core/src/Table/Table.tsx,
     # BaseTable.tsx, TableHeader.tsx, TableBody.tsx, TableFooter.tsx,
@@ -53,7 +65,9 @@ module Community
     # table.stylex.ts, rowPaint.ts and useTableCellStyles.ts at v0.7.22, with
     # its plugins plugins/sortable/useTableSortable.tsx,
     # useTableSortableState.tsx, plugins/selection/useTableSelection.tsx,
-    # useTableSelectionState.tsx, plugins/rowExpansion/useTableRowExpansion.tsx
+    # useTableSelectionState.tsx, plugins/rowExpansion/useTableRowExpansion.tsx,
+    # plugins/rowStatus/useTableRowStatus.tsx, plugins/groupedRows/useTableGroupedRows.tsx,
+    # plugins/stickyColumns/useTableStickyColumns.tsx, plugins/filtering/useTableFiltering.tsx
     # and tableHeaderControl.stylex.ts. The column widths are runtime values
     # there: here they are a <style> block carrying the page's Content
     # Security Policy nonce, built from numbers alone.
@@ -82,6 +96,19 @@ module Community
     #       <%= render "orders/items", order: %>
     #     <% end %>
     #   <% end %>
+    # @example Grouped rows, a pinned name, a status gutter and a filter the page drives
+    #   <%= astryx_component_table(rows: @people, id_key: :id, id: "people", group_by: :team, row_filter: true,
+    #                              sticky_columns: { start: [ :name ] }, row_status: ->(person) { { color: :accent, label: "New" } if person.new? }) do |table| %>
+    #     <% table.column(key: :name, header: "Name", width: table.pixel(180)) %>
+    #     <% table.column(key: :role, header: "Role", header_after: render("people/role_filter")) %>
+    #   <% end %>
+    #   <%= poetry_button(variant: :ghost, command: "--filter", commandfor: "people", value: [ "1", "4" ].to_json) { "Engineers" } %>
+    # @example Columns a page hides and shows
+    #   <%= astryx_component_table(rows: @models, id_key: :id, id: "models", hidden_columns: [ "price" ]) do |table| %>
+    #     <% table.column(key: :name, header: "Model") %>
+    #     <% table.column(key: :price, header: "Price", width: table.pixel(120)) %>
+    #   <% end %>
+    #   <%= poetry_button(variant: :ghost, command: "--hide-columns", commandfor: "models", value: "") { "Show every column" } %>
     # @example Composed sections with a footer
     #   <%= astryx_component_table(label: "Invoice") do |table| %>
     #     <%= table.header { table.row { table.header_cell { "Item" } + table.header_cell(align: :end) { "Amount" } } } %>
@@ -110,6 +137,18 @@ module Community
       EXPANSION_KEY = "__expansion"
       SELECTION_WIDTH = 36
       EXPANSION_WIDTH = 40
+      # The row status gutter the original's rowStatus plugin puts first: 28px.
+      ROW_STATUS_KEY = "__rowStatus"
+      ROW_STATUS_WIDTH = 28
+      # Row status colours: the original's named colours, each a theme token
+      # in the stylesheet, and the icon a semantic status shows.
+      STATUS_COLORS = %w[accent success error warning red orange green yellow blue gray].freeze
+      STATUS_ICONS = { "success" => :"circle-check", "warning" => :"triangle-alert", "error" => :"circle-x" }.freeze
+      # A heading's seats for a plugin's controls: before the label, after
+      # the sort row, laid over the cell and below the label row.
+      SEATS = %i[before after overlay below].freeze
+      # The grouping a single group_by: stands for.
+      DEFAULT_GROUPING = "default"
       # A sort value both sides read as a number.
       SORT_NUMBER = /\A-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\z/i
 
@@ -118,7 +157,7 @@ module Community
       # value (nil when it does not sort), the host's attributes for its
       # <th>, and its kind (:data, or a plugin's :selection or :expansion).
       Column = Data.define(:key, :header, :width, :align, :options, :renderer, :sort_key, :sort_value,
-                           :header_attributes, :kind)
+                           :header_attributes, :kind, :seats)
       # A width: :proportional (a share, with a floor in pixels) or :pixel.
       Width = Data.define(:type, :value, :min_width)
 
@@ -184,6 +223,23 @@ module Community
       option :row_label, ActiveModel::Type::Value.new,
              doc: "Each row's name for its box (\"Select Alice\") and chevron (\"Expand Alice\"): a key (:name) or a proc."
       option :expanded, ActiveModel::Type::Value.new, doc: "With table.expanded_row: the keys whose panel is open at load."
+      option :row_status, ActiveModel::Type::Value.new,
+             doc: "A proc answering a row's status ({ color: :accent, label: \"Unread\" }, { status: :error, label: }, " \
+                  "{ icon: :flag, color: :orange, label: }) or nil: a 28px gutter before the box column with its dot or icon."
+      option :group_by, ActiveModel::Type::Value.new,
+             doc: "Groups the rows under a header row each: a key or a proc, or a hash of named groupings " \
+                  "({ status: :status, owner: ->(row) { } }) the browser switches between with --group-by."
+      option :grouping, ActiveModel::Type::Value.new, doc: "With a hash group_by:, the grouping drawn at load (its first otherwise)."
+      option :group_order, ActiveModel::Type::Value.new,
+             doc: "The groups' order: a list of group keys (the rest follow in the rows' order), or a hash of lists by grouping."
+      option :collapsed_groups, ActiveModel::Type::Value.new, doc: "The group keys folded at load: their rows are drawn hidden."
+      option :sticky_columns, ActiveModel::Type::Value.new,
+             doc: "Pins columns while the region scrolls sideways: { start: [:name], end: [:status] }. Every column " \
+                  "before a start key (the box column too) and after an end key pins with it."
+      option :row_filter, ActiveModel::Type::Value.new,
+             doc: "A proc: rows it answers false for are drawn hidden; true wires the --filter command with every row shown."
+      option :hidden_columns, ActiveModel::Type::Value.new,
+             doc: "The column keys hidden at load; set (even to []) to let --hide-columns hide and show columns in the browser."
 
       validates :density, inclusion: { in: DENSITIES }
       validates :dividers, inclusion: { in: DIVIDERS }
@@ -208,7 +264,14 @@ module Community
              "data-selection" => "set when selection: is true",
              "data-selected-count" => "with selection:, how many rows are selected, kept current by the controller",
              "data-selection-highlight" => { condition: "set when selection_highlight: is false", values: %w[false] },
-             "data-expansion" => "set when table.expanded_row declares panels"
+             "data-expansion" => "set when table.expanded_row declares panels",
+             "data-row-status" => "set when row_status: adds the status gutter",
+             "data-grouped" => "set when group_by: groups the rows",
+             "data-grouping" => "with group_by:, the grouping drawn (default for a single one), kept current by --group-by",
+             "data-filterable" => "set when row_filter: wires --filter",
+             "data-sticky-start" => "set when sticky_columns: pins columns to the start edge",
+             "data-sticky-end" => "set when sticky_columns: pins columns to the end edge",
+             "data-columns" => "set when hidden_columns: lets --hide-columns hide and show columns"
            }
       part "astryx-component-table-empty", "The row holding the empty state when rows: is empty"
       part "astryx-component-table-sort", "A sortable heading's row: the label, the Sort button and, with multi_sort:, the rank",
@@ -223,6 +286,17 @@ module Community
       part "astryx-component-table-toggle", "A row's chevron button: aria-expanded, aria-controls its panel"
       part "astryx-component-table-panel", "A row's detail panel row (data-expansion-panel), hidden while the row is closed"
       part "astryx-component-table-panel-cell", "The panel's one cell across every column"
+      part "astryx-component-table-heading", "A heading with seats: header_before:, the label (or sort row), then header_after:"
+      part "astryx-component-table-heading-label", "The heading's label, or its sort row, inside a heading with seats"
+      part "astryx-component-table-heading-after", "header_after:'s controls, after the label or the Sort button"
+      part "astryx-component-table-heading-below", "header_below:'s controls, under the heading's row"
+      part "astryx-component-table-group-cell", "A group header row's one cell across every column"
+      part "astryx-component-table-group", "A group header's chevron and label, held at the start edge while the region scrolls"
+      part "astryx-component-table-group-toggle", "A group header's chevron button: aria-expanded, named for its group"
+      part "astryx-component-table-group-label", "The default group label: the group's key and its count"
+      part "astryx-component-table-group-count", "The default label's count, (n); the number is [data-astryx-component-table-group-count]"
+      part "astryx-component-table-status", "A row status's dot or icon: role img, named by its label, its tooltip's trigger",
+           states: { "data-color" => { condition: "always", values: STATUS_COLORS } }
 
       # Reads the block first: it declares the columns and hooks, or
       # composes the sections.
@@ -254,12 +328,28 @@ module Community
       # @param sort_value [#call, nil] the value a row compares by (a number or text); the
       #   row's value at the sort key when nil
       # @param header_attributes [Hash, nil] attributes for the column's <th>
+      # @param header_before [String, nil] markup before the heading's label, on its line (an expand-all chevron)
+      # @param header_after [String, nil] markup after the label, or after the Sort button (a filter trigger)
+      # @param header_overlay [String, nil] markup laid over the cell, which it is positioned against (a resize handle)
+      # @param header_below [String, nil] markup under the heading's line (an inline filter)
       # @return [nil] the column renders with the table
       def column(key:, header: nil, width: nil, align: nil, sortable: false, sort_value: nil, header_attributes: nil,
-                 **options, &block)
+                 header_before: nil, header_after: nil, header_overlay: nil, header_below: nil, **options, &block)
+        seats = { before: header_before, after: header_after, overlay: header_overlay, below: header_below }.compact_blank
         columns << build_column(key: key.to_s, header: header, width: read_width(width), align: read_align(align),
                                 options: options.freeze, renderer: block, sort_key: read_sortable(sortable, key),
-                                sort_value: sort_value, header_attributes: header_attributes.to_h)
+                                sort_value: sort_value, header_attributes: header_attributes.to_h, seats: seats.freeze)
+        nil
+      end
+
+      # Draws each group header's label from the block (group key, row
+      # count, whether it is folded, the grouping's name) in place of the
+      # key and its count; the chevron stays the table's. A count the
+      # browser should keep current goes in an element carrying
+      # data-astryx-component-table-group-count.
+      # @return [nil]
+      def group_header(&block)
+        @group_header = block
         nil
       end
 
@@ -312,9 +402,10 @@ module Community
         nil
       end
 
-      # The number of columns the table renders, for a cell that spans them.
+      # The number of columns the table shows (hidden_columns: aside), for a
+      # cell that spans them.
       # @return [Integer]
-      def column_count = resolved_columns.size
+      def column_count = shown_columns.size
 
       # A <thead> (children mode).
       def header(**attributes, &) = table_part(:thead, "table-header", :header, captured(&), **attributes)
@@ -334,9 +425,13 @@ module Community
         table_part(:th, "table-head", :head, captured(&), **aligned(attributes, read_align(align)))
       end
 
-      # A <td> in the table's density, dividers and alignment.
+      # A <td> in the table's density, dividers and alignment. colspan: :all
+      # spans every column shown, and follows when --hide-columns changes them.
       # @param align [Symbol, nil] :start, :center or :end
       def cell(align: nil, **attributes, &)
+        if attributes[:colspan].to_s == "all"
+          attributes = attributes.merge(colspan: column_count, data: (attributes[:data] || {}).merge(astryx_component_table_span: ""))
+        end
         table_part(:td, "table-cell", :cell, captured(&), **aligned(attributes, read_align(align)))
       end
 
@@ -359,7 +454,14 @@ module Community
           "data-selection" => ("" if selection_on?),
           "data-selected-count" => (selected_count.to_s if selection_on?),
           "data-selection-highlight" => ("false" if selection_on? && !selection_highlight),
-          "data-expansion" => ("" if expansion?)
+          "data-expansion" => ("" if expansion?),
+          "data-row-status" => ("" if row_status?),
+          "data-grouped" => ("" if grouped?),
+          "data-grouping" => (active_grouping if grouped?),
+          "data-filterable" => ("" if filterable?),
+          "data-sticky-start" => ("" if pinned_keys(:start).any?),
+          "data-sticky-end" => ("" if pinned_keys(:end).any?),
+          "data-columns" => ("" if columns_toggle?)
         }.compact)
       end
 
@@ -373,13 +475,65 @@ module Community
 
       def expansion? = !children? && !@expansion.nil?
 
-      # A press on the table means something: a heading sorts or a chevron toggles.
-      def pressable? = sortable? || expansion?
+      def row_status? = !children? && row_status.respond_to?(:call)
 
-      def plugged? = sortable? || selection_on? || expansion?
+      def grouped? = !children? && groupings.any?
 
-      def build_column(header_attributes: {}, sort_key: nil, sort_value: nil, kind: :data, **fields)
-        Column.new(header_attributes:, sort_key:, sort_value:, kind:, **fields)
+      def filterable? = !children? && !row_filter.nil? && row_filter != false
+
+      # Columns may come and go in the browser.
+      def columns_toggle? = !children? && !hidden_columns.nil?
+
+      # A press on the table means something: a heading sorts, a chevron or a group header toggles.
+      def pressable? = sortable? || expansion? || grouped?
+
+      def plugged? = sortable? || selection_on? || expansion? || grouped? || filterable? || columns_toggle?
+
+      def build_column(header_attributes: {}, sort_key: nil, sort_value: nil, kind: :data, seats: {}.freeze, **fields)
+        Column.new(header_attributes:, sort_key:, sort_value:, kind:, seats:, **fields)
+      end
+
+      # --- columns shown, pinned and laid out ---------------------------------------
+
+      def hidden_keys = @hidden_keys ||= Array.wrap(hidden_columns).map(&:to_s).to_set
+
+      def column_hidden?(column) = hidden_keys.include?(column.key)
+
+      def shown_columns = @shown_columns ||= resolved_columns.reject { |column| column_hidden?(column) }
+
+      # sticky_columns:'s keys for an edge, as strings.
+      def pinned_keys(edge)
+        return [] if children? || !sticky_columns.respond_to?(:to_h)
+
+        given = sticky_columns.to_h
+        Array.wrap(given[edge] || given[edge.to_s]).map(&:to_s)
+      end
+
+      # Which edge a column is pinned to: every column up to the last start
+      # key pins to the start, every column from the first end key to the end.
+      def pinned_edges
+        @pinned_edges ||= begin
+          keys = resolved_columns.map(&:key)
+          last_start = keys.rindex { |key| pinned_keys(:start).include?(key) }
+          first_end = keys.index { |key| pinned_keys(:end).include?(key) }
+          keys.each_with_index.to_h do |key, index|
+            edge = if last_start && index <= last_start then "start"
+            elsif first_end && index >= first_end then "end"
+            end
+            [ key, edge ]
+          end
+        end
+      end
+
+      def pinned_edge(column) = pinned_edges[column.key]
+
+      # The width spec the browser lays columns out from when they come and go.
+      def width_spec(column)
+        width = column.width
+        if width.nil? then "flexible 1 #{DEFAULT_FLEXIBLE_COLUMN_MIN_WIDTH}"
+        elsif width.type == :pixel then "pixel #{number(width.value)}"
+        else "proportional #{number(width.value)} #{number(floor_of(width))}"
+        end
       end
 
       def read_sortable(sortable, key)
@@ -390,9 +544,12 @@ module Community
         end
       end
 
-      # The selection and chevron columns the plugins put before the host's.
+      # The status gutter, then the selection and chevron columns, which the
+      # plugins put before the host's.
       def leading_columns
         list = []
+        list << build_column(key: ROW_STATUS_KEY, header: nil, width: Width.new(type: :pixel, value: ROW_STATUS_WIDTH, min_width: nil),
+                             align: nil, options: {}.freeze, renderer: nil, kind: :row_status) if row_status?
         list << build_column(key: SELECTION_KEY, header: nil, width: Width.new(type: :pixel, value: SELECTION_WIDTH, min_width: nil),
                              align: nil, options: {}.freeze, renderer: nil, kind: :selection) if selection_on?
         list << build_column(key: EXPANSION_KEY, header: nil, width: Width.new(type: :pixel, value: EXPANSION_WIDTH, min_width: nil),
@@ -548,8 +705,12 @@ module Community
         direction = sort_direction_of(column.sort_key)
         rank = sort_rank_of(column.sort_key)
         described = [ "#{base}-next", ("#{base}-priority" if rank) ].compact.join(" ")
+        # Named by the label alone (aria-labelledby), as the original's is:
+        # no aria-label of its own, so markup in a heading never reaches the
+        # name. Not an icon size, which would demand one; the stylesheet
+        # draws its 20px box.
         button = Poetry::Ui::Button::Component.new(
-          variant: :ghost, size: :"icon-sm", label: plain_text(heading.nil? ? column.key : heading),
+          variant: :ghost, size: :sm,
           class: "astryx-component-table-sort-button",
           aria: { labelledby: "#{base}-label", describedby: described }, data: { astryx_component_table_sort_button: "" }
         )
@@ -576,8 +737,6 @@ module Community
         end)
       end
 
-      def plain_text(heading) = helpers.strip_tags(heading.to_s).squish.presence || "Sort"
-
       # --- selection and expansion ---------------------------------------------------
 
       # A row's key in the events and commands: id_key:'s value, else its
@@ -602,12 +761,50 @@ module Community
 
       def selected_count = boxed_rows.count { |row, index| selected_keys.include?(row_name(row, index)) }
 
-      # Select-all's state: checked when every boxed row is, mixed when some are.
+      # Select-all's state over the rows shown (a filter or a folded group
+      # hides the rest): checked when every one is, mixed when some are.
       def select_all_state
-        count = selected_count
+        shown = boxed_rows.reject { |row, _| drawn_hidden?(row) }
+        count = shown.count { |row, index| selected_keys.include?(row_name(row, index)) }
         return false if count.zero?
 
-        count == boxed_rows.size ? true : :indeterminate
+        count == shown.size ? true : :indeterminate
+      end
+
+      # --- row status ----------------------------------------------------------------
+
+      def row_status_heading(**extra)
+        words = t("community.astryx_component_table.row_status", default: "Row status")
+        table_part(:th, "table-head", :head, content_tag(:span, words, class: "sr-only"),
+                   **{ scope: "col", data: { column_key: ROW_STATUS_KEY } }.deep_merge(extra))
+      end
+
+      # A row's status: a dot in its colour, or an icon (the semantic
+      # status's, or the one given), named by its label and showing it in a
+      # tooltip. Nothing for a row without one.
+      def row_status_mark(row)
+        status = row_status.call(row)
+        return "" unless status.respond_to?(:to_h)
+
+        status = status.to_h.transform_keys(&:to_sym)
+        label = status[:label].to_s
+        semantic = status[:status].to_s.presence_in(STATUS_ICONS.keys)
+        color = semantic || status[:color].to_s.presence_in(STATUS_COLORS)
+        return "" if color.nil?
+
+        icon = semantic ? STATUS_ICONS[semantic] : status[:icon].presence
+        mark = icon ? render(Poetry::Ui::Icon::Component.new(name: icon.to_sym)) : ""
+        own = element_attributes(:status, { "role" => "img", "aria-label" => label.presence, "data-color" => color,
+                                            "data-icon" => ("" if icon) }.compact)
+        return content_tag(:span, mark, **own) if label.blank?
+
+        render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, delay_duration: 200, class: "contents",
+                                                  content_class: "astryx-component-tooltip")) do |tip|
+          tip.with_trigger(compose: true) do |wiring|
+            content_tag(:span, mark, **Poetry::Core::HTML::Attributes.merged(own.except("data-slot"), wiring).symbolize_keys)
+          end
+          label
+        end
       end
 
       def label_of(row)
@@ -617,14 +814,14 @@ module Community
         text.to_s.strip.presence
       end
 
-      def selection_heading
+      def selection_heading(**extra)
         box = render(Community::AstryxComponentCheckboxInput::Component.new(
           id: "#{instance_id}-select-all", label: t("community.astryx_component_table.select_all_rows", default: "Select all rows"),
           label_hidden: true, size: :sm, checked: select_all_state,
           checkbox_attributes: { data: { astryx_component_table_select_all: "" } }
         ))
         table_part(:th, "table-head", :head, content_tag(:div, box, **element_attributes(:select)),
-                   scope: "col", data: { column_key: SELECTION_KEY })
+                   **{ scope: "col", data: { column_key: SELECTION_KEY } }.deep_merge(extra))
       end
 
       def selection_box(row, index)
@@ -642,10 +839,10 @@ module Community
         content_tag(:div, box, **element_attributes(:select))
       end
 
-      def expansion_heading
+      def expansion_heading(**extra)
         words = t("community.astryx_component_table.row_expansion", default: "Row expansion")
         table_part(:th, "table-head", :head, content_tag(:span, words, **element_attributes(:expansion_heading)),
-                   scope: "col", data: { column_key: EXPANSION_KEY })
+                   **{ scope: "col", data: { column_key: EXPANSION_KEY } }.deep_merge(extra))
       end
 
       # A row's chevron: named by what it does to this row, and pointing at
@@ -664,12 +861,119 @@ module Community
 
       def panel_id(index) = "#{instance_id}-panel-#{index}"
 
-      # The panel row under a row: one cell across every column.
+      # The panel row under a row: one cell across every column shown,
+      # hidden while its row is closed or hidden.
       def panel_row(row, index, open)
-        cell = content_tag(:td, block_output(@expansion.last, row), colspan: resolved_columns.size,
-                                                                    **element_attributes(:panel_cell))
-        content_tag(:tr, cell, id: panel_id(index), hidden: !open,
+        cell = content_tag(:td, block_output(@expansion.last, row), colspan: column_count,
+                                                                    **element_attributes(:panel_cell, { "data-astryx-component-table-span" => "" }))
+        content_tag(:tr, cell, id: panel_id(index), hidden: !open || drawn_hidden?(row),
                                **element_attributes(:panel, { "data-expansion-panel" => "" }))
+      end
+
+      # --- grouping and filtering -----------------------------------------------------
+
+      # The groupings by name: a single group_by: is the one "default".
+      def groupings
+        @groupings ||= case group_by
+        when nil, false then {}
+        when Hash then group_by.to_h { |name, by| [ name.to_s, by ] }
+        else { DEFAULT_GROUPING => group_by }
+        end
+      end
+
+      def active_grouping
+        @active_grouping ||= grouping.to_s.presence_in(groupings.keys) || groupings.keys.first
+      end
+
+      # A row's group key in a grouping, as text.
+      def group_of(row, name)
+        by = groupings[name]
+        (by.respond_to?(:call) ? by.call(row) : value_of(row, by.to_s)).to_s
+      end
+
+      def collapsed_keys = @collapsed_keys ||= Array.wrap(collapsed_groups).map(&:to_s).to_set
+
+      def order_for(name)
+        given = group_order.is_a?(Hash) ? (group_order[name] || group_order[name.to_sym]) : group_order
+        Array.wrap(given).map(&:to_s)
+      end
+
+      # A grouping's groups in order, each with its rows in the load's
+      # sort: group_order: first, the rest in the order rows: meets them.
+      def groups_for(name)
+        @groups_for ||= {}
+        @groups_for[name] ||= begin
+          members = display_rows.group_by { |row, _| group_of(row, name) }
+          seen = rows_list.map { |row| group_of(row, name) }.uniq
+          order = order_for(name)
+          keys = order.select { |key| members.key?(key) } + seen.reject { |key| order.include?(key) }
+          keys.map { |key| [ key, members[key] ] }
+        end
+      end
+
+      # A row's keys in every grouping, for the browser's --group-by.
+      def groups_json(row) = groupings.keys.to_h { |name| [ name, group_of(row, name) ] }.to_json
+
+      def row_shown?(row) = !filterable? || !row_filter.respond_to?(:call) || row_filter.call(row) != false
+
+      def group_collapsed?(row) = grouped? && collapsed_keys.include?(group_of(row, active_grouping))
+
+      # Drawn hidden: filtered out, or in a folded group.
+      def drawn_hidden?(row) = !row_shown?(row) || group_collapsed?(row)
+
+      # The body when the rows are grouped: each group's header row, then
+      # its rows; every other grouping's headers wait hidden at the end.
+      def grouped_body
+        parts = []
+        place = 0
+        groups_for(active_grouping).each do |key, members|
+          shown = members.count { |row, _| row_shown?(row) }
+          parts << group_header_row(active_grouping, key, shown, collapsed_keys.include?(key), hidden: shown.zero?)
+          members.each do |row, index|
+            parts << body_row(row, index, place)
+            place += 1
+          end
+        end
+        (groupings.keys - [ active_grouping ]).each do |name|
+          groups_for(name).each do |key, members|
+            parts << group_header_row(name, key, members.count { |row, _| row_shown?(row) }, false, hidden: true)
+          end
+        end
+        safe_join(parts)
+      end
+
+      # A group header row: one cell across the columns holding the chevron
+      # (named for what it does to the group) and the label, the group's
+      # key and its count, or the host's group_header block.
+      def group_header_row(name, key, count, collapsed, hidden:)
+        expand = t("community.astryx_component_table.expand_group", group: key, default: "Expand group %{group}")
+        collapse = t("community.astryx_component_table.collapse_group", group: key, default: "Collapse group %{group}")
+        glyph = render(Poetry::Ui::Icon::Component.new(name: :"chevron-right"))
+        toggle = content_tag(:button, glyph, type: "button", **element_attributes(:group_toggle, {
+          "aria-expanded" => (!collapsed).to_s, "aria-label" => collapsed ? expand : collapse,
+          "data-expand-label" => expand, "data-collapse-label" => collapse
+        }))
+        label = if @group_header
+                  block_output(@group_header, key, count, collapsed, name)
+        else
+                  number = content_tag(:span, count.to_s, data: { astryx_component_table_group_count: "" })
+                  content_tag(:span, safe_join([ key, " ", content_tag(:span, safe_join([ "(", number, ")" ]), **element_attributes(:group_count)) ]),
+                              **element_attributes(:group_label))
+        end
+        inner = content_tag(:span, safe_join([ toggle, label ]), **element_attributes(:group, { "data-custom" => ("" if @group_header) }.compact))
+        cell = content_tag(:td, inner, colspan: column_count, **element_attributes(:group_cell, { "data-astryx-component-table-span" => "" }))
+        table_part(:tr, "table-row", :row, cell, hidden: hidden || nil,
+                                                  data: { group_header: "", grouping: name, group: key, collapsed: ("" if collapsed) }.compact)
+      end
+
+      # The row an all-hiding filter shows: the empty state across the columns.
+      def filter_empty_row
+        return unless filterable? && empty_row && rows_list.any?
+
+        state = empty_state? ? empty_state.to_s : default_empty_state
+        cell = content_tag(:td, state, colspan: [ column_count, 1 ].max, data: { astryx_component_table_span: "" })
+        content_tag(:tr, cell, hidden: rows_list.any? { |row| row_shown?(row) } || nil,
+                               **element_attributes(:empty, { "data-filter-empty" => "" }))
       end
 
       def instance_id = @instance_id ||= poetry_instance_id("astryx-component-table")
@@ -724,23 +1028,52 @@ module Community
       # carries its sort key and, while it sorts, aria-sort; the host's
       # header_attributes: go over what the table writes.
       def header_cell_for(column, index)
-        return selection_heading if column.kind == :selection
-        return expansion_heading if column.kind == :expansion
+        return selection_heading(**column_attributes(column, heading: true)) if column.kind == :selection
+        return expansion_heading(**column_attributes(column, heading: true)) if column.kind == :expansion
+        return row_status_heading(**column_attributes(column, heading: true)) if column.kind == :row_status
 
         heading = column.header.nil? ? column.key : column.header
-        attrs = { scope: "col", data: { column_key: column.key } }
+        attrs = { scope: "col", data: { column_key: column.key } }.deep_merge(column_attributes(column, heading: true))
         attrs[:title] = heading if text_overflow == :wrap && heading.is_a?(String) && !heading.html_safe? && heading.present?
         host = column.header_attributes.to_h.deep_symbolize_keys
+        named = host[:"aria-label"] || host[:"aria-labelledby"] || host.dig(:aria, :label) || host.dig(:aria, :labelledby)
         content = heading
         if column.sort_key
           attrs[:data][:sort_key] = column.sort_key
           aria = { sort: sort_direction_of(column.sort_key) }
-          named = host[:"aria-label"] || host[:"aria-labelledby"] || host.dig(:aria, :label) || host.dig(:aria, :labelledby)
           aria[:labelledby] = "#{instance_id}-sort-#{index}-label" unless named
           attrs[:aria] = aria.compact
           content = sort_heading(column, heading, index)
         end
+        if column.seats.any?
+          label_id = "#{instance_id}-heading-#{index}" unless column.sort_key
+          attrs[:aria] = (attrs[:aria] || {}).merge(labelledby: label_id) if label_id && !named
+          attrs[:data][:has_overlay] = "" if column.seats[:overlay]
+          content = seated_heading(column, content, label_id)
+        end
         table_part(:th, "table-head", :head, content, **with_host(aligned(attrs, column.align), host))
+      end
+
+      # A heading with seats, as the original's header cell slots: before
+      # the label on its line, the label (or the sort row), after it the
+      # host's controls; then what lies over the cell and what sits below.
+      def seated_heading(column, content, label_id)
+        seats = column.seats
+        label = content_tag(:span, content, **element_attributes(:heading_label, { "id" => label_id }.compact))
+        after = (content_tag(:span, seats[:after], **element_attributes(:heading_after)) if seats[:after])
+        line = content_tag(:div, safe_join([ seats[:before], label, after ].compact),
+                           **element_attributes(:heading, { "data-align" => column.align&.to_s }.compact))
+        below = (content_tag(:div, seats[:below], **element_attributes(:heading_below)) if seats[:below])
+        safe_join([ line, seats[:overlay], below ].compact)
+      end
+
+      # What a column's cells all carry: hidden while the column is, the
+      # edge it is pinned to, and (where columns come and go) the width the
+      # browser lays the heading out from.
+      def column_attributes(column, heading: false)
+        data = { pinned: pinned_edge(column) }
+        data[:astryx_component_table_width] = width_spec(column) if heading && columns_toggle?
+        { hidden: (true if column_hidden?(column)), data: data.compact }.compact
       end
 
       # The host's attributes over the table's: classes join, data and
@@ -756,8 +1089,11 @@ module Community
       def body_section
         inner = if rows_list.empty?
                   empty_row_tag
+        elsif grouped?
+                  safe_join([ grouped_body, filter_empty_row ].compact)
         else
-                  safe_join(display_rows.each_with_index.map { |(row, index), place| body_row(row, index, place) })
+                  safe_join([ *display_rows.each_with_index.map { |(row, index), place| body_row(row, index, place) },
+                              filter_empty_row ].compact)
         end
         table_part(:tbody, "table-body", :body, inner || "")
       end
@@ -773,10 +1109,8 @@ module Community
         attrs[:aria] = { rowindex: (row_index_start || 1) + place } if aria_indexing?
         custom = custom_row_for(row)
         name = row_name(row, index)
-        if sortable?
-          attrs[:data][:row_order] = index
-          attrs[:data][:astryx_component_table_sort_values] = custom_sort_values(row) if custom
-        end
+        attrs[:data][:row_order] = index if sortable? || grouped?
+        attrs[:data][:astryx_component_table_sort_values] = custom_sort_values(row) if custom && sortable?
         if selection_on? && !custom && selectable_row?(row) && selected_keys.include?(name)
           attrs[:data][:selected] = "true"
           attrs[:aria] = (attrs[:aria] || {}).merge(selected: "true")
@@ -784,6 +1118,12 @@ module Community
         panel = expansion? && !custom && expandable_row?(row)
         open = panel && expanded_keys.include?(name)
         attrs[:data][:expanded] = "" if open
+        if grouped?
+          attrs[:data][:group] = group_of(row, active_grouping)
+          attrs[:data][:astryx_component_table_groups] = groups_json(row) if groupings.size > 1
+        end
+        attrs[:data][:astryx_component_table_filtered] = "" unless row_shown?(row)
+        attrs[:hidden] = true if drawn_hidden?(row)
         attrs.delete(:data) if attrs[:data].empty?
         attrs = attrs.deep_merge(@row_hook.call(row, place).to_h.deep_symbolize_keys) if @row_hook
         inner = if custom then block_output(custom.last, row)
@@ -796,10 +1136,11 @@ module Community
       # A cell: its column's key, and a sortable column's sort value; the
       # plugins' columns hold the row's box or chevron.
       def body_cell(column, row, index, open)
-        attrs = { data: { column_key: column.key } }
+        attrs = { data: { column_key: column.key } }.deep_merge(column_attributes(column))
         content = case column.kind
         when :selection then selection_box(row, index)
         when :expansion then open.nil? ? "" : toggle_button(row, index, open)
+        when :row_status then row_status_mark(row)
         else
                     value = sort_text(sort_value_of(column, row)) if column.sort_key
                     attrs[:data][:sort_value] = value unless value.nil?
@@ -831,7 +1172,7 @@ module Community
         return unless empty_row
 
         state = empty_state? ? empty_state.to_s : default_empty_state
-        cell = content_tag(:td, state, colspan: [ resolved_columns.size, 1 ].max)
+        cell = content_tag(:td, state, colspan: [ column_count, 1 ].max, data: { astryx_component_table_span: ("" if columns_toggle?) }.compact)
         content_tag(:tr, cell, **element_attributes(:empty))
       end
 
@@ -858,10 +1199,10 @@ module Community
 
       # A block from the host's view, called with the row: what it wrote, or
       # what it answered when it wrote nothing (a number shows as text).
-      def block_output(block, row)
+      def block_output(block, *args)
         answered = nil
         written = helpers.capture do
-          answered = block.call(row)
+          answered = block.call(*args)
           nil
         end
         return written if written.present?
@@ -938,7 +1279,7 @@ module Community
           total = 0.0
           pixels = 0.0
           floors = []
-          resolved_columns.each do |column|
+          shown_columns.each do |column|
             if column.width&.type == :pixel
               pixels += column.width.value
             else
@@ -948,17 +1289,41 @@ module Community
             end
           end
           room = total.positive? ? floors.map { |share, floor| floor * total / share }.max.to_f : 0.0
+          # Each shown column's width, floor and the width it takes at the
+          # table's floor (the original's resolveColumnFloorWidths); nil for
+          # a hidden one.
           cells = resolved_columns.map do |column|
+            next if column_hidden?(column)
+
             width = column.width
             if width&.type == :pixel
-              [ "#{number(width.value)}px", "#{number(width.value)}px" ]
+              [ "#{number(width.value)}px", "#{number(width.value)}px", width.value.to_f ]
             else
               share = width ? width.value.to_f : 1.0
-              [ ("#{number(share / total * 100)}%" if total.positive?), "#{number(floor_of(width))}px" ]
+              [ ("#{number(share / total * 100)}%" if total.positive?), "#{number(floor_of(width))}px", room * share / total ]
             end
           end
           { cells: cells, table: pixels + room }
         end
+      end
+
+      # The pinned columns' offsets from their edge: the widths, at the
+      # table's floor, of the shown columns between them and the edge.
+      def pinned_offsets
+        cells = column_widths[:cells]
+        offsets = {}
+        %w[start end].each do |edge|
+          indexes = resolved_columns.each_index.select { |index| pinned_edge(resolved_columns[index]) == edge }
+          indexes = indexes.reverse if edge == "end"
+          travelled = 0.0
+          indexes.each do |index|
+            next if cells[index].nil?
+
+            offsets[index] = [ edge, travelled ]
+            travelled += cells[index][2]
+          end
+        end
+        offsets
       end
 
       def floor_of(width) = width.nil? ? DEFAULT_FLEXIBLE_COLUMN_MIN_WIDTH : (width.min_width || DEFAULT_MIN_COLUMN_WIDTH)
@@ -980,8 +1345,14 @@ module Community
                           rules = []
                           rules << "TABLE { min-width: #{number(widths[:table])}px; }" if widths[:table].positive?
                           widths[:cells].each_with_index do |(width, floor), index|
+                            next if floor.nil?
+
                             declarations = [ ("width: #{width};" if width), "min-width: #{floor};" ].compact.join(" ")
                             rules << "TABLE > thead > tr > th:nth-child(#{index + 1}) { #{declarations} }"
+                          end
+                          pinned_offsets.each do |index, (edge, offset)|
+                            rules << "TABLE > :is(thead, tbody, tfoot) > tr > [data-pinned]:nth-child(#{index + 1}) " \
+                                     "{ inset-inline-#{edge}: #{number(offset)}px; }"
                           end
                           rules.join("\n")
         end

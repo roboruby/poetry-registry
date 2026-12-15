@@ -1,12 +1,14 @@
 // The inbox's browser work, nothing the server owns. A tab filters the
-// rows; a row (a click, Enter or Space on the row itself, never on a
-// control inside it) opens its conversation in the reading pane and
-// paints its cells; Close shuts the pane. Below 900px of block there is
-// no room for both, so nothing opens by itself and an opened
-// conversation takes the whole block, with a way back. The bulk band
-// takes the tabs' place while rows on screen are selected and the rows
-// are not stacked. The demo actions toast the original's words; every
-// Delete asks first in the block's one confirmation.
+// rows (the table hides them, so its select-all reads the tab's rows); a
+// row (a click, Enter or Space on the row itself, never on a control
+// inside it) opens its conversation in the reading pane and paints its
+// cells; Close shuts the pane. Below 900px of block there is no room for
+// both, so nothing opens by itself and an opened conversation takes the
+// whole block, with a way back. The bulk band takes the tabs' place while
+// rows on screen are selected and the rows are not stacked. Reply writes
+// its recipients as the To field's value. The demo actions toast the
+// original's words; every Delete asks first in the block's one
+// confirmation.
 //
 // Adapted from Astryx's template-table-inbox (MIT, Copyright (c) 2026
 // Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
@@ -17,6 +19,8 @@ const DATA = "data-astryx-template-table-inbox"
 const DIALOG = "poetry--core--dialog"
 const TOAST = "poetry--core--toast"
 const SHEET = "poetry--core--drawer"
+// The tokenizer's value, as a page's script writes it.
+const FIELD_VALUE = "data-community--astryx-component-tokenizer-value-value"
 // Below this the block holds the list or a conversation, never both.
 const SINGLE_SURFACE_BELOW = 900
 // Below this much table the rows stack and the boxes go.
@@ -36,6 +40,8 @@ export default class extends Controller {
   #pending = null
   #observer = null
   #draft = null
+  // The copy fields asked for: "cc", "bcc".
+  #copies = new Set()
   #morphing = false
 
   connect() {
@@ -74,15 +80,17 @@ export default class extends Controller {
   }
 
   /**
-   * A morph put the server's attributes back: the rows, the pane and the
-   * band are written again once it has finished.
+   * A morph put the server's attributes back: the rows, the pane, the band
+   * and the copy fields are written again once it has finished.
    */
   morphed() {
     if (this.#morphing) return
     this.#morphing = true
     queueMicrotask(() => {
       this.#morphing = false
-      if (this.element.isConnected) this.#render()
+      if (!this.element.isConnected) return
+      this.#render()
+      this.#showCopies()
     })
   }
 
@@ -201,13 +209,12 @@ export default class extends Controller {
     const id = button.getAttribute(`${DATA}-reply`)
     if (!id) return
     if (this.#draft !== id) {
-      for (const slot of this.element.querySelectorAll(`[${DATA}-copy-slot]`)) slot.replaceChildren()
+      this.#clearCopies()
       const body = document.getElementById(`${this.idValue}-message`)
       if (body) body.value = ""
     }
     this.#draft = id
-    const all = button.hasAttribute(`${DATA}-all`) && this.#template("to", `${id}-reply-all`)
-    this.#stampTo(all ? `${id}-reply-all` : `${id}-reply`)
+    this.#address("to", button.getAttribute(`${DATA}-recipients`) ?? "[]")
     const subject = this.subjectsValue[id] ?? ""
     const field = document.getElementById(`${this.idValue}-subject`)
     if (field) field.value = subject.startsWith("Re:") ? subject : `Re: ${subject}`
@@ -222,11 +229,8 @@ export default class extends Controller {
    */
   copy(event) {
     const kind = event.currentTarget.getAttribute(`${DATA}-copy`)
-    const slot = this.element.querySelector(`[${DATA}-copy-slot="${kind}"]`)
-    const template = this.#template("copy", kind)
-    if (!slot || !template) return
-    if (!slot.firstElementChild) slot.replaceChildren(template.content.cloneNode(true))
-    this.#spentCopies()
+    this.#copies.add(kind)
+    this.#showCopies()
     requestAnimationFrame(() => document.getElementById(`${this.idValue}-${kind}`)?.focus())
   }
 
@@ -242,37 +246,43 @@ export default class extends Controller {
 
   // Discard: everything the draft held goes, and the composer closes.
   #discard() {
-    this.#stampTo("blank")
-    for (const slot of this.element.querySelectorAll(`[${DATA}-copy-slot]`)) slot.replaceChildren()
+    this.#address("to", "[]")
+    this.#clearCopies()
     for (const name of ["subject", "message"]) {
       const field = document.getElementById(`${this.idValue}-${name}`)
       if (field) field.value = ""
     }
     this.#draft = null
-    this.#spentCopies()
     this.#sheet()?.close()
   }
 
-  // The To field, stamped fresh from its template.
-  #stampTo(name) {
-    const slot = this.element.querySelector(`[${DATA}-to]`)
-    const template = this.#template("to", name)
-    if (!slot || !template) return
-    slot.replaceChildren(template.content.cloneNode(true))
-    this.#spentCopies()
+  // A recipients field's value, written as the tokenizer takes one from a
+  // script (no change event), its typed query cleared first.
+  #address(kind, json) {
+    const input = document.getElementById(`${this.idValue}-${kind}`)
+    const field = input?.closest('[data-slot="astryx-component-tokenizer"]')
+    if (!field) return
+    if (input.value !== "") input.value = ""
+    if (field.getAttribute(FIELD_VALUE) !== json) field.setAttribute(FIELD_VALUE, json)
   }
 
-  // A Cc or Bcc button goes once its field is in the composer.
-  #spentCopies() {
+  // Cc and Bcc empty and leave the composer.
+  #clearCopies() {
+    for (const kind of ["cc", "bcc"]) this.#address(kind, "[]")
+    this.#copies.clear()
+    this.#showCopies()
+  }
+
+  // A copy field shows once asked for, and its button goes.
+  #showCopies() {
+    for (const slot of this.element.querySelectorAll(`[${DATA}-copy-slot]`)) {
+      const hide = !this.#copies.has(slot.getAttribute(`${DATA}-copy-slot`))
+      if (slot.hidden !== hide) slot.hidden = hide
+    }
     for (const button of this.element.querySelectorAll(`button[${DATA}-copy]`)) {
-      const kind = button.getAttribute(`${DATA}-copy`)
-      const used = !!this.element.querySelector(`[${DATA}-copy-slot="${kind}"] > *`)
+      const used = this.#copies.has(button.getAttribute(`${DATA}-copy`))
       if (button.hidden !== used) button.hidden = used
     }
-  }
-
-  #template(kind, name) {
-    return this.element.querySelector(`template[${DATA}-${kind}-template="${CSS.escape(name)}"]`)
   }
 
   #sheet() {
@@ -331,12 +341,8 @@ export default class extends Controller {
 
   #render() {
     const visible = this.#visible()
-    const shown = new Set(visible)
-    for (const row of this.#rows()) {
-      const hide = !shown.has(row)
-      if (row.hidden !== hide) row.hidden = hide
-    }
     const table = this.element.querySelector(`#${CSS.escape(this.idValue)}-table`)
+    this.#filter(table, visible)
     const empty = this.element.querySelector(`[${DATA}-empty]`)
     if (table && table.hidden !== (visible.length === 0)) table.hidden = visible.length === 0
     if (empty && empty.hidden !== (visible.length > 0)) empty.hidden = visible.length > 0
@@ -367,6 +373,17 @@ export default class extends Controller {
     if (tabs && tabs.hidden !== (banding || full)) tabs.hidden = banding || full
     const counter = this.element.querySelector(`[${DATA}-count]`)
     if (counter) this.#text(counter, this.#fill(this.wordsValue.selected?.[count === 1 ? "one" : "other"], { count }))
+  }
+
+  // The table shows the tab's rows (its --filter; "" for every row) when
+  // what it shows differs, after a morph too.
+  #filter(table, visible) {
+    if (!table) return
+    const shown = new Set(visible)
+    const rows = this.#rows()
+    if (rows.every((row) => row.hidden === !shown.has(row))) return
+    const keys = visible.length === rows.length ? "" : JSON.stringify(visible.map((row) => row.getAttribute(`${DATA}-row`)))
+    table.dispatchEvent(new CustomEvent("command", { detail: { command: "--filter", value: keys } }))
   }
 
   // -- the confirmation and toasts -------------------------------------------

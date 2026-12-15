@@ -189,6 +189,119 @@
     </div>
   </div>
 
+  <%# Row status (useTableRowStatus, semantic and custom markers): a 28px gutter before the box column, a dot or an icon named by its label and showing it in a tooltip. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Row status, before the boxes</p>
+    <% jobs = [
+      { id: "j1", name: "build-core", owner: "Ava", state: "failed" },
+      { id: "j2", name: "lint", owner: "Liam", state: "running" },
+      { id: "j3", name: "unit-tests", owner: "Zoe", state: "succeeded" },
+      { id: "j4", name: "docsite-deploy", owner: "Max", state: "queued" },
+      { id: "j5", name: "smoke-test", owner: "Mia", state: "succeeded" },
+      { id: "j6", name: "snapshot-review", owner: "Noah", state: "needsAttention" }
+    ] %>
+    <% job_status = {
+      "failed" => { status: :error, label: "Failed" }, "running" => { color: :warning, icon: :clock, label: "Running" },
+      "queued" => { color: :gray, label: "Queued" }, "succeeded" => { status: :success, label: "Succeeded" },
+      "needsAttention" => { status: :warning, label: "Needs attention" }
+    } %>
+    <%= astryx_component_table(rows: jobs, id_key: :id, hover: true, selection: true, row_label: :name, label: "Jobs",
+                               row_status: ->(job) { job_status[job[:state]] }, id: "astryx-component-table-status") do |table| %>
+      <% table.column(key: :name, header: "Job", width: table.proportional(2)) %>
+      <% table.column(key: :owner, header: "Owner", width: table.pixel(120)) %>
+      <% table.column(key: :state, header: "State", width: table.pixel(120)) %>
+    <% end %>
+  </div>
+
+  <%# Grouped rows (useTableGroupedRows, collapsible groups): a header row per team holding its chevron, name and count; a press on it folds the team. A second grouping, by level, is drawn too, and the buttons move the rows between them with --group-by. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Grouped rows, collapsible</p>
+    <% staff = [
+      { id: "1", name: "Ava Chen", team: "Design Systems", role: "Staff Eng" },
+      { id: "2", name: "Liam Park", team: "Design Systems", role: "Engineer" },
+      { id: "3", name: "Zoe Vega", team: "Design Systems", role: "Manager" },
+      { id: "4", name: "Max Ross", team: "Infra", role: "Senior Eng" },
+      { id: "5", name: "Mia Cole", team: "Infra", role: "Engineer" },
+      { id: "6", name: "Leo Nash", team: "Growth", role: "PM" }
+    ] %>
+    <% level = ->(person) { person[:role].match?(/Staff|Senior|Manager/) ? "Senior" : "Mid" } %>
+    <%= astryx_component_table(rows: staff, id_key: :id, hover: true, group_by: { team: :team, level: level }, grouping: :team,
+                               label: "Staff by team", id: "astryx-component-table-grouped") do |table| %>
+      <% table.column(key: :name, header: "Name", width: table.proportional(2)) %>
+      <% table.column(key: :role, header: "Role", width: table.pixel(140)) %>
+    <% end %>
+    <div class="flex flex-wrap gap-2">
+      <%= poetry_button(variant: :secondary, size: :sm, command: "--group-by", commandfor: "astryx-component-table-grouped", value: "team") { "Group by team" } %>
+      <%= poetry_button(variant: :ghost, size: :sm, command: "--group-by", commandfor: "astryx-component-table-grouped", value: "level") { "Group by level" } %>
+    </div>
+  </div>
+
+  <%# Pinned columns (useTableStickyColumns): seven wide columns in a 560px frame, Name pinned to the start and Status to the end while the rest scroll between them; the buttons hide and show columns, and the widths and pins follow. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Pinned columns, and columns that come and go</p>
+    <% roster = [
+      { id: "1", name: "Alice Johnson", email: "alice@example.com", team: "Platform", role: "Senior Engineer", location: "New York", start_date: "2019-03-11", status: "Active" },
+      { id: "2", name: "Bob Smith", email: "bob@example.com", team: "Design", role: "Product Designer", location: "San Francisco", start_date: "2020-08-03", status: "Active" },
+      { id: "3", name: "Charlie Brown", email: "charlie@example.com", team: "Platform", role: "Engineering Manager", location: "London", start_date: "2017-11-20", status: "On leave" },
+      { id: "4", name: "Diana Prince", email: "diana@example.com", team: "Platform", role: "Staff Engineer", location: "Remote", start_date: "2021-01-15", status: "Active" },
+      { id: "5", name: "Eve Davis", email: "eve@example.com", team: "Growth", role: "Product Engineer", location: "Berlin", start_date: "2022-05-30", status: "Active" }
+    ] %>
+    <div class="w-140 max-w-full min-w-0">
+      <%= astryx_component_table(rows: roster, id_key: :id, hover: true, sticky_columns: { start: [ :name ], end: [ :status ] }, hidden_columns: [],
+                                 label: "Employees, pinned", id: "astryx-component-table-sticky") do |table| %>
+        <% table.column(key: :name, header: "Name", width: table.pixel(180)) %>
+        <% table.column(key: :email, header: "Email", width: table.pixel(220)) %>
+        <% table.column(key: :team, header: "Team", width: table.pixel(180)) %>
+        <% table.column(key: :role, header: "Role", width: table.pixel(200)) %>
+        <% table.column(key: :location, header: "Location", width: table.pixel(160)) %>
+        <% table.column(key: :start_date, header: "Start date", width: table.pixel(140)) %>
+        <% table.column(key: :status, header: "Status", width: table.pixel(140)) %>
+      <% end %>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <%= poetry_button(variant: :secondary, size: :sm, command: "--hide-columns", commandfor: "astryx-component-table-sticky", value: %w[email team location].to_json) { "Hide email, team and location" } %>
+      <%= poetry_button(variant: :ghost, size: :sm, command: "--hide-columns", commandfor: "astryx-component-table-sticky", value: "") { "Show every column" } %>
+    </div>
+  </div>
+
+  <%# Popover filters (useTableFiltering, variant popover) with selection: a funnel after each filterable heading opens its choices, which send --filter with the keys that match; the buttons below do the same. Select-all counts only the rows shown. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Popover filters, with selection</p>
+    <% directory = [
+      { id: "1", name: "Alice", email: "alice@example.com", role: "Engineer", department: "Platform" },
+      { id: "2", name: "Bob", email: "bob@example.com", role: "Designer", department: "Product" },
+      { id: "3", name: "Charlie", email: "charlie@example.com", role: "Manager", department: "Platform" },
+      { id: "4", name: "Diana", email: "diana@example.com", role: "Engineer", department: "Infrastructure" },
+      { id: "5", name: "Eve", email: "eve@example.com", role: "Admin", department: "Operations" }
+    ] %>
+    <% matching = ->(key, value) { directory.select { |person| person[key] == value }.map { |person| person[:id] }.to_json } %>
+    <% funnel = lambda do |key, header, choices| %>
+      <%= poetry_popover(align: :start, label: "Filter #{header}", content_class: "astryx-component-popover astryx-component-button") do |popover| %>
+        <% popover.with_trigger(compose: true) do |wiring| %>
+          <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Filter #{header}", class: "astryx-component-table-heading-control", **wiring) { poetry_icon(name: :funnel) } %>
+        <% end %>
+        <%= tag.div(class: "flex w-60 flex-col gap-1") do %>
+          <% choices.each do |choice| %>
+            <%= poetry_button(variant: :ghost, size: :sm, class: "justify-start", command: "--filter", commandfor: "astryx-component-table-filtered", value: matching.(key, choice)) { choice } %>
+          <% end %>
+          <%= poetry_button(variant: :secondary, size: :sm, command: "--filter", commandfor: "astryx-component-table-filtered", value: "") { "Reset" } %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= astryx_component_table(rows: directory, id_key: :id, selection: true, row_label: :name, row_filter: true, striped: true, sort: { key: :name, direction: :ascending },
+                               label: "Directory", id: "astryx-component-table-filtered") do |table| %>
+      <% table.column(key: :name, header: "Name", width: table.proportional(1, min_width: 100), sortable: true) %>
+      <% table.column(key: :email, header: "Email", width: table.proportional(2)) %>
+      <% table.column(key: :role, header: "Role", width: table.proportional(1, min_width: 100), sortable: true, header_after: capture { funnel.(:role, "Role", %w[Engineer Designer Manager Admin]) }) %>
+      <% table.column(key: :department, header: "Department", width: table.proportional(1, min_width: 100), header_after: capture { funnel.(:department, "Department", %w[Platform Product Infrastructure Operations]) }) %>
+    <% end %>
+    <div class="flex flex-wrap gap-2">
+      <%= poetry_button(variant: :secondary, size: :sm, command: "--filter", commandfor: "astryx-component-table-filtered", value: matching.(:role, "Engineer")) { "Engineers only" } %>
+      <%= poetry_button(variant: :ghost, size: :sm, command: "--filter", commandfor: "astryx-component-table-filtered", value: "[]") { "Nobody" } %>
+      <%= poetry_button(variant: :ghost, size: :sm, command: "--filter", commandfor: "astryx-component-table-filtered", value: "") { "Everyone" } %>
+    </div>
+  </div>
+
   <%# Truncation: one line with an ellipsis; a cut cell shows its full text in a tooltip. %>
   <div class="w-full min-w-0 flex flex-col gap-1.5">
     <p class="<%= caption %>">Truncated cells, spacious</p>

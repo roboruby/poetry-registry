@@ -60,10 +60,14 @@ end
 indicator = lambda do
   js(%((() => { const e = document.querySelector("#library-filters > [data-slot='astryx-component-overflow-list-overflow']");
     if (!e || e.hidden || e.offsetParent === null) return "";
-    const drawn = getComputedStyle(e.querySelector(".astryx-template-library-count"), "::before").content.replace(/^"|"$/g, "");
+    const count = e.querySelector("[data-slot='astryx-component-overflow-list-count']");
+    const drawn = getComputedStyle(count, "::before").content.replace(/^"|"$/g, "");
     const name = e.querySelector("[data-slot='dropdown-menu-trigger']").getAttribute("aria-label");
+    if (count.textContent !== "") return `the count holds text: ${count.textContent}`;
     return drawn === name ? drawn : `drawn ${drawn}, named ${name}`; })()))
 end
+# Every word of the block, hidden or shown, as a saved page is held to them.
+block_words = -> { js(%(document.getElementById("library").textContent.replace(/\\s+/g, " ").trim())) }
 search = "#library-search"
 
 layout_az = "Card,Center,Collapsible,Grid,Section,Stack"
@@ -75,6 +79,13 @@ expect("at rest All is pressed and every section shows, Layout first") { soon.ca
 expect("Layout's cards are A-Z") { cards.("Layout") == layout_az }
 expect("each section's cards are A-Z, letter case aside") { cards.("Forms") == "CheckboxInput,RadioList,Selector,Switch,TextArea,TextInput" }
 expect("all six toggles and the sort button show, with no +N") { soon.call { shown_toggles.call == "All,Layout,Forms,Navigation,Feedback,Data" && indicator.call == "" } }
+expect("the toggles are the toggle button group's members, in a group named Filter by category round the overflow list") do
+  js(%((() => { const group = document.querySelector("#library [data-slot='astryx-component-toggle-button-group']");
+    const members = [...group.querySelectorAll("[data-community--astryx-component-toggle-button-group-target~='member']")];
+    return group.getAttribute("role") === "group" && group.getAttribute("aria-label") === "Filter by category" &&
+      group.querySelector("#library-filters") !== null && members.length === 6 &&
+      members.every((m) => m.closest("[data-slot='astryx-component-overflow-list-item']") !== null && m.dataset.value); })()))
+end
 expect("the sort button reads A-Z") { sort_label.call == "A-Z" }
 expect("no message shows") { empty_shows.call == false }
 expect("a card is a 16:9 picture at its edges, then the name and description 16px in") do
@@ -148,6 +159,7 @@ expect("and Data") { cards.("Data") == "Typeahead,PowerSearch,HoverCard,Skeleton
 
 # --- a narrow frame ------------------------------------------------------------
 
+wide_words = block_words.call
 js(%(void (document.getElementById("library").parentElement.style.width = "360px")))
 expect("a 360px frame folds the last toggles into +N, its number the hidden count") do
   soon.call do
@@ -155,6 +167,7 @@ expect("a 360px frame folds the last toggles into +N, its number the hidden coun
     shown.first == "All" && shown.size < 6 && indicator.call == "+#{6 - shown.size}"
   end
 end
+expect("the block's text is the same as in the wide frame: +N is drawn, not written") { block_words.call == wide_words }
 expect("the cards fall into one column") do
   soon.call do
     js(%((() => { const cards = [...document.querySelectorAll("#library [data-slot='card']")].filter((c) => c.offsetParent !== null).slice(0, 3).map((c) => c.getBoundingClientRect());

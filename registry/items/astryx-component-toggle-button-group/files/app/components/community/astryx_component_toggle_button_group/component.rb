@@ -12,8 +12,12 @@ module Community
     # re-enables a member that disables itself.
     #
     # Members are declared in the block with group.toggle(value:, label:,
-    # icon:, pressed_icon:, icon_only:, filled:, size:, disabled:). The
-    # selection is UI state: the group dispatches
+    # icon:, pressed_icon:, icon_only:, filled:, size:, disabled:). A block
+    # of <% group.toggle %> lines alone draws the members in a row. A block
+    # that writes host markup (a wrapper, an overflow list) places each
+    # member itself with <%= group.toggle(...) %>, at any depth, and the
+    # group draws that markup as it is: the original's group reaches any
+    # toggle below it. The selection is UI state: the group dispatches
     # community--astryx-component-toggle-button-group:change on its root with
     # detail.value, a string or nil in single mode and an array in multiple.
     #
@@ -33,6 +37,14 @@ module Community
     #     <% group.toggle(value: "active", label: "Active") %>
     #     <% group.toggle(value: "pending", label: "Pending") %>
     #   <% end %>
+    # @example Members placed inside host markup
+    #   <%= astryx_component_toggle_button_group(label: "Category", value: "All") do |group| %>
+    #     <div class="flex flex-wrap gap-1">
+    #       <% %w[All Layout Forms].each do |category| %>
+    #         <div><%= group.toggle(value: category, label: category, size: :lg) %></div>
+    #       <% end %>
+    #     </div>
+    #   <% end %>
     class Component < Poetry::Core::Component
       helper :astryx_component_toggle_button_group
 
@@ -43,7 +55,8 @@ module Community
       TOGGLE_SIZES = { sm: :sm, md: :default, lg: :lg }.freeze
 
       AGENT_RULES = [
-        "Declare the members in the block with group.toggle(value:, label:, ...); nothing else goes in it.",
+        "Declare the members with group.toggle(value:, label:, ...). <% group.toggle %> lines alone draw a row; " \
+        "inside host markup (a wrapper, an overflow list's list.item) write <%= group.toggle %> where each goes.",
         "label: names the group for assistive technology and is never shown.",
         "Pass the pressed members as value: (a string or nil for single, an array for multiple), not as a pressed: on a member.",
         "Icon-only members pass icon_only: true; the label is then the toggle's accessible name."
@@ -56,6 +69,10 @@ module Community
           controller :"community--astryx-component-toggle-button-group" do
             register
           end
+        end
+        # Every toggle group.toggle draws, wherever host markup places it.
+        on :member do
+          controller(:"community--astryx-component-toggle-button-group") { target :member }
         end
       end
 
@@ -83,19 +100,28 @@ module Community
       # name alone. icon: is a Lucide name; pressed_icon: is the one shown
       # while pressed (without it the icon stays), and filled: true fills it.
       # size: overrides the group's, and disabled: true disables this member.
+      #
+      # Returns the member's toggle, for host markup to place with
+      # <%= group.toggle(...) %>. A <% group.toggle %> line leaves it to the
+      # group's own row.
       def toggle(value:, label:, icon: nil, pressed_icon: nil, icon_only: false, filled: false, size: nil, disabled: false)
         raise ArgumentError, "astryx_component_toggle_button_group toggle needs a label:" if label.blank?
         raise ArgumentError, "toggle size: must be one of #{SIZES.join(', ')}" if size && SIZES.exclude?(size.to_sym)
 
-        members << { value: value.to_s, label: label.to_s, icon:, pressed_icon:, icon_only:, filled:, size:, disabled: }
-        nil
+        member = { value: value.to_s, label: label.to_s, icon:, pressed_icon:, icon_only:, filled:, size:, disabled: }
+        render(toggle_for(member)).tap { |markup| members << markup }
       end
 
-      # Runs the block that declares the members, and raises without one.
+      # Runs the block that declares the members. Raises without one, and
+      # when host markup leaves out a member it declared.
       # @api private
       def before_render
         content
         raise ArgumentError, "astryx_component_toggle_button_group needs at least one group.toggle" if members.empty?
+        return unless hosted? && members.any? { |markup| content.exclude?(markup) }
+
+        raise ArgumentError, "astryx_component_toggle_button_group: inside host markup, write <%= group.toggle(...) %> " \
+                             "where each member goes; a <% group.toggle %> line there is never shown"
       end
 
       # The root's attributes: its role and name, and its type and direction.
@@ -103,15 +129,27 @@ module Community
         super("role" => "group", "aria-label" => label, "data-type" => type.to_s, "data-orientation" => orientation.to_s)
       end
 
-      # The row of members.
+      # The host's markup round the members, or the row of members.
       # @api private
       def call
-        element_tag(:div, safe_join(members.map { |member| render(toggle_for(member)) }), **root_attributes)
+        element_tag(:div, hosted? ? content : safe_join(members), **root_attributes)
       end
 
       private
 
+      # Each member's toggle, in the order the block declared them.
       def members = @members ||= []
+
+      # Whether the block wrote markup of its own round the members. A block
+      # of <% group.toggle %> lines writes only whitespace, and its captured
+      # content is then the value of its last line: the last toggle.
+      def hosted?
+        if @hosted.nil?
+          markup = content.to_s.strip
+          @hosted = markup.present? && markup != members.last.to_s
+        end
+        @hosted
+      end
 
       # The values pressed at the start, as strings.
       def pressed_values = @pressed_values ||= Array(value).compact.map(&:to_s)
@@ -122,7 +160,8 @@ module Community
           disabled: disabled || member[:disabled],
           label: member[:label],
           size: TOGGLE_SIZES.fetch((member[:size] || size).to_sym),
-          "data-value" => member[:value]
+          "data-value" => member[:value],
+          **stimulus_attributes_for(:member)
         ).with_content(member_content(member))
       end
 

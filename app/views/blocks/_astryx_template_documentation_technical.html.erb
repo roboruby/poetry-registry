@@ -87,9 +87,8 @@
   heading_id = ->(section) { "#{id}-#{section[:id]}" }
   outline_items = sections.map { |section| { id: heading_id.(section), label: section[:title], level: 2 } }
 
-  # A code block, its language as its title. Its copy button, like Copy
-  # prompt, shows once the block's controller runs, as the original's wait
-  # for script: a page without it shows no button that does nothing.
+  # A code block, its language as its title. Its copy button is the code
+  # block controller's, named and shown once that controller runs.
   code_block = lambda do |part|
     poetry_code_block(code: part[:code], language: part[:language]) { |block| block.with_title { part[:language] } }
   end
@@ -128,9 +127,18 @@
   end
 %>
 <%= tag.div(class: "astryx-template-documentation-technical astryx-component-button astryx-component-icon astryx-component-card astryx-component-code-block astryx-component-divider w-full min-w-0",
-            data: { slot: "astryx-template-documentation-technical", controller: controller,
+            data: { slot: "astryx-template-documentation-technical", controller: "#{controller} community--astryx-component-code-block",
                     action: "poetry:menu:select->#{controller}#choose",
-                    "#{controller}-id-value": id, "#{controller}-prompt-value": prompt_to_copy }) do %>
+                    "#{controller}-id-value": id, "#{controller}-prompt-value": prompt_to_copy,
+                    "community--astryx-component-code-block-copied-value": "Copied", "community--astryx-component-code-block-failed-value": "Failed to copy value to clipboard." }) do %>
+  <%# The code block restyle's opt-in controller (on the root above) names every Copy button and gives it its tooltip, from the words and parts here. %>
+  <template data-community--astryx-component-code-block-target="parts">
+    <%= poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip| %>
+      <% tooltip.with_trigger(compose: true) { |wiring| tag.span(**wiring) } %>
+      Copy code
+    <% end %>
+    <%= poetry_icon(name: :x) %>
+  </template>
   <%= astryx_component_layout(height: :auto, content_width: 960) do |layout| %>
     <%# Wide, the outline sits in a sticky panel at the end; 768px or less, the stylesheet hides the panel and shows the outline under the title. %>
     <% layout.with_end do %>

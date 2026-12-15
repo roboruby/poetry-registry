@@ -1,4 +1,4 @@
-<%# The original's examples: the showcase strip, fill with a divider, actions at the end, counts, status dots, icons, a selected icon, a menu of more tabs (idle, then holding the selection), the tabs pattern over its panels, a full-bleed strip in a card, and a strip too narrow for its tabs, which scrolls and shows the selected one. %>
+<%# The original's examples: the showcase strip, fill with a divider, actions at the end, counts, status dots, icons, a selected icon, a menu of more tabs (idle, then holding the selection), a controlled strip that the page's buttons move, the tabs pattern over its panels, a full-bleed strip in a card, and a strip too narrow for its tabs, which scrolls and shows the selected one. %>
 <div class="flex w-full min-w-0 flex-col gap-7 py-2" id="astryx-component-tab-list-demo">
   <section class="flex min-w-0 flex-col gap-2">
     <p class="text-xs text-muted-foreground">Views</p>
@@ -100,6 +100,23 @@
                                                 { value: "integrations", label: "Integrations", icon: :blocks },
                                                 { value: "billing", label: "Billing", icon: :"credit-card" } ]) %>
       <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Controlled: a press only asks, and the page moves the selection</p>
+    <div class="flex min-w-0 flex-col items-start gap-3">
+      <%= astryx_component_tab_list(value: "overview", controlled: true, label: "Project pages", id: "astryx-component-tab-list-demo-controlled") do |list| %>
+        <%= list.tab(value: "overview", label: "Overview") %>
+        <%= list.tab(value: "activity", label: "Activity") %>
+        <%= list.menu(label: "More", options: [ { value: "files", label: "Files" }, { value: "members", label: "Members" } ]) %>
+      <% end %>
+      <div class="astryx-component-button flex flex-wrap gap-2">
+        <%= poetry_button(variant: :secondary, size: :sm, type: "button", command: "--value",
+                          commandfor: "astryx-component-tab-list-demo-controlled", value: "activity") { "Show activity" } %>
+        <%= poetry_button(variant: :secondary, size: :sm, type: "button", command: "--value",
+                          commandfor: "astryx-component-tab-list-demo-controlled", value: "files") { "See all files" } %>
+      </div>
     </div>
   </section>
 

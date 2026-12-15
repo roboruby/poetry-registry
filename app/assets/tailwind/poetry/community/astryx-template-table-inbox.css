@@ -1,10 +1,10 @@
 /* astryx-template-table-inbox - installed by bin/rails g poetry:add */
 /* Adapted from Astryx's template-table-inbox (MIT, Copyright (c) 2026
    Meta Platforms, Inc.), meta/astryx: registry/template-table-inbox/page.jsx
-   as @astryxdesign/cli 0.7.23 ships it, with the row-status gutter of
-   packages/core/src/Table/plugins/rowStatus/useTableRowStatus.tsx and the
-   row reveal of hooks/useContainerReveal.ts and containerReveal.stylex.ts
-   at v0.7.22. The block measures nothing for its first paint: it is its
+   as @astryxdesign/cli 0.7.23 ships it, with the row reveal of
+   packages/core/src/hooks/useContainerReveal.ts and
+   containerReveal.stylex.ts at v0.7.22. The block measures nothing for its
+   first paint: it is its
    own size container (the original's surface), and the list is another
    (the original's table width), so the forms follow the block's width and
    the list's, not the window's. The container is the layout, not the
@@ -52,13 +52,13 @@
   container: astryx-template-table-inbox-list / inline-size;
 }
 
-/* The columns, wide: the gutter, the boxes, From, Subject (what the
-   others leave), Tags and Received; Conversation waits for the stacked
-   form. */
+/* The columns, wide: the table's status gutter and boxes, From, Subject
+   (what the others leave), Tags and Received; Conversation waits for the
+   stacked form. */
 .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table {
   min-width: 724px;
 }
-.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th:is([data-column-key="__selection"], [data-column-key="status"]) {
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th:is([data-column-key="__rowStatus"], [data-column-key="__selection"]) {
   width: 36px;
   min-width: 36px;
 }
@@ -86,26 +86,17 @@
   display: none;
 }
 
-/* The gutter leads, as the original's row-status column does: the table
-   puts its boxes first, so the two cells trade places on screen. Each is
-   36px with no padding; the dot sits on the content line (the container's
-   inline-start padding), the box centred in its cell. */
-.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > :is([data-column-key="__selection"], [data-column-key="status"]) {
-  padding-inline: 0;
-  overflow: visible;
+/* The status gutter is the page's 36px, not the table's 28: the dot
+   sits on the content line (the container's inline-start padding), with
+   the density's 12px after it, as the original's ALIGN_STATUS_GUTTER
+   sizes it. The dot is a block, so the cell centres it in the row, as
+   the plugin's flex wrapper does; inline it sat on the text's middle,
+   a pixel and a half low. */
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="__rowStatus"] {
+  padding-inline: max(var(--astryx-container-padding-inline-start, 0px), calc(var(--spacing) * 2)) calc(var(--spacing) * 3);
 }
-.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="__selection"] > * {
-  position: relative;
-  inset-inline-start: 36px;
-}
-.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="status"] > * {
-  position: relative;
-  inset-inline-start: -36px;
-}
-.astryx-template-table-inbox-dot {
+.astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > tbody > tr > td[data-column-key="__rowStatus"] .astryx-component-table-status {
   display: flex;
-  align-items: center;
-  padding-inline-start: max(var(--astryx-container-padding-inline-start, 0px), calc(var(--spacing) * 2));
 }
 
 /* Narrower than 900px of list, Tags go: the subject is what a queue is
@@ -119,10 +110,10 @@
   }
 }
 
-/* Narrower than 560px, the rows stack: the gutter, the sender over the
-   subject, and the time with two actions. The boxes go with the columns.
-   The stacked column keeps 140px, not the original's 160, so the table
-   fits a 300px frame. */
+/* Narrower than 560px, the rows stack: the status gutter, the sender
+   over the subject, and the time with two actions. The boxes go with the
+   columns. The stacked column keeps 140px, not the original's 160, so the
+   table fits a 300px frame. */
 @container astryx-template-table-inbox-list (width < 560px) {
   .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table {
     min-width: 296px;
@@ -135,9 +126,6 @@
   }
   .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="conversation"] {
     min-width: 140px;
-  }
-  .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > :is(thead, tbody) > tr > [data-column-key="status"] > * {
-    inset-inline-start: 0;
   }
   .astryx-template-table-inbox-list .astryx-component-table > [data-slot="table-container"] > table > thead > tr > th[data-column-key="received"] {
     width: 120px;
@@ -371,8 +359,7 @@
 }
 
 /* The composer: the sheet's title names it for assistive technology and
-   the toolbar draws the heading, as the original's labelled sheet does.
-   A copy field's slot takes no room until the field joins. */
+   the toolbar draws the heading, as the original's labelled sheet does. */
 .astryx-template-table-inbox-composer [data-slot="drawer-header"] {
   position: absolute;
   width: 1px;
@@ -383,8 +370,5 @@
   clip-path: inset(50%);
   border: 0;
   white-space: nowrap;
-}
-.astryx-template-table-inbox-field:empty {
-  display: none;
 }
 

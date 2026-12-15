@@ -26,12 +26,12 @@ data = "data-astryx-template-table-collapsible"
 table = ->(group) { "#{block} [#{data}-table='#{group}']" }
 bank = table.("bank")
 cards = table.("cards")
-sort_button = ->(group, column) { "#{table.(group)} [#{data}-sort='#{column}'] button" }
+sort_button = ->(group, column) { "#{table.(group)} th[data-column-key='#{column}'] [data-astryx-component-table-sort-button]" }
 heading = ->(group, column) { "#{table.(group)} th[data-column-key='#{column}']" }
 
 # The names of a table's accounts, in the order its rows stand.
 names = lambda do |group|
-  js("Array.from(document.querySelectorAll(#{"#{table.(group)} tbody > tr[#{data}-row]".to_json})).map((row) => JSON.parse(row.getAttribute('#{data}-row')).name)")
+  js("Array.from(document.querySelectorAll(#{"#{table.(group)} tbody > tr[data-key] > td[data-column-key='name']".to_json})).map((cell) => cell.innerText.trim().split('\\n')[0].trim())")
 end
 # The words of the elements a selector finds that are drawn on the page.
 shown = lambda do |selector|
@@ -42,14 +42,17 @@ sorted = lambda do |group, column|
   js(<<~JS)
     (() => {
       const cell = document.querySelector(#{heading.(group, column).to_json});
-      const button = cell.querySelector('button');
+      const button = cell.querySelector('[data-astryx-component-table-sort-button]');
       const next = document.getElementById(button.getAttribute('aria-describedby'));
       return [cell.getAttribute('aria-sort'), next.textContent.trim()];
     })()
   JS
 end
 row = ->(id) { "#{block} tr[data-key='#{id}']" }
-panel = ->(id) { "#{block} tr[data-key='#{id}-panel']" }
+toggle = ->(id) { "#{row.(id)} [data-astryx-component-table-toggle]" }
+# A row's detail panel: the row the chevron controls.
+panel_id = ->(id) { js("document.querySelector(#{toggle.(id).to_json}).getAttribute('aria-controls')") }
+panel = ->(id) { "##{panel_id.(id)}" }
 plot = ->(id) { "#{block} [#{data}-plot='#{id}']" }
 # Whether a row's chart is laid out and drawn, its skeleton gone.
 drawn = lambda do |id|
@@ -88,7 +91,7 @@ expect("four groups are open at load, with their counts and totals") do
     js("document.querySelector(#{"#{block} [#{data}-group='cards'] [data-slot='collapsible-trigger']".to_json}).innerText").to_s.include?("$150,278.00")
 end
 expect("every row is closed, its panel hidden") do
-  count("#{block} [#{data}-toggle][aria-expanded='false']") == 13 && count("#{block} tr[data-expansion-panel]:not([hidden])").zero?
+  count("#{block} [data-astryx-component-table-toggle][aria-expanded='false']") == 13 && count("#{block} tr[data-expansion-panel]:not([hidden])").zero?
 end
 expect("the YTD change tokens read as the original's, the cards' rises red") do
   shown.("#{bank} [data-slot='astryx-component-token']") == [ "+13.4%", "−3.7%", "+7.9%", "−2.3%" ] &&
@@ -97,9 +100,10 @@ end
 expect("no column is sorted, and each Sort button says it sorts ascending") do
   count("#{block} th[aria-sort]").zero? && sorted.("bank", "change") == [ nil, "Sort ascending" ]
 end
-expect("a Sort button is named by its column, the heading by the button alone") do
-  attr(sort_button.("bank", "available"), "aria-label") == "Available" &&
-    attr("#{table.("bank")} [#{data}-sort='available'] .astryx-template-table-collapsible-sort-label", "aria-hidden") == "true"
+expect("a Sort button and its heading are named by the column's label") do
+  label = js("document.querySelector(#{sort_button.("bank", "available").to_json}).getAttribute('aria-labelledby')")
+  js("document.getElementById(#{label.to_json})?.textContent.trim()") == "Available" &&
+    attr(heading.("bank", "available"), "aria-labelledby") == label
 end
 expect("below 720px only: the compact column is not drawn on a wide page") do
   shown.("#{bank} thead th").size == 5 && shown.("#{bank} thead th").last.include?("Change")
@@ -112,8 +116,8 @@ expect("Change sorts ascending: aria-sort and the order follow, the button now s
   soon.call { sorted.("bank", "change") == [ "ascending", "Sort descending" ] && names.("bank") == [ "Payroll", "Treasury sweep", "Tax reserve", "Operating" ] }
 end
 expect("the sorted column's glyph is the up arrow") do
-  shown.("#{bank} [#{data}-sort='change'][data-direction='ascending']").size == 1 &&
-    js("getComputedStyle(document.querySelector(#{"#{bank} [#{data}-sort='change'] .astryx-template-table-collapsible-sort-ascending".to_json})).display") != "none"
+  shown.("#{bank} th[data-column-key='change'] [data-slot='astryx-component-table-sort'][data-direction='ascending']").size == 1 &&
+    js("getComputedStyle(document.querySelector(#{"#{bank} th[data-column-key='change'] .astryx-component-table-sort-ascending".to_json})).display") != "none"
 end
 click(sort_button.("bank", "change"))
 expect("a second press sorts descending") do
@@ -123,7 +127,7 @@ click(sort_button.("bank", "change"))
 expect("a third returns the rows to their own order, with no aria-sort") do
   soon.call { sorted.("bank", "change") == [ nil, "Sort ascending" ] && names.("bank") == [ "Operating", "Payroll", "Tax reserve", "Treasury sweep" ] }
 end
-click("#{bank} [#{data}-sort='kind'] .astryx-template-table-collapsible-sort-label")
+click("#{bank} th[data-column-key='kind'] [data-slot='astryx-component-table-sort-label']")
 expect("a press on a heading's label sorts too: Type ascending") do
   soon.call { sorted.("bank", "kind") == [ "ascending", "Sort descending" ] && names.("bank") == [ "Operating", "Payroll", "Treasury sweep", "Tax reserve" ] }
 end
@@ -148,7 +152,6 @@ end
 
 # --- a row's detail panel ------------------------------------------------------
 
-toggle = ->(id) { "#{row.(id)} [#{data}-toggle]" }
 expect("a closed panel holds a skeleton of the chart's height") do
   js("document.querySelectorAll(#{"#{panel.("bank-1")}[hidden] [data-slot='skeleton'][aria-hidden='true']".to_json}).length") == 1
 end
@@ -214,7 +217,7 @@ click(sort_button.("bank", "available"))
 expect("a sort carries each open panel with its row") do
   soon.call do
     names.("bank") == [ "Treasury sweep", "Operating", "Tax reserve", "Payroll" ] &&
-      js("document.querySelector(#{row.("bank-1").to_json}).nextElementSibling.getAttribute('data-key')") == "bank-1-panel"
+      js("document.querySelector(#{row.("bank-1").to_json}).nextElementSibling.id") == panel_id.("bank-1")
   end
 end
 click(toggle.("bank-4"))
@@ -230,7 +233,7 @@ end
 click("#{block} [#{data}-expand-all]")
 expect("Expand all opens every group and every row, then reads Collapse all") do
   soon.call do
-    count("#{block} [#{data}-group] [data-slot='collapsible'][data-open]") == 4 && count("#{block} [#{data}-toggle][aria-expanded='true']") == 13 &&
+    count("#{block} [#{data}-group] [data-slot='collapsible'][data-open]") == 4 && count("#{block} [data-astryx-component-table-toggle][aria-expanded='true']") == 13 &&
       count("#{block} tr[data-expansion-panel]:not([hidden])") == 13 && text("#{block} [#{data}-expand-all]") == "Collapse all"
   end
 end
@@ -241,7 +244,7 @@ click("#{block} [#{data}-expand-all]")
 click("#{block} [#{data}-expand-all]")
 expect("Collapse all closes every group and every row") do
   soon.call do
-    count("#{block} [#{data}-group] [data-slot='collapsible'][data-closed]") == 4 && count("#{block} [#{data}-toggle][aria-expanded='true']").zero? &&
+    count("#{block} [#{data}-group] [data-slot='collapsible'][data-closed]") == 4 && count("#{block} [data-astryx-component-table-toggle][aria-expanded='true']").zero? &&
       text("#{block} [#{data}-expand-all]") == "Expand all"
   end
 end

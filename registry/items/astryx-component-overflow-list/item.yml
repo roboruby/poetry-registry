@@ -9,9 +9,16 @@ docs: >-
   list.with_overflow { markup } is the indicator, shown only while
   something is hidden, after the items, or before them with collapse_from:
   :start, which hides the first items instead of the last. Inside the
-  indicator, list.overflow_count("+%{count} more") is text the browser
-  rewrites with the number of hidden items (%{count} alone by default), so
-  the indicator is any markup: a ghost poetry_button(size: :sm), a
+  indicator, list.overflow_count("+%{count} more") is words the browser
+  draws with the number of hidden items (%{count} alone by default): the
+  span holds no text, its words are drawn (CSS content) from its
+  data-astryx-component-overflow-list-text attribute, which the controller
+  rewrites, so the page's text is the same whatever the row hides, and the
+  button or link round it is named (aria-label) with its words, count
+  included, unless it has an aria-label of its own (so give it none), e.g.
+  <%= poetry_button(variant: :ghost, size: :sm) {
+  list.overflow_count("+%{count} more") } %> is drawn "+3 more" and named
+  "+3 more". The indicator is any markup: a ghost poetry_button(size: :sm), a
   poetry_badge, or a poetry_dropdown_menu whose trigger holds the count and
   whose rows are every item, each splatting list.row_attributes(index) so
   only the hidden ones show (the others are also disabled, so the menu's
@@ -100,4 +107,11 @@ css: |
   [data-slot="astryx-component-overflow-list-item"][hidden],
   [data-slot="astryx-component-overflow-list-overflow"][hidden] {
     display: none !important;
+  }
+
+  /* The count's words are drawn from the attribute the controller
+     rewrites, never written as text, so the page's text is the same at
+     every width. The control round them is named with the same words. */
+  [data-slot="astryx-component-overflow-list-count"]::before {
+    content: attr(data-astryx-component-overflow-list-text);
   }

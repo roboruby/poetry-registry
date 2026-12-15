@@ -6,7 +6,8 @@ module Community
     # look in the base layer: the trigger's box in its three looks, its
     # focus, hover, press, status and disabled states, the popup's surface,
     # the search row and the rows (stacked or inline, with end content),
-    # and the chosen row in the trigger as a stacked or inline row.
+    # the chosen row in the trigger as a stacked or inline row, and the
+    # seats for host markup: icons, a row's own content and the value.
     class Style < Poetry::Core::Style
       base "astryx-component-selector"
 
@@ -17,6 +18,7 @@ module Community
       element :value_text, ""
       element :value_label, ""
       element :value_description, ""
+      element :value_content, ""
       element :value, ""
       element :clear, ""
       element :status, ""
@@ -38,6 +40,8 @@ module Community
       element :option_label, ""
       element :option_description, ""
       element :option_end, ""
+      element :row_content, ""
+      element :option_value, ""
       element :mark, ""
       element :live, ""
       element :glyph_template, ""

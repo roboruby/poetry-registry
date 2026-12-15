@@ -104,31 +104,19 @@
     end
   end
 
-  # One category toggle, in the toggle button restyle at the large size.
-  toggle = lambda do |category|
-    poetry_toggle(size: :lg, pressed: category == all, label: category, data: { value: category }) do
-      tag.span(category, class: "astryx-component-toggle-button-label", data: { text: category })
-    end
-  end
-
   menu_panel = "astryx-component-dropdown-menu astryx-template-library-menu"
-  # The overflow button's words before the row is measured: its widest,
-  # every toggle hidden, so the row keeps room for any count.
-  widest = format(more, count: categories.size + 1)
   chevron = -> { poetry_icon(name: :"chevron-down") }
 
   actions = [
     "input->#{controller}#search",
     "community--astryx-component-toggle-button-group:change->#{controller}#filter",
     "poetry:menu:select->#{controller}#choose",
-    "community--astryx-component-overflow-list:overflow-change->#{controller}#overflowed",
     "turbo:morph-element->#{controller}#morphed"
   ].join(" ")
 %>
 <%= tag.div(id: id, class: "astryx-template-library astryx-component-button astryx-component-icon astryx-component-toggle-button astryx-component-dropdown-menu " \
                            "astryx-component-card astryx-component-aspect-ratio astryx-component-divider flex h-full w-full min-w-0 flex-col",
-            data: { slot: "astryx-template-library", controller:, action: actions, "#{controller}-all-value": all, "#{controller}-sort-value": sort,
-                    "#{controller}-more-value": more }) do %>
+            data: { slot: "astryx-template-library", controller:, action: actions, "#{controller}-all-value": all, "#{controller}-sort-value": sort }) do %>
   <%= astryx_component_layout(height: :fill) do |layout| %>
     <% layout.with_header do %>
       <%= astryx_component_layout_header(divider: true, padding: 6) do %>
@@ -146,18 +134,16 @@
           <%= astryx_component_h_stack(v_align: :center, gap: 4) do %>
             <%= astryx_component_stack_item(size: :fill) do %>
               <%= astryx_component_v_stack do %>
-                <%# The toggle button group's root, with its own controller and look, round an overflow list of the toggles. %>
-                <%= tag.div(role: "group", aria: { label: filter_label }, class: "astryx-component-toggle-button-group",
-                            data: { slot: "astryx-template-library-filters", type: "single", orientation: "horizontal",
-                                    controller: "community--astryx-component-toggle-button-group", **target.("filters") }) do %>
+                <%# The toggle button group round an overflow list of its toggles, large, All pressed. %>
+                <%= astryx_component_toggle_button_group(label: filter_label, value: all, size: :lg, data: target.("filters")) do |group| %>
                   <%= astryx_component_overflow_list(gap: 1, behavior: :observe_parent, id: "#{id}-filters") do |list| %>
                     <% [ all, *categories ].each do |category| %>
-                      <% list.item { toggle.(category) } %>
+                      <% list.item { group.toggle(value: category, label: category) } %>
                     <% end %>
                     <% list.with_overflow do %>
                       <%= poetry_dropdown_menu(id: "#{id}-more", align: :start, content_class: menu_panel) do |menu| %>
-                        <%# The count is drawn from an attribute, so the row's words stay the same at every width. %>
-                        <% menu.with_trigger(variant: :ghost, size: :lg, label: widest) do %><%= tag.span(class: "astryx-template-library-count", data: { **target.("count"), astryx_template_library_count: widest }) %><%= chevron.() %><% end %>
+                        <%# The list draws "+N" from an attribute and names the button with it, so the block's text is the same at every width. %>
+                        <% menu.with_trigger(variant: :ghost, size: :lg) do %><%= list.overflow_count(more) %><%= chevron.() %><% end %>
                         <% [ all, *categories ].each_with_index do |category, index| %>
                           <% menu.with_item(**list.row_attributes(index).merge("data-astryx-template-library-category" => category)) { category } %>
                         <% end %>

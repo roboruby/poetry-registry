@@ -6,6 +6,11 @@
 // the hidden set dispatches overflow-change with { indexes }; nothing is
 // dispatched while nothing has been hidden.
 //
+// A count span holds no text: its words are drawn from an attribute this
+// controller rewrites, so the page's text is the same whatever the row
+// hides. The button or link round a count is named with its words, the
+// count drawn in, unless the host gave it a name of its own.
+//
 // It measures on connect, a frame after the row or its parent resizes (so
 // a fold never resizes what the observer is reporting), once the page's
 // fonts load, and after a Turbo morph. To measure, it shows every item and
@@ -20,9 +25,15 @@ import { Controller } from "@hotwired/stimulus"
 
 const INDEX = "data-astryx-component-overflow-list-index"
 const TEMPLATE = "data-astryx-component-overflow-list-template"
+// The words a count span draws.
+const TEXT = "data-astryx-component-overflow-list-text"
 // Marks a row this controller disabled, so showing it again enables only
 // the rows it disabled.
 const HELD = "data-astryx-component-overflow-list-held"
+// Marks a control this controller named, so a name the host gave stays.
+const NAMED = "data-astryx-component-overflow-list-named"
+// A control round a count, which takes its words as its name.
+const CONTROL = 'button, a[href], [role="button"], [role="link"]'
 const COUNT = "%{count}"
 const FLOOR = "--astryx-component-overflow-list-floor"
 const PREFERRED = "--astryx-component-overflow-list-preferred"
@@ -239,15 +250,45 @@ export default class extends Controller {
     })
     if (indicator && indicator.hidden !== (hidden.length === 0)) indicator.hidden = hidden.length === 0
     this.#writeCount(hidden.length)
+    this.#nameControls()
     for (const row of this.#rows()) this.#showRow(row, shut.has(Number(row.getAttribute(INDEX))))
     this.#flag("data-overflowing", hidden.length > 0)
   }
 
+  /** Writes the words each count span draws, with number in place of %{count}. */
   #writeCount(number) {
     for (const target of this.countTargets) {
       const text = (target.getAttribute(TEMPLATE) ?? COUNT).replaceAll(COUNT, String(number))
-      if (target.textContent !== text) target.textContent = text
+      if (target.getAttribute(TEXT) !== text) target.setAttribute(TEXT, text)
     }
+  }
+
+  /** Names the button or link round each count with its words, the count drawn in, unless the host named it. */
+  #nameControls() {
+    for (const target of this.countTargets) {
+      const control = target.closest(CONTROL)
+      if (!control || !this.element.contains(control)) continue
+      if (control.hasAttribute("aria-label") && !control.hasAttribute(NAMED)) continue
+
+      const words = this.#words(control)
+      if (control.getAttribute("aria-label") !== words) control.setAttribute("aria-label", words)
+      if (!control.hasAttribute(NAMED)) control.setAttribute(NAMED, "")
+    }
+  }
+
+  /**
+   * A control's words as a person reads them: its text with each count's
+   * drawn words in place, leaving out what is hidden from assistive
+   * technology.
+   *
+   * @param {Element} control
+   * @returns {string}
+   */
+  #words(control) {
+    const copy = control.cloneNode(true)
+    for (const quiet of copy.querySelectorAll('[aria-hidden="true"], svg, template')) quiet.remove()
+    for (const count of copy.querySelectorAll(`[${TEXT}]`)) count.textContent = count.getAttribute(TEXT)
+    return copy.textContent.replace(/\s+/g, " ").trim()
   }
 
   // The menu rows: the targets inside the row, and those in a panel a

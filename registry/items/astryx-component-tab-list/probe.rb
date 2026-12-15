@@ -8,7 +8,9 @@
 # disabled tab over; in a tablist they move focus without selecting, and
 # Enter selects and shows that tab's panel. A tab menu opens a menu of
 # radio rows; a row selects its value, the trigger then showing its
-# label. A full-bleed strip reaches its card's edges. A strip too narrow
+# label. A controlled strip only says what a press or a row asked for,
+# moving nothing, and the page's --value buttons and value attribute
+# move it with no change event. A full-bleed strip reaches its card's edges. A strip too narrow
 # for its tabs scrolls, starts with the selected tab in view, fades and
 # offers an arrow at each edge that hides tabs.
 
@@ -76,6 +78,8 @@ expect("Home goes to the first tab") { soon.call { focused.() == "home" } }
 expect("the focused tab now holds the Tab stop") { stops.(views) == "0,-1,-1" }
 press "Enter"
 expect("Enter selects the focused tab") { soon.call { selected.(views) == "home" && changes.() == "projects,home" } }
+value_of = ->(list) { attr(list, "data-community--astryx-component-tab-list-value-value") }
+expect("the value attribute follows each selection") { soon.call { value_of.(views) == "home" } }
 
 icons = "#astryx-component-tab-list-demo-icons"
 click tab.(icons, "shared")
@@ -149,6 +153,63 @@ end
 focus tab.(menu, "projects")
 press "ArrowRight"
 expect("ArrowRight reaches the menu's trigger") { soon.call { js("document.activeElement.hasAttribute('data-astryx-component-tab-list-menu')") } }
+
+# Controlled: a press, or a menu row, only says what was asked for; the
+# page moves the selection with a --value command or the value attribute,
+# which say nothing.
+controlled = "#astryx-component-tab-list-demo-controlled"
+asked = "#{controlled} [data-astryx-component-tab-list-menu]"
+asked_label = "#{asked} [data-slot='astryx-component-tab-list-tab-label-text']"
+checked_rows = lambda do
+  js(%((() => { const trigger = document.querySelector(#{asked.to_json}); const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+    return Array.from(panel.querySelectorAll("[role='menuitemradio'][aria-checked='true']")).map((row) => row.dataset.value).join(","); })()))
+end
+expect("a controlled strip starts on Overview, its value attribute saying so") do
+  selected.(controlled) == "overview" && value_of.(controlled) == "overview" && attr(controlled, "data-community--astryx-component-tab-list-controlled-value") == "true"
+end
+js(%(void (() => { window.astryxTabListMoves = 0;
+  new MutationObserver((records) => { window.astryxTabListMoves += records.length; })
+    .observe(document.querySelector(#{controlled.to_json}), { subtree: true, attributes: true, attributeFilter: ["data-selected", "aria-current"] }); })()))
+click tab.(controlled, "activity")
+expect("a press on Activity says so with its value") { soon.call { changes.().end_with?(",activity") } }
+expect("and Overview stays selected, never moving for a moment") do
+  stays.call { selected.(controlled) == "overview" && attr(tab.(controlled, "overview"), "aria-current") == "true" && value_of.(controlled) == "overview" } &&
+    js("window.astryxTabListMoves") == 0
+end
+click asked
+expect("its menu opens") { soon.call { attr(asked, "aria-expanded") == "true" && visible?("[role='menu'].astryx-component-tab-list-menu[data-open]") } }
+click "[role='menu'].astryx-component-tab-list-menu[data-open] [role='menuitemradio'][data-value='files']"
+expect("choosing Files says so and closes the menu") { soon.call { changes.().end_with?(",files") && attr(asked, "aria-expanded") == "false" } }
+expect("the trigger keeps its own label, no row stays checked, and Overview stays selected") do
+  stays.call { attr(asked, "data-selected").nil? && text(asked_label) == "More" && checked_rows.() == "" && selected.(controlled) == "overview" }
+end
+asked_so_far = changes.()
+click text: "See all files"
+expect("the page's See all files selects the menu's Files: the trigger shows it, its row is checked") do
+  soon.call do
+    attr(asked, "data-selected") == "true" && text(asked_label) == "Files" && checked_rows.() == "files" &&
+      selected.(controlled) == "" && value_of.(controlled) == "files"
+  end
+end
+expect("setting the value dispatches nothing") { stays.call { changes.() == asked_so_far } }
+click asked
+expect("the menu opens again") { soon.call { attr(asked, "aria-expanded") == "true" && visible?("[role='menu'].astryx-component-tab-list-menu[data-open]") } }
+click "[role='menu'].astryx-component-tab-list-menu[data-open] [role='menuitemradio'][data-value='members']"
+expect("choosing Members says so") { soon.call { changes.().end_with?(",members") && attr(asked, "aria-expanded") == "false" } }
+expect("and Files stays chosen, its row checked again") do
+  stays.call { text(asked_label) == "Files" && checked_rows.() == "files" && value_of.(controlled) == "files" }
+end
+asked_so_far = changes.()
+click text: "Show activity"
+expect("Show activity moves the selection to the Activity tab, which takes the Tab stop") do
+  soon.call do
+    selected.(controlled) == "activity" && attr(tab.(controlled, "activity"), "aria-current") == "true" &&
+      attr(tab.(controlled, "activity"), "tabindex") == "0" && attr(asked, "data-selected").nil? && text(asked_label) == "More"
+  end
+end
+js(%(void document.querySelector(#{controlled.to_json}).setAttribute("data-community--astryx-component-tab-list-value-value", "overview")))
+expect("writing the value attribute moves it back to Overview") { soon.call { selected.(controlled) == "overview" && attr(tab.(controlled, "activity"), "aria-current").nil? } }
+expect("neither the command nor the attribute dispatches a change") { stays.call { changes.() == asked_so_far } }
 
 bleed = "#astryx-component-tab-list-demo-bleed"
 expect("full bleed reaches the card's edges, its first label on the card's 16px content edge") do

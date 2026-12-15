@@ -20,9 +20,14 @@ module Community
     # role="grid" in the panel takes the arrow keys across its cells, row
     # by row, with one tab stop.
     #
+    # A choice may carry value_content: (choice_attributes(value:, label:,
+    # value_content:)): the text the trigger shows in place of its label, such
+    # as "Priority is Urgent". It follows each choice, an apply and a choose
+    # event; the change event's label stays the choice's own.
+    #
     # A host's own script in the panel chooses by dispatching a bubbling
     # community--astryx-component-complex-selector:choose event with
-    # { value, label }: it commits and closes as a choice does. With
+    # { value, label, value_content }: it commits and closes as a choice does. With
     # close: false as well it commits (the hidden field, the trigger's
     # label, the change event) and leaves the panel open.
     #
@@ -36,6 +41,13 @@ module Community
     # trigger's surface from Field/inputStyles.stylex.ts, the grid keys
     # from hooks/useGridFocus.ts and the placement from
     # Popover/usePopover.tsx.
+    #
+    # @example A choice the trigger words as a clause
+    #   <%= astryx_component_complex_selector(id: "priority", name: "priority", label: "Priority", value: "urgent",
+    #                                         trigger_label: "Priority is Urgent") do |selector| %>
+    #     <%= tag.button("Urgent", type: "button", **selector.choice_attributes(value: "urgent", label: "Urgent", value_content: "Priority is Urgent")) %>
+    #     <%= tag.button("Low", type: "button", **selector.choice_attributes(value: "low", label: "Low", value_content: "Priority is Low")) %>
+    #   <% end %>
     #
     # @example A fruit picker whose panel is a list of choices
     #   <%= astryx_component_complex_selector(id: "fruit", name: "fruit", label: "Fruit", value: "apple", trigger_label: "Apple") do |selector| %>
@@ -64,6 +76,7 @@ module Community
       IDENTIFIER = "community--astryx-component-complex-selector"
       CHOICE = "data-astryx-component-complex-selector-value"
       CHOICE_LABEL = "data-astryx-component-complex-selector-label"
+      CHOICE_TEXT = "data-astryx-component-complex-selector-value-content"
       APPLY = "data-astryx-component-complex-selector-apply"
       CLOSE = "data-astryx-component-complex-selector-close"
       # The tooltip's focus and blur actions, as they read on the box.
@@ -78,7 +91,8 @@ module Community
       AGENT_RULES = [
         "The block is the panel: mark each control that chooses with **selector.choice_attributes(value:, label:); " \
         "never wire poetry--core--popover#close on a control inside it, the panel moves to the end of body.",
-        "trigger_label: is what the closed trigger shows for value:; keep the two in step on the server.",
+        "trigger_label: is what the closed trigger shows for value:; keep the two in step on the server, and give each " \
+        "choice the same text as value_content: when it differs from its label.",
         "A radio marked with choice_attributes is a draft: pair it with a control carrying **selector.apply_attributes.",
         "A script in the panel chooses with a bubbling community--astryx-component-complex-selector:choose event, " \
         "detail { value, label }; add close: false to commit and keep the panel open.",
@@ -198,8 +212,10 @@ module Community
       # The attributes that make a control in the panel a choice: its
       # value and the label the trigger shows for it, and data-selected
       # while it is the chosen one.
-      def choice_attributes(value:, label: nil)
-        attrs = { CHOICE => value.to_s, CHOICE_LABEL => label&.to_s }
+      # value_content: is the text the trigger shows once it is chosen, in
+      # place of the label (the original's renderValue, as text).
+      def choice_attributes(value:, label: nil, value_content: nil)
+        attrs = { CHOICE => value.to_s, CHOICE_LABEL => label&.to_s, CHOICE_TEXT => value_content&.to_s }
         attrs["data-selected"] = "" if chosen?(value)
         attrs.compact
       end

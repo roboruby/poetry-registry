@@ -102,4 +102,33 @@ end
 expect("a horizontal group keeps 4px between its members") do
   js(%((() => { const [a, b] = document.querySelectorAll(#{"##{single} button".to_json}); return Math.round(b.getBoundingClientRect().left - a.getBoundingClientRect().right); })())) == 4
 end
+
+# Members placed inside host markup: each toggle sits in a box of the host's
+# row, two levels below the group's root, and is still the group's member.
+hosted = "astryx-component-toggle-button-group-hosted"
+expect("the hosted group draws its six toggles inside the host's boxes, All pressed") do
+  js(%((() => { const group = document.getElementById(#{hosted.to_json}); const toggles = [...group.querySelectorAll("[data-slot='toggle']")];
+    return toggles.length === 6 && toggles.every((toggle) => toggle.parentElement.parentElement.parentElement === group &&
+      toggle.getAttribute("data-community--astryx-component-toggle-button-group-target") === "member"); })())) &&
+    pressed.(hosted) == "All" && marked.(hosted) == "All"
+end
+click member.(hosted, "Forms")
+expect("pressing Forms inside the host markup presses it and releases All") { soon.call { pressed.(hosted) == "Forms" && marked.(hosted) == "Forms" } }
+expect("and the group announces the value Forms") { soon.call { events.(hosted) == %(["Forms"]) } }
+click member.(hosted, "Forms")
+expect("pressing Forms again leaves none pressed and announces null") { soon.call { pressed.(hosted) == "" && events.(hosted) == %(["Forms",null]) } }
+
+# Keyboard through the host markup: Tab moves member to member, arrows move
+# nothing (the original has no roving focus), Space and Enter press.
+js(%(void document.querySelector(#{member.(hosted, "All").to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+focus member.(hosted, "All")
+press "Tab"
+expect("Tab moves from All to Layout across the host's boxes") { soon.call { js("document.activeElement.dataset.value") == "Layout" } }
+press "ArrowRight"
+expect("ArrowRight leaves focus on Layout, as the original") { stays.call { js("document.activeElement.dataset.value") == "Layout" } }
+press "Space"
+expect("Space presses Layout and announces it") { soon.call { pressed.(hosted) == "Layout" && events.(hosted) == %(["Forms",null,"Layout"]) } }
+press "Enter"
+expect("Enter on the pressed Layout clears the value") { soon.call { pressed.(hosted) == "" && events.(hosted) == %(["Forms",null,"Layout",null]) } }
 shot "toggle-button-group"

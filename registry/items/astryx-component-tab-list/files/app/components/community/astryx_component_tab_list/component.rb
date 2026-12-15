@@ -25,6 +25,14 @@ module Community
     # fades at the edges that hide tabs, offers arrow buttons to a pointer
     # that can hover, and keeps the selected tab in view.
     #
+    # With controlled: true the page owns the selection, as the original's
+    # value and onChange do: a press only dispatches the change, and the
+    # selection moves when the page sets the value, with a button's command
+    # "--value" (commandfor the list's id:) or by writing the root's
+    # data-community--astryx-component-tab-list-value-value. Setting the
+    # value dispatches nothing, in either mode, and the attribute follows
+    # every selection the strip shows.
+    #
     # Adapted from Astryx's TabList, Tab and TabMenu (MIT, Copyright (c)
     # 2026 Meta Platforms, Inc.), https://github.com/meta/astryx,
     # packages/core/src/TabList/ at v0.7.22 (TabList.tsx, Tab.tsx,
@@ -49,6 +57,12 @@ module Community
     #     <%= list.tab(value: "general", label: "General", panel_id: "panel-general") %>
     #     <%= list.tab(value: "advanced", label: "Advanced", panel_id: "panel-advanced") %>
     #   <% end %>
+    # @example Controlled: a press only asks, and the page moves the selection
+    #   <%= astryx_component_tab_list(value: "overview", controlled: true, label: "Project", id: "project-tabs") do |list| %>
+    #     <%= list.tab(value: "overview", label: "Overview") %>
+    #     <%= list.tab(value: "files", label: "Files") %>
+    #   <% end %>
+    #   <%= poetry_button(variant: :secondary, command: "--value", commandfor: "project-tabs", value: "files") { "See all files" } %>
     class Component < Poetry::Core::Component
       helper :astryx_component_tab_list
 
@@ -59,6 +73,8 @@ module Community
       AGENT_RULES = [
         "Write the tabs in the block with list.tab(value:, label:); its block is non-interactive end content (a badge, a status dot).",
         "value: selects the tab (or menu option) with that value; listen for community--astryx-component-tab-list:change for a press.",
+        "controlled: true when the page decides what a press selects: the press only dispatches :change, and the page sets " \
+        "the value with a \"--value\" command (commandfor the list's id:) or the value attribute, which dispatch nothing.",
         "Use role: :tablist only when the strip switches panels in place, with panel_id: on every tab; " \
         "only tabs may sit in a tablist, so no list.menu or other controls there.",
         "list.menu(label:, options: [{ value:, label:, icon: }]) gathers extra tabs in a menu; never put a link or button in a tab."
@@ -72,11 +88,14 @@ module Community
             register
             value :tabs, from: :tablist?
             value :scrolls, from: :scrolls?
+            value :value, from: :chosen_value
+            value :controlled, if: :controlled
             action :press, on: :click
             action :key, on: :keydown
             action :focused, on: :focusin
             action :chosen, on: :"poetry:menu:change"
             action :morphed, on: :"turbo:morph-element"
+            action :command, on: :command
           end
         end
         on :strip do
@@ -113,6 +132,9 @@ module Community
       option :overflow, :symbol, default: :auto,
                                  doc: "auto and scroll scroll a strip narrower than its tabs; visible lets them spill out."
       option :label, :string, doc: "The strip's accessible name; \"Tabs\" when blank."
+      option :controlled, :boolean, default: false,
+                                    doc: "A press only dispatches :change; the page moves the selection with a \"--value\" command " \
+                                         "or the value attribute, as the original's value and onChange."
 
       validates :size, inclusion: { in: SIZES }
       validates :layout, inclusion: { in: LAYOUTS }
@@ -248,6 +270,9 @@ module Community
       private
 
       def tablist? = role.to_s == "tablist"
+
+      # The selection as the controller's value attribute; none without value:.
+      def chosen_value = value&.to_s
 
       def scrolls? = overflow != :visible
 

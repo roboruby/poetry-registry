@@ -35,6 +35,7 @@ module Community
       element :summary_body, ""
       element :summary_entry, ""
       element :chevron, "astryx-component-icon-sm rtl:-scale-x-100"
+      element :parts, ""
     end
   end
 end

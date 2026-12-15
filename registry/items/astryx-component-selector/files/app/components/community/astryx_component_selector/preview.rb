@@ -36,6 +36,12 @@ module Community
                          ])
       end
 
+      def filter_chip
+        render_component(id: "preview-priority-filter", label: "Priority filter", label_hidden: true, placeholder: "Priority",
+                         size: :sm, clear: true, value: "high",
+                         options: %w[Urgent High Normal].map { { value: it.downcase, label: it, value_content: "Priority is #{it}" } })
+      end
+
       def ghost
         render_component(id: "preview-view", label: "Calendar view", label_hidden: true, variant: :ghost,
                          options: [ { value: "day", label: "Day" }, { value: "week", label: "Week" } ], value: "week")

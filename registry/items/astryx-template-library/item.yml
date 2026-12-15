@@ -34,13 +34,14 @@ docs: >-
   fills that height and its content scrolls under the "Library" header, as
   the original fills the window. Under the search field
   (astryx_component_text_input, large, its label hidden) a row holds the
-  category toggles and the sort menu. The toggles are poetry_toggles in the
-  toggle button restyle inside a role="group" named "Filter by category",
-  driven by astryx-component-toggle-button-group's own controller, and laid
-  in astryx_component_overflow_list(gap: 1, behavior: :observe_parent): the
-  toggles that do not fit fold into a ghost "+N" dropdown menu whose rows
-  are the hidden categories (its words, more at the top, are drawn from an
-  attribute the controller writes, with the button's name, so the block's
+  category toggles and the sort menu. The toggles are
+  astryx_component_toggle_button_group(label: "Filter by category", value:
+  "All", size: :lg) round astryx_component_overflow_list(gap: 1, behavior:
+  :observe_parent), each toggle placed in the list with list.item {
+  group.toggle(value: category, label: category) }: the toggles that do not
+  fit fold into a ghost "+N" dropdown menu whose rows are the hidden
+  categories (its "+N", more at the top, is list.overflow_count, which the
+  list draws from an attribute and names the button with, so the block's
   text stays the same at every width). The sort is a secondary dropdown menu whose
   button reads the order (A-Z, Z-A or Newest). Every card is drawn once on
   the server, in its category's section (a rule, an h2 and
@@ -69,13 +70,6 @@ css: |
      at v0.7.22): 36px, where the dropdown menu restyle's rows are 32px. */
   .astryx-template-library-menu[data-slot="dropdown-menu-content"] [data-slot="dropdown-menu-item"] {
     padding-block: calc(var(--spacing) * 2);
-  }
-
-  /* The overflow button's "+N", drawn from the attribute the controller
-     writes (the button's name carries the same words), so the block's
-     text is the same whatever the row hides. */
-  .astryx-template-library .astryx-template-library-count::before {
-    content: attr(data-astryx-template-library-count);
   }
 source:
   registry: "@astryx"

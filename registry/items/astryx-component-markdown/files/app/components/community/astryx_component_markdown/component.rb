@@ -25,6 +25,8 @@ module Community
     # packages/core/src/Markdown/Markdown.tsx, parser.ts, headingProjection.ts
     # and url.ts at v0.7.22.
     #
+    # @example Other words on the code blocks' Copy button
+    #   <%= astryx_component_markdown(text: reply.text, copy_label: "Copy snippet", copied_label: "Copied!") %>
     # @example A reply
     #   <%= astryx_component_markdown(text: message.content) %>
     # @example Inside a transcript, with its sources
@@ -85,6 +87,10 @@ module Community
       option :content_align, :symbol, default: :start, doc: "start or center: where narrower prose sits in a wider container."
       option :autolink, :symbol, doc: "gfm links bare web and mail addresses in the text; unset leaves them as text."
 
+      option :copy_label, :string, default: "Copy code", doc: "The words of a fenced code block's Copy button and its tooltip."
+      option :copied_label, :string, default: "Copied", doc: "The button's name for two seconds after a copy."
+      option :copy_failed_label, :string, default: "Failed to copy value to clipboard.", doc: "The button's name for two seconds after the clipboard refuses the write."
+
       validates :display, inclusion: { in: DISPLAYS }
       validates :density, inclusion: { in: DENSITIES }
       validates :heading_level_start, inclusion: { in: HEADING_LEVELS }
@@ -125,7 +131,7 @@ module Community
           return element_tag(:span, inline_nodes(Parser.parse_inline(source, **parse_options)), **root_attributes)
         end
 
-        body = element_tag(:div, render_blocks(document), **root_attributes)
+        body = element_tag(:div, safe_join([ render_blocks(document), copy_parts ].compact), **root_attributes)
         safe_join([ width_style, body ].compact)
       end
 
@@ -138,10 +144,38 @@ module Community
         attrs["data-content-width"] = "none" if width_value.nil?
         attrs["data-astryx-component-markdown-width"] = width_scope if custom_width?
         attrs["data-streaming"] = "" if streaming
+        attrs.merge!(copy_wiring) if display == :block
         super(attrs)
       end
 
       private
+
+      # The code block restyle's opt-in controller, on the root: it names
+      # every Copy button inside and gives it its tooltip and the words it
+      # shows after a click.
+      def copy_wiring
+        controller = "community--astryx-component-code-block"
+        { "data-controller" => controller,
+          "data-#{controller}-copied-value" => copied_label,
+          "data-#{controller}-failed-value" => copy_failed_label }
+      end
+
+      # The tooltip and the cross the controller copies onto each Copy
+      # button, written once when the text holds a fenced block.
+      def copy_parts
+        return unless code_in?(document)
+
+        tooltip = render(Poetry::Ui::Tooltip::Component.new(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip")) do |tip|
+          tip.with_trigger(compose: true) { |wiring| tag.span(**wiring) }
+          copy_label
+        end
+        cross = render(Poetry::Ui::Icon::Component.new(name: :x))
+        tag.template(safe_join([ tooltip, cross ]), data: { "community--astryx-component-code-block-target": "parts" })
+      end
+
+      def code_in?(nodes)
+        nodes.any? { |node| node[:type] == :code || code_in?(Array(node[:children]).select { it.is_a?(Hash) }) }
+      end
 
       # The text as UTF-8: bytes that name no encoding are read as UTF-8,
       # and what is no character becomes the replacement character.

@@ -2,10 +2,9 @@
 <%# Adapted from Astryx's template-table-comparison (MIT, Copyright (c)
     2026 Meta Platforms, Inc.), https://github.com/meta/astryx: the
     template's page.jsx as @astryxdesign/cli 0.7.23 ships it, over the
-    components of packages/core/src at v0.7.22, with the Table's
-    grouped-rows and sticky-columns plugins
-    (Table/plugins/groupedRows/useTableGroupedRows.tsx and
-    plugins/stickyColumns/useTableStickyColumns.tsx) carried here.
+    components of packages/core/src at v0.7.22. The Table's grouped-rows
+    and sticky-columns plugins are astryx_component_table's group_by: and
+    sticky_columns:.
 
     A block is a template to adapt in place: replace the models below with
     your own catalog (each one's specs stated once), the criteria with
@@ -149,14 +148,10 @@
     end
   end
 
-  # The words, the original's (its en.json for the group chevrons).
-  words = { expandGroup: "Expand group %{group}", collapseGroup: "Collapse group %{group}" }
-
   # --- what the page derives -------------------------------------------------
 
   controller = "community--astryx-template-table-comparison"
   key = "astryx_template_table_comparison"
-  data = "data-astryx-template-table-comparison"
   model_by_id = models.index_by { |model| model[:id] }
 
   # The original's pinned en-US formats, rounding the value's exact
@@ -186,6 +181,10 @@
   end
   shown = slots.map { |model_id| model_by_id.fetch(model_id) }
   bests = spec_rows.to_h { |row| [ row[:id], best_of.(row, shown) ] }
+  # One column per catalog model: the slots' models first, in the reader's
+  # order, then every other model's, whose columns wait hidden.
+  order = slots + (models.map { |model| model[:id] } - slots)
+  hidden_slots = (slots.size...order.size).map { |index| "slot-#{index}" }
 
   # --- the cells ------------------------------------------------------------------
 
@@ -257,8 +256,7 @@
     when :score
       text = formats[:decimal].(value)
       line.(safe_join([
-        tag.div(astryx_component_progress_bar(value:, label: "Score #{text} out of 100", label_hidden: true, variant: :accent),
-                class: "flex w-14 shrink-0 items-center"),
+        astryx_component_progress_bar(value:, label: "Score #{text} out of 100", label_hidden: true, variant: :accent, class: "w-14 shrink-0"),
         figure.(text)
       ]))
     else
@@ -271,7 +269,8 @@
 
   # A column's heading: its selector, whose clear control drops the
   # column. A model in another column is shown in the list but cannot be
-  # chosen twice. Columns past the ones shown wait, empty and hidden.
+  # chosen twice. The selectors of the columns past the ones shown wait
+  # empty, hidden with their columns.
   heading = lambda do |index|
     model_id = slots[index]
     options = models.map do |model|
@@ -282,73 +281,40 @@
                               options:, value: model_id, clear: true)
   end
 
-  # A group's row: one cell across the table, its chevron and heading
-  # pinned at the start while the models scroll.
-  group_row = lambda do |group|
-    tag.div(class: "astryx-template-table-comparison-group") do
-      safe_join([
-        tag.button(poetry_icon(name: :"chevron-right", class: "astryx-component-icon-sm"), type: "button",
-                   class: "astryx-template-table-comparison-chevron", aria: { label: format(words[:collapseGroup], group:), expanded: true },
-                   data: { "#{key}_chevron": "" }),
-        tag.div(astryx_component_heading(level: 3, accessibility_level: 2) { group }, class: "astryx-template-table-comparison-group-heading")
-      ])
-    end
+  # A group's heading, beside the chevron the table draws and pins: it
+  # pins too, so both stay in reach while the models scroll.
+  group_heading = lambda do |group|
+    tag.div(astryx_component_heading(level: 3, accessibility_level: 2) { group }, class: "astryx-template-table-comparison-group-heading")
   end
 
-  # The table: the pinned label column, one column per model in the
-  # catalog (those past the ones shown wait, empty and undrawn), each
-  # group's row, and the data the controller reads on every criterion's
-  # row: its id, its group and its direction.
-  table_rows = groups.flat_map { |group| [ { heading: group }, *spec_rows.select { |row| row[:group] == group } ] }
+  # The table: the pinned label column, then one column per catalog model
+  # (those past the ones shown hidden, each holding a model not shown), the
+  # criteria under their groups' header rows, and the data the controller
+  # reads on every criterion's row: its id and its direction.
   declare_table = lambda do |table|
     table.column(key: :spec, header: "Models", width: table.pixel(label_width)) do |row|
       astryx_component_h_stack(v_align: :center, class: "h-6") { astryx_component_text(type: :label, color: :secondary) { row[:label] } }
     end
-    models.size.times do |index|
+    order.each_with_index do |model_id, index|
       table.column(key: "slot-#{index}", header: heading.(index), width: table.proportional(1, min_width: model_min_width), align: :end) do |row|
-        cell.(row, model_by_id.fetch(slots[index])) if slots[index]
+        cell.(row, model_by_id.fetch(model_id))
       end
     end
-    # A group's cell spans the columns shown (the controller keeps it so):
-    # a span over the undrawn columns would lay them out empty.
-    table.custom_row(->(row) { row[:heading] }) do |row|
-      table.cell(colspan: slots.size + 1, class: "astryx-template-table-comparison-group-cell") { group_row.(row[:heading]) }
-    end
+    table.group_header { |group| group_heading.(group) }
     table.row_attributes do |row, _index|
-      if row[:heading]
-        { data: { "#{key}_heading": row[:heading], action: "click->#{controller}#toggle" } }
-      else
-        { data: { "#{key}_row": row[:id], "#{key}_group": row[:group], "#{key}_better": row[:better] }.compact }
-      end
+      { data: { "#{key}_row": row[:id], "#{key}_better": row[:better] }.compact }
     end
-  end
-
-  # The block's floor at each column count, and the columns past the count
-  # undrawn: the table's own widths count every column it declares, shown
-  # or not. Built from numbers alone.
-  nonce = begin
-    content_security_policy_nonce if respond_to?(:content_security_policy_nonce) && try(:request)
-  rescue StandardError
-    nil
-  end
-  floors = (min_slots..models.size).map do |count|
-    scope = ".astryx-template-table-comparison[#{data}-count=\"#{count}\"] .astryx-component-table > [data-slot=\"table-container\"] > table"
-    "#{scope} { min-width: #{label_width + (count * model_min_width)}px; }\n" \
-      "#{scope} > :is(thead, tbody) > tr > :is(th, td):nth-child(n + #{count + 2}) { display: none; }"
   end
 
   values = {
     "#{controller}-slots-value": slots.to_json,
     "#{controller}-catalog-value": models.map { |model| model[:id] }.to_json,
-    "#{controller}-min-value": min_slots,
-    "#{controller}-words-value": words.to_json
+    "#{controller}-min-value": min_slots
   }
 %>
 <%= tag.div(class: "astryx-template-table-comparison astryx-component-card astryx-component-button astryx-component-icon w-full min-w-0",
-            data: { slot: "astryx-template-table-comparison", controller:, "#{key}_count": slots.size,
-                    "#{key}_removable": ("" if slots.size > min_slots),
+            data: { slot: "astryx-template-table-comparison", controller:, "#{key}_removable": ("" if slots.size > min_slots),
                     action: "community--astryx-component-selector:change->#{controller}#choose", **values }.compact) do %>
-  <%= tag.style(floors.join("\n").html_safe, nonce:) %>
   <%= astryx_component_layout(height: :auto, content_width: 1440) do |layout| %>
     <% layout.with_header do %>
       <%= astryx_component_layout_header(padding: 4) do %>
@@ -365,14 +331,10 @@
     <% end %>
     <%= astryx_component_layout_content(padding: 4, scrollable: false) do %>
       <%= poetry_card(class: "astryx-component-card-padding-5 w-full max-w-full min-w-0") do %>
-        <%= astryx_component_table(rows: table_rows, id: "#{id}-table", density: :spacious, dividers: :grid,
-                                   id_key: ->(row) { row[:heading] ? "__group_#{row[:heading]}" : row[:id] }) { |table| declare_table.(table) } %>
+        <%= astryx_component_table(rows: spec_rows, id: "#{id}-table", density: :spacious, dividers: :grid, id_key: :id,
+                                   group_by: :group, group_order: groups, sticky_columns: { start: [ :spec ] },
+                                   hidden_columns: hidden_slots) { |table| declare_table.(table) } %>
       <% end %>
     <% end %>
-  <% end %>
-  <%# Each model's cells live once on the page: the models not shown wait
-      here, and a swap moves cells between the store and a column. %>
-  <%= tag.div(hidden: true, data: { "#{key}_store": "" }) do %>
-    <%= safe_join(models.reject { |model| slots.include?(model[:id]) }.flat_map { |model| spec_rows.map { |row| cell.(row, model) } }) %>
   <% end %>
 <% end %>

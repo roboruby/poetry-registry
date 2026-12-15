@@ -2,10 +2,9 @@
 <%# Adapted from Astryx's template-table-inbox (MIT, Copyright (c) 2026
     Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
     page.jsx as @astryxdesign/cli 0.7.23 ships it, over the components of
-    packages/core/src at v0.7.22, with the Table's row-status plugin
-    (Table/plugins/rowStatus/useTableRowStatus.tsx) and the container
-    reveal (hooks/useContainerReveal.ts, containerReveal.stylex.ts)
-    carried here.
+    packages/core/src at v0.7.22, with the container reveal
+    (hooks/useContainerReveal.ts, containerReveal.stylex.ts) carried
+    here. The table draws the row status, the boxes and the filter.
 
     A block is a template to adapt in place: replace the conversations
     below with your own, and give each demo action its own work (Refresh,
@@ -202,12 +201,8 @@
 
   # --- the table's cells ---------------------------------------------------
 
-  # The unread gutter: the dot, named, with its tooltip.
-  status_cell = lambda do |item|
-    next "" unless item[:unread]
-
-    tag.div(astryx_component_status_dot(variant: :accent, label: "Unread", tooltip: "Unread"), class: "#{scope}-dot")
-  end
+  # The unread gutter's mark: the accent dot, named, with its tooltip.
+  unread_status = ->(item) { { color: :accent, label: "Unread" } if item[:unread] }
 
   sender_cell = lambda do |item|
     astryx_component_h_stack(gap: 2, v_align: :center, class: "#{scope}-person") do
@@ -310,12 +305,17 @@
     [ author, *others.uniq { |message| message[:sender_email] }.map { |message| { id: message[:sender_email], label: message[:sender] } } ]
   end
 
+  # The recipients as the tokenizer's value: an address the directory holds
+  # by its id, anyone else with their name. The controller writes it.
+  reply_value = lambda do |item, all|
+    recipients_of.(item, all).map { |person| known.include?(person[:id]) ? person[:id] : person.slice(:id, :label) }.to_json
+  end
+
   # A recipients field: To, with Cc and Bcc at its end until each is used,
   # or a copy field. Typed text that matches nobody becomes a token.
-  recipient_field = lambda do |kind, people = []|
+  recipient_field = lambda do |kind|
     label = { to: "Recipient", cc: "Cc", bcc: "Bcc" }.fetch(kind)
-    value = people.map { |person| known.include?(person[:id]) ? person[:id] : person }
-    astryx_component_tokenizer(id: "#{id}-#{kind}", label:, label_hidden: true, placeholder: label, items: directory, value:, create: true) do |field|
+    astryx_component_tokenizer(id: "#{id}-#{kind}", label:, label_hidden: true, placeholder: label, items: directory, create: true) do |field|
       next unless kind == :to
 
       field.with_end_content do
@@ -388,11 +388,12 @@
                   avatar_gutter.(),
                   astryx_component_h_stack(gap: 2, wrap: :wrap) do
                     safe_join([
-                      poetry_button(data: { action: "#{controller}#reply", "#{key}_reply": item[:id] }) do |button|
+                      poetry_button(data: { action: "#{controller}#reply", "#{key}_reply": item[:id], "#{key}_recipients": reply_value.(item, false) }) do |button|
                         button.with_leading { icon.(:"undo-2", "astryx-component-icon-sm rtl:-scale-x-100") }
                         "Reply"
                       end,
-                      poetry_button(variant: :secondary, data: { action: "#{controller}#reply", "#{key}_reply": item[:id], "#{key}_all": "" }) do |button|
+                      poetry_button(variant: :secondary, data: { action: "#{controller}#reply", "#{key}_reply": item[:id], "#{key}_all": "",
+                                                                 "#{key}_recipients": reply_value.(item, true) }) do |button|
                         button.with_leading { icon.(:users) }
                         "Reply all"
                       end
@@ -485,8 +486,8 @@
       <%= tag.div(class: "#{scope}-list", data: { "#{key}_list": "" }) do %>
         <%= astryx_component_table(rows: conversations, id: table_id, id_key: :id, density: :balanced, dividers: :none, hover: true,
                                    text_overflow: :truncate, selection: true, selected: [], selection_highlight: false,
-                                   row_label: ->(item) { "conversation from #{item[:sender]}" }) do |table| %>
-          <% table.column(key: :status, header: astryx_component_visually_hidden { "Row status" }, width: table.pixel(36)) { |item| status_cell.(item) } %>
+                                   row_label: ->(item) { "conversation from #{item[:sender]}" }, row_status: unread_status,
+                                   row_filter: true) do |table| %>
           <% table.column(key: :sender, header: "From", width: table.pixel(190)) { |item| sender_cell.(item) } %>
           <% table.column(key: :subject, header: "Subject", width: table.proportional(3)) { |item| subject_cell.(item) } %>
           <% table.column(key: :tags, header: "Tags", width: table.pixel(200)) { |item| tags_cell.(item) } %>
@@ -529,8 +530,9 @@
   <% end %>
 
   <%# The composer: a bottom sheet with no scrim, so the inbox behind it stays
-      live. Closing keeps the draft; Discard empties it. Reply stamps its
-      recipients from the templates after it. %>
+      live. Closing keeps the draft; Discard empties it. Reply writes its
+      recipients as the To field's value; Cc and Bcc wait hidden until asked
+      for. %>
   <%= tag.div(class: "astryx-component-bottom-sheet #{scope}-composer") do %>
     <%= poetry_drawer(direction: :down, modal: false, show_swipe_handle: true,
                       class: "astryx-component-bottom-sheet-hug astryx-component-bottom-sheet-padding-0", data: { "#{key}_composer": "" }) do |drawer| %>
@@ -545,8 +547,9 @@
         <%= astryx_component_layout_content(padding: 3, scrollable: false) do %>
           <%= astryx_component_v_stack(gap: 2) do %>
             <%= tag.div(class: "#{scope}-field", data: { "#{key}_to": "" }) { recipient_field.(:to) } %>
-            <%= tag.div(class: "#{scope}-field", data: { "#{key}_copy_slot": "cc" }) %>
-            <%= tag.div(class: "#{scope}-field", data: { "#{key}_copy_slot": "bcc" }) %>
+            <% %i[cc bcc].each do |copy| %>
+              <%= tag.div(class: "#{scope}-field", hidden: true, data: { "#{key}_copy_slot": copy }) { recipient_field.(copy) } %>
+            <% end %>
             <%= astryx_component_text_input(id: "#{id}-subject", label: "Subject", label_hidden: true, placeholder: "Subject") %>
             <%= astryx_component_text_area(id: "#{id}-message", label: "Message", label_hidden: true, placeholder: "Write your message…", rows: 8) %>
           <% end %>
@@ -568,17 +571,6 @@
       <% end %>
     <% end %>
   <% end %>
-  <%= tag.template(data: { "#{key}_to_template": "blank" }) { recipient_field.(:to) } %>
-  <% conversations.each do |item| %>
-    <%= tag.template(data: { "#{key}_to_template": "#{item[:id]}-reply" }) { recipient_field.(:to, recipients_of.(item, false)) } %>
-    <% if recipients_of.(item, true).size > 1 %>
-      <%= tag.template(data: { "#{key}_to_template": "#{item[:id]}-reply-all" }) { recipient_field.(:to, recipients_of.(item, true)) } %>
-    <% end %>
-  <% end %>
-  <% %i[cc bcc].each do |copy| %>
-    <%= tag.template(data: { "#{key}_copy_template": copy }) { recipient_field.(copy) } %>
-  <% end %>
-
   <%= tag.template(id: "#{id}-toast") do %>
     <%= poetry_toast(data: { "#{key}_toast_key": "" }) { |toast| toast.with_title { tag.span("", data: { "#{key}_toast_text": "" }) } } %>
   <% end %>

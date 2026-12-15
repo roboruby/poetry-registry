@@ -34,18 +34,21 @@ end
 block = "[data-slot='astryx-template-table']"
 data = "data-astryx-template-table"
 row = ->(member) { "#{block} tr[data-key='#{member}']" }
-box = ->(member) { "#{row.(member)} [#{data}-select]" }
-all_box = "#{block} [#{data}-select-all]"
-sort_button = ->(column) { "#{block} [#{data}-sort='#{column}'] button" }
+box = ->(member) { "#{row.(member)} [data-astryx-component-table-select]" }
+all_box = "#{block} [data-astryx-component-table-select-all]"
+sort_button = ->(column) { "#{block} th[data-sort-key='#{column}'] [data-astryx-component-table-sort-button]" }
 heading = ->(column) { "#{block} th[data-column-key='#{column}']" }
 trigger = ->(name) { "#{block} button[aria-label='Actions for #{name}']" }
-toolbar = "#{block} [#{data}-toolbar]"
+bar = "#{block} [data-slot='astryx-component-table-selection-toolbar-bar']"
+toolbar = "#{bar} [role='toolbar']"
+selected_count = "#{block} [data-slot='astryx-component-table-selection-toolbar-count']"
 count_line = "#{block} [#{data}-count]"
 dialog = "#{block} [#{data}-dialog] dialog"
 amelia = "15"
 ava = "9"
 charlotte = "13"
 henry = "16"
+william = "4"
 
 # The members' names in the order their rows stand.
 names = -> { js("Array.from(document.querySelectorAll(#{"#{block} tbody > tr[#{data}-row]".to_json})).map((row) => JSON.parse(row.getAttribute('#{data}-row')).name)") }
@@ -54,7 +57,7 @@ sorted = lambda do |column|
   js(<<~JS)
     (() => {
       const cell = document.querySelector(#{heading.(column).to_json});
-      const button = cell.querySelector('button');
+      const button = cell.querySelector('[data-astryx-component-table-sort-button]');
       const next = document.getElementById(button.getAttribute('aria-describedby'));
       return [cell.getAttribute('aria-sort'), next.textContent.trim()];
     })()
@@ -75,7 +78,7 @@ end
 
 expect("the heading, Invite member and the member count; the toolbar is hidden") do
   text("#{block} h1") == "Members" && visible?(text: "Invite member") && text(count_line) == "16 members" &&
-    shown.(count_line) && !shown.(toolbar)
+    shown.(count_line) && !shown.(bar)
 end
 expect("sixteen members sorted by name, nobody selected") do
   names.().first(3) == [ "Amelia Novak", "Ava Taylor", "Charlotte Chen" ] && names.().size == 16 &&
@@ -115,7 +118,7 @@ click(sort_button.("lastActive"))
 expect("Last active sorts by its date, never first") do
   soon.call { names.().first(3) == [ "Sofia Davis", "Emma Rodriguez", "James Okafor" ] && names.().last == "Noah Garcia" }
 end
-click("#{block} [#{data}-sort='name'] .astryx-template-table-sort-label")
+click("#{block} th[data-sort-key='name'] [data-slot='astryx-component-table-sort-label']")
 expect("a press on a heading's label sorts too: back to names ascending") do
   soon.call { names.().first(2) == [ "Amelia Novak", "Ava Taylor" ] && sorted.("name") == [ "ascending", "Sort descending" ] }
 end
@@ -125,11 +128,25 @@ end
 click(box.(amelia))
 click(box.(ava))
 expect("two rows selected: the toolbar replaces the count, reading 2 selected") do
-  soon.call { shown.(toolbar) && !shown.(count_line) && text("#{block} [#{data}-selected]") == "2 selected" }
+  soon.call { shown.(bar) && !shown.(count_line) && text(selected_count) == "2 selected" }
 end
 expect("the selected rows wear the wash and aria-selected; the heading's box is mixed") do
   attr(row.(amelia), "data-selected") == "true" && attr(row.(ava), "aria-selected") == "true" &&
     attr(row.(charlotte), "data-selected").nil? && checked.(all_box) == "mixed"
+end
+expect("the count is spoken politely") do
+  soon.call { text("#{block} [data-slot='astryx-component-table-selection-toolbar-status']") == "2 selected" }
+end
+expect("the bar meets the header's sides and its rule, 16px under the heading's row") do
+  js(<<~JS)
+    (() => {
+      const header = document.querySelector(#{"#{block} [data-slot='astryx-component-layout-header']".to_json}).getBoundingClientRect();
+      const heading = document.querySelector(#{"#{block} h1".to_json}).closest('[data-slot="astryx-component-stack-item"]').parentElement.getBoundingClientRect();
+      const box = document.querySelector(#{"#{bar} [data-slot='astryx-component-section']".to_json}).getBoundingClientRect();
+      const near = (a, b) => Math.abs(a - b) <= 1.5;
+      return near(box.left, header.left) && near(box.right, header.right) && near(box.bottom, header.bottom - 1) && near(box.top, heading.bottom + 16);
+    })()
+  JS
 end
 expect("the toolbar is named Bulk actions and holds Remove, More bulk actions and Unselect All") do
   attr(toolbar, "aria-label") == "Bulk actions" && visible?("#{toolbar} button[aria-label='More bulk actions']") &&
@@ -138,29 +155,31 @@ end
 shot("selected")
 click(all_box)
 expect("the heading's box selects every row") do
-  soon.call { checked.(all_box) == "true" && text("#{block} [#{data}-selected]") == "16 selected" && js("document.querySelectorAll(#{"#{block} tr[data-selected]".to_json}).length") == 16 }
+  soon.call { checked.(all_box) == "true" && text(selected_count) == "16 selected" && js("document.querySelectorAll(#{"#{block} tr[data-selected]".to_json}).length") == 16 }
 end
 click(box.(charlotte))
 expect("unchecking one turns the heading's box mixed again") do
-  soon.call { checked.(all_box) == "mixed" && text("#{block} [#{data}-selected]") == "15 selected" }
+  soon.call { checked.(all_box) == "mixed" && text(selected_count) == "15 selected" }
 end
 click(text: "Unselect All")
 expect("Unselect All clears the selection and brings the count back") do
-  soon.call { !shown.(toolbar) && shown.(count_line) && checked.(all_box) == "false" && js("document.querySelectorAll(#{"#{block} tr[data-selected]".to_json}).length").zero? }
+  soon.call { !shown.(bar) && shown.(count_line) && checked.(all_box) == "false" && js("document.querySelectorAll(#{"#{block} tr[data-selected]".to_json}).length").zero? }
 end
 focus(box.(charlotte))
 press " "
 expect("Space on a focused box selects its row") do
-  soon.call { attr(row.(charlotte), "data-selected") == "true" && text("#{block} [#{data}-selected]") == "1 selected" }
+  soon.call { attr(row.(charlotte), "data-selected") == "true" && text(selected_count) == "1 selected" }
 end
 press " "
-expect("and again clears it") { soon.call { attr(row.(charlotte), "data-selected").nil? && !shown.(toolbar) } }
+expect("and again clears it") { soon.call { attr(row.(charlotte), "data-selected").nil? && !shown.(bar) } }
 
 # --- the bulk menu -----------------------------------------------------------------
 
 click(box.(amelia))
 click(box.(ava))
-soon.call { shown.(toolbar) }
+soon.call { shown.(bar) }
+click(sort_button.("role"))
+soon.call { sorted.("role") == [ "ascending", "Sort descending" ] }
 click("#{toolbar} button[aria-label='More bulk actions']")
 expect("More bulk actions opens with Change role and Export") do
   soon.call { menu_open.() && visible?(text: "Change role") && visible?(text: "Export") }
@@ -174,7 +193,12 @@ click("[data-astryx-template-table-role='admin']")
 expect("Admin is written into both selected rows") do
   soon.call { text("#{row.(amelia)} [#{data}-role]") == "Admin" && text("#{row.(ava)} [#{data}-role]") == "Admin" && text("#{row.(charlotte)} [#{data}-role]") == "Editor" }
 end
+expect("a table sorted by role sorts again: both join the admins, in the members' own order") do
+  soon.call { names.().first(6) == [ "Olivia Martin", "Jackson Lee", "Mia Wilson", "Ava Taylor", "Liam Patel", "Amelia Novak" ] }
+end
 soon.call { !menu_open.() }
+click(sort_button.("name"))
+soon.call { sorted.("name") == [ "ascending", "Sort descending" ] }
 click("#{toolbar} button[aria-label='More bulk actions']")
 soon.call { visible?(text: "Export") }
 click(text: "Export")
@@ -196,7 +220,7 @@ tip_open = -> { js("Array.from(document.querySelectorAll('[data-slot=\"tooltip-c
   expect("leaving it hides the name (#{round + 1})") { soon.call { !tip_open.() } }
 end
 click(text: "Unselect All")
-soon.call { !shown.(toolbar) }
+soon.call { !shown.(bar) }
 
 # --- a member's menu ----------------------------------------------------------------
 
@@ -303,7 +327,7 @@ end
 
 click(box.(amelia))
 click(box.(ava))
-soon.call { shown.(toolbar) }
+soon.call { shown.(bar) }
 click(text: "Remove")
 expect("the toolbar's Remove asks about the selection by its count") do
   soon.call { js("document.querySelector(#{dialog.to_json}).open") && text("#{dialog} [data-slot='alert-dialog-title']") == "Remove 2 members?" }
@@ -311,7 +335,7 @@ end
 shot("confirm-many")
 click("#{dialog} [data-slot='alert-dialog-cancel']")
 expect("Cancel keeps both rows and the selection") do
-  soon.call { !js("document.querySelector(#{dialog.to_json}).open") && text("#{block} [#{data}-selected]") == "2 selected" && names.().size == 15 }
+  soon.call { !js("document.querySelector(#{dialog.to_json}).open") && text(selected_count) == "2 selected" && names.().size == 15 }
 end
 click(text: "Remove")
 soon.call { js("document.querySelector(#{dialog.to_json}).open") }
@@ -319,14 +343,29 @@ click("#{dialog} [data-slot='alert-dialog-action']")
 expect("confirming removes both: 13 members, nothing selected, the toolbar gone") do
   soon.call do
     names.().size == 13 && !names.().include?("Amelia Novak") && !names.().include?("Ava Taylor") && text(count_line) == "13 members" &&
-      !shown.(toolbar) && checked.(all_box) == "false"
+      !shown.(bar) && checked.(all_box) == "false"
   end
 end
 
+click(all_box)
+soon.call { text(selected_count) == "13 selected" }
+click(box.(charlotte))
+soon.call { checked.(all_box) == "mixed" && text(selected_count) == "12 selected" }
+click(trigger.("Charlotte Chen"))
+soon.call { visible?(text: "Remove member") }
+click(text: "Remove member")
+soon.call { js("document.querySelector(#{dialog.to_json}).open") }
+click("#{dialog} [data-slot='alert-dialog-action']")
+expect("removing the one member left out leaves every row selected: the heading's box checks") do
+  soon.call { names.().size == 12 && checked.(all_box) == "true" && text(selected_count) == "12 selected" && text(count_line) == "12 members" }
+end
+click(text: "Unselect All")
+soon.call { !shown.(bar) }
+
 # --- the frame ------------------------------------------------------------------------
 
-click(box.(charlotte))
-soon.call { shown.(toolbar) }
+click(box.(william))
+soon.call { shown.(bar) }
 expect("the header, the toolbar and the table's region stay inside the frame") do
   js(<<~JS)
     (() => {

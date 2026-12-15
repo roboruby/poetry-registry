@@ -4,18 +4,31 @@
 // becomes pressed (pressing the pressed one again leaves none pressed), and in
 // both modes it announces the new value with a change event on the group.
 //
+// A member is found by its own attribute, at any depth inside the group's
+// root, so host markup (a wrapper, an overflow list) may stand between the
+// two: a toggle group.toggle drew carries this controller's member target,
+// and a toggle a host drew itself carries data-value. A member belongs to the
+// nearest group round it, never to a group that holds that group.
+//
 // Adapted from Astryx's ToggleButtonGroup (MIT, Copyright (c) 2026 Meta
 // Platforms, Inc.), https://github.com/meta/astryx,
 // packages/core/src/ToggleButton/ToggleButtonGroup.tsx at v0.7.22
-// (the single value clears on a second press, the multiple value is a set).
+// (the single value clears on a second press, the multiple value is a set,
+// and the group's context reaches every toggle with a value below it).
 import { Controller } from "@hotwired/stimulus"
 import { setState } from "@poetry/controllers/helpers/state"
 import { scopeOf, teardown } from "@poetry/controllers/helpers/scope"
 
-// A member of this group.
-const MEMBER = '[data-slot="toggle"]'
+// A group's root.
+const GROUP = '[data-controller~="community--astryx-component-toggle-button-group"]'
+// A member: a toggle group.toggle drew, or one a host drew with a value.
+const MEMBER = '[data-community--astryx-component-toggle-button-group-target~="member"], [data-slot="toggle"][data-value]'
 
 export default class extends Controller {
+  // The toggles group.toggle draws. Read through MEMBER, which also takes a
+  // toggle a host drew itself.
+  static targets = ["member"]
+
   /** Listens for a member's click, after the toggle's own flip has run. */
   connect() {
     scopeOf(this).listen(this.element, "click", (event) => this.#pressed(event))
@@ -72,7 +85,7 @@ export default class extends Controller {
     return this.element.dataset.type !== "multiple"
   }
 
-  /** @returns {HTMLElement[]} The group's own members. */
+  /** @returns {HTMLElement[]} The group's own members, in document order. */
   #members() {
     return Array.from(this.element.querySelectorAll(MEMBER)).filter((member) => this.#owns(member))
   }
@@ -84,6 +97,6 @@ export default class extends Controller {
    * @returns {boolean}
    */
   #owns(member) {
-    return member.closest('[role="group"]') === this.element
+    return member.closest(GROUP) === this.element
   }
 }

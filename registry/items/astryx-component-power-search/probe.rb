@@ -304,6 +304,165 @@ expect("the disabled input says so and is described by its reason") do
     attr(input.call("disabled"), "aria-describedby").to_s.include?("#{field.call("disabled")}-disabled-reason")
 end
 
+# Value matches: a value typed alone offers the complete filters of the
+# operators that opt in.
+matches = input.call("matches")
+matches_root = root.call("matches")
+count_part = "#{matches_root} [data-slot='astryx-component-power-search-count']"
+value_of = -> { attr(matches_root, "data-community--astryx-component-power-search-value-value") }
+write = lambda do |name, text|
+  js("void document.querySelector(#{matches_root.to_json}).setAttribute(" \
+     "#{"data-community--astryx-component-power-search-#{name}-value".to_json}, #{text.to_json})")
+end
+clear_query = -> { js(%(void (document.getElementById(#{field.call("matches").to_json}).value = ""))) }
+reach.call("matches")
+expect("the count at load reads 30 results") { text(count_part) == "30 results" && visible?(count_part) }
+expect("the value attribute is written on connect, empty") { value_of.call == "[]" }
+focus(matches)
+type("progress")
+expect(%(progress alone offers Status is In Progress, Status is any of In Progress and Title contains "progress")) do
+  soon.call { shown.call("matches") == ["Status is In Progress", "Status is any of In Progress", %(Title contains "progress")] }
+end
+expect("the first is highlighted, and the three are said") do
+  soon.call { highlighted.call("matches") == "Status is In Progress" } && soon.call { said.call == "3 results" }
+end
+shot("value-only")
+press("Enter")
+expect("Enter adds Status: is In Progress at once, an add posted with its value") do
+  soon.call { tokens.call("matches") == ["Status: is In Progress"] } &&
+    changes.call.last == { "changeType" => "add", "index" => 0, "count" => 1 } &&
+    posted.call("matches") == [{ "field" => "status", "operator" => "is", "value" => { "type" => "enum", "value" => "in_progress" } }]
+end
+expect("and the value attribute follows the person's add") do
+  soon.call { JSON.parse(value_of.call.to_s) == posted.call("matches") }
+end
+type("b")
+expect("one letter finds no value match") do
+  soon.call { visible?("#{menu.call("matches")} [data-slot='astryx-component-power-search-empty']") && shown.call("matches").empty? }
+end
+type("u")
+expect(%(bu offers Title contains "bu", then Tags has any of Bug)) do
+  soon.call { shown.call("matches") == [%(Title contains "bu"), "Tags has any of Bug"] }
+end
+clear_query.call
+type("alice")
+expect("an entity comes after the other fields: Assignee is any of Alice Johnson") do
+  soon.call { shown.call("matches") == [%(Title contains "alice"), "Assignee is any of Alice Johnson"] }
+end
+clear_query.call
+type("high")
+expect("an operator that does not opt in offers nothing: Priority stays out") do
+  soon.call { shown.call("matches") == [%(Title contains "high")] }
+end
+clear_query.call
+type("status open")
+expect("a query that starts with a field's label is no value-only query") do
+  soon.call { shown.call("matches") == ["Status is Open", "Status is any of Open"] }
+end
+clear_query.call
+type("in")
+expect("in gives Status three rows, then More Status matching 'in'") do
+  soon.call do
+    rows = shown.call("matches")
+    at = rows.index("Status is In Progress")
+    at && rows[at, 4] == ["Status is In Progress", "Status is In Review", "Status is any of In Progress", "More Status matching 'in'"]
+  end
+end
+expect("the entity row comes last: Assignee is any of Diana Prince") { shown.call("matches").last == "Assignee is any of Diana Prince" }
+click(text: "More Status matching 'in'")
+expect("More opens Status's editor on is any of, its list searching in") do
+  soon.call do
+    editing.call("matches") &&
+      text("#{cell.call("matches", "operator")} [data-slot='astryx-component-selector-value-text']") == "is any of" &&
+      value("#{cell.call("matches", "value")} input[role='combobox']") == "in" &&
+      attr("#{cell.call("matches", "value")} input[role='combobox']", "aria-expanded") == "true"
+  end
+end
+press("Escape")
+press("Escape") unless soon.call { !editing.call("matches") }
+expect("Escape shuts the More editor") { soon.call { !editing.call("matches") } }
+
+# The count, written by the page: its words, said; text as given; "" hides it.
+press("Escape")
+write.call("result-count", "4")
+expect("a count of 4 written by the page reads 4 results, and is said") do
+  soon.call { text(count_part) == "4 results" } && soon.call { said.call == "4 results" }
+end
+write.call("result-count", "1")
+expect("1 reads 1 result") { soon.call { text(count_part) == "1 result" } && soon.call { said.call == "1 result" } }
+write.call("result-count", "1234")
+expect("1234 reads 1,234 results") { soon.call { text(count_part) == "1,234 results" } }
+write.call("result-count", "About 40")
+expect("other text shows as given") { soon.call { text(count_part) == "About 40" } && soon.call { said.call == "About 40" } }
+write.call("result-count", "")
+expect("an empty count hides it") { soon.call { !visible?(count_part) } }
+click(text: "Report 4 results")
+expect("the --result-count command shows 4 results, said") do
+  soon.call { visible?(count_part) && text(count_part) == "4 results" } && soon.call { said.call == "4 results" }
+end
+
+# The filters, written by the page: tokens, the hidden field and the
+# attribute follow, with no change event.
+quiet = changes.call.size
+click(text: "Show open bugs")
+expect("the --value command shows Status: is Open, Tags: has any of Bug and Points: is greater than 3") do
+  soon.call { tokens.call("matches") == ["Status: is Open", "Tags: has any of Bug", "Points: is greater than 3"] }
+end
+expect("the hidden field and the attribute hold them, and nothing is dispatched") do
+  posted.call("matches") == [{ "field" => "status", "operator" => "is", "value" => { "type" => "enum", "value" => "open" } },
+                             { "field" => "tags", "operator" => "any_of", "value" => { "type" => "enum_list", "value" => ["bug"] } },
+                             { "field" => "points", "operator" => "gt", "value" => { "type" => "integer", "value" => 3 } }] &&
+    JSON.parse(value_of.call.to_s) == posted.call("matches") && changes.call.size == quiet
+end
+click(token.call("matches"), nth: 2)
+expect("a click on the page's Points token opens its editor holding 3") do
+  soon.call { editing.call("matches") && value("#{cell.call("matches", "value")} input:not([type='hidden'])") == "3" && !apply_off.call("matches") }
+end
+press("Escape")
+expect("Escape shuts it, changing nothing") { soon.call { !editing.call("matches") } && changes.call.size == quiet }
+js(%(void (document.querySelectorAll(#{token.call("matches").to_json})[1].dataset.probeKept = "yes")))
+write.call("value", [{ field: "tags", operator: "any_of", value: { type: "enum_list", value: ["bug"] } },
+                     { field: "status", operator: "is", value: { type: "enum", value: "closed" }, isReadOnly: true },
+                     { field: "nope", operator: "is", value: { type: "string", value: "x" } },
+                     { field: "title", operator: "contains", value: { type: "string", value: "login" } }].to_json)
+expect("a written list replaces the tokens; the unknown field is dropped") do
+  soon.call { tokens.call("matches") == ["Tags: has any of Bug", "Status: is Closed", "Title: contains login"] }
+end
+expect("Bug kept its own token, now first") { attr(token.call("matches"), "data-probe-kept") == "yes" }
+expect("the read-only filter has no X, the others do") do
+  js("Array.from(document.querySelectorAll(#{token.call("matches").to_json})).map((each) => " \
+     "!!each.querySelector(\"[data-slot='astryx-component-token-remove']\"))") == [true, false, true]
+end
+expect("still nothing dispatched") { changes.call.size == quiet }
+write.call("value", "{")
+expect("a value that is not a list changes nothing") do
+  stays.call { tokens.call("matches") == ["Tags: has any of Bug", "Status: is Closed", "Title: contains login"] }
+end
+click("#{token.call("matches")} [data-slot='astryx-component-token-remove']", nth: 1)
+expect("the person's X on Title is a remove event, and the attribute follows") do
+  soon.call { tokens.call("matches") == ["Tags: has any of Bug", "Status: is Closed"] } &&
+    changes.call.last == { "changeType" => "remove", "index" => 2, "count" => 2 } &&
+    soon.call { JSON.parse(value_of.call.to_s).size == 2 }
+end
+js(<<~JS)
+  (() => {
+    const control = document.querySelector(#{matches_root.to_json})
+    const parent = control.parentElement
+    const next = control.nextSibling
+    control.remove()
+    control.setAttribute("data-community--astryx-component-power-search-value-value",
+      JSON.stringify([{ field: "priority", operator: "is", value: { type: "enum", value: "p0" } }]))
+    parent.insertBefore(control, next)
+  })()
+JS
+expect("a value written while the control is out of the page shows when it is back") do
+  soon.call { tokens.call("matches") == ["Priority: is P0 - Critical"] } && changes.call.size == quiet + 1
+end
+click(text: "Clear filters")
+expect("Clear filters empties the field; the placeholder is back") do
+  soon.call { tokens.call("matches").empty? && attr(matches, "placeholder") == "Search..." && posted.call("matches") == [] }
+end
+
 # On a phone (390px) the Result count's token wraps under its start icon
 # and keeps its value: shown, one line high, with a width.
 @page.command("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)

@@ -381,3 +381,109 @@ expect("a status with no message shows the plain glyph, not a button") do
   soon.call { glyphs.call("tip") == [ "warning" ] } && count(tip).zero? && boxes.call("tip").zero? &&
     attr(input.call("tip"), "aria-describedby").nil?
 end
+
+# --- token colours and a value from outside ---------------------------------
+#
+# Each label's token is in its own colour, drawn by the server; a token
+# added by typing takes the colour of its row. A script writes the value
+# attribute, or a button's --value command sets it: the tokens, the hidden
+# fields and the attribute follow, and no change event is dispatched. A
+# value written before the controller connects shows too.
+value_attr = "data-community--astryx-component-tokenizer-value-value"
+token_list = ->(name) { "#{box.call(name)} > [data-slot='astryx-component-token']" }
+colors = ->(name) { js(%(Array.from(document.querySelectorAll(#{token_list.call(name).to_json})).map((token) => token.dataset.color))) }
+fill = lambda do |name, label|
+  js(<<~JS)
+    (() => {
+      const token = Array.from(document.querySelectorAll(#{token_list.call(name).to_json}))
+        .find((each) => each.querySelector("[data-slot='astryx-component-token-label']").textContent === #{label.to_json})
+      return token ? getComputedStyle(token).backgroundColor : null
+    })()
+  JS
+end
+reflected = ->(name) { attr(root.call(name), value_attr) }
+write = ->(name, value) { js(%(void document.querySelector(#{root.call(name).to_json}).setAttribute(#{value_attr.to_json}, #{value.to_json}))) }
+row_colors = lambda do |name|
+  js(%(Array.from(document.querySelectorAll("#{menu.call(name)} [data-slot='astryx-component-tokenizer-option']:not([data-create])")).map((row) => row.dataset.color ?? "")))
+end
+
+reach.call("colors")
+expect("the server draws each label's token in its own colour") do
+  tokens.call("colors") == [ "Onboarding", "Q1 goal", "Growth" ] && colors.call("colors") == %w[purple blue green] &&
+    fill.call("colors", "Onboarding") == "rgba(121, 82, 255, 0.2)" && fill.call("colors", "Growth") == "rgba(36, 187, 94, 0.2)"
+end
+expect("each row carries its item's colour") { row_colors.call("colors") == %w[purple blue green red teal pink] }
+expect("the value attribute is written from the tokens on connect") { reflected.call("colors") == %(["onboarding","q1-goal","growth"]) }
+
+before = changes.call.size
+click(input.call("colors"))
+type("bu")
+expect("typing bu finds Bug") { soon.call { open.call("colors") && shown.call("colors") == [ "Bug" ] } }
+press("Enter")
+expect("Enter adds Bug in its row's red") do
+  soon.call { tokens.call("colors").last == "Bug" } && colors.call("colors").last == "red" && fill.call("colors", "Bug") == "rgba(227, 25, 59, 0.2)"
+end
+expect("the person's add dispatches its change and writes the attribute") do
+  changes.call.size == before + 1 && changes.call.last["change"]["type"] == "add" &&
+    reflected.call("colors") == %(["onboarding","q1-goal","growth","bug"])
+end
+expect("the added token's X is named for it") do
+  attr("#{token_list.call("colors")}[data-value='bug'] [data-slot='astryx-component-token-remove']", "aria-label") == "Remove Bug"
+end
+press("Escape")
+
+before = changes.call.size
+js(%(void document.querySelector(#{"#{token_list.call("colors")}[data-value='onboarding']".to_json}).setAttribute("data-probe-kept", "")))
+write.call("colors", %(["docs","onboarding"]))
+expect("a value written to the attribute shows Docs in its teal, then Onboarding") do
+  soon.call { tokens.call("colors") == %w[Docs Onboarding] } && colors.call("colors") == %w[teal purple] &&
+    fill.call("colors", "Docs") == "rgba(13, 183, 175, 0.2)"
+end
+expect("Onboarding keeps its own token, moved after Docs") { count("#{token_list.call("colors")}[data-probe-kept]") == 1 }
+expect("the hidden fields follow") { posted.call("colors", "topics") == [ "", "docs", "onboarding" ] }
+expect("and a host's write dispatches nothing") { stays.call { changes.call.size == before } }
+
+reach.call("set")
+before = changes.call.size
+click(text: "Reply to Bob and Diana")
+expect("the --value command sets Bob and Diana, the fields and the attribute following") do
+  soon.call { tokens.call("set") == [ "Bob Smith", "Diana Prince" ] } && posted.call("set", "to") == [ "", "bob", "diana" ] &&
+    reflected.call("set") == %(["bob","diana"])
+end
+click(text: "Alice and a guest")
+expect("a value no row holds names itself, in its own colour") do
+  soon.call { tokens.call("set") == [ "Alice Johnson", "Sam Lee" ] } && colors.call("set") == %w[default orange] &&
+    posted.call("set", "to") == [ "", "alice", "sam@example.com" ]
+end
+expect("the attribute keeps the guest's label and colour") do
+  reflected.call("set") == %(["alice",{"id":"sam@example.com","label":"Sam Lee","color":"orange"}])
+end
+expect("no command dispatched a change") { changes.call.size == before }
+click("#{token_list.call("set")}[data-value='sam@example.com'] [data-slot='astryx-component-token-remove']")
+expect("the guest's X removes it as a person's change") do
+  soon.call { tokens.call("set") == [ "Alice Johnson" ] } && changes.call.size == before + 1 &&
+    changes.call.last["change"]["item"]["id"] == "sam@example.com" && reflected.call("set") == %(["alice"])
+end
+click(text: "Clear recipients")
+expect("an empty array empties the field, and the placeholder returns") do
+  soon.call { tokens.call("set").empty? } && posted.call("set", "to") == [ "" ] &&
+    attr(input.call("set"), "placeholder") == "Search people..." && attr(root.call("set"), "data-has-value").nil?
+end
+write.call("set", "not a list")
+expect("a value that is not a JSON array changes nothing") { stays.call { tokens.call("set").empty? } }
+
+before = changes.call.size
+js(<<~JS)
+  (() => {
+    const control = document.querySelector(#{root.call("colors").to_json})
+    const parent = control.parentNode
+    const next = control.nextSibling
+    control.remove()
+    control.setAttribute(#{value_attr.to_json}, '["bug","growth"]')
+    parent.insertBefore(control, next)
+  })()
+JS
+expect("a value written before the controller connects shows, with no event") do
+  soon.call { tokens.call("colors") == %w[Bug Growth] } && colors.call("colors") == %w[red green] &&
+    posted.call("colors", "topics") == [ "", "bug", "growth" ] && changes.call.size == before
+end

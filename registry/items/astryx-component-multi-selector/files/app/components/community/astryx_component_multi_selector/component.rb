@@ -55,6 +55,11 @@ module Community
     #   <%= astryx_component_multi_selector(id: "countries", name: "countries", label: "Countries", search: true,
     #                                       select_all: true, trigger_display: :badges, value: %w[Canada Japan],
     #                                       options: %w[Australia Canada France Japan]) %>
+    #
+    # @example A trigger that reads the first choice and a count ("Scheduled, +2")
+    #   <%= astryx_component_multi_selector(id: "status", name: "status", label: "Status", variant: :secondary,
+    #                                       value_format: "%{first}, +%{rest}", value_format_one: "%{first}",
+    #                                       options: %w[Scheduled Dispatched Done Cancelled], value: %w[Scheduled Done Cancelled]) %>
     class Component < Poetry::Core::Component
       helper :astryx_component_multi_selector
 
@@ -202,6 +207,12 @@ module Community
       option :placeholder, :string, doc: "The trigger's text while nothing is chosen (\"Select…\")."
       option :trigger_display, :symbol, default: :count,
                                         doc: "count (\"2 selected\"), labels (the first three, then +N) or badges (max_badges:, then +N)."
+      option :value_format, :string,
+             doc: "The trigger's text once something is chosen, with %{count}, %{labels} (all, joined by a comma), %{first} and " \
+                  "%{rest} (the count after the first); for count and labels, not badges. It follows every choice made in the browser."
+      option :value_format_one, :string,
+             doc: "value_format: for exactly one choice (value_format: \"%{first}, +%{rest}\" with value_format_one: \"%{first}\"); " \
+                  "value_format: is used when this is absent."
       option :max_badges, :integer, default: 3, doc: "With trigger_display: :badges, how many badges show before +N."
       option :size, :symbol, default: :md, doc: "The trigger's height: sm 28px, md 32px, lg 36px; the rows follow."
       option :variant, :symbol, default: :input,
@@ -389,12 +400,19 @@ module Community
       # @api private
       def words
         {
+          **format_words,
           selected: say(:selected, count: "%{count}"), overflow: say(:overflow, count: "%{count}"),
           partially: say(:partially, label: select_all_text), create: say(:create, query: "%{query}"),
           created: say(:created, label: "%{label}"), result: say(:result, count: "%{count}"),
           results: say(:results, count: "%{count}"), cleared: say(:cleared), all_selected: say(:all_selected),
           selection: say(:selection, count: "%{count}", total: "%{total}")
         }
+      end
+
+      # The value_format: phrases the controller fills in on each choice.
+      # @api private
+      def format_words
+        { value_format: value_format.presence, value_format_one: value_format_one.presence }.compact
       end
 
       private
@@ -546,6 +564,8 @@ module Community
       def display_text
         return placeholder_text if chosen.empty?
 
+        return formatted_text if value_format.present? && trigger_display.to_sym != :badges
+
         case trigger_display.to_sym
         when :labels
           shown = chosen.first(SHOWN_LABELS).map { label_of(it) }
@@ -553,6 +573,14 @@ module Community
           (rest.positive? ? shown + [ say(:overflow, count: rest) ] : shown).join(", ")
         else say(:selected, count: chosen.size)
         end
+      end
+
+      # value_format: filled for the chosen labels, as the controller does.
+      def formatted_text
+        labels = chosen.map { label_of(it) }
+        phrase = labels.one? && value_format_one.present? ? value_format_one : value_format
+        slots = { "count" => labels.size, "labels" => labels.join(", "), "first" => labels.first, "rest" => labels.size - 1 }
+        phrase.gsub(/%\{(count|labels|first|rest)\}/) { slots[$1].to_s }
       end
 
       def badge_row

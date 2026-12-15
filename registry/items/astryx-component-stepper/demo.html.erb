@@ -1,4 +1,4 @@
-<%# The original's checkout showcase, its narrow collapsed example (and the other two narrow rows), its custom content, indicator modes, on-track horizontal and vertical and validation status examples, then its Step examples: a content slot, the indicators, the states and the default showcase. %>
+<%# The original's checkout showcase, its narrow collapsed example (and the other two narrow rows), its custom content, indicator modes, on-track horizontal and vertical and validation status examples, a status set in the browser, then its Step examples: a content slot, the indicators, the states and the default showcase. %>
 <% only_current = "[&_li:not([aria-current=step])_[data-slot=astryx-component-stepper-content]]:hidden" %>
 <div class="astryx-component-card astryx-component-badge astryx-component-button astryx-component-icon flex w-full min-w-0 flex-col gap-10 p-4" id="astryx-stepper-demo">
   <%# A checkout: steps chosen in the browser. %>
@@ -145,6 +145,21 @@
         <% stepper.step(label: "Background check", description: "Skipped", optional: true) %>
         <% stepper.step(label: "Account activated") %>
       <% end %>
+    </div>
+  </section>
+
+  <%# A wizard's validation after load: a button marks Shipping in error and another clears it, by command. A script writes the same attributes on the step, and may switch it to the declared spinner while it checks. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Status set in the browser</p>
+    <div class="flex w-full max-w-140 flex-col gap-3">
+      <%= astryx_component_stepper(active_step: 2, clickable: true, id: "astryx-stepper-demo-live") do |stepper| %>
+        <% stepper.glyph(:checking) { astryx_component_spinner(size: :sm, shade: :inherit) } %>
+        <% %w[Cart Shipping Payment Review].each { stepper.step(label: it) } %>
+      <% end %>
+      <div class="flex flex-wrap gap-2">
+        <%= poetry_button(variant: :secondary, command: "--status", commandfor: "astryx-stepper-demo-live", value: "1 error") { "Mark Shipping invalid" } %>
+        <%= poetry_button(variant: :secondary, command: "--status", commandfor: "astryx-stepper-demo-live", value: "1 none") { "Mark Shipping valid" } %>
+      </div>
     </div>
   </section>
 

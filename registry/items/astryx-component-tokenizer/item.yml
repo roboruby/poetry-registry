@@ -15,8 +15,14 @@ docs: >-
   the field, before the input, and the rows wrap under the first as tokens
   are added. items: is the whole source, rendered by the server and
   filtered in the browser: each hash takes id: and label:, and may take
-  description: (a second line in 12/20 muted type), icon: (a Lucide name)
-  and keywords: (more words that match). Typing filters by label and
+  description: (a second line in 12/20 muted type), icon: (a Lucide name),
+  keywords: (more words that match) and color: (its token's colour, one of
+  astryx_component_token's: :default, :red, :orange, :yellow, :green, :teal,
+  :cyan, :blue, :purple, :pink, :gray). color: is the original's renderToken
+  drawing a Token in the item's colour: the server draws the chosen items'
+  tokens in theirs, and a token added in the browser takes the colour of
+  the row it came from (the row carries data-color); the original's
+  guidance keeps the default for most sets. Typing filters by label and
   keywords, case-blind, leaving out the chosen items; the list opens under
   the field with its first row highlighted and says "3 results" (or shows
   and says "No results found"). The arrows move the highlight round the
@@ -26,9 +32,24 @@ docs: >-
   token's X (named "Remove Design") removes it and gives the input focus;
   "Added Design" and "Removed Design" are said politely. Tab reaches the
   input in one step, and Shift+Tab from it walks back over the tokens' X
-  buttons. value: is the chosen ids in order (a { id:, label: } hash stands
-  for a value items: does not hold); name: posts them as name[] after a
-  blank name[], so an empty field posts [""]. Each change dispatches
+  buttons. value: is the chosen ids in order (a { id:, label:, color: } hash
+  stands for a value items: does not hold); name: posts them as name[] after
+  a blank name[], so an empty field posts [""]. A host's script sets the
+  whole value: it writes data-community--astryx-component-tokenizer-value-value
+  on the control's root (the element with
+  data-slot="astryx-component-tokenizer") as a JSON array of ids, or of {
+  "id", "label", "color" } objects for values items: does not hold, or a
+  button carries command: "--value", commandfor: the tokenizer's id: and
+  value: that JSON (poetry_button(command: "--value", commandfor: "tags",
+  value: %w[design].to_json) { "Design only" }); "" or [] empties the field.
+  The tokens (copies of the server's token, each in its row's colour), the
+  hidden fields, the placeholder and the "+N more" fit follow, and nothing
+  is dispatched or said, as for a value the server renders. A token already
+  in the field stays, in the new order, with its label and colour. The
+  attribute is written from the tokens when the controller connects and
+  after every change a person makes, so a host can read it and write it
+  back; a value written before the controller connects shows too. Each
+  change dispatches
   community--astryx-component-tokenizer:change with { value: [ids],
   change: { type: "add" | "create" | "remove", item: { id, label }, query }
   } and a change event on the first hidden field. entries_on_focus: true

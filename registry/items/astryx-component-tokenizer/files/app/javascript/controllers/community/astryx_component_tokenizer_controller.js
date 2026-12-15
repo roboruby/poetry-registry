@@ -21,6 +21,17 @@
 //   form hears), dispatches community--astryx-component-tokenizer:change
 //   with { value, change: { type, item, query } } and is said politely
 //   through Poetry's shared live region.
+// - A token the browser adds is a copy of the server's token template,
+//   in the colour of the row it came from (its data-color).
+// - A host sets the whole value from outside by writing the value
+//   attribute (a JSON array of ids, or { id, label, color } objects for
+//   values no row holds) or with a button's command "--value"
+//   (commandfor the input, its value the same JSON). The tokens, the
+//   hidden fields and the field's state follow; nothing is dispatched or
+//   said, as a value a host gives. A token already in the field keeps its
+//   place in the new order, its label and its colour. The attribute is
+//   written after every change a person makes, so a host can read it and
+//   write it back; a value written before connect also shows.
 // - The end lane sits at the first row's end, out of flow; its width is
 //   written on the box as --astryx-component-tokenizer-reserve, which the
 //   token rows and the input keep clear of.
@@ -43,6 +54,9 @@ const ROW_LABEL = '[data-slot="astryx-component-tokenizer-item-label"]'
 const START = '[data-slot="astryx-component-tokenizer-start"]'
 const KEEPS_FOCUS = '[data-slot="astryx-component-tokenizer-end-content"], [data-slot="astryx-component-tokenizer-status"]'
 const RESERVE = "--astryx-component-tokenizer-reserve"
+const VALUE = "data-community--astryx-component-tokenizer-value-value"
+// The colours a token takes; any other reads as the default.
+const COLORS = ["default", "red", "orange", "yellow", "green", "teal", "cyan", "blue", "purple", "pink", "gray"]
 // The end lane's inset from the box's inline-end border, in px.
 const LANE_INSET = 8
 const RTL_LETTER = /[֐-ࣿיִ-﷿ﹰ-﻿]/u
@@ -60,7 +74,8 @@ export default class extends Controller {
     creatable: Boolean,
     overflow: { type: String, default: "none" },
     placeholder: String,
-    words: Object
+    words: Object,
+    value: String
   }
   static events = ["change"]
 
@@ -69,14 +84,22 @@ export default class extends Controller {
   #focused = false
   #pointer = null
   #observer = null
+  #booted = false
   #fontsLoaded = () => {
     if (this.element.hasAttribute("data-truncated")) this.#fit()
   }
 
-  /** Takes the live region, measures the end lane and fits a truncated row. */
+  /**
+   * Takes the live region, shows a value attribute written before connect,
+   * writes the attribute from the tokens, measures the end lane and fits a
+   * truncated row.
+   */
   connect() {
     acquire()
     this.#focused = this.element.contains(document.activeElement)
+    if (this.hasValueValue) this.#set(parse(this.valueValue))
+    this.#reflect()
+    this.#booted = true
     this.#sync()
     this.#reserve()
     this.#observer = new ResizeObserver(() => this.#resized())
@@ -92,11 +115,32 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.#booted = false
     this.#close()
     this.#observer?.disconnect()
     this.#observer = null
     document.fonts?.removeEventListener("loadingdone", this.#fontsLoaded)
     release()
+  }
+
+  // --- the value from outside ---
+
+  /** A host's new value attribute shows at once, with no change event. */
+  valueValueChanged() {
+    if (this.#booted && this.hasValueValue) this.#set(parse(this.valueValue))
+  }
+
+  /**
+   * A button's command (commandfor the input): "--value" sets the value to
+   * the button's value, a JSON array ("" empties the field), with no change
+   * event.
+   *
+   * @param {CommandEvent} event
+   */
+  command(event) {
+    if (event.command !== "--value") return
+
+    this.#set(parse(event.source?.value ?? ""))
   }
 
   // --- focus ---
@@ -315,6 +359,7 @@ export default class extends Controller {
 
       if (this.#isOpen && this.hasMenuTarget && this.menuTarget.hidden) this.#forget()
       this.#sync()
+      this.#reflect()
       this.#reserve()
       this.#truncate(!this.#focused)
     })
@@ -471,7 +516,7 @@ export default class extends Controller {
       change = { type: "add", item: { id, label: this.#labelOf(row) } }
     }
 
-    const token = this.#makeToken(change.item)
+    const token = this.#makeToken({ ...change.item, color: row.dataset.color })
     if (!token) return
 
     this.#insert(token)
@@ -494,14 +539,15 @@ export default class extends Controller {
     if (this.#isOpen) this.#refresh()
   }
 
-  // A copy of the server's token with the item's id, label and the remove
-  // button's name.
-  #makeToken({ id, label }) {
+  // A copy of the server's token with the item's id, label, colour and the
+  // remove button's name.
+  #makeToken({ id, label, color }) {
     const token = this.hasTemplateTarget ? this.templateTarget.content.firstElementChild?.cloneNode(true) : null
     if (!(token instanceof HTMLElement)) return null
 
     token.dataset.value = id
-    token.setAttribute(TOKEN_LABEL_VALUE, label)
+    if (color && COLORS.includes(color)) token.dataset.color = color
+    if (token.hasAttribute(TOKEN_LABEL_VALUE)) token.setAttribute(TOKEN_LABEL_VALUE, label)
     const text = token.querySelector(TOKEN_LABEL)
     if (text) {
       text.textContent = label
@@ -526,7 +572,69 @@ export default class extends Controller {
   #changed(change, words) {
     this.#sync()
     this.#post(change)
+    this.#reflect()
     announce(words)
+  }
+
+  // A value a host gives: ids, or { id, label, color } objects for values
+  // no row holds, in order. A token already there stays (moved into the
+  // new order), the rest are copied from the template in their row's
+  // colour, and the field follows with no event and no words.
+  #set(list) {
+    if (!Array.isArray(list)) return
+
+    const wanted = []
+    const ids = new Set()
+    for (const raw of list) {
+      const entry = this.#entryOf(raw)
+      if (!entry || ids.has(entry.id)) continue
+      ids.add(entry.id)
+      wanted.push(entry)
+    }
+
+    const tokens = this.#tokens()
+    const held = new Map(tokens.map((token) => [token.dataset.value ?? "", token]))
+    const next = wanted.map((entry) => held.get(entry.id) ?? this.#makeToken(entry)).filter(Boolean)
+    if (next.length === tokens.length && next.every((token, index) => token === tokens[index])) return
+
+    for (const token of tokens) if (!next.includes(token)) token.remove()
+    for (const token of next) this.#insert(token)
+    this.#sync()
+    this.#fields()
+    this.#reflect()
+    this.#truncate(!this.#focused)
+    if (this.#isOpen) this.#refresh()
+  }
+
+  // One entry of a host's value: an id finds its row's label and colour;
+  // an object's own label and colour win, and one no row holds names
+  // itself by its id.
+  #entryOf(raw) {
+    const own = raw !== null && typeof raw === "object" ? raw : { id: raw }
+    if (own.id === undefined || own.id === null) return null
+
+    const id = String(own.id)
+    if (id === "") return null
+
+    const row = this.#rowOf(id)
+    const label = own.label ?? (row ? this.#labelOf(row) : id)
+    return { id, label: String(label), color: own.color ?? row?.dataset.color ?? null }
+  }
+
+  // The value attribute from the tokens: a row's id alone when the token
+  // reads as its row does, else { id, label } and its colour. Written only
+  // when it changes, so a host's write and this one settle at once.
+  #reflect() {
+    const value = this.#tokens().map((token) => {
+      const { id, label } = this.#itemOf(token)
+      const color = token.dataset.color ?? "default"
+      const row = this.#rowOf(id)
+      if (row && this.#labelOf(row) === label && (row.dataset.color ?? "default") === color) return id
+
+      return color === "default" ? { id, label } : { id, label, color }
+    })
+    const json = JSON.stringify(value)
+    if (this.element.getAttribute(VALUE) !== json) this.element.setAttribute(VALUE, json)
   }
 
   // The root's state and the input's placeholder from the tokens.
@@ -542,23 +650,31 @@ export default class extends Controller {
     if (atMax) this.#close()
   }
 
-  // The hidden fields first, a blank name[] then one per token, with a
-  // change a form can hear; then the event.
+  // The hidden fields, with a change a form can hear; then the event.
   #post(change) {
-    const ids = this.#tokens().map((token) => token.dataset.value ?? "")
-    if (this.hasValuesTarget && this.nameValue !== "") {
-      const fields = ["", ...ids].map((value) => {
-        const input = document.createElement("input")
-        input.type = "hidden"
-        input.name = this.nameValue
-        input.value = value
-        input.autocomplete = "off"
-        return input
-      })
-      this.valuesTarget.replaceChildren(...fields)
-      fields[0].dispatchEvent(new Event("change", { bubbles: true }))
-    }
-    this.dispatch("change", { detail: { value: ids, change } })
+    this.#fields()?.dispatchEvent(new Event("change", { bubbles: true }))
+    this.dispatch("change", { detail: { value: this.#ids(), change } })
+  }
+
+  // The hidden fields: a blank name[] then one per token. Answers the
+  // first, or null when the field posts nothing.
+  #fields() {
+    if (!this.hasValuesTarget || this.nameValue === "") return null
+
+    const fields = ["", ...this.#ids()].map((value) => {
+      const input = document.createElement("input")
+      input.type = "hidden"
+      input.name = this.nameValue
+      input.value = value
+      input.autocomplete = "off"
+      return input
+    })
+    this.valuesTarget.replaceChildren(...fields)
+    return fields[0]
+  }
+
+  #ids() {
+    return this.#tokens().map((token) => token.dataset.value ?? "")
   }
 
   // --- the end lane and the one-line row ---
@@ -675,10 +791,28 @@ export default class extends Controller {
     return row.querySelector(ROW_LABEL)?.textContent ?? ""
   }
 
+  #rowOf(id) {
+    return this.#options().find((row) => row.dataset.value === id) ?? null
+  }
+
   // A phrase from the server's words, its %{} slots filled.
   #say(key, slots = {}) {
     const words = this.wordsValue[key] ?? ""
     return Object.entries(slots).reduce((text, [slot, value]) => text.replaceAll(`%{${slot}}`, String(value)), words)
+  }
+}
+
+// A value a host writes: a JSON array, or "" for none. Anything else
+// answers null, and nothing is set.
+function parse(text) {
+  const raw = String(text ?? "").trim()
+  if (raw === "") return []
+
+  try {
+    const value = JSON.parse(raw)
+    return Array.isArray(value) ? value : null
+  } catch {
+    return null
   }
 }
 

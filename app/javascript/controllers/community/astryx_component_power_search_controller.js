@@ -9,6 +9,12 @@
 //   and says how many match or that none do. Focus stays in the input,
 //   which names the highlighted row; the arrows move it, Enter or a click
 //   chooses, Escape and Tab close.
+// - A value typed with no field's name, two characters or more, adds the
+//   complete filters of each operator that opts in after those rows: a
+//   text operator's "Title contains "text"", the enum values with a word
+//   that starts with the text ("Status is In Progress"), the entities whose
+//   name holds it. A field shows three; a fourth becomes "More Status
+//   matching 'text'", which opens the field's editor on the text.
 // - Choosing a row that carries a value, or a field whose operator takes
 //   none, adds the filter at once. Any other field opens the editor: Poetry's
 //   popover under the field, holding the Field and Operator selectors and
@@ -22,12 +28,22 @@
 // - Each change rewrites the hidden JSON field (with a change event a form
 //   hears), dispatches community--astryx-component-power-search:change
 //   with { filters, changeType, index } and is said politely.
+// - A page sets every filter by writing the value attribute (the posted
+//   JSON) or with a button's command "--value" (commandfor the input):
+//   the tokens, the hidden field and the editor follow, with no event and
+//   no words. A token whose filter stays keeps its place. The attribute is
+//   written after every change a person makes; one written before connect
+//   shows. The result-count attribute, or the command "--result-count",
+//   sets the count at the field's end ("12" reads "12 results", other text
+//   shows as given, "" hides it) and says the new words politely.
 //
 // Adapted from Astryx's PowerSearch (MIT, Copyright (c) 2026 Meta
 // Platforms, Inc.), https://github.com/meta/astryx: packages/core/src/
 // PowerSearch/ (PowerSearch.tsx, PowerSearchEditPopover.tsx,
-// usePowerSearchSource.ts, formatTokenValue.ts) at v0.7.22, the field from
-// Tokenizer/Tokenizer.tsx. The original's onChange is the change event.
+// usePowerSearchSource.ts, valueOnlyMatches.ts, formatTokenValue.ts) at
+// v0.7.22, the field from Tokenizer/Tokenizer.tsx. The original's onChange
+// is the change event; its controlled filters and resultCount are the two
+// attributes.
 import { Controller } from "@hotwired/stimulus"
 import { acquire, announce, release } from "@poetry/controllers/helpers/announce"
 
@@ -64,10 +80,23 @@ const TYPE_ICONS = {
   date_absolute: "calendar", date_range: "calendar", date_relative: "calendar", time: "clock", enum: "menu", enum_list: "menu"
 }
 const SAVES_ON_CHOICE = new Set(["enum", "date_relative"])
+const VALUE = "data-community--astryx-component-power-search-value-value"
+const TOKENIZER = '[data-slot="astryx-component-tokenizer"]'
 // The end lane's inset from the box's inline-end border, in px.
 const LANE_INSET = 8
 // The most fields the list shows with no query.
 const BROWSE_LIMIT = 1000
+// A value-only query's shortest length, in characters, for a field that
+// sets no typeahead_min_query_length; the rows a field shows before its
+// "More" row; the entities an operator lists.
+const VALUE_ONLY_MIN = 2
+const VALUE_ONLY_ROWS = 3
+const VALUE_ONLY_ITEMS = 10
+const MARKS = /[̀-ͯ]/g
+const STROKED = { đ: "d", Đ: "d", ł: "l", Ł: "l", ø: "o", Ø: "o", ħ: "h", Ħ: "h", ŧ: "t", Ŧ: "t", ƀ: "b", Ƀ: "b", ı: "i" }
+const STROKED_CHARS = /[đĐłŁøØħĦŧŦƀɃı]/g
+const WORD_BOUNDARY = /[\s\p{P}]/u
+const GRAPHEMES = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null
 const DAY = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
 const LIST = new Intl.ListFormat("en", { type: "conjunction", style: "narrow" })
 
@@ -80,7 +109,9 @@ export default class extends Controller {
     maxSearchResults: { type: Number, default: 10 },
     maxTokenLength: { type: Number, default: 40 },
     placeholder: String,
-    words: Object
+    words: Object,
+    value: String,
+    resultCount: String
   }
   static events = ["change"]
 
@@ -100,15 +131,25 @@ export default class extends Controller {
   #popover = null
   #innerEscape = false
   #listeners = []
+  #booted = false
+  #reflected = null
 
-  /** Takes the live region, reads the filters, measures the end lane and wires the editor. */
+  /**
+   * Takes the live region, reads the filters (and a page's written before
+   * connect, and its count), writes the value attribute, measures the end
+   * lane and wires the editor.
+   */
   connect() {
     acquire()
     this.#focused = this.element.contains(document.activeElement)
     this.#load()
+    if (this.hasValueValue) this.#set(parse(this.valueValue))
     this.#sync()
-    this.#reserve()
+    this.#reflect()
     this.#count = this.hasCountTarget ? this.countTarget.textContent : null
+    if (this.hasResultCountValue) this.#showCount(this.resultCountValue, { quiet: true })
+    this.#reserve()
+    this.#booted = true
     this.#observer = new ResizeObserver(() => this.#reserve())
     this.#observer.observe(this.boxTarget)
     if (this.hasEndTarget) this.#observer.observe(this.endTarget)
@@ -116,12 +157,39 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.#booted = false
     this.#close()
     this.#observer?.disconnect()
     this.#observer = null
     for (const [target, type, listener, options] of this.#listeners) target.removeEventListener(type, listener, options)
     this.#listeners = []
     release()
+  }
+
+  // --- from the page ---
+
+  /** A page's new value attribute shows at once, with no change event. */
+  valueValueChanged() {
+    if (!this.#booted || !this.hasValueValue || this.valueValue === this.#reflected) return
+
+    this.#set(parse(this.valueValue))
+  }
+
+  /** A page's new result count shows, and its words are said. */
+  resultCountValueChanged() {
+    if (this.#booted && this.hasResultCountValue) this.#showCount(this.resultCountValue)
+  }
+
+  /**
+   * A button's command (commandfor the input): "--value" sets the filters
+   * to the button's value, a JSON array ("[]" clears them), with no change
+   * event; "--result-count" sets the count to it.
+   *
+   * @param {CommandEvent} event
+   */
+  command(event) {
+    if (event.command === "--value") this.#set(parse(event.source?.value ?? ""))
+    else if (event.command === "--result-count") this.#showCount(event.source?.value ?? "")
   }
 
   // --- focus ---
@@ -386,6 +454,7 @@ export default class extends Controller {
       if (this.#isOpen && this.hasMenuTarget && this.menuTarget.hidden) this.#forget()
       this.#load()
       this.#sync()
+      this.#reflect()
       this.#reserve()
       const count = this.hasCountTarget ? this.countTarget.textContent : null
       if (count !== this.#count && count) announce(count)
@@ -480,7 +549,70 @@ export default class extends Controller {
       results.unshift({ label: `"${query}"`, field: content.key, operator: this.#defaultOperator(content).key,
         value: { type: "string", value: query } })
     }
-    return results.slice(0, this.maxSearchResultsValue)
+    return [...results.slice(0, this.maxSearchResultsValue), ...this.#valueOnly(query, content && !named ? content : null)]
+  }
+
+  // The value-only matches of a query that starts with no field's label:
+  // each opted-in operator's complete filters, three a field and then a
+  // "More" row, the fields with entities last. The content field's default
+  // operator adds none while the content search row shows.
+  #valueOnly(query, content) {
+    const fields = this.configValue.fields ?? []
+    const text = query.trim()
+    const lower = text.toLowerCase()
+    const named = fields.some((field) => {
+      const label = field.label.toLowerCase()
+      return lower === label || lower.startsWith(`${label} `)
+    })
+    if (text === "" || named) return []
+
+    const skipped = content ? this.#defaultOperator(content).key : null
+    const length = characters(text)
+    const plain = []
+    const searched = []
+    for (const field of fields) {
+      if (field.valueMatch === false || length < (field.minQuery ?? VALUE_ONLY_MIN)) continue
+
+      const rows = []
+      let searches = false
+      for (const operator of field.operators) {
+        if (operator.valueOnly !== true || (field.key === content?.key && operator.key === skipped)) continue
+
+        const add = (key, value, shown) => rows.push({
+          label: this.#say(key, { field: field.label, operator: operator.label, value: shown }), field: field.key,
+          operator: operator.key, value
+        })
+        const choices = operator.choices ?? []
+        switch (operator.type) {
+          case "string":
+            add("value_only_text", { type: "string", value: query }, query)
+            break
+          case "string_list":
+            add("value_only_text", { type: "string_list", value: [query] }, query)
+            break
+          case "enum":
+          case "enum_list":
+            for (const choice of matchChoices(choices, text)) {
+              add("value_only_value", operator.type === "enum" ? { type: "enum", value: choice.value }
+                : { type: "enum_list", value: [choice.value] }, choice.label)
+            }
+            break
+          case "entity_list":
+            searches = true
+            for (const choice of choices.filter((each) => each.label.toLowerCase().includes(lower)).slice(0, VALUE_ONLY_ITEMS)) {
+              add("value_only_value", { type: "entity_list", value: [{ id: choice.value, label: choice.label }] }, choice.label)
+            }
+            break
+        }
+      }
+      const shown = rows.length <= VALUE_ONLY_ROWS ? rows : [...rows.slice(0, VALUE_ONLY_ROWS), {
+        label: this.#say("value_only_more", { field: field.label, text }), field: field.key,
+        operator: rows[VALUE_ONLY_ROWS].operator, value: null, opening: text
+      }]
+      const list = searches ? searched : plain
+      list.push(...shown)
+    }
+    return [...plain, ...searched]
   }
 
   // Every field with its default operator, the ungrouped first, then each
@@ -596,7 +728,9 @@ export default class extends Controller {
 
   // A row with a value, or a field whose operator takes none, adds its
   // filter at once and the list stays open on the fields; any other row
-  // opens the editor on its field and operator.
+  // opens the editor on its field and operator. A "More" row opens it on
+  // its text: a text field holds it as its value, a list's search starts
+  // with it.
   #choose(row) {
     const result = this.#results[Number(row.dataset.index)]
     const operator = result && this.#operator(result.field, result.operator)
@@ -610,7 +744,11 @@ export default class extends Controller {
       return
     }
     this.#close()
-    this.#openEditor({ mode: "add", uid: null, token: null, field: result.field, operator: result.operator, value: undefined })
+    const text = operator.type === "string" && result.opening != null
+    this.#openEditor({
+      mode: "add", uid: null, token: null, field: result.field, operator: result.operator,
+      value: text ? { type: "string", value: result.opening } : undefined, opening: text ? null : result.opening ?? null
+    })
   }
 
   // --- the filters ---
@@ -652,9 +790,12 @@ export default class extends Controller {
     token.remove()
   }
 
-  // A copy of the server's token with the filter's words and id.
+  // A copy of the server's token with the filter's words and id: the
+  // locked one for a read-only filter or an inert field.
   #makeToken(filter) {
-    const token = this.#template("token", "")?.content.firstElementChild?.cloneNode(true)
+    const locked = filter.isReadOnly === true || this.disabledValue
+    const sample = (locked && this.#template("token", "locked")) || this.#template("token", "")
+    const token = sample?.content.firstElementChild?.cloneNode(true)
     if (!(token instanceof HTMLElement)) return null
 
     const { title, text, whole } = this.#words(filter)
@@ -688,20 +829,118 @@ export default class extends Controller {
   }
 
   // The hidden field and the remembered filters, with a change a form can
-  // hear; then the event.
+  // hear; then the event, and the value attribute.
   #post(changeType, index) {
-    const filters = this.#filters.map(({ uid, ...filter }) => filter)
-    this.filtersValue = this.#filters
-    if (this.hasValueTarget) {
-      this.valueTarget.value = JSON.stringify(filters)
-      this.valueTarget.dispatchEvent(new Event("change", { bubbles: true }))
-    }
+    const filters = this.#record()
+    if (this.hasValueTarget) this.valueTarget.dispatchEvent(new Event("change", { bubbles: true }))
     this.dispatch("change", { detail: { filters, changeType, index } })
+    this.#reflect()
+  }
+
+  // The hidden field and the remembered filters, quietly; the posted filters.
+  #record() {
+    const filters = this.#filters.map(posted)
+    this.filtersValue = this.#filters
+    if (this.hasValueTarget) this.valueTarget.value = JSON.stringify(filters)
+    return filters
+  }
+
+  // The value attribute, from the filters, for a page to read.
+  #reflect() {
+    const json = JSON.stringify(this.#filters.map(posted))
+    this.#reflected = json
+    if (this.element.getAttribute(VALUE) !== json) this.element.setAttribute(VALUE, json)
   }
 
   #load() {
     this.#filters = (this.filtersValue ?? []).map((filter) => ({ ...filter }))
     this.#snapshots.clear()
+  }
+
+  // A page's filters, in order: a token whose filter stays keeps its place
+  // in the new order (and its editor), the rest are copied from the
+  // template; the field, the hidden field and the attribute follow, with
+  // no event and no words. A list that is not an array changes nothing.
+  #set(list) {
+    if (!Array.isArray(list)) return
+
+    const wanted = list.map((raw) => this.#filterOf(raw)).filter(Boolean)
+    if (JSON.stringify(wanted) === JSON.stringify(this.#filters.map(posted))) {
+      this.#reflect()
+      return
+    }
+
+    const tokens = this.#tokens()
+    const held = new Map()
+    this.#filters.forEach((filter, index) => {
+      const key = JSON.stringify(posted(filter))
+      if (!held.has(key)) held.set(key, [])
+      if (tokens[index]) held.get(key).push({ entry: filter, token: tokens[index] })
+    })
+    const next = wanted.map((filter) => {
+      const kept = held.get(JSON.stringify(filter))?.shift()
+      if (kept) return kept
+      const entry = { uid: `c${(this.#added += 1)}`, ...filter }
+      return { entry, token: this.#makeToken(entry) }
+    }).filter(({ token }) => token)
+
+    const staying = new Set(next.map(({ token }) => token))
+    const hadFocus = tokens.some((token) => !staying.has(token) && token.contains(document.activeElement))
+    this.#filters.forEach((filter, index) => {
+      const token = tokens[index]
+      if (!token || staying.has(token)) return
+      this.#snapshots.delete(filter.uid)
+      if (this.#draft?.token === token) this.#closeEditor({ focus: false })
+      token.remove()
+    })
+    for (const { token } of next) this.inputTarget.before(token)
+    this.#filters = next.map(({ entry }) => entry)
+    if (hadFocus) this.#focusInput()
+    this.#sync()
+    this.#record()
+    this.#reflect()
+  }
+
+  // One filter of a page's list, in the posted shape, or null when its
+  // field or operator is not in the config or its value is not an object.
+  #filterOf(raw) {
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return null
+
+    const field = String(raw.field ?? "")
+    const key = String(raw.operator ?? "")
+    const operator = this.#operator(field, key)
+    if (!operator) return null
+
+    let value = raw.value
+    if (operator.type === "empty") value = { type: "empty" }
+    else if (value === null || typeof value !== "object" || Array.isArray(value)) return null
+    else if (value.type == null) value = { type: operator.type, ...value }
+    const filter = { field, operator: key, value }
+    if (raw.isReadOnly === true) filter.isReadOnly = true
+    return filter
+  }
+
+  // --- the result count ---
+
+  // The count a page gives: a whole number in the field's words ("12
+  // results"), other text as given, nothing hidden. New words are said,
+  // unless it is the count a page wrote before connect.
+  #showCount(raw, { quiet = false } = {}) {
+    if (!this.hasCountTarget) return
+
+    const given = String(raw ?? "").trim()
+    let text = given
+    if (/^\d+$/.test(given)) {
+      const count = Number(given)
+      const number = new Intl.NumberFormat(document.documentElement.lang || "en").format(count)
+      text = this.#say(count === 1 ? "result" : "results", { count: number })
+    }
+    setText(this.countTarget, text)
+    setHidden(this.countTarget, text === "")
+    if (text === this.#count) return
+
+    this.#count = text
+    if (!quiet && text !== "") announce(text)
   }
 
   // --- the editor ---
@@ -762,7 +1001,10 @@ export default class extends Controller {
     const [field, operator, value] = this.#cells()
     field.replaceChildren(this.#copy("field", draft.field) ?? "")
     operator.replaceChildren(this.#copy("operator", `${draft.field}:${draft.operator}`) ?? "")
-    value.replaceChildren(this.#valueCopy(this.#draft) ?? "")
+    const { copy, late } = this.#valueCopy(this.#draft)
+    value.replaceChildren(copy ?? "")
+    // A time input reads a written time only once connected, a microtask on.
+    if (late) queueMicrotask(() => late(value))
     const filter = draft.mode === "edit" ? this.#filters.find((each) => each.uid === draft.uid) : null
     const words = filter ? this.#words(filter).whole : this.#title(draft.field, draft.operator)
     this.#panel.setAttribute("aria-label", words)
@@ -852,6 +1094,7 @@ export default class extends Controller {
     draft.field = key
     draft.operator = operator.key
     draft.value = undefined
+    draft.opening = null
     const [, operatorCell, valueCell] = this.#cells()
     operatorCell.replaceChildren(this.#copy("operator", `${key}:${operator.key}`) ?? "")
     valueCell.replaceChildren(this.#copy("editor", `${key}:${operator.key}`) ?? "")
@@ -867,6 +1110,7 @@ export default class extends Controller {
     if (!operator) return
 
     draft.operator = key
+    draft.opening = null
     if (before?.type === operator.type) {
       this.#updateApply()
       this.#focusValue()
@@ -951,18 +1195,19 @@ export default class extends Controller {
 
   // The value's editor for a draft: the filter's own when it is edited
   // (as last applied, or as loaded), else the operator's empty one,
-  // filled with the draft's value when it has one.
+  // filled with the draft's value when it has one (a page's filters, a
+  // value match). `late` finishes a fill once the copy is in the page.
   #valueCopy(draft) {
     if (draft.mode === "edit") {
       const kept = this.#snapshots.get(draft.uid)
-      if (kept) return kept.cloneNode(true)
+      if (kept) return { copy: kept.cloneNode(true), late: null }
       const loaded = this.#copy("filter", draft.uid)
-      if (loaded) return loaded
+      if (loaded) return { copy: loaded, late: null }
     }
     const copy = this.#copy("editor", `${draft.field}:${draft.operator}`)
     const operator = this.#operator(draft.field, draft.operator)
-    if (copy && operator && draft.value) fill(copy, operator, draft.value)
-    return copy
+    const late = copy && operator && draft.value ? fill(copy, operator, draft.value) : null
+    return { copy, late }
   }
 
   // The filter value a value editor's change event stands for.
@@ -1000,7 +1245,8 @@ export default class extends Controller {
   }
 
   // Puts focus in the value's editor once the panel shows: its input,
-  // else its first button.
+  // else its first button. A list's search opened by a "More" row starts
+  // with the row's text, once.
   #focusValue() {
     requestAnimationFrame(() => {
       const cell = this.#cells()[2]
@@ -1009,6 +1255,12 @@ export default class extends Controller {
       const target = [...cell.querySelectorAll('input:not([type="hidden"]), button, [tabindex="0"]')]
         .find((element) => !element.disabled && element.getClientRects().length > 0)
       target?.focus({ preventScroll: true })
+      const opening = this.#draft.opening
+      this.#draft.opening = null
+      if (opening && target instanceof HTMLInputElement && target.closest(TOKENIZER)) {
+        target.value = opening
+        target.dispatchEvent(new Event("input", { bubbles: true }))
+      }
     })
   }
 
@@ -1168,9 +1420,28 @@ function valueMatches(operator, raw) {
 }
 
 // Fills an operator's empty editor with a value: the text input's text,
-// the selector's chosen row, the tokenizer's tokens.
+// the selector's chosen row, the tokenizer's tokens, and the value the
+// number, date and date range inputs read as they connect. Answers the
+// step a time input needs once it is connected (its time written then),
+// or null.
 function fill(copy, operator, value) {
   switch (operator.type) {
+    case "integer":
+    case "float":
+      if (value.value != null) write(copy, "number-input", "number", String(value.value))
+      break
+    case "date_absolute":
+      if (value.unixSeconds != null) write(copy, "date-input", "value", day(value.unixSeconds))
+      break
+    case "date_range": {
+      const { start, end } = value.value ?? {}
+      if (start?.type === "ABSOLUTE" && end?.type === "ABSOLUTE") {
+        write(copy, "date-range-input", "value", `${day(start.unixSeconds)}/${day(end.unixSeconds)}`)
+      }
+      break
+    }
+    case "time":
+      return value.value ? (cell) => write(cell, "time-input", "time", String(value.value)) : null
     case "string": {
       const input = copy.querySelector('input:not([type="hidden"])')
       if (input) {
@@ -1193,6 +1464,77 @@ function fill(copy, operator, value) {
       break
     }
   }
+  return null
+}
+
+// Writes a value of an editor's controller (community--astryx-component-<name>).
+function write(scope, name, key, text) {
+  const identifier = `community--astryx-component-${name}`
+  scope.querySelector(`[data-controller~="${identifier}"]`)?.setAttribute(`data-${identifier}-${key}-value`, text)
+}
+
+// The ISO day (UTC) of a time in seconds.
+function day(unixSeconds) {
+  return new Date(Number(unixSeconds) * 1000).toISOString().slice(0, 10)
+}
+
+// A filter in the posted shape: without the id its token carries.
+function posted({ uid, ...filter }) {
+  return filter
+}
+
+// A page's JSON list: "" is none, anything but an array is null.
+function parse(text) {
+  const raw = String(text ?? "").trim()
+  if (raw === "") return []
+
+  try {
+    const value = JSON.parse(raw)
+    return Array.isArray(value) ? value : null
+  } catch {
+    return null
+  }
+}
+
+// The characters a person counts in a text.
+function characters(text) {
+  return GRAPHEMES ? [...GRAPHEMES.segment(text)].length : Array.from(text).length
+}
+
+// Text folded for matching: no case, no combining marks, the stroked
+// letters and the dotless i as their base letter.
+function fold(text) {
+  return text.normalize("NFD").replace(MARKS, "").replace(STROKED_CHARS, (letter) => STROKED[letter] ?? letter)
+    .normalize("NFC").toLowerCase()
+}
+
+// The choices with a word that starts with the text, folded: a whole label
+// first, then a label that starts with it, then the rest, each in order.
+function matchChoices(choices, text) {
+  const folded = fold(text)
+  if (folded === "") return []
+
+  const tiers = [[], [], []]
+  for (const choice of choices) {
+    const label = fold(String(choice.label).trim())
+    if (label === folded) {
+      tiers[0].push(choice)
+      continue
+    }
+    if (label.startsWith(folded)) {
+      tiers[1].push(choice)
+      continue
+    }
+    let index = label.indexOf(folded, 1)
+    while (index > 0) {
+      if (WORD_BOUNDARY.test(label[index - 1])) {
+        tiers[2].push(choice)
+        break
+      }
+      index = label.indexOf(folded, index + 1)
+    }
+  }
+  return tiers.flat()
 }
 
 // Marks a selector's row chosen before its controller connects.

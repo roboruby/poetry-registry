@@ -7,13 +7,17 @@ registryDependencies:
   - astryx-component-tooltip
   - astryx-component-check-indicator
   - astryx-component-spinner
+demoDependencies:
+  - astryx-component-status-dot
+  - astryx-component-avatar
 docs: >-
   astryx_component_selector(id:, label:, options: [...]) is a field for
   choosing one value: a trigger showing the chosen option's label (or the
   placeholder, "Select…") that opens a list. id: is the trigger's id and the
   label's for. options: are strings or hashes of value:, label: (the value
-  when left out), description: (a second, muted line), icon: (a Lucide name,
-  shown in the trigger too once chosen), value_icon: (false keeps the icon
+  when left out), description: (a second, muted line), icon: (a Lucide name
+  or markup, below; shown in the trigger too once chosen), value_content:
+  and row_content: (below), value_icon: (false keeps the icon
   in the row only: the trigger shows none for that option, whatever
   value_layout: is; start_icon: still wins), layout: (:stacked, the default,
   puts the description under the label; :inline keeps both on one line,
@@ -30,7 +34,26 @@ docs: >-
   by exactly one text line (52px at md); :inline its icon, label and
   description on one line. The trigger's value text (id "<id>-value")
   holds the label and description as one string, and a choice or a clear
-  rewrites both. A click, or Enter, Space or Arrow
+  rewrites both. Host markup in an option (the original's ReactNode icon,
+  renderValue and renderOption) is drawn by the server, once per option,
+  and only copied in the browser. icon: takes markup the host rendered as
+  well as a Lucide name: a status dot
+  (icon: astryx_component_status_dot(variant: :success, label: "Done")),
+  an avatar (icon: astryx_component_avatar(name: "Priya Shah", size: :xsm,
+  tooltip: false)) or a badge; it keeps its own size in the row's icon
+  seat, and a choice copies it into the trigger (value_icon: false still
+  keeps it in the row). value_content: is what the trigger shows once that
+  option is chosen, in place of its icon and label: text
+  (value_content: "Priority is #{label}", escaped) or markup (a badge); it
+  waits in a <template> in the row, and each choice, a clear and a value
+  set from outside copy it in or take it out, the label showing again for
+  an option without one (the placeholder while nothing is chosen).
+  row_content: is markup in place of the row's label, description and end
+  content (the icon, if any, still leads). label: stays what search,
+  type-to-select, data-label and the change event's label read. The
+  markup is decorative (its seat is aria-hidden in the row): it holds no
+  ids and no tab stops, so pass tooltip: false to an avatar and no
+  tooltip: to a status dot; a copy loses any id. A click, or Enter, Space or Arrow
   Down on the focused trigger, opens the list over the trigger with the
   chosen row (else the first) on the trigger's line, as a native select
   does; Arrow Up opens it on the last row. Focus stays on the trigger, a
@@ -102,7 +125,11 @@ docs: >-
   with %{label}, result and results with %{count}, read_only, error,
   warning, success). Parts beyond the trigger's and the rows' own:
   astryx-component-selector-value-label and -value-description (the
-  chosen row in a stacked or inline trigger) and
+  chosen row in a stacked or inline trigger; the label also when an option
+  has value_content:), astryx-component-selector-value-content (the chosen
+  option's value_content:, rendered whenever an option has one),
+  astryx-component-selector-option-value (the row's <template> of it),
+  astryx-component-selector-row-content (a row's row_content:) and
   astryx-component-selector-option-end (a row's end content); the root
   carries data-value-layout and each row's content data-layout. Includes
   a Stimulus controller at
@@ -336,10 +363,36 @@ css: |
     .astryx-component-selector[data-value-layout="inline"] [data-slot="astryx-component-selector-value-description"] {
       flex: 0 1 auto;
     }
-    :is([data-slot="astryx-component-selector-start"], [data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-chevron"], [data-slot="astryx-component-selector-search-icon"], [data-slot="astryx-component-selector-option-icon"], [data-slot="astryx-component-selector-status"]) svg {
+    /* A Lucide glyph is the slot's own child at 16px; markup a host puts
+       in an icon slot (a status dot, an avatar) keeps its own sizes. */
+    :is([data-slot="astryx-component-selector-start"], [data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-chevron"], [data-slot="astryx-component-selector-search-icon"], [data-slot="astryx-component-selector-option-icon"], [data-slot="astryx-component-selector-status"]) > svg {
       width: calc(var(--spacing) * 4);
       height: calc(var(--spacing) * 4);
       stroke-width: 1.5px;
+    }
+
+    /* The original's renderValue: an option's value_content: in the
+       trigger in place of its icon and label, on one line and clipped
+       with an ellipsis; the label hides while it shows. Markup in it (a
+       badge) sits on the line. */
+    [data-slot="astryx-component-selector-value-content"] {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    :is([data-slot="astryx-component-selector-value-content"], [data-slot="astryx-component-selector-value-label"])[hidden] {
+      display: none;
+    }
+
+    /* The original's renderOption: a row's row_content: after its icon, in
+       place of the label, description and end content. */
+    [data-slot="astryx-component-selector-row-content"] {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      min-width: 0;
     }
 
     /* The chevron turns over while the list is open. */

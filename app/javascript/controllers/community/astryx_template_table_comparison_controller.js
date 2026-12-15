@@ -1,35 +1,37 @@
-// The model comparison's browser work. The server draws the chosen
-// models' columns, every model's cells exactly once (those of the models
-// not shown wait in a hidden store), each ranked row's best mark over the
-// models shown and every group open.
+// The model comparison's browser work. The server draws one table column
+// per catalog model after the pinned label column: the chosen models'
+// first, in the reader's order, then every other model's, which the table
+// hides (its hidden_columns:). Each model's cells exist exactly once, and
+// each ranked row's best mark is drawn over the models shown.
 //
 // The columns are slots, a position holding whichever model the reader
-// picked. Choosing a model in a column's selector moves that model's
-// cells into the column and the old model's into the store; Add model
-// appends the first catalog model not shown; a column's clear control
-// drops it, never below the fewest columns (min). After each change every
-// selector is given its column's model, the models shown in other columns
-// are disabled in its list, the best marks are worked out again over the
-// models shown, and the root's count hides the columns past it. Highlight
-// best is the switch's own state, read by the stylesheet.
+// picked. Choosing a model in a column's selector, Add model (the first
+// catalog model not shown) and a column's clear control (never below the
+// fewest columns, min) change the slots. After each change every row's
+// cells move to the column of their model's place, the table hides the
+// columns past the slots (--hide-columns: it lays the widths, the floor,
+// the pinned column and the group rows' span out again), every selector is
+// given its column's model with the models of the other columns disabled
+// in its list, and the best marks are worked out again over the models
+// shown. Highlight best is the switch's own state, read by the stylesheet;
+// the group rows and the pinned column are the table's.
 //
-// A group's row (a click anywhere on it, or its chevron) folds the rows
-// under it. An uptime strip reads the day under the pointer in its line,
-// and the month's average again when the pointer leaves.
+// An uptime strip reads the day under the pointer in its line, and the
+// month's average again when the pointer leaves.
 //
 // Adapted from Astryx's template-table-comparison (MIT, Copyright (c) 2026
 // Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
-// page.jsx as @astryxdesign/cli 0.7.23 ships it, with
-// packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx at
-// v0.7.22.
+// page.jsx as @astryxdesign/cli 0.7.23 ships it.
 import { Controller } from "@hotwired/stimulus"
 
 const DATA = "data-astryx-template-table-comparison"
 const SELECTOR = "community--astryx-component-selector"
+const TABLE = '[data-slot="astryx-component-table"]'
 const SLOT_HEADING = 'th[data-column-key^="slot-"]'
+const SLOT_CELL = ':scope > td[data-column-key^="slot-"]'
 
 export default class extends Controller {
-  static values = { slots: Array, catalog: Array, min: Number, words: Object }
+  static values = { slots: Array, catalog: Array, min: Number }
 
   /** Gives each selector its clear key only while a column can go. */
   connect() {
@@ -64,25 +66,6 @@ export default class extends Controller {
   }
 
   /**
-   * Folds or unfolds the rows of the group whose row was pressed.
-   *
-   * @param {MouseEvent} event
-   */
-  toggle(event) {
-    const row = event.currentTarget
-    const group = row.getAttribute(`${DATA}-heading`)
-    const chevron = row.querySelector(`[${DATA}-chevron]`)
-    if (!group || !chevron) return
-
-    const open = chevron.getAttribute("aria-expanded") !== "true"
-    chevron.setAttribute("aria-expanded", String(open))
-    chevron.setAttribute("aria-label", this.#say(open ? "collapseGroup" : "expandGroup", group))
-    for (const each of this.element.querySelectorAll(`tr[${DATA}-group]`)) {
-      if (each.getAttribute(`${DATA}-group`) === group && each.hidden === open) each.hidden = !open
-    }
-  }
-
-  /**
    * The day under the pointer, in its strip's line.
    *
    * @param {PointerEvent} event
@@ -105,17 +88,16 @@ export default class extends Controller {
 
   // --- the columns ---
 
-  // Shows the slots: the root's count, the cells, the headings, the marks
-  // and Add model. Focus in a column that goes moves to the last one.
+  // Shows the slots: the cells, the columns, the headings, the marks and
+  // Add model. Focus in a column that goes moves to the last one.
   #apply(slots) {
     const focused = document.activeElement instanceof Element ? document.activeElement.closest(SLOT_HEADING) : null
     const was = focused ? this.#slotOf(focused) : null
 
     this.slotsValue = slots
-    this.#attribute(this.element, `${DATA}-count`, String(slots.length))
     this.#attribute(this.element, `${DATA}-removable`, slots.length > this.minValue ? "" : null)
-    for (const cell of this.element.querySelectorAll(`tr[${DATA}-heading] > td`)) this.#attribute(cell, "colspan", String(slots.length + 1))
-    this.#fill(slots)
+    this.#seat(slots)
+    this.#hide(slots)
     this.#headings(slots)
     this.#mark(slots)
 
@@ -124,23 +106,29 @@ export default class extends Controller {
     if (was !== null && was >= slots.length) this.#trigger(slots.length - 1)?.focus()
   }
 
-  // Each column's cells: the model's own, moved from wherever they are; the
-  // cells a column gives up go to the store.
-  #fill(slots) {
-    const store = this.element.querySelector(`[${DATA}-store]`)
+  // Every row's cells in the column of their model's place: the slots'
+  // models first, then the others in the catalog's order, as the server
+  // drew them. Each cell moves within its row; none is built.
+  #seat(slots) {
+    const order = [...slots, ...this.catalogValue.filter((each) => !slots.includes(each))]
     for (const row of this.element.querySelectorAll(`tr[${DATA}-row]`)) {
-      const id = row.getAttribute(`${DATA}-row`)
-      for (const td of row.querySelectorAll(':scope > td[data-column-key^="slot-"]')) {
-        const wanted = slots[this.#slotOf(td)] ?? null
-        const current = td.querySelector(`:scope > [${DATA}-cell]`)
-        if ((current?.getAttribute(`${DATA}-model`) ?? null) === wanted) continue
-
-        if (current) store.append(current)
-        if (!wanted) continue
-        const cell = this.element.querySelector(`[${DATA}-cell][${DATA}-model="${CSS.escape(wanted)}"][${DATA}-row="${CSS.escape(id)}"]`)
-        if (cell) td.append(cell)
+      const columns = [...row.querySelectorAll(SLOT_CELL)]
+      const cells = new Map()
+      for (const td of columns) {
+        const cell = td.querySelector(`:scope > [${DATA}-cell]`)
+        if (cell) cells.set(cell.getAttribute(`${DATA}-model`), cell)
+      }
+      for (const td of columns) {
+        const cell = cells.get(order[this.#slotOf(td)])
+        if (cell && cell.parentElement !== td) td.append(cell)
       }
     }
+  }
+
+  // The table hides the columns past the slots and lays itself out again.
+  #hide(slots) {
+    const hidden = this.catalogValue.slice(slots.length).map((_, at) => `slot-${slots.length + at}`)
+    this.element.querySelector(TABLE)?.dispatchEvent(new CustomEvent("command", { detail: { command: "--hide-columns", value: hidden } }))
   }
 
   // Each column's selector holds its model, with the models of the other
@@ -163,16 +151,18 @@ export default class extends Controller {
   }
 
   // The best figure of each ranked row over the columns shown; ties are all
-  // marked. Cells in the store keep no mark.
+  // marked. Cells in the hidden columns keep no mark.
   #mark(slots) {
     for (const row of this.element.querySelectorAll(`tr[${DATA}-better]`)) {
-      const cells = [...row.querySelectorAll(`:scope > td[data-column-key^="slot-"] > [${DATA}-cell][${DATA}-value]`)]
-        .filter((cell) => this.#slotOf(cell.parentElement) < slots.length)
-      const values = cells.map((cell) => Number(cell.getAttribute(`${DATA}-value`)))
+      const cells = [...row.querySelectorAll(`${SLOT_CELL} > [${DATA}-cell][${DATA}-value]`)]
+      const shown = cells.filter((cell) => this.#slotOf(cell.parentElement) < slots.length)
+      const values = shown.map((cell) => Number(cell.getAttribute(`${DATA}-value`)))
       const best = row.getAttribute(`${DATA}-better`) === "lower" ? Math.min(...values) : Math.max(...values)
-      cells.forEach((cell, at) => this.#attribute(cell, `${DATA}-best`, values[at] === best ? "" : null))
+      for (const cell of cells) {
+        const at = shown.indexOf(cell)
+        this.#attribute(cell, `${DATA}-best`, at >= 0 && values[at] === best ? "" : null)
+      }
     }
-    for (const cell of this.element.querySelectorAll(`[${DATA}-store] [${DATA}-best]`)) cell.removeAttribute(`${DATA}-best`)
   }
 
   // --- helpers ---
@@ -205,9 +195,5 @@ export default class extends Controller {
     } else if (node.getAttribute(name) !== value) {
       node.setAttribute(name, value)
     }
-  }
-
-  #say(word, group) {
-    return (this.wordsValue[word] ?? "").replace("%{group}", group)
   }
 }

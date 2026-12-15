@@ -167,8 +167,17 @@
   end
 %>
 <%= tag.div(class: "astryx-template-documentation-design astryx-component-button astryx-component-icon astryx-component-card astryx-component-code-block astryx-component-divider astryx-component-badge w-full min-w-0",
-            data: { slot: "astryx-template-documentation-design", controller: controller,
-                    "#{controller}-id-value": id }) do %>
+            data: { slot: "astryx-template-documentation-design", controller: "#{controller} community--astryx-component-code-block",
+                    "#{controller}-id-value": id,
+                    "community--astryx-component-code-block-copied-value": "Copied", "community--astryx-component-code-block-failed-value": "Failed to copy value to clipboard." }) do %>
+  <%# The code block restyle's opt-in controller (on the root above) names every Copy button and gives it its tooltip, from the words and parts here. %>
+  <template data-community--astryx-component-code-block-target="parts">
+    <%= poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip| %>
+      <% tooltip.with_trigger(compose: true) { |wiring| tag.span(**wiring) } %>
+      Copy code
+    <% end %>
+    <%= poetry_icon(name: :x) %>
+  </template>
   <%= astryx_component_layout(height: :auto, content_width: 960) do |layout| %>
     <%# Wide, the outline sits in a sticky panel at the end; 768px or less, the stylesheet hides the panel and shows the outline under the title. %>
     <% layout.with_end do %>

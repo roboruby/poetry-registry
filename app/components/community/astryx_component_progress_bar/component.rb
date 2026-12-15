@@ -39,6 +39,8 @@ module Community
     #
     # @example A bar with its percent
     #   <%= astryx_component_progress_bar(value: 75, label: "Storage used", value_label: true) %>
+    # @example A bar sized by a class
+    #   <%= astryx_component_progress_bar(value: 50, label: "Narrow", class: "w-[200px]") %>
     # @example A custom readout and a target mark
     #   <%= astryx_component_progress_bar(value: 3.2, max: 5, label: "Disk usage", value_label: true,
     #                                     value_format: "%{value} GB / %{max} GB",

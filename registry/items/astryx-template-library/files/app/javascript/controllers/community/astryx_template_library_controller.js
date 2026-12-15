@@ -10,11 +10,10 @@
 // at a time and says so with community--astryx-component-toggle-button-group:change.
 // A second press on the pressed toggle clears that value, which this page
 // reads as All again. A row of the overflow menu presses the toggle it
-// names, and the menu's button reads how many toggles the row hides
-// (written as an attribute its words are drawn from, and as its name, so
-// the block's text is the same at every width). Everything is read back from the page (the pressed toggle, the
-// field's text, the sort value), so after a Turbo morph puts the server's
-// markup back the cards follow it again.
+// names; the overflow list draws the menu button's "+N" and names it.
+// Everything is read back from the page (the pressed toggle, the field's
+// text, the sort value), so after a Turbo morph puts the server's markup
+// back the cards follow it again.
 //
 // Adapted from Astryx's template-library (MIT, Copyright (c) 2026 Meta
 // Platforms, Inc.), https://github.com/meta/astryx: the template's
@@ -24,31 +23,14 @@ import { Controller } from "@hotwired/stimulus"
 const DATA = "data-astryx-template-library"
 // A category toggle.
 const TOGGLE = '[data-slot="toggle"]'
-// One toggle's box in the filter row's overflow list.
-const ITEM = '[data-slot="astryx-component-overflow-list-item"]'
-// The overflow menu's button.
-const TRIGGER = '[data-slot="dropdown-menu-trigger"]'
 
 export default class extends Controller {
-  static targets = ["search", "filters", "count", "sortLabel", "empty", "results", "section", "grid", "card"]
-  static values = { all: String, sort: String, more: String }
+  static targets = ["search", "filters", "sortLabel", "empty", "results", "section", "grid", "card"]
+  static values = { all: String, sort: String }
 
   /** Shows what the page holds: a field the browser refilled, or markup a morph put back. */
   connect() {
     this.#apply()
-    this.#count()
-  }
-
-  /**
-   * The filter row hid or showed toggles: the overflow button reads the
-   * hidden count.
-   *
-   * @param {CustomEvent} event - community--astryx-component-overflow-list:overflow-change
-   */
-  overflowed(event) {
-    if (!this.hasFiltersTarget || !this.filtersTarget.contains(event.target)) return
-
-    this.#count()
   }
 
   /**
@@ -111,26 +93,6 @@ export default class extends Controller {
     if (event.target !== this.element) return
 
     queueMicrotask(() => this.#apply())
-    // The filter row measures again a frame after the morph and says
-    // nothing when its hidden set is the same, so the count is read after it.
-    requestAnimationFrame(() => requestAnimationFrame(() => this.#count()))
-  }
-
-  /**
-   * Writes the hidden toggles' count on the overflow button: the attribute
-   * its words are drawn from, and its name. With nothing hidden the button
-   * is hidden and keeps its last words.
-   */
-  #count() {
-    if (!this.hasCountTarget || !this.hasFiltersTarget) return
-
-    const hidden = this.filtersTarget.querySelectorAll(`${ITEM}[hidden]`).length
-    if (hidden === 0) return
-
-    const text = this.moreValue.replaceAll("%{count}", String(hidden))
-    if (this.countTarget.getAttribute(`${DATA}-count`) !== text) this.countTarget.setAttribute(`${DATA}-count`, text)
-    const trigger = this.countTarget.closest(TRIGGER)
-    if (trigger && trigger.getAttribute("aria-label") !== text) trigger.setAttribute("aria-label", text)
   }
 
   /**

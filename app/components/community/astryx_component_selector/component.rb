@@ -14,10 +14,14 @@ module Community
     # with a check; a highlight set by a key is ringed.
     #
     # Rows are strings or hashes of value:, label:, description: (a second
-    # line), icon: (a Lucide name, shown in the trigger too once chosen,
-    # unless value_icon: false keeps it to the row),
-    # layout: (:stacked puts the description under the label, :inline
-    # beside it), end_content: (text at the row's end) and disabled:;
+    # line), icon: (a Lucide name, or markup such as a status dot or an
+    # avatar; shown in the trigger too once chosen, unless value_icon:
+    # false keeps it to the row), value_content: (what the trigger shows
+    # in place of the icon and label once the row is chosen, text or
+    # markup), row_content: (markup in place of the row's label,
+    # description and end content), layout: (:stacked puts the
+    # description under the label, :inline beside it), end_content: (text
+    # at the row's end) and disabled:;
     # { type: :divider } draws a rule and { type: :section, title:,
     # options: [...] } a group under a heading. value_layout: :stacked or
     # :inline shows the chosen row's description in the trigger too, under
@@ -64,6 +68,20 @@ module Community
     #   <%= astryx_component_selector(id: "folder", label: "Folder",
     #                                 options: [{ value: "inbox", label: "Inbox", description: "Mail", layout: :inline, end_content: "12" }]) %>
     #
+    # @example Badges as the rows and as the trigger's value (a status dot or an
+    #   avatar the host renders goes in icon: the same way)
+    #   <% high = poetry_badge(variant: :destructive) { "High" } %>
+    #   <% low = poetry_badge(variant: :secondary) { "Low" } %>
+    #   <%= astryx_component_selector(id: "priority", label: "Priority", value: "high",
+    #                                 options: [{ value: "high", label: "High", row_content: high, value_content: high },
+    #                                           { value: "low", label: "Low", row_content: low, value_content: low }]) %>
+    #
+    # @example A filter chip whose trigger reads the whole clause once set
+    #   <%= astryx_component_selector(id: "priority-filter", label: "Priority filter", label_hidden: true, placeholder: "Priority",
+    #                                 size: :sm, clear: true,
+    #                                 options: [{ value: "high", label: "High", value_content: "Priority is High" },
+    #                                           { value: "low", label: "Low", value_content: "Priority is Low" }]) %>
+    #
     # @example A button that chooses Mango from outside
     #   <%= astryx_component_selector(id: "fruit", name: "fruit", label: "Fruit", options: %w[Apple Mango]) %>
     #   <%= poetry_button(variant: :secondary, command: "--value", commandfor: "fruit", value: "Mango") { "Choose Mango" } %>
@@ -90,9 +108,15 @@ module Community
       }.freeze
 
       AGENT_RULES = [
-        "options: are strings or hashes { value:, label:, description:, icon:, value_icon:, layout:, end_content:, disabled: }, " \
+        "options: are strings or hashes { value:, label:, description:, icon:, value_icon:, value_content:, row_content:, layout:, " \
+        "end_content:, disabled: }, " \
         "with { type: :divider } and { type: :section, title:, options: [...] } between them; values are unique. " \
         "value_icon: false keeps a row's icon off the trigger when that option is chosen.",
+        "icon: is a Lucide name or markup the host rendered (a status dot, an xsm avatar with tooltip: false, a badge); " \
+        "markup is decorative: no ids, no tab stops.",
+        "value_content: on an option is what the trigger shows once it is chosen (\"Priority is High\", or a badge), " \
+        "in place of its icon and label; row_content: replaces the row's label, description and end content. " \
+        "label: still drives search, type-to-select and the change event.",
         "value_layout: :stacked shows the chosen row's icon, label and description in the trigger (one line taller); " \
         ":inline puts the description beside the label; :label (the default) shows the icon and label only.",
         "value: is the chosen option's value and name: posts it from a hidden field; a disabled selector posts nothing.",
@@ -153,6 +177,9 @@ module Community
         on :value_description do
           controller(:"community--astryx-component-selector") { target :value_description }
         end
+        on :value_content do
+          controller(:"community--astryx-component-selector") { target :value_content }
+        end
         on :value do
           controller(:"community--astryx-component-selector") { target :value }
         end
@@ -207,7 +234,10 @@ module Community
       option :optional, :boolean, default: false, doc: "Shows the Optional mark; it wins over required:."
       option :label_tooltip, :string, doc: "Help shown by an info tip after the label."
       option :options, ActiveModel::Type::Value.new, default: [].freeze,
-                       doc: "The rows: strings, or hashes of value:, label:, description:, icon: (a Lucide name), value_icon: (false keeps the icon in the row only), layout: " \
+                       doc: "The rows: strings, or hashes of value:, label:, description:, icon: (a Lucide name, or markup " \
+                            "such as a status dot or an avatar), value_icon: (false keeps the icon in the row only), " \
+                            "value_content: (what the trigger shows once the row is chosen, text or markup), row_content: " \
+                            "(markup in place of the row's label, description and end content), layout: " \
                             "(stacked or inline), end_content: (text at the row's end) and disabled:; { type: :divider } " \
                             "draws a rule, { type: :section, title:, options: [...] } a group under a heading."
       option :value, :string, doc: "The chosen option's value; the placeholder shows without it."
@@ -270,12 +300,16 @@ module Community
       part "astryx-component-selector-box", "The trigger's box: the start icon, the trigger, the spinner, the clear button and the chevron"
       part "astryx-component-selector-start", "The start icon"
       part "astryx-component-selector-trigger", "The button showing the value: role=combobox, or a plain button with search:"
-      part "astryx-component-selector-value-icon", "The chosen option's icon in the trigger"
+      part "astryx-component-selector-value-icon", "The chosen option's icon in the trigger: a copy of its row's icon, " \
+                                                   "Lucide or markup"
       part "astryx-component-selector-value-text", "The chosen option's label, or the placeholder; with value_layout: stacked " \
                                                    "or inline, the label and description parts"
-      part "astryx-component-selector-value-label", "With value_layout: stacked or inline, the chosen option's label, or the placeholder"
+      part "astryx-component-selector-value-label", "With value_layout: stacked or inline, or when an option has value_content:, " \
+                                                    "the chosen option's label, or the placeholder; hidden while a value_content: shows"
       part "astryx-component-selector-value-description", "With value_layout: stacked or inline, the chosen option's description, " \
                                                           "hidden while it has none"
+      part "astryx-component-selector-value-content", "When an option has value_content:, the chosen option's value_content:, " \
+                                                      "copied from its row's template on each choice; hidden while the label shows"
       part "astryx-component-selector-value", "The hidden field posting the value under name:"
       part "astryx-component-selector-clear", "The clear button, shown while an option is chosen"
       part "astryx-component-selector-status", "The status glyph, in the chevron's place (a button with the tooltip variant)"
@@ -304,7 +338,10 @@ module Community
       part "astryx-component-selector-option-content",
            "A row's content: the icon, then the label over (or beside) the description, then the end content",
            states: { "data-layout" => { condition: "always - the row's layout:", values: ROW_LAYOUTS.map(&:to_s) } }
-      part "astryx-component-selector-option-icon", "A row's icon"
+      part "astryx-component-selector-option-icon", "A row's icon: a Lucide icon, or the host's markup as given"
+      part "astryx-component-selector-row-content", "A row's row_content:, in place of its label, description and end content"
+      part "astryx-component-selector-option-value", "A <template> in a row with value_content:, holding what the trigger shows " \
+                                                     "once the row is chosen"
       part "astryx-component-selector-option-text", "A row's label over its description, or beside it inline"
       part "astryx-component-selector-option-label", "A row's label"
       part "astryx-component-selector-option-description", "A row's second line, or its words after the label inline"
@@ -318,7 +355,8 @@ module Community
 
       # One selectable option.
       # @api private
-      Entry = Struct.new(:value, :label, :description, :icon, :value_icon, :layout, :end_content, :disabled, keyword_init: true)
+      Entry = Struct.new(:value, :label, :description, :icon, :value_icon, :value_content, :row_content, :layout, :end_content,
+                         :disabled, keyword_init: true)
 
       # A group of options under a title.
       # @api private
@@ -431,7 +469,9 @@ module Community
         attrs = raw.respond_to?(:to_h) ? raw.to_h.symbolize_keys : { value: raw }
         value = attrs.fetch(:value).to_s
         Entry.new(value:, label: (attrs[:label].presence || value).to_s, description: attrs[:description].presence,
-                  icon: attrs[:icon].presence, value_icon: value_icon_flag(attrs[:value_icon]), layout: row_layout(attrs[:layout]), end_content: attrs[:end_content].presence,
+                  icon: attrs[:icon].presence, value_icon: value_icon_flag(attrs[:value_icon]),
+                  value_content: attrs[:value_content].presence, row_content: attrs[:row_content].presence,
+                  layout: row_layout(attrs[:layout]), end_content: attrs[:end_content].presence,
                   disabled: attrs[:disabled] ? true : false)
       end
 
@@ -463,6 +503,20 @@ module Community
 
           list
         end
+      end
+
+      # Whether any option has value_content:: the trigger then holds a
+      # seat for it beside the label.
+      def custom_values?
+        return @custom_values if defined?(@custom_values)
+
+        @custom_values = entries.any?(&:value_content)
+      end
+
+      # A row's icon: markup the host rendered (html_safe) as given, else a
+      # Lucide icon by its name.
+      def icon_markup(icon)
+        icon.html_safe? ? icon : render(Poetry::Ui::Icon::Component.new(name: icon))
       end
 
       def chosen
@@ -527,29 +581,36 @@ module Community
           ("#{id}-read-only" if read_only?) ].compact.join(" ").presence
       end
 
-      # The chosen option's icon, unless the trigger has its own start icon.
+      # The chosen option's icon, unless the trigger has its own start icon
+      # or the option its own value_content:.
       def value_icon
         return if start_icon
 
-        icon = render(Poetry::Ui::Icon::Component.new(name: chosen.icon)) if chosen&.icon && chosen.value_icon
+        icon = icon_markup(chosen.icon) if chosen&.icon && chosen.value_icon && !chosen.value_content
         element_tag(:span, icon || "", **element_attributes(:value_icon, { "aria-hidden" => "true", "hidden" => (true unless icon) }.compact))
       end
 
       # The chosen option's label (or the placeholder). With a stacked or
       # inline value it is the original's SelectorOption in the trigger:
       # the label, then the description under it or beside it, one string
-      # for the trigger's name with a space between them.
+      # for the trigger's name with a space between them. When an option
+      # has value_content: (the original's renderValue), a seat for it
+      # follows: it shows the chosen option's, and the label hides.
       def value_text
         attrs = element_attributes(:value_text, { "id" => "#{id}-value" })
-        return element_tag(:span, chosen&.label || placeholder_text, **attrs) if value_layout.to_sym == :label
+        label_only = value_layout.to_sym == :label
+        return element_tag(:span, chosen&.label || placeholder_text, **attrs) if label_only && !custom_values?
 
-        description = chosen&.description.to_s
-        words = safe_join([
-          element_tag(:span, chosen&.label || placeholder_text, **element_attributes(:value_label)),
-          " ",
-          element_tag(:span, description, **element_attributes(:value_description, { "hidden" => (true if description.empty?) }.compact))
-        ])
-        element_tag(:span, words, **attrs)
+        own = chosen&.value_content
+        words = own ? "" : (chosen&.label || placeholder_text)
+        parts = [ element_tag(:span, words, **element_attributes(:value_label, { "hidden" => (true if own) }.compact)) ]
+        unless label_only
+          description = own ? "" : chosen&.description.to_s
+          parts << " " << element_tag(:span, description,
+                                      **element_attributes(:value_description, { "hidden" => (true if description.empty?) }.compact))
+        end
+        parts << element_tag(:span, own || "", **element_attributes(:value_content, { "hidden" => (true unless own) }.compact)) if custom_values?
+        element_tag(:span, safe_join(parts), **attrs)
       end
 
       # A disabled selector posts nothing.
@@ -718,7 +779,15 @@ module Community
         }
         parts = [ option_content(item), mark(item) ]
         parts.reverse! if indicator_position.to_sym == :start
-        element_tag(:div, safe_join(parts), **element_attributes(:option, attrs.compact))
+        element_tag(:div, safe_join([ *parts, option_value(item) ].compact), **element_attributes(:option, attrs.compact))
+      end
+
+      # What the trigger shows once this row is chosen, kept inert in a
+      # template the controller copies from on each choice.
+      def option_value(item)
+        return unless item.value_content
+
+        element_tag(:template, item.value_content, **element_attributes(:option_value))
       end
 
       # The check, drawn in every row and shown by the chosen one, so the
@@ -731,20 +800,25 @@ module Community
       # The original's SelectorOption: the icon, then the label over the
       # description (beside it inline), then the end content at the row's
       # end. End content that is text is escaped; markup the host marks
-      # safe (a badge) renders as it is.
+      # safe (a badge) renders as it is. With row_content: (the original's
+      # renderOption) the icon leads it and nothing else is drawn.
       def option_content(item)
         if item.icon
-          icon = element_tag(:span, render(Poetry::Ui::Icon::Component.new(name: item.icon)),
-                             **element_attributes(:option_icon, { "aria-hidden" => "true" }))
+          icon = element_tag(:span, icon_markup(item.icon), **element_attributes(:option_icon, { "aria-hidden" => "true" }))
         end
+        content_attrs = element_attributes(:option_content, { "data-layout" => item.layout.to_s })
+        if item.row_content
+          own = element_tag(:span, item.row_content, **element_attributes(:row_content))
+          return element_tag(:span, safe_join([ icon, own ].compact), **content_attrs)
+        end
+
         words = safe_join([
           element_tag(:span, item.label, **element_attributes(:option_label)),
           (element_tag(:span, item.description, **element_attributes(:option_description)) if item.description)
         ].compact)
         text = element_tag(:span, words, **element_attributes(:option_text))
         ending = element_tag(:span, item.end_content, **element_attributes(:option_end)) if item.end_content
-        element_tag(:span, safe_join([ icon, text, ending ].compact),
-                    **element_attributes(:option_content, { "data-layout" => item.layout.to_s }))
+        element_tag(:span, safe_join([ icon, text, ending ].compact), **content_attrs)
       end
 
       def live_region

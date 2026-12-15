@@ -208,3 +208,167 @@ end
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
 expect("and lands with Import data current") { soon.call { current.(rail) == "3" && fill.(rail, 3, "[data-role='lead']") == 1 } }
 shot "moved"
+
+# The seam: a script writes a step's status, indicator or disabled
+# attribute on its <li>, or a button's command does it, and the step
+# re-paints from the stepper's template: its glyph, the word a screen
+# reader hears and its button's name change; aria-current and the bars
+# still follow the current step, and nothing is dispatched.
+live = "#astryx-stepper-demo-live"
+live_step = ->(index) { "#{live} #{step_slot}[data-index='#{index}']" }
+seam = ->(index, name, value) do
+  attribute = "data-astryx-component-stepper-#{name}"
+  js(%(void (() => { const step = document.querySelector(#{live_step.(index).to_json});
+    #{value.nil? ? "step.removeAttribute(#{attribute.to_json})" : "step.setAttribute(#{attribute.to_json}, #{value.to_json})"}; })()))
+end
+# What a step's indicator shows: each visible form ("check", "number 2",
+# "current", the status glyph's name matched against the template, or a
+# glyph's root slot), or "hidden".
+look = lambda do |index, scope = live_step.(index)|
+  js(<<~JS)
+    (() => {
+      const indicator = document.querySelector(#{"#{scope} [data-slot='astryx-component-stepper-indicator']".to_json});
+      if (!indicator || indicator.hidden) return "hidden";
+      const template = document.querySelector("#{live} > template[data-slot='astryx-component-stepper-parts']").content;
+      const part = (name) => template.querySelector("[data-astryx-component-stepper-part='" + name + "']").firstElementChild.innerHTML;
+      return Array.from(indicator.children).filter((child) => child.checkVisibility()).map((child) => {
+        const form = child.dataset.form;
+        if (form === "status") return ["success", "warning", "error"].find((name) => part(name) === child.innerHTML) || "status?";
+        if (form === "number") return "number " + child.textContent;
+        return form || child.dataset.slot || child.tagName.toLowerCase();
+      }).join(",");
+    })()
+  JS
+end
+# The status word a screen reader hears beside the label, "" when none.
+word = lambda do |index, scope = live_step.(index)|
+  js(%((() => { const text = document.querySelector(#{"#{scope} [data-slot='astryx-component-stepper-status-text']".to_json});
+    return getComputedStyle(text).display === "none" ? "" : text.textContent; })()))
+end
+# A narrow step's words for a screen reader, spaces folded.
+narrow_name = lambda do |index|
+  js(%(document.querySelector(#{"#{live_step.(index)} [data-slot='astryx-component-stepper-name']".to_json}).textContent.replace(/\\s+/g, " ").trim()))
+end
+name_of = ->(index) { attr("#{live_step.(index)} #{target_slot}", "aria-label") }
+colour = ->(selector) { js(%(getComputedStyle(document.querySelector(#{"#{selector} [data-slot='astryx-component-stepper-indicator']".to_json})).color)) }
+bars = -> { [ 0, 1, 2, 3 ].map { fill.(live, it, bar) } }
+bar_colour = -> { js(%(getComputedStyle(document.querySelector(#{"#{live_step.(1)} #{bar}".to_json}), "::before").backgroundColor)) }
+at_rest = -> { current.(live) == "2" && bars.() == [ 1, 1, 1, 0 ] }
+
+expect("at rest Shipping is done: a check, \"completed\", its name says so") do
+  look.(1) == "check" && word.(1) == "completed" && name_of.(1) == "Go to step 2: Shipping, completed" && attr(live_step.(1), "data-status").nil? && at_rest.()
+end
+filled = bar_colour.()
+before = clicks.()
+js(%(void document.querySelector(#{live.to_json}).scrollIntoView({ block: "center" })))
+click text: "Mark Shipping invalid"
+expect("Mark Shipping invalid draws the error glyph, says \"error\" and names it so, at once") do
+  soon.call do
+    look.(1) == "error" && word.(1) == "error" && name_of.(1) == "Go to step 2: Shipping, error" &&
+      attr(live_step.(1), "data-status") == "error" && attr("#{live_step.(1)} [data-slot='astryx-component-stepper-label']", "data-status") == "error"
+  end
+end
+expect("in the colour the server gives a completed step in error") { colour.(live_step.(1)) == colour.("#astryx-stepper-demo-status #{step_slot}[data-index='2']") }
+expect("the current step, its bars and their colour are as they were, and nothing is dispatched") do
+  stays.call { at_rest.() && bar_colour.() == filled && clicks.() == before }
+end
+click text: "Mark Shipping valid"
+expect("Mark Shipping valid brings back the check, \"completed\" and its name") do
+  soon.call { look.(1) == "check" && word.(1) == "completed" && name_of.(1) == "Go to step 2: Shipping, completed" && attr(live_step.(1), "data-status").nil? }
+end
+
+seam.(1, "status", "warning")
+expect("a script's warning: the triangle, \"warning\", the name, the server's warning colour") do
+  soon.call do
+    look.(1) == "warning" && word.(1) == "warning" && name_of.(1) == "Go to step 2: Shipping, warning" &&
+      colour.(live_step.(1)) == colour.("#astryx-stepper-demo-state-completed-with-a-status #{step_slot}")
+  end
+end
+seam.(1, "status", "success")
+expect("a script's success: the check in a circle, \"completed\", the server's success colour") do
+  soon.call do
+    look.(1) == "success" && word.(1) == "completed" && name_of.(1) == "Go to step 2: Shipping, completed" &&
+      colour.(live_step.(1)) == colour.("#astryx-stepper-demo-status #{step_slot}[data-index='0']")
+  end
+end
+seam.(1, "status", "accent")
+expect("a script's accent: colour only, the check and the step's own \"completed\"") do
+  soon.call { look.(1) == "check" && word.(1) == "completed" && attr(live_step.(1), "data-status") == "accent" && colour.(live_step.(1)) == colour.(live_step.(0)) }
+end
+seam.(1, "status", nil)
+
+seam.(2, "status", "error")
+entry_of = "#{live} [data-slot='astryx-component-stepper-summary-entry'][data-index='2']"
+expect("the current step in error keeps its ring and aria-current, says \"error\" and is named so") do
+  soon.call { look.(2) == "current" && word.(2) == "error" && name_of.(2) == "Go to step 3: Payment, error" && at_rest.() }
+end
+expect("and its summary entry follows: the error status and the word") do
+  attr("#{entry_of} [data-slot='astryx-component-stepper-indicator']", "data-status") == "error" && word.(2, entry_of) == "error"
+end
+seam.(2, "status", nil)
+expect("cleared, the current step is silent again") { soon.call { word.(2) == "" && name_of.(2) == "Go to step 3: Payment" && word.(2, entry_of) == "" } }
+seam.(3, "status", "error")
+expect("an upcoming step in error shows the error glyph for its number") { soon.call { look.(3) == "error" && word.(3) == "error" } }
+seam.(3, "status", nil)
+expect("cleared, the upcoming step shows its number and says nothing") { soon.call { look.(3) == "number 4" && word.(3) == "" } }
+
+seam.(1, "indicator", "number")
+expect("a script's number indicator: the badge with the step's number") { soon.call { look.(1) == "number 2" && attr(live_step.(1), "data-indicator") == "number" } }
+seam.(1, "indicator", "none")
+expect("none hides the indicator and marks the step none, which drops its gutter") { soon.call { look.(1) == "hidden" && attr(live_step.(1), "data-indicator") == "none" } }
+seam.(1, "indicator", "checking")
+expect("a declared glyph: the spinner, from the template") do
+  soon.call do
+    look.(1) == "astryx-component-spinner" && attr(live_step.(1), "data-indicator") == "custom" &&
+      attr("#{live_step.(1)} [data-slot='astryx-component-stepper-indicator']", "data-astryx-component-stepper-glyph") == "checking"
+  end
+end
+seam.(1, "status", "error")
+expect("a declared glyph with an error status takes the error colour") { soon.call { colour.(live_step.(1)) == colour.("#astryx-stepper-demo-status #{step_slot}[data-index='2']") } }
+seam.(1, "status", nil)
+seam.(1, "indicator", "nothing-declared")
+expect("an indicator the stepper does not know draws auto") { soon.call { look.(1) == "check" && attr(live_step.(1), "data-indicator") == "auto" } }
+js(%(void (() => { const button = document.createElement("button"); button.type = "button"; button.id = "astryx-stepper-probe-command";
+  button.setAttribute("command", "--indicator"); button.setAttribute("commandfor", "astryx-stepper-demo-live"); button.value = "1 number";
+  document.body.append(button); button.click(); })()))
+expect("a button's --indicator command does the same as a script") { soon.call { look.(1) == "number 2" } }
+js(%(void (() => { const button = document.getElementById("astryx-stepper-probe-command"); button.value = "1 auto"; button.click(); button.remove(); })()))
+expect("and --indicator auto brings the check back") { soon.call { look.(1) == "check" && attr(live_step.(1), "data-astryx-component-stepper-indicator").nil? } }
+
+seam.(3, "disabled", "")
+expect("a script's disabled: dimmed, aria-disabled, and \"unavailable\" when narrow") do
+  soon.call do
+    attr("#{live_step.(3)} #{target_slot}", "aria-disabled") == "true" && !attr(live_step.(3), "data-disabled").nil? &&
+      !attr("#{live_step.(3)} [data-slot='astryx-component-stepper-label']", "data-disabled").nil? &&
+      narrow_name.(3).end_with?(" unavailable")
+  end
+end
+before = clicks.()
+click "#{live_step.(3)} #{target_slot}"
+expect("a press on it does nothing") { stays.call { clicks.() == before && current.(live) == "2" } }
+seam.(3, "disabled", nil)
+expect("enabled again, its button takes presses") do
+  soon.call do
+    attr("#{live_step.(3)} #{target_slot}", "aria-disabled").nil? &&
+      !narrow_name.(3).include?("unavailable")
+  end
+end
+seam.(3, "status", "warning")
+click "#{live_step.(3)} #{target_slot}"
+expect("a move keeps a step's status: Review current, still \"warning\" and named so") do
+  soon.call { clicks.().end_with?("astryx-stepper-demo-live:3") && current.(live) == "3" && look.(3) == "current" && word.(3) == "warning" && name_of.(3) == "Go to step 4: Review, warning" }
+end
+expect("and the step left reads as done") { soon.call { word.(2) == "completed" && name_of.(2) == "Go to step 3: Payment, completed" } }
+seam.(3, "status", nil)
+click "#{live_step.(2)} #{target_slot}"
+expect("back on Payment, Review is upcoming and silent") { soon.call { current.(live) == "2" && word.(3) == "" && look.(3) == "number 4" } }
+
+# A value written while the controller is away is painted when it connects.
+js(%(void (() => { const stepper = document.querySelector(#{live.to_json});
+  window.astryxStepperAway = { stepper, parent: stepper.parentNode, next: stepper.nextSibling }; stepper.remove(); })()))
+wait 0.3
+js(%(void (() => { const { stepper, parent, next } = window.astryxStepperAway;
+  stepper.querySelector("[data-index='0']").setAttribute("data-astryx-component-stepper-status", "error"); parent.insertBefore(stepper, next); })()))
+expect("a status written before connect shows on connect") { soon.call { look.(0) == "error" && word.(0) == "error" && name_of.(0) == "Go to step 1: Cart, error" } }
+seam.(0, "status", nil)
+expect("and clears as any other") { soon.call { look.(0) == "check" && word.(0) == "completed" } }

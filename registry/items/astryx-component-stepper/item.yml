@@ -66,7 +66,26 @@ docs: >-
   Policy nonce, so the narrow form needs no script and the stepper needs a
   container of definite width (it fills it). --step-connector-gap on the
   stepper holds the on-track line off each bead (0px by default, at most
-  8px). The words are I18n keys under community.astryx_component_stepper
+  8px). A page changes a step after load the way the original re-renders
+  a Step with new props: a script writes on the step's <li>
+  data-astryx-component-stepper-status (accent, success, warning or
+  error; removed for none), data-astryx-component-stepper-indicator (auto,
+  number, none, custom for the step's own glyph, or the name of a glyph
+  declared in the block with stepper.glyph(:busy) {
+  astryx_component_spinner(size: :sm, shade: :inherit) } or
+  stepper.glyph(:failed, icon: :"circle-x")) and
+  data-astryx-component-stepper-disabled, and the controller re-paints
+  that step (its glyph, the status word a screen reader hears, its
+  button's name and aria-disabled, its summary entry, Previous and Next)
+  from glyphs and words the server rendered once in the stepper's
+  <template>; it dispatches nothing, and aria-current and the bars keep
+  following the current step. The server writes the same attributes for
+  what it drew, absent at the defaults, and one written before the
+  controller connects shows on connect. Without a script,
+  poetry_button(command: "--status", commandfor: "<stepper id>", value:
+  "2 error") marks the third step in error and value: "2 none" clears it;
+  command: "--indicator" takes "2 number", "2 busy" or "2 auto" the same
+  way. The words are I18n keys under community.astryx_component_stepper
   (label, previous_step, next_step, go_to_step, go_to_step_with_status,
   optional, completed, warning, error, unavailable) with the original's
   English as defaults. Includes a Stimulus controller at
@@ -395,6 +414,10 @@ css: |
       width: calc(var(--spacing) * 4);
       height: calc(var(--spacing) * 4);
       color: var(--primary);
+    }
+    /* indicator: :none keeps an empty box, hidden, for a script to fill. */
+    [data-slot="astryx-component-stepper-indicator"][hidden] {
+      display: none;
     }
     [data-slot="astryx-component-stepper-indicator"][data-progress="not-started"] {
       color: var(--muted-foreground);

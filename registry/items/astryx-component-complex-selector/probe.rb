@@ -215,3 +215,38 @@ expect("neither does the keyboard") { stays.call { attr("##{region}", "aria-expa
 js(%(void #{trigger.call(region)}.blur()))
 expect("the reason closes with focus gone") { soon.call { !reason_open.call } }
 expect("the trigger is still described by the reason") { describes.call }
+
+# value_content: the trigger reads the clause a choice carries, from a click,
+# from Apply and from a choose event; the change event keeps the label.
+js(%(void (() => { window.astryxComplexClause = []; document.addEventListener("community--astryx-component-complex-selector:change", (event) => { window.astryxComplexClause.push(event.detail); }); })()))
+clause_changes = -> { js("window.astryxComplexClause") }
+priority = "astryx-complex-selector-priority"
+js(%(void #{trigger.call(priority)}.scrollIntoView({ block: "center" })))
+wait 0.2
+expect("the server draws the clause") { shown.call(priority) == "Priority is Urgent" }
+click "##{priority}"
+expect("the panel opens") { soon.call { open.call(priority) } }
+js(%(void #{panel.call(priority)}.querySelector('[data-astryx-component-complex-selector-value="low"]').click()))
+expect("a click shows the clause, not the label") { soon.call { shown.call(priority) == "Priority is Low" && closed.call(priority) } }
+expect("the hidden field posts the value, the change event carries the choice's own label") do
+  value('input[name="priority"]') == "low" && clause_changes.call.last == { "value" => "low", "label" => "Low" }
+end
+due = "astryx-complex-selector-due"
+js(%(void #{trigger.call(due)}.scrollIntoView({ block: "center" })))
+wait 0.2
+expect("a draft's clause waits for Apply: the trigger reads Due today") { shown.call(due) == "Due today" }
+click "##{due}"
+expect("the draft panel opens") { soon.call { open.call(due) } }
+js(%(void #{panel.call(due)}.querySelector('[role="radio"][data-astryx-component-complex-selector-value="next-week"]').click()))
+expect("picking a preset does not change the trigger") { stays.call { shown.call(due) == "Due today" } }
+click text: "Apply"
+expect("Apply shows the clause of the checked preset") { soon.call { shown.call(due) == "Due next week" && closed.call(due) } }
+expect("and posts its value, the change event keeping the label") do
+  value('input[name="due"]') == "next-week" && clause_changes.call.last == { "value" => "next-week", "label" => "Next week" }
+end
+click "##{due}"
+expect("the panel opens again") { soon.call { open.call(due) } }
+choose.call(due, { value: "end-of-month", label: "End of month", value_content: "Due Dec 31", close: false })
+expect("a choose event's value_content shows in the trigger, the panel staying open") { soon.call { shown.call(due) == "Due Dec 31" && open.call(due) } }
+press "Escape"
+shot "value-content"

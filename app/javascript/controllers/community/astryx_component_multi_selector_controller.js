@@ -19,7 +19,8 @@
 //   match and every divider, says how many rows match, and shows the
 //   empty text when none do. With create, a query that names no row
 //   offers a first row, Create "<query>", which adds a chosen row for it.
-// - A change rewrites the trigger (the count, the labels or the badges),
+// - A change rewrites the trigger (the count, the labels, the host's
+//   value_format: or the badges),
 //   the hidden name[] fields (with a change event a form hears), each
 //   row's box, says the count politely and dispatches
 //   community--astryx-component-multi-selector:change with { value }, and
@@ -762,13 +763,15 @@ export default class extends Controller {
     if (box && box.getAttribute("data-state") !== state) box.setAttribute("data-state", state)
   }
 
-  // The trigger: the placeholder, the count, the first three labels and
-  // +N, or the badges and +N.
+  // The trigger: the placeholder, the host's value_format:, the count, the
+  // first three labels and +N, or the badges and +N.
   #display() {
     const labels = this.#chosen.map((value) => this.#labelOf(value))
     const badges = this.displayValue === "badges" && labels.length > 0
     let text = this.placeholderValue
-    if (labels.length > 0 && this.displayValue === "labels") {
+    if (labels.length > 0 && this.displayValue !== "badges" && this.#hasFormat()) {
+      text = this.#formatted(labels)
+    } else if (labels.length > 0 && this.displayValue === "labels") {
       const shown = labels.slice(0, SHOWN_LABELS)
       const rest = labels.length - shown.length
       text = (rest > 0 ? [...shown, this.#say("overflow", { count: rest })] : shown).join(", ")
@@ -789,6 +792,18 @@ export default class extends Controller {
       parts.push(overflow)
     }
     this.badgesTarget.replaceChildren(...parts)
+  }
+
+  // The host's value_format: its %{count}, %{labels}, %{first} and %{rest}
+  // slots filled in one pass, so a label holding a slot is left as written.
+  #hasFormat() {
+    return Boolean(this.wordsValue.value_format)
+  }
+
+  #formatted(labels) {
+    const one = labels.length === 1 && this.wordsValue.value_format_one
+    const slots = { count: labels.length, labels: labels.join(", "), first: labels[0], rest: labels.length - 1 }
+    return (one || this.wordsValue.value_format).replace(/%\{(count|labels|first|rest)\}/g, (_, slot) => String(slots[slot]))
   }
 
   #badge(label) {

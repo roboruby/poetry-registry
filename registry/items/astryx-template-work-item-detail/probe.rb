@@ -81,6 +81,34 @@ expect("the count reads 2 of 5 complete over the second bar") { count_words.() =
 expect("Comment waits for text") { post_held.() }
 expect("the activity's times are fixed") { text("#{block} [data-slot='astryx-component-timestamp'] time[datetime^='2026-03-04T16:48']").match?(/day|hour/) }
 
+# The header's marks are the components themselves, drawn by the server:
+# a status dot and an avatar in the selectors' icon seats, Priority's badge
+# as its rows and value, and each label's token in its own colour.
+value_icon = ->(id, part) { "##{id} [data-slot='astryx-component-selector-value-icon'] [data-slot='#{part}']" }
+row_parts = lambda do |id, part|
+  js("Array.from(document.querySelectorAll(#{"##{id}-listbox [data-slot='astryx-component-selector-option']".to_json})).map((row) => !!row.querySelector(#{"[data-slot='#{part}']".to_json}))")
+end
+label_colors = -> { js("Array.from(document.querySelectorAll('#work-item-labels-box > [data-slot=\"astryx-component-token\"], [data-slot=\"astryx-component-tokenizer-box\"]:has(#work-item-labels) > [data-slot=\"astryx-component-token\"]')).map((token) => token.dataset.color)") }
+token_fill = ->(value) { js("getComputedStyle(document.querySelector(#{"#{block} [#{data}-field='labels'] [data-slot='astryx-component-token'][data-value='#{value}']".to_json})).backgroundColor") }
+expect("Status's trigger shows In Progress's accent dot, 8px, and every row its dot") do
+  attr(value_icon.("work-item-status", "astryx-component-status-dot"), "data-variant") == "accent" &&
+    box.(value_icon.("work-item-status", "astryx-component-status-dot")).then { (_1[2] - _1[0]).round == 8 } &&
+    row_parts.("work-item-status", "astryx-component-status-dot") == [ true, true, true, true ]
+end
+expect("Assignee's trigger shows Priya's avatar with her initials, and every row its avatar") do
+  text(value_icon.("work-item-assignee", "astryx-component-avatar")) == "PS" && row_parts.("work-item-assignee", "astryx-component-avatar") == [ true, true, true ]
+end
+expect("Priority's value and rows are its badges, High in red") do
+  js("!!document.querySelector('#work-item-priority [data-slot=\"astryx-component-selector-value-content\"] [data-slot=\"badge\"].astryx-component-badge-red')") &&
+    row_parts.("work-item-priority", "badge") == [ true, true, true, true ]
+end
+expect("the label tokens are purple, blue and green") do
+  label_colors.() == %w[purple blue green] && token_fill.("onboarding") == "rgba(121, 82, 255, 0.2)"
+end
+expect("no stand-in draws over the selectors' icon seats") do
+  js("getComputedStyle(document.querySelector(#{"##{"work-item-status"} [data-slot='astryx-component-selector-value-icon']".to_json}), '::before').content") == "none"
+end
+
 # --- the header's controls -----------------------------------------------------
 
 choose.("work-item-status", "done")
@@ -91,6 +119,22 @@ choose.("work-item-assignee", "marcus-chen")
 expect("Assignee Marcus Chen shows in the panel") { soon.call { shown.(:assignee).end_with?("Marcus Chen") } }
 click("#{block} [data-slot='astryx-component-token'][data-value='growth'] [data-slot='astryx-component-token-remove']")
 expect("removing the Growth label takes it off the panel") { soon.call { labels_shown.() == "Onboarding|Q1 goal" } }
+expect("the status trigger shows Done's success dot") { attr(value_icon.("work-item-status", "astryx-component-status-dot"), "data-variant") == "success" }
+expect("the assignee trigger shows Marcus's initials") { text(value_icon.("work-item-assignee", "astryx-component-avatar")) == "MC" }
+expect("Priority's value is the yellow Low badge") do
+  js("document.querySelector('#work-item-priority [data-slot=\"astryx-component-selector-value-content\"] [data-slot=\"badge\"].astryx-component-badge-yellow')?.innerText.trim()") == "Low"
+end
+into_view.("#work-item-labels")
+click("#work-item-labels")
+type("Gro")
+expect("typing Gro offers Growth again") do
+  soon.call { js("Array.from(document.querySelectorAll('#work-item-labels-listbox [data-slot=\"astryx-component-tokenizer-option\"]:not([hidden])')).map((row) => row.innerText.trim()).join()") == "Growth" }
+end
+press("Enter")
+expect("Enter adds Growth back in its green, and the panel shows it") do
+  soon.call { label_colors.() == %w[purple blue green] && labels_shown.() == "Onboarding|Q1 goal|Growth" } && token_fill.("growth") == "rgba(36, 187, 94, 0.2)"
+end
+press("Escape")
 choose.("work-item-status", "todo")
 expect("a status chosen again follows") { soon.call { shown.(:status) == "To Do" } }
 

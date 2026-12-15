@@ -99,3 +99,11 @@ expect("the tooltip stays open while the mark has focus") { stays.call { tooltip
 expect("a focused mark draws a ring") do
   js(%(getComputedStyle(document.querySelector(#{mark.(0).to_json})).outlineStyle)) == "solid"
 end
+
+expect("a width class on the helper sizes the column, and a bar with none fills its container") do
+  js(%((() => { const sized = document.querySelector("#astryx-component-progress-bar-sized");
+    const plain = document.querySelector("#astryx-component-progress-bar-default");
+    return sized.classList.contains("astryx-component-progress-bar") &&
+      Math.abs(sized.getBoundingClientRect().width - 200) < 0.5 &&
+      Math.abs(plain.getBoundingClientRect().width - plain.parentElement.getBoundingClientRect().width) < 0.5 })()))
+end

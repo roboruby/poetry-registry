@@ -2,10 +2,9 @@
 <%# Adapted from Astryx's template-table (MIT, Copyright (c) 2026 Meta
     Platforms, Inc.), https://github.com/meta/astryx: the template's
     page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
-    packages/core/src at v0.7.22, with the Table's sortable and selection
-    plugins and its selection toolbar (Table/plugins/sortable/useTableSortable.tsx,
-    useTableSortableState.tsx, plugins/selection/useTableSelection.tsx,
-    useTableSelectionState.tsx and TableSelectionToolbar.tsx) carried here.
+    packages/core/src at v0.7.22. The table sorts and selects with its own
+    sortable and selection plugins, and the bulk bar is the table's
+    selection toolbar.
 
     A block is a template to adapt in place: replace the members below with
     your own, and give each demo action its own work (Invite member carries
@@ -30,7 +29,8 @@
   }
 
   # The workspace's members, in their own order. last_active is what the
-  # table shows; last_active_on (ISO, blank for never) is what it sorts by.
+  # table shows; last_active_on (ISO, blank for never, which sorts first)
+  # is what it sorts by.
   members = [
     { id: "1", name: "Olivia Martin", email: "olivia.martin@example.com", role: :owner, team: "Leadership", status: :active, last_active: "Today", last_active_on: "2025-07-08" },
     { id: "2", name: "Jackson Lee", email: "jackson.lee@example.com", role: :admin, team: "Platform", status: :active, last_active: "Today", last_active_on: "2025-07-08" },
@@ -50,16 +50,12 @@
     { id: "16", name: "Henry Silva", email: "henry.silva@example.com", role: :viewer, team: "Security", status: :active, last_active: "Jun 30", last_active_on: "2025-06-30" }
   ]
 
-  # The column the table is sorted by at load, and its direction.
-  sort_key = "name"
-  sort_direction = "ascending"
+  # The sort at load.
+  sort = { key: :name, direction: :ascending }
 
-  # The words the browser writes (the original's, and en.json's defaults
-  # for the table's sort and selection).
+  # The words the browser writes (the original's).
   words = {
-    sortAscending: "Sort ascending", sortDescending: "Sort descending", sortClear: "Clear sort",
     members: { one: "%{count} member", other: "%{count} members" },
-    selected: "%{count} selected",
     removeOne: "Remove %{name}?", removeMany: "Remove %{members}?",
     suspend: "Suspend member", reactivate: "Reactivate member",
     toasts: {
@@ -73,11 +69,10 @@
   }
   remove_title = "Remove member?"
   remove_description = "They lose access to this workspace right away. You can invite them again later."
-  select_all_label = "Select all rows"
-  select_row_label = "Select %{label}"
   actions_heading = "Actions"
   bulk_label = "Bulk actions"
   bulk_more_label = "More bulk actions"
+  selected_label = "%{count} selected"
   unselect_label = "Unselect All"
 
   # --- what the page derives -----------------------------------------------
@@ -86,45 +81,10 @@
   key = "astryx_template_table"
   scope = "astryx-template-table"
   menu_panel = "astryx-component-dropdown-menu"
+  table_id = "#{id}-table"
   role_ranks = roles.keys.each_with_index.to_h
   status_ranks = statuses.keys.each_with_index.to_h
   count_words = ->(count) { format(words[:members][count == 1 ? :one : :other], count:) }
-  # The rows in the load's sort: by name, ties in their own order.
-  rows = members.each_with_index.map { |member, index| member.merge(index:) }
-  rows = rows.sort_by { |member| [ member[sort_key.to_sym], member[:index] ] }
-
-  # A sortable heading: the label and the Sort button on one line, the
-  # button named by the label and described by what a press does next.
-  # The label is hidden from assistive tech, so the heading's name is the
-  # button's alone.
-  sort_heading = lambda do |column, header, align = "start"|
-    next_id = "#{id}-#{column}-sort-next"
-    direction = (sort_direction if column == sort_key)
-    next_words = direction == "ascending" ? words[:sortDescending] : words[:sortAscending]
-    tag.div(class: "#{scope}-sort", data: { "#{key}_sort": column, align:, direction:, action: "click->#{controller}#sort" }) do
-      safe_join([
-        tag.span(next_words, id: next_id, hidden: true),
-        tag.span(header, class: "#{scope}-sort-label", aria: { hidden: true }),
-        poetry_button(variant: :ghost, size: :"icon-sm", label: header, class: "#{scope}-sort-button", aria: { describedby: next_id }) do
-          safe_join([ poetry_icon(name: :"arrow-up-down", class: "#{scope}-sort-none"),
-                      poetry_icon(name: :"arrow-up", class: "#{scope}-sort-ascending"),
-                      poetry_icon(name: :"arrow-down", class: "#{scope}-sort-descending") ])
-        end
-      ])
-    end
-  end
-
-  # The selection column's boxes: the heading's select-all and each row's,
-  # named for assistive tech only.
-  select_cell = ->(box) { tag.div(box, class: "#{scope}-select") }
-  select_all = lambda do
-    select_cell.(astryx_component_checkbox_input(id: "#{id}-select-all", label: select_all_label, label_hidden: true, size: :sm,
-                                                 checkbox_attributes: { data: { "#{key}_select_all": "" } }))
-  end
-  select_row = lambda do |member|
-    select_cell.(astryx_component_checkbox_input(id: "#{id}-select-#{member[:id]}", label: format(select_row_label, label: member[:name]),
-                                                 label_hidden: true, size: :sm, checkbox_attributes: { data: { "#{key}_select": member[:id] } }))
-  end
 
   # A member's menu: a ghost icon button with no tooltip, its rows each
   # naming what they do in a plain data attribute. Resend invite is for an
@@ -158,37 +118,39 @@
     menu.with_item(data: { "#{key}_act": "export" }) { safe_join([ poetry_icon(name: :download), "Export" ]) }
   end
 
-  # What a row sorts by, and what the browser changes in it.
-  row_values = lambda do |member|
-    { id: member[:id], index: member[:index], name: member[:name], email: member[:email], role: member[:role],
-      team: member[:team], status: member[:status], lastActive: member[:last_active_on] }.to_json
-  end
+  # What the browser reads and changes in a row: the member's name, email
+  # and status.
+  row_values = ->(member) { { id: member[:id], name: member[:name], email: member[:email], status: member[:status] }.to_json }
 
-  # The members' table, its sort shown on the element that names it.
+  # The members' table: a box on every row, every heading but the last
+  # sortable. A role sorts by the access it grants, a status by its rank,
+  # the last activity by its date.
   declare_table = lambda do |table|
-    table.column(key: :__selection, header: select_all.(), width: table.pixel(36)) { |member| select_row.(member) }
-    table.column(key: :name, header: sort_heading.("name", "Name"), width: table.proportional(1)) do |member|
+    table.column(key: :name, header: "Name", width: table.proportional(1), sortable: true) do |member|
       astryx_component_h_stack(gap: 3, v_align: :center, class: "#{scope}-person") do
         safe_join([ astryx_component_avatar(name: member[:name], size: :sm), astryx_component_text(max_lines: 1) { member[:name] } ])
       end
     end
-    table.column(key: :email, header: sort_heading.("email", "Email"), width: table.proportional(1)) do |member|
+    table.column(key: :email, header: "Email", width: table.proportional(1), sortable: true) do |member|
       astryx_component_text(color: :secondary, max_lines: 1) { member[:email] }
     end
-    table.column(key: :role, header: sort_heading.("role", "Role"), width: table.pixel(112)) do |member|
+    table.column(key: :role, header: "Role", width: table.pixel(112), sortable: true,
+                 sort_value: ->(member) { role_ranks.fetch(member[:role]) }) do |member|
       astryx_component_text(data: { "#{key}_role": "" }) { roles.fetch(member[:role]) }
     end
-    table.column(key: :team, header: sort_heading.("team", "Team"), width: table.pixel(128)) do |member|
+    table.column(key: :team, header: "Team", width: table.pixel(128), sortable: true) do |member|
       astryx_component_text(max_lines: 1) { member[:team] }
     end
-    table.column(key: :status, header: sort_heading.("status", "Status"), width: table.pixel(128)) do |member|
+    table.column(key: :status, header: "Status", width: table.pixel(128), sortable: true,
+                 sort_value: ->(member) { status_ranks.fetch(member[:status]) }) do |member|
       status = statuses.fetch(member[:status])
       astryx_component_h_stack(gap: 2, v_align: :center, data: { "#{key}_status": "" }) do
         safe_join([ astryx_component_status_dot(variant: status[:variant], label: status[:label]),
                     astryx_component_text(data: { "#{key}_status_label": "" }) { status[:label] } ])
       end
     end
-    table.column(key: :lastActive, header: sort_heading.("lastActive", "Last active"), width: table.pixel(112)) do |member|
+    table.column(key: :lastActive, header: "Last active", width: table.pixel(112), sortable: true,
+                 sort_value: ->(member) { member[:last_active_on] }) do |member|
       astryx_component_text(type: :supporting, color: :secondary) { member[:last_active] }
     end
     table.column(key: :actions, header: astryx_component_visually_hidden { actions_heading }, width: table.pixel(56)) do |member|
@@ -201,19 +163,18 @@
   # is stamped.
   toast_kinds = words[:toasts].keys
 
-  # What the controller reads: the block's id, the words, the roles' and
-  # statuses' order and labels.
+  # What the controller reads: the block's id and its table's, the words,
+  # the roles' and statuses' order and labels.
   values = {
     "#{controller}-id-value": id,
+    "#{controller}-table-value": table_id,
     "#{controller}-words-value": words.to_json,
     "#{controller}-roles-value": roles.to_h { |role, label| [ role, { label:, rank: role_ranks[role] } ] }.to_json,
     "#{controller}-statuses-value": statuses.to_h { |status, entry| [ status, { label: entry[:label], variant: entry[:variant], rank: status_ranks[status] } ] }.to_json
   }
   actions = [
-    "poetry:checkbox:change->#{controller}#checked",
     "poetry:menu:select->#{controller}#choose",
-    "poetry:menu:closed->#{controller}#closed",
-    "turbo:morph-element->#{controller}#morphed"
+    "poetry:menu:closed->#{controller}#closed"
   ].join(" ")
 %>
 <%= tag.div(id:, class: "#{scope} astryx-component-button astryx-component-icon astryx-component-dropdown-menu astryx-component-alert-dialog flex h-full w-full min-w-0 flex-col",
@@ -231,29 +192,27 @@
               Invite member
             <% end %>
           <% end %>
-          <%= astryx_component_text(type: :supporting, color: :secondary, data: { "#{key}_count": "" }) { count_words.(members.size) } %>
-          <%= astryx_component_toolbar(size: :sm, variant: :muted, label: bulk_label, hidden: true, data: { "#{key}_toolbar": "" }) do |toolbar| %>
-            <% toolbar.with_start_content do %>
-              <%= poetry_button(variant: :ghost, size: :sm, data: { action: "#{controller}#removeSelected" }) do |button| %>
-                <% button.with_leading { poetry_icon(name: :trash) } %>
-                Remove
+          <%= tag.div(class: "#{scope}-summary flex min-w-0 flex-col") do %>
+            <%= astryx_component_text(type: :supporting, color: :secondary, data: { "#{key}_count": "" }) { count_words.(members.size) } %>
+            <%= astryx_component_table_selection_toolbar(table: table_id, selected_count: 0, label: bulk_label,
+                                                         count_label: selected_label, clear_label: unselect_label) do |toolbar| %>
+              <% toolbar.with_start_content do %>
+                <%= poetry_button(variant: :ghost, size: :sm, data: { action: "#{controller}#removeSelected" }) do |button| %>
+                  <% button.with_leading { poetry_icon(name: :trash) } %>
+                  Remove
+                <% end %>
+                <%= astryx_component_more_menu(label: bulk_more_label, size: :sm) { |menu| bulk_menu.(menu) } %>
               <% end %>
-              <%= astryx_component_more_menu(label: bulk_more_label, size: :sm) { |menu| bulk_menu.(menu) } %>
-            <% end %>
-            <% toolbar.with_end_content do %>
-              <%= astryx_component_text(data: { "#{key}_selected": "" }) { format(words[:selected], count: 0) } %>
-              <%= poetry_button(variant: :ghost, size: :sm, data: { action: "#{controller}#unselectAll" }) { unselect_label } %>
             <% end %>
           <% end %>
         <% end %>
       <% end %>
     <% end %>
     <%= astryx_component_layout_content(padding: 0) do %>
-      <%= tag.div(class: "#{scope}-table", data: { "#{key}_table": "", "#{key}_sort_key": sort_key, "#{key}_sort_direction": sort_direction }) do %>
-        <%= astryx_component_table(rows:, labelled_by: "#{id}-title", density: :balanced, dividers: :rows, text_overflow: :truncate,
-                                   hover: true, id_key: :id) do |table| %>
-          <% declare_table.(table) %>
-        <% end %>
+      <%= astryx_component_table(rows: members, id: table_id, labelled_by: "#{id}-title", density: :balanced, dividers: :rows,
+                                 text_overflow: :truncate, hover: true, id_key: :id, sort:, selection: true, selected: [],
+                                 row_label: :name) do |table| %>
+        <% declare_table.(table) %>
       <% end %>
     <% end %>
   <% end %>

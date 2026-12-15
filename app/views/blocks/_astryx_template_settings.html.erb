@@ -111,7 +111,7 @@
   nav_data = ->(item) { item == current_nav ? {} : toast_data.("nav-#{item.downcase}") }
 %>
 <%= tag.div(class: "astryx-template-settings astryx-component-button astryx-component-divider h-full w-full min-w-0",
-            data: { slot: "astryx-template-settings", controller:, action: "click->#{controller}#press community--astryx-component-tab-list:change->#{controller}#held", "#{controller}-id-value": id, "#{controller}-current-value": current_nav }) do %>
+            data: { slot: "astryx-template-settings", controller:, action: "click->#{controller}#press", "#{controller}-id-value": id }) do %>
   <%= astryx_component_layout(height: :fill, content_width: 1440) do |layout| %>
     <% layout.with_header do %>
       <%= astryx_component_layout_header(divider: true) do %>
@@ -140,9 +140,10 @@
 
     <%= astryx_component_layout_content(padding: 4) do %>
       <%= astryx_component_v_stack(gap: 4) do %>
-        <%# At 768px and less the list collapses to a centred tab bar above the content. %>
+        <%# At 768px and less the list collapses to a centred tab bar above the content.
+            It is controlled: a press only asks, so the current page stays selected. %>
         <%= astryx_component_v_stack(h_align: :center, class: "astryx-template-settings-tabs") do %>
-          <%= astryx_component_tab_list(value: current_nav, label: "Settings pages", id: "#{id}-tabs") do |list| %>
+          <%= astryx_component_tab_list(value: current_nav, controlled: true, label: "Settings pages", id: "#{id}-tabs") do |list| %>
             <%= safe_join(nav_items.map { |item| list.tab(value: item, label: item, data: nav_data.(item)) }) %>
           <% end %>
         <% end %>

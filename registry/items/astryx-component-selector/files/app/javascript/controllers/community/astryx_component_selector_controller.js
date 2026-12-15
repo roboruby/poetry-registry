@@ -19,6 +19,11 @@
 //   description, when the trigger shows the chosen row stacked or
 //   inline), marks the row and dispatches
 //   community--astryx-component-selector:change with { value, label }.
+//   The icon is copied from the row, Lucide or the host's markup alike.
+//   A row with value_content: carries a template of what the trigger
+//   shows for it; the trigger copies that in place of the icon and the
+//   label. The browser never builds either: the server drew them, and a
+//   copy loses its ids, so none is on the page twice.
 //   The clear button, or Delete or Backspace on the shut trigger, empties
 //   it (value and label null).
 // - A host sets the value from outside with a button's command "--value"
@@ -40,14 +45,15 @@ const SECTION = '[data-slot="astryx-component-selector-section"]'
 const RULE = '[data-slot="astryx-component-selector-list"] > [data-slot="separator"]'
 const ROW_ICON = '[data-slot="astryx-component-selector-option-icon"]'
 const ROW_DESCRIPTION = '[data-slot="astryx-component-selector-option-description"]'
+const ROW_VALUE = ':scope > template[data-slot="astryx-component-selector-option-value"]'
 const OWN_CONTROLS = '[data-slot="astryx-component-selector-clear"], [data-slot="astryx-component-selector-status"]'
 const GUTTER = 8
 const GAP = 4
 
 export default class extends Controller {
   static targets = [
-    "box", "trigger", "valueIcon", "valueText", "valueLabel", "valueDescription", "value", "clear", "panel", "search",
-    "searchClear", "list", "empty", "live"
+    "box", "trigger", "valueIcon", "valueText", "valueLabel", "valueDescription", "valueContent", "value", "clear", "panel",
+    "search", "searchClear", "list", "empty", "live"
   ]
   static values = {
     disabled: Boolean,
@@ -666,20 +672,29 @@ export default class extends Controller {
   }
 
   // The label in the trigger, the row's description under or beside it
-  // when the trigger shows the chosen row, and the row's icon.
+  // when the trigger shows the chosen row, and the row's icon; or, for a
+  // row with value_content:, a copy of its template alone.
   #display(label, row) {
+    const own = row?.querySelector(ROW_VALUE) ?? null
+    if (this.hasValueContentTarget) {
+      const seat = this.valueContentTarget
+      seat.replaceChildren(...(own ? [copy(own.content)] : []))
+      if (seat.hidden !== !own) seat.hidden = !own
+    }
     const text = this.hasValueLabelTarget ? this.valueLabelTarget : this.valueTextTarget
-    if (text.textContent !== label) text.textContent = label
+    const words = own ? "" : label
+    if (text.textContent !== words) text.textContent = words
+    if (this.hasValueLabelTarget && this.valueLabelTarget.hidden !== Boolean(own)) this.valueLabelTarget.hidden = Boolean(own)
     if (this.hasValueDescriptionTarget) {
       const line = this.valueDescriptionTarget
-      const description = row?.querySelector(ROW_DESCRIPTION)?.textContent ?? ""
+      const description = own ? "" : row?.querySelector(ROW_DESCRIPTION)?.textContent ?? ""
       if (line.textContent !== description) line.textContent = description
       if (line.hidden !== (description === "")) line.hidden = description === ""
     }
     if (!this.hasValueIconTarget) return
 
-    const icon = row?.dataset.valueIcon === "false" ? null : row?.querySelector(ROW_ICON)
-    this.valueIconTarget.replaceChildren(...(icon ? [...icon.cloneNode(true).childNodes] : []))
+    const icon = own || row?.dataset.valueIcon === "false" ? null : row?.querySelector(ROW_ICON)
+    this.valueIconTarget.replaceChildren(...(icon ? [...copy(icon).childNodes] : []))
     this.valueIconTarget.hidden = !icon
   }
 
@@ -725,6 +740,14 @@ export default class extends Controller {
     this.liveTarget.textContent = ""
     if (text) requestAnimationFrame(() => { this.liveTarget.textContent = text })
   }
+}
+
+// A deep copy of server-drawn markup for the trigger, without the ids that
+// would then be on the page twice.
+function copy(node) {
+  const clone = node.cloneNode(true)
+  for (const each of clone.querySelectorAll("[id]")) each.removeAttribute("id")
+  return clone
 }
 
 function clamp(value, min, max) {

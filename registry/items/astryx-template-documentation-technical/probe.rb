@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# The block at rest shows Copy prompt and each code block's copy button
-# once its controller has connected. Copy prompt copies the whole prompt.
+# The block at rest shows Copy prompt once its controller has connected, and
+# each code block's copy button named Copy code with its tooltip. Copy prompt copies the whole prompt.
 # Each row of the More options menu shows its demo toast, one of each kind
 # at a time. A link of the outline scrolls its heading to the top of the
 # frame that scrolls the block and becomes the active link. Wider than
@@ -56,12 +56,14 @@ js("(() => { #{frame}.scrollIntoView({ block: 'start' }); return true; })()")
 expect("once the controller runs, the block is ready and Copy prompt shows") do
   soon.call { !attr(block, "data-astryx-template-documentation-technical-ready").nil? && visible?(copy) }
 end
-expect("every code block's copy button shows") { count(code_copies) == 4 && js("Array.from(document.querySelectorAll(#{code_copies.to_json})).every((button) => button.checkVisibility())") }
-shown_copies = -> { js("Array.from(document.querySelectorAll(#{"#{copy}, #{code_copies}".to_json})).filter((button) => button.checkVisibility()).length") }
+expect("every code block's copy button shows, inside its tooltip's trigger") do
+  soon.call { count(code_copies) == 4 && js("Array.from(document.querySelectorAll(#{code_copies.to_json})).every((button) => button.checkVisibility() && button.parentElement.matches('[data-slot=\"tooltip-trigger\"]'))") }
+end
+shown_copies = -> { js("Array.from(document.querySelectorAll(#{copy.to_json})).filter((button) => button.checkVisibility()).length") }
 js("document.querySelector(#{block.to_json}).removeAttribute('data-astryx-template-documentation-technical-ready')")
-expect("without the mark, as in a page whose script never ran, no copy button shows") { shown_copies.call.zero? }
+expect("without the mark, as in a page whose script never ran, Copy prompt does not show") { shown_copies.call.zero? }
 js("document.querySelector(#{block.to_json}).setAttribute('data-astryx-template-documentation-technical-ready', '')")
-expect("with it back, all five show") { soon.call { shown_copies.call == 5 } }
+expect("with it back, it shows") { soon.call { shown_copies.call == 1 } }
 
 js("(() => { window.__copied = null; navigator.clipboard.writeText = async (text) => { window.__copied = text; }; return true; })()")
 click(copy)
@@ -123,3 +125,52 @@ expect("its Next steps link scrolls to the end, where that heading is the active
   soon.call { attr("#{inline} a[href='#documentation-technical-next-steps']", "aria-current") == "location" }
 end
 js("(() => { #{frame}.style.width = ''; #{frame}.scrollTop = 0; return true; })()")
+
+# --- Copy code: its name, its tooltip and its copied state ------------------
+# The code block restyle's controller names every Copy button "Copy code"
+# and opens its tooltip on hover and on keyboard focus; a click shows
+# "Copied" for two seconds.
+copy_code_button = "[data-slot='astryx-template-documentation-technical'] [data-slot='code-block-copy-button']"
+copy_code_block = "[data-slot='astryx-template-documentation-technical'] [data-slot='code-block']"
+copy_tip = lambda do
+  js(<<~JS)
+    (() => {
+      const button = document.querySelector(#{copy_code_button.to_json});
+      const trigger = button && button.parentElement.closest('[data-slot="tooltip-trigger"]');
+      const content = trigger && document.getElementById(trigger.id.replace(/-trigger$/, "-content"));
+      if (!content) return null;
+      const words = Array.from(content.childNodes).filter((node) => node.nodeType === 3).map((node) => node.data).join("").replace(/\\s+/g, " ").trim();
+      return { open: content.hasAttribute("data-open") && !content.hidden && content.getBoundingClientRect().width > 0, words };
+    })()
+  JS
+end
+center_copy = -> { js(%(void document.querySelector(#{copy_code_button.to_json}).scrollIntoView({ block: "center" }))); wait 0.4 }
+center_copy.call
+expect("the code block's copy button is named Copy code and shows") do
+  soon.call { attr(copy_code_button, "aria-label") == "Copy code" && visible?(copy_code_button) }
+end
+3.times do |round|
+  center_copy.call
+  hover copy_code_button
+  expect("hovering Copy opens its tooltip, Copy code (round #{round + 1})") do
+    soon.call { (shown = copy_tip.call) && shown["open"] && shown["words"] == "Copy code" }
+  end
+  hover "body"
+  expect("and moving away closes it (round #{round + 1})") { soon.call { !copy_tip.call["open"] } }
+end
+js(%(void (() => { const before = document.createElement("button"); before.id = "copy-code-probe-before"; before.textContent = "Before";
+  const block = document.querySelector(#{copy_code_block.to_json}); block.parentElement.insertBefore(before, block); })()))
+center_copy.call
+focus "#copy-code-probe-before"
+press "Tab"
+expect("Tab reaches Copy and opens its tooltip") do
+  soon.call { js("document.activeElement && document.activeElement.matches(#{copy_code_button.to_json})") && (shown = copy_tip.call) && shown["open"] && shown["words"] == "Copy code" }
+end
+press "Shift+Tab"
+expect("focus leaving Copy closes its tooltip") { soon.call { !copy_tip.call["open"] } }
+js(%(void document.getElementById("copy-code-probe-before").remove()))
+click copy_code_button
+expect("a click shows the copied state, Copied, for a moment") do
+  soon.call { %w[Copied Failed\ to\ copy\ value\ to\ clipboard.].include?(attr(copy_code_button, "aria-label")) }
+end
+expect("and Copy code comes back after two seconds") { soon.call { attr(copy_code_button, "aria-label") == "Copy code" } }

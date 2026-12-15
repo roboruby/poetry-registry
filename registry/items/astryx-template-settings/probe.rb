@@ -5,8 +5,10 @@
 # Profile stays marked, choosing Profile does nothing, each Save shows its
 # own toast, the search shows its eight entries on focus and filters as
 # it is typed, and a checkbox toggles. At a phone's width the tab list
-# shows and the side list does not, Account's tab shows its toast with
-# Profile still selected, and nothing is wider than the block.
+# shows and the side list does not, Account's and Billing's tabs show
+# their toasts and say what was asked for, while Profile stays selected
+# without ever moving (the tab list is controlled), and nothing is wider
+# than the block.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -29,6 +31,16 @@ inside = lambda do
      "return box.width <= 1 || box.height <= 1 || (box.left >= edge.left - 0.5 && box.right <= edge.right + 0.5); }); })()")
 end
 narrow = js("document.querySelector(#{block.to_json}).getBoundingClientRect().width") <= 768
+strip = "#{tabs} [data-slot='astryx-component-tab-list']"
+selected_tabs = -> { js("Array.from(document.querySelectorAll(#{"#{tabs} [data-slot='astryx-component-tab-list-tab'][data-selected]".to_json})).map((tab) => tab.dataset.value)") }
+js(%(void (() => { window.astryxSettingsAsked = [];
+  document.addEventListener("community--astryx-component-tab-list:change", (event) => window.astryxSettingsAsked.push(event.detail.value)); })()))
+asked = -> { js("window.astryxSettingsAsked") }
+
+expect("the tab list is controlled, its value Profile") do
+  attr(strip, "data-community--astryx-component-tab-list-controlled-value") == "true" &&
+    attr(strip, "data-community--astryx-component-tab-list-value-value") == "Profile" && selected_tabs.call == [ "Profile" ]
+end
 
 expect("the heading, the search and three sections with their own Saves show") do
   visible?("#{block} h1") && visible?("#settings-search") && count("#{block} [data-astryx-template-settings-toast^='save-']") == 3
@@ -73,9 +85,26 @@ if narrow
   end
   expect("nothing in the block is wider than the block") { inside.call }
   shot("phone")
+  js(%(void (() => { window.astryxSettingsMoves = 0;
+    new MutationObserver((records) => { window.astryxSettingsMoves += records.length; })
+      .observe(document.querySelector(#{strip.to_json}), { subtree: true, attributes: true, attributeFilter: ["data-selected", "aria-current"] }); })()))
   click("#{tabs} #{toast_for.('nav-account')}")
   expect("Account's tab shows its demo toast") { soon.call { toasts.call.include?("Demo: Account settings would open here") } }
   expect("Profile stays selected") { current.call(tabs) == [ "Profile" ] }
+  expect("the press said Account was asked for") { soon.call { asked.call == [ "Account" ] } }
+  click("#{tabs} #{toast_for.('nav-billing')}")
+  expect("Billing's tab shows its own toast") { soon.call { toasts.call.include?("Demo: Billing settings would open here") } }
+  expect("and Profile is still the selected tab, its bar, its value and the Tab stop never having moved") do
+    soon.call { asked.call == %w[Account Billing] } && selected_tabs.call == [ "Profile" ] && current.call(tabs) == [ "Profile" ] &&
+      attr(strip, "data-community--astryx-component-tab-list-value-value") == "Profile" &&
+      attr("#{tabs} [data-slot='astryx-component-tab-list-tab'][data-value='Profile']", "tabindex") == "0" &&
+      js("window.astryxSettingsMoves") == 0
+  end
+  click("#{tabs} [data-slot='astryx-component-tab-list-tab'][data-value='Profile']")
+  expect("Profile's own tab shows no toast and stays selected") do
+    soon.call { asked.call == %w[Account Billing Profile] } && selected_tabs.call == [ "Profile" ] &&
+      !toasts.call.include?("Demo: Profile settings would open here")
+  end
   click("#settings-search")
   expect("the search lists its entries and stays in the block") do
     soon.call { count("[role='option']") == 8 } && inside.call
@@ -96,6 +125,7 @@ else
   click(text: "Profile")
   wait(0.5)
   expect("choosing Profile shows no toast") { toasts.call.length == toast_count }
+  expect("the hidden tab list still has Profile selected") { selected_tabs.call == [ "Profile" ] && current.call(tabs) == [ "Profile" ] }
 
   # The search.
   js("void document.getElementById('settings-search').scrollIntoView({ block: 'center' })")

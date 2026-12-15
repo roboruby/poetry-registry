@@ -82,6 +82,10 @@
     copy_failed: "Could not copy the document"
   }
 
+  # The words of a code block's own Copy button: its name and tooltip, then
+  # what it says for two seconds after a click or a refused write.
+  code_copy = { copy: "Copy code", copied: "Copied", failed: "Failed to copy value to clipboard." }
+
   mention_tokens = [ { value: "@agent", label: "@Agent", variant: :blue } ]
 
   # The conversation. A row is a system line ({ system:, variant: }) or a
@@ -236,8 +240,25 @@
     if part[:artifact] then artifact_card.()
     elsif part[:markdown] then astryx_component_markdown(text: part[:markdown], density: :compact)
     elsif part[:code]
-      poetry_code_block(code: part[:code], language: part[:language], class: "astryx-component-code-block-fit") do |block|
-        block.with_title { [ part[:title], part[:language] ].compact.join(" — ") }
+      # Markdown's code blocks carry this controller on their own root; a
+      # code part has none above it, so it wears it round its block.
+      tag.div(class: "contents", data: { controller: "community--astryx-component-code-block",
+                                         "community--astryx-component-code-block-copied-value": code_copy[:copied],
+                                         "community--astryx-component-code-block-failed-value": code_copy[:failed] }) do
+        safe_join([
+          tag.template(data: { "community--astryx-component-code-block-target": "parts" }) do
+            safe_join([
+              poetry_tooltip(side_offset: 4, delay_duration: 200, content_class: "astryx-component-tooltip") do |tooltip|
+                tooltip.with_trigger(compose: true) { |wiring| tag.span(**wiring) }
+                code_copy[:copy]
+              end,
+              poetry_icon(name: :x)
+            ])
+          end,
+          poetry_code_block(code: part[:code], language: part[:language], class: "astryx-component-code-block-fit") do |block|
+            block.with_title { [ part[:title], part[:language] ].compact.join(" — ") }
+          end
+        ])
       end
     elsif part[:tokens] then astryx_component_chat_tokenized_text(text: part[:text], tokens: part[:tokens])
     else part[:text]

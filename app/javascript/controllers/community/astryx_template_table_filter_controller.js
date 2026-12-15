@@ -1,42 +1,36 @@
 // The service-jobs page's browser work; every row, control and panel is
 // drawn on the server.
 //
-// Filters. The search box, Upcoming, the Status, Customer and Technician
-// many-of selectors, the Priority selector and the Quote range narrow the
-// jobs together. A job the filters leave out waits in a holder outside the
-// table, so the table's selection and select-all count only the rows it
-// shows; a job coming back joins the table, which sorts again. The result
+// Filters. One list of filters, in power search's shape ({ field,
+// operator, value }), as the original keeps it: the chips write it (Upcoming
+// a fixed "Scheduled is after now", Status, Customer and Technician an "is
+// any of", Priority an "is", Quote a pair of bounds) and read it back, and
+// the power search shows and edits the same list. The search box narrows
+// the jobs too. The table hides the jobs left out (--filter); the result
 // count, Clear all, the empty state and "All N jobs loaded" follow, and the
 // loading bar shows for 450ms after each change, as the original's refetch
-// stand-in does. A many-of trigger reads "Scheduled, +3" and Priority's
-// "Priority is Urgent", the original's formatted values.
+// stand-in does.
 //
-// Grouping. The table sorts its rows (the sort is the table's own: a
-// press, Shift for a tie-breaker); after each sort and each filter this
-// puts every row under its section's heading row, the sections in their
-// own order, each heading counting its rows. A press on a heading row (or
-// its chevron) folds its section. View options change the density, the
-// frozen columns and the grouping.
-//
-// The filter row folds the controls that do not fit behind "+N"; opening
-// it moves the hidden controls into its panel, and closing it moves them
-// back. A selection swaps the toolbar for the bulk bar. A press on a row,
-// or Enter or Space on it, opens its details: in the end panel, or on a
-// compact surface in a bottom sheet the details move into. Saved views
-// restore their filters and their view. The demo buttons stamp their
-// toasts, one of each at a time.
+// The power search toggle swaps the filter row for the power search and
+// back; while it is up its way back leads the view controls. The filter row
+// folds the controls that do not fit behind "+N"; opening it moves the
+// hidden controls into its panel, and closing it moves them back. A
+// selection swaps the toolbar for the bulk bar. A press on a row, or Enter
+// or Space on it, opens its details: in the end panel, or on a compact
+// surface in a bottom sheet the details move into. View options change the
+// density, the frozen edges and the grouping; saved views restore their
+// filters and their view. The demo buttons stamp their toasts, one of each
+// at a time.
 //
 // Adapted from Astryx's template-table-filter (MIT, Copyright (c) 2026
 // Meta Platforms, Inc.), https://github.com/meta/astryx: the template's
-// page.tsx as @astryxdesign/cli 0.7.23 ships it, with the Table's
-// groupedRows and stickyColumns plugins from packages/core/src/Table/
-// plugins at v0.7.22.
+// page.tsx as @astryxdesign/cli 0.7.23 ships it, with the filter matching
+// of packages/core/src/PowerSearch/usePowerSearchConfig.ts at v0.7.22.
 import { Controller } from "@hotwired/stimulus"
 
 const DATA = "data-astryx-template-table-filter"
 const ITEM = '[data-slot="astryx-component-overflow-list-item"]'
 const OPTION = '[data-slot="astryx-component-multi-selector-option"]'
-const OPTION_LABEL = '[data-slot="astryx-component-multi-selector-option-label"]'
 const TOAST = "poetry--core--toast"
 const DRAWER = "poetry--core--drawer"
 const POPOVER = "poetry--core--popover"
@@ -45,12 +39,15 @@ const SLIDER = "poetry--core--slider"
 const SELECTOR = "community--astryx-component-selector"
 const MULTI = "community--astryx-component-multi-selector"
 const OVERFLOW = "community--astryx-component-overflow-list"
+const POWER = "community--astryx-component-power-search"
 // The original's compact surface: a narrow window, or a touch tablet.
 const COMPACT = "(max-width: 768px), (max-width: 1024px) and (pointer: coarse) and (hover: none)"
 // How long the loading bar stands in for a refetch.
 const LOADING_MS = 450
 // Controls inside a row that keep their own press.
 const OWN_PRESS = "input, button, a, select, textarea, label"
+// The many-of chips, each an "is any of" filter on its field.
+const MANY = ["status", "customer", "technician"]
 // What is heard from the popovers' panels, which Poetry moves to body. It
 // is heard in the capture phase: Poetry carries its own events home from a
 // moved panel as a copy whose target is the panel's home, not the control.
@@ -72,18 +69,19 @@ export default class extends Controller {
     words: Object,
     statuses: Object,
     priorities: Object,
-    groupings: Object,
     views: Array,
     initial: Object,
     quoteMax: Number
   }
 
-  /** Reads the rows and the filters at load, and lays the table out. */
+  /** Reads the rows, the filters and the view at load. */
   connect() {
-    this.filters = this.#blankFilters()
-    this.filters.status = [...(this.initialValue.statuses ?? [])]
+    this.filters = this.#copy(this.initialValue.filters ?? [])
+    this.query = ""
     this.layout = { ...this.initialValue.view }
-    this.folded = new Set()
+    this.power = false
+    this.views = false
+    this.quoteShown = [0, this.quoteMaxValue]
     this.activeJob = null
     this.loading = null
     this.applying = false
@@ -95,39 +93,19 @@ export default class extends Controller {
       const job = JSON.parse(row.getAttribute(`${DATA}-job`))
       this.jobs.set(job.id, { row, job })
       this.byRow.set(row, job)
-      // The load's sort led each priority with its section; the browser
-      // sorts by the rank alone and keeps the sections itself.
-      const cell = row.querySelector(':scope > td[data-column-key="priority"]')
-      const rank = String(this.prioritiesValue[job.priority]?.rank ?? "")
-      if (cell && cell.getAttribute("data-sort-value") !== rank) cell.setAttribute("data-sort-value", rank)
     }
     this.compact = window.matchMedia(COMPACT)
     this.onSurface = () => this.#surface()
     this.compact.addEventListener("change", this.onSurface)
     this.onPanel = (event) => this.#fromPanel(event)
     for (const type of PANEL_EVENTS) document.addEventListener(type, this.onPanel, true)
-    this.frame = null
-    if (typeof ResizeObserver !== "undefined") {
-      this.resizes = new ResizeObserver(() => {
-        if (this.frame != null) return
-        this.frame = requestAnimationFrame(() => {
-          this.frame = null
-          this.#stick()
-        })
-      })
-      const table = this.#table()
-      if (table) this.resizes.observe(table)
-    }
     this.#surface()
-    this.#writeTriggers()
-    this.#lay({ resort: false })
+    this.#writeMarks()
   }
 
   disconnect() {
     this.compact?.removeEventListener("change", this.onSurface)
     for (const type of PANEL_EVENTS) document.removeEventListener(type, this.onPanel, true)
-    this.resizes?.disconnect()
-    if (this.frame != null) cancelAnimationFrame(this.frame)
     if (this.loading) clearTimeout(this.loading)
     this.#bringDetailsHome()
     this.#bringFiltersHome()
@@ -138,17 +116,17 @@ export default class extends Controller {
     if (event.target !== this.element) return
     queueMicrotask(() => {
       if (!this.element.isConnected) return
-      this.#writeTriggers()
-      this.#lay({ resort: true })
-      this.#stick()
+      this.#writeMarks()
+      this.#pins()
+      this.#refresh({ search: true })
     })
   }
 
   // --- presses and keys ----------------------------------------------------------
 
   /**
-   * A press in the block: a demo button's toast, Clear all, the details'
-   * close and history rows, a section's heading, a row.
+   * A press in the block: a demo button's toast, Clear all, the empty
+   * state's Power search, the details' close and history rows, a row.
    *
    * @param {MouseEvent} event
    */
@@ -158,13 +136,11 @@ export default class extends Controller {
 
     const toast = target.closest(`[${DATA}-toast]`)
     if (toast) return this.#demo(toast)
-    if (target.closest(`[${DATA}-clear-all]`)) return this.#setFilters(this.#blankFilters())
+    if (target.closest(`[${DATA}-clear-all]`)) return this.#clearAll()
+    if (target.closest(`[${DATA}-power-open]`)) return this.#setPower(true)
     if (target.closest(`[${DATA}-close]`)) return this.#closeDetails({ refocus: true })
     const history = target.closest(`[${DATA}-open]`)
     if (history) return this.#open(history.getAttribute(`${DATA}-open`))
-
-    const heading = target.closest(`tr[${DATA}-group]`)
-    if (heading && this.element.contains(heading)) return this.#fold(heading)
 
     const row = target.closest(`tr[${DATA}-job]`)
     if (!row || !this.byRow.has(row)) return
@@ -191,8 +167,20 @@ export default class extends Controller {
   /** The search box's text changed. */
   searched(event) {
     if (!event.target.closest?.(`[${DATA}-search]`)) return
-    this.filters.query = String(event.detail?.value ?? "")
-    this.#changed()
+    this.query = String(event.detail?.value ?? "")
+    this.#load()
+    this.#refresh({ search: true })
+  }
+
+  /** A person changed the power search's filters: the chips follow. */
+  queried(event) {
+    if (!event.target.closest?.(`[${DATA}-power]`)) return
+    const next = event.detail?.filters
+    if (!Array.isArray(next)) return
+    this.filters = this.#copy(next)
+    this.#writeControls()
+    this.#load()
+    this.#refresh({ search: false })
   }
 
   /** A many-of selector, Priority or the quote range changed. */
@@ -205,22 +193,17 @@ export default class extends Controller {
     this.#view(event)
   }
 
-  /** A toggle in the block is about to flip: Upcoming, a saved view, the saved views bar. */
+  /** A toggle in the block is about to flip: Upcoming, power search, a saved view, the saved views bar. */
   toggled(event) {
     this.#toggle(event)
   }
 
-  /** The filter row's hidden set changed: the "+N" follows, and an open "+N" panel shuts. */
+  /** The filter row's hidden set changed: the "+N" button's name follows, and an open "+N" panel shuts. */
   overflowed(event) {
     if (!(event.target instanceof Element) || event.target.id !== `${this.idValue}-filter-list`) return
     this.#closeMore()
-    this.#count(event.detail?.indexes?.length ?? 0)
-  }
-
-  /** The table's sort changed: the rows go back under their headings. */
-  sorted(event) {
-    if (event.target !== this.#table()) return
-    this.#group()
+    const trigger = this.#morePopover()?.querySelector('[data-slot="popover-trigger"]')
+    if (trigger) this.#attribute(trigger, "aria-label", this.#plural(this.wordsValue.moreFilters, event.detail?.indexes?.length ?? 0))
   }
 
   /** The table's selection changed: the bulk bar replaces the toolbar while any row is chosen. */
@@ -272,25 +255,31 @@ export default class extends Controller {
   #panelClick(event) {
     const section = event.target.closest(`[${DATA}-section-button]`)
     if (section) return this.#showSection(section)
-    if (event.target.closest(`[${DATA}-quote-clear]`)) this.#commitQuote([0, this.quoteMaxValue])
+    if (event.target.closest(`[${DATA}-quote-clear]`)) this.#chooseQuote([0, this.quoteMaxValue])
   }
 
   // --- reading the controls ----------------------------------------------------------
 
-  /** A filter control's change: its field's filter. */
+  /** A filter control's change: its field's filter, as the original's setFieldFilter writes it. */
   #filterFrom(event) {
+    if (this.applying) return
     const field = event.target.closest?.(`[${DATA}-filter]`)?.getAttribute(`${DATA}-filter`)
     if (!field) return
     if (field === "priority") {
-      this.filters.priority = String(event.detail?.value ?? "")
+      const value = String(event.detail?.value ?? "")
+      this.#setField("priority", value === "" ? [] : [{ field: "priority", operator: "is", value: { type: "enum", value } }])
     } else if (field === "quote") {
       const [low, high] = String(event.detail?.value ?? "").split("-").map(Number)
-      this.filters.quote = [Number.isFinite(low) ? low : 0, Number.isFinite(high) ? high : this.quoteMaxValue]
+      const range = [Number.isFinite(low) ? low : 0, Number.isFinite(high) ? high : this.quoteMaxValue]
+      this.quoteShown = range
+      this.#setField("quoted", this.#bounds(range))
       this.#writeQuote()
-    } else if (field in this.filters) {
-      this.filters[field] = (event.detail?.value ?? []).map(String)
+    } else if (MANY.includes(field)) {
+      const values = (event.detail?.value ?? []).map(String)
+      this.#setField(field, values.length === 0 ? [] : [{ field, operator: "is_any_of", value: { type: "enum_list", value: values } }])
+    } else {
+      return
     }
-    this.#writeTriggers()
     this.#changed()
   }
 
@@ -305,21 +294,27 @@ export default class extends Controller {
   #slideEnd(event) {
     if (!event.target.closest(`[${DATA}-quote-slider]`)) return
     const range = (event.detail?.value ?? []).map(Number)
-    if (range.length === 2) this.#commitQuote(range)
+    if (range.length === 2) this.#chooseQuote(range)
   }
 
   /**
    * A toggle about to flip (poetry:toggle:change fires first, with the
-   * state it is entering): Upcoming, the saved views bar or a saved view.
+   * state it is entering): Upcoming, a power search toggle, the saved views
+   * bar or a saved view.
    */
   #toggle(event) {
     const toggle = event.target
     if (this.applying || !(toggle instanceof Element)) return
     const pressed = event.detail?.pressed === true
     if (toggle.hasAttribute(`${DATA}-upcoming`)) {
-      this.filters.upcoming = pressed
-      this.#mark("upcoming", pressed)
+      const preset = this.#upcoming()
+      this.filters = this.filters.filter((filter) => filter.field !== preset.field)
+      if (pressed) this.filters.push(preset)
       this.#changed()
+    } else if (toggle.hasAttribute(`${DATA}-power-toggle`)) {
+      // Each toggle keeps its look: the row's is off, the toolbar's on.
+      event.preventDefault()
+      this.#setPower(toggle.getAttribute(`${DATA}-power-toggle`) === "on", { focus: toggle.matches(":focus-visible") })
     } else if (toggle.hasAttribute(`${DATA}-views-toggle`)) {
       this.#showViews(pressed)
     } else if (toggle.hasAttribute(`${DATA}-view`)) {
@@ -334,48 +329,136 @@ export default class extends Controller {
     const option = event.target.closest?.(`[${DATA}-option]`)?.getAttribute(`${DATA}-option`)
     if (!option) return
     const value = String(event.detail?.value ?? "")
-    const names = { density: "density", grouping: "grouping", sticky_start: "stickyStart", sticky_end: "stickyEnd" }
+    const names = { density: "density", grouping: "grouping", sticky_start: "sticky_start", sticky_end: "sticky_end" }
     if (names[option]) this.#setLayout({ [names[option]]: value })
   }
 
-  // --- the filter state ------------------------------------------------------------------
+  // --- the filters --------------------------------------------------------------------
 
-  #blankFilters() {
-    return { query: "", upcoming: false, status: [], customer: [], technician: [], priority: "", quote: [0, this.quoteMaxValue] }
+  /** Upcoming's fixed filter: scheduled after the page's now. */
+  #upcoming() {
+    return { field: "scheduledOn", operator: "after", value: { type: "date_absolute", unixSeconds: this.nowValue } }
+  }
+
+  #upcomingOn() {
+    const preset = this.#upcoming()
+    return this.filters.some((filter) => filter.field === preset.field && filter.operator === preset.operator &&
+      filter.value?.type === preset.value.type && Number(filter.value?.unixSeconds) === preset.value.unixSeconds)
+  }
+
+  /** A field's filters replaced (none to drop them), the rest kept in their order. */
+  #setField(field, next) {
+    this.filters = [...this.filters.filter((filter) => filter.field !== field), ...next]
+  }
+
+  /** The quote's bounds as the original writes them: a floor and a ceiling where the range is narrower. */
+  #bounds([low, high]) {
+    const bounds = []
+    if (low > 0) bounds.push({ field: "quoted", operator: "greater_than_or_equal", value: { type: "integer", value: low } })
+    if (high < this.quoteMaxValue) bounds.push({ field: "quoted", operator: "less_than_or_equal", value: { type: "integer", value: high } })
+    return bounds
+  }
+
+  /** @returns {number[]} the quote range the filters hold */
+  #quoteRange() {
+    const bound = (operator, fallback) => {
+      const found = this.filters.find((filter) => filter.field === "quoted" && filter.operator === operator)
+      return found ? Number(found.value?.value) : fallback
+    }
+    return [bound("greater_than_or_equal", 0), bound("less_than_or_equal", this.quoteMaxValue)]
+  }
+
+  /** @returns {string[]} a many-of chip's values: its field's first filter, a single value read as a list */
+  #manyValues(field) {
+    const raw = this.filters.find((filter) => filter.field === field)?.value?.value
+    return Array.isArray(raw) ? raw.map(String) : raw == null ? [] : [String(raw)]
   }
 
   /** A filter changed by hand: the active saved view lets go, the loading bar runs, the table follows. */
   #changed() {
     if (this.applying) return
     this.#markView(null)
+    this.#writeMarks()
     this.#load()
-    this.#lay({ resort: true })
+    this.#refresh({ search: true })
   }
 
-  /** @returns {boolean} whether any filter or the search narrows the jobs */
-  #narrowed() {
-    const f = this.filters
-    return f.query.trim() !== "" || f.upcoming || f.status.length > 0 || f.customer.length > 0 || f.technician.length > 0 ||
-      f.priority !== "" || this.#quoteSet()
+  #clearAll() {
+    this.filters = []
+    this.query = ""
+    const search = this.element.querySelector(`[${DATA}-search] input`)
+    if (search && search.value !== "") search.value = ""
+    this.#markView(null)
+    this.#writeControls()
+    this.#load()
+    this.#refresh({ search: true })
   }
 
-  #quoteSet() {
-    return this.filters.quote[0] > 0 || this.filters.quote[1] < this.quoteMaxValue
-  }
-
-  /** @returns {boolean} whether a job passes every filter */
+  /** @returns {boolean} whether a job passes the search and every filter */
   #passes(job) {
-    const f = this.filters
-    const query = f.query.trim().toLowerCase()
+    const query = this.query.trim().toLowerCase()
     if (query && ![job.summary, job.customer, job.id].some((text) => text.toLowerCase().includes(query))) return false
-    if (f.upcoming && !(job.at > this.nowValue)) return false
-    if (f.status.length > 0 && !f.status.includes(job.status)) return false
-    if (f.customer.length > 0 && !f.customer.includes(job.customer)) return false
-    if (f.technician.length > 0 && !f.technician.includes(job.technician)) return false
-    if (f.priority !== "" && job.priority !== f.priority) return false
-    if (f.quote[0] > 0 && job.quoted < f.quote[0]) return false
-    if (f.quote[1] < this.quoteMaxValue && job.quoted > f.quote[1]) return false
-    return true
+    return this.filters.every((filter) => this.#matches(job, filter))
+  }
+
+  /** One filter against a job, as the original's applyFilters reads it. */
+  #matches(job, { field, operator, value }) {
+    const own = job[field]
+    switch (value?.type) {
+      case "string": {
+        if (typeof own !== "string") return false
+        const text = own.toLowerCase()
+        const target = String(value.value ?? "").toLowerCase()
+        return {
+          contains: () => text.includes(target), not_contains: () => !text.includes(target),
+          starts_with: () => text.startsWith(target), not_starts_with: () => !text.startsWith(target),
+          ends_with: () => text.endsWith(target), not_ends_with: () => !text.endsWith(target),
+          is: () => text === target, is_not: () => text !== target
+        }[operator]?.() ?? true
+      }
+      case "integer":
+      case "float": {
+        if (typeof own !== "number") return false
+        const target = Number(value.value)
+        return {
+          equals: () => own === target, not_equals: () => own !== target,
+          greater_than: () => own > target, less_than: () => own < target,
+          greater_than_or_equal: () => own >= target, less_than_or_equal: () => own <= target
+        }[operator]?.() ?? true
+      }
+      case "date_absolute":
+        if (typeof own !== "number") return false
+        if (operator === "before") return own < Number(value.unixSeconds)
+        if (operator === "after") return own > Number(value.unixSeconds)
+        return true
+      case "date_range": {
+        if (typeof own !== "number" || operator !== "between") return typeof own === "number"
+        return own >= this.#rangePart(value.value?.start) && own <= this.#rangePart(value.value?.end)
+      }
+      case "enum":
+        if (typeof own !== "string") return false
+        if (operator === "is") return own === value.value
+        if (operator === "is_not") return own !== value.value
+        return true
+      case "enum_list":
+      case "string_list": {
+        if (typeof own !== "string") return false
+        const list = (value.value ?? []).map(String)
+        if (operator === "is_any_of") return list.includes(own)
+        if (operator === "is_none_of") return !list.includes(own)
+        return true
+      }
+      default:
+        return true
+    }
+  }
+
+  /** A date range's end in seconds: now, an absolute moment, or a time back from now. */
+  #rangePart(part) {
+    const units = { second: 1, minute: 60, hour: 3600, day: 86400, week: 604800, month: 2592000, year: 31536000 }
+    if (part?.type === "ABSOLUTE") return Number(part.unixSeconds)
+    if (part?.type === "RELATIVE") return this.nowValue - Number(part.backValue) * (units[part.unit] ?? 0)
+    return this.nowValue
   }
 
   /** The loading bar, for as long as the original's refetch stand-in. */
@@ -390,104 +473,18 @@ export default class extends Controller {
     }, LOADING_MS)
   }
 
-  // --- laying the table out ---------------------------------------------------------------
-
   /**
-   * Puts the jobs that pass the filters in the table and the rest in the
-   * holder, has the table sort what joined, then groups.
+   * The table shows the jobs that pass; the readout follows, and the power
+   * search's tokens (unless the change came from it) and its count.
    *
-   * @param {{ resort: boolean }} options
+   * @param {{ search: boolean }} options
    */
-  #lay({ resort }) {
-    const body = this.#body()
-    const holder = this.#holder()
-    if (!body || !holder) return
-
-    let joined = false
-    let count = 0
-    for (const { row, job } of this.jobs.values()) {
-      const pass = this.#passes(job)
-      if (row.hidden) row.hidden = false
-      if (pass) count += 1
-      if (pass && row.parentElement !== body) {
-        this.#move(body, row)
-        joined = true
-      } else if (!pass && row.parentElement !== holder) {
-        this.#move(holder, row)
-      }
-    }
-    if (joined && resort) this.#resort()
-    this.#group()
-    this.#readout(count)
-  }
-
-  /**
-   * The rows in the table's order, each under its section's heading and
-   * the sections in their own order; a folded section's rows hide. The
-   * headings of other groupings and of empty sections wait in the holder.
-   */
-  #group() {
-    const body = this.#body()
-    const holder = this.#holder()
-    if (!body || !holder) return
-
-    const field = this.layout.grouping
-    const sections = this.groupingsValue[field]
-    const rows = [...body.rows].filter((row) => this.byRow.has(row))
-    const headings = [...this.element.querySelectorAll(`tr[${DATA}-group]`)]
-    const order = []
-    const shown = new Set()
-    if (!sections) {
-      for (const row of rows) {
-        if (row.hidden) row.hidden = false
-        order.push(row)
-      }
-    } else {
-      const buckets = new Map()
-      for (const row of rows) {
-        const section = this.byRow.get(row).groups?.[field] ?? ""
-        if (!buckets.has(section)) buckets.set(section, [])
-        buckets.get(section).push(row)
-      }
-      for (const section of [...sections, ...[...buckets.keys()].filter((key) => !sections.includes(key))]) {
-        const members = buckets.get(section)
-        if (!members) continue
-        const heading = headings.find((each) => each.getAttribute(`${DATA}-group`) === field && each.getAttribute(`${DATA}-section`) === section)
-        const folded = this.folded.has(`${field}:${section}`)
-        if (heading) {
-          shown.add(heading)
-          this.#heading(heading, section, members.length, folded)
-          order.push(heading)
-        }
-        for (const row of members) {
-          if (row.hidden !== folded) row.hidden = folded
-          order.push(row)
-        }
-      }
-    }
-    for (const heading of headings) if (!shown.has(heading) && heading.parentElement !== holder) this.#move(holder, heading)
-    const current = [...body.rows]
-    if (order.length === current.length && order.every((row, index) => row === current[index])) return
-    for (const row of order) this.#move(body, row)
-  }
-
-  /** A section's heading: shown, its count, and its chevron's state and name. */
-  #heading(heading, section, count, folded) {
-    if (heading.hidden) heading.hidden = false
-    this.#attribute(heading, `${DATA}-folded`, folded ? "" : null)
-    const counter = heading.querySelector(`[${DATA}-count]`)
-    if (counter) this.#text(counter, `(${count})`)
-    const toggle = heading.querySelector(`[${DATA}-fold]`)
-    if (!toggle) return
-    this.#attribute(toggle, "aria-expanded", String(!folded))
-    this.#attribute(toggle, "aria-label", this.#words(this.wordsValue[folded ? "expandGroup" : "collapseGroup"], { group: section }))
-  }
-
-  /** A press on a heading row folds or opens its section. */
-  #fold(heading) {
-    const key = `${heading.getAttribute(`${DATA}-group`)}:${heading.getAttribute(`${DATA}-section`)}`
-    if (!this.folded.delete(key)) this.folded.add(key)
-    this.#group()
+  #refresh({ search }) {
+    const shown = []
+    for (const { job } of this.jobs.values()) if (this.#passes(job)) shown.push(job.id)
+    this.#table()?.dispatchEvent(new CustomEvent("command", { detail: { command: "--filter", value: shown } }))
+    this.#readout(shown.length)
+    this.#writeSearch(shown.length, search)
   }
 
   /** The count, Clear all, the empty state and the loaded line. */
@@ -496,7 +493,7 @@ export default class extends Controller {
     const results = this.element.querySelector(`[${DATA}-results]`)
     if (results) this.#text(results, this.#plural(words.results, count))
     const clear = this.element.querySelector(`[${DATA}-clear]`)
-    if (clear) clear.hidden = !this.#narrowed()
+    if (clear) clear.hidden = this.filters.length === 0 && this.query === ""
     const region = this.element.querySelector(`[${DATA}-table]`)
     if (region) region.hidden = count === 0
     const empty = this.element.querySelector(`[${DATA}-empty]`)
@@ -508,38 +505,61 @@ export default class extends Controller {
     }
   }
 
-  // --- the triggers' words ------------------------------------------------------------------
+  /** The power search's filters and its result count, written through its seams. */
+  #writeSearch(count, filters) {
+    const search = this.#powerSearch()
+    if (!search) return
+    if (filters) this.#attribute(search, `data-${POWER}-value-value`, JSON.stringify(this.filters))
+    this.#attribute(search, `data-${POWER}-result-count-value`, String(count))
+  }
+
+  // --- the chips read the filters -------------------------------------------------------
 
   /**
-   * The original's formatted values: a many-of trigger reads its first
-   * label and a count, Priority's the whole clause; each set filter takes
-   * the filled look.
+   * Sets every chip to the filters, as a person would, and marks the set
+   * ones: a power search edit, a saved view or Clear all.
    */
-  #writeTriggers() {
-    for (const field of ["status", "customer", "technician"]) {
-      const selector = this.#filterBox(field)?.querySelector(`[data-controller~="${MULTI}"]`)
-      const text = selector?.querySelector(`[data-${MULTI}-target~="valueText"]`)
-      const values = this.filters[field]
-      if (text && values.length > 0) {
-        const labels = values.map((value) => this.#labelOf(selector, value))
-        this.#text(text, labels.length > 1 ? `${labels[0]}, +${labels.length - 1}` : labels[0])
+  #writeControls() {
+    this.applying = true
+    try {
+      const upcoming = this.#filterBox("upcoming")?.querySelector(`[${DATA}-upcoming]`)
+      const on = this.#upcomingOn()
+      if (upcoming && (upcoming.getAttribute("aria-pressed") === "true") !== on) {
+        this.application.getControllerForElementAndIdentifier(upcoming, PRESSED)?.set(on)
       }
-      this.#mark(field, values.length > 0)
+      for (const field of MANY) this.#setMany(field, this.#manyValues(field))
+      const priority = this.#filterBox("priority")?.querySelector(`[data-controller~="${SELECTOR}"]`)
+      const value = String(this.filters.find((filter) => filter.field === "priority")?.value?.value ?? "")
+      if (priority) this.#attribute(priority, `data-${SELECTOR}-value-value`, value)
+      const range = this.#quoteRange()
+      if (range[0] !== this.quoteShown[0] || range[1] !== this.quoteShown[1]) this.#chooseQuote(range)
+      this.quoteShown = range
+      this.#writeQuote()
+    } finally {
+      this.applying = false
     }
-    const value = this.filters.priority
-    const priority = this.#filterBox("priority")?.querySelector(`[id="${this.idValue}-priority-value"]`)
-    if (priority && value) this.#text(priority, `Priority is ${this.prioritiesValue[value]?.label ?? value}`)
-    this.#mark("priority", value !== "")
-    this.#mark("upcoming", this.filters.upcoming)
-    this.#mark("quote", this.#quoteSet())
+    this.#writeMarks()
   }
 
-  #labelOf(selector, value) {
-    const row = [...selector.querySelectorAll(OPTION)].find((each) => each.dataset.value === value)
-    return row?.querySelector(OPTION_LABEL)?.textContent.trim() || value
+  /** A many-of selector to a list: each row that differs is pressed, as a person would. */
+  #setMany(field, values) {
+    const selector = this.#filterBox(field)?.querySelector(`[data-controller~="${MULTI}"]`)
+    const wanted = new Set(values)
+    for (const row of selector?.querySelectorAll(OPTION) ?? []) {
+      if ((row.getAttribute("aria-selected") === "true") !== wanted.has(row.dataset.value ?? "")) row.click()
+    }
   }
 
-  /** Marks a filter's box set or unset, for the filled look. */
+  /** Each set filter's chip takes the filled look. */
+  #writeMarks() {
+    for (const field of MANY) this.#mark(field, this.#manyValues(field).length > 0)
+    this.#mark("priority", this.filters.some((filter) => filter.field === "priority"))
+    this.#mark("upcoming", this.#upcomingOn())
+    const [low, high] = this.#quoteRange()
+    this.#mark("quote", low > 0 || high < this.quoteMaxValue)
+  }
+
+  /** Marks a filter's box set or unset. */
   #mark(field, set) {
     const box = this.#filterBox(field)
     if (box) this.#attribute(box, `${DATA}-set`, set ? "" : null)
@@ -552,24 +572,26 @@ export default class extends Controller {
    * onChange does (its trigger's words, its hidden field, its change
    * event), leaving the panel open.
    */
-  #commitQuote([low, high]) {
+  #chooseQuote([low, high]) {
     const panel = this.#quotePanel()
     if (!panel) return
+    const text = this.#quoteLabel([low, high])
     panel.dispatchEvent(new CustomEvent("community--astryx-component-complex-selector:choose", {
-      bubbles: true, detail: { value: `${low}-${high}`, label: this.#quoteLabel([low, high]) ?? "", close: false }
+      bubbles: true, detail: { value: `${low}-${high}`, label: "", value_content: text, close: false }
     }))
   }
 
   /**
    * The range where it shows: the slider, the panel's words, Clear, and
-   * the trigger's placeholder for the whole range (the complex selector
-   * keeps its last label when a choice has none).
+   * the trigger's placeholder for the whole range (a choice with no words
+   * leaves the complex selector's last words up).
    */
   #writeQuote() {
-    const range = this.filters.quote
+    const range = this.quoteShown
+    const set = range[0] > 0 || range[1] < this.quoteMaxValue
     const box = this.#filterBox("quote")
     const selector = box?.querySelector('[data-slot="astryx-component-complex-selector"]')
-    if (selector && !this.#quoteSet()) {
+    if (selector && !set) {
       const text = selector.querySelector('[data-slot="astryx-component-complex-selector-text"]')
       if (text) this.#text(text, box.getAttribute(`${DATA}-placeholder`) ?? "")
       this.#attribute(selector, "data-placeholder", "")
@@ -579,7 +601,7 @@ export default class extends Controller {
     if (slider && slider.getAttribute(`data-${SLIDER}-value-value`) !== value) slider.setAttribute(`data-${SLIDER}-value-value`, value)
     this.#writeQuoteText(range)
     const clear = this.#quotePanel()?.querySelector(`[${DATA}-quote-clear]`)
-    if (clear && clear.disabled === this.#quoteSet()) clear.disabled = !this.#quoteSet()
+    if (clear && clear.disabled === set) clear.disabled = !set
   }
 
   #writeQuoteText([low, high]) {
@@ -602,87 +624,68 @@ export default class extends Controller {
     return document.querySelector(`[${DATA}-quote="${CSS.escape(this.idValue)}"]`)
   }
 
-  // --- Clear all and the saved views ---------------------------------------------------------
+  // --- power search and the saved views ---------------------------------------------------------
 
   /**
-   * Sets every filter control to a set of filters, as a person would, and
-   * lays the table out once.
-   *
-   * @param {Object} next - the filters
+   * Power search up or down: the filter row and the power search swap, and
+   * the toolbar's way back shows while it is up. Opening it hands it the
+   * filters and the count; a saved views bar left open gives way to it.
    */
-  #setFilters(next) {
-    this.applying = true
-    try {
-      const search = this.element.querySelector(`[${DATA}-search] input`)
-      if (search && search.value !== next.query) search.value = next.query
-      this.filters.query = next.query
-
-      const upcoming = this.#filterBox("upcoming")?.querySelector(`[${DATA}-upcoming]`)
-      if (upcoming && (upcoming.getAttribute("aria-pressed") === "true") !== next.upcoming) {
-        this.application.getControllerForElementAndIdentifier(upcoming, PRESSED)?.set(next.upcoming)
-      }
-      this.filters.upcoming = next.upcoming
-
-      for (const field of ["status", "customer", "technician"]) this.#setMany(field, next[field])
-
-      const priority = this.#filterBox("priority")?.querySelector(`[data-controller~="${SELECTOR}"]`)
-      if (priority) priority.setAttribute(`data-${SELECTOR}-value-value`, next.priority)
-      this.filters.priority = next.priority
-
-      const [low, high] = next.quote
-      if (low !== this.filters.quote[0] || high !== this.filters.quote[1]) this.#commitQuote([low, high])
-      this.filters.quote = [low, high]
-      this.#writeQuote()
-    } finally {
-      this.applying = false
-    }
-    this.#writeTriggers()
-    this.#load()
-    this.#lay({ resort: true })
-  }
-
-  /** A many-of selector to a list: each row that differs is pressed, as a person would. */
-  #setMany(field, values) {
-    const selector = this.#filterBox(field)?.querySelector(`[data-controller~="${MULTI}"]`)
-    const wanted = new Set(values.map(String))
-    for (const row of selector?.querySelectorAll(OPTION) ?? []) {
-      if ((row.getAttribute("aria-selected") === "true") !== wanted.has(row.dataset.value ?? "")) row.click()
-    }
-    this.filters[field] = [...wanted]
+  #setPower(on, { focus = false } = {}) {
+    if (on === this.power) return
+    this.power = on
+    if (on) this.#closeMore()
+    this.#bars()
+    if (on) this.#refresh({ search: true })
+    if (!focus) return
+    const other = this.element.querySelector(`[${DATA}-power-toggle="${on ? "off" : "on"}"]`)
+    other?.focus()
   }
 
   /** The saved views bar opens in the filter row's place, and View options steps aside. */
   #showViews(open) {
-    if (open) this.#closeMore()
+    this.views = open
+    if (open) {
+      this.#closeMore()
+      this.power = false
+    }
+    this.#bars()
+  }
+
+  /** Which bar shows: power search wins, then the saved views, then the filter row. */
+  #bars() {
     const filters = this.element.querySelector(`[${DATA}-filters]`)
+    const power = this.element.querySelector(`[${DATA}-power]`)
     const views = this.element.querySelector(`[${DATA}-views]`)
     const options = this.element.querySelector(`[${DATA}-view-options]`)
-    if (filters) filters.hidden = open
-    if (views) views.hidden = !open
-    if (options) options.hidden = open
+    const back = this.element.querySelector(`[${DATA}-power-end]`)
+    if (filters) filters.hidden = this.power || this.views
+    if (power) power.hidden = !this.power
+    if (views) views.hidden = this.power || !this.views
+    if (options) options.hidden = this.views
+    if (back) back.hidden = !this.power
   }
 
   /**
    * A saved view: its filters and its view; null (All) clears the filters
-   * and keeps the view as it is.
+   * and keeps the view as it is. Either way the filter chips show again.
    *
    * @param {string | null} id
    */
   #applyView(id) {
     const saved = id ? this.viewsValue.find((view) => view.id === id) : null
-    const filters = this.#blankFilters()
-    for (const [field, value] of Object.entries(saved?.filters ?? {})) {
-      if (field === "quote") filters.quote = [value[0] ?? 0, value[1] ?? this.quoteMaxValue]
-      else filters[field] = value
-    }
-    this.#setFilters(filters)
+    this.filters = this.#copy(saved?.filters ?? [])
+    this.power = false
+    this.#bars()
+    this.#writeControls()
     if (saved?.view) {
-      const view = saved.view
-      this.#setLayout({ density: view.density, stickyStart: view.sticky_start, stickyEnd: view.sticky_end, grouping: view.grouping })
-      this.folded.clear()
-      this.#group()
+      this.#setLayout({ ...saved.view })
+      // A saved view opens every section again.
+      this.#command("--expand-groups")
     }
     this.#markView(saved?.id ?? null)
+    this.#load()
+    this.#refresh({ search: true })
   }
 
   /** Presses the active saved view's chip (All for none) and lets the others go. */
@@ -711,29 +714,26 @@ export default class extends Controller {
     const before = this.layout.grouping
     Object.assign(this.layout, patch)
     this.#markView(null)
-    if (this.layout.grouping !== before) this.folded.clear()
     const table = this.#table()
     if (table) this.#attribute(table, "data-density", this.layout.density)
     this.#attribute(this.element, `${DATA}-density`, this.layout.density)
     this.#attribute(this.element, `${DATA}-grouping`, this.layout.grouping)
     this.#writeRadios()
-    this.#stick()
-    // The rows stand in the last grouping's order: the table sorts them
-    // whole again before they go under the new headings.
-    if (this.layout.grouping !== before) this.#resort()
-    this.#group()
+    this.#pins()
+    if (this.layout.grouping === before) return
+    this.#command("--group-by", this.layout.grouping)
+    this.#command("--expand-groups")
   }
 
-  /** The table puts its rows in its sort's order again (its own order with none). */
-  #resort() {
-    this.#table()?.dispatchEvent(new CustomEvent("command", { detail: { command: "--resort" } }))
+  /** Sends the table a command. */
+  #command(command, value = "") {
+    this.#table()?.dispatchEvent(new CustomEvent("command", { detail: { command, value } }))
   }
 
   /** The view options' radios show the view. */
   #writeRadios() {
-    const values = { density: this.layout.density, sticky_start: this.layout.stickyStart, sticky_end: this.layout.stickyEnd, grouping: this.layout.grouping }
     for (const list of this.#options()) {
-      const value = values[list.getAttribute(`${DATA}-option`)]
+      const value = this.layout[list.getAttribute(`${DATA}-option`)]
       for (const radio of list.querySelectorAll('input[type="radio"]')) {
         if (radio.checked !== (radio.value === value)) radio.checked = radio.value === value
       }
@@ -758,15 +758,15 @@ export default class extends Controller {
   }
 
   /**
-   * The frozen edges: the first column (with the boxes) or the first two,
-   * the last or the last two, stick while the table scrolls sideways, each
-   * at the width of those before it. A compact surface freezes nothing,
-   * and the sticky radios say why.
+   * The frozen edges in effect: none, one or two columns at either edge,
+   * none on a compact surface, where the sticky radios say why. The table
+   * pins every column a view can freeze; the stylesheet lets go of the
+   * ones these leave free.
    */
-  #stick() {
+  #pins() {
     const compact = this.compact?.matches ?? false
-    const start = compact ? "none" : this.layout.stickyStart
-    const end = compact ? "none" : this.layout.stickyEnd
+    const start = compact ? "none" : this.layout.sticky_start
+    const end = compact ? "none" : this.layout.sticky_end
     this.#attribute(this.element, `${DATA}-sticky-start`, start)
     this.#attribute(this.element, `${DATA}-sticky-end`, end)
     for (const list of this.#options()) {
@@ -780,22 +780,6 @@ export default class extends Controller {
     }
     const note = document.querySelector(`[${DATA}-sticky-note="${CSS.escape(this.idValue)}"]`)
     if (note) note.hidden = !compact
-
-    const table = this.#table()
-    const heads = [...(table?.querySelectorAll(":scope > [data-slot='table-container'] > table > thead > tr > th") ?? [])]
-    if (!table || heads.length === 0) return
-    const starts = { one: 2, two: 3 }[start] ?? 0
-    const ends = { one: 1, two: 2 }[end] ?? 0
-    let offset = 0
-    for (let index = 0; index < starts; index += 1) {
-      this.#property(table, `--astryx-template-table-filter-start-${index}`, `${Math.round(offset)}px`)
-      offset += heads[index]?.getBoundingClientRect().width ?? 0
-    }
-    offset = 0
-    for (let index = 0; index < ends; index += 1) {
-      this.#property(table, `--astryx-template-table-filter-end-${index}`, `${Math.round(offset)}px`)
-      offset += heads[heads.length - 1 - index]?.getBoundingClientRect().width ?? 0
-    }
   }
 
   // --- the compact surface ------------------------------------------------------------------
@@ -808,7 +792,7 @@ export default class extends Controller {
     const compact = this.compact.matches
     const list = this.element.querySelector(`[id="${this.idValue}-filter-list"]`)
     if (list) this.#attribute(list, `data-${OVERFLOW}-min-visible-value`, compact ? "0" : "1")
-    this.#stick()
+    this.#pins()
     if (this.activeJob) this.#open(this.activeJob)
   }
 
@@ -822,15 +806,6 @@ export default class extends Controller {
   #closeMore() {
     const popover = this.#morePopover()
     if (popover) this.application.getControllerForElementAndIdentifier(popover, POPOVER)?.close()
-  }
-
-  /** The "+N": drawn from an attribute, so the row's words are the same at every width; the button's name says it. */
-  #count(hidden) {
-    const popover = this.#morePopover()
-    const count = popover?.querySelector(`[${DATA}-more-count]`)
-    if (count) this.#attribute(count, `${DATA}-more-count`, `+${hidden}`)
-    const trigger = popover?.querySelector('[data-slot="popover-trigger"]')
-    if (trigger) this.#attribute(trigger, "aria-label", this.#plural(this.wordsValue.moreFilters, hidden))
   }
 
   // --- the selection ----------------------------------------------------------------------
@@ -905,7 +880,7 @@ export default class extends Controller {
     if (!list) return
     const visits = [...this.jobs.values()].map((entry) => entry.job)
       .filter((other) => other.customer === job.customer && other.id !== job.id)
-      .sort((a, b) => b.at - a.at)
+      .sort((a, b) => b.scheduledOn - a.scheduledOn)
     const rows = []
     for (const visit of visits) {
       const template = detail.querySelector(`template[${DATA}-visit="${CSS.escape(visit.status)}"]`)
@@ -1022,8 +997,8 @@ export default class extends Controller {
     return this.#table()?.querySelector(":scope > [data-slot='table-container'] > table")?.tBodies[0] ?? null
   }
 
-  #holder() {
-    return this.element.querySelector(`[${DATA}-holder]`)
+  #powerSearch() {
+    return this.element.querySelector(`[${DATA}-power] [data-controller~="${POWER}"]`)
   }
 
   #detail() {
@@ -1050,6 +1025,10 @@ export default class extends Controller {
     else parent.append(node)
   }
 
+  #copy(filters) {
+    return JSON.parse(JSON.stringify(filters))
+  }
+
   #money(amount) {
     return `$${Number(amount).toLocaleString("en-US")}`
   }
@@ -1064,10 +1043,6 @@ export default class extends Controller {
 
   #text(node, text) {
     if (node.textContent !== text) node.textContent = text
-  }
-
-  #property(node, name, value) {
-    if (node.style.getPropertyValue(name) !== value) node.style.setProperty(name, value)
   }
 
   #attribute(node, name, value) {
