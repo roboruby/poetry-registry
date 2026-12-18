@@ -1,37 +1,181 @@
 name: Check
 
-# Started by hand for now: the full proof outruns one hosted job, and the
-# Poetry family resolves by path until 0.2 is on RubyGems. Pull requests
-# and pushes come back once both change.
+# A pull request and a push to main prove the items they changed, with
+# what builds on those or shows them, and no other item. Every item is
+# proven once a week, the catalog in parts and a job for each.
+# script/check_plan says which a run is and what its jobs run; the README
+# says why ("The Check workflow").
 on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Mondays, 05:17 UTC.
+    - cron: "17 5 * * 1"
   workflow_dispatch:
+    inputs:
+      proof:
+        description: "What to prove: every item, or what changed"
+        type: choice
+        options: [full, changed]
+        default: full
+      since:
+        description: "For changed: the revision the change is read against (empty: main, or on main the commit before its head)"
+        type: string
+      poetry-ref:
+        description: "The branch, tag or commit of Poetry to prove against (empty: the workflow's own)"
+        type: string
+
+env:
+  # The Poetry the items are proven against, named here and nowhere else:
+  # the branch of roboruby/poetry that becomes the next release, checked
+  # out from GitHub beside the registry. Never a published gem, which lags
+  # the ports in flight.
+  POETRY_REF: ${{ inputs.poetry-ref || '0.2.0' }}
+
+permissions:
+  contents: read
+
+concurrency:
+  # A pull request's newer push stops its older run. No other run is ever
+  # stopped: a push to main proves that push's change, which no later run
+  # proves again, and a pull request's run shares no group with main's.
+  group: check-${{ github.event_name == 'pull_request' && format('pull-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
-  registry:
-    runs-on: ubuntu-latest
-    env:
-      # The Gemfile takes the Poetry family from this checkout: the branch
-      # that becomes the next release, so the items prove against it.
-      POETRY_ROOT: ${{ github.workspace }}/poetry
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      proof: ${{ steps.plan.outputs.proof }}
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      # Two commits deep: a pull request is checked out as its merge onto
+      # the base branch, and the commit before that merge is the base.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: ruby/setup-ruby@v1
+      - name: What this run proves
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PROOF: ${{ inputs.proof }}
+          SINCE: ${{ inputs.since }}
+          # A run started by hand reads a branch against main, and main
+          # against the commit before its head.
+          BASE: ${{ github.ref_name == github.event.repository.default_branch && 'HEAD^' || github.event.repository.default_branch }}
+        run: |
+          case "$EVENT" in
+            pull_request) script/check_plan --since "HEAD^1" ;;
+            push) script/check_plan --since "$BEFORE" ;;
+            workflow_dispatch)
+              if [ "$PROOF" = changed ]; then script/check_plan --since "${SINCE:-$BASE}"; else script/check_plan --all; fi ;;
+            *) script/check_plan --all ;;
+          esac
+
+  prove:
+    name: ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.proof != 'none'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    defaults:
+      run:
+        working-directory: registry
+    steps:
+      # The two checkouts side by side, as on a laptop: the Gemfile takes
+      # the Poetry family from ../poetry, which is the path the lock
+      # records. Nothing of Poetry or of the bundle lies inside the
+      # registry's checkout, where git would list it as a change no item
+      # owns, the stylesheet build would read it for class names, and the
+      # install check would copy it into its scratch host.
+      - uses: actions/checkout@v7
+        with:
+          path: registry
+      - name: Poetry, beside the registry
+        uses: actions/checkout@v7
         with:
           repository: roboruby/poetry
-          ref: 0.2.0
+          ref: ${{ env.POETRY_REF }}
           path: poetry
       - uses: ruby/setup-ruby@v1
         with:
-          bundler-cache: true
-      - run: script/build_registry
+          working-directory: registry
+      - name: The runner's image, its browser and the font it sets text in
+        id: runner
+        run: |
+          echo "image=$ImageOS-$RUNNER_ARCH" >> "$GITHUB_OUTPUT"
+          echo "$ImageOS $ImageVersion"
+          google-chrome --version
+          fc-match system-ui
+      - name: The bundle, kept from the last run on this lock
+        uses: actions/cache@v6
+        with:
+          path: bundle
+          key: bundle-${{ steps.runner.outputs.image }}-${{ hashFiles('registry/.ruby-version', 'registry/Gemfile.lock') }}
+      # Its place is one of Bundler's own settings and not BUNDLE_PATH:
+      # script/prove starts its steps without the BUNDLE_ variables it
+      # was given.
+      - name: The bundle
+        run: |
+          bundle config set --global path "$GITHUB_WORKSPACE/bundle"
+          bundle install --jobs 4
+      # Bundler writes the lock again when Poetry's gems ask for another
+      # bundle than it records. Install beside that Poetry and commit it.
+      - name: The lock is the bundle this Poetry asks for
+        run: git diff --exit-code -- Gemfile.lock
+      # The pilot host answers nothing while a migration is pending.
+      - name: The pilot host's database
+        run: bin/rails db:prepare
+      # A job is one of three, as script/check_plan planned it: what changed
+      # since a commit, one part of the catalog, or the whole catalog's own
+      # checks.
+      - name: The items that changed, and what builds on them or shows them
+        if: matrix.since
+        env:
+          SINCE: ${{ matrix.since }}
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin "$SINCE"
+          script/prove --changed --since "$SINCE" --install
+      - name: One part of the catalog
+        if: matrix.slice
+        env:
+          SLICE: ${{ matrix.slice }}
+        run: script/prove --all --slice "$SLICE"
+      - name: Every item builds
+        if: matrix.whole
+        run: script/build_registry
       - name: The build output is committed
-        run: git diff --exit-code public/r
-      - name: Every demo loads clean in headless Chrome
-        run: script/screenshot_registry --check
-      - name: Every item that keeps a probe does what its steps expect
-        run: script/probe
-      - name: Every demo holds WCAG 2 A and AA in structure, in light and dark
-        run: script/axe_registry
-      - name: Every demo runs saved, in a frame at another address
-        run: script/export_demos
-      - run: script/check_registry --install
+        if: matrix.whole || matrix.since
+        run: |
+          git status --short -- public/r
+          test -z "$(git status --porcelain -- public/r)"
+      - name: Every item installs from nothing, on the styles the installer writes
+        if: matrix.whole
+        run: script/check_registry --install
+
+  # The one job to require of a pull request: the jobs above change with
+  # what a run proves, and this one is always there.
+  proven:
+    name: Proven
+    needs: [plan, prove]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every job the run started passed
+        env:
+          PLAN: ${{ needs.plan.result }}
+          PROOF: ${{ needs.plan.outputs.proof }}
+          PROVE: ${{ needs.prove.result }}
+        run: |
+          echo "plan: $PLAN, the proof: ${PROOF:-none planned}, its jobs: $PROVE"
+          test "$PLAN" = success
+          if [ "$PROOF" = none ]; then test "$PROVE" = skipped; else test "$PROVE" = success; fi

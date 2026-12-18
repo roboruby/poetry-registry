@@ -64,7 +64,7 @@ commit = lambda do |revision|
 end
 
 full = lambda do |why|
-  parts = (1..PARTS).map { { "name" => "Part #{_1} of #{PARTS}", "prove" => "--all --slice #{_1}/#{PARTS}" } }
+  parts = (1..PARTS).map { { "name" => "Part #{_1} of #{PARTS}", "slice" => "#{_1}/#{PARTS}" } }
   [ "full", why, parts + [ { "name" => "Whole catalog", "whole" => true } ] ]
 end
 proof, why, jobs =
@@ -81,12 +81,18 @@ proof, why, jobs =
     elsif proving.empty? then [ "none", "nothing changed since #{base[0, 8]} that an item is proven against", [] ]
     else
       [ "changed", "#{plural.(proving.size, "item")} to prove, changed since #{base[0, 8]} or built on one that did: #{list.(proving)}",
-        [ { "name" => "Changed items", "prove" => "--changed --since #{base} --install", "since" => base } ] ]
+        [ { "name" => "Changed items", "since" => base } ] ]
     end
   end
 
 puts "#{proof == "none" ? "no job" : proof == "full" ? "the full proof in #{plural.(jobs.size, "job")}" : "one job"}: #{why}"
-jobs.each { puts "  #{_1["name"].ljust(16)}#{_1["whole"] ? "script/build_registry, then script/check_registry --install" : "script/prove #{_1["prove"]}"}" }
+jobs.each do |job|
+  runs = if job["whole"] then "script/build_registry, then script/check_registry --install"
+         elsif job["slice"] then "script/prove --all --slice #{job["slice"]}"
+         else "script/prove --changed --since #{job["since"]} --install"
+         end
+  puts "  #{job["name"].ljust(16)}#{runs}"
+end
 if (output = ENV["GITHUB_OUTPUT"])
   File.write(output, "proof=#{proof}\nmatrix=#{JSON.generate("include" => jobs)}\n", mode: "a")
 end
