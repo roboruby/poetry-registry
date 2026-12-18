@@ -40,9 +40,10 @@
 require_relative "catalog"
 require_relative "ground_reach"
 
-# How many parts the full proof is split into. A part is about 270 items
-# and a quarter of an hour on a hosted runner; a job may run for six.
-PARTS = 8
+# How many parts the full proof is split into. On four processors, which
+# a hosted runner has, an item takes about ten seconds to prove: a part
+# is about 180 items and half an hour.
+PARTS = 12
 
 $stdout.sync = true
 arguments = ARGV.dup
@@ -87,10 +88,11 @@ proof, why, jobs =
 
 puts "#{proof == "none" ? "no job" : proof == "full" ? "the full proof in #{plural.(jobs.size, "job")}" : "one job"}: #{why}"
 jobs.each do |job|
-  runs = if job["whole"] then "script/build_registry, then script/check_registry --install"
-         elsif job["slice"] then "script/prove --all --slice #{job["slice"]}"
-         else "script/prove --changed --since #{job["since"]} --install"
-         end
+  runs =
+    if job["whole"] then "script/build_registry, then script/check_registry --install"
+    elsif job["slice"] then "script/prove --all --slice #{job["slice"]}"
+    else "script/prove --changed --since #{job["since"]} --install"
+    end
   puts "  #{job["name"].ljust(16)}#{runs}"
 end
 if (output = ENV["GITHUB_OUTPUT"])
