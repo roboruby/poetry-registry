@@ -25,6 +25,9 @@ module Community
       ].freeze
 
       option :href, :string, required: true, doc: "Where the card links to."
+      # The href is read through the card's own check (only http, https and
+      # relative links are followed), so Poetry's script guard leaves it here.
+      checks_its_addresses :href
       option :title, :string, doc: "The page's title."
       option :description, :string, doc: "A line or two about the page."
       option :image, :string, doc: "The preview image address."

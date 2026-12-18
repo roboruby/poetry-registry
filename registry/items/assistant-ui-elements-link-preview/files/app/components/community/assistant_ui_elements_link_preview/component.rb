@@ -35,6 +35,9 @@ module Community
       end
 
       option :href, :string, doc: "The link the card opens."
+      # The href is read through safe_href (http, https and mailto links
+      # only), so Poetry's script guard leaves it here.
+      checks_its_addresses :href
       option :title, :string, doc: "The title; falls back to the host."
       option :description, :string, doc: "A short description, clamped to two lines."
       option :image, :string, doc: "An image URL."
