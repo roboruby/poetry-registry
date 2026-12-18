@@ -51,6 +51,15 @@ module Catalog
     @names ||= Dir[File.join(ITEMS, "*/item.yml")].map { File.basename(File.dirname(_1)) }.sort
   end
 
+  # One of +parts+ equal parts of the catalog, the +part+th: every item
+  # whose place in name order, counted in +parts+, is +part+. Each item is
+  # in one part and no other, and the same one for as long as the catalog
+  # holds the same names. A library's items sit together in name order, so
+  # each part takes its share of every library and no part is the slow one.
+  def slice(part, parts)
+    names.each_slice(parts).filter_map { _1[part - 1] }
+  end
+
   # An item's item.yml.
   def declared(name)
     (@declared ||= {})[name] ||= YAML.safe_load_file(File.join(ITEMS, name, "item.yml"))

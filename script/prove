@@ -50,6 +50,8 @@
 #                                     # every item first)
 #   script/prove --all                # every item: the run to make when the pilot host's own layout, the
 #                                     # bundle or these scripts change
+#   script/prove --all --slice 3/8    # the third of eight equal parts of the catalog (Catalog.slice): the
+#                                     # run over every item as eight runs, each item in one of them
 #   script/prove --status             # what the record holds, and what those changes reach; proves nothing
 #   script/prove --adopt-ground       # for a record written before it kept the host's copies of Poetry's
 #                                     # files: takes them as they are as what its items were proven on
@@ -94,6 +96,7 @@ end
 jobs = (value.("--jobs", "a number") || Pilot::JOBS).to_i
 abort "--jobs takes a number, 1 or more" unless jobs.positive?
 since = value.("--since", "a revision")
+slice = value.("--slice", "a part of the catalog and how many there are, as 3/8")
 changed, stale, all, status, adopt = %w[--changed --stale --all --status --adopt-ground].map { flag.(_1) }
 refresh, tidy, install = %w[--refresh --tidy --install].map { flag.(_1) }
 abort "unknown option #{arguments.find { _1.start_with?("-") }}" if arguments.any? { _1.start_with?("-") }
@@ -104,6 +107,13 @@ if named.empty? && [ changed, stale, all, status, adopt ].none?
   abort "name the items to prove, or give one of --changed, --stale, --all, --status, --adopt-ground"
 end
 abort "--since goes with --changed" if since && !changed
+abort "--slice goes with --all" if slice && !all
+if slice
+  slice = slice.match(%r{\A(\d+)/(\d+)\z})&.captures&.map(&:to_i)
+  abort "--slice takes a part of the catalog and how many there are, as 3/8" unless slice&.first&.between?(1, slice.last)
+end
+# Every item, in one run: the steps are then given no names, and each does the whole catalog.
+whole = all && !slice
 abort "--tidy goes with --refresh" if tidy && !refresh
 abort "--refresh works on named or changed items" if refresh && (stale || all || status)
 abort "--adopt-ground goes alone" if adopt && (named.any? || [ changed, stale, all, status, refresh, install ].any?)
@@ -200,7 +210,7 @@ checking = []
 grounded = []
 if all
   named = []
-  proving = Catalog.names
+  proving = slice ? Catalog.slice(*slice) : Catalog.names
   step.("build", "script/build_registry") or exit 1
 elsif stale
   step.("build", "script/build_registry") or exit 1
@@ -238,13 +248,17 @@ else
   proving = Catalog.affected(named) | grounded
 end
 if proving.empty? && ruling.empty? && checking.empty?
-  puts changed ? "nothing changed since #{since || "the last commit"}#{" that reaches an item" if ground&.any?}" : "every item stands as proven"
+  if changed then puts "nothing changed since #{since || "the last commit"}#{" that reaches an item" if ground&.any?}"
+  elsif slice then puts "the catalog has no item in part #{slice.join(" of ")}"
+  else puts "every item stands as proven"
+  end
   exit
 end
 above = proving - named
 building = above - grounded
 told = [ ("#{plural.(building.size, "item")} that build#{"s" if building.size == 1} on or show#{"s" if building.size == 1} the rest" if named.any? && building.any?),
-         ("#{plural.(grounded.size, "item")} the change to the host's copies of Poetry's files reaches" if grounded.any?) ].compact
+         ("#{plural.(grounded.size, "item")} the change to the host's copies of Poetry's files reaches" if grounded.any?),
+         ("part #{slice.join(" of ")} of the catalog" if slice) ].compact
 puts "#{plural.(proving.size, "item")} to prove: #{list.(proving)}#{" (#{told.join("; ")})" if told.any?}" if proving.any?
 puts "#{plural.(ruling.size, "item")} to hold to the rules again: #{list.(ruling)}" if ruling.any?
 puts "#{plural.(checking.size, "item")} to check again, poetry:check alone: #{list.(checking)}" if checking.any?
@@ -286,8 +300,8 @@ sources = proving.to_h { [ _1, source.(_1) ] }
 # the pilot host serves is built from them as it starts. A run that ends
 # on other copies records nothing as proven.
 drawn_on = GroundReach.now
-some = all ? [] : proving
-held = all ? [] : proving + ruling
+some = whole ? [] : proving
+held = whole ? [] : proving + ruling
 hands = [ jobs, [ proving.size, 1 ].max ].min
 # What needs no browser runs beside what does: the rules, and
 # poetry:check on the files the items write.
@@ -295,10 +309,10 @@ aside = lambda do
   Thread.new do
     # Given no names, check_registry holds every item to the rules: the
     # run --all asks for, not one that only checks.
-    step.("rules", "script/check_registry", *held) if all || held.any?
+    step.("rules", "script/check_registry", *held) if whole || held.any?
     swept = (some + checking).flat_map { Catalog.files(_1) }.select { _1.match?(SWEPT) && File.file?(File.join(ROOT, _1)) }
     if proving.empty? && checking.empty? then nil
-    elsif all || swept.size > NAMED_FILES then step.("check", "bin/rails", "poetry:check")
+    elsif whole || swept.size > NAMED_FILES then step.("check", "bin/rails", "poetry:check")
     elsif swept.any? then step.("check", "bin/rails", "poetry:check[#{swept.join(",")}]")
     end
   end
@@ -323,7 +337,7 @@ else
   probed = proving.select { File.file?(File.join(Catalog::ITEMS, _1, "probe.rb")) }
   step.("probe", "script/probe", *probed, env: pilot) if probed.any?
   step.("axe", "script/axe_registry", "--jobs", hands.to_s, *some, env: pilot)
-  step.("saved", "script/export_demos", "--jobs", hands.to_s, *(all ? [ "--all" ] : [ "--only", *some ]), env: pilot)
+  step.("saved", "script/export_demos", "--jobs", hands.to_s, *(whole ? [ "--all" ] : [ "--only", *some ]), env: pilot)
   beside.join
   # A probe that failed among the others is run again alone, now that
   # nothing else runs: a demo slowed by the load of a long run can miss
