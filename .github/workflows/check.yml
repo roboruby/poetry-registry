@@ -115,8 +115,9 @@ jobs:
           echo "$ImageOS $ImageVersion"
           google-chrome --version
           fc-match system-ui
-      - name: The bundle, kept from the last run on this lock
-        uses: actions/cache@v6
+      - name: The bundle, as the last run on this lock left it
+        id: kept
+        uses: actions/cache/restore@v6
         with:
           path: bundle
           key: bundle-${{ steps.runner.outputs.image }}-${{ hashFiles('registry/.ruby-version', 'registry/Gemfile.lock') }}
@@ -127,6 +128,13 @@ jobs:
         run: |
           bundle config set --global path "$GITHUB_WORKSPACE/bundle"
           bundle install --jobs 4
+      # Kept here and not when the job ends, so a proof that fails keeps it too.
+      - name: The bundle, kept for the next run
+        if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: bundle
+          key: ${{ steps.kept.outputs.cache-primary-key }}
       # Bundler writes the lock again when Poetry's gems ask for another
       # bundle than it records. Install beside that Poetry and commit it.
       - name: The lock is the bundle this Poetry asks for
@@ -158,7 +166,7 @@ jobs:
           git status --short -- public/r
           test -z "$(git status --porcelain -- public/r)"
       - name: Every item installs from nothing, on the styles the installer writes
-        if: matrix.whole
+        if: ${{ !cancelled() && matrix.whole }}
         run: script/check_registry --install
 
   # The one job to require of a pull request: the jobs above change with
