@@ -1,0 +1,92 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# What a run of the Check workflow proves (.github/workflows/check.yml):
+# the jobs it starts, and what each one runs. The workflow asks before
+# anything is set up, so this reads the checkout with Ruby alone: no
+# bundle, no Rails, no Poetry beside it.
+#
+#   script/check_plan --since REVISION   # a pull request or a push: what changed since REVISION
+#   script/check_plan --all              # the weekly run: every item
+#
+# A change is read as script/prove --changed reads it (Catalog.changed,
+# script/ground_reach.rb), and comes to one of three plans:
+#
+# - no job, when nothing an item is proven against changed: a note, a
+#   file the build writes;
+# - one job, script/prove --changed --since REVISION --install, for the
+#   items that changed and the ones that build on them or show them;
+# - the full proof, when the change is no one item's (the pilot host's own
+#   layout, the bundle, these scripts, the workflow), when it reaches more
+#   items than one part of the full proof holds, and when there is no
+#   commit to read it against: a branch's first push has none before it,
+#   and a forced push can leave one that is gone.
+#
+# A change to the host's copies of Poetry's files reaches the items whose
+# saved page names what changed, and a checkout that has saved no page
+# yet has every item reached: on a runner that is the full proof.
+#
+# The full proof is the catalog in PARTS parts, a job each
+# (script/prove --all --slice), and one job more for what only a run over
+# every item holds: the build output as committed, the pilot host's
+# copies of Poetry's styles as the installer writes them, and every item
+# installed from nothing into one host (script/check_registry --install).
+#
+# REVISION is fetched from origin when the checkout does not hold it,
+# since a job's checkout is one commit deep. The plan is printed, and
+# written for the workflow's jobs where GitHub names a file for it
+# (GITHUB_OUTPUT): `proof` is none, changed or full, and `matrix` lists
+# the jobs.
+require_relative "catalog"
+require_relative "ground_reach"
+
+# How many parts the full proof is split into. A part is about 270 items
+# and a quarter of an hour on a hosted runner; a job may run for six.
+PARTS = 8
+
+$stdout.sync = true
+arguments = ARGV.dup
+all = !arguments.delete("--all").nil?
+at = arguments.index("--since")
+since = arguments.slice!(at, 2)[1] if at
+abort "usage: script/check_plan --since REVISION, or --all" if arguments.any? || (all && at) || !(all || since)
+
+plural = ->(count, word) { "#{count} #{word}#{"s" unless count == 1}" }
+list = ->(names) { names.size > 6 ? "#{names.first(6).join(", ")} and #{names.size - 6} more" : names.join(", ") }
+git = ->(*command) { Open3.capture2("git", *command, chdir: Catalog::ROOT, err: File::NULL) }
+# The commit a revision names, fetched from origin when the checkout does
+# not hold it; nil when there is none to be had.
+commit = lambda do |revision|
+  next if revision.empty? || revision.match?(/\A0+\z/) || revision.start_with?("-")
+
+  held = ->(name) { git.("rev-parse", "--verify", "--quiet", "#{name}^{commit}").then { |sha, found| sha.strip if found.success? } }
+  held.(revision) || (git.("fetch", "--quiet", "--no-tags", "--depth=1", "origin", revision).last.success? && held.("FETCH_HEAD"))
+end
+
+full = lambda do |why|
+  parts = (1..PARTS).map { { "name" => "Part #{_1} of #{PARTS}", "prove" => "--all --slice #{_1}/#{PARTS}" } }
+  [ "full", why, parts + [ { "name" => "Whole catalog", "whole" => true } ] ]
+end
+proof, why, jobs =
+  if all then full.("every item was asked for")
+  elsif (base = commit.(since)).nil? then full.("there is no commit to read the change against (#{since.empty? ? "none was named" : since})")
+  else
+    items, shared, ground = Catalog.changed(since: base)
+    change = ground.any? ? GroundReach.reach(GroundReach.at(base, ground), GroundReach.now) : { why: {}, every: [] }
+    proving = Catalog.affected(items) | change[:why].keys
+    if shared.any? then full.("every item stands on what changed since #{base[0, 8]}: #{list.(shared)}")
+    elsif change[:every].any? then full.("the host's copies of Poetry's files changed in what every item stands on (#{change[:every].first})")
+    elsif proving.size > Catalog.names.size / PARTS
+      full.("what changed since #{base[0, 8]} reaches #{plural.(proving.size, "item")}, more than one part of the full proof holds")
+    elsif proving.empty? then [ "none", "nothing changed since #{base[0, 8]} that an item is proven against", [] ]
+    else
+      [ "changed", "#{plural.(proving.size, "item")} to prove, changed since #{base[0, 8]} or built on one that did: #{list.(proving)}",
+        [ { "name" => "Changed items", "prove" => "--changed --since #{base} --install", "since" => base } ] ]
+    end
+  end
+
+puts "#{proof == "none" ? "no job" : proof == "full" ? "the full proof in #{plural.(jobs.size, "job")}" : "one job"}: #{why}"
+jobs.each { puts "  #{_1["name"].ljust(16)}#{_1["whole"] ? "script/build_registry, then script/check_registry --install" : "script/prove #{_1["prove"]}"}" }
+if (output = ENV["GITHUB_OUTPUT"])
+  File.write(output, "proof=#{proof}\nmatrix=#{JSON.generate("include" => jobs)}\n", mode: "a")
+end
