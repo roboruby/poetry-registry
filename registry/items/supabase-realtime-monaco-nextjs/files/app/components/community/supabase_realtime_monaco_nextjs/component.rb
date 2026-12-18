@@ -2,93 +2,91 @@
 
 module Community
   module SupabaseRealtimeMonacoNextjs
-    # A collaborative code editor: everyone on the same channel edits one
-    # document and sees each other's carets and selections in that person's
-    # colour, live over Supabase Realtime. The server renders the document
-    # the host has (value:) with its line numbers; the browser edits it in a
-    # monospaced textarea and syncs it.
+    # A collaborative code editor: everyone holding a grant for one record's
+    # document edits it at once and sees each other's carets and selections,
+    # each in that person's colour. The server renders the document's text
+    # with its line numbers; the browser mounts the original's editor over
+    # it as a client island (supabase-realtime-monaco-react), with syntax
+    # highlighting, and syncs every keystroke through yrby, which saves each
+    # update in the host's database before it is acknowledged.
     #
-    # The original mounts Monaco and binds it to a Yjs document through
-    # y-supabase. This port ships neither: the browser speaks Realtime's
-    # websocket directly (the Phoenix protocol, as the realtime cursor port
-    # does) and broadcasts the whole document after each edit, the newest
-    # edit winning (a Lamport clock), with carets and selections as presence
-    # (awareness). Without url: and publishable_key: it opens no connection
-    # and is a plain local editor. Persistence is the host's: with save_url:
-    # the editor is a form and each pause in typing PATCHes the text there.
+    # record: and field: name the document (the record's model declares
+    # it with has_collaborative_document). Without them, or in a host
+    # without yrby, it is a plain local editor of value: and opens no
+    # connection.
     #
     # Adapted from Supabase UI's realtime-monaco-nextjs (Apache-2.0,
-    # Copyright Supabase), https://github.com/supabase/supabase.
+    # Copyright 2024 Supabase), https://github.com/supabase/supabase. The
+    # original syncs over Supabase Realtime; the port syncs through yrby.
     #
-    # @example A shared snippet
-    #   <%= supabase_realtime_monaco_nextjs(channel: "snippet-#{@snippet.id}", value: @snippet.body,
-    #         language: "ruby", save_url: snippet_path(@snippet),
-    #         url: ENV["SUPABASE_URL"], publishable_key: ENV["SUPABASE_PUBLISHABLE_KEY"]) %>
+    # @example A shared snippet, on a page where the user may edit it
+    #   <%= supabase_realtime_monaco_nextjs(record: @snippet, field: :body, language: "sql",
+    #         user: { name: current_user.name }, expires_in: 10.minutes, refresh: grant_snippet_path(@snippet)) %>
     class Component < Poetry::Core::Component
       helper :supabase_realtime_monaco_nextjs
 
-      THEMES = %i[auto dark].freeze
+      THEMES = %i[auto light dark].freeze
       LENGTH = /\A\d+(\.\d+)?(px|rem|em|vh|svh|dvh|%)\z/
+      # The island's module, from the item this one builds on.
+      ISLAND = "community/islands/supabase_realtime_monaco_react"
+      # The document's Y.Text, named as the original names it.
+      TEXT = "monaco"
 
       AGENT_RULES = [
-        "value: is the document the host has stored; save_url: is the host route that receives it (PATCH, param named by name:).",
-        "channel: names the Realtime channel everyone editing the document joins.",
-        "url: and publishable_key: are the Supabase project URL and its publishable (anon) key; without both no connection opens."
+        "record: and field: grant write access to the record's document: render it only on pages where the user may edit the record.",
+        "Seed a new document from Ruby (record.collaborative_document(:body).edit { |doc| doc.get_text(\"monaco\").push(text) }), " \
+        "never from the browser: two clients seeding one empty document double its text.",
+        "Without record: and field:, or without yrby in the host, it is a local editor of value:; name: makes it a form field."
       ].freeze
 
-      use_stimulus do
-        on :root do
-          controller :"community--supabase-realtime-monaco-nextjs" do
-            register
-            value :channel
-            value :url, if: -> { url.present? }
-            value :publishable_key, if: -> { publishable_key.present? }
-            value :awareness
-          end
-        end
-        on :input do
-          controller :"community--supabase-realtime-monaco-nextjs" do
-            target :input
-            action :edited, on: :input
-            action :keydown, on: :keydown
-            action :scrolled, on: :scroll
-          end
-        end
-        on :numbers do
-          controller(:"community--supabase-realtime-monaco-nextjs") { target :numbers }
-        end
-        on :layer do
-          controller(:"community--supabase-realtime-monaco-nextjs") { target :layer }
-        end
-        on :template do
-          controller(:"community--supabase-realtime-monaco-nextjs") { target :template }
-        end
-      end
-
-      option :channel, :string, required: true, doc: "The Realtime channel everyone editing this document joins."
-      option :value, :string, default: "", doc: "The document as the host has it, rendered on the server."
-      option :language, :string, default: "javascript", doc: "The document's language, set as data-language on the root."
+      option :record, ActiveModel::Type::Value.new, doc: "The record whose document this is; its model declares has_collaborative_document."
+      option :field, :string, doc: "The record's collaborative document, as has_collaborative_document names it (:body)."
+      option :expires_in, ActiveModel::Type::Value.new, doc: "How long the grant lasts (10.minutes); yrby's default is a month."
+      option :refresh, :string, doc: "A same-origin URL answering { grant: } for this document, fetched when a grant is rejected."
+      option :user, ActiveModel::Type::Value.new, default: {}.freeze,
+                                                  doc: "This person's caret: { name:, color: }, the colour as hsl(h, s%, l%); random when blank."
+      option :value, :string, default: "", doc: "The text of a local editor, with no document."
+      option :language, :string, default: "plaintext", doc: "The editor's language id (plaintext, sql, ruby, javascript, ...)."
       option :height, ActiveModel::Type::Value.new, default: 550, doc: "The editor's height: pixels as a number, or a CSS length."
-      option :theme, :symbol, default: :auto, doc: "auto follows the page's scheme; dark keeps the editor dark on a light page."
-      option :awareness, :boolean, default: true, doc: "Shares your caret and selection and shows everyone else's."
-      option :save_url, :string, doc: "The host route the text is PATCHed to after each pause in typing; makes the editor a form."
-      option :name, :string, default: "content", doc: "The parameter the text is sent as, with save_url:."
-      option :url, :string, doc: "The Supabase project URL, https://<project>.supabase.co."
-      option :publishable_key, :string, doc: "The project's publishable (anon) key."
+      option :theme, :symbol, default: :auto, doc: "auto follows the page's scheme; light and dark keep the editor so."
+      option :name, :string, doc: "A form field name: the editor writes its text to a hidden input of that name."
+      option :label, :string, doc: "The editor's accessible name; \"Code editor\" when blank."
 
       validates :theme, inclusion: { in: THEMES }
 
-      part "supabase-realtime-monaco-nextjs", "The root; the controller rides here | states: data-language"
-      part "supabase-realtime-monaco-nextjs-body", "The gutter and the editing surface"
-      part "supabase-realtime-monaco-nextjs-gutter", "The line numbers"
-      part "supabase-realtime-monaco-nextjs-input", "The textarea that holds the document"
-      part "supabase-realtime-monaco-nextjs-layer", "The aria-hidden layer the remote carets and selections draw in"
-      part "supabase-realtime-monaco-nextjs-caret", "One remote caret | states: data-client-id"
-      part "supabase-realtime-monaco-nextjs-selection", "One line of a remote selection"
+      part "supabase-realtime-monaco-nextjs", "The root, at the given height | states: data-language, data-collaborative"
+      part "supabase-realtime-monaco-nextjs-shell", "The server's text with its line numbers, until the editor is up"
+      part "supabase-realtime-monaco-nextjs-gutter", "The shell's line numbers"
+      part "supabase-realtime-monaco-nextjs-code", "The shell's text"
 
       private
 
-      def root_attributes = super("data-language" => language, "style" => "height: #{height_css}")
+      def root_attributes
+        super("data-language" => language, "data-collaborative" => (document ? "" : nil), "style" => "height: #{height_css}")
+      end
+
+      # The record's document, when a record and field are given and the
+      # host has yrby; nil otherwise, and then nothing of yrby is touched.
+      def document
+        return @document if defined?(@document)
+
+        @document = (record.collaborative_document(field) if field.present? && record.respond_to?(:collaborative_document))
+      end
+
+      # The text the server has: the document's, rebuilt from its rows, or value:.
+      def text
+        @text ||= document ? document.y_doc.read_text(TEXT).to_s : value.to_s
+      end
+
+      def island_props
+        {
+          value: text, language:, theme: theme.to_s, label: editor_label,
+          user: user.to_h.slice(:name, :color, "name", "color").presence,
+          document: (document && { grant: document.grant(expires_in:), name: field.to_s, channel: document.channel, refresh: }.compact)
+        }.compact
+      end
+
+      def editor_label = label.presence || t("community.supabase_realtime_monaco_nextjs.label", default: "Code editor")
 
       def height_css
         return "#{height.to_i}px" if height.is_a?(Numeric) || height.to_s.match?(/\A\d+\z/)
@@ -96,16 +94,9 @@ module Community
         height.to_s.match?(LENGTH) ? height.to_s : "550px"
       end
 
-      def frame_class = class_names(css(:frame), "dark" => theme == :dark)
+      def shell_class = class_names(css(:shell), "dark" => theme == :dark)
 
-      def line_numbers = (1..[ value.to_s.count("\n") + 1, 1 ].max).to_a.join("\n")
-
-      def input_attributes
-        element_attributes(:input, {
-          "name" => (name if save_url.present?), "aria-label" => t("community.supabase_realtime_monaco_nextjs.label", default: "Code editor"),
-          "spellcheck" => "false", "autocapitalize" => "off", "autocomplete" => "off", "wrap" => "off"
-        }.compact)
-      end
+      def line_numbers = (1..[ text.count("\n") + 1, 1 ].max).to_a.join("\n")
     end
   end
 end

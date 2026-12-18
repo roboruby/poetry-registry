@@ -11,8 +11,8 @@ module Community
       EDGES = [ { id: "a-b", source: "a", target: "b" }, { id: "b-c", source: "b", target: "c", animated: true } ].freeze
 
       def default = render_component(nodes: NODES, edges: EDGES)
-      def syncing = render_component(nodes: NODES, edges: EDGES, status: :syncing)
-      def error = render_component(nodes: NODES, edges: EDGES, status: :error, error_message: "Channel join timed out")
+
+      def short = render_component(nodes: NODES, edges: EDGES, height: 240)
     end
   end
 end

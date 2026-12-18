@@ -6,22 +6,48 @@ traits:
   - animated
   - gradient
   - glass
-docs: >-
+docs: |-
   Pass the reading as options: location:, condition:, temperature:, temp_max:,
-  temp_min:, forecast: (up to five { label:, condition:, temp_max:, temp_min:
-  } hashes), unit: (:fahrenheit or :celsius) and the time as time_bucket:,
-  local_time_of_day: or updated_at:. Includes a Stimulus controller at
+  temp_min:, forecast: (up to five { label:, condition:, temp_max:, temp_min: }
+  hashes), unit: (:fahrenheit or :celsius) and the time as time_bucket:,
+  local_time_of_day: or updated_at:. The scene also takes wind_speed:,
+  precipitation_level: (:light, :moderate or :heavy), visibility: and quality:
+  (:auto, :low, :medium or :high).
+
+  The sky is a poetry_island (it needs the poetry-island gem) running the
+  original's own WebGL2 scene: the module
+  app/javascript/community/islands/tool_ui_weather_widget.js and beside it the
+  original's runtime, tool_ui_weather_widget_runtime.js (MIT, Copyright (c)
+  2026 AgentbaseAI Inc., its notice in its header). The island's props are
+  conditionCode, windSpeed, precipitationLevel, visibility, time ({ timeBucket }
+  or { localTimeOfDay }), updatedAt and effects ({ quality }). poetry:add pins
+  app/javascript/community as community/*, and the island needs no other pin:
+  it loads React 19.3.1 and React DOM 19.3.1 (MIT, Copyright (c) Meta
+  Platforms, Inc. and affiliates) from esm.sh at pinned URLs, and only when the
+  scene will run. The island's shell is a still sky drawn in CSS, which stays
+  under reduced motion (the visitor's setting, or data-motion="reduce" on
+  <html>), without WebGL2 or JavaScript, and when esm.sh cannot be reached. The
+  scene gives its WebGL context back when the island unmounts. effects: false
+  renders no island and no drawn sky, only the plain gradient.
+
+  Content Security Policy: script-src https://esm.sh, unless the importmap
+  carries a nonce (javascript_importmap_tags with a nonce generator), whose
+  modules' imports inherit it; img-src data: for the scene's texture. Each page
+  modulepreloads what the community pin serves, 110 KB of runtime with it: to
+  load it only with the card, add preload: false to that pin_all_from line.
+
+  Includes a Stimulus controller at
   app/javascript/controllers/community/tool_ui_weather_widget_controller.js
-  for the strip's pointer glow and its glass, which refracts the sky behind
-  it as the original's does (an SVG displacement filter in its
-  backdrop-filter, the colour channels split at the edges; a browser that
-  will not take the filter keeps a plain blur); poetry:add adds it to
-  config/controllers_manifest.json. effects: false drops the drawn sky for the
-  plain gradient.
+  for the strip's pointer glow and its glass, which refracts the sky behind it
+  as the original's does (an SVG displacement filter in its backdrop-filter,
+  the colour channels split at the edges; a browser that will not take the
+  filter keeps a plain blur); poetry:add adds it to
+  config/controllers_manifest.json.
 css: |
   /* Adapted from tool-ui's weather-widget (MIT, Copyright (c) 2026 AgentbaseAI
      Inc.), https://github.com/assistant-ui/assistant-ui. The sky colours are
-     the weather's own, not the theme's: a pale sky by day, near black by night. */
+     the weather's own, not the theme's: a pale sky by day, near black by night.
+     The sky below is the still one, the island's shell under the WebGL2 scene. */
   .community-tool-ui-weather-widget-card { container: weather / size; aspect-ratio: 4 / 3; font-feature-settings: "tnum" 1, "case" 1; }
   .community-tool-ui-weather-widget-card[data-scene="light"] { background: linear-gradient(to bottom, oklch(97.7% 0.013 236.62), oklch(95.1% 0.026 236.82 / 0.7), #fff); }
   .community-tool-ui-weather-widget-card[data-scene="dark"] { background: linear-gradient(to bottom, oklch(14.1% 0.005 285.82), oklch(21% 0.006 285.89 / 0.7), oklch(14.1% 0.005 285.82)); }

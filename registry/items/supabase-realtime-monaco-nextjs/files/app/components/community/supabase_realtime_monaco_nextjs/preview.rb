@@ -3,11 +3,11 @@
 module Community
   module SupabaseRealtimeMonacoNextjs
     class Preview < Poetry::Core::Preview::Base
-      SAMPLE = "function greet(name) {\n  return `Hello, ${name}!`\n}\n\nconsole.log(greet(\"Supabase\"))\n"
+      SAMPLE = "def greet(name)\n  \"Hello, \#{name}!\"\nend\n\nputs greet(\"Supabase\")\n"
 
-      def default = render_component(channel: "preview-doc", value: SAMPLE, height: 320)
+      def default = render_component(value: SAMPLE, language: "ruby", height: 320)
 
-      def dark = render_component(channel: "preview-doc", value: SAMPLE, height: 320, theme: :dark)
+      def dark = render_component(value: SAMPLE, language: "ruby", height: 320, theme: :dark)
     end
   end
 end

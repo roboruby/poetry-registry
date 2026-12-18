@@ -5,7 +5,11 @@
 // focuses it, Cancel or Escape swaps back and returns focus to Edit; a
 // feedback thumb shows pressed at once while its form posts. A Turbo morph
 // puts the server's markup back, so the open edits are re-applied after one.
-// The jump-to-latest button is poetry_message_scroller's own.
+// With dictation, Poetry's dictation controller listens and presses the
+// microphone (aria-pressed); this one gives the microphone's tooltip the
+// original's words for each state and keeps a press on it from taking
+// focus out of the field. The jump-to-latest button is
+// poetry_message_scroller's own.
 //
 // Adapted from assistant-ui's thread (MIT, Copyright (c) 2026 AgentbaseAI
 // Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -24,10 +28,33 @@ export default class extends Controller {
       })
     }
     this.element.addEventListener("turbo:morph-element", this.onMorph)
+    // Every write of the microphone's pressed state (a press, the end, a
+    // morph put back) brings its tooltip along.
+    this.dictateObserver = new MutationObserver((records) => records.forEach((record) => this.#dictateTooltip(record.target)))
+    this.dictateObserver.observe(this.element, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] })
   }
 
   disconnect() {
     this.element.removeEventListener("turbo:morph-element", this.onMorph)
+    this.dictateObserver.disconnect()
+  }
+
+  // The microphone's pointerdown: the press leaves focus in the field.
+  holdFocus(event) {
+    event.preventDefault()
+  }
+
+  // The microphone's tooltip for its state, as the original's: "Voice
+  // input" at rest, "Stop dictation" while it listens. Its name stays as
+  // it is, and aria-pressed says it listens. Written only when it differs.
+  #dictateTooltip(button) {
+    if (!button.dataset?.dictateTooltips) return
+
+    const tooltips = JSON.parse(button.dataset.dictateTooltips)
+    const tooltip = button.getAttribute("aria-pressed") === "true" ? tooltips.stop : tooltips.start
+    const bubble = document.getElementById(button.id.replace(/-trigger$/, "-content"))
+    const text = bubble && Array.from(bubble.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim() !== "")
+    if (text && text.data.trim() !== tooltip) text.data = tooltip
   }
 
   send(event) {

@@ -62,6 +62,11 @@ end
 # code are highlighted; an item that needs it names it in its own
 # dependencies.
 gem "rouge"
+# Rails as a Yjs server over Action Cable: the collaborative islands' probes
+# (supabase-realtime-monaco-nextjs, supabase-realtime-flow-nextjs) edit one
+# document from two browsers here. Pinned exactly, as those ports document.
+gem "yrby", "0.10.0"
+gem "yrby-rails", "0.9.0"
 
 group :development, :test do
   # poetry:check parses ERB with herb

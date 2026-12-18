@@ -6,11 +6,13 @@
   "registryDependencies": [
     "icon"
   ],
-  "dependencies": [],
+  "dependencies": [
+    "poetry-island"
+  ],
   "meta": {
     "community": true,
-    "version": "c3a19499e44c",
-    "javascript": "stimulus",
+    "version": "a8f112c528b4",
+    "javascript": "island",
     "source": {
       "registry": "@tool-ui",
       "item": "weather-widget",
@@ -30,7 +32,7 @@
       "width": 1344,
       "height": 2208
     },
-    "demo": "<% forecast = [\n  { label: \"Today\", condition: \"partly-cloudy\", temp_max: 68, temp_min: 54 },\n  { label: \"Mon\", condition: \"clear\", temp_max: 71, temp_min: 55 },\n  { label: \"Tue\", condition: \"cloudy\", temp_max: 66, temp_min: 53 },\n  { label: \"Wed\", condition: \"rain\", temp_max: 61, temp_min: 50 },\n  { label: \"Thu\", condition: \"drizzle\", temp_max: 63, temp_min: 51 }\n] %>\n<div class=\"grid w-full min-w-0 max-w-md gap-6\">\n  <%= tool_ui_weather_widget(location: \"San Francisco\", condition: \"partly-cloudy\", temperature: 64, temp_max: 68, temp_min: 54,\n        local_time_of_day: 0.5, forecast:) %>\n  <%= tool_ui_weather_widget(location: \"Seattle\", condition: \"rain\", temperature: 48, temp_max: 52, temp_min: 44, time_bucket: 0,\n        forecast: [{ label: \"Today\", condition: \"rain\", temp_max: 52, temp_min: 44 }, { label: \"Mon\", condition: \"heavy-rain\", temp_max: 50, temp_min: 43 },\n                   { label: \"Tue\", condition: \"overcast\", temp_max: 53, temp_min: 45 }, { label: \"Wed\", condition: \"drizzle\", temp_max: 54, temp_min: 46 },\n                   { label: \"Thu\", condition: \"cloudy\", temp_max: 56, temp_min: 47 }]) %>\n  <%= tool_ui_weather_widget(location: \"Zermatt\", condition: \"snow\", temperature: -3.4, temp_max: -1, temp_min: -8, unit: :celsius,\n        local_time_of_day: 0.75,\n        forecast: [{ label: \"Today\", condition: \"snow\", temp_max: -1, temp_min: -8 }, { label: \"Mon\", condition: \"sleet\", temp_max: 1, temp_min: -5 },\n                   { label: \"Tue\", condition: \"clear\", temp_max: 2, temp_min: -6 }, { label: \"Wed\", condition: \"windy\", temp_max: 0, temp_min: -7 },\n                   { label: \"Thu\", condition: \"fog\", temp_max: -2, temp_min: -9 }]) %>\n</div>",
+    "demo": "<% forecast = [\n  { label: \"Today\", condition: \"partly-cloudy\", temp_max: 68, temp_min: 54 },\n  { label: \"Mon\", condition: \"clear\", temp_max: 71, temp_min: 55 },\n  { label: \"Tue\", condition: \"cloudy\", temp_max: 66, temp_min: 53 },\n  { label: \"Wed\", condition: \"rain\", temp_max: 61, temp_min: 50 },\n  { label: \"Thu\", condition: \"drizzle\", temp_max: 63, temp_min: 51 }\n] %>\n<div class=\"grid w-full min-w-0 max-w-md gap-6\">\n  <%= tool_ui_weather_widget(location: \"San Francisco\", condition: \"partly-cloudy\", temperature: 64, temp_max: 68, temp_min: 54,\n        local_time_of_day: 0.5, wind_speed: 8, forecast:) %>\n  <%= tool_ui_weather_widget(location: \"Seattle\", condition: \"rain\", temperature: 48, temp_max: 52, temp_min: 44, time_bucket: 0,\n        wind_speed: 14, precipitation_level: :moderate,\n        forecast: [{ label: \"Today\", condition: \"rain\", temp_max: 52, temp_min: 44 }, { label: \"Mon\", condition: \"heavy-rain\", temp_max: 50, temp_min: 43 },\n                   { label: \"Tue\", condition: \"overcast\", temp_max: 53, temp_min: 45 }, { label: \"Wed\", condition: \"drizzle\", temp_max: 54, temp_min: 46 },\n                   { label: \"Thu\", condition: \"cloudy\", temp_max: 56, temp_min: 47 }]) %>\n  <%= tool_ui_weather_widget(location: \"Zermatt\", condition: \"snow\", temperature: -3.4, temp_max: -1, temp_min: -8, unit: :celsius,\n        local_time_of_day: 0.75,\n        forecast: [{ label: \"Today\", condition: \"snow\", temp_max: -1, temp_min: -8 }, { label: \"Mon\", condition: \"sleet\", temp_max: 1, temp_min: -5 },\n                   { label: \"Tue\", condition: \"clear\", temp_max: 2, temp_min: -6 }, { label: \"Wed\", condition: \"windy\", temp_max: 0, temp_min: -7 },\n                   { label: \"Thu\", condition: \"fog\", temp_max: -2, temp_min: -9 }]) %>\n</div>",
     "component": {
       "helper": "tool_ui_weather_widget",
       "options": [
@@ -59,7 +61,7 @@
           "name": "effects",
           "type": "boolean",
           "default": true,
-          "description": "Draws the sky, clouds, rain and snow behind the readings."
+          "description": "Draws the sky, clouds, rain and snow behind the readings; false leaves the plain gradient and loads no scene."
         },
         {
           "name": "forecast",
@@ -77,6 +79,29 @@
           "type": "string",
           "required": true,
           "description": "The place's name."
+        },
+        {
+          "name": "precipitation_level",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "light",
+            "moderate",
+            "heavy"
+          ],
+          "description": "How hard the scene's rain falls: light, moderate or heavy; none, or not given, keeps the condition's own."
+        },
+        {
+          "name": "quality",
+          "type": "symbol",
+          "variants": [
+            "auto",
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "auto",
+          "description": "The scene's resolution: low, medium, high, or auto for the device's."
         },
         {
           "name": "temp_max",
@@ -115,6 +140,16 @@
           "name": "updated_at",
           "type": null,
           "description": "When the reading was taken, a Time or ISO 8601 string; its UTC hour sets the time of day when neither of the above is given."
+        },
+        {
+          "name": "visibility",
+          "type": "float",
+          "description": "How far one can see, which hazes the scene (10 and over is clear, under 5 hazy)."
+        },
+        {
+          "name": "wind_speed",
+          "type": "float",
+          "description": "The wind speed, which speeds the scene's clouds and slants its rain and snow (10 is a breeze, 25 and over strong)."
         }
       ],
       "styles": [],
@@ -144,9 +179,17 @@
       "target": "app/components/community/tool_ui_weather_widget/style.rb"
     },
     {
+      "path": "app/javascript/community/islands/tool_ui_weather_widget.js",
+      "target": "app/javascript/community/islands/tool_ui_weather_widget.js"
+    },
+    {
+      "path": "app/javascript/community/islands/tool_ui_weather_widget_runtime.js",
+      "target": "app/javascript/community/islands/tool_ui_weather_widget_runtime.js"
+    },
+    {
       "path": "app/javascript/controllers/community/tool_ui_weather_widget_controller.js",
       "target": "app/javascript/controllers/community/tool_ui_weather_widget_controller.js"
     }
   ],
-  "docs": "Pass the reading as options: location:, condition:, temperature:, temp_max:, temp_min:, forecast: (up to five { label:, condition:, temp_max:, temp_min: } hashes), unit: (:fahrenheit or :celsius) and the time as time_bucket:, local_time_of_day: or updated_at:. Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_weather_widget_controller.js for the strip's pointer glow and its glass, which refracts the sky behind it as the original's does (an SVG displacement filter in its backdrop-filter, the colour channels split at the edges; a browser that will not take the filter keeps a plain blur); poetry:add adds it to config/controllers_manifest.json. effects: false drops the drawn sky for the plain gradient."
+  "docs": "Pass the reading as options: location:, condition:, temperature:, temp_max:,\ntemp_min:, forecast: (up to five { label:, condition:, temp_max:, temp_min: }\nhashes), unit: (:fahrenheit or :celsius) and the time as time_bucket:,\nlocal_time_of_day: or updated_at:. The scene also takes wind_speed:,\nprecipitation_level: (:light, :moderate or :heavy), visibility: and quality:\n(:auto, :low, :medium or :high).\n\nThe sky is a poetry_island (it needs the poetry-island gem) running the\noriginal's own WebGL2 scene: the module\napp/javascript/community/islands/tool_ui_weather_widget.js and beside it the\noriginal's runtime, tool_ui_weather_widget_runtime.js (MIT, Copyright (c)\n2026 AgentbaseAI Inc., its notice in its header). The island's props are\nconditionCode, windSpeed, precipitationLevel, visibility, time ({ timeBucket }\nor { localTimeOfDay }), updatedAt and effects ({ quality }). poetry:add pins\napp/javascript/community as community/*, and the island needs no other pin:\nit loads React 19.3.1 and React DOM 19.3.1 (MIT, Copyright (c) Meta\nPlatforms, Inc. and affiliates) from esm.sh at pinned URLs, and only when the\nscene will run. The island's shell is a still sky drawn in CSS, which stays\nunder reduced motion (the visitor's setting, or data-motion=\"reduce\" on\n<html>), without WebGL2 or JavaScript, and when esm.sh cannot be reached. The\nscene gives its WebGL context back when the island unmounts. effects: false\nrenders no island and no drawn sky, only the plain gradient.\n\nContent Security Policy: script-src https://esm.sh, unless the importmap\ncarries a nonce (javascript_importmap_tags with a nonce generator), whose\nmodules' imports inherit it; img-src data: for the scene's texture. Each page\nmodulepreloads what the community pin serves, 110 KB of runtime with it: to\nload it only with the card, add preload: false to that pin_all_from line.\n\nIncludes a Stimulus controller at\napp/javascript/controllers/community/tool_ui_weather_widget_controller.js\nfor the strip's pointer glow and its glass, which refracts the sky behind it\nas the original's does (an SVG displacement filter in its backdrop-filter,\nthe colour channels split at the edges; a browser that will not take the\nfilter keeps a plain blur); poetry:add adds it to\nconfig/controllers_manifest.json."
 }

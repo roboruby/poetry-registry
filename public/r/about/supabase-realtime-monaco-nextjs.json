@@ -2,13 +2,17 @@
   "name": "supabase-realtime-monaco-nextjs",
   "type": "registry:component",
   "title": "Realtime Monaco",
-  "description": "A collaborative code editor where everyone on a channel edits one document and sees each other's carets and selections, live over Supabase Realtime.",
-  "registryDependencies": [],
-  "dependencies": [],
+  "description": "A collaborative code editor where everyone editing one document types at once and sees each other's carets and selections, live through yrby.",
+  "registryDependencies": [
+    "supabase-realtime-monaco-react"
+  ],
+  "dependencies": [
+    "poetry-island"
+  ],
   "meta": {
     "community": true,
-    "version": "83c4b14844c7",
-    "javascript": "stimulus",
+    "version": "a248906249a6",
+    "javascript": "island",
     "source": {
       "registry": "@supabase",
       "item": "realtime-monaco-nextjs",
@@ -21,23 +25,21 @@
     "screenshot": {
       "path": "screenshots/supabase-realtime-monaco-nextjs.webp",
       "width": 1344,
-      "height": 1208
+      "height": 800
     },
-    "demo": "<% snippet = [\"import { createClient } from \\\"@supabase/supabase-js\\\"\", \"\", \"const supabase = createClient(url, key)\", \"\", \"export async function loadTodos() {\", \"  const { data, error } = await supabase\", \"    .from(\\\"todos\\\")\", \"    .select(\\\"id, title, done\\\")\", \"    .order(\\\"inserted_at\\\")\", \"  if (error) throw error\", \"  return data\", \"}\", \"\"].join(\"\\n\") %>\n<%# A still: no project URL or key, so no connection opens. %>\n<div class=\"flex w-full min-w-0 flex-col gap-6 p-4\">\n  <%= supabase_realtime_monaco_nextjs(channel: \"demo-todos\", value: snippet, height: 320) %>\n  <%= supabase_realtime_monaco_nextjs(channel: \"demo-schema\", language: \"sql\", theme: :dark, height: 180,\n        value: \"create table todos (\\n  id bigint generated always as identity primary key,\\n  title text not null,\\n  done boolean default false\\n);\\n\") %>\n</div>",
+    "demo": "<% snippet = [\"create table todos (\", \"  id bigint generated always as identity primary key,\", \"  title text not null,\", \"  done boolean not null default false,\", \"  inserted_at timestamptz not null default now()\", \");\", \"\", \"select id, title, done\", \"from todos\", \"order by inserted_at;\", \"\"].join(\"\\n\") %>\n<%# A local editor: with record: and field: the same editor is one document, shared live. %>\n<div class=\"flex w-full min-w-0 flex-col gap-6 p-4\">\n  <%= supabase_realtime_monaco_nextjs(value: snippet, language: \"sql\", height: 320, name: \"snippet\", label: \"Todos schema\", class: \"rounded-md border\") %>\n</div>",
     "component": {
       "helper": "supabase_realtime_monaco_nextjs",
       "options": [
         {
-          "name": "awareness",
-          "type": "boolean",
-          "default": true,
-          "description": "Shares your caret and selection and shows everyone else's."
+          "name": "expires_in",
+          "type": null,
+          "description": "How long the grant lasts (10.minutes); yrby's default is a month."
         },
         {
-          "name": "channel",
+          "name": "field",
           "type": "string",
-          "required": true,
-          "description": "The Realtime channel everyone editing this document joins."
+          "description": "The record's collaborative document, as has_collaborative_document names it (:body)."
         },
         {
           "name": "height",
@@ -46,55 +48,61 @@
           "description": "The editor's height: pixels as a number, or a CSS length."
         },
         {
+          "name": "label",
+          "type": "string",
+          "description": "The editor's accessible name; \"Code editor\" when blank."
+        },
+        {
           "name": "language",
           "type": "string",
-          "default": "javascript",
-          "description": "The document's language, set as data-language on the root."
+          "default": "plaintext",
+          "description": "The editor's language id (plaintext, sql, ruby, javascript, ...)."
         },
         {
           "name": "name",
           "type": "string",
-          "default": "content",
-          "description": "The parameter the text is sent as, with save_url:."
+          "description": "A form field name: the editor writes its text to a hidden input of that name."
         },
         {
-          "name": "publishable_key",
-          "type": "string",
-          "description": "The project's publishable (anon) key."
+          "name": "record",
+          "type": null,
+          "description": "The record whose document this is; its model declares has_collaborative_document."
         },
         {
-          "name": "save_url",
+          "name": "refresh",
           "type": "string",
-          "description": "The host route the text is PATCHed to after each pause in typing; makes the editor a form."
+          "description": "A same-origin URL answering { grant: } for this document, fetched when a grant is rejected."
         },
         {
           "name": "theme",
           "type": "symbol",
           "variants": [
             "auto",
+            "light",
             "dark"
           ],
           "default": "auto",
-          "description": "auto follows the page's scheme; dark keeps the editor dark on a light page."
+          "description": "auto follows the page's scheme; light and dark keep the editor so."
         },
         {
-          "name": "url",
-          "type": "string",
-          "description": "The Supabase project URL, https://<project>.supabase.co."
+          "name": "user",
+          "type": null,
+          "default": {},
+          "description": "This person's caret: { name:, color: }, the colour as hsl(h, s%, l%); random when blank."
         },
         {
           "name": "value",
           "type": "string",
           "default": "",
-          "description": "The document as the host has it, rendered on the server."
+          "description": "The text of a local editor, with no document."
         }
       ],
       "styles": [],
       "slots": [],
       "agent_rules": [
-        "value: is the document the host has stored; save_url: is the host route that receives it (PATCH, param named by name:).",
-        "channel: names the Realtime channel everyone editing the document joins.",
-        "url: and publishable_key: are the Supabase project URL and its publishable (anon) key; without both no connection opens."
+        "record: and field: grant write access to the record's document: render it only on pages where the user may edit the record.",
+        "Seed a new document from Ruby (record.collaborative_document(:body).edit { |doc| doc.get_text(\"monaco\").push(text) }), never from the browser: two clients seeding one empty document double its text.",
+        "Without record: and field:, or without yrby in the host, it is a local editor of value:; name: makes it a form field."
       ]
     }
   },
@@ -114,11 +122,7 @@
     {
       "path": "app/components/community/supabase_realtime_monaco_nextjs/style.rb",
       "target": "app/components/community/supabase_realtime_monaco_nextjs/style.rb"
-    },
-    {
-      "path": "app/javascript/controllers/community/supabase_realtime_monaco_nextjs_controller.js",
-      "target": "app/javascript/controllers/community/supabase_realtime_monaco_nextjs_controller.js"
     }
   ],
-  "docs": "supabase_realtime_monaco_nextjs(channel: \"doc-1\", value: @doc.body, language: \"ruby\", url: ENV[\"SUPABASE_URL\"], publishable_key: ENV[\"SUPABASE_PUBLISHABLE_KEY\"]). The server renders the document with its line numbers; the browser edits it in a monospaced textarea (Tab indents, Shift+Tab outdents, Escape then Tab leaves) and broadcasts the whole text after each edit, the newest edit winning. awareness: (true) shares carets and selections. Pass save_url: (a host route taking PATCH, the text under name:, default content) to persist, height: (550) and theme: (auto or dark). It ships no Supabase client and, without url: and publishable_key:, opens no connection. Includes a Stimulus controller at app/javascript/controllers/community/supabase_realtime_monaco_nextjs_controller.js."
+  "docs": "supabase_realtime_monaco_nextjs(record: @snippet, field: :body, language: \"sql\", user: { name: current_user.name }). The server renders the document's text with its line numbers; the browser mounts the original's editor (Monaco 0.55.1, from jsDelivr) over it as a client island, with syntax highlighting, and syncs every keystroke through yrby (yrby 0.10.0 and yrby-rails 0.9.0, pinned exactly; Rails is the Yjs server over Action Cable and saves every update in the host's database before acknowledging it). The record's model declares has_collaborative_document :body; the text is the document's Y.Text \"monaco\". record: and field: render a grant, and the grant is write access: render the editor only on pages where the user may edit the record. Pass expires_in: (10.minutes) and refresh: (a same-origin route that re-checks the user and renders { grant: record.collaborative_document(:body).grant(expires_in: 10.minutes) }), and set Y::DocumentChannel.authorize_document for a check on every subscription. Seed a new document from Ruby, once, never from the browser: record.collaborative_document(:body).edit { |doc| doc.get_text(\"monaco\").push(text) } (yrby's experimental API). Two clients seeding one empty document both insert, and its text doubles. user: ({ name:, color: hsl(h, s%, l%) }) is your caret; a random colour when blank, as the original. language: defaults to plaintext, which loads no grammar and no worker; sql, ruby and most others add a small grammar, javascript and typescript (the original's default) the editor's 1.1 MB language worker. Ruby has a fault at this version (0.55.1, and 0.58.0, the newest, ships the same grammar): while an end has no opener, as when the line holding class is commented out, that end shows uncoloured and every edit throws an uncaught error into the browser console. Editing, the other lines' colours and the sync are unaffected, and it stops once the code balances. height: (550) and theme: (auto follows the page's scheme, light, dark; the editor has one theme per page, so the last editor to set it sets it for all). Without record: and field:, or in a host without yrby, it is a local editor of value: and opens no connection; name: gives either a hidden input the editor writes its text to. The host pins: yrby's installer pins yrby-client, yjs and @rails/actioncable; the island needs @hotwired/turbo-rails for its Action Cable consumer and the community/* pin poetry:add writes, and nothing else. Content security policy: script-src https://cdn.jsdelivr.net, style-src https://cdn.jsdelivr.net 'unsafe-inline' (the editor sets inline styles), worker-src blob:, font-src data:, and connect-src 'self' for Action Cable. Adapted from Supabase's realtime-monaco, which syncs over Supabase Realtime; the port keeps its design and syncs through yrby."
 }

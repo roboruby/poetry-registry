@@ -2,26 +2,18 @@
 
 module Community
   module SupabaseRealtimeMonacoNextjs
-    # Style dictionary: a bordered editor frame on the theme's background, a
-    # muted line-number gutter, and a monospaced, unwrapped editing surface.
-    # The remote carets and selections share the surface's font, padding and
-    # line height, so a caret's place is its column in ch and its line in lh.
-    # Each wears its user's colour, a custom property the item's stylesheet
-    # reads.
+    # Style dictionary: the editor fills the root's height; until it is up
+    # the shell shows the server's text the way the editor lays it out, a
+    # line-number gutter beside unwrapped monospaced lines, scrolling
+    # together.
     class Style < Poetry::Core::Style
-      base "block w-full min-w-0"
+      base "block w-full min-w-0 overflow-hidden"
 
-      element :frame, "flex size-full min-h-0 flex-col overflow-hidden rounded-md border bg-background text-foreground"
-      element :body, "flex min-h-0 flex-1"
-      element :gutter, "w-12 shrink-0 select-none overflow-hidden py-3 pr-3 text-right font-mono text-sm leading-6 text-muted-foreground"
-      element :numbers, "whitespace-pre will-change-transform"
-      element :surface, "relative min-w-0 flex-1"
-      element :overlay, "pointer-events-none absolute inset-0 overflow-hidden px-2 py-3 font-mono text-sm leading-6"
-      element :layer, "relative will-change-transform"
-      element :input, "absolute inset-0 size-full resize-none overflow-auto whitespace-pre bg-transparent px-2 py-3 font-mono text-sm " \
-                      "leading-6 text-foreground caret-foreground outline-none [tab-size:4]"
-      element :caret, "absolute h-[1lh] w-0.5 -ml-px"
-      element :selection, "absolute h-[1lh] opacity-20"
+      element :island, "size-full"
+      element :shell, "absolute inset-0 flex overflow-auto bg-background font-mono text-xs/[18px] text-foreground outline-none " \
+                      "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      element :gutter, "sticky left-0 w-16 shrink-0 select-none whitespace-pre bg-background pr-6 text-right text-muted-foreground"
+      element :code, "m-0 min-w-0 flex-1 whitespace-pre pl-1 font-mono"
     end
   end
 end

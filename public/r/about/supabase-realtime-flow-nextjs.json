@@ -2,15 +2,17 @@
   "name": "supabase-realtime-flow-nextjs",
   "type": "registry:component",
   "title": "Realtime Flow",
-  "description": "A flow diagram editor on a dotted canvas, with draggable nodes, curved edges, zoom and fit controls, and live sharing over a Supabase Realtime channel.",
+  "description": "A flow diagram editor on a dotted canvas, with draggable nodes, curved edges, zoom and fit controls, and live sharing through yrby.",
   "registryDependencies": [
     "icon"
   ],
-  "dependencies": [],
+  "dependencies": [
+    "poetry-island"
+  ],
   "meta": {
     "community": true,
-    "version": "95c170ed4ad8",
-    "javascript": "stimulus",
+    "version": "a8ca262f9c96",
+    "javascript": "island",
     "source": {
       "registry": "@supabase",
       "item": "realtime-flow-nextjs",
@@ -23,27 +25,74 @@
     "screenshot": {
       "path": "screenshots/supabase-realtime-flow-nextjs.webp",
       "width": 1344,
-      "height": 1644
+      "height": 1196
     },
-    "demo": "<%\n  nodes = [\n    { id: \"opened\", type: \"input\", label: \"Pull request opened\", x: 150, y: 0 },\n    { id: \"tests\", label: \"Run tests\", x: 0, y: 110 },\n    { id: \"preview\", label: \"Preview deploy\", x: 300, y: 110 },\n    { id: \"review\", label: \"Code review\", x: 150, y: 220 },\n    { id: \"merge\", type: \"output\", label: \"Merge to main\", x: 150, y: 330 }\n  ]\n  edges = [\n    { id: \"opened-tests\", source: \"opened\", target: \"tests\" },\n    { id: \"opened-preview\", source: \"opened\", target: \"preview\", animated: true },\n    { id: \"tests-review\", source: \"tests\", target: \"review\" },\n    { id: \"preview-review\", source: \"preview\", target: \"review\" },\n    { id: \"review-merge\", source: \"review\", target: \"merge\", label: \"approved\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= supabase_realtime_flow_nextjs(nodes:, edges:, channel: \"release-flow\", label: \"Release flow\", class: \"rounded-lg border\") %>\n  <div class=\"grid w-full min-w-0 items-start gap-6 sm:grid-cols-2\">\n    <%= supabase_realtime_flow_nextjs(nodes:, edges:, height: 200, status: :syncing, label: \"Release flow, syncing\", class: \"rounded-lg border\") %>\n    <%= supabase_realtime_flow_nextjs(nodes:, edges:, height: 200, status: :error, error_message: \"Channel join timed out\", label: \"Release flow, sync failed\", class: \"rounded-lg border\") %>\n  </div>\n</div>",
+    "sources": [
+      {
+        "registry": "@supabase",
+        "item": "realtime-flow-nextjs",
+        "url": "https://supabase.com/ui/r/realtime-flow-nextjs.json",
+        "sha256": "771c2e0d2f5a16a0dcfa555ff7a11e95bf34c14d64595dae5175f11a9973caa0",
+        "repository": "https://github.com/supabase/supabase",
+        "license": "Apache-2.0",
+        "copyright": "Copyright 2024 Supabase"
+      },
+      {
+        "registry": "npm",
+        "item": "@xyflow/react",
+        "url": "https://registry.npmjs.org/@xyflow/react/12.12.1",
+        "sha256": "2956d32b7f3c8310ce9165e11a5c4252015861367a48bfb210dcfd871970acaa",
+        "repository": "https://github.com/xyflow/xyflow",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2019-2025 webkid GmbH"
+      },
+      {
+        "registry": "npm",
+        "item": "react",
+        "url": "https://registry.npmjs.org/react/19.3.1",
+        "sha256": "5fd882084852dac82f5a9b7af6ac5dd933f5d374794c00023631be250d7338b5",
+        "repository": "https://github.com/facebook/react",
+        "license": "MIT",
+        "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates."
+      },
+      {
+        "registry": "npm",
+        "item": "yrby-client",
+        "url": "https://registry.npmjs.org/yrby-client/0.7.1",
+        "sha256": "2f57350bca0b3d90b1f05117c01d0552fc75ecb66eaff41034b445f3ad017902",
+        "repository": "https://github.com/jpcamara/yrby",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 JP Camara"
+      },
+      {
+        "registry": "npm",
+        "item": "yjs",
+        "url": "https://registry.npmjs.org/yjs/13.6.31",
+        "sha256": "cb8c4d893ade2d344340e12b3f0ecfe9b802daec01f9db9619213e675a22287c",
+        "repository": "https://github.com/yjs/yjs",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2023 Kevin Jahns"
+      }
+    ],
+    "demo": "<%\n  nodes = [\n    { id: \"opened\", type: \"input\", label: \"Pull request opened\", x: 150, y: 0 },\n    { id: \"tests\", label: \"Run tests\", x: 0, y: 110 },\n    { id: \"preview\", label: \"Preview deploy\", x: 300, y: 110 },\n    { id: \"review\", label: \"Code review\", x: 150, y: 220 },\n    { id: \"merge\", type: \"output\", label: \"Merge to main\", x: 150, y: 330 }\n  ]\n  edges = [\n    { id: \"opened-tests\", source: \"opened\", target: \"tests\" },\n    { id: \"opened-preview\", source: \"opened\", target: \"preview\", animated: true },\n    { id: \"tests-review\", source: \"tests\", target: \"review\" },\n    { id: \"preview-review\", source: \"preview\", target: \"review\" },\n    { id: \"review-merge\", source: \"review\", target: \"merge\", label: \"approved\" }\n  ]\n%>\n<%# A local diagram: with record: and field: the same diagram is one document, shared live. %>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= supabase_realtime_flow_nextjs(nodes:, edges:, label: \"Release flow\", class: \"rounded-lg border\") %>\n</div>",
     "component": {
       "helper": "supabase_realtime_flow_nextjs",
       "options": [
         {
-          "name": "channel",
-          "type": "string",
-          "description": "The Realtime channel the diagram is shared on."
-        },
-        {
           "name": "edges",
           "type": null,
           "default": [],
-          "description": "The edges: { id:, source:, target: } hashes, with optional animated: and label:."
+          "description": "The edges: { id:, source:, target: } hashes, with optional animated: and label:. With a document, its first seed."
         },
         {
-          "name": "error_message",
+          "name": "expires_in",
+          "type": null,
+          "description": "How long the grant lasts (10.minutes); yrby's default is a month."
+        },
+        {
+          "name": "field",
           "type": "string",
-          "description": "The error overlay's text; \"Failed to sync flow\" when blank."
+          "description": "The record's collaborative document, as has_collaborative_document names it (:diagram)."
         },
         {
           "name": "height",
@@ -60,36 +109,25 @@
           "name": "nodes",
           "type": null,
           "default": [],
-          "description": "The nodes: { id:, label:, x:, y: } hashes, with optional type: (default, input or output) and width:."
+          "description": "The nodes: { id:, label:, x:, y: } hashes, with optional type: (default, input or output) and width:. With a document, its first seed."
         },
         {
-          "name": "publishable_key",
+          "name": "record",
+          "type": null,
+          "description": "The record whose document this is; its model declares has_collaborative_document."
+        },
+        {
+          "name": "refresh",
           "type": "string",
-          "description": "The project's publishable (anon) key, for Realtime."
-        },
-        {
-          "name": "status",
-          "type": "symbol",
-          "variants": [
-            "synced",
-            "syncing",
-            "error"
-          ],
-          "default": "synced",
-          "description": "synced shows the diagram; syncing and error show the overlay over an empty canvas."
-        },
-        {
-          "name": "url",
-          "type": "string",
-          "description": "The Supabase project URL, for Realtime."
+          "description": "A same-origin URL answering { grant: } for this document, fetched when a grant is rejected."
         }
       ],
       "styles": [],
       "slots": [],
       "agent_rules": [
         "nodes: are { id:, label:, x:, y: } hashes (type: input has no target handle, output no source handle); edges: are { id:, source:, target: } with optional animated: and label:.",
-        "Without url:, publishable_key: and channel: nothing connects; the diagram is still editable in the page.",
-        "status: :syncing shows the overlay until the channel joins; the diagram stays the server's until then."
+        "record: and field: grant write access to the record's document: render it only on pages where the user may edit the record.",
+        "Without record: and field:, or without yrby in the host, it is a local diagram; listen for community--supabase-realtime-flow-nextjs:change to save it."
       ]
     }
   },
@@ -111,9 +149,9 @@
       "target": "app/components/community/supabase_realtime_flow_nextjs/style.rb"
     },
     {
-      "path": "app/javascript/controllers/community/supabase_realtime_flow_nextjs_controller.js",
-      "target": "app/javascript/controllers/community/supabase_realtime_flow_nextjs_controller.js"
+      "path": "app/javascript/community/islands/supabase_realtime_flow_nextjs.js",
+      "target": "app/javascript/community/islands/supabase_realtime_flow_nextjs.js"
     }
   ],
-  "docs": "Pass nodes: ({ id:, label:, x:, y: }, type: input or output for a one-handle node) and edges: ({ id:, source:, target: }, animated: and label: optional); the server renders the finished diagram and the controller fits it to the canvas. Drag nodes, drag the pane to pan, use the wheel or the controls to zoom, drag from a handle to another node's handle to connect, and press Delete to remove the selected node or edge. Each finished change dispatches community--supabase-realtime-flow-nextjs:change with { nodes, edges } for the host to save. To share the diagram live, pass url:, publishable_key: and channel: (and status: :syncing to show the overlay until the channel joins); without them no connection opens. A connection that drops, or stops answering its heartbeat, is opened again after 1, 2, 5 and then every 10 seconds, as the original's client retries, and rejoins the channel, sending the diagram if it changed meanwhile. The controller is added to config/controllers_manifest.json by poetry:add. It ships no Supabase client and does not merge edits as the original does: peers exchange whole-diagram snapshots, the last writer winning."
+  "docs": "supabase_realtime_flow_nextjs(nodes:, edges:) renders the diagram on the server (nodes: { id:, label:, x:, y: }, type: input or output for a one-handle node; edges: { id:, source:, target: }, animated: and label: optional) and mounts the original's canvas over it as a client island: React Flow 12.12.1 with React 19.3.1 from esm.sh (pinned exactly: React Flow 13 dropped the change helpers the original's hook uses), its stylesheet from jsDelivr, 65 KB and 3 KB on the wire. Drag nodes, drag the pane to pan, pinch or wheel to zoom, shift-drag to select several, drag from a handle to another node's to connect, Backspace to delete the selection; the controls zoom, fit and lock. Each finished change dispatches community--supabase-realtime-flow-nextjs:change with { nodes, edges } in the flat shape, for a host that saves the diagram itself. record: @flow, field: :diagram (the model declares has_collaborative_document :diagram) shares it live through yrby (yrby 0.10.0 and yrby-rails 0.9.0, pinned exactly; Rails is the Yjs server over Action Cable and saves every update in the host's database before acknowledging it): the nodes and edges live in the document's Y.Maps \"nodes\" and \"edges\", one JSON string per id, as the original's hook keeps them, and nodes: and edges: seed an empty document (two clients seeding at once write the same ids, so nothing doubles). Selection, dragging and measured sizes stay with each person. The server renders the document's diagram once it holds one. The grant is write access: render it only on pages where the user may edit the record, pass expires_in: (10.minutes) and refresh: (a same-origin route that re-checks the user and renders { grant: }), and set Y::DocumentChannel.authorize_document for a check on every subscription. Without record: and field:, or in a host without yrby, the diagram is local and opens no connection. Host pins: the community/* pin poetry:add writes; with a grant also yrby's (yrby-client, yjs, @rails/actioncable, from bin/rails g yrby:install) and @hotwired/turbo-rails, whose Action Cable consumer it shares. Content security policy: script-src https://esm.sh, style-src https://cdn.jsdelivr.net, and connect-src 'self' with a grant. esm.sh's React Flow build carries React Flow's own dependencies (d3 modules, ISC and BSD-3-Clause; zustand and classcat, MIT). Custom node and edge types, which the original takes as React components, are not offered."
 }

@@ -1,27 +1,51 @@
 name: supabase-realtime-monaco-nextjs
 type: registry:component
 title: Realtime Monaco
-description: A collaborative code editor where everyone on a channel edits one document and sees each other's carets and selections, live over Supabase Realtime.
+description: A collaborative code editor where everyone editing one document types at once and sees each other's carets and selections, live through yrby.
+registryDependencies:
+  - supabase-realtime-monaco-react
 docs: >-
-  supabase_realtime_monaco_nextjs(channel: "doc-1", value: @doc.body,
-  language: "ruby", url: ENV["SUPABASE_URL"], publishable_key:
-  ENV["SUPABASE_PUBLISHABLE_KEY"]). The server renders the document with its
-  line numbers; the browser edits it in a monospaced textarea (Tab indents,
-  Shift+Tab outdents, Escape then Tab leaves) and broadcasts the whole text
-  after each edit, the newest edit winning. awareness: (true) shares carets
-  and selections. Pass save_url: (a host route taking PATCH, the text under
-  name:, default content) to persist, height: (550) and theme: (auto or dark).
-  It ships no Supabase client and, without url: and publishable_key:, opens no
-  connection. Includes a Stimulus controller at
-  app/javascript/controllers/community/supabase_realtime_monaco_nextjs_controller.js.
-css: |
-  /* Adapted from Supabase UI's realtime-monaco-nextjs (Apache-2.0, Copyright Supabase),
-     https://github.com/supabase/supabase. Each remote caret and selection wears its
-     user's colour, data from that user, so it is a custom property and not a token. */
-  [data-slot="supabase-realtime-monaco-nextjs-caret"],
-  [data-slot="supabase-realtime-monaco-nextjs-selection"] {
-    background-color: var(--supabase-realtime-monaco-nextjs-color, var(--chart-2));
-  }
+  supabase_realtime_monaco_nextjs(record: @snippet, field: :body,
+  language: "sql", user: { name: current_user.name }). The server renders the
+  document's text with its line numbers; the browser mounts the original's
+  editor (Monaco 0.55.1, from jsDelivr) over it as a client island, with
+  syntax highlighting, and syncs every keystroke through yrby (yrby 0.10.0 and
+  yrby-rails 0.9.0, pinned exactly; Rails is the Yjs server over Action Cable
+  and saves every update in the host's database before acknowledging it).
+  The record's model declares has_collaborative_document :body; the text is
+  the document's Y.Text "monaco". record: and field: render a grant, and
+  the grant is write access: render the editor only on pages where the user
+  may edit the record. Pass expires_in: (10.minutes) and refresh: (a
+  same-origin route that re-checks the user and renders { grant:
+  record.collaborative_document(:body).grant(expires_in: 10.minutes) }), and
+  set Y::DocumentChannel.authorize_document for a check on every
+  subscription. Seed a new document from Ruby, once, never from the browser:
+  record.collaborative_document(:body).edit { |doc|
+  doc.get_text("monaco").push(text) } (yrby's experimental API). Two clients
+  seeding one empty document both insert, and its text doubles. user: ({
+  name:, color: hsl(h, s%, l%) }) is your caret; a random colour when blank,
+  as the original. language: defaults to plaintext, which loads no grammar
+  and no worker; sql, ruby and most others add a small grammar, javascript
+  and typescript (the original's default) the editor's 1.1 MB language
+  worker. Ruby has a fault at this version (0.55.1, and 0.58.0, the newest,
+  ships the same grammar): while an end has no opener, as when the line
+  holding class is commented out, that end shows uncoloured and every edit
+  throws an uncaught error into the browser console. Editing, the other
+  lines' colours and the sync are unaffected, and it stops once the code
+  balances.
+  height: (550) and theme: (auto follows the page's scheme, light, dark; the
+  editor has one theme per page, so the last editor to set it sets it for
+  all). Without record: and field:, or in a host without yrby, it is a
+  local editor of value: and opens no connection; name: gives either a
+  hidden input the editor writes its text to. The host pins: yrby's
+  installer pins yrby-client, yjs and @rails/actioncable; the island needs
+  @hotwired/turbo-rails for its Action Cable consumer and the community/*
+  pin poetry:add writes, and nothing else. Content security policy:
+  script-src https://cdn.jsdelivr.net, style-src https://cdn.jsdelivr.net
+  'unsafe-inline' (the editor sets inline styles), worker-src blob:,
+  font-src data:, and connect-src 'self' for Action Cable. Adapted from
+  Supabase's realtime-monaco, which syncs over Supabase Realtime; the port
+  keeps its design and syncs through yrby.
 source:
   registry: "@supabase"
   item: realtime-monaco-nextjs

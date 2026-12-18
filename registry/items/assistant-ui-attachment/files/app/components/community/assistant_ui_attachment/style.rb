@@ -29,7 +29,7 @@ module Community
       element :spinner, "size-4 animate-spin text-muted-foreground motion-reduce:animate-none"
       element :alert, "size-4 text-destructive"
       element :error_message, ""
-      element :remove_form, "contents"
+      element :remove_control, "contents"
       element :remove, "absolute end-1 top-1 size-5! rounded-full p-0! bg-foreground/60! text-background! " \
                        "after:absolute after:-inset-1.5 hover:bg-foreground/80! hover:text-background! " \
                        "active:scale-[0.96] motion-reduce:transition-none"

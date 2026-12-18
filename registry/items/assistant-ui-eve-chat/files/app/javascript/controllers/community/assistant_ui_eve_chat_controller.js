@@ -9,7 +9,10 @@
 // with the message, as the add button's choice does. Load earlier says
 // "Loading earlier messages" in its status region while its request runs,
 // and a keyboard user on it when the last page takes it away continues
-// from the next control, as in the original.
+// from the next control, as in the original. With dictation, Poetry's
+// dictation controller listens and presses the microphone (aria-pressed);
+// this one gives the microphone's tooltip the original's words for each
+// state and keeps a press on it from taking focus out of the field.
 //
 // Adapted from assistant-ui's eve-chat (MIT, Copyright (c) 2026 AgentbaseAI
 // Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -46,10 +49,15 @@ export default class extends Controller {
       })
     }
     this.element.addEventListener("turbo:morph-element", this.onMorph)
+    // Every write of the microphone's pressed state (a press, the end, a
+    // morph put back) brings its tooltip along.
+    this.dictateObserver = new MutationObserver((records) => records.forEach((record) => this.#dictateTooltip(record.target)))
+    this.dictateObserver.observe(this.element, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] })
   }
 
   disconnect() {
     this.element.removeEventListener("turbo:morph-element", this.onMorph)
+    this.dictateObserver.disconnect()
     this.element.removeEventListener("focusin", this.onEarlierFocus)
     this.earlierObserver.disconnect()
   }
@@ -74,6 +82,24 @@ export default class extends Controller {
     const active = document.activeElement
     if (active && active !== document.body) return
     if (focused.slot.isConnected) nextFocusable(focused.slot)?.focus()
+  }
+
+  // The microphone's pointerdown: the press leaves focus in the field.
+  holdFocus(event) {
+    event.preventDefault()
+  }
+
+  // The microphone's tooltip for its state, as the original's: "Voice
+  // input" at rest, "Stop dictation" while it listens. Its name stays as
+  // it is, and aria-pressed says it listens. Written only when it differs.
+  #dictateTooltip(button) {
+    if (!button.dataset?.dictateTooltips) return
+
+    const tooltips = JSON.parse(button.dataset.dictateTooltips)
+    const tooltip = button.getAttribute("aria-pressed") === "true" ? tooltips.stop : tooltips.start
+    const bubble = document.getElementById(button.id.replace(/-trigger$/, "-content"))
+    const text = bubble && Array.from(bubble.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim() !== "")
+    if (text && text.data.trim() !== tooltip) text.data = tooltip
   }
 
   send(event) {

@@ -9,6 +9,8 @@ module Community
         render_component(attachments: [ { id: "a1", type: "image", name: "valley.jpg", src: IMAGE, status: "complete" } ])
       end
 
+      # The row sits in a message form (previews/composer.html.erb), which
+      # its remove buttons submit.
       def composer
         render_component(source: :composer, remove_url: "/attachments",
                          attachments: [ { id: "a2", type: "image", name: "valley.jpg", src: IMAGE, status: "complete" },

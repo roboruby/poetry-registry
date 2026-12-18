@@ -15,7 +15,19 @@
   "message_<id>" with data-role and data-status, and each part the merged
   ports draw is "part_<id>" with data-status, so a stream can replace either;
   the server flips running. Locals: state (:complete, :running, :empty or
-  :loading), chat_id (unique per page), has_earlier, can_resume.
+  :loading), chat_id (unique per page), has_earlier, can_resume, and
+  dictation (with dictation_lang and dictate_label).
+
+  dictation: true gives the composer the original's microphone, for an app
+  that offers dictation: a press writes what is said into the message
+  field, through the browser's own speech recognition (Poetry's dictation
+  controller), and while it listens the button is the original's stop
+  button. The browser decides where the sound becomes words (Chrome sends
+  it to Google), so it is off unless given. The button shows only where
+  the browser can recognize speech. dictation_lang: is the language to
+  listen for ("en-US"; the page's lang by default); dictate_label: is the
+  button's name, the same in both states, and its tooltip at rest ("Voice
+  input" by default); listening, its tooltip says "Stop dictation".
 
   A turn with status "error" shows its error: in a red box. Give it
   run_state: "stale" when its run stopped before it finished (an amber box
@@ -29,7 +41,23 @@
   chat_id = local_assigns.fetch(:chat_id, "thread")
   has_earlier = local_assigns.fetch(:has_earlier, false)
   can_resume = local_assigns.fetch(:can_resume, false)
+  dictation = local_assigns.fetch(:dictation, false)
   running = state == :running
+
+  # Dictation: Poetry's dictation controller on the message form. The
+  # microphone keeps one name while aria-pressed says it listens; its
+  # tooltip is the original's for each state. What dictation says and
+  # shows (listening, stopped, why it cannot write) are Poetry's
+  # composer's, in the app's locale.
+  dictate_label = local_assigns[:dictate_label].presence
+  dictate_tooltips = { start: dictate_label || "Voice input", stop: "Stop dictation" }
+  dictation_messages = %w[listening stopped refused unavailable unheard failed].index_with { t("poetry.composer.dictation.#{_1}") }
+  dictation_form = dictation ? {
+    controller: "poetry--core--dictation",
+    action: "submit->poetry--core--dictation#sent turbo:morph-element->poetry--core--dictation#restore",
+    "poetry--core--dictation-lang-value": local_assigns[:dictation_lang].presence,
+    "poetry--core--dictation-messages-value": dictation_messages.to_json
+  }.compact : {}
 
   # The URLs the host passes: every action is a form.
   send_url = "/thread/messages"                    # POST message[text], message[files][]
@@ -207,18 +235,36 @@
                     controller: "community--assistant-ui-thread" }) do %>
   <% composer = capture do %>
     <%= form_with(url: send_url, method: :post, multipart: true, class: "relative flex w-full flex-col",
-                  data: { slot: "assistant-ui-thread-composer" }) do %>
+                  data: { slot: "assistant-ui-thread-composer", **dictation_form }) do %>
       <div class="flex w-full cursor-text flex-col gap-2 rounded-(--composer-radius) border border-foreground/10 bg-(--composer-bg) p-(--composer-padding) transition-[border-color] focus-within:border-foreground/25"
            data-slot="assistant-ui-thread-composer-shell">
         <%= assistant_ui_attachment(attachments: composer_attachments, source: :composer, remove_url: attachment_remove_url) if composer_attachments.any? %>
         <%= poetry_textarea(name: "message[text]", rows: 1, placeholder: "Send a message...",
                             "aria-label": "Message input", enterkeyhint: "send", autofocus: new_chat,
-                            data: { action: "keydown->community--assistant-ui-thread#send input->community--assistant-ui-thread#typed" },
+                            data: { action: "keydown->community--assistant-ui-thread#send input->community--assistant-ui-thread#typed#{" input->poetry--core--dictation#typed" if dictation}",
+                                    "poetry--core--dictation-target": ("input" if dictation) }.compact,
                             class: "max-h-48 min-h-10 resize-none rounded-none border-0 bg-transparent px-2.5 py-1 text-base leading-6 caret-primary shadow-none placeholder:text-muted-foreground/60 focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent") %>
         <div class="relative flex items-center justify-between">
           <%= file_field_tag "message[files][]", multiple: true, id: "#{chat_id}-files", class: "sr-only", tabindex: -1, "aria-hidden": "true" %>
           <%= assistant_ui_attachment(piece: :add, input_id: "#{chat_id}-files") %>
           <div class="flex items-center gap-1.5">
+            <% if dictation %>
+              <%# The microphone, rendered hidden: the controller shows it where
+                  the browser can recognize speech. Pressed (aria-pressed)
+                  while it listens, it is the original's stop button, hover
+                  included. A press leaves focus in the field, where the
+                  caret says where the words go. %>
+              <%= tag.span(class: "contents", data: { slot: "assistant-ui-thread-dictate" }) do %>
+                <%= assistant_ui_tooltip_icon_button(tooltip: dictate_tooltips[:start], side: :bottom,
+                                                     class: "group/dictate size-7 rounded-full text-muted-foreground hover:text-foreground aria-pressed:text-destructive aria-pressed:hover:text-accent-foreground",
+                                                     hidden: "", "aria-pressed": "false",
+                                                     data: { "poetry--core--dictation-target": "button", dictate_tooltips: dictate_tooltips.to_json,
+                                                             action: "click->poetry--core--dictation#toggle pointerdown->community--assistant-ui-thread#holdFocus" }) do %>
+                  <%= icon.(:mic, "size-4 group-aria-pressed/dictate:hidden") %>
+                  <%= icon.(:square, "hidden size-3.5 animate-pulse fill-current group-aria-pressed/dictate:block motion-reduce:animate-none") %>
+                <% end %>
+              <% end %>
+            <% end %>
             <% if running %>
               <%= poetry_button(type: :submit, variant: :default, size: :icon, label: "Stop generating",
                                 formaction: cancel_url, formmethod: "post", class: "size-7 rounded-full") do %>
@@ -243,6 +289,12 @@
           </div>
         </div>
       </div>
+      <% if dictation %>
+        <%# Why dictation is not writing (the microphone refused, missing or
+            hearing nothing): an alert the controller fills. %>
+        <%= tag.p(role: "alert", hidden: true, class: "mt-1.5 px-1 text-sm text-destructive empty:hidden",
+                  data: { slot: "assistant-ui-thread-dictation-status", "poetry--core--dictation-target": "status" }) %>
+      <% end %>
     <% end %>
   <% end %>
 

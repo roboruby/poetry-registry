@@ -26,6 +26,18 @@ class PilotController < ApplicationController
     @width = WIDTHS.fetch(type, "max-w-2xl")
   end
 
+  # GET /items/:name/together?document=KEY
+  # An item's page on one shared document (registry/items/<name>/together.html.erb),
+  # which its probe opens in two browsers. The record is a yrby document row named
+  # for the item and the key the probe picks, so each run starts empty.
+  def together
+    @name = params[:name]
+    page = ITEMS.join(@name, "together.html.erb")
+    raise ActionController::RoutingError, "no together page for #{@name}" unless page.file? && defined?(Y::Document)
+
+    @record = Y::Document.find_or_create_by!(key: "pilot/#{@name}/#{params.require(:document)}")
+  end
+
   private
 
   # The items that carry a demo, by name.

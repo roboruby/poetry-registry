@@ -140,3 +140,135 @@ focus "#{earlier} button"
 js(%(void document.querySelector('#{earlier}').remove()))
 wait 0.2
 expect("on the last page focus goes on to the next control") { js(%(document.activeElement.closest("[data-message-id]")?.dataset.messageId)) == "eve-complete-u1" }
+
+# Dictation: with dictation: true the composer has the original's
+# microphone, Poetry's dictation controller over the browser's speech
+# recognition. Headless Chrome's recognizer cannot hear, so the page is
+# given a scripted one: the steps say when it starts listening, what it
+# hears and when it ends.
+js(<<~JS)
+  (() => {
+    window.SpeechRecognition = class {
+      constructor() { window.__recognizer = this; this.calls = [] }
+      start() { this.calls.push("start") }
+      stop() { this.calls.push("stop") }
+      abort() { this.calls.push("abort") }
+      hears(...phrases) {
+        this.onresult({ results: phrases.map(([transcript, isFinal]) => Object.assign([{ transcript }], { isFinal })) })
+      }
+    }
+  })()
+JS
+dictating = "#eve-complete [data-slot='assistant-ui-eve-chat-composer']"
+mic = "#{dictating} [data-slot='assistant-ui-eve-chat-dictate'] button"
+mic_field = "#{dictating} textarea"
+mic_button = "document.querySelector(#{mic.to_json})"
+calls = -> { js("window.__recognizer.calls") }
+tooltip = -> { js(%(document.getElementById(#{mic_button}.id.replace(/-trigger$/, "-content")).textContent.trim())) }
+ink = -> { js("getComputedStyle(#{mic_button}).color") }
+token = lambda do |name|
+  js(%((() => { const probe = document.createElement("span"); probe.style.color = "var(#{name})"; document.body.append(probe);
+    const colour = getComputedStyle(probe).color; probe.remove(); return colour })()))
+end
+glyph = ->(position) { visible?("#{mic} svg:#{position}-of-type") }
+
+expect("a running session's composer offers the microphone beside Stop") do
+  visible?("#eve-running [data-slot='assistant-ui-eve-chat-dictate'] button") && visible?("#eve-running [data-slot='assistant-ui-eve-chat-composer'] button[aria-label='Stop generating']")
+end
+hover mic_field
+wait 0.3
+expect("at rest it is the microphone, named Voice input, in the muted colour") do
+  attr(mic, "aria-pressed") == "false" && attr(mic, "aria-label") == "Voice input" && glyph.call("first") && !glyph.call("last") &&
+    ink.call == token.call("--muted-foreground")
+end
+expect("with its Voice input tooltip") { tooltip.call == "Voice input" }
+js(%(void (document.querySelector(#{mic_field.to_json}).value = "")))
+focus mic_field
+click mic
+expect("a press leaves focus in the field and starts the recognizer") do
+  js("document.activeElement === document.querySelector(#{mic_field.to_json})") && calls.call == [ "start" ]
+end
+js("window.__recognizer.onstart()")
+hover mic_field
+wait 0.3
+expect("listening, it is the stop button: pressed, its name kept, a filled square in the destructive colour") do
+  attr(mic, "aria-pressed") == "true" && attr(mic, "aria-label") == "Voice input" && !glyph.call("first") && glyph.call("last") &&
+    ink.call == token.call("--destructive")
+end
+expect("with its Stop dictation tooltip") { tooltip.call == "Stop dictation" }
+hover mic
+wait 0.3
+expect("hovered, it takes the ghost hover as the original's stop button does") { ink.call == token.call("--accent-foreground") }
+hover mic_field
+js(%(window.__recognizer.hears(["Which beach is quietest", true])))
+expect("what it hears is written in the field") { value(mic_field) == "Which beach is quietest" }
+click mic
+js("window.__recognizer.onend()")
+expect("a second press stops it, and it is the microphone again") do
+  calls.call == %w[start stop] && attr(mic, "aria-pressed") == "false" && attr(mic, "aria-label") == "Voice input" && glyph.call("first")
+end
+click mic
+js("window.__recognizer.onstart()")
+focus mic_field
+type "?"
+expect("typing while it listens ends it and keeps what was typed") do
+  calls.call == %w[start abort] && attr(mic, "aria-pressed") == "false" && value(mic_field) == "Which beach is quietest?"
+end
+dictation_status = "#{dictating} [data-slot='assistant-ui-eve-chat-dictation-status']"
+click mic
+js(%(window.__recognizer.onerror({ error: "not-allowed" })))
+js("window.__recognizer.onend()")
+expect("a refused microphone says why under the composer, inside its form, and the button is released") do
+  visible?(dictation_status) && attr(dictation_status, "role") == "alert" &&
+    text(dictation_status).start_with?("The microphone was not allowed") && attr(mic, "aria-pressed") == "false"
+end
+
+# The composer's attachment tiles sit inside the message form. A tile's
+# remove submits that form as a DELETE of its attachment: _method is the
+# button's own name and value and the id is in the URL, so Send carries
+# neither. Each submission is held back and read.
+js(<<~JS)
+  (() => {
+    window.__submits = []
+    document.addEventListener("submit", (event) => {
+      event.preventDefault()
+      const form = event.target, by = event.submitter
+      const action = new URL(by?.hasAttribute("formaction") ? by.formAction : form.action)
+      window.__submits.push({ slot: form.dataset.slot || null, method: (by?.getAttribute("formmethod") || form.method).toLowerCase(),
+                              path: action.pathname, query: action.search,
+                              fields: Array.from(new FormData(form, by)).map(([name, value]) => [name, typeof value === "string" ? value : "(file)"]) })
+    }, true)
+  })()
+JS
+submitted = -> { js("window.__submits") }
+field_names = ->(entry) { entry["fields"].map(&:first) }
+tile_remove = "#{dictating} [data-slot='assistant-ui-attachment-remove'] button"
+expect("the tile's remove is a submit button of the message form, with no form of its own") do
+  js(%(document.querySelector(#{tile_remove.to_json}).form === document.querySelector(#{dictating.to_json}))) &&
+    attr(tile_remove, "type") == "submit" && js(%(document.querySelectorAll("#eve-complete [data-slot='assistant-ui-attachment'] form").length)).zero?
+end
+focus mic_field
+type " Thanks"
+click "#{dictating} [data-slot='assistant-ui-eve-chat-send'] button"
+expect("Send submits the message alone, a POST with no _method or attachment_id") do
+  entry = submitted.call.last
+  submitted.call.size == 1 && entry["slot"] == "assistant-ui-eve-chat-composer" && entry["method"] == "post" &&
+    entry["path"] == "/eve/messages" && entry["query"] == "" && field_names.call(entry).include?("message[text]") &&
+    (field_names.call(entry) & %w[_method attachment_id]).empty?
+end
+click tile_remove
+expect("the tile's remove sends one POST with _method=delete to the remove URL with its attachment's id") do
+  entry = submitted.call.last
+  submitted.call.size == 2 && entry["method"] == "post" && entry["path"] == "/eve/attachments" &&
+    entry["query"] == "?attachment_id=d1" && entry["fields"].include?(%w[_method delete])
+end
+focus tile_remove
+press "Enter"
+expect("Enter on the tile's remove sends the same, once") do
+  entry = submitted.call.last
+  submitted.call.size == 3 && entry["query"] == "?attachment_id=d1" && entry["fields"].include?(%w[_method delete])
+end
+expect("without dictation: the composer has no microphone and no dictation") do
+  js(%(document.querySelectorAll("#eve-empty [data-slot='assistant-ui-eve-chat-dictate']").length)).zero? &&
+    js(%(document.querySelector("#eve-empty [data-slot='assistant-ui-eve-chat-composer']").hasAttribute("data-controller"))) == false
+end

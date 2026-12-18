@@ -13,7 +13,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "a952af8743e9",
+    "version": "737bdae4bc70",
     "javascript": "stimulus",
     "source": {
       "registry": "@assistant-ui",
@@ -29,7 +29,7 @@
       "width": 1344,
       "height": 654
     },
-    "demo": "<%\n  valley = \"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=200\"\n  coast = \"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=200\"\n  # A host loading attachments from a JSON column gets string keys.\n  composer_attachments = JSON.parse(<<~JSON) + [\n    [{\"id\": \"att_1\", \"type\": \"image\", \"name\": \"coastline.jpg\", \"content_type\": \"image/jpeg\", \"src\": \"#{coast}\", \"status\": \"complete\"}]\n  JSON\n    { id: \"att_2\", type: \"document\", name: \"q3-report.pdf\", content_type: \"application/pdf\", status: \"complete\" },\n    { id: \"att_3\", type: \"image\", name: \"sketch.png\", content_type: \"image/png\", status: \"running\" },\n    { id: \"att_4\", type: \"file\", name: \"export.csv\", content_type: \"text/csv\", status: \"error\", error: \"File is larger than 10 MB\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 max-w-md flex-col gap-6\">\n  <div class=\"flex flex-col items-end gap-2\">\n    <%= assistant_ui_attachment(attachments: [{ id: \"att_0\", type: \"image\", name: \"valley.jpg\", content_type: \"image/jpeg\", src: valley, status: \"complete\" }]) %>\n    <%= poetry_bubble(align: :end, variant: :muted) { \"Where was this photo taken?\" } %>\n  </div>\n\n  <div class=\"flex flex-col gap-2 rounded-2xl border bg-background p-2\">\n    <%= assistant_ui_attachment(attachments: composer_attachments, source: :composer, remove_url: \"/attachments\") %>\n    <div class=\"flex items-center justify-between gap-2\">\n      <%= file_field_tag :files, multiple: true, id: \"demo-composer-files\", class: \"sr-only\", tabindex: -1, \"aria-label\": \"Attach files\" %>\n      <%= assistant_ui_attachment(piece: :add, input_id: \"demo-composer-files\") %>\n      <span class=\"text-sm text-muted-foreground\">Send a message...</span>\n    </div>\n  </div>\n</div>",
+    "demo": "<%\n  valley = \"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=200\"\n  coast = \"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=200\"\n  # A host loading attachments from a JSON column gets string keys.\n  composer_attachments = JSON.parse(<<~JSON) + [\n    [{\"id\": \"att_1\", \"type\": \"image\", \"name\": \"coastline.jpg\", \"content_type\": \"image/jpeg\", \"src\": \"#{coast}\", \"status\": \"complete\"}]\n  JSON\n    { id: \"att_2\", type: \"document\", name: \"q3-report.pdf\", content_type: \"application/pdf\", status: \"complete\" },\n    { id: \"att_3\", type: \"image\", name: \"sketch.png\", content_type: \"image/png\", status: \"running\" },\n    { id: \"att_4\", type: \"file\", name: \"export.csv\", content_type: \"text/csv\", status: \"error\", error: \"File is larger than 10 MB\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 max-w-md flex-col gap-6\">\n  <div class=\"flex flex-col items-end gap-2\">\n    <%= assistant_ui_attachment(attachments: [{ id: \"att_0\", type: \"image\", name: \"valley.jpg\", content_type: \"image/jpeg\", src: valley, status: \"complete\" }]) %>\n    <%= poetry_bubble(align: :end, variant: :muted) { \"Where was this photo taken?\" } %>\n  </div>\n\n  <%= form_with(url: \"/messages\", id: \"demo-composer\", class: \"flex flex-col gap-2 rounded-2xl border bg-background p-2\") do %>\n    <%= assistant_ui_attachment(attachments: composer_attachments, source: :composer, remove_url: \"/attachments\") %>\n    <div class=\"flex items-center justify-between gap-2\">\n      <%= file_field_tag :files, multiple: true, id: \"demo-composer-files\", class: \"sr-only\", tabindex: -1, \"aria-label\": \"Attach files\" %>\n      <%= assistant_ui_attachment(piece: :add, input_id: \"demo-composer-files\") %>\n      <span class=\"text-sm text-muted-foreground\">Send a message...</span>\n    </div>\n  <% end %>\n</div>",
     "component": {
       "helper": "assistant_ui_attachment",
       "options": [
@@ -74,7 +74,7 @@
       "slots": [],
       "agent_rules": [
         "attachments: is an array of {id:, type: image|document|file, name:, content_type:, src:, status: running|complete|error, error:} hashes (string keys work too); an image with src: opens a preview, everything else shows a file glyph.",
-        "source: :message for a sent message's row, :composer for the composer's row; remove_url: adds a remove button to each composer tile (a DELETE with attachment_id). piece: :add with input_id: is the add button for the host's file input."
+        "source: :message for a sent message's row, :composer for the composer's row; remove_url: adds a remove button to each composer tile, which expects the row inside a form (the message form): it submits that form as a DELETE (_method=delete) to remove_url with ?attachment_id=<id>. piece: :add with input_id: is the add button for the host's file input."
       ]
     }
   },
@@ -88,6 +88,10 @@
       "target": "app/components/community/assistant_ui_attachment/preview.rb"
     },
     {
+      "path": "app/components/community/assistant_ui_attachment/previews/composer.html.erb",
+      "target": "app/components/community/assistant_ui_attachment/previews/composer.html.erb"
+    },
+    {
       "path": "app/components/community/assistant_ui_attachment/style.rb",
       "target": "app/components/community/assistant_ui_attachment/style.rb"
     },
@@ -96,5 +100,5 @@
       "target": "app/javascript/controllers/community/assistant_ui_attachment_controller.js"
     }
   ],
-  "docs": "Pass attachments: (an array of {id:, type: \"image\" | \"document\" | \"file\", name:, content_type:, src:, status: \"running\" | \"complete\" | \"error\", error:} hashes, string keys welcome) and source: :message for the end-aligned row on a sent user message or source: :composer for the composer's scrolling row. An image with src: opens a full-size preview; a running tile shows a spinner, an error tile an alert, a destructive ring and the error (or \"Upload failed\") in its tooltip. In the composer, remove_url: adds a remove button per tile, a DELETE form with attachment_id. Each tile with an id: carries the DOM id attachment_<id> and data-status, so a Turbo Stream can replace it when the upload finishes. assistant_ui_attachment(piece: :add, input_id: \"files\") is the add button; it clicks the host's own file input. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_attachment_controller.js (identifier community--assistant-ui-attachment) for that click."
+  "docs": "Pass attachments: (an array of {id:, type: \"image\" | \"document\" | \"file\", name:, content_type:, src:, status: \"running\" | \"complete\" | \"error\", error:} hashes, string keys welcome) and source: :message for the end-aligned row on a sent user message or source: :composer for the composer's scrolling row. An image with src: opens a full-size preview; a running tile shows a spinner, an error tile an alert, a destructive ring and the error (or \"Upload failed\") in its tooltip. In the composer, remove_url: adds a remove button per tile and expects the row inside a form, the message form: the button submits that form to remove_url as a DELETE (_method=delete is the button's own name and value) with ?attachment_id=<id> in the URL, and Send never carries either. A remove button is a submit button of the surrounding form, so a form that also holds a single-line text input should put its own submit button before the row (Enter submits with the form's first submit button). Each tile with an id: carries the DOM id attachment_<id> and data-status, so a Turbo Stream can replace it when the upload finishes. assistant_ui_attachment(piece: :add, input_id: \"files\") is the add button; it clicks the host's own file input. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_attachment_controller.js (identifier community--assistant-ui-attachment) for that click."
 }

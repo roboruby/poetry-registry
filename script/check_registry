@@ -36,8 +36,9 @@ OUT = File.join(ROOT, "public/r")
 # copied elsewhere needs it spelled out.
 POETRY_ROOT = ENV.fetch("POETRY_ROOT") { File.expand_path("../poetry", ROOT) }
 # Where a community item may write: its own namespace, and the blocks.
-ROOTS = %w[app/components/community/ app/javascript/controllers/community/ app/javascript/community/ app/helpers/community/
-           app/assets/images/community/ app/views/blocks/].freeze
+# An island's modules sit in community/islands/, named for the item there.
+ROOTS = %w[app/components/community/ app/javascript/controllers/community/ app/javascript/community/islands/
+           app/javascript/community/ app/helpers/community/ app/assets/images/community/ app/views/blocks/].freeze
 LICENSES = %w[MIT Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Unlicense 0BSD].freeze
 SOURCE_FIELDS = %w[registry item url repository license copyright notice].freeze
 # What a component looks like, whatever theme the app wears: the only
@@ -270,8 +271,8 @@ if ARGV.include?("--install") && failures.empty?
       failures << "poetry:install failed in the scratch host:\n#{output.lines.last(20).join}"
     end
     # Clear what an earlier install left, so the items install from nothing.
-    FileUtils.rm_rf(%w[app/components/community app/javascript/controllers/community app/helpers/community
-                       app/assets/tailwind/poetry/community].map { File.join(host, _1) })
+    FileUtils.rm_rf(%w[app/components/community app/javascript/controllers/community app/javascript/community
+                       app/helpers/community app/assets/tailwind/poetry/community].map { File.join(host, _1) })
     Catalog.owners.keys.select { _1.start_with?("app/views/blocks/") }.each { FileUtils.rm_f(File.join(host, _1)) }
     entry = File.join(host, "app/assets/tailwind/application.css")
     File.write(entry, File.read(entry).lines.reject { _1.include?("poetry/community/") }.join)

@@ -2,6 +2,8 @@ name: supabase-platform-kit-nextjs
 type: registry:block
 title: Supabase manager
 description: A back-end manager for a Supabase project in a dialog, with a left navigation switching server-rendered panels for tables, storage buckets, auth settings, user signups, secrets, logs and advisor suggestions.
+registryDependencies:
+  - supabase-realtime-monaco-react
 docs: >-
   A block to adapt in place. Fetch the project's tables, buckets, auth config,
   signup counts, secrets, logs and advisor lints from the Supabase Management
@@ -18,6 +20,15 @@ docs: >-
   Includes a Stimulus controller at
   app/javascript/controllers/community/supabase_platform_kit_nextjs_controller.js
   for those rows; poetry:add adds it to config/controllers_manifest.json.
+  The Database panel's Query your database scrolls to the original's SQL
+  editor: its editor (Monaco 0.55.1, from jsDelivr, sql highlighting, dark as
+  the original's) mounted over the query text as a client island from
+  supabase-realtime-monaco-react, writing the query to the hidden input sql
+  that Run Query posts to routes[:query]. The editor loads 0.9 MB on the wire
+  the first time the block renders; a host with a content security policy
+  allows script-src and style-src https://cdn.jsdelivr.net, style-src
+  'unsafe-inline', worker-src blob: and font-src data:. The results table and
+  the natural-language mode (AI SQL generation) are not ported.
 css: |
   /* Adapted from @supabase/platform-kit-nextjs (Apache-2.0, Supabase),
      https://github.com/supabase/supabase. The navigation is a vertical

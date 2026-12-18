@@ -1,0 +1,6 @@
+<%# The probe's page (the pilot host's items/:name/together): one editor on a fresh shared document,
+    seeded from Ruby once, as a host seeds a new record's document. %>
+<% document = record.collaborative_document(:body) %>
+<% document.edit { |doc| doc.get_text("monaco").push("select id, title\nfrom todos\nwhere done;\n") } if document.load_state.nil? %>
+<%= supabase_realtime_monaco_nextjs(record:, field: :body, user: { name: params[:user].presence || "Guest" }, height: 240,
+      expires_in: 10.minutes, label: "Shared query", class: "rounded-md border") %>

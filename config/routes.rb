@@ -14,4 +14,6 @@ Rails.application.routes.draw do
   root "pilot#index"
   # One item's demo alone, the page its screenshot is taken from.
   get "items/:name" => "pilot#show", as: :item, constraints: { name: /[a-z0-9]+(-[a-z0-9]+)*/ }
+  # An item's collaborative page, for its probe: the item on one shared document.
+  get "items/:name/together" => "pilot#together", constraints: { name: /[a-z0-9]+(-[a-z0-9]+)*/ }
 end

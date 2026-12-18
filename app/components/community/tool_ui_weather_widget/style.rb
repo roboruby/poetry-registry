@@ -9,7 +9,8 @@ module Community
       base "isolate w-full max-w-md"
 
       element :card, "community-tool-ui-weather-widget-card relative overflow-clip rounded-2xl"
-      element :scene, "pointer-events-none absolute inset-0 overflow-hidden"
+      element :island, "pointer-events-none absolute inset-0 overflow-hidden"
+      element :scene, "absolute inset-0 overflow-hidden"
       element :overlay, "absolute inset-0 z-10 flex select-none flex-col"
       element :current, "flex flex-col items-start px-6 pt-6"
       element :location, "community-tool-ui-weather-widget-location font-medium leading-[1.08] tracking-tight"

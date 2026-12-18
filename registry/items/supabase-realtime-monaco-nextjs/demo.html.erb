@@ -1,7 +1,5 @@
-<% snippet = ["import { createClient } from \"@supabase/supabase-js\"", "", "const supabase = createClient(url, key)", "", "export async function loadTodos() {", "  const { data, error } = await supabase", "    .from(\"todos\")", "    .select(\"id, title, done\")", "    .order(\"inserted_at\")", "  if (error) throw error", "  return data", "}", ""].join("\n") %>
-<%# A still: no project URL or key, so no connection opens. %>
+<% snippet = ["create table todos (", "  id bigint generated always as identity primary key,", "  title text not null,", "  done boolean not null default false,", "  inserted_at timestamptz not null default now()", ");", "", "select id, title, done", "from todos", "order by inserted_at;", ""].join("\n") %>
+<%# A local editor: with record: and field: the same editor is one document, shared live. %>
 <div class="flex w-full min-w-0 flex-col gap-6 p-4">
-  <%= supabase_realtime_monaco_nextjs(channel: "demo-todos", value: snippet, height: 320) %>
-  <%= supabase_realtime_monaco_nextjs(channel: "demo-schema", language: "sql", theme: :dark, height: 180,
-        value: "create table todos (\n  id bigint generated always as identity primary key,\n  title text not null,\n  done boolean default false\n);\n") %>
+  <%= supabase_realtime_monaco_nextjs(value: snippet, language: "sql", height: 320, name: "snippet", label: "Todos schema", class: "rounded-md border") %>
 </div>

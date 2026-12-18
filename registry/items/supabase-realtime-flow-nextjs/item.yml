@@ -1,60 +1,129 @@
 name: supabase-realtime-flow-nextjs
 type: registry:component
 title: Realtime Flow
-description: A flow diagram editor on a dotted canvas, with draggable nodes, curved edges, zoom and fit controls, and live sharing over a Supabase Realtime channel.
+description: A flow diagram editor on a dotted canvas, with draggable nodes, curved edges, zoom and fit controls, and live sharing through yrby.
 docs: >-
-  Pass nodes: ({ id:, label:, x:, y: }, type: input or output for a one-handle
-  node) and edges: ({ id:, source:, target: }, animated: and label: optional);
-  the server renders the finished diagram and the controller fits it to the
-  canvas. Drag nodes, drag the pane to pan, use the wheel or the controls to
-  zoom, drag from a handle to another node's handle to connect, and press
-  Delete to remove the selected node or edge. Each finished change dispatches
-  community--supabase-realtime-flow-nextjs:change with { nodes, edges } for
-  the host to save. To share the diagram live, pass url:, publishable_key: and
-  channel: (and status: :syncing to show the overlay until the channel joins);
-  without them no connection opens. A connection that drops, or stops
-  answering its heartbeat, is opened again after 1, 2, 5 and then every 10
-  seconds, as the original's client retries, and rejoins the channel,
-  sending the diagram if it changed meanwhile. The controller is added to
-  config/controllers_manifest.json by poetry:add. It ships no Supabase client
-  and does not merge edits as the original does: peers exchange whole-diagram
-  snapshots, the last writer winning.
+  supabase_realtime_flow_nextjs(nodes:, edges:) renders the diagram on the
+  server (nodes: { id:, label:, x:, y: }, type: input or output for a
+  one-handle node; edges: { id:, source:, target: }, animated: and label:
+  optional) and mounts the original's canvas over it as a client island: React
+  Flow 12.12.1 with React 19.3.1 from esm.sh (pinned exactly: React Flow 13
+  dropped the change helpers the original's hook uses), its stylesheet from
+  jsDelivr, 65 KB and 3 KB on the wire. Drag nodes, drag the pane to pan,
+  pinch or wheel to zoom, shift-drag to select several, drag from a handle to
+  another node's to connect, Backspace to delete the selection; the controls
+  zoom, fit and lock. Each finished change dispatches
+  community--supabase-realtime-flow-nextjs:change with { nodes, edges } in
+  the flat shape, for a host that saves the diagram itself. record: @flow,
+  field: :diagram (the model declares has_collaborative_document
+  :diagram) shares it live through yrby (yrby 0.10.0 and yrby-rails 0.9.0,
+  pinned exactly; Rails is the Yjs server over Action Cable and saves every
+  update in the host's database before acknowledging it): the nodes and edges
+  live in the document's Y.Maps "nodes" and "edges", one JSON string per id,
+  as the original's hook keeps them, and nodes: and edges: seed an empty
+  document (two clients seeding at once write the same ids, so nothing
+  doubles). Selection, dragging and measured sizes stay with each person. The
+  server renders the document's diagram once it holds one. The grant is write
+  access: render it only on pages where the user may edit the record, pass
+  expires_in: (10.minutes) and refresh: (a same-origin route that re-checks
+  the user and renders { grant: }), and set
+  Y::DocumentChannel.authorize_document for a check on every subscription.
+  Without record: and field:, or in a host without yrby, the diagram is
+  local and opens no connection. Host pins: the community/* pin poetry:add
+  writes; with a grant also yrby's (yrby-client, yjs, @rails/actioncable,
+  from bin/rails g yrby:install) and @hotwired/turbo-rails, whose Action
+  Cable consumer it shares. Content security policy: script-src
+  https://esm.sh, style-src https://cdn.jsdelivr.net, and connect-src 'self'
+  with a grant. esm.sh's React Flow build carries React Flow's own
+  dependencies (d3 modules, ISC and BSD-3-Clause; zustand and classcat, MIT).
+  Custom node and edge types, which the original takes as React components,
+  are not offered.
+sources:
+  - registry: "@supabase"
+    item: realtime-flow-nextjs
+    url: https://supabase.com/ui/r/realtime-flow-nextjs.json
+    sha256: 771c2e0d2f5a16a0dcfa555ff7a11e95bf34c14d64595dae5175f11a9973caa0
+    repository: supabase/supabase
+    license: Apache-2.0
+    copyright: Copyright 2024 Supabase
+  - registry: npm
+    item: "@xyflow/react"
+    url: https://registry.npmjs.org/@xyflow/react/12.12.1
+    sha256: 2956d32b7f3c8310ce9165e11a5c4252015861367a48bfb210dcfd871970acaa
+    repository: xyflow/xyflow
+    license: MIT
+    copyright: Copyright (c) 2019-2025 webkid GmbH
+    notice: LICENSE-xyflow
+  - registry: npm
+    item: react
+    url: https://registry.npmjs.org/react/19.3.1
+    sha256: 5fd882084852dac82f5a9b7af6ac5dd933f5d374794c00023631be250d7338b5
+    repository: facebook/react
+    license: MIT
+    copyright: Copyright (c) Meta Platforms, Inc. and affiliates.
+    notice: LICENSE-react
+  - registry: npm
+    item: yrby-client
+    url: https://registry.npmjs.org/yrby-client/0.7.1
+    sha256: 2f57350bca0b3d90b1f05117c01d0552fc75ecb66eaff41034b445f3ad017902
+    repository: jpcamara/yrby
+    license: MIT
+    copyright: Copyright (c) 2026 JP Camara
+    notice: LICENSE-yrby
+  - registry: npm
+    item: yjs
+    url: https://registry.npmjs.org/yjs/13.6.31
+    sha256: cb8c4d893ade2d344340e12b3f0ecfe9b802daec01f9db9619213e675a22287c
+    repository: yjs/yjs
+    license: MIT
+    copyright: Copyright (c) 2023 Kevin Jahns
+    notice: LICENSE-yjs
 css: |
   /* Adapted from Supabase UI's realtime-flow-nextjs (Apache-2.0, Copyright
-     Supabase), https://github.com/supabase/supabase, after the original
-     canvas's default stylesheet. */
+     2024 Supabase), https://github.com/supabase/supabase. The canvas's
+     default theme in theme tokens, so the diagram follows the page's scheme;
+     the shell's dotted pane and running dashes after the same stylesheet. */
+  [data-slot="supabase-realtime-flow-nextjs"] .react-flow {
+    --xy-background-color: var(--background);
+    --xy-background-pattern-dots-color: color-mix(in oklab, var(--muted-foreground) 65%, transparent);
+    --xy-edge-stroke: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+    --xy-edge-stroke-selected: var(--foreground);
+    --xy-connectionline-stroke: var(--muted-foreground);
+    --xy-node-color: var(--card-foreground);
+    --xy-node-background-color: var(--card);
+    --xy-node-border: 1px solid var(--foreground);
+    --xy-node-boxshadow-hover: 0 1px 4px 1px color-mix(in oklab, var(--foreground) 8%, transparent);
+    --xy-node-boxshadow-selected: 0 0 0 0.5px var(--foreground);
+    --xy-handle-background-color: var(--foreground);
+    --xy-handle-border-color: var(--background);
+    --xy-selection-background-color: color-mix(in oklab, var(--ring) 8%, transparent);
+    --xy-selection-border: 1px dotted var(--ring);
+    --xy-controls-button-background-color: var(--background);
+    --xy-controls-button-background-color-hover: var(--muted);
+    --xy-controls-button-color: var(--foreground);
+    --xy-controls-button-color-hover: var(--foreground);
+    --xy-controls-button-border-color: var(--border);
+    --xy-edge-label-background-color: var(--background);
+    --xy-edge-label-color: var(--foreground);
+    --xy-attribution-background-color: color-mix(in oklab, var(--background) 50%, transparent);
+    color: var(--foreground);
+  }
+  [data-slot="supabase-realtime-flow-nextjs"] .react-flow__attribution a {
+    color: var(--muted-foreground);
+  }
   [data-slot="supabase-realtime-flow-nextjs-pane"] {
     background-image: radial-gradient(circle, color-mix(in oklab, var(--muted-foreground) 65%, transparent) calc(var(--flow-zoom, 1) * 0.75px), transparent calc(var(--flow-zoom, 1) * 0.75px + 0.5px));
     background-size: var(--flow-gap, 20px) var(--flow-gap, 20px);
     background-position: var(--flow-x, 0) var(--flow-y, 0);
   }
-  [data-slot="supabase-realtime-flow-nextjs-edge"] [data-path="hit"] {
-    pointer-events: stroke;
-    cursor: pointer;
-  }
-  [data-slot="supabase-realtime-flow-nextjs-edge"][data-selected] [data-path="visible"],
-  [data-slot="supabase-realtime-flow-nextjs-edge"]:focus-visible [data-path="visible"] {
-    stroke: var(--foreground);
-  }
-  [data-slot="supabase-realtime-flow-nextjs-edge"][data-animated] [data-path="visible"] {
+  [data-slot="supabase-realtime-flow-nextjs-edge"][data-animated] {
     stroke-dasharray: 5;
     animation: community-supabase-realtime-flow-nextjs-dash 0.5s linear infinite;
-  }
-  [data-slot="supabase-realtime-flow-nextjs-node"][data-selected] {
-    box-shadow: 0 0 0 0.5px var(--foreground);
   }
   @keyframes community-supabase-realtime-flow-nextjs-dash {
     from { stroke-dashoffset: 10; }
     to { stroke-dashoffset: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    [data-slot="supabase-realtime-flow-nextjs-edge"][data-animated] [data-path="visible"] { animation: none; }
+    [data-slot="supabase-realtime-flow-nextjs-edge"][data-animated] { animation: none; }
   }
-source:
-  registry: "@supabase"
-  item: realtime-flow-nextjs
-  url: https://supabase.com/ui/r/realtime-flow-nextjs.json
-  sha256: 771c2e0d2f5a16a0dcfa555ff7a11e95bf34c14d64595dae5175f11a9973caa0
-  repository: supabase/supabase
-  license: Apache-2.0
-  copyright: Copyright 2024 Supabase

@@ -10,6 +10,12 @@ module Community
     # comes near it. Built on a 4:3 size container: the strip shows from
     # 245px tall and its icons from 280px.
     #
+    # The sky is a poetry-island running the original's own WebGL2 scene
+    # (community/islands/tool_ui_weather_widget), fed the condition, wind,
+    # precipitation, visibility, time and quality. Its shell is a still sky
+    # drawn in CSS, which is also what shows under reduced motion, without
+    # WebGL2 or JavaScript, and when the scene cannot load.
+    #
     # Adapted from tool-ui's weather-widget (MIT, Copyright (c) 2026
     # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
     #
@@ -21,6 +27,12 @@ module Community
       helper :tool_ui_weather_widget
 
       CONTROLLER = :"community--tool-ui-weather-widget"
+
+      # The island's module, under the community/* pin poetry:add writes.
+      ISLAND = "community/islands/tool_ui_weather_widget"
+
+      PRECIPITATION = %i[none light moderate heavy].freeze
+      QUALITIES = %i[auto low medium high].freeze
 
       # The lucide icon for each condition.
       ICONS = {
@@ -81,14 +93,20 @@ module Community
       option :time_bucket, :integer, doc: "The local time as a two-hour bucket, 0 (midnight) to 11."
       option :local_time_of_day, :float, doc: "The local time as a fraction of the day, 0 to 1."
       option :updated_at, ActiveModel::Type::Value.new, doc: "When the reading was taken, a Time or ISO 8601 string; its UTC hour sets the time of day when neither of the above is given."
-      option :effects, :boolean, default: true, doc: "Draws the sky, clouds, rain and snow behind the readings."
+      option :wind_speed, :float, doc: "The wind speed, which speeds the scene's clouds and slants its rain and snow (10 is a breeze, 25 and over strong)."
+      option :precipitation_level, :symbol, doc: "How hard the scene's rain falls: light, moderate or heavy; none, or not given, keeps the condition's own."
+      option :visibility, :float, doc: "How far one can see, which hazes the scene (10 and over is clear, under 5 hazy)."
+      option :quality, :symbol, default: :auto, doc: "The scene's resolution: low, medium, high, or auto for the device's."
+      option :effects, :boolean, default: true, doc: "Draws the sky, clouds, rain and snow behind the readings; false leaves the plain gradient and loads no scene."
 
       validates :condition, inclusion: { in: ICONS.keys }
       validates :unit, inclusion: { in: %i[fahrenheit celsius] }
+      validates :precipitation_level, inclusion: { in: PRECIPITATION }, allow_nil: true
+      validates :quality, inclusion: { in: QUALITIES }
 
       part "tool-ui-weather-widget", "The article root"
       part "tool-ui-weather-widget-card", "The 4:3 size container holding the scene and the readings"
-      part "tool-ui-weather-widget-scene", "The sky, sun or moon, clouds and precipitation"
+      part "tool-ui-weather-widget-scene", "The still sky in CSS (sun or moon, clouds, rain or snow): the island's shell, under its WebGL2 scene"
       part "tool-ui-weather-widget-current", "The place, temperature and high and low"
       part "tool-ui-weather-widget-forecast", "The glass forecast strip"
 
@@ -115,10 +133,25 @@ module Community
         return (((time_bucket.floor % 12) + 0.5) / 12.0) if time_bucket
         return local_time_of_day % 1 if local_time_of_day
 
-        stamp = updated_at.respond_to?(:utc) ? updated_at : (Time.iso8601(updated_at.to_s) if updated_at.present?)
         stamp ? (stamp.utc.hour + (stamp.utc.min / 60.0)) / 24.0 : 0.5
+      end
+
+      # updated_at: as a Time, or nil when it is absent or not ISO 8601.
+      def stamp
+        return @stamp if defined?(@stamp)
+
+        @stamp = updated_at.respond_to?(:utc) ? updated_at : (Time.iso8601(updated_at.to_s) if updated_at.present?)
       rescue ArgumentError
-        0.5
+        @stamp = nil
+      end
+
+      # What the scene mounts with, in the original's names: it resolves and
+      # snaps the time as the server does above, and reads the moon's phase
+      # from updatedAt.
+      def island_props
+        { conditionCode: condition, windSpeed: wind_speed, precipitationLevel: precipitation_level&.to_s, visibility:,
+          time: { timeBucket: time_bucket, localTimeOfDay: local_time_of_day }.compact.presence,
+          updatedAt: stamp&.utc&.iso8601, effects: { quality: quality.to_s } }.compact
       end
 
       # The nearest checkpoint around the clock; midnight wins a tie.

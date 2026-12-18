@@ -1,5 +1,42 @@
 # frozen_string_literal: true
 
+# The Database panel's SQL editor is the original's editor, mounted over
+# the query as an island: Query your database brings it into view, the
+# editor highlights the SQL in the original's dark theme, writes what is
+# typed to the hidden input Run Query posts, and keeps both through a
+# Turbo morph of the page.
+query = "#supabase-manager-inline-query"
+editor_root = "#{query} [data-island-root]"
+inline_editor = "monaco.editor.getEditors().find((editor) => editor.getContainerDomNode().closest('#{query}'))"
+40.times.any? { js("document.querySelector('#{editor_root}')?.dataset.state") == "ready" || (sleep(0.5) && false) }
+expect("the SQL editor mounts over the query") { js("document.querySelector('#{editor_root}')?.dataset.state") == "ready" && count("#{editor_root} .monaco-editor") == 1 }
+expect("in the original's dark theme, the SQL highlighted") do
+  js("document.querySelector('#{editor_root} .monaco-editor').classList.contains('vs-dark')") &&
+    20.times.any? { js("new Set(Array.from(document.querySelectorAll('#{editor_root} .view-line span[class^=\"mtk\"]')).map((span) => span.className)).size") >= 3 || (sleep(0.5) && false) }
+end
+click "[href=\"#supabase-manager-inline-query\"]"
+wait 0.5
+expect("Query your database brings it into view") { js("((box) => box.top >= 0 && box.bottom <= innerHeight)(document.querySelector('#{query}').getBoundingClientRect())") }
+js("(() => { const editor = #{inline_editor}; window.probeSql = editor; const model = editor.getModel(); " \
+   "editor.setPosition(model.getPositionAt(model.getValueLength() - 1)); editor.focus(); return true })()")
+type " OFFSET 20"
+wait 0.3
+expect("typing writes the hidden input Run Query posts") do
+  js(%(new FormData(document.querySelector('#{query}')).get("sql"))) == %(SELECT * FROM public."profiles" LIMIT 100 OFFSET 20;)
+end
+js(<<~JS)
+  (async () => {
+    const html = await (await fetch(location.href)).text()
+    Turbo.morphElements(document.getElementById("demo"), new DOMParser().parseFromString(html, "text/html").getElementById("demo"))
+    return true
+  })()
+JS
+wait 1
+expect("a morph keeps the editor, the query and the input") do
+  js("#{inline_editor} === window.probeSql && window.probeSql.getValue().includes('OFFSET 20')") &&
+    js(%(new FormData(document.querySelector('#{query}')).get("sql"))).include?("OFFSET 20")
+end
+
 # The Logs panel's type picker is the original's combobox: a search box over
 # the twelve log types, each with what it logs. A query that matches nothing
 # says so, a query keeps the types it names, and a choice shows its label

@@ -10,7 +10,11 @@ module Community
     # a full-size preview in a dialog. source: :message lines the tiles up
     # at the end of a user message, a lone image at 96px; source: :composer
     # is the composer's sideways-scrolling row, each tile with a remove
-    # button posting to remove_url:. piece: :add renders the add button,
+    # button. The row sits inside the message form, and the remove button
+    # submits that form to remove_url: as a DELETE of the tile's
+    # attachment: _method=delete is the button's own name and value, sent
+    # only when it is the button pressed, and the id rides in the URL, so
+    # Send never carries either. piece: :add renders the add button,
     # which opens the host's own file input (input_id:).
     #
     # Adapted from assistant-ui's attachment (MIT, Copyright (c) 2026
@@ -32,7 +36,8 @@ module Community
         "attachments: is an array of {id:, type: image|document|file, name:, content_type:, src:, status: running|complete|error, error:} " \
         "hashes (string keys work too); an image with src: opens a preview, everything else shows a file glyph.",
         "source: :message for a sent message's row, :composer for the composer's row; remove_url: adds a remove button " \
-        "to each composer tile (a DELETE with attachment_id). piece: :add with input_id: is the add button for the host's file input."
+        "to each composer tile, which expects the row inside a form (the message form): it submits that form as a DELETE " \
+        "(_method=delete) to remove_url with ?attachment_id=<id>. piece: :add with input_id: is the add button for the host's file input."
       ].freeze
 
       option :attachments, ActiveModel::Type::Value.new, default: [], doc: "The tiles, an array of attachment hashes."
@@ -51,7 +56,7 @@ module Community
                      "data-type" => { condition: "always", values: %w[image document file] } }
       part "assistant-ui-attachment-overlay", "The uploading or failed veil over the thumbnail"
       part "assistant-ui-attachment-preview", "The full-size image inside the preview dialog"
-      part "assistant-ui-attachment-remove", "The composer tile's remove form"
+      part "assistant-ui-attachment-remove", "The composer tile's remove button, a submit button of the form the row sits in"
       part "assistant-ui-attachment-add", "The add-attachment button (piece: :add)"
 
       # Raises for an add button without the input it opens.
@@ -98,7 +103,7 @@ module Community
                   data: { slot: "assistant-ui-attachment-item", status: attachment[:status], type: attachment[:type] } }
         attrs[:id] = "attachment_#{attachment[:id]}" if attachment[:id].present?
         content_tag(:div, **attrs) do
-          safe_join([ tooltip(attachment), (remove_form(attachment) if source == :composer && remove_url.present?) ].compact)
+          safe_join([ tooltip(attachment), (remove_control(attachment) if source == :composer && remove_url.present?) ].compact)
         end
       end
 
@@ -174,19 +179,26 @@ module Community
         end
       end
 
-      # A DELETE to remove_url: carrying the attachment's id, sent by the
-      # small scrim button in the tile's corner.
-      def remove_form(attachment)
-        form_with(url: remove_url, method: :delete, class: css(:remove_form),
-                  data: { slot: "assistant-ui-attachment-remove" }) do
-          safe_join([
-            hidden_field_tag(:attachment_id, attachment[:id], id: nil),
-            render(Community::AssistantUiTooltipIconButton::Component.new(tooltip: "Remove #{attachment[:name]}", side: :top,
-                                                                         type: :submit, class: css(:remove), **remove_key(attachment))) do
-              render(Poetry::Ui::Icon::Component.new(name: :x, class: css(:remove_icon)))
-            end
-          ])
+      # The small scrim button in the tile's corner: a submit button of
+      # the form the row sits in, sending it to remove_url: as a DELETE of
+      # this attachment. _method=delete is the button's own name and
+      # value, sent only when it is the button pressed (the method
+      # override reads it from the POST body), and the attachment's id is
+      # in the URL. The form's fields go along, unchecked.
+      def remove_control(attachment)
+        content_tag(:span, class: css(:remove_control), data: { slot: "assistant-ui-attachment-remove" }) do
+          render(Community::AssistantUiTooltipIconButton::Component.new(tooltip: "Remove #{attachment[:name]}", side: :top,
+                                                                       type: :submit, class: css(:remove), name: "_method", value: "delete",
+                                                                       formaction: remove_action(attachment), formmethod: "post",
+                                                                       formnovalidate: true, **remove_key(attachment))) do
+            render(Poetry::Ui::Icon::Component.new(name: :x, class: css(:remove_icon)))
+          end
         end
+      end
+
+      # remove_url: with the attachment's id added to its query.
+      def remove_action(attachment)
+        "#{remove_url}#{remove_url.include?("?") ? "&" : "?"}#{{ attachment_id: attachment[:id] }.to_query}"
       end
 
       # The remove button keeps its tooltip ids across a Turbo morph.
