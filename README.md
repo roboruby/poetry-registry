@@ -116,7 +116,8 @@ poetryui.com serves them from this repository's build output.
   them all. It runs the Poetry family from the sibling checkout
   (`../poetry`, or `POETRY_ROOT`), the tree that becomes the next release,
   so every item proves against that and never against a published gem
-  that lags it; the CI checks the release branch out beside the repository.
+  that lags it; the Check workflow checks that branch out from GitHub
+  beside the repository.
 
 ## Names
 
@@ -227,6 +228,7 @@ script/prove --status              # what stands as proven; proves nothing
 script/prove --stale               # whatever the record does not hold as proven, and what the changes
                                    # in Poetry and in the host's copies of its files since reach
 script/prove --all                 # every item
+script/prove --all --slice 3/8     # the third of eight equal parts of the catalog
 ```
 
 - It runs what the whole-catalog scripts run, for those items alone: the
@@ -246,6 +248,16 @@ script/prove --all                 # every item
   layout, the bundle, these scripts. `--changed` names such a file and
   stops. `script/prove --all` is the run to make then, and before the
   demos are published.
+- `--all --slice 3/8` is that run in parts: the third of eight, which is
+  every eighth item in name order from the third. Each item is in one
+  part and no other, and each part takes its share of every library,
+  whose items sit together in name order, so no part is the slow one.
+  The build is still every item's; the steps after it are given the
+  part's items. Eight such runs prove what `--all` proves. With
+  `--install` a part's items are installed as named ones are; what
+  `script/check_registry --install` holds only over every item (the
+  host's copies of Poetry's styles against the installer, every item in
+  one host and on one page) stays a run of its own.
 - The pilot host's copies of Poetry's files, what `poetry:install`
   writes (the styles under `app/assets/tailwind/poetry`, the lines of
   the stylesheet entry that import them, the agent skills and
@@ -335,7 +347,86 @@ script/check_registry --install       # the rules and the names, then install al
                                       # host, poetry:check there, and render every item; fails too
                                       # when the pilot host's copies of Poetry's styles are not
                                       # what poetry:install writes from the Poetry beside it
+script/check_plan --since REVISION    # what a run of the Check workflow proves of a change: nothing,
+                                      # the items it reaches in one job, or every item in parts
+                                      # (--all plans that last)
 ```
+
+## The Check workflow
+
+`.github/workflows/check.yml` proves on GitHub what `script/prove` proves
+on a laptop, against Poetry's working branch checked out from GitHub
+beside the repository. `POETRY_REF` at the top of the workflow names that
+branch, and nothing else does.
+
+- A pull request and a push to `main` prove what they changed.
+  `script/check_plan --since <revision>` reads the change as
+  `script/prove --changed` reads it and plans the run: for a pull request
+  since the commit of the base branch it is merged onto, for a push since
+  the head before it. The run's one job is
+  `script/prove --changed --since <revision> --install`, and then the
+  build output held to what is committed.
+- A change that reaches no item (a note, a file the build writes) starts
+  no job, and the run passes in the time the plan takes.
+- A change to what every item stands on (the pilot host's own layout,
+  the bundle, the scripts, the workflow) is the full proof, where
+  `--changed` on a laptop stops and asks for `--all`. So is a change to
+  the host's copies of Poetry's files that reaches a page: a runner has
+  saved no page to read its reach from, so every item is reached. So is
+  a change that reaches more items than one part of the full proof
+  holds, a branch's first push, and a forced push whose earlier head is
+  gone.
+- The full proof runs every Monday besides. It is the catalog in twelve
+  parts, a job each (`script/prove --all --slice 3/12`), and one job more
+  for what only a run over every item holds: the build output as
+  committed, the host's copies of Poetry's styles as the installer writes
+  them, and every item installed from nothing into one host
+  (`script/check_registry --install`). `PARTS` in `script/check_plan` is
+  the number to raise as the catalog grows.
+- Started by hand, it takes the proof to make (every item, or what
+  changed and the revision to read the change against), another
+  branch, tag or commit of Poetry than its own, and a Mac to run on in
+  place of Linux.
+- `Proven` is the job to require of a pull request. The other jobs change
+  with what a run proves; it is always there, and passes when every job
+  the run started passed.
+- A pull request's newer push stops its older run. A push to `main` is
+  never stopped: its run proves that push's change, and no later run
+  proves it again.
+- A job lays the two checkouts side by side, so the Gemfile finds Poetry
+  at `../poetry`, the path the lock records, and `POETRY_ROOT` is not
+  set. The bundle lies outside both. It is installed as the lock states
+  it: when Bundler writes the lock again for the Poetry it finds (a
+  gem's version, what a gem asks for), the run fails. Install the bundle
+  beside that Poetry and commit the lock.
+- A new checkout prepares the pilot host's database before anything
+  else (`bin/rails db:prepare`, as `bin/setup` does): the host answers
+  nothing while a migration is pending.
+- The jobs run on Linux, in the Chrome the runner's image carries, and
+  need no Node. No step holds one picture against another, so none can
+  differ there: `script/screenshot_registry --check` loads each demo and
+  writes nothing, and the screenshots stay the ones a laptop takes
+  (`script/prove --refresh`) and commits. A runner is unlike the laptop
+  an item was proven on in three ways, and each job prints the Chrome
+  and the font it ran with:
+  - Its text. The theme names no font of its own, so text is set in the
+    system's: San Francisco on a Mac, on a runner the one its image
+    carries, whose letters are of another width. A demo's frame is cut
+    to its screenshot's width, so a demo that holds on the Mac it was
+    shot on and overflows on a runner has text that cannot wrap or
+    shrink.
+    That is the demo's to mend: an app's visitors on Linux see it the
+    same way.
+  - Its pointer. A machine with no pointing device has a Chrome that
+    says nothing hovers, and Tailwind writes every `hover:` style inside
+    a media query that asks. `script/pilot.rb` tells Chrome it has a
+    mouse, so a hover is styled there as on a laptop.
+  - Its graphics. With no graphics processor, a canvas drawn through
+    WebGL is drawn in software: slower, and not pixel for pixel what a
+    laptop draws. A probe that reads such a canvas's pixels, or times
+    its clock, can hold on a laptop and not on a runner. A run started
+    by hand on a Mac tells a demo that is wrong from one the runner
+    draws differently.
 
 ## License
 
