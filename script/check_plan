@@ -60,7 +60,7 @@ commit = lambda do |revision|
   next if revision.empty? || revision.match?(/\A0+\z/) || revision.start_with?("-")
 
   held = ->(name) { git.("rev-parse", "--verify", "--quiet", "#{name}^{commit}").then { |sha, found| sha.strip if found.success? } }
-  held.(revision) || (git.("fetch", "--quiet", "--no-tags", "--depth=1", "origin", revision).last.success? && held.("FETCH_HEAD"))
+  held.(revision) || (held.("FETCH_HEAD") if git.("fetch", "--quiet", "--no-tags", "--depth=1", "origin", revision).last.success?)
 end
 
 full = lambda do |why|
