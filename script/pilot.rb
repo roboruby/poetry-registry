@@ -16,6 +16,11 @@ module Pilot
   # A desktop window. A demo taller than it is captured past its bottom
   # edge; a taller window would stretch a block that fills the screen.
   WINDOW = [ 1280, 900 ].freeze
+  # What Chrome is told of its pointer: a mouse, which is fine and hovers.
+  # A laptop's Chrome says so of itself. On a machine with no pointing
+  # device, as a runner is, Chrome says nothing hovers, and no hover: style
+  # applies: Tailwind writes each inside a media query that asks for one.
+  POINTER = "primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
   # How many demos a script has in the browser at once, unless it is told
   # otherwise: half as many again as the machine has processors, since a
   # demo in hand mostly waits. Past that a run is no faster.
@@ -85,7 +90,8 @@ module Pilot
 
   # A headless Chrome that quits when the script exits.
   def browser
-    browser = Ferrum::Browser.new(window_size: WINDOW, headless: true, timeout: 30, process_timeout: 30)
+    browser = Ferrum::Browser.new(window_size: WINDOW, headless: true, timeout: 30, process_timeout: 30,
+                                  browser_options: { "blink-settings" => POINTER })
     at_exit { browser.quit }
     browser
   end
