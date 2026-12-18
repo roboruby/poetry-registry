@@ -25,6 +25,11 @@ on:
       poetry-ref:
         description: "The branch, tag or commit of Poetry to prove against (empty: the workflow's own)"
         type: string
+      runner:
+        description: "The machine the proof runs on"
+        type: choice
+        options: [linux, mac]
+        default: linux
 
 env:
   # The Poetry the items are proven against, named here and nowhere else:
@@ -81,8 +86,13 @@ jobs:
     name: ${{ matrix.name }}
     needs: plan
     if: needs.plan.outputs.proof != 'none'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # The machine the items are proven on, named here and nowhere else.
+    # It has no pointing device, no graphics processor and none of a
+    # laptop's fonts: the README says what each of the three means for a
+    # proof. A run started by hand can take a Mac, to tell a demo that is
+    # wrong from one this machine draws differently.
+    runs-on: ${{ inputs.runner == 'mac' && 'macos-26' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -113,8 +123,8 @@ jobs:
         run: |
           echo "image=$ImageOS-$RUNNER_ARCH" >> "$GITHUB_OUTPUT"
           echo "$ImageOS $ImageVersion"
-          google-chrome --version
-          fc-match system-ui
+          google-chrome --version || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
+          fc-match system-ui || echo "no fontconfig here: the system's own font"
       - name: The bundle, as the last run on this lock left it
         id: kept
         uses: actions/cache/restore@v6
