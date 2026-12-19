@@ -63,6 +63,9 @@ jobs:
         with:
           fetch-depth: 2
       - uses: ruby/setup-ruby@v1
+      # Plain Ruby, with no bundle and no host to start.
+      - name: The scripts' own tests
+        run: ruby -e 'Dir.glob("test/script/*_test.rb").sort.each { |file| require File.expand_path(file) }'
       - name: What this run proves
         id: plan
         env:
@@ -93,6 +96,14 @@ jobs:
     # wrong from one this machine draws differently.
     runs-on: ${{ inputs.runner == 'mac' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 90
+    env:
+      # What that machine lacks that a few demos cannot be drawn without
+      # (script/proof_needs.rb), said beside its name. An item that
+      # declares such a need and fails where the browser draws it is set
+      # aside, and the job's summary names it with its reason: a laptop
+      # proves it. Neither machine can count on another site's answer; the
+      # Mac has a graphics processor.
+      PROOF_LACKS: ${{ inputs.runner == 'mac' && 'network' || 'graphics network' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -163,12 +174,12 @@ jobs:
           SINCE: ${{ matrix.since }}
         run: |
           git fetch --quiet --no-tags --depth=1 origin "$SINCE"
-          script/prove --changed --since "$SINCE" --install
+          script/prove --changed --since "$SINCE" --install --summary "$GITHUB_STEP_SUMMARY"
       - name: One part of the catalog
         if: matrix.slice
         env:
           SLICE: ${{ matrix.slice }}
-        run: script/prove --all --slice "$SLICE"
+        run: script/prove --all --slice "$SLICE" --summary "$GITHUB_STEP_SUMMARY"
       - name: Every item builds
         if: matrix.whole
         run: script/build_registry
