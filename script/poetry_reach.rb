@@ -19,6 +19,18 @@
 #   of it and its task, the contracts poetry-ui's helpers declare and the
 #   registry's helpers section made from them) reaches no page: the items
 #   it would otherwise reach owe poetry:check again, and nothing more;
+#   so does the registry's list of internals, which the check flags a
+#   host for naming;
+# - a change to a Ruby file's comments alone, or to a controllers
+#   manifest's prose alone (its doc and method_docs), reaches none;
+# - the text poetry-core writes (llms.txt, the agent skills) reaches no
+#   page: a skill file reaches one only once poetry:install writes it
+#   into the host, and the host's copies are read on their own
+#   (script/ground_reach.rb);
+# - the generators reach no page either: what they write into the pilot
+#   host is read on its own as well, and whether an item still installs
+#   is --install's question, which installing answers the same way for
+#   every item, so a few installed from nothing answer it for all;
 # - tests, docs, tasks and gems the pilot host does not load reach none.
 #
 # An item is reached when its files, its demo or its probe use a reached
@@ -38,7 +50,17 @@ module PoetryReach
   # A gem's files that no host loads.
   QUIET = %r{\A(test|docs?|rakelib|bin|exe|spec|tmp)/|\A[^/]+\.(md|txt)\z|\A(Gemfile|Gemfile\.lock|Rakefile|\.[^/]+)\z|/\.keep\z}
   # A gem's library files that load with the gem whatever a host renders.
-  BOOT = %r{\Alib/poetry(?:-[a-z_]+)?(?:/[a-z_]+)?\.rb\z|\Alib/.+/(engine|railtie)\.rb\z|\Alib/generators/}
+  BOOT = %r{\Alib/poetry(?:-[a-z_]+)?(?:/[a-z_]+)?\.rb\z|\Alib/.+/(engine|railtie)\.rb\z}
+  # The generators: they write a host and draw no page.
+  INSTALLING = %r{\Alib/generators/}
+  # The text poetry-core writes for agents and readers, by gem: no page
+  # draws with it.
+  TEXT = { "poetry-core" => %r{\Alib/poetry/core/(llms|skill)_text\.rb\z} }.freeze
+  # A controllers manifest, and the prose in each of its entries.
+  MANIFEST = "config/controllers_manifest.json"
+  PROSE = %w[doc method_docs].freeze
+  # A comment Ruby reads: the magic comments, which change what a file does.
+  MAGIC = /\A#.*\b(frozen_string_literal|encoding|coding|shareable_constant_value|warn_indent|warn_past_scope)\s*:/i
   # What only poetry:check reads, by gem: the check, and poetry-ui's
   # catalog of it and the task that runs it. No page loads them.
   CHECKED = {
@@ -84,6 +106,14 @@ module PoetryReach
         line += "; what else changed only poetry:check reads (#{short(change[:checked].map { File.basename(_1) })}), " \
                 "so #{owed.size} owe a check"
       end
+      if change[:quiet].any?
+        line += "; #{change[:quiet].size} changed in comments, prose or the text written for agents alone, " \
+                "which no page draws with (#{short(change[:quiet].map { File.basename(_1) })})"
+      end
+      if change[:installing].any?
+        line += "; the generators changed (#{short(change[:installing].map { File.basename(_1) })}), " \
+                "which draw no page: --install with a run installs its items from nothing"
+      end
       said << line
     end
     [ names.uniq.sort, said, (checking - names).uniq.sort ]
@@ -99,7 +129,8 @@ module PoetryReach
     (@changes ||= {})[stamp] ||= begin
       base = stamp.split("+").first
       if stamp.start_with?("gems-") || !git("cat-file", "-e", "#{base}^{commit}").last.success?
-        { components: Set.new, scripts: Set.new, names: [], shared: [ "#{stamp} is not a commit of the checkout" ], told: [], checked: [] }
+        { components: Set.new, scripts: Set.new, names: [], shared: [ "#{stamp} is not a commit of the checkout" ], told: [], checked: [],
+          quiet: [], installing: [] }
       else
         files = git("diff", "--name-only", base).first.lines.map(&:strip) +
                 git("ls-files", "--others", "--exclude-standard").first.lines.map(&:strip)
@@ -114,6 +145,8 @@ module PoetryReach
     scripts = []
     shared = []
     checked = []
+    quiet = []
+    installing = []
     files.each do |file|
       if file == "poetry.gemspec" || file.start_with?("lib/")
         shared << file
@@ -123,6 +156,15 @@ module PoetryReach
       gem, rest = match.captures
       next unless loaded.include?(gem) && !rest.match?(QUIET)
 
+      if TEXT[gem]&.match?(rest) || (rest.end_with?(".rb") && comments_only?(file, base)) ||
+         (rest == MANIFEST && prose_only?(file, base))
+        quiet << file
+        next
+      end
+      if rest.match?(INSTALLING)
+        installing << file
+        next
+      end
       if CHECKED[gem]&.match?(rest) || ([ gem, rest ] == CONTRACTS && contracts_only?(file, base))
         checked << file
         next
@@ -131,10 +173,10 @@ module PoetryReach
       when %r{\Aapp/components/poetry/[a-z_]+/([a-z0-9_]+)/} then components << "#{gem}/#{$1.tr("_", "-")}"
       when %r{\Aapp/components/poetry/[a-z_]+/([a-z0-9_]+)\.rb\z} then names << [ gem, camel($1) ]
       when "config/component_registry.yml"
-        entries, helpers = registry_changes(gem, base)
+        entries, checks = registry_changes(gem, base)
         if entries
           components.merge(entries)
-          checked << file if helpers
+          checked << file if checks
         else
           shared << file
         end
@@ -154,19 +196,47 @@ module PoetryReach
     reached_scripts, script_shared = reach_scripts(scripts)
     components.merge(attached(reached_scripts))
     shared.concat(script_shared)
-    { components: compose(components), scripts: reached_scripts, names: names.uniq, shared: shared, told: told, checked: checked }
+    { components: compose(components), scripts: reached_scripts, names: names.uniq, shared: shared, told: told, checked: checked,
+      quiet: quiet, installing: installing }
+  end
+
+  # A file as it was at +base+ and as it is, or nil when it is new or gone.
+  def both(file, base)
+    old, found = git("show", "#{base}:#{file}")
+    now = File.join(Catalog::POETRY_ROOT, file)
+    [ old, File.read(now) ] if found.success? && File.file?(now)
+  end
+
+  # Whether a Ruby file changed in its comments alone since +base+; a
+  # magic comment counts as code.
+  def comments_only?(file, base)
+    old, now = both(file, base)
+    !old.nil? && code(old) == code(now) && code(old).first != :unparsed
+  end
+
+  # Whether a controllers manifest changed in its entries' prose alone
+  # since +base+.
+  def prose_only?(file, base)
+    old, now = both(file, base)
+    return false if old.nil?
+
+    bare = ->(text) { JSON.parse(text).transform_values { _1.is_a?(Hash) ? _1.except(*PROSE) : _1 } }
+    bare.(old) == bare.(now)
+  rescue JSON::ParserError
+    false
   end
 
   # Whether the helpers file changed only in its declared contracts since
   # +base+, its comments aside.
   def contracts_only?(file, base)
-    old, found = git("show", "#{base}:#{file}")
-    found.success? && without_contracts(old) == without_contracts(File.read(File.join(Catalog::POETRY_ROOT, file)))
+    old, now = both(file, base)
+    !old.nil? && code(old, CONTRACT_CONSTANTS) == code(now, CONTRACT_CONSTANTS)
   end
 
-  # A Ruby source's tokens with its comments and the contract constants
-  # left out; the source itself when it does not parse.
-  def without_contracts(source)
+  # A Ruby source's tokens with its comments, the magic ones aside, and
+  # the constants +constants+ names left out; the source itself when it
+  # does not parse.
+  def code(source, constants = [])
     require "prism"
     result = Prism.parse(source)
     return [ :unparsed, source ] if result.failure?
@@ -174,14 +244,15 @@ module PoetryReach
     cut = []
     queue = [ result.value ]
     while (node = queue.shift)
-      if node.is_a?(Prism::ConstantWriteNode) && CONTRACT_CONSTANTS.include?(node.name)
+      if node.is_a?(Prism::ConstantWriteNode) && constants.include?(node.name)
         cut << (node.location.start_offset...node.location.end_offset)
       else
         queue.concat(node.compact_child_nodes)
       end
     end
     tokens = Prism.lex(source).value.map(&:first).reject do |token|
-      %i[COMMENT EMBDOC_BEGIN EMBDOC_LINE EMBDOC_END IGNORED_NEWLINE].include?(token.type) ||
+      %i[EMBDOC_BEGIN EMBDOC_LINE EMBDOC_END IGNORED_NEWLINE].include?(token.type) ||
+        (token.type == :COMMENT && !token.value.match?(MAGIC)) ||
         cut.any? { _1.cover?(token.location.start_offset) }
     end
     tokens.map { [ _1.type, _1.value ] }.chunk_while { |a, b| a.first == :NEWLINE && b.first == :NEWLINE }.map(&:first)
@@ -190,19 +261,20 @@ module PoetryReach
   def camel(word) = word.split("_").map(&:capitalize).join
 
   # A gem's component registry as it was and as it is: the components
-  # whose entries differ, and whether its helpers section did (which only
-  # poetry:check reads). nil when more than those changed, which is read
-  # as reaching everything.
+  # whose entries differ, and whether its helpers section or its list of
+  # internals did (which only poetry:check reads). nil when more than
+  # those changed, which is read as reaching everything.
   def registry_changes(gem, base)
     file = "gems/#{gem}/config/component_registry.yml"
     old = YAML.safe_load(git("show", "#{base}:#{file}").first.to_s) || {}
     new = YAML.safe_load_file(File.join(Catalog::POETRY_ROOT, file)) || {}
-    read = %w[components blocks helpers]
+    checks = %w[helpers internals]
+    read = %w[components blocks] + checks
     return nil if old.except(*read) != new.except(*read)
 
     before, after = old.fetch("components", {}) || {}, new.fetch("components", {}) || {}
     entries = (before.keys | after.keys).reject { before[_1] == after[_1] }.map { "#{gem}/#{_1.split("/")[2].to_s.tr("_", "-")}" }
-    [ entries, old["helpers"] != new["helpers"] ]
+    [ entries, checks.any? { old[_1] != new[_1] } ]
   end
 
   # Every component of the loaded gems: its key and the text of its files.
