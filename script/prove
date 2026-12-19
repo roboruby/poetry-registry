@@ -42,6 +42,13 @@
 # the rest of the run is done, since a demo slowed by the load can miss
 # what it holds alone: passing alone passes it, and a note says so.
 #
+# A machine that lacks what a few demos cannot be drawn without says so
+# in PROOF_LACKS (script/proof_needs.rb). An item that declares such a
+# need in its item.yml, and fails there only in the steps a browser runs,
+# is set aside: named with the steps, the need and its reason, not
+# recorded as proven, and no failure of the run. A laptop says nothing,
+# lacks nothing, and holds every item.
+#
 #   script/prove video-card           # the named items and what builds on them or shows them
 #   script/prove --changed            # the items changed since the last commit, work not committed too
 #   script/prove --changed --since REVISION
@@ -64,6 +71,10 @@
 #   --install   install the items from nothing into a scratch host too
 #               (script/check_registry --install)
 #   --jobs N    how many demos are in the browser at once
+#   --summary FILE
+#               add to FILE what the run did, as Markdown: the counts, the
+#               items that did not pass with their steps, and the items
+#               set aside with their needs and reasons
 #
 # A change to what every item stands on (these scripts, the pilot host's
 # own layout, the bundle) is no item's own: --changed names the files and
@@ -74,6 +85,7 @@ require_relative "pilot"
 require_relative "catalog"
 require_relative "poetry_reach"
 require_relative "ground_reach"
+require_relative "proof_needs"
 require "time"
 
 ROOT = Catalog::ROOT
@@ -96,6 +108,7 @@ end
 jobs = (value.("--jobs", "a number") || Pilot::JOBS).to_i
 abort "--jobs takes a number, 1 or more" unless jobs.positive?
 since = value.("--since", "a revision")
+summary = value.("--summary", "a file")
 slice = value.("--slice", "a part of the catalog and how many there are, as 3/8")
 changed, stale, all, status, adopt = %w[--changed --stale --all --status --adopt-ground].map { flag.(_1) }
 refresh, tidy, install = %w[--refresh --tidy --install].map { flag.(_1) }
@@ -117,6 +130,12 @@ whole = all && !slice
 abort "--tidy goes with --refresh" if tidy && !refresh
 abort "--refresh works on named or changed items" if refresh && (stale || all || status)
 abort "--adopt-ground goes alone" if adopt && (named.any? || [ changed, stale, all, status, refresh, install ].any?)
+# What this machine lacks that a few demos cannot be drawn without.
+lacks = begin
+  ProofNeeds.lacks
+rescue ArgumentError => error
+  abort error.message
+end
 
 record = File.file?(RECORD) ? JSON.parse(File.read(RECORD)).fetch("items", {}) : {}
 plural = ->(count, word) { "#{count} #{word}#{"s" unless count == 1}" }
@@ -377,6 +396,12 @@ results.each do |gate, (passed, output)|
   hit |= output.scan(%r{\bapp/[\w/.-]+}).filter_map { Catalog.owners[_1] } & ran
   (hit.empty? ? ran : hit).each { failed[_1] << gate }
 end
+# The items this machine cannot prove and say so: set aside, and no
+# failure of the run. The ones that passed all the same are named too.
+needs = ->(name) { ProofNeeds.declared(Catalog.declared(name)) }
+aside = ProofNeeds.set_aside(failed.slice(*proving), needs, lacks)
+aside.each_key { failed.delete(_1) }
+held = ProofNeeds.held(proving - failed.keys - aside.keys, needs, lacks)
 
 # The record: what each item that passed was proven against, the host's
 # copies of Poetry's files among it (kept under tmp/proof/ground). One
@@ -388,7 +413,7 @@ shifted = GroundReach.stamp != GroundReach.stamp(drawn_on)
 edited = shifted ? proving : proving.reject { sources[_1] == source.(_1) }
 seal = GroundReach.keep(drawn_on) if (proving - edited).any?
 proving.each do |name|
-  next record.delete(name) if failed.key?(name) || edited.include?(name)
+  next record.delete(name) if failed.key?(name) || aside.key?(name) || edited.include?(name)
 
   record[name] = { "renders" => Catalog.renders(name), "describes" => Catalog.describes(name), "poetry" => Catalog.poetry,
                    "ground" => seal, "gates" => results.keys - %w[add tidy], "at" => at }
@@ -402,9 +427,24 @@ puts "The host's copies of Poetry's files changed while the run went on, so noth
 if edited.any? && !shifted
   puts "#{plural.(edited.size, "item")} changed while the run went on, so not recorded as proven: #{list.(edited)}"
 end
+held.sort.each { |name, missing| puts "note  needs   #{name} declares #{missing.join(", ")}, which this machine lacks, and passed all the same" }
+if summary
+  what = if slice then "Part #{slice.join(" of ")} of the catalog"
+  elsif all then "Every item"
+  elsif stale then "What the record does not hold as proven"
+  elsif changed then "What changed since #{since || "the last commit"}"
+  else "The items named"
+  end
+  File.write(summary, ProofNeeds.summary(what:, ran: ran.size, failed:, aside:, held:, lacks:, seconds:), mode: "a")
+end
+if aside.any?
+  puts ProofNeeds.lines(aside)
+  puts "#{plural.(aside.size, "item")} of #{ran.size} set aside: not proven on this machine, and no failure of the run"
+end
 if failed.any?
   puts failed.sort.map { |name, gates| "  #{name}: #{gates.uniq.join(", ")}" }
   abort "#{plural.(failed.size, "item")} of #{ran.size} did not pass, in #{seconds} s"
 end
-abort "#{plural.(ran.size - edited.size, "item")} proven in #{seconds} s; prove the changed ones again" if edited.any?
-puts "#{plural.(ran.size, "item")} proven in #{seconds} s"
+proven = ran - aside.keys
+abort "#{plural.((proven - edited).size, "item")} proven in #{seconds} s; prove the changed ones again" if edited.any?
+puts "#{plural.(proven.size, "item")} proven in #{seconds} s"
