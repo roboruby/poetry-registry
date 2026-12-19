@@ -7,7 +7,9 @@ poetryui.com serves them from this repository's build output.
 ## Layout
 
 - `registry/items/<name>/item.yml`: the name, title, description, type,
-  dependencies and, for a port, the `source` it was adapted from.
+  dependencies and, for a port, the `source` it was adapted from. Where
+  its demo cannot be drawn on every machine, `proof:` says what it needs
+  (see "Proving part of the catalog").
 - `registry/items/<name>/files/`: the files, laid out where `poetry:add`
   writes them in a host app.
 - `registry/items/<name>/LICENSE`: for a port, the origin's license,
@@ -286,6 +288,35 @@ script/prove --all --slice 3/8     # the third of eight equal parts of the catal
   the rest of the run is done: a demo slowed by the load can miss what it
   holds alone. Passing alone passes it, on a `note` line of its own;
   failing again fails the run.
+- A few demos cannot be drawn on every machine. A shader wants a
+  graphics processor: drawn in software its frames come too late for a
+  probe. A card that asks another site for what it shows wants that
+  site's answer, and some sites refuse a hosted machine's address. Such
+  an item says so in its item.yml, each need with its reason:
+
+  ```yaml
+  proof:
+    needs:
+      graphics: A shader draws every frame, and drawn in software the frames come too late for the probe.
+  ```
+
+  The needs are `graphics` and `network` (`script/proof_needs.rb`), and
+  the rules hold the field to those and to a reason of a sentence. A
+  machine says what it lacks in `PROOF_LACKS` (`graphics`, `network` or
+  both); a laptop says nothing, lacks nothing and holds every item. Where
+  a machine lacks what an item declares, the item is drawn all the same.
+  When it fails there only in the steps a browser runs (loads, probe,
+  axe, saved), it is set aside: named with those steps, the need and the
+  reason, not recorded as proven, and no failure of the run. When it
+  passes it is proven like any other, on a `note` line that says so. The
+  build, the rules, `poetry:check` and the install are never set aside,
+  and neither is an item that declares nothing: an item whose demo shows
+  such an item declares the need itself. `--summary FILE` adds what the
+  run did to a file as Markdown: the counts, the items that did not pass
+  with their steps, and the items set aside with their needs and reasons.
+- A need says what a demo cannot be drawn without. A demo that is slow,
+  or a probe that holds a width only one font gives, is mended and not
+  declared: a visitor on that machine sees what the proof saw.
 - Poetry moves under the catalog. The record says which Poetry each item
   was proven on; `--status` and `--stale` read what changed in Poetry's
   checkout since (`script/poetry_reach.rb`) and hold an item again when
@@ -350,6 +381,8 @@ script/check_registry --install       # the rules and the names, then install al
 script/check_plan --since REVISION    # what a run of the Check workflow proves of a change: nothing,
                                       # the items it reaches in one job, or every item in parts
                                       # (--all plans that last)
+ruby test/script/proof_needs_test.rb  # the scripts' own tests (test/script): plain Ruby, with no
+                                      # bundle and no host to start
 ```
 
 ## The Check workflow
@@ -390,6 +423,18 @@ branch, and nothing else does.
 - `Proven` is the job to require of a pull request. The other jobs change
   with what a run proves; it is always there, and passes when every job
   the run started passed.
+- The plan's job runs the scripts' own tests first (`test/script`), so a
+  run whose scripts are wrong fails before it proves anything with them.
+- `PROOF_LACKS`, beside the runner's name in the workflow, says what that
+  machine lacks that a few demos cannot be drawn without: a graphics
+  processor on Linux, and on either machine another site's answer. An
+  item that declares such a need (`proof:` in its item.yml, above) and
+  fails where the browser draws it is set aside and does not fail the
+  run. Each job writes what it did to the run's summary page
+  (`script/prove --summary`): the counts, the items that did not pass,
+  and every item set aside with its need and its reason, so the page
+  names what no runner proved. A laptop proves those:
+  `script/prove <names>` there holds them like any other item.
 - A pull request's newer push stops its older run. A push to `main` is
   never stopped: its run proves that push's change, and no later run
   proves it again.
@@ -420,13 +465,24 @@ branch, and nothing else does.
   - Its pointer. A machine with no pointing device has a Chrome that
     says nothing hovers, and Tailwind writes every `hover:` style inside
     a media query that asks. `script/pilot.rb` tells Chrome it has a
-    mouse, so a hover is styled there as on a laptop.
+    mouse, so a hover is styled there as on a laptop. One thing undoes
+    that: a probe that turns touch emulation on and off again. On a
+    machine with a mouse the mouse is back when it is turned off; on a
+    runner nothing hovers from then until the page is loaded again. A
+    probe that emulates touch loads the page again before it hovers.
   - Its graphics. With no graphics processor, a canvas drawn through
     WebGL is drawn in software: slower, and not pixel for pixel what a
     laptop draws. A probe that reads such a canvas's pixels, or times
-    its clock, can hold on a laptop and not on a runner. A run started
-    by hand on a Mac tells a demo that is wrong from one the runner
-    draws differently.
+    its clock, can hold on a laptop and not on a runner. Such an item
+    declares `graphics`, and the runner sets its failure aside.
+- A run started by hand on a Mac tells a demo that is wrong from one the
+  Linux runner draws differently: a hosted Mac has a graphics processor,
+  a pointer that comes back after touch emulation, and a Mac's fonts. It
+  is no better place for the proof itself. Hosted Macs run five jobs at
+  a time, and a part takes about forty minutes there against twenty-five
+  on Linux, so the full proof's thirteen jobs take a few times as long
+  from first to last. And probes that time a transition have failed
+  there that hold on Linux and on a laptop.
 
 ## License
 
