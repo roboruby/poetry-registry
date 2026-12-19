@@ -138,9 +138,11 @@ jobs:
         run: |
           bundle config set --global path "$GITHUB_WORKSPACE/bundle"
           bundle install --jobs 4
-      # Kept here and not when the job ends, so a proof that fails keeps it too.
+      # Kept here and not when the job ends, so a proof that fails keeps it
+      # too. One job of a run keeps it: the parts of a full proof would
+      # each offer the same bundle under the same name.
       - name: The bundle, kept for the next run
-        if: steps.kept.outputs.cache-hit != 'true'
+        if: steps.kept.outputs.cache-hit != 'true' && (matrix.whole || matrix.since)
         uses: actions/cache/save@v6
         with:
           path: bundle
