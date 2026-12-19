@@ -22,6 +22,7 @@
 # installer only when every item is checked.
 require_relative "naming"
 require_relative "catalog"
+require_relative "proof_needs"
 require "json"
 require "yaml"
 require "fileutils"
@@ -187,6 +188,11 @@ items.each do |item|
   # its stylesheet restyles.
   stray = Array(listed["traits"]) - TRAITS
   fail.(name, "traits #{stray.join(", ")} are not on the list (#{TRAITS.join(", ")})") if stray.any?
+
+  # What the item says its demo cannot be drawn without: a need a machine
+  # can lack, with its reason (script/proof_needs.rb).
+  declared = File.join(Catalog::ITEMS, name, "item.yml")
+  ProofNeeds.problems(Catalog.declared(name)).each { fail.(name, _1) } if File.file?(declared)
 
   # An item's files call another community item's helper, name its class
   # or render its block only when the item builds on it, so that
