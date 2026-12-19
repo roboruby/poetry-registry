@@ -104,24 +104,34 @@ JS
 # with no transition-* class beside it: transition-property starts as
 # all. Each panel is read as it stands and again as if open, since a
 # class may only apply to an open panel, and is left as it was found.
+#
+# A panel opened is the whole page styled again, and a page can hold more
+# than a hundred of them: read in one question, a large page took longer
+# to answer than the browser waits. So the panels are read PANELS at a
+# time, +from+ the one named, and those of a question are read as they
+# stand before any of them is opened, which styles the page once for them
+# all.
+PLACED = %(document.querySelectorAll('[data-poetry--core--popper-target~="content"]').length)
+PANELS = 16
 MOVING = <<~JS.tr("\n", " ")
-  (() => {
+  ((from, count) => {
     const read = (panel) => {
       const style = getComputedStyle(panel);
       const longest = Math.max(...style.transitionDuration.split(",").map((one) => parseFloat(one) * (one.trim().endsWith("ms") ? 1 : 1000)));
       return { slot: panel.getAttribute("data-slot") || panel.tagName.toLowerCase(), property: style.transitionProperty, ms: Math.round(longest) };
     };
-    return [...document.querySelectorAll('[data-poetry--core--popper-target~="content"]')].map((panel) => {
+    const panels = [...document.querySelectorAll('[data-poetry--core--popper-target~="content"]')].slice(from, from + count);
+    const found = panels.map(read);
+    return panels.map((panel, index) => {
       const closed = panel.hasAttribute("data-closed"), hidden = panel.hidden, open = panel.hasAttribute("data-open");
-      const first = read(panel);
       panel.removeAttribute("data-closed"); panel.hidden = false; panel.setAttribute("data-open", "");
-      const second = read(panel);
+      const opened = read(panel);
       if (closed) panel.setAttribute("data-closed", "");
       if (!open) panel.removeAttribute("data-open");
       panel.hidden = hidden;
-      return first.ms >= second.ms ? first : second;
+      return found[index].ms >= opened.ms ? found[index] : opened;
     }).filter((panel) => panel.ms > 0 && /(^|, )(all|left|top|inset[a-z-]*)(,|$)/.test(panel.property));
-  })()
+  })
 JS
 
 $stdout.sync = true
@@ -172,7 +182,8 @@ shoot = lambda do |name, context|
     said.synchronize { puts "#{name.ljust(26)} #{(File.size(path) / 1024.0).round.to_s.rjust(4)} KB  #{width.round} x #{height.round}" }
   end
   # Read after the capture, so the reading touches nothing the screenshot shows.
-  moving = page.evaluate(MOVING).map { "#{_1["slot"]} (transition #{_1["property"]}, #{_1["ms"]} ms)" }.uniq
+  moving = (0...page.evaluate(PLACED)).step(PANELS).flat_map { page.evaluate("#{MOVING}(#{_1}, #{PANELS})") }
+  moving = moving.map { "#{_1["slot"]} (transition #{_1["property"]}, #{_1["ms"]} ms)" }.uniq
   next if moving.empty?
 
   "#{name}: a placed panel would travel to its place: #{moving.join(", ")}. Give it transition-none, or a transition that names its properties"
