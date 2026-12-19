@@ -310,11 +310,23 @@ if ARGV.include?("--install") && failures.empty?
     if ok
       # Every item: the page that shows them all. Named items: each one's own page.
       pages = asked.empty? ? [ "/" ] : items.map { "/items/#{_1["name"]}" }
+      # A page that raises is named with what it raised, and the code stops
+      # without an exception of its own: one that leaves this code reaches
+      # the runner as another error, which says nothing of the page
+      # (undefined method 'merge' for nil).
       output, ok = run.("bin/rails", "runner", <<~RUBY, *pages)
         session = ActionDispatch::Integration::Session.new(Rails.application)
+        stop = lambda do |said|
+          $stderr.puts said
+          exit! 1
+        end
         slots = ARGV.sum do |page|
-          session.get page
-          abort "\#{page} answered \#{session.response.status}" unless session.response.status == 200
+          begin
+            session.get page
+          rescue StandardError => error
+            stop.("\#{page} raised \#{error.class}: \#{error.message.lines.first.to_s.strip}")
+          end
+          stop.("\#{page} answered \#{session.response.status}") unless session.response.status == 200
           session.response.body.scan(/data-slot="[^"]+"/).size
         end
         puts slots
