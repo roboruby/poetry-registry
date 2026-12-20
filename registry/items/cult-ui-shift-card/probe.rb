@@ -5,8 +5,8 @@
 # with motion reduced, so each change lands at once, at its rest layout;
 # each check still polls with a deadline, since a loaded machine is slow to
 # restyle.
-soon = lambda do |&check|
-  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+soon = lambda do |seconds = 5, &check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + seconds
   until (held = check.call) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
     sleep 0.1
   end
@@ -60,6 +60,26 @@ expect("a tap opens the card") { soon.call(&opened) }
 tap_at.call(center[0] - 250, center[1])
 expect("a tap outside closes it") { soon.call(&at_rest) }
 @page.command("Emulation.setTouchEmulationEnabled", enabled: false)
+
+# The mouse's part runs on the page loaded again. A browser with no
+# pointing device of its own answers no hover media at all once a touch
+# screen has come and gone, (hover: hover) among them, until the page
+# loads again, and the card's scale under the pointer is a hover: style.
+# A visitor with a mouse never had the touch screen. The server renders
+# the card at rest, so its state says nothing of whether it listens yet:
+# the wait is for its controller.
+@page.refresh
+expect("loaded again with no touch screen, the page takes a hovering pointer and the card is bound and at rest") do
+  soon.call(20) do
+    js(<<~JS) && at_rest.call
+      (() => {
+        const card = document.querySelector(#{card.to_json});
+        return !!card && matchMedia("(hover: hover)").matches &&
+          card.dataset.controller.split(" ").every((name) => window.Stimulus?.getControllerForElementAndIdentifier(card, name));
+      })()
+    JS
+  end
+end
 
 hover card
 expect("a resting pointer opens the card: the panel rises past 150 px and the picture moves to the top right corner") do
