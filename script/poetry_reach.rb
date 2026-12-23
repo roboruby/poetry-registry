@@ -407,25 +407,28 @@ module PoetryReach
   def change_since(stamp)
     (@changes ||= {})[stamp] ||= begin
       base, files, new = files_since(stamp)
-      if base
+      # Work that was never committed, and is not the work the checkout holds now, is a tree nobody can read again.
+      lost = "#{stamp} names work in Poetry's checkout that was never committed and is not there now" if stamp.include?("+") && stamp != Catalog.poetry
+      if base && !lost
         classify(files, base, new: new)
       else
-        { components: Set.new, scripts: Set.new, names: [], shared: [ "#{stamp} is not a commit of the checkout" ], told: [], checked: [],
+        { components: Set.new, scripts: Set.new, names: [], shared: [ lost || "#{stamp} is not a commit of the checkout" ], told: [], checked: [],
           quiet: [], installing: [], unshipped: [], unloaded: [], direct: [] }
       end
     end
   end
 
   # The files that changed in Poetry's checkout since the commit +stamp+
-  # names, work not committed included: [the commit, the files, those of
-  # them not committed yet, how each changed (A for one that came, D for
-  # one that went, M for one that changed)]. nil when the stamp names no
-  # commit of the checkout.
+  # names, work not committed included, and with it the files git
+  # ignores that a host is served all the same (Catalog.left): [the
+  # commit, the files, those of them not committed yet, how each changed
+  # (A for one that came, D for one that went, M for one that changed)].
+  # nil when the stamp names no commit of the checkout.
   def files_since(stamp)
     (@files_since ||= {}).fetch(stamp) do
       base = stamp.split("+").first
       @files_since[stamp] = if !stamp.start_with?("gems-") && git("cat-file", "-e", "#{base}^{commit}").last.success?
-        new = git("ls-files", "--others", "--exclude-standard").first.lines.map(&:strip)
+        new = git("ls-files", "--others", "--exclude-standard").first.lines.map(&:strip) | Catalog.left
         how = git("diff", "--name-status", "--no-renames", base).first.lines.to_h do |line|
           kind, file = line.chomp.split("\t", 2)
           [ file, %w[A D].include?(kind) ? kind : "M" ]

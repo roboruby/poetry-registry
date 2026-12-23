@@ -99,6 +99,54 @@ class PoetryReachTest < Minitest::Test
     end
   end
 
+  def test_a_proof_made_on_work_that_was_never_committed_and_is_gone_reaches_every_item
+    button = "#{UI}/app/components/poetry/ui/button/component.rb"
+    was = { button => component("Button", "def call = tag.button"), "#{UI}/README.md" => "Poetry's components.\n" }
+    change(was, items: { "plain" => "<p>Plain.</p>\n", "pressed" => "<%= poetry_button %>\n" }) do |_, names, _|
+      assert_empty names, "proven on the checkout as it is"
+      base = Catalog.poetry
+      proven_on = ->(stamp) { PoetryReach.reached(Catalog.names.to_h { [ _1, { "poetry" => stamp } ] }) }
+      lost = "#{base}+0a1b2c3d"
+      names, said, checking = proven_on.(lost)
+      assert_equal %w[plain pressed], names, "the work was thrown away: the commit alone says nothing of what the proof was made on"
+      assert_empty checking
+      assert_includes said.join, "2 proven on #{lost}: Poetry changed what every item stands on (#{lost} names work in Poetry's checkout that was never " \
+                                 "committed and is not there now)"
+
+      write(Catalog::POETRY_ROOT, "#{UI}/README.md" => "The components of Poetry.\n")
+      PoetryReach.forget
+      now = Catalog.poetry(fresh: true)
+      assert_match(/\A#{base}\+\h{8}\z/, now)
+      assert_empty proven_on.(now).first, "work that is there now is the Poetry the host runs"
+      assert_equal %w[plain pressed], proven_on.(lost).first, "other work on the same commit is as lost"
+      assert_empty proven_on.(base).first, "and the commit itself is read as it always was: prose changed"
+    end
+  end
+
+  def test_a_file_git_ignores_that_a_host_reads_is_read_as_work_of_the_checkout
+    index = "#{MOTION}/app/javascript/poetry/motion/index.js"
+    built = "#{MOTION}/dist/javascript/poetry/motion/index.js"
+    was = { ".gitignore" => "dist/\nnode_modules/\n", index => "export {}\n", "#{MOTION}/config/importmap.rb" => %(pin "@poetry/motion", to: "poetry/motion/index.js"\n) }
+    change(was, items: { "plain" => "<p>Plain.</p>\n", "moved" => %(<div data-controller="poetry--motion--dock"></div>\n) }) do |_, names, _|
+      assert_empty names
+      base = Catalog.poetry
+      record = Catalog.names.to_h { [ _1, { "poetry" => base } ] }
+      write(Catalog::POETRY_ROOT, "#{MOTION}/node_modules/kept/index.js" => "kept\n")
+      PoetryReach.forget
+      assert_equal base, Catalog.poetry(fresh: true)
+      assert_empty PoetryReach.reached(record).first, "a file git ignores where no host reads"
+
+      write(Catalog::POETRY_ROOT, built => "export { built }\n")
+      PoetryReach.forget
+      assert_match(/\A#{base}\+\h{8}\z/, Catalog.poetry(fresh: true))
+      _, files, new, how = PoetryReach.files_since(base)
+      assert_equal [ [ built ], [ built ], { built => "A" } ], [ files, new, how ], "what a build left is a file that came"
+      names, said, = PoetryReach.reached(record)
+      assert_equal %w[moved plain], names, "a host is served the built scripts in place of the ones git holds"
+      assert_includes said.join, "Poetry changed what every item stands on (#{built})"
+    end
+  end
+
   # Whether an item whose files hold +text+ is reached for what it names itself.
   def reaches?(change, text) = change[:direct].any? { PoetryReach.hit?(_1, text, nil) }
 

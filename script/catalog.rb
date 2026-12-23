@@ -43,6 +43,12 @@ module Catalog
   # record keeps it as each item was proven on it (script/ground_reach.rb).
   GROUND = %r{\A(app/assets/tailwind/poetry/[^/]+|app/assets/tailwind/application\.css|AGENTS\.md|
                  \.(claude|agents)/skills/poetry(-design|-component)?/.+)\z}x
+  # The folders of a gem of Poetry's whose files a host is served as
+  # files: its scripts and its assets, and what a build leaves of them.
+  SERVED = %w[app/javascript app/assets lib/assets vendor/assets vendor/javascript dist].freeze
+  # The folders of a gem of Poetry's, and of the gem that gathers them,
+  # that a host reads files from: what it loads, and what it is served.
+  READ = %w[app lib config vendor/assets vendor/javascript dist].freeze
 
   module_function
 
@@ -208,21 +214,56 @@ module Catalog
     digest(files.map { file_digest(_1) }.join(" "))[0, 16]
   end
 
+  # Asks git about Poetry's checkout. Given a +tree+, a copy of the
+  # checkout's files that stands elsewhere, git reads the copy as the
+  # checkout's work, with what the checkout holds committed and through
+  # an index of the copy's own (+tree+.index, taken from the checkout
+  # with the files), so that nothing is written in the checkout.
+  def poetry_git(tree = nil)
+    return ->(*command) { Open3.capture2("git", "-C", POETRY_ROOT, *command, err: File::NULL) } unless tree
+
+    held = Open3.capture2("git", "-C", POETRY_ROOT, "rev-parse", "--absolute-git-dir", err: File::NULL).first.strip
+    apart = { "GIT_INDEX_FILE" => "#{tree}.index", "GIT_OPTIONAL_LOCKS" => "0" }
+    lambda do |*command|
+      Open3.capture2(apart, "git", "--git-dir", held, "--work-tree", tree, "-c", "core.fsmonitor=false", *command, chdir: tree, err: File::NULL)
+    end
+  end
+
+  # The files Poetry's checkout holds that git ignores and a host reads
+  # all the same: what stands in the folders a host loads a gem from or
+  # is served (READ), as a build that was stopped leaves its scripts in
+  # dist/. They are work of the checkout as much as a file that is not
+  # committed. +tree+ is a copy of the checkout to read instead.
+  def left(tree = nil)
+    root = tree || POETRY_ROOT
+    folders = Dir.glob("{gems/*/,}{#{READ.join(",")}}", base: root).select { File.directory?(File.join(root, _1)) }.sort
+    return [] if folders.empty?
+
+    out, status = poetry_git(tree).("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", *folders)
+    status.success? ? out.split("\0").select { File.file?(File.join(root, _1)) }.sort : []
+  end
+
   # The Poetry the pilot host runs: its checkout's commit, marked when
-  # the checkout holds work that is not committed; the lock file's digest
-  # when the family is installed gems. Read once, and again when +fresh+.
+  # the checkout holds work that is not committed, the files git ignores
+  # that a host reads among it (left); the lock file's digest when the
+  # family is installed gems. Read once, and again when +fresh+.
   def poetry(fresh: false)
     @poetry = nil if fresh
-    @poetry ||= begin
-      git = ->(*command) { Open3.capture2("git", "-C", POETRY_ROOT, *command, err: File::NULL) }
-      head, status = git.("rev-parse", "HEAD")
-      if status.success?
-        work = git.("status", "--porcelain").first + git.("diff", "HEAD").first
-        work.empty? ? head[0, 12] : "#{head[0, 12]}+#{digest(work)[0, 8]}"
-      else
-        "gems-#{file_digest(File.join(ROOT, "Gemfile.lock"))[0, 12]}"
-      end
-    end
+    @poetry ||= poetry_of || "gems-#{file_digest(File.join(ROOT, "Gemfile.lock"))[0, 12]}"
+  end
+
+  # The name of the Poetry in the checkout, or in +tree+, a copy of its
+  # files: the same name wherever the same files stand. nil where
+  # Poetry is no checkout.
+  def poetry_of(tree = nil)
+    git = poetry_git(tree)
+    head, status = git.("rev-parse", "HEAD")
+    return unless status.success?
+
+    # Where no ignored file is read, nothing is added, and the checkout is named as it always was.
+    work = git.("status", "--porcelain").first + git.("diff", "HEAD").first +
+           left(tree).map { "#{_1} #{file_digest(File.join(tree || POETRY_ROOT, _1))}\n" }.join
+    work.empty? ? head[0, 12] : "#{head[0, 12]}+#{digest(work)[0, 8]}"
   end
 
   # What the pilot host knows, read once through Rails. "components":

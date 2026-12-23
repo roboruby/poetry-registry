@@ -54,6 +54,42 @@ class CatalogTest < Minitest::Test
     assert_equal %w[app/assets/tailwind/poetry/theme.css], ground
   end
 
+  def test_poetry_is_named_with_the_files_git_ignores_that_a_host_reads
+    Dir.mktmpdir do |dir|
+      poetry = File.join(dir, "poetry")
+      write(poetry, ".gitignore" => "dist/\nnode_modules/\ntmp/\nlocal.rb\n", "lib/poetry.rb" => "module Poetry; end\n",
+                    "gems/poetry-motion/app/javascript/poetry/motion/index.js" => "export {}\n", "gems/poetry-motion/lib/poetry/motion.rb" => "MOTION = 1\n")
+      git = ->(*command) { system("git", "-C", poetry, "-c", "user.name=A test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", *command, out: File::NULL, exception: true) }
+      git.("init", "--quiet")
+      git.("add", "--all")
+      git.("commit", "--quiet", "--message", "As it is")
+      host(File.join(dir, "host"))
+      standing(File.join(dir, "host"), poetry: poetry) do
+        clean = Catalog.poetry
+        assert_match(/\A\h{12}\z/, clean, "a checkout with nothing but what is committed goes by its commit, as it always did")
+        assert_empty Catalog.left
+
+        write(poetry, "gems/poetry-motion/node_modules/kept/index.js" => "kept\n", "gems/poetry-motion/tmp/cache.rb" => "CACHE = 1\n", "tmp/local.rb" => "LOCAL = 1\n")
+        assert_empty Catalog.left
+        assert_equal clean, Catalog.poetry(fresh: true), "a file git ignores where no host reads leaves Poetry under its name"
+
+        built = "gems/poetry-motion/dist/javascript/poetry/motion/index.js"
+        write(poetry, built => "export { built }\n")
+        assert_equal [ built ], Catalog.left
+        left = Catalog.poetry(fresh: true)
+        assert_match(/\A#{clean}\+\h{8}\z/, left, "what a build leaves where a host is served from is work of the checkout")
+        write(poetry, built => "export { built, again }\n")
+        refute_equal left, Catalog.poetry(fresh: true), "by what it holds"
+
+        write(poetry, "gems/poetry-motion/lib/poetry/motion/local.rb" => "LOCAL = 1\n", "lib/local.rb" => "LOCAL = 2\n", "gems/poetry-motion/config/local.rb" => "LOCAL = 3\n")
+        assert_equal [ built, "gems/poetry-motion/config/local.rb", "gems/poetry-motion/lib/poetry/motion/local.rb", "lib/local.rb" ].sort, Catalog.left,
+                     "and so is a file it ignores where a host loads a gem from, or the gem that gathers them"
+        File.delete(*Catalog.left.map { File.join(poetry, _1) })
+        assert_equal clean, Catalog.poetry(fresh: true)
+      end
+    end
+  end
+
   # What each item of a built host builds on: "ring" and "round" build
   # on each other, and "round" on "leaf" besides; "above" builds on
   # "ring", "beside" on "leaf", and "own" names itself.
