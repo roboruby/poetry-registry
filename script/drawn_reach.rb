@@ -10,16 +10,30 @@
 # two answers against each other:
 #
 # - each side is the repository as it is on disk, copied beside a Poetry
-#   of its own (the commit the proof was made on, and Poetry as it is
-#   now), with the stylesheet built there. The copies stand outside the
-#   repository, under PORTS_DRAWN_ROOT (~/Library/Caches/poetry-ports
+#   of its own, with the stylesheet built there: the commit the proof
+#   was made on, written out by git, and Poetry as it is now, which is a
+#   copy of its checkout taken once (what git holds of it, the new files
+#   git does not ignore, and the ones it ignores where a host reads,
+#   Catalog.left). No page is drawn from the checkout itself, which
+#   other work may change and change back while the pages are drawn; and
+#   the copy is read by git for the name and the work it gives Poetry,
+#   which must be the ones the run began on. The copies stand outside
+#   the repository, under PORTS_DRAWN_ROOT (~/Library/Caches/poetry-ports
 #   when it is not set);
 # - a page is asked for with no browser (script/draw_pages.rb), in the
-#   environment the proof starts the host in, once as a browser asks and
-#   once as the scripts ask that read a page with no browser, with a
-#   session of its own, one seed, one clock and one secret on every
-#   side, so the same host on the same Poetry answers the same bytes
+#   environment the proof starts the host in, with a session of its own
+#   and one secret on every side, and alone (script/drawn_alone.rb): the
+#   clock stopped, what is drawn by chance drawn from a seed, and every
+#   connection refused where the socket is opened, the machine's own
+#   addresses too, so that no drawing leans on a service or is counted
+#   by one. So the same host on the same Poetry answers the same bytes
 #   whenever it is asked;
+# - a page is asked for in four ways (WAYS): as a browser asks and as
+#   the scripts ask that read a page with no browser, and as a browser
+#   again at another moment (another year, month, day, weekday and hour)
+#   and on another draw (another seed). Each moment and each draw has
+#   processes of its own, which stand there from before the host is
+#   loaded;
 # - what is kept of an answer (tmp/drawn, by Poetry) is its status, its
 #   headers, a digest of its body and one of what the session holds. Of
 #   the headers, the ones made for the one request keep their name alone
@@ -37,17 +51,21 @@
 #   pin under another name, a pin whose file did not change, a preload
 #   that came or went alone, the preloads in another order) reaches
 #   every item;
-# - an item whose answers are the same on both is carried: the proof
-#   holds, and the item owes poetry:check, which reads Ruby no page
-#   exercises. An item whose answers differ is reached.
+# - an item whose answers are the same on both, in each of the four
+#   ways, is carried: the proof holds, and the item owes poetry:check,
+#   which reads Ruby no page exercises. An item whose answers differ in
+#   any of them is reached.
 #
 # A place the drawing does not look counts as every item, never as none.
 # So the drawing answers for an item only while its pages are kept for
-# both sides, drawn from the files the repository holds now (every file
-# git does not ignore, short of the screenshots: the stylesheet under
-# every page is built from the class names in all of them) and on the
-# work Poetry's checkout holds now, answered 200 on both, and name no
-# address the host would answer that was not drawn.
+# both sides, each under the name of the Poetry it is read for, drawn
+# from the files the repository holds now (every file git does not
+# ignore, short of the screenshots: the stylesheet under every page is
+# built from the class names in all of them) and on the work Poetry's
+# checkout holds now, answered 200 on both, and name no address the host
+# would answer that was not drawn. Pages kept from one run are carried
+# into the next only beside pages drawn from the same files, in the
+# same frame and on the same work.
 # A page names an address wherever its text holds one: in an attribute a
 # browser follows, as a path or a query in quotes, as a path where a
 # word starts, written whole with the host's name, or as a pin of its
@@ -70,11 +88,41 @@
 # probe; and a probe that holds an address the host answers, other than
 # the item's own as they are drawn. A page that reads the database is
 # left out the same way, for the pages are drawn on a database with no
-# row, and what the page shows of a row is not drawn. Where the drawing
-# does not answer (for one item, or for all: a side that does not start,
-# other layers before the routes or one that is Poetry's own, a folder
-# served that the file rules do not read), the answer is the file rules'
-# alone, as it is without any drawing.
+# row, and what the page shows of a row is not drawn. A body the host
+# sends packed is not read for what it names, and is left out too.
+#
+# Two moments and two draws are not every moment and every draw. So the
+# drawing does not answer for an item whose page is known to show the
+# clock, chance or what a service says, however alike its answers are:
+#
+# - a page that is another at the other moment, on either side, moves
+#   with the clock. On the other draw every page is another, for the
+#   token a form is sealed with is drawn by chance; so the two sides
+#   must agree on each draw, and the second draw says no more than that;
+# - an item whose Ruby or templates, or those of an item it builds on,
+#   or those of the host's that are no item's, name the clock (CLOCKED)
+#   or chance that is no id (CHANCED). The word is enough, as it is for
+#   ASKS: a page can read the clock and show nothing of it at two
+#   moments;
+# - a page that reads the clock or draws by chance as it is drawn, from
+#   Ruby of the host's or of Poetry's own. A note is taken where Ruby is
+#   asked (script/drawn_alone.rb), so a component of Poetry's that reads
+#   the day holds the item that renders it, whose files name no clock;
+# - a page that reaches for a connection as it is drawn. It is refused
+#   on both sides alike, whatever the service would answer, so two pages
+#   that fail the same way are not the same page;
+# - what a file reads so as it is loaded, which it may keep for every
+#   page after. Read by an item's file, it holds that item and every
+#   item that builds on it. Read by any other file of the host's or of
+#   Poetry's, or on a thread of the host's own, or outside any page, it
+#   is no one page's, and the drawing answers for no item on that side.
+#
+# Where the drawing does not answer (for one item, or for all: a side
+# that does not start or whose processes stop, a copy of Poetry that is
+# not the Poetry the run began on, other layers before the routes or one
+# that is Poetry's own, a folder served that the file rules do not
+# read), the answer is the file rules' alone, as it is without any
+# drawing.
 #
 # What the drawing cannot see at all is said here so nobody takes it for
 # seen. The scripts that are Poetry's own and the libraries' ask a
@@ -82,10 +130,17 @@
 # a page says (an address in an attribute, a form, a stream's element),
 # which is read above, so one that puts an address together by itself
 # is not seen, and neither is a way of asking that ASKS does not list.
-# A page is drawn at one moment with one seed, so what it shows only at
-# another hour or on another draw of a number is not compared. And a
-# page is asked for with the headers named here: a host that answers
-# another browser another way is not asked as that one.
+# The clock and chance are seen as far as Ruby is asked for them by the
+# host's own Ruby or Poetry's, itself or through the helpers that tell
+# the time. A clock read below Ruby (a date parsed with parts left out,
+# an id made of the time), a value a library reads or draws for itself
+# and a page then shows, and a value one page reads and keeps for the
+# next are seen only as far as the two moments and the two draws show
+# them. A connection opened with no socket of Ruby's, and a process a
+# page starts, are not refused. And a page is asked for with the headers
+# a proof's browser sends on a first visit, with no cookie: a host that
+# answers another browser, or a second visit, another way is not asked
+# as that one.
 require_relative "catalog"
 require "cgi"
 require "rbconfig"
@@ -96,22 +151,40 @@ module DrawnReach
   module_function
 
   # The form the drawings are kept in: one kept in another is not read.
-  FORM = "3"
+  FORM = "4"
   # What every page is asked for with, on every side.
   HOST = "localhost"
-  SEED = 2_141
-  CLOCK = [ 2100, 6, 15, 12, 0, 0 ].freeze
   SECRET = "one secret for the pages drawn to be compared, the same on every side".unpack1("H*")
+  # When a page is asked for: the moment its clock is stopped at, and the
+  # seed what it draws by chance comes from. A page is asked for at a
+  # first moment, at another well apart from it (another year, month,
+  # day of the month and of the week, hour, minute and second: the last
+  # day of a year, two seconds before midnight), and at the first again
+  # on another seed. Both moments are later than any file is written, so
+  # no file is newer than the clock.
+  TIMES = { nil => [ [ 2100, 6, 15, 12, 0, 0 ], 2_141 ], "at another moment" => [ [ 2101, 12, 31, 23, 59, 58 ], 2_141 ],
+            "on another draw" => [ [ 2100, 6, 15, 12, 0, 0 ], 1_412 ] }.freeze
+  LATER, REDRAWN = TIMES.keys.last(2)
   # Who asks for a page in a proof, each with the headers it sends: the
-  # browser, and the scripts that read a page with no browser to save it
-  # and to see that the host is up (script/export_demos,
-  # script/axe_registry).
+  # browser (a headless Chrome as a proof starts one, version 159 when
+  # this was read, on a first visit, so with no cookie), and the scripts
+  # that read a page with no browser to save it and to see that the host
+  # is up (script/export_demos, script/axe_registry).
   ASKERS = {
-    "a browser" => { "HTTP_ACCEPT" => "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "a browser" => { "HTTP_ACCEPT" => "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8," \
+                                      "application/signed-exchange;v=b3;q=0.7",
                      "HTTP_USER_AGENT" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) " \
-                                          "HeadlessChrome/140.0.0.0 Safari/537.36" },
+                                          "HeadlessChrome/159.0.0.0 Safari/537.36",
+                     "HTTP_ACCEPT_ENCODING" => "gzip, deflate, br, zstd", "HTTP_ACCEPT_LANGUAGE" => "en-US,en;q=0.9", "HTTP_CONNECTION" => "keep-alive",
+                     "HTTP_UPGRADE_INSECURE_REQUESTS" => "1", "HTTP_SEC_FETCH_SITE" => "none", "HTTP_SEC_FETCH_MODE" => "navigate",
+                     "HTTP_SEC_FETCH_USER" => "?1", "HTTP_SEC_FETCH_DEST" => "document", "HTTP_SEC_CH_UA_MOBILE" => "?0", "HTTP_SEC_CH_UA_PLATFORM" => %("macOS"),
+                     "HTTP_SEC_CH_UA" => '"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"' },
     "a script" => { "HTTP_ACCEPT" => "*/*", "HTTP_USER_AGENT" => "Ruby", "HTTP_ACCEPT_ENCODING" => "gzip;q=1.0,deflate;q=0.6,identity;q=0.3" }
   }.freeze
+  # The ways a page is asked for in a drawing: by each of those who ask
+  # at the first moment, and by a browser at another moment and on
+  # another draw.
+  WAYS = (ASKERS.keys.map { [ _1, nil ] } + [ LATER, REDRAWN ].map { [ ASKERS.keys.first, _1 ] }).freeze
   # The names the host goes by on the machine it runs on.
   LOCAL = %w[localhost 127.0.0.1 0.0.0.0 ::1 [::1]].freeze
   # The headers made for the one request: its id and how long it took.
@@ -159,11 +232,22 @@ module DrawnReach
           window\.open|new\s+(?:WebSocket|EventSource)|\b(?:get|create)Consumer\b/x
   # A script, by where it stands in a host.
   SCRIPT = /\.m?js\z/
+  # A file that runs Ruby as a page is drawn: Ruby, and a template of any kind that holds it.
+  RUBY = /\.(?:rb|ruby|erb|builder|jbuilder|haml|slim)\z/
+  # How Ruby asks for the time, wherever it is written: the clock by
+  # name, a length of time counted from now, the helpers that say how
+  # long ago, a date asked whether it is today or past, and the clock
+  # below Ruby.
+  CLOCKED = /\b(?:Time|DateTime)\.(?:now|current)\b|\bTime\.new\b(?!\s*\(\s*[^\s)])|\bTime\.zone\.(?:now|today|yesterday|tomorrow)\b|
+             \bDate\.(?:today|current|yesterday|tomorrow)\b|\.(?:ago|from_now)\b|\.(?:since|until)\b(?!\s*\()|
+             \b(?:time_ago_in_words|distance_of_time_in_words_to_now)\b|\.(?:today|past|future|yesterday|tomorrow)\?|\bclock_gettime\b/x
+  # How Ruby draws by chance what is no id: a number, an order, one of several, a generator.
+  CHANCED = /(?<![\w.:@$])rand\b|\.rand\b|\.(?:shuffle|sample)\b|\bRandom(?=\.|::)|\bsrand\b/
   # The folders of a gem whose files a browser is handed as files, and
   # the generators, which write a host and draw no page: the file rules
   # read these. The rest of a gem the host loads acts on a proof through
   # what the server sends, which is drawn.
-  HANDED = %r{\A(?:app/(?:javascript|assets)|(?:lib|vendor)/assets|vendor/javascript|dist)/|\Alib/generators/}
+  HANDED = %r{\A(?:#{Catalog::SERVED.join("|")})/|\Alib/generators/}
   # What of the repository no page is drawn from: an item's screenshot.
   # Every other file git does not ignore is: the stylesheet under every
   # page is built from the class names in all of them, prose and tests
@@ -229,18 +313,19 @@ module DrawnReach
     [ "/items/#{name}", ("/items/#{name}/together?document=drawn" if together) ].compact
   end
 
-  # The pages a proof asks the host for, for an item: each of its
-  # addresses, by each of those who ask.
-  def asked(name, root = Catalog::ROOT) = addresses(name, root).product(ASKERS.keys)
+  # The pages a drawing asks the host for, for an item: each of its
+  # addresses, in each of the ways a page is asked for (who asks, and
+  # when).
+  def asked(name, root = Catalog::ROOT) = addresses(name, root).flat_map { |address| WAYS.map { |who, time| [ address, who, time ] } }
 
   # Reads one answer of the host into what is kept of it. +host+ says of
   # a path whether the host serves it as a file (serves?), whether a
   # route of the host takes it, by any verb or by one of those given
   # (answers?), which file an asset is served
   # from (source), and the name of the cookie that holds the session
-  # (cookie). +as+ is who asked. Returns what is kept of the page and its
-  # script map.
-  def read(address, status, headers, body, host, as: ASKERS.keys.first)
+  # (cookie). +as+ is who asked, and +at+ when, past the first time.
+  # Returns what is kept of the page and its script map.
+  def read(address, status, headers, body, host, as: ASKERS.keys.first, at: nil)
     maps = []
     rest = body.gsub(IMPORTMAP) do
       maps << $2
@@ -268,8 +353,11 @@ module DrawnReach
       [ name, value ]
     end
     map = script_map(maps, preloads, hinted, host)
-    page = { "address" => address, "as" => as, "status" => status.to_i, "headers" => kept, "body" => Catalog.digest(rest),
+    page = { "address" => address, "as" => as, "when" => at, "status" => status.to_i, "headers" => kept, "body" => Catalog.digest(rest),
              "map" => Catalog.digest(JSON.generate(map))[0, 16], "unseen" => unseen(address, rest, host, map["sources"].keys) }
+    # A body sent packed is not the text that was read for what it names.
+    packed = kept["content-encoding"].to_s
+    page["unseen"] << "a body that is sent packed (#{packed}) and is not read for what it asks" unless packed.empty? || packed == "identity"
     [ page, map ]
   end
 
@@ -390,12 +478,70 @@ module DrawnReach
       found << "its probe asks a server for something as it runs (#{asking(text)}), and nobody drew what it is answered" if asking(text)
     end
     built_on(name).each do |item|
-      word = Dir.glob("registry/items/#{item}/files/**/*", base: root).grep(SCRIPT).sort.filter_map { asking(File.read(File.join(root, _1))) }.first or next
-      found << "a script of #{item == name ? "its own" : "an item it builds on"} asks a server for something as it runs (#{word}), and nobody drew what it is answered"
+      whose = item == name ? "its own" : "an item it builds on"
+      word = Dir.glob("registry/items/#{item}/files/**/*", base: root).grep(SCRIPT).sort.filter_map { asking(File.read(File.join(root, _1))) }.first
+      found << "a script of #{whose} asks a server for something as it runs (#{word}), and nobody drew what it is answered" if word
+      found.concat(timed(written(item, root), "a file of #{whose}"))
     end
     word = unowned(root).filter_map { asking(File.read(File.join(root, _1))) }.first
     found << "a script of the host's that every page is handed asks a server for something as it runs (#{word}), and nobody drew what it is answered" if word
+    found.concat(timed(shared(root), "a file of the host's that every page is drawn with"))
     found.uniq
+  end
+
+  # Why a page drawn with +text+, the Ruby and the templates of
+  # +whose+, is not all of what it would show: the text names the clock,
+  # or draws by chance what is no id. A page is drawn at two moments and
+  # on two seeds of all there are, so what it would show at another is
+  # not known, whether or not the two that were drawn differ.
+  def timed(text, whose)
+    [ [ CLOCKED, "names the clock", "at every moment" ], [ CHANCED, "draws by chance", "on every draw" ] ].filter_map do |words, does, short_of|
+      word = text[words]&.delete_prefix(".") or next
+      "#{whose} #{does} (#{word}), and nobody drew its page #{short_of}"
+    end
+  end
+
+  # The Ruby and the templates an item draws its pages with, as one
+  # text: the files it writes in a host that run Ruby, its demo and the
+  # page it shares. Its probe runs beside the browser, and draws none.
+  def written(item, root)
+    (@written ||= {})[[ root, item ]] ||= begin
+      files = Dir.glob("registry/items/#{item}/files/**/*", base: root).grep(RUBY) + Dir.glob("registry/items/#{item}/{demo,together}.html.erb", base: root)
+      files.sort.map { File.read(File.join(root, _1)).scrub }.join("\n")
+    end
+  end
+
+  # The Ruby and the templates of the host under +root+ that are no
+  # item's, as one text: its controllers, its helpers, its layouts, and
+  # what it is set up with.
+  def shared(root)
+    (@shared ||= {})[root] ||= Dir.glob("{app,lib,config}/**/*", base: root).grep(RUBY).reject { Catalog.owners.key?(_1) }.sort
+                                  .select { File.file?(File.join(root, _1)) }.map { File.read(File.join(root, _1)).scrub }.join("\n")
+  end
+
+  # What a page did as it was drawn that makes it more than was drawn,
+  # from the notes taken then (script/drawn_alone.rb), each as a line
+  # that says why the drawing does not answer for it: it reached for a
+  # connection, which is refused where pages are drawn, so that both
+  # sides fail alike whatever the service would answer; it read the
+  # clock; or it drew by chance what is no id.
+  def noted(seen)
+    found = seen.fetch("outside", []).map { "its page asks an outside service as it is drawn (#{_1}), which is refused there, and nobody drew what it is answered" }
+    word = seen.fetch("clock", []).first
+    found << "its page reads the clock as it is drawn (#{word}), and nobody drew it at every moment" if word
+    word = seen.fetch("chance", []).first
+    found << "its page draws by chance as it is drawn (#{word}), and nobody drew it on every draw" if word
+    found
+  end
+
+  # What an item's file read as it was loaded, from the notes taken
+  # then, as lines that say why the drawing does not answer for a page
+  # drawn with it: the file may keep what it read, for every page after.
+  def kept_by(seen, whose)
+    [ [ "clock", "reads the clock", "at every moment" ], [ "chance", "draws by chance", "on every draw" ] ].filter_map do |kind, does, short_of|
+      word = seen.fetch(kind, []).first or next
+      "a file of #{whose} #{does} as it is loaded (#{word}), and nobody drew its page #{short_of}"
+    end
   end
 
   # The item +name+ and the items it builds on or shows, directly or
@@ -412,11 +558,12 @@ module DrawnReach
   end
 
   # What is kept of the pages drawn on the Poetry +stamp+ names, when it
-  # is kept in the form read here.
+  # is kept in the form read here and says itself that it is of that
+  # Poetry: a file under another's name is not read for it.
   def side(stamp)
     (@sides ||= {}).fetch(stamp) do
       kept = File.file?(kept(stamp)) ? (JSON.parse(File.read(kept(stamp))) rescue nil) : nil
-      @sides[stamp] = kept if kept.nil? || kept["form"] == FORM
+      @sides[stamp] = (kept if kept.is_a?(Hash) && kept["form"] == FORM && kept["poetry"] == stamp)
     end
   end
 
@@ -441,6 +588,10 @@ module DrawnReach
 
       own = kept.dig("frame", "stack").to_a.find { _1.end_with?(OWN) }
       return "on #{at} a request passes #{own} before the host's routes, and what that answers is not drawn" if own
+
+      # What the host read outside any page, as it started or on a thread of its own, is no one page's to answer for.
+      apart = (kept.dig("frame", "apart").to_a + kept["apart"].to_a).first
+      return "on #{at} #{apart}" if apart
     end
     return "Poetry's checkout holds other work than the pages on #{now} were drawn on" unless is["work"] == work
     %w[stack nowhere].each do |part|
@@ -468,51 +619,70 @@ module DrawnReach
 
   # A digest of the work in Poetry's checkout that is in no commit and
   # that the name of the Poetry the host runs does not tell apart: the
-  # new files git does not ignore, as they are now.
-  def work
-    out, status = Open3.capture2("git", "-C", Catalog::POETRY_ROOT, "ls-files", "--others", "--exclude-standard", "-z", err: File::NULL)
+  # new files git does not ignore, and the ones it ignores that a host
+  # reads all the same (Catalog.left), as they are now. +tree+ is a copy
+  # of the checkout to read instead.
+  def work(tree = nil)
+    out, status = Catalog.poetry_git(tree).("ls-files", "--others", "--exclude-standard", "-z")
     return "" unless status.success?
 
-    Catalog.digest(out.split("\0").sort.map { "#{_1} #{Catalog.file_digest(File.join(Catalog::POETRY_ROOT, _1))}" }.join("\n"))[0, 16]
+    root = tree || Catalog::POETRY_ROOT
+    Catalog.digest((out.split("\0") + Catalog.left(tree)).uniq.sort.map { "#{_1} #{Catalog.file_digest(File.join(root, _1))}" }.join("\n"))[0, 16]
   end
 
   # Whether a browser is handed the same thing for +name+ on both sides:
   # :same, :differs with what differs, :unknown with why the drawing does
   # not answer (a page that is missing or answers an error, an address it
-  # names or something it asks for as it runs that nobody drew), or
-  # :every with why the script map reaches every item. The
-  # block says of two script maps whether Poetry's change names every
-  # difference between them.
+  # names or something it asks for or reads as it runs that nobody drew,
+  # a page that is another at another moment), or :every with why the
+  # script map reaches every item. The two sides are held against each
+  # other in every way a page is asked for: by whoever asks, at both
+  # moments and on both draws. The block says of two script maps whether
+  # Poetry's change names every difference between them.
   def compare(name, (stamp, was), (now, is))
     pages = [ [ stamp, was ], [ now, is ] ].map do |at, kept|
       page = kept["pages"][name] or return [ :unknown, "its page is not drawn on #{at}" ]
       return [ :unknown, "its page could not be drawn on #{at} (#{page["failed"]})" ] if page["failed"]
       return [ :unknown, page["asks"].first ] if page["asks"].to_a.any?
-      return [ :unknown, "not every page a proof asks for is drawn on #{at}" ] unless page["drawn"].map { _1.values_at("address", "as") } == asked(name)
+      return [ :unknown, "not every page a proof asks for is drawn on #{at}" ] unless page["drawn"].map { _1.values_at("address", "as", "when") } == asked(name)
 
       page["drawn"]
     end
     pages.each_with_index do |drawn, index|
+      at = index.zero? ? stamp : now
       drawn.each do |page|
-        at = index.zero? ? stamp : now
         return [ :unknown, "#{page["address"]} answers #{page["status"]} on #{at}" ] unless page["status"] == 200
         first = page["unseen"].first or next
         return [ :unknown, "its page holds #{first}, and nobody drew what it is answered" ] if first.start_with?("a ")
 
         return [ :unknown, "names #{first}, which the host answers and nobody drew" ]
       end
+      # A page that is another at another moment moves with the clock: two moments do not say what it is at a third.
+      drawn.select { _1["when"] == LATER }.each do |later|
+        first = drawn.find { _1.values_at("address", "as", "when") == [ later["address"], later["as"], nil ] }
+        moved = differing(first, later) || ("its script map differs" unless first["map"] == later["map"])
+        return [ :unknown, "its page moves with the clock on #{at} (#{moved} at another moment)" ] if moved
+      end
     end
     pages.transpose.each do |before, after|
-      header = (before["headers"].keys | after["headers"].keys).find { before["headers"][_1] != after["headers"][_1] }
-      return [ :differs, "the header #{header} differs" ] if header
-      return [ :differs, "the page differs" ] unless before["body"] == after["body"]
-      return [ :differs, "what the session holds differs" ] unless before["session"] == after["session"]
+      differs = differing(before, after)
+      return [ :differs, differs ] if differs
       next if before["map"] == after["map"]
 
       unnamed = yield(before["map"], after["map"])
       return [ :every, unnamed ] if unnamed
     end
     [ :same ]
+  end
+
+  # What differs between two answers to one page, the script map aside;
+  # nil when a browser is handed the same.
+  def differing(before, after)
+    header = (before["headers"].keys | after["headers"].keys).find { before["headers"][_1] != after["headers"][_1] }
+    return "the header #{header} differs" if header
+    return "the page differs" unless before["body"] == after["body"]
+
+    "what the session holds differs" unless before["session"] == after["session"]
   end
 
   # What in the difference between two script maps no script of Poetry's
@@ -572,11 +742,14 @@ module DrawnReach
     !loaded.include?(found[1]) || found[2].match?(HANDED)
   end
 
+  # Whether the pages of the item +name+ are among those +kept+ of a side.
+  def drawn?(kept, name) = kept["pages"].key?(name) && !kept["pages"][name]["failed"]
+
   # Draws what is missing of +groups+ (the items to draw, by the Poetry
   # they were proven on) and of the same items on the Poetry the host
-  # runs now, +jobs+ pages at a time, and keeps it. A side kept from the
-  # files the repository still holds, every one of them, is not drawn
-  # again, short of the pages it lacks. One run draws at a time. Says
+  # runs now, +jobs+ processes at a time, and keeps it. A side kept from
+  # the files the repository still holds, every one of them, with every
+  # page asked for, is not drawn again. One run draws at a time. Says
   # what it does through the block.
   def draw(groups, jobs:, &say)
     now = Catalog.poetry
@@ -589,12 +762,11 @@ module DrawnReach
     made = sides.map do |stamp, names|
       kept = side(stamp)
       fresh = kept && !kept["failed"] && kept["from"] == on_disk && (stamp != now || kept["work"] == work)
-      wanted = names.reject { fresh && kept["pages"][_1] && !kept["pages"][_1]["failed"] }
-      if wanted.empty?
+      if fresh && names.all? { drawn?(kept, _1) }
         say.("#{stamp}: the pages of its #{names.size} items are kept as drawn from the files as they are")
         next true
       end
-      draw_side(stamp, wanted, (fresh ? kept : nil), today: stamp == now, jobs: jobs, &say)
+      draw_side(stamp, names, kept, today: stamp == now, jobs: jobs, &say)
     end
     forget
     made.all?
@@ -602,38 +774,40 @@ module DrawnReach
     alone&.close
   end
 
-  # Draws the pages of +names+ on one Poetry and keeps them, with what of
-  # +kept+ still stands. A side that cannot be made is kept as failed,
-  # with why, and answers for no item.
+  # Draws the pages of +names+ on one Poetry and keeps them. The pages
+  # are drawn from a copy taken here, of the repository and of Poetry,
+  # and from nothing else, whatever either turns into meanwhile. What is
+  # +kept+ of that Poetry's pages stands, and is not drawn again, only
+  # when it was drawn from the very files just copied: the same files of
+  # the repository, the same frame, the same work of Poetry's checkout.
+  # A side that cannot be made is kept as failed, with why, and answers
+  # for no item.
   def draw_side(stamp, names, kept, today:, jobs:, &say)
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     took = -> { (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round }
     root = File.join(cache, stamp)
     ports, out = File.join(root, "ports"), File.join(root, "out")
-    files = snapshot(stamp, root, today: today)
-    FileUtils.mkdir_p(out)
-    Dir[File.join(out, "{frame.json,names,pages-*}")].each { File.delete(_1) }
+    files = copied(ports)
     from = inputs(ports, files)
-    untracked = today ? work : nil
     failed = lambda do |why|
       write(stamp, "form" => FORM, "poetry" => stamp, "from" => from, "failed" => why)
       say.("#{stamp}: not drawn, #{why}")
       false
     end
-    environment = outside(root)
-    run = lambda do |*command|
-      output, status = Open3.capture2e(environment, *command, chdir: ports, unsetenv_others: true)
-      [ status.success?, output ]
-    end
+    untracked = today ? work : nil
+    why = today ? beside(stamp, untracked, root) : written_out(stamp, root)
+    return failed.(why) if why
 
-    built, output = run.(RbConfig.ruby, "bin/rails", "tailwindcss:build")
+    FileUtils.mkdir_p(out)
+    Dir[File.join(out, "{frame.json,names,pages-*}")].each { File.delete(_1) }
+    built, output = run(root, RbConfig.ruby, "bin/rails", "tailwindcss:build")
     return failed.("the host does not build its stylesheet there (#{output.lines.last(3).join(" ").strip[0, 300]})") unless built
 
     say.("#{stamp}: copied and its stylesheet built in #{took.call} s")
     left = {}
     frame = nil
     6.times do
-      ran, output = run.(RbConfig.ruby, "script/draw_pages.rb", "frame", File.join(out, "frame.json"))
+      ran, output = run(root, RbConfig.ruby, "script/draw_pages.rb", "frame", File.join(out, "frame.json"))
       return failed.("the host does not start there (#{output.lines.last(3).join(" ").strip[0, 300]})") unless ran
 
       frame = JSON.parse(File.read(File.join(out, "frame.json")))
@@ -653,36 +827,81 @@ module DrawnReach
     out_of = Catalog.affected(out_of.keys.compact).to_h { |name| [ name, out_of[name] || "it stands on a component that does not load there" ] }
     say.("#{stamp}: #{left.size} of the host's components do not load there, so #{out_of.size} items are not drawn") if left.any?
 
-    drawing = names - out_of.keys
-    File.write(File.join(out, "names"), drawing.join("\n"))
-    jobs = [ jobs, drawing.size ].min
-    pids = jobs.times.map do |slice|
-      Process.spawn(environment, RbConfig.ruby, "script/draw_pages.rb", "pages", File.join(out, "names"), File.join(out, "pages-#{slice}.jsonl"),
-                    slice.to_s, jobs.to_s, chdir: ports, unsetenv_others: true, %i[out err] => File.join(out, "pages-#{slice}.log"))
-    end
-    begin
-      pids.each { Process.wait(_1) }
-    ensure
-      pids.each { Process.kill("TERM", _1) rescue nil }
-    end
-
-    drawn = Dir[File.join(out, "pages-*.jsonl")].flat_map { |file| File.readlines(file).filter_map { JSON.parse(_1) rescue nil } }
-    return failed.("Poetry's checkout changed while its pages were drawn") if today && (Catalog.poetry(fresh: true) != stamp || work != untracked)
-
-    still = kept && kept["frame"] == frame ? kept : { "pages" => {}, "maps" => {} }
+    stands = kept && !kept["failed"] && kept["from"] == from && kept["frame"] == frame && (!today || kept["work"] == untracked)
+    still = stands ? kept : { "pages" => {}, "maps" => {} }
     pages = still["pages"].slice(*Catalog.names)
     maps = still["maps"].dup
     out_of.each { |name, why| pages[name] = { "failed" => why } if names.include?(name) }
-    drawn.each do |line|
-      maps.merge!(line["maps"])
-      pages[line["name"]] = line.slice("drawn", "failed", "asks")
+    drawing = names.reject { out_of.key?(_1) || drawn?(still, _1) }
+    lines = drawn_in(root, drawing, jobs)
+    lines.select { _1["name"] }.group_by { _1["name"] }.each do |name, parts|
+      parts.each { maps.merge!(_1["maps"].to_h) }
+      gone = parts.filter_map { _1["failed"] }.first
+      order = asked(name, ports)
+      answers = parts.flat_map { _1["drawn"].to_a }.sort_by { order.index(_1.values_at("address", "as", "when")) || order.size }
+      pages[name] = gone ? { "failed" => gone } : { "drawn" => answers, "asks" => parts.flat_map { _1["asks"].to_a }.uniq }
+    end
+    # What an item's file read as it was loaded holds the item and all that build on it, whichever page loaded it.
+    lines.flat_map { _1["loaded"].to_a }.each do |owner, seen|
+      pages.each do |name, page|
+        page["asks"] |= kept_by(seen, owner == name ? "its own" : "an item it builds on") if page["asks"] && built_on(name).include?(owner)
+      end
     end
     used = pages.values.flat_map { |page| page.fetch("drawn", []).map { _1["map"] } }.to_set
-    write(stamp, "form" => FORM, "poetry" => stamp, "from" => from, "work" => untracked, "frame" => frame, "maps" => maps.slice(*used),
-                 "pages" => pages.sort.to_h)
-    missed = drawing - drawn.map { _1["name"] }
-    say.("#{stamp}: the pages of #{drawn.size} items drawn by #{jobs} at a time, #{took.call} s in all#{", #{missed.size} not drawn" if missed.any?}")
-    missed.empty?
+    write(stamp, "form" => FORM, "poetry" => stamp, "from" => from, "work" => untracked, "frame" => frame,
+                 "apart" => (still["apart"].to_a | lines.flat_map { _1["apart"].to_a }).sort, "maps" => maps.slice(*used), "pages" => pages.sort.to_h)
+    stopped = lines.select { _1["stopped"] }.map { _1["name"] }.uniq
+    say.("#{stamp}: the pages of #{drawing.size - stopped.size} items drawn by #{jobs} at a time, #{took.call} s in all" \
+         "#{", #{stopped.size} not drawn, for the host stopped" if stopped.any?}")
+    stopped.empty?
+  end
+
+  # Runs +command+ in the copy of the repository under +root+, as a host
+  # started for the drawing: [whether it succeeded, what it said].
+  def run(root, *command)
+    output, status = Open3.capture2e(outside(root), *command, chdir: File.join(root, "ports"), unsetenv_others: true)
+    [ status.success?, output ]
+  end
+
+  # Has the copy of the repository under +root+ draw the pages of
+  # +names+, and returns the lines it wrote (script/draw_pages.rb): each
+  # moment and each draw a page is asked for at is drawn by processes of
+  # its own, which stand at that moment and on that draw from before the
+  # host is loaded, +jobs+ of them at a time. A process that stops
+  # before it has asked for all its pages leaves a line for each item it
+  # did not write, saying so.
+  def drawn_in(root, names, jobs)
+    return [] if names.empty?
+
+    ports, out = File.join(root, "ports"), File.join(root, "out")
+    File.write(File.join(out, "names"), names.join("\n"))
+    slices = [ jobs, names.size ].min
+    units = TIMES.keys.each_index.to_a.product(slices.times.to_a)
+    waiting = units.dup
+    running = {}
+    begin
+      until waiting.empty? && running.empty?
+        while running.size < jobs && (unit = waiting.shift)
+          written = File.join(out, "pages-#{unit.join("-")}")
+          pid = Process.spawn(outside(root), RbConfig.ruby, "script/draw_pages.rb", "pages", File.join(out, "names"), "#{written}.jsonl",
+                              unit.last.to_s, slices.to_s, unit.first.to_s, chdir: ports, unsetenv_others: true, %i[out err] => "#{written}.log")
+          running[pid] = unit
+        end
+        running.delete(Process.wait)
+      end
+    ensure
+      running.each_key { Process.kill("TERM", _1) rescue nil }
+    end
+    units.flat_map do |time, slice|
+      written = File.join(out, "pages-#{time}-#{slice}")
+      lines = File.file?("#{written}.jsonl") ? File.readlines("#{written}.jsonl").filter_map { JSON.parse(_1) rescue nil } : []
+      next lines if lines.any? { _1.key?("apart") }
+
+      said = File.file?("#{written}.log") ? File.readlines("#{written}.log").last(3).join(" ").strip[0, 300] : ""
+      asked_for = [ "its pages were drawn", TIMES.keys[time] ].compact.join(" ")
+      unwritten = names.each_slice(slices).filter_map { _1[slice] } - lines.map { _1["name"] }
+      lines + unwritten.map { { "name" => _1, "failed" => "the host stopped while #{asked_for} (#{said})", "stopped" => true } }
+    end
   end
 
   def write(stamp, kept)
@@ -701,12 +920,9 @@ module DrawnReach
          .merge("RAILS_ENV" => "development", "TZ" => "UTC", "BOOTSNAP_CACHE_DIR" => File.join(root, "bootsnap"))
   end
 
-  # Copies the repository as it is on disk to +root+/ports, with Poetry
-  # beside it as the Gemfile looks for it: the checkout itself for the
-  # Poetry the host runs now, and for another its commit, written out.
-  # Returns the files copied.
-  def snapshot(stamp, root, today:)
-    ports, poetry = File.join(root, "ports"), File.join(root, "poetry")
+  # Copies the repository as it is on disk to +ports+: the files git
+  # holds and the new ones it does not ignore. Returns the files copied.
+  def copied(ports)
     files = listed or raise "#{Catalog::ROOT} is no checkout git can list"
     FileUtils.rm_rf(ports)
     FileUtils.mkdir_p(ports)
@@ -725,22 +941,60 @@ module DrawnReach
       path = File.join(ports, file)
       File.delete(path) if !wanted.include?(file) && (File.symlink?(path) || File.file?(path))
     end
-
-    commit = File.join(root, "poetry.commit")
-    if today
-      File.symlink?(poetry) ? File.delete(poetry) : FileUtils.rm_rf(poetry)
-      FileUtils.rm_f(commit)
-      File.symlink(File.realpath(Catalog::POETRY_ROOT), poetry)
-    elsif !(File.directory?(poetry) && !File.symlink?(poetry) && File.file?(commit) && File.read(commit) == stamp)
-      File.symlink?(poetry) ? File.delete(poetry) : FileUtils.rm_rf(poetry)
-      FileUtils.mkdir_p(poetry)
-      written = Open3.pipeline([ "git", "-C", Catalog::POETRY_ROOT, "archive", "--format=tar", stamp, err: File::NULL ],
-                               [ "tar", "-x", "-C", poetry, err: File::NULL ])
-      raise "Poetry's checkout does not hold #{stamp}" unless written.all?(&:success?)
-
-      File.write(commit, stamp)
-    end
     files
+  end
+
+  # Writes the commit +stamp+ names out of Poetry's checkout to
+  # +root+/poetry, beside the copy of the repository as its Gemfile
+  # looks for it, unless it stands there already. nil, or why it cannot.
+  def written_out(stamp, root)
+    poetry, commit = File.join(root, "poetry"), File.join(root, "poetry.commit")
+    return if File.directory?(poetry) && !File.symlink?(poetry) && File.file?(commit) && File.read(commit) == stamp
+
+    File.symlink?(poetry) ? File.delete(poetry) : FileUtils.rm_rf(poetry)
+    FileUtils.mkdir_p(poetry)
+    written = Open3.pipeline([ "git", "-C", Catalog::POETRY_ROOT, "archive", "--format=tar", stamp, err: File::NULL ],
+                             [ "tar", "-x", "-C", poetry, err: File::NULL ])
+    return "Poetry's checkout does not hold #{stamp}" unless written.all?(&:success?)
+
+    File.write(commit, stamp)
+    nil
+  end
+
+  # Copies Poetry's checkout as it is to +root+/poetry, for the Poetry
+  # the host runs now: the files git holds as they are on disk, the new
+  # ones it does not ignore, and the ones it ignores that a host reads
+  # (Catalog.left). The checkout itself is never drawn from: it may turn
+  # into something else, and back, while the pages are drawn. So that
+  # the copy is known to be of one state, and of which, it is read
+  # itself for the name it gives Poetry and for the work it holds: nil
+  # when those are +stamp+ and +held+, as the checkout was read when the
+  # run began; else why the pages cannot be drawn there.
+  def beside(stamp, held, root)
+    poetry = File.join(root, "poetry")
+    File.symlink?(poetry) ? File.delete(poetry) : FileUtils.rm_rf(poetry)
+    FileUtils.rm_f(File.join(root, "poetry.commit"))
+    FileUtils.mkdir_p(poetry)
+    git = Catalog.poetry_git
+    listed, status = git.("ls-files", "-co", "--exclude-standard", "-z")
+    index = git.("rev-parse", "--git-path", "index").first.strip
+    return "Poetry at #{Catalog::POETRY_ROOT} is no checkout git can list" unless status.success? && !index.empty?
+
+    in_checkout = ->(file) { File.join(Catalog::POETRY_ROOT, file) }
+    files = (listed.split("\0") | Catalog.left).select { File.file?(in_checkout.(_1)) || File.symlink?(in_checkout.(_1)) }.sort
+    File.write("#{poetry}.files", files.join("\0"))
+    FileUtils.cp(File.expand_path(index, Catalog::POETRY_ROOT), "#{poetry}.index")
+    copied = Open3.pipeline([ { "COPYFILE_DISABLE" => "1" }, "tar", "-c", "-f", "-", "--null", "-T", "#{poetry}.files", chdir: Catalog::POETRY_ROOT, err: File::NULL ],
+                            [ "tar", "-x", "-f", "-", "-C", poetry, err: File::NULL ])
+    return "Poetry's checkout changed while it was copied" unless copied.all?(&:success?)
+
+    named = Catalog.poetry_of(poetry)
+    return "Poetry's checkout is not the #{stamp} the run began on: as it was copied it is #{named || "no checkout"}" unless named == stamp
+    return "Poetry's checkout holds other work than when the run began" unless work(poetry) == held
+
+    nil
+  rescue SystemCallError => error
+    "Poetry's checkout changed while it was copied (#{error.class})"
   end
 
   # Lets go of what is kept, and of the copies, for every Poetry but

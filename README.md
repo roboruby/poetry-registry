@@ -316,17 +316,23 @@ script/prove --all                 # every item
   once on the Poetry the items were proven on and once on the one the
   host runs now, each from a copy of this repository as it is on disk
   with that Poetry beside it (under `~/Library/Caches/poetry-ports`, or
-  `PORTS_DRAWN_ROOT`), as a browser asks and as the scripts ask that
-  read a page with no browser, with one seed, one clock and a session of
-  its own for every request, so the same host on the same Poetry answers
-  the same bytes each time. What it answers is kept in `tmp/drawn`, for
-  the files exactly as they were: the stylesheet under every page is
-  built from the class names in every file git does not ignore, so once
-  one of them changes (a screenshot aside) the pages are drawn again.
-  `--status` and `--stale` then read it and draw nothing: an item whose
-  status, headers and body are the same on both is carried, so its proof
-  stands and it owes `poetry:check` alone; one whose answers differ is
-  held again. The import map is set aside from the body, since it names
+  `PORTS_DRAWN_ROOT`). The Poetry the host runs now is a copy too,
+  taken once and read by git for the name it gives Poetry, so a
+  checkout that changes and changes back while the pages are drawn
+  changes no page. A page is asked for as a browser asks and as the
+  scripts ask that read a page with no browser, with a session of its
+  own, the clock stopped, chance drawn from a seed and every connection
+  refused, so the same host on the same Poetry answers the same bytes
+  each time and no drawing leans on a service; and as a browser again at
+  another moment and on another seed. What it answers is kept in
+  `tmp/drawn`, for the files exactly as they were: the stylesheet under
+  every page is built from the class names in every file git does not
+  ignore, so once one of them changes (a screenshot aside) the pages are
+  drawn again. `--status` and `--stale` then read it and draw nothing:
+  an item whose status, headers and body are the same on both, each time
+  it is asked for, is carried, so its proof stands and it owes
+  `poetry:check` alone; one whose answers differ is held again. The
+  import map is set aside from the body, since it names
   every script by a stamp of its content: each difference in it must be
   a script the change in Poetry names, and those scripts, like the
   stylesheets and whatever else a browser is handed as a file, stay the
@@ -342,10 +348,24 @@ script/prove --all                 # every item
   takes its page, a stream its page opens, a page that reads the
   database, and a script that fetches, goes to another address or opens
   a connection, whether it stands in the page, in a script of the item
-  or of one it builds on, or in its probe. The scripts every page is
-  handed (Poetry's own and the libraries') are taken to ask where a page
-  says; `script/drawn_reach.rb` says what the drawing sees and what it
-  does not.
+  or of one it builds on, or in its probe. Two moments and two seeds are
+  not every one, so an item is left to the file rules as well when its
+  page is another at the other moment, when its Ruby or templates (or
+  those of an item it builds on) name the clock or chance that is no id,
+  and when its page reads the clock, draws by chance or reaches for a
+  connection as it is drawn, however alike the two sides answer. The
+  scripts every page is handed (Poetry's own and the libraries') are
+  taken to ask where a page says; `script/drawn_reach.rb` says what the
+  drawing sees and what it does not.
+- What the proof was made on must still be there to read. A record that
+  names Poetry with work that was never committed (`<commit>+<digest>`)
+  and is not in the checkout now names a tree nobody can build again, so
+  it reaches every item it was written for. The files git ignores in
+  Poetry's checkout count as its work where a host reads them (`app`,
+  `lib`, `config`, `vendor` and `dist` of each gem, where a release
+  leaves built scripts): they are in the name Poetry goes by, in what
+  the file rules read as changed, and in the copy the pages are drawn
+  from.
 - An item edited while a proof runs is not recorded as proven: the run
   reads each item's folder once its own changes are made (the build,
   `poetry:add`, rubocop under `--tidy`) and again before it writes the

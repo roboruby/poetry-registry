@@ -7,29 +7,44 @@
 # it in (development), and each page is asked of it as a browser asks
 # and as a script asks that reads it with no browser, through every
 # layer a request passes. So that the same host on the same
-# Poetry answers the same bytes whenever it is asked, each request stands
-# alone: a session of its own, the generators of random numbers seeded
-# from the address, the clock stopped at one moment, one secret to sign
+# Poetry answers the same bytes whenever it is asked, the host stands
+# alone from the moment it is loaded (script/drawn_alone.rb): the clock
+# stopped at one moment, what is drawn by chance drawn from one seed, no
+# connection opened; and each request stands alone besides: a session of
+# its own, chance seeded again from the address, one secret to sign
 # with, and a database of its own whose rows are taken back afterwards.
-# That database holds no row, on either side, so a page that reads it is
-# said to: what it would show of the rows a proof's host holds is not
-# drawn. A template still says in the page which file it was drawn from,
-# as the host has it do in development, with Poetry's files named from
+# A process draws at one of the moments and on one of the draws a page
+# is asked for (DrawnReach::TIMES) from before the host is loaded, so
+# what the host reads as it starts and keeps is read then too.
+#
+# What a page reads besides its files is said with the page, for it is
+# then more than was drawn: the database, which holds no row on either
+# side; the clock and chance, where Ruby of the host's or of Poetry's
+# own asks for them as the page is drawn; a connection, which is
+# refused. What is read so outside any page, as the host starts or on a
+# thread of its own, is said for the whole host. The log keeps nothing
+# and reads no clock.
+#
+# A template still says in the page which file it was drawn from, as
+# the host has it do in development, with Poetry's files named from
 # Poetry's root, since the two sides keep Poetry in different places.
 #
 #   ruby script/draw_pages.rb frame OUT
 #     what every page of this host stands in, as JSON: the components that
 #     do not load ("unloaded", each with why; nothing else is read while
 #     there are any), the middleware a request passes ("stack"), how a
-#     path none of the routes takes is answered ("nowhere") and the
-#     folders of Poetry the host serves files from ("served")
-#   ruby script/draw_pages.rb pages NAMES OUT SLICE OF
-#     draws the items of the file NAMES, every OF-th from SLICE on, and
-#     writes OUT, a line of JSON for each
+#     path none of the routes takes is answered ("nowhere"), the folders
+#     of Poetry the host serves files from ("served") and what the host
+#     read outside any page ("apart")
+#   ruby script/draw_pages.rb pages NAMES OUT SLICE OF TIME
+#     draws the items of the file NAMES, every OF-th from SLICE on, as a
+#     page is asked for at the TIME-th of the moments and draws, and
+#     writes OUT: a line of JSON for each, and a last one with what the
+#     host read outside any page
 ENV["RAILS_ENV"] = "development"
 ENV["TZ"] = "UTC"
 mode, *given = ARGV
-abort "usage: script/draw_pages.rb frame OUT | pages NAMES OUT SLICE OF" unless %w[frame pages].include?(mode) && given.size == (mode == "frame" ? 1 : 4)
+abort "usage: script/draw_pages.rb frame OUT | pages NAMES OUT SLICE OF TIME" unless %w[frame pages].include?(mode) && given.size == (mode == "frame" ? 1 : 5)
 out = File.expand_path(mode == "frame" ? given[0] : given[1])
 # Told to stop, it stops at once: the host would take the signal for a page's error and answer it as one.
 %w[TERM INT HUP].each { |signal| trap(signal) { exit!(1) } }
@@ -39,65 +54,30 @@ ENV["DATABASE_URL"] = "sqlite3:#{out}.sqlite3"
 # The host's bundle first: what is loaded before it is not the bundle's to choose.
 require_relative "../config/boot"
 require_relative "drawn_reach"
-require "date"
-require "securerandom"
+require_relative "drawn_alone"
 
-# The generators a page may draw a number from, seeded.
-module Seeded
-  module_function
+# When this process draws: the moment its clock is stopped at and the seed it draws by chance from.
+TIME = DrawnReach::TIMES.keys.fetch(mode == "frame" ? 0 : given[4].to_i)
+MOMENT = Time.utc(*DrawnReach::TIMES.fetch(TIME).first)
+SEED = DrawnReach::TIMES.fetch(TIME).last
+# The host's own Ruby and templates, and all of Poetry's: whose reads of the clock and of chance are a page's.
+HOME = File.realpath(File.expand_path("..", __dir__))
+POETRY = File.realpath(File.expand_path("../poetry", HOME))
+OWN = [ *%w[app config lib].map { File.join(HOME, _1, "") }, File.join(POETRY, "") ].freeze
+# What a file asks the time through: the framework's times, dates, lengths of time and zones, the helpers a view shows a
+# time with, the library of zones, and Ruby's own library of times.
+TELLS = %r{/activesupport-[^/]+/lib/active_support/(?:core_ext/(?:time|date|date_time|date_and_time|numeric|integer|string)/|values/time_zone\.rb|
+           time_with_zone\.rb|duration\.rb|duration/)|/tzinfo-[^/]+/|/actionview-[^/]+/lib/action_view/helpers/(?:date_helper\.rb|form_options_helper\.rb|tags/)|
+           /lib/ruby/[^/]+/time\.rb\z|/gems/time-[^/]+/lib/time\.rb\z}x
+DrawnAlone.watch(through: ->(file) { file.match?(TELLS) }) { |file| OWN.any? { file.start_with?(_1) } }
+DrawnAlone.hold(MOMENT, SEED)
 
-  def again(seed)
-    @generator = Random.new(seed)
-    Kernel.srand(seed)
-  end
-
-  def bytes(count) = @generator.bytes(count)
-
-  def seed = @generator.rand(2**64)
-
-  # What SecureRandom makes every value from.
-  module Secure
-    def bytes(count) = Seeded.bytes(count)
-
-    def gen_random(count) = Seeded.bytes(count)
-  end
-
-  # A generator made with no seed, and the bytes the system would give.
-  module Plain
-    def new(*seed) = seed.empty? ? super(Seeded.seed) : super
-
-    def new_seed = Seeded.seed
-
-    def urandom(count) = Seeded.bytes(count)
-  end
+# A log that keeps nothing, and so reads no clock to date a line with.
+require "active_support"
+require "active_support/logger"
+class Mute < ActiveSupport::Logger
+  def add(*) = true
 end
-
-# The clock, stopped.
-module Stopped
-  AT = Time.utc(*DrawnReach::CLOCK)
-
-  # Time.now, and Time.new given no moment.
-  module Clock
-    def now(in: nil) = at(AT, in: binding.local_variable_get(:in))
-
-    def new(*moment, **options) = moment.empty? && options.except(:in).empty? ? now(**options) : super
-  end
-
-  module Day
-    def today(start = Date::ITALY) = Time.now.to_date.new_start(start)
-  end
-
-  module Moment
-    def now(start = Date::ITALY) = Time.now.to_datetime.new_start(start)
-  end
-end
-
-Seeded.again(DrawnReach::SEED)
-SecureRandom.singleton_class.prepend(Seeded::Secure)
-Random.singleton_class.prepend(Seeded::Plain)
-Time.singleton_class.prepend(Stopped::Clock)
-Date.singleton_class.prepend(Stopped::Day)
-DateTime.singleton_class.prepend(Stopped::Moment)
 
 # No file changes under a host while its pages are drawn, so it is spared looking through all of them for one that did before
 # each request.
@@ -113,15 +93,15 @@ end
 
 require_relative "../config/application"
 Rails.application.config.secret_key_base = DrawnReach::SECRET
-Rails.application.config.logger = ActiveSupport::Logger.new(IO::NULL)
+Rails.application.config.logger = Mute.new(IO::NULL)
 Rails.application.config.file_watcher = Still
 Rails.application.initialize!
 Rails.application.reload_routes_unless_loaded if Rails.application.respond_to?(:reload_routes_unless_loaded)
 
 # What the drawing asks of the host, and what the host says of a path.
 module Draw
-  POETRY = File.realpath(File.expand_path("../poetry", Rails.root))
-  HOME = File.realpath(Rails.root)
+  POETRY = ::POETRY
+  HOME = ::HOME
   VERBS = %w[GET HEAD POST PUT PATCH DELETE OPTIONS].freeze
   # An asset's path as the host serves it: its name with a stamp of its content.
   STAMPED = /-([0-9a-zA-Z]{7,128})\.(?!digested)(?:[^.]|\.map)+\z/
@@ -151,27 +131,52 @@ module Draw
     end
   end
 
-  # Asks the host for +address+ as +who+ would (a browser, when nobody is named), alone: seeded from the address, with what the
-  # database gains taken back. Answers the status, the headers, the body, a digest of what the session holds afterwards and
-  # how many times the database was asked for its rows or given one.
+  # Asks the host for +address+ as +who+ would (a browser, when nobody is named), alone: at this process's moment, seeded from
+  # its seed and the address, with what the database gains taken back. Answers the status, the headers, the body, a digest of
+  # what the session holds afterwards, how many times the database was asked for its rows or given one, and the notes taken
+  # of what the page read of the clock, drew by chance or reached for outside as it was drawn.
   def ask(address, verb = "GET", who = DrawnReach::ASKERS.keys.first)
-    Seeded.again(Digest::SHA256.hexdigest("#{DrawnReach::SEED} #{verb} #{address}")[0, 15].to_i(16))
+    seed = Digest::SHA256.hexdigest("#{SEED} #{verb} #{address}")[0, 15].to_i(16)
     request = Rack::MockRequest.env_for("http://#{DrawnReach::HOST}#{address}", ASKED.merge(DrawnReach::ASKERS.fetch(who)).merge(method: verb))
     answer = nil
     read = 0
     counting = ->(*, query) { read += 1 unless APART.include?(query[:name]) }
-    ActiveSupport::Notifications.subscribed(counting, "sql.active_record") do
-      ActiveRecord::Base.transaction(requires_new: true) do
-        status, headers, body = Rails.application.call(request)
-        text = +""
-        body.each { text << _1 }
-        body.close if body.respond_to?(:close)
-        held = request["rack.session"].respond_to?(:to_hash) ? request["rack.session"].to_hash : {}
-        answer = [ status, headers.to_h, text.force_encoding(Encoding::UTF_8), Catalog.digest(JSON.generate(held.sort_by { _1.first.to_s }))[0, 16] ]
-        raise ActiveRecord::Rollback
+    _, seen = DrawnAlone.page(MOMENT, seed) do
+      ActiveSupport::Notifications.subscribed(counting, "sql.active_record") do
+        ActiveRecord::Base.transaction(requires_new: true) do
+          status, headers, body = Rails.application.call(request)
+          text = +""
+          body.each { text << _1 }
+          body.close if body.respond_to?(:close)
+          held = request["rack.session"].respond_to?(:to_hash) ? request["rack.session"].to_hash : {}
+          answer = [ status, headers.to_h, text.force_encoding(Encoding::UTF_8), Catalog.digest(JSON.generate(held.sort_by { _1.first.to_s }))[0, 16] ]
+          raise ActiveRecord::Rollback
+        end
       end
     end
-    answer << read
+    answer << read << seen
+  end
+
+  # What the host read that is no one page's: [the lines that say why the pages drawn here do not answer for it, what the
+  # items' own files read as they were loaded]. The lines: the clock or chance, read by Ruby of the host's or of Poetry's own
+  # as the host started, as a file was loaded or on a thread of its own, of which no page says what the host keeps; a
+  # connection reached for outside any page. What an item's own file reads as it is loaded is the item's, and is given by
+  # item, each with the words read by kind: it holds the item and all that build on it, whichever page loaded the file.
+  def apart
+    lines = []
+    loaded = {}
+    DrawnAlone.apart.each do |kind, word, file|
+      by = file.to_s.sub("#{POETRY}/", "poetry/").delete_prefix("#{HOME}/")
+      owner = Catalog.owners[by] unless kind == "outside"
+      next ((loaded[owner] ||= {})[kind] ||= []) << word if owner
+
+      lines << case kind
+      when "outside" then "the host asks an outside service outside any page (#{word}, from #{by}), which is refused where pages are drawn"
+      when "clock" then "#{by} reads the clock as it is loaded or outside any page (#{word}), and no page says what the host keeps of it"
+      else "#{by} draws by chance as it is loaded or outside any page (#{word}), and no page says what the host keeps of it"
+      end
+    end
+    [ lines.uniq.sort, loaded ]
   end
 
   # The name of the cookie that holds the session, whose value is sealed another way every time.
@@ -244,7 +249,7 @@ module Draw
     end
     served = Rails.application.config.assets.paths.map { File.realpath(_1) rescue _1.to_s }.select { _1.start_with?("#{POETRY}/") }
     { "unloaded" => [], "stack" => Rails.application.middleware.map { "#{_1.name}#{DrawnReach::OWN if own?(_1)}" }, "nowhere" => nowhere,
-      "served" => served.map { _1.delete_prefix("#{POETRY}/") }.uniq.sort }
+      "served" => served.map { _1.delete_prefix("#{POETRY}/") }.uniq.sort, "apart" => apart.first }
   end
 end
 
@@ -281,21 +286,28 @@ File.open(out, "w") do |lines|
     line = { "name" => name, "maps" => {} }
     begin
       rows = 0
-      line["drawn"] = DrawnReach.asked(name).map do |address, who|
-        status, headers, body, session, read = Draw.ask(address, "GET", who)
+      seen = {}
+      line["drawn"] = DrawnReach.asked(name).select { |_, _, time| time == TIME }.map do |address, who, time|
+        status, headers, body, session, read, noted = Draw.ask(address, "GET", who)
         rows += read
-        page, map = DrawnReach.read(address, status, headers, body, Draw, as: who)
+        noted.each { |kind, words| seen[kind] = seen.fetch(kind, []) | words }
+        page, map = DrawnReach.read(address, status, headers, body, Draw, as: who, at: time)
         line["maps"][page["map"]] = map
-        saved = File.join(File.dirname(out), "bodies", "#{address.delete_prefix("/").tr("/?=&", "-")}#{"-to-a-script" unless who == DrawnReach::ASKERS.keys.first}.html.gz")
+        asked = [ ("to-a-script" unless who == DrawnReach::ASKERS.keys.first), time&.tr(" ", "-") ].compact.map { "-#{_1}" }.join
+        saved = File.join(File.dirname(out), "bodies", "#{address.delete_prefix("/").tr("/?=&", "-")}#{asked}.html.gz")
         FileUtils.mkdir_p(File.dirname(saved))
         Zlib::GzipWriter.open(saved, 1) { _1.write(body) }
         page.merge("session" => session)
       end
-      line["asks"] = DrawnReach.asks(name, Draw::HOME, Draw)
+      # What the item's files say is the same whenever they are read: it is read once, where a page is first asked for.
+      line["asks"] = (TIME.nil? ? DrawnReach.asks(name, Draw::HOME, Draw) : []) + DrawnReach.noted(seen)
       line["asks"] << "its page reads the database, which holds no row where the pages are drawn" if rows.positive?
     rescue StandardError, ScriptError => error
       line = { "name" => name, "maps" => {}, "failed" => "#{error.class}: #{error.message.lines.first.to_s.strip[0, 200]}" }
     end
     lines.puts JSON.generate(line.merge("seconds" => (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(2)))
   end
+  # The last line: what the host read that is no one page's, which also says that every page of this process was asked for.
+  apart, loaded = Draw.apart
+  lines.puts JSON.generate("apart" => apart, "loaded" => loaded)
 end

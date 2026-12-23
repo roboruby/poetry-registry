@@ -135,35 +135,37 @@ class DrawnReachTest < Minitest::Test
 
   # Keeps what the pilot host answers for each item on the Poetry +stamp+
   # names, as a drawing keeps it: the block gives the answer to whoever
-  # asks for an item's page, or a line saying why the page could not be
-  # drawn, or nil for a page nobody drew.
-  def keep(stamp, frame: {}, failed: nil)
+  # asks for an item's page, at the moment and on the draw it is asked
+  # for (nil the first time), or a line saying why the page could not be
+  # drawn, or nil for a page nobody drew. +noted+ is what each item's
+  # page read as it was drawn, by item (DrawnReach.noted).
+  def keep(stamp, frame: {}, failed: nil, noted: {}, apart: [])
     from = DrawnReach.inputs(Catalog::ROOT, DrawnReach.listed)
     maps = {}
     pages = Catalog.names.filter_map do |name|
-      drawn = DrawnReach.asked(name).map do |address, who|
-        answer = yield(name, who) or break
+      drawn = DrawnReach.asked(name).map do |address, who, time|
+        answer = yield(name, who, time) or break
         break answer if answer.is_a?(String)
 
-        page, map = DrawnReach.read(address, *answer, Host.new, as: who)
+        page, map = DrawnReach.read(address, *answer, Host.new, as: who, at: time)
         maps[page["map"]] = map
         page.merge("session" => "0a")
       end or next
       next [ name, { "failed" => drawn } ] if drawn.is_a?(String)
 
-      [ name, { "drawn" => drawn, "asks" => DrawnReach.asks(name, Catalog::ROOT, Host.new) } ]
+      [ name, { "drawn" => drawn, "asks" => DrawnReach.asks(name, Catalog::ROOT, Host.new) + DrawnReach.noted(noted.fetch(name, {})) } ]
     end
     kept = { "form" => DrawnReach::FORM, "poetry" => stamp, "from" => from, "work" => (DrawnReach.work if stamp == Catalog.poetry),
-             "frame" => FRAME.merge(frame), "maps" => maps, "pages" => pages.to_h }
+             "frame" => FRAME.merge(frame), "apart" => apart, "maps" => maps, "pages" => pages.to_h }
     DrawnReach.write(stamp, failed ? kept.merge("failed" => failed) : kept)
   end
 
   # Keeps both sides: the block gives each page's answer on the Poetry the
   # items were proven on (:was) and on the one the host runs now (:is),
-  # to whoever asks.
+  # to whoever asks, at the moment and on the draw it is asked for.
   def keep_both(base, was: {}, is: {})
-    keep(base, **was) { |name, who| yield(name, :was, who) }
-    keep(Catalog.poetry, **is) { |name, who| yield(name, :is, who) }
+    keep(base, **was) { |name, who, time| yield(name, :was, who, time) }
+    keep(Catalog.poetry, **is) { |name, who, time| yield(name, :is, who, time) }
   end
 
   # Changes what is kept of the pages drawn on the Poetry +stamp+ names.
@@ -182,6 +184,43 @@ class DrawnReachTest < Minitest::Test
   end
 
   def demo(name) = ITEMS.fetch(name)
+
+  # The lines a host writes for the pages it is asked to draw
+  # (script/draw_pages.rb), as DrawnReach.drawn_in returns them: for each
+  # moment and draw a page is asked for at, a line for each item of
+  # +names+ with the answers the block gives, and a last line with what
+  # the host read that is no one page's.
+  def lines(names, loaded: {}, apart: [])
+    DrawnReach::TIMES.keys.flat_map do |time|
+      drawn = names.map do |name|
+        maps = {}
+        answers = DrawnReach.asked(name).select { |_, _, at| at == time }.map do |address, who, at|
+          page, map = DrawnReach.read(address, *yield(name, who, at), Host.new, as: who, at: at)
+          maps[page["map"]] = map
+          page.merge("session" => "0a")
+        end
+        { "name" => name, "maps" => maps, "drawn" => answers, "asks" => [] }
+      end
+      drawn << { "apart" => apart, "loaded" => loaded }
+    end
+  end
+
+  # Runs the block with no host for DrawnReach to start: the stylesheet
+  # builds, every page stands in FRAME, and the pages drawn are the lines
+  # +drawn+ gives for the root of the copies and the names asked for.
+  # The copies themselves are made as they always are.
+  def with_no_host(drawn)
+    run, drawn_in = DrawnReach.method(:run), DrawnReach.method(:drawn_in)
+    DrawnReach.define_singleton_method(:run) do |_root, *command|
+      File.write(command.last, JSON.generate(FRAME)) if command.include?("frame")
+      [ true, "" ]
+    end
+    DrawnReach.define_singleton_method(:drawn_in) { |root, names, _jobs| drawn.(root, names) }
+    yield
+  ensure
+    DrawnReach.define_singleton_method(:run, run)
+    DrawnReach.define_singleton_method(:drawn_in, drawn_in)
+  end
 
   def test_with_no_page_drawn_the_file_rules_answer_alone
     moved do |base|
@@ -364,7 +403,7 @@ class DrawnReachTest < Minitest::Test
     assert_equal "a page's script map is not kept", DrawnReach.explained(nil, was, {})
   end
 
-  def test_a_page_kept_from_the_files_as_they_are_is_not_drawn_again
+  def test_a_side_kept_from_the_files_as_they_are_with_every_page_is_not_drawn_again
     moved do |base|
       asked = []
       drawing = DrawnReach.method(:draw_side)
@@ -386,18 +425,143 @@ class DrawnReachTest < Minitest::Test
                      "#{now}: the pages of its 3 items are kept as drawn from the files as they are" ], said
 
       keep_both(base) { |name, side| name == "tilted" && side == :was ? "NameError: uninitialized constant Tilt" : page(demo(name)) unless name == "plain" && side == :is }
-      assert_equal [ [ base, %w[tilted], true, false ], [ now, %w[plain], true, true ] ], draw.call.first, "a page that is missing or could not be drawn, beside what is kept"
+      assert_equal [ [ base, %w[docked plain tilted], true, false ], [ now, %w[docked plain tilted], true, true ] ], draw.call.first,
+                   "a page that is missing or could not be drawn: the side is made again, and says itself what of the kept pages stands"
 
       keep_both(base) { |name| page(demo(name)) }
       keep(base, failed: "the host does not start there") { |name| page(demo(name)) }
-      assert_equal [ [ base, %w[docked plain tilted], false, false ] ], draw.call.first, "a side that could not be made is made again"
+      assert_equal [ [ base, %w[docked plain tilted], true, false ] ], draw.call.first, "a side that could not be made is made again"
 
       keep_both(base) { |name| page(demo(name)) }
       File.write(File.join(Catalog::ITEMS, "plain", "demo.html.erb"), "<p>Plainer.</p>\n")
-      assert_equal [ [ base, %w[docked plain tilted], false, false ], [ now, %w[docked plain tilted], false, true ] ], draw.call.first,
+      assert_equal [ [ base, %w[docked plain tilted], true, false ], [ now, %w[docked plain tilted], true, true ] ], draw.call.first,
                    "one file changed: every page stands in what is made of all of them"
     ensure
       DrawnReach.define_singleton_method(:draw_side, drawing) if drawing
+    end
+  end
+
+  def test_what_is_kept_stands_only_beside_the_pages_drawn_from_the_same_files
+    moved do |base|
+      now = Catalog.poetry
+      asked = []
+      anew = "<p>Drawn anew.</p>\n"
+      drawn = lambda do |root, names|
+        asked << [ File.basename(root), names ]
+        lines(names) { page(anew) }.reverse
+      end
+      body = ->(stamp, name) { JSON.parse(File.read(DrawnReach.kept(stamp))).dig("pages", name, "drawn", 0, "body") }
+      with_no_host(drawn) do
+        assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 2) { nil })
+        assert_equal [ [ base, %w[docked plain tilted] ], [ now, %w[docked plain tilted] ] ], asked
+        [ base, now ].each do |stamp|
+          kept = DrawnReach.side(stamp)
+          assert_equal [ stamp, DrawnReach.on_disk, nil ], kept.values_at("poetry", "from", "failed")
+          assert_equal DrawnReach.asked("plain"), kept["pages"]["plain"]["drawn"].map { _1.values_at("address", "as", "when") },
+                       "what each process drew of a page, in the order the page is asked for"
+        end
+        assert_equal %w[docked plain tilted], reached(base).last
+
+        was = body.(base, "docked")
+        keep_both(base) { |name, side| name == "tilted" && side == :was ? "NameError: uninitialized constant Tilt" : page(demo(name)) unless name == "plain" && side == :is }
+        refute_equal was, body.(base, "docked")
+        was = body.(base, "docked")
+        asked.clear
+        DrawnReach.forget
+        assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 2) { nil })
+        assert_equal [ [ base, %w[tilted] ], [ now, %w[plain] ] ], asked, "the page that is missing and the one that could not be drawn, and no other"
+        assert_equal was, body.(base, "docked"), "what was kept from the same files stands"
+
+        # A side that could not be made, and one that stands in another frame: nothing kept of them stands.
+        keep(base, failed: "the host does not start there") { |name| page(demo(name)) }
+        asked.clear
+        DrawnReach.forget
+        assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 2) { nil })
+        assert_equal [ [ base, %w[docked plain tilted] ] ], asked
+        keep(base, frame: { "stack" => %w[Rack::Runtime] }) { |name| page(demo(name)) unless name == "tilted" }
+        asked.clear
+        DrawnReach.forget
+        assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 2) { nil })
+        assert_equal [ [ base, %w[docked plain tilted] ] ], asked, "the pages kept were drawn through other layers than the host has in the copy"
+
+        # The files change after the run read them and before it copies them: the copy is what the pages are drawn from.
+        keep_both(base) { |name| page(demo(name)) unless name == "tilted" }
+        asked.clear
+        DrawnReach.forget
+        copied = DrawnReach.method(:copied)
+        DrawnReach.define_singleton_method(:copied) do |ports|
+          File.write(File.join(Catalog::ITEMS, "plain", "demo.html.erb"), "<p>Changed as the run began.</p>\n")
+          copied.(ports)
+        end
+        begin
+          assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 2) { nil })
+        ensure
+          DrawnReach.define_singleton_method(:copied, copied)
+        end
+        assert_equal [ [ base, %w[docked plain tilted] ], [ now, %w[docked plain tilted] ] ], asked, "nothing kept from the files as they were is carried"
+        [ base, now ].each do |stamp|
+          assert_equal DrawnReach.on_disk, DrawnReach.side(stamp)["from"], "the side is kept for the files it was drawn from"
+          assert_equal DrawnReach.read("/items/docked", *page(anew), Host.new).first["body"], body.(stamp, "docked"), "and holds the pages drawn from them"
+        end
+        assert_equal %w[docked plain tilted], reached(base).last
+      end
+    end
+  end
+
+  def test_a_process_that_stops_and_what_an_items_file_reads_as_it_is_loaded
+    items = ITEMS.merge("above" => { "demo.html.erb" => "<p>Above.</p>\n", "item.yml" => { "registryDependencies" => %w[plain] } })
+    moved(items: items) do |base|
+      now = Catalog.poetry
+      later = DrawnReach::LATER
+      drawn = lambda do |root, names|
+        written = lines(names, loaded: { "plain" => { "clock" => [ "Time.now" ] } }) { |name| page(items[name].is_a?(String) ? items[name] : "<p>Above.</p>\n") }
+        next written unless File.basename(root) == now
+
+        written.reject { _1["name"] == "tilted" && _1["drawn"].any? { |page| page["when"] == later } } +
+          [ { "name" => "tilted", "failed" => "the host stopped while its pages were drawn at another moment (boom)", "stopped" => true } ]
+      end
+      said = []
+      with_no_host(drawn) { refute(DrawnReach.draw({ base => %w[above docked plain tilted] }, jobs: 2) { said << _1 }, "a run that left a page undrawn says so") }
+      assert_includes said.last, "the pages of 3 items drawn by 2 at a time"
+      assert_includes said.last, "1 not drawn, for the host stopped"
+      kept = DrawnReach.side(now)
+      assert_equal({ "failed" => "the host stopped while its pages were drawn at another moment (boom)" }, kept["pages"]["tilted"])
+      assert_equal [ "a file of its own reads the clock as it is loaded (Time.now), and nobody drew its page at every moment" ], kept["pages"]["plain"]["asks"]
+      assert_equal [ "a file of an item it builds on reads the clock as it is loaded (Time.now), and nobody drew its page at every moment" ],
+                   kept["pages"]["above"]["asks"]
+      assert_empty kept["pages"]["docked"]["asks"]
+      names, said, checking = reached(base)
+      assert_equal %w[above plain tilted], names
+      assert_equal %w[docked], checking
+      assert_includes said, "its page could not be drawn on #{now} (the host stopped while its pages were drawn at another moment (boom)): tilted"
+    end
+  end
+
+  def test_the_processes_that_draw_are_started_for_each_moment_and_draw_and_one_that_stops_is_said
+    runner = <<~'RUBY'
+      names = File.read(ARGV[1]).split("\n")
+      slice, of, time = ARGV[3].to_i, ARGV[4].to_i, ARGV[5].to_i
+      File.open(ARGV[2], "w") do |out|
+        names.each_slice(of) do |group|
+          name = group[slice] or next
+          warn "boom" or exit!(1) if name == "d" && time == 1
+          out.puts %({"name":"#{name}","time":#{time}})
+          out.flush
+        end
+        out.puts %({"apart":[],"loaded":{}})
+      end
+    RUBY
+    Dir.mktmpdir do |root|
+      write(root, "ports/script/draw_pages.rb" => runner)
+      FileUtils.mkdir_p(File.join(root, "out"))
+      assert_empty DrawnReach.drawn_in(root, [], 2)
+      written = DrawnReach.drawn_in(root, %w[a b c d e f g], 3)
+      drawn = written.select { _1["time"] }.map { _1.values_at("name", "time") }
+      stopped = written.select { _1["stopped"] }
+      assert_equal %w[a b c d e f g].product([ 0, 1, 2 ]).sort - [ [ "d", 1 ], [ "g", 1 ] ], drawn.sort, "every item at every moment and draw, once"
+      assert_equal %w[d g], stopped.map { _1["name"] }, "the item it stopped at, and the ones it had not come to"
+      assert_equal [ "the host stopped while its pages were drawn at another moment (boom)" ], stopped.map { _1["failed"] }.uniq
+      assert_equal 8, written.count { _1.key?("apart") }, "a process that came to its end says so"
     end
   end
 
@@ -414,7 +578,7 @@ class DrawnReachTest < Minitest::Test
         assert_empty asked
         File.write(File.join(Catalog::POETRY_ROOT, notes), "NOTES = 2\n")
         DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil }
-        assert_equal [ [ Catalog.poetry, %w[docked plain tilted], false, true ] ], asked, "the commit the items were proven on holds no such work"
+        assert_equal [ [ Catalog.poetry, %w[docked plain tilted], true, true ] ], asked, "the commit the items were proven on holds no such work"
 
         File.open(File.join(DrawnReach.cache, "drawing"), File::RDWR | File::CREAT) do |held|
           assert held.flock(File::LOCK_EX | File::LOCK_NB)
@@ -435,8 +599,8 @@ class DrawnReachTest < Minitest::Test
                   "app/views/layouts/application.html.erb" => "<html><%= yield %></html>\n" }.merge(built)) do |base|
       write(Catalog::ROOT, "registry/items/plain/demo.html.erb" => "<p>Not committed.</p>\n", "app/models/note.rb" => "class Note; end\n")
       Dir.mktmpdir do |cache|
-        was, now = File.join(cache, "was"), File.join(cache, "now")
-        files = DrawnReach.snapshot(base, was, today: false)
+        was = File.join(cache, "was")
+        files = DrawnReach.copied(File.join(was, "ports"))
         assert_equal DrawnReach.listed, files
         assert_includes files, "app/models/note.rb", "a new file git does not ignore is on disk, and drawn with"
         assert_equal "<p>Not committed.</p>\n", File.read(File.join(was, "ports/registry/items/plain/demo.html.erb"))
@@ -445,15 +609,126 @@ class DrawnReachTest < Minitest::Test
         assert File.file?(File.join(was, "ports/public/r/item-60.json"))
         assert_empty Dir.glob("public/assets/**/*", File::FNM_DOTMATCH, base: File.join(was, "ports")).select { File.file?(File.join(was, "ports", _1)) },
                      "in a folder copied whole too"
-        assert_equal WAS[BASE], File.read(File.join(was, "poetry", BASE)), "Poetry as the commit holds it, whatever the checkout holds now"
-        refute File.symlink?(File.join(was, "poetry"))
         assert_equal DrawnReach.inputs(Catalog::ROOT, files), DrawnReach.inputs(File.join(was, "ports"), files)
 
-        DrawnReach.snapshot(Catalog.poetry, now, today: true)
-        assert_equal File.realpath(Catalog::POETRY_ROOT), File.realpath(File.join(now, "poetry")), "the checkout itself for the Poetry the host runs"
-        assert_equal IS[BASE], File.read(File.join(now, "poetry", BASE))
-        assert_raises(RuntimeError) { DrawnReach.snapshot("0a1b2c3d4e5f", File.join(cache, "none"), today: false) }
+        assert_nil DrawnReach.written_out(base, was)
+        assert_equal WAS[BASE], File.read(File.join(was, "poetry", BASE)), "Poetry as the commit holds it, whatever the checkout holds now"
+        refute File.symlink?(File.join(was, "poetry"))
+        assert_equal "Poetry's checkout does not hold 0a1b2c3d4e5f", DrawnReach.written_out("0a1b2c3d4e5f", File.join(cache, "none"))
+
+        # What stands there already is taken only when it says it is that commit written out.
+        write(File.join(was, "poetry"), "written.txt" => "once\n")
+        assert_nil DrawnReach.written_out(base, was)
+        assert File.file?(File.join(was, "poetry/written.txt")), "a commit written out is not written out again"
+        # A copy of the checkout left there, when this Poetry was the one the host ran: it holds the work the checkout held.
+        File.delete(File.join(was, "poetry.commit"))
+        write(File.join(was, "poetry"), BASE => IS[BASE], NOTES => "NOTES = 1\n")
+        assert_nil DrawnReach.written_out(base, was)
+        assert_equal WAS[BASE], File.read(File.join(was, "poetry", BASE))
+        refute File.exist?(File.join(was, "poetry", NOTES)), "the commit holds no work"
+        refute File.exist?(File.join(was, "poetry/written.txt"))
+        # Another commit written out there.
+        File.write(File.join(was, "poetry.commit"), "0a1b2c3d4e5f")
+        write(File.join(was, "poetry"), BASE => IS[BASE])
+        assert_nil DrawnReach.written_out(base, was)
+        assert_equal WAS[BASE], File.read(File.join(was, "poetry", BASE))
+        assert_equal base, File.read(File.join(was, "poetry.commit"))
+        # A link to the checkout itself, which holds whatever it holds now.
+        FileUtils.rm_rf(File.join(was, "poetry"))
+        File.symlink(File.realpath(Catalog::POETRY_ROOT), File.join(was, "poetry"))
+        assert_nil DrawnReach.written_out(base, was)
+        refute File.symlink?(File.join(was, "poetry"))
+        assert_equal WAS[BASE], File.read(File.join(was, "poetry", BASE))
+        assert_equal IS[BASE], File.read(File.join(Catalog::POETRY_ROOT, BASE)), "and the checkout is left as it is"
       end
+    end
+  end
+
+  NOTES = "#{CORE}/lib/poetry/core/notes.rb".freeze
+  BUILT = "#{MOTION}/dist/javascript/poetry/motion/index.js".freeze
+  # Poetry's checkout with work of every kind: a file git holds changed and not committed, a new file, a file git ignores
+  # where a host reads (what a build leaves) and one it ignores where no host reads.
+  WORK = IS.merge(NOTES => "NOTES = 1\n", BUILT => "export { built }\n", "#{MOTION}/node_modules/kept/index.js" => "kept\n").freeze
+
+  def test_the_poetry_the_host_runs_is_drawn_from_a_copy_of_its_checkout_that_is_read_for_its_name
+    moved(WAS.merge(".gitignore" => "dist/\nnode_modules/\n"), WORK, committed: false) do |base|
+      now, work = Catalog.poetry, DrawnReach.work
+      assert_match(/\A#{base}\+\h{8}\z/, now)
+      in_checkout = ->(path) { File.join(Catalog::POETRY_ROOT, path) }
+      Dir.mktmpdir do |root|
+        copy = File.join(root, "poetry")
+        assert_nil DrawnReach.beside(now, work, root)
+        refute File.symlink?(copy), "a copy, and never the checkout itself"
+        assert_equal IS[BASE], File.read(File.join(copy, BASE)), "a file git holds, as it is on disk"
+        assert_equal "NOTES = 1\n", File.read(File.join(copy, NOTES)), "a new file"
+        assert_equal "export { built }\n", File.read(File.join(copy, BUILT)), "a file git ignores that a host reads"
+        refute File.exist?(File.join(copy, MOTION, "node_modules")), "a file git ignores that no host reads"
+        assert_equal [ now, work ], [ Catalog.poetry_of(copy), DrawnReach.work(copy) ], "the copy is read for the name it gives Poetry"
+        seen = [ now, work, Catalog.poetry(fresh: true), DrawnReach.work ]
+        assert_equal seen.first(2), seen.last(2), "and reading it leaves the checkout as it was"
+
+        File.write(in_checkout.(BASE), WAS[BASE])
+        assert_equal IS[BASE], File.read(File.join(copy, BASE)), "the checkout turns into something else: the copy stays"
+        assert_match(/\APoetry's checkout is not the #{Regexp.escape(now)} the run began on: as it was copied it is #{base}\+\h{8}\z/,
+                     DrawnReach.beside(now, work, root), "a copy taken meanwhile is of another Poetry, and is not drawn from")
+        File.write(in_checkout.(BASE), IS[BASE])
+        assert_nil DrawnReach.beside(now, work, root), "and back: it is that Poetry again"
+
+        File.write(in_checkout.(NOTES), "NOTES = 2\n")
+        assert_equal "Poetry's checkout holds other work than when the run began", DrawnReach.beside(now, work, root),
+                     "a new file changed again leaves Poetry under the same name, and is other work"
+        File.write(in_checkout.(NOTES), "NOTES = 1\n")
+        File.write(in_checkout.(BUILT), "export { built, again }\n")
+        assert_match(/is not the #{Regexp.escape(now)} the run began on/, DrawnReach.beside(now, work, root), "a file git ignores that a host reads")
+        File.write(in_checkout.(BUILT), "export { built }\n")
+
+        system("git", "-C", Catalog::POETRY_ROOT, "add", BASE, exception: true)
+        staged = Catalog.poetry(fresh: true)
+        refute_equal now, staged
+        assert_nil DrawnReach.beside(staged, work, root), "what is staged is read from the copy as from the checkout"
+        File.delete(in_checkout.(ENGINE))
+        gone = Catalog.poetry(fresh: true)
+        assert_nil DrawnReach.beside(gone, work, root), "a file that is gone is gone from the copy"
+        refute File.exist?(File.join(copy, ENGINE))
+      end
+    end
+    moved do |base|
+      Dir.mktmpdir do |root|
+        assert_match(/\A\h{12}\z/, Catalog.poetry)
+        assert_nil DrawnReach.beside(Catalog.poetry, DrawnReach.work, root), "a checkout with nothing but what is committed"
+        assert_equal IS[BASE], File.read(File.join(root, "poetry", BASE))
+        refute_equal base, Catalog.poetry
+      end
+    end
+  end
+
+  def test_a_checkout_that_changes_and_changes_back_while_the_pages_are_drawn_changes_no_page
+    moved(WAS, IS, committed: false) do |base|
+      now = Catalog.poetry
+      seen = {}
+      drawn = lambda do |root, names|
+        if File.basename(root) == now
+          copy = File.join(root, "poetry")
+          File.write(File.join(Catalog::POETRY_ROOT, BASE), WAS[BASE])
+          seen = { linked: File.symlink?(copy), drawn_with: File.read(File.join(copy, BASE)) }
+          File.write(File.join(Catalog::POETRY_ROOT, BASE), IS[BASE])
+        end
+        lines(names) { |name| page(demo(name)) }
+      end
+      with_no_host(drawn) { assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil }) }
+      assert_equal({ linked: false, drawn_with: IS[BASE] }, seen, "the work put away as the pages were drawn was drawn with all the same")
+      assert_equal %w[docked plain tilted], reached(base).last
+
+      # The checkout is another by the time it is copied: the side is not made, and says why.
+      File.delete(DrawnReach.kept(now))
+      DrawnReach.forget
+      File.write(File.join(Catalog::POETRY_ROOT, BASE), IS[BASE].sub("tag.section", "tag.article"))
+      said = []
+      with_no_host(drawn) { refute(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { said << _1 }) }
+      assert_match(/\A#{Regexp.escape(now)}: not drawn, Poetry's checkout is not the #{Regexp.escape(now)} the run began on/, said.last)
+      names, said, = reached(base)
+      assert_equal %w[docked plain tilted], names
+      assert_includes said, "the pages drawn on #{now} were not made: Poetry's checkout is not the #{now} the run began on"
     end
   end
 
@@ -463,8 +738,10 @@ class DrawnReachTest < Minitest::Test
         ENV["PORTS_DRAWN_ROOT"] = cache
         keep_both(base) { |name| page(demo(name)) }
         gone = "0a1b2c3d4e5f"
-        [ base, gone ].each { DrawnReach.snapshot(_1 == gone ? base : _1, File.join(DrawnReach.cache, _1), today: false) }
-        DrawnReach.snapshot(Catalog.poetry, File.join(DrawnReach.cache, "linked"), today: true)
+        [ base, gone ].each { assert_nil DrawnReach.written_out(base, File.join(DrawnReach.cache, _1)) }
+        # A copy made before Poetry's checkout was copied for the Poetry the host runs links to the checkout.
+        FileUtils.mkdir_p(File.join(DrawnReach.cache, "linked"))
+        File.symlink(File.realpath(Catalog::POETRY_ROOT), File.join(DrawnReach.cache, "linked", "poetry"))
         DrawnReach.write(gone, "form" => DrawnReach::FORM)
         File.write(File.join(DrawnReach.cache, "drawing"), "")
         assert DrawnReach.cache.start_with?("#{cache}/"), "the copies stand where PORTS_DRAWN_ROOT says"
@@ -520,7 +797,217 @@ class DrawnReachTest < Minitest::Test
       assert_equal %w[docked tilted], checking
       assert_includes said, "the page differs: plain"
     end
-    assert_equal [ [ "/items/plain", "a browser" ], [ "/items/plain", "a script" ] ], moved { break DrawnReach.asked("plain") }
+    assert_equal [ [ "/items/plain", "a browser", nil ], [ "/items/plain", "a script", nil ], [ "/items/plain", "a browser", "at another moment" ],
+                   [ "/items/plain", "a browser", "on another draw" ] ], moved { break DrawnReach.asked("plain") }
+  end
+
+  def test_a_page_that_is_another_at_another_moment_moves_with_the_clock_and_is_left_to_the_file_rules
+    later = DrawnReach::LATER
+    moved do |base|
+      keep_both(base) { |name, _, _, time| page(name == "plain" && time == later ? "<p>Plain, on the last day of a year.</p>\n" : demo(name)) }
+      names, said, checking = reached(base)
+      assert_equal %w[plain], names, "the same on both sides at each moment, and another at the other: two moments do not say what a third shows"
+      assert_equal %w[docked tilted], checking
+      assert_includes said, "its page moves with the clock on #{base} (the page differs at another moment): plain"
+    end
+    moved do |base|
+      dated = ->(time) { { "set-cookie" => "seen=1; expires=#{time == later ? "Sat, 31 Dec 2101 23:59:58 GMT" : "Tue, 15 Jun 2100 12:00:00 GMT"}" } }
+      keep_both(base) { |name, side, _, time| page(demo(name), headers: name == "docked" && side == :is ? dated.(time) : {}) }
+      names, said, = reached(base)
+      assert_equal %w[docked], names
+      assert_includes said, "its page moves with the clock on #{Catalog.poetry} (the header set-cookie differs at another moment): docked"
+    end
+    moved do |base|
+      keep_both(base) { |name, _, _, time| page(demo(name), pins: name == "plain" && time == later ? MAP.merge(ENGINE_NOW) : MAP) }
+      names, said, = reached(base)
+      assert_equal %w[plain], names
+      assert_includes said, "its page moves with the clock on #{base} (its script map differs at another moment): plain"
+    end
+    # Poetry's change reads the end of the month in a way that fails in December alone: the same page on both where it is first asked for.
+    moved do |base|
+      keep_both(base) { |name, side, _, time| name == "tilted" && side == :is && time == later ? page("<h1>ArgumentError</h1>", status: 500) : page(demo(name)) }
+      names, said, checking = reached(base)
+      assert_equal %w[tilted], names
+      assert_equal %w[docked plain], checking
+      assert_includes said, "/items/tilted answers 500 on #{Catalog.poetry}: tilted"
+    end
+    moved(WAS.merge(CHECKED), CHECKED_NOW) do |base|
+      keep_both(base) { |name, _, _, time| page(name == "plain" && time == later ? "<p>Plain, later.</p>\n" : demo(name)) }
+      names, _, checking = reached(base)
+      assert_empty names, "the file rules hold it to the check alone, and that is their answer as it is"
+      assert_equal %w[docked plain tilted], checking
+    end
+  end
+
+  def test_a_page_is_held_on_both_draws_of_what_it_draws_by_chance
+    redrawn = DrawnReach::REDRAWN
+    moved do |base|
+      token = ->(time) { %(<meta name="csrf-token" content="#{time == redrawn ? "9f8e7d" : "1a2b3c"}">) }
+      keep_both(base) { |name, _, _, time| page(demo(name), head: token.(time)) }
+      assert_equal %w[docked plain tilted], reached(base).last, "an id drawn another way on another draw, the same way on both sides, holds no item"
+
+      keep_both(base) { |name, side, _, time| page(name == "plain" && side == :is && time == redrawn ? "<p>Plain, dealt another way.</p>\n" : demo(name), head: token.(time)) }
+      names, said, checking = reached(base)
+      assert_equal %w[plain], names
+      assert_equal %w[docked tilted], checking
+      assert_includes said, "the page differs: plain"
+    end
+  end
+
+  # Items whose own Ruby and templates name the clock or chance, items that build on one or show one, and one that
+  # names neither: a moment it writes itself, an id, and a probe, which draws no page.
+  TIMED = {
+    "clocked" => { "demo.html.erb" => "<p>Clocked.</p>\n", "files/app/components/community/clocked/component.rb" => "class Clocked\n  def year = Time.current.year\nend\n" },
+    "counted" => { "demo.html.erb" => "<p><%= 3.days.ago.to_date %></p>\n" },
+    "met" => { "demo.html.erb" => "<p>Met.</p>\n", "together.html.erb" => "<p><%= Date.today %></p>\n" },
+    "above" => { "demo.html.erb" => "<p>Above.</p>\n", "item.yml" => { "registryDependencies" => %w[clocked] } },
+    "dealt" => { "demo.html.erb" => "<p><%= %w[a b].sample %></p>\n" },
+    "rolled" => { "demo.html.erb" => "<p>Rolled.</p>\n", "files/app/components/community/rolled/component.rb" => "class Rolled\n  def side = rand(6)\nend\n" },
+    "shown" => { "demo.html.erb" => "<p>Shown.</p>\n", "item.yml" => { "demoDependencies" => %w[rolled] } },
+    "dated" => { "demo.html.erb" => %(<p><%= Time.zone.parse("2024-01-01").year %> <%= Time.new(2024, 1, 1).year %> <%= SecureRandom.hex(4) %> <%= Date.new(2024, 1, 1) %></p>\n),
+                 "files/app/components/community/dated/component.rb" => "class Dated\n  def operand = @operand\n\n  def brand = :brand\nend\n",
+                 "probe.rb" => "# Waits until Time.now is a second on, then picks one by rand.\n" }
+  }.freeze
+
+  def test_an_item_whose_ruby_or_templates_name_the_clock_or_chance_is_left_to_the_file_rules
+    moved(items: TIMED) do |base|
+      keep_both(base) { |name| page("<p>#{name}</p>\n") }
+      names, said, checking = reached(base)
+      assert_equal %w[above clocked counted dealt met rolled shown], names
+      assert_equal %w[dated], checking, "a moment written out, an id and a probe name neither"
+      [ "a file of its own names the clock (Time.current), and nobody drew its page at every moment: clocked",
+        "a file of its own names the clock (ago), and nobody drew its page at every moment: counted",
+        "a file of its own names the clock (Date.today), and nobody drew its page at every moment: met",
+        "a file of an item it builds on names the clock (Time.current), and nobody drew its page at every moment: above",
+        "a file of its own draws by chance (sample), and nobody drew its page on every draw: dealt",
+        "a file of its own draws by chance (rand), and nobody drew its page on every draw: rolled",
+        "a file of an item it builds on draws by chance (rand), and nobody drew its page on every draw: shown" ].each { assert_includes said, _1 }
+    end
+    { "Time.now" => "Time.now", "DateTime.now" => "DateTime.now", "Time.new" => "Time.new", "Time.new()" => "Time.new", "Time.zone.now" => "Time.zone.now",
+      "Time.zone.today" => "Time.zone.today", "Date.current" => "Date.current", "Date.yesterday" => "Date.yesterday", "2.hours.from_now" => "from_now",
+      "1.week.since" => "since", "time_ago_in_words(at)" => "time_ago_in_words", "at.today?" => "today?", "due.past?" => "past?",
+      "Process.clock_gettime(Process::CLOCK_REALTIME)" => "clock_gettime" }.each do |written, word|
+      assert_equal [ "its own names the clock (#{word}), and nobody drew its page at every moment" ], DrawnReach.timed("<%= #{written} %>", "its own"), written
+    end
+    { "rand" => "rand", "rand(6)" => "rand", "Kernel.rand" => "rand", "list.shuffle" => "shuffle", "list.shuffle!" => "shuffle", "list.sample(2)" => "sample",
+      "Random.new" => "Random", "Random::DEFAULT" => "Random", "srand(1)" => "srand" }.each do |written, word|
+      assert_equal [ "its own draws by chance (#{word}), and nobody drew its page on every draw" ], DrawnReach.timed("<%= #{written} %>", "its own"), written
+    end
+    [ "Time.zone.parse(at)", "Time.new(2024, 1, 1)", "Time.at(0)", "Date.new(2024, 1, 1)", "at.since(start)", "SecureRandom.uuid", "@operand", "brand", "a sample of it",
+      "Time.zone.name", "list.until(3)", "strand.size" ].each { assert_empty DrawnReach.timed("<%= #{_1} %>", "its own"), _1 }
+    moved(host: { "app/helpers/application_helper.rb" => "module ApplicationHelper\n  def year = Date.current.year\nend\n" }) do |base|
+      keep_both(base) { |name| page(demo(name)) }
+      names, said, = reached(base)
+      assert_equal %w[docked plain tilted], names, "what every page is drawn with"
+      assert_includes said, "a file of the host's that every page is drawn with names the clock (Date.current), and nobody drew its page at every moment"
+    end
+    moved(host: { "config/initializers/started.rb" => "STARTED = Time.now\n" }) do |base|
+      keep_both(base) { |name| page(demo(name)) }
+      assert_equal %w[docked plain tilted], reached(base).first, "what the host is set up with"
+    end
+  end
+
+  def test_what_a_page_reads_as_it_is_drawn_is_left_to_the_file_rules_though_both_sides_answer_alike
+    moved do |base|
+      keep_both(base, was: { noted: { "plain" => { "clock" => %w[Date.today Time.now] } } },
+                      is: { noted: { "docked" => { "chance" => %w[sample] }, "tilted" => { "outside" => %w[tweets.example:443] } } }) { |name| page(demo(name)) }
+      names, said, checking = reached(base)
+      assert_equal %w[docked plain tilted], names
+      assert_empty checking
+      assert_includes said, "its page reads the clock as it is drawn (Date.today), and nobody drew it at every moment: plain"
+      assert_includes said, "its page draws by chance as it is drawn (sample), and nobody drew it on every draw: docked"
+      assert_includes said, "its page asks an outside service as it is drawn (tweets.example:443), which is refused there, and nobody drew what it is answered: tilted"
+    end
+    assert_empty DrawnReach.noted({})
+  end
+
+  def test_what_a_host_reads_outside_any_page_leaves_every_item_to_the_file_rules
+    read = "poetry/gems/poetry-core/lib/poetry/core/defaults.rb reads the clock as it is loaded or outside any page (Time.now), and no page says what the host keeps of it"
+    reached_for = "the host asks an outside service outside any page (feeds.example:443, from config/initializers/feed.rb), which is refused where pages are drawn"
+    { { is: { apart: [ read ] } } => read, { was: { frame: { "apart" => [ reached_for ] } } } => reached_for }.each do |kept, line|
+      moved do |base|
+        keep_both(base, **kept) { |name| page(demo(name)) }
+        names, said, checking = reached(base)
+        assert_equal %w[docked plain tilted], names
+        assert_empty checking
+        assert_includes said, "on #{kept.key?(:is) ? Catalog.poetry : base} #{line}: script/prove --draw draws them"
+      end
+    end
+  end
+
+  def test_what_the_host_read_outside_any_page_as_its_pages_were_drawn_is_kept_with_the_side
+    line = "poetry/lib/poetry.rb reads the clock as it is loaded or outside any page (Time.now), and no page says what the host keeps of it"
+    moved do |base|
+      drawn = ->(root, names) { lines(names, apart: File.basename(root) == base ? [ line ] : []) { |name| page(demo(name)) } }
+      with_no_host(drawn) { assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil }) }
+      assert_equal [ [ line ], [] ], [ base, Catalog.poetry ].map { DrawnReach.side(_1)["apart"] }
+      names, said, = reached(base)
+      assert_equal %w[docked plain tilted], names
+      assert_includes said, "on #{base} #{line}"
+    end
+  end
+
+  def test_pages_kept_from_other_work_of_poetrys_checkout_are_drawn_again
+    moved(WAS, IS.merge(NOTES => "NOTES = 1\n"), committed: false) do |base|
+      now = Catalog.poetry
+      asked = []
+      drawn = lambda do |root, names|
+        asked << [ File.basename(root), names ]
+        lines(names) { |name| page(demo(name)) }
+      end
+      with_no_host(drawn) do
+        assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil })
+        assert_equal %w[docked plain tilted], reached(base).last
+        File.write(File.join(Catalog::POETRY_ROOT, NOTES), "NOTES = 2\n")
+        asked.clear
+        DrawnReach.forget
+        assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil })
+        assert_equal [ [ now, %w[docked plain tilted] ] ], asked, "Poetry under the same name, with a new file that changed: every page of it is drawn again"
+        assert_equal DrawnReach.work, DrawnReach.side(now)["work"]
+        assert_equal %w[docked plain tilted], reached(base).last
+      end
+    end
+  end
+
+  def test_a_kept_file_is_read_only_for_the_poetry_it_says_it_is_of
+    moved do |base|
+      keep_both(base) { |name| page(demo(name)) }
+      assert_equal %w[docked plain tilted], reached(base).last
+      FileUtils.cp(DrawnReach.kept(Catalog.poetry), DrawnReach.kept(base))
+      DrawnReach.forget
+      assert_nil DrawnReach.side(base), "the pages of the Poetry the host runs, under the name of the one the items were proven on"
+      names, said, = reached(base)
+      assert_equal %w[docked plain tilted], names
+      assert_includes said, "their pages are not drawn on #{base}: script/prove --draw draws them"
+    end
+  end
+
+  def test_a_body_sent_packed_is_not_taken_for_read
+    moved do |base|
+      keep_both(base) { |name| page(demo(name), headers: name == "plain" ? { "content-encoding" => "gzip" } : {}) }
+      names, said, = reached(base)
+      assert_equal %w[plain], names
+      assert_includes said, "its page holds a body that is sent packed (gzip) and is not read for what it asks, and nobody drew what it is answered: plain"
+    end
+  end
+
+  def test_the_work_of_poetrys_checkout_counts_the_files_git_ignores_that_a_host_reads
+    moved(WAS.merge(".gitignore" => "dist/\nnode_modules/\n"), IS) do |base|
+      keep_both(base) { |name| page(demo(name)) }
+      assert_equal %w[docked plain tilted], reached(base).last
+      now, work = Catalog.poetry, DrawnReach.work
+      write(Catalog::POETRY_ROOT, "#{MOTION}/node_modules/kept/index.js" => "kept\n")
+      assert_equal [ now, work ], [ Catalog.poetry(fresh: true), DrawnReach.work ], "a file git ignores where no host reads is no work"
+      assert_equal %w[docked plain tilted], reached(base).last
+
+      write(Catalog::POETRY_ROOT, BUILT => "export { built }\n")
+      refute_equal work, DrawnReach.work
+      built = Catalog.poetry(fresh: true)
+      assert_match(/\A#{now}\+\h{8}\z/, built, "what a build left where a host is served from: Poetry is another")
+      names, said, = reached(base)
+      assert_equal %w[docked plain tilted], names
+      assert_includes said, "their pages are not drawn on #{built}: script/prove --draw draws them"
+    end
   end
 
   def test_pages_drawn_from_other_files_than_are_on_disk_are_left_to_the_file_rules
@@ -921,7 +1408,7 @@ class DrawnReachTest < Minitest::Test
       host(dir, items: ITEMS)
       standing(dir, poetry: dir) do
         assert_nil DrawnReach.on_disk, "a folder git cannot list"
-        %w[0a 0b].each { DrawnReach.write(_1, "form" => DrawnReach::FORM, "from" => nil, "pages" => {}) }
+        %w[0a 0b].each { DrawnReach.write(_1, "form" => DrawnReach::FORM, "poetry" => _1, "from" => nil, "pages" => {}) }
         assert_equal "git cannot list the files the host has now", DrawnReach.answer("0a", %w[plain], {}, now: "0b"),
                      "where nothing says what is on disk, no drawing is taken for one of it"
       end
