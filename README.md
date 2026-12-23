@@ -299,12 +299,15 @@ script/prove --all                 # every item
   poetry-core's library and the base its components share, what a
   helpers file or an index holds past its entries) reaches every item,
   and so does a stylesheet a gem serves unless every item has a saved
-  page and none loads it. A file that moved is read at the path it left
-  and at the one it took. Tests, docs, gems the pilot host does not load
-  and files a gem does not ship reach none, and a gem's rake tasks owe
-  `poetry:check` alone. A component that renders an icon or a button is
-  reached when the icon or the button changes, so a change near the root
-  reaches most of the catalog.
+  page, none loads it and the pilot host's Tailwind entry does not take
+  it in. A file that moved is read at the path it left and at the one
+  it took. Tests, docs, gems the pilot host does not load and files a
+  gem does not ship reach none. A gem's rake file that only defines
+  tasks under Poetry's names owes `poetry:check` alone; one that does
+  more as rake loads it reaches every item, for the host's stylesheet
+  is built with rake each time it starts. A component that renders an
+  icon or a button is reached when the icon or the button changes, so a
+  change near the root reaches most of the catalog.
 - An item edited while a proof runs is not recorded as proven: the run
   reads each item's folder once its own changes are made (the build,
   `poetry:add`, rubocop under `--tidy`) and again before it writes the

@@ -144,11 +144,60 @@ class PoetryReachTest < Minitest::Test
     end
   end
 
+  TASK = "#{UI}/lib/tasks/poetry/design.rake".freeze
+  DEFINED = <<~RUBY
+    namespace :poetry do
+      namespace :design do
+        desc "Export the design " \
+             "to DESIGN.md"
+        task(export: :environment) { poetry_design_export(1) }
+      end
+    end
+
+    def poetry_design_export(pages) = puts(pages)
+  RUBY
+  ONE = { "one" => "<p>One.</p>\n" }.freeze
+
   def test_a_gems_rake_task_owes_the_check_and_reaches_no_page
-    was = { "#{UI}/lib/tasks/poetry/design.rake" => "task(:design) { puts 1 }\n" }
-    change(was, { "#{UI}/lib/tasks/poetry/design.rake" => "task(:design) { puts 2 }\n" }) do |change|
-      assert_equal [ "#{UI}/lib/tasks/poetry/design.rake" ], change[:checked]
+    change({ TASK => DEFINED }, { TASK => DEFINED.gsub("(1)", "(2)") }, items: ONE, host: { "Rakefile" => "Rails.application.load_tasks\n" }) do |change, names|
+      assert_equal [ TASK ], change[:checked]
       assert_empty change[:shared]
+      assert_empty names
+    end
+  end
+
+  def test_a_rake_file_that_does_more_than_define_poetrys_tasks_reaches_every_item
+    more = {
+      "a task of another's, which the host runs to build its stylesheet" => %(task("tailwindcss:build") { File.write("app/assets/builds/tailwind.css", "") }\n),
+      "a namespace of another's" => "namespace(:tailwindcss) { task(:build) { poetry_design_export(0) } }\n",
+      "a line that runs as rake loads the file" => %(Rake::Task["tailwindcss:build"].enhance { poetry_design_export(0) }\n),
+      "a file's task, which no namespace holds" => %(namespace(:poetry) { file("app/assets/builds/tailwind.css" => "poetry:design:export") }\n),
+      "a name made as the file loads" => %(namespace(:poetry) { task(ENV.fetch("POETRY_TASK", "export")) }\n),
+      "a method under a name that is not Poetry's" => "def system(*) = true\n"
+    }
+    more.each do |what, line|
+      change({ TASK => DEFINED }, { TASK => DEFINED + line }, items: ONE) do |change, names|
+        assert_equal [ [ TASK ], %w[one] ], [ change[:shared], names ], "gains #{what}"
+      end
+    end
+    change({ TASK => DEFINED + more.values.first }, { TASK => DEFINED }, items: ONE) do |change, names|
+      assert_equal [ [ TASK ], %w[one] ], [ change[:shared], names ], "the task it no longer hooks was run until now"
+    end
+    hooked = { "#{UI}/lib/tasks/poetry/build.rake" => %(task "tailwindcss:build" => "poetry:design:export"\n) }
+    change({ TASK => DEFINED }.merge(hooked), { TASK => DEFINED.gsub("(1)", "(2)") }, items: ONE) do |change, names|
+      assert_equal [ [ TASK ], %w[one] ], [ change[:shared], names ], "another rake file of the gem's runs the task that changed"
+    end
+    engine = { "#{UI}/lib/poetry/ui/engine.rb" => "module Poetry\n  module Ui\n    class Engine < ::Rails::Engine\n      rake_tasks { task(\"tailwindcss:build\" => \"poetry:design:export\") }\n    end\n  end\nend\n" }
+    change({ TASK => DEFINED }.merge(engine), { TASK => DEFINED.gsub("(1)", "(2)") }, items: ONE) do |change, names|
+      assert_equal [ [ TASK ], %w[one] ], [ change[:shared], names ], "the gem's engine adds to rake's tasks itself"
+    end
+    rakefile = { "Rakefile" => %(Rails.application.load_tasks\ntask "tailwindcss:build" => "poetry:design:export"\n) }
+    change({ TASK => DEFINED }, { TASK => DEFINED.gsub("(1)", "(2)") }, items: ONE, host: rakefile) do |change, names|
+      assert_equal [ [ TASK ], %w[one] ], [ change[:shared], names ], "the pilot host's Rakefile runs the task that changed"
+    end
+    raked = { "raked" => { "demo.html.erb" => "<p>Raked.</p>\n", "files/lib/tasks/raked.rake" => %(task "tailwindcss:build" => "poetry:design:export"\n) } }
+    change({ TASK => DEFINED }, { TASK => DEFINED.gsub("(1)", "(2)") }, items: ONE.merge(raked)) do |change, names|
+      assert_equal [ [ TASK ], %w[one raked] ], [ change[:shared], names ], "an item ships a rake file, which is not read"
     end
   end
 
@@ -161,6 +210,35 @@ class PoetryReachTest < Minitest::Test
     end
     change({ file => registry.({}, %w[default]) }, { file => registry.({}, %w[default glass]) }) do |change|
       assert_equal [ file ], change[:shared]
+    end
+  end
+
+  def test_the_registrys_helper_arguments_reach_every_item_once_a_page_may_read_the_committed_registry
+    file = "#{UI}/config/component_registry.yml"
+    registry = ->(arguments) { { file => { "components" => {}, "helpers" => {}, "helper_args" => arguments }.to_yaml } }
+    was, is = registry.({}), registry.({ "poetry_button" => 1 })
+    doctor = { "#{UI}/lib/poetry/ui/doctor.rb" => "module Poetry\n  module Ui\n    class Doctor\n      def registry = Poetry::Core::Registry.committed(@root)\n    end\n  end\nend\n",
+               "#{UI}/lib/poetry/ui/cli.rb" => "module Poetry\n  module Ui\n    class CLI\n      def doctor = Doctor.new.registry\n    end\n  end\nend\n" }
+    change(was.merge(doctor), is, items: ONE) do |change, names|
+      assert_equal [ [ file ], [] ], [ change[:checked], names ], "read by a library file no page is drawn with"
+    end
+    change(was.merge(doctor), is, items: ONE.merge("checked" => "<%= Poetry::Ui::Doctor.new.registry.inspect %>\n")) do |change, names|
+      assert_equal [ [ file ], %w[checked one] ], [ change[:shared], names ], "an item draws with the library file that reads it"
+    end
+    badge = { "#{UI}/app/components/poetry/ui/badge/component.rb" => component("Badge", "READ = Poetry::Core::Registry.committed(Poetry::Ui.root)") }
+    change(was.merge(badge), is, items: ONE) do |change, names|
+      assert_equal [ [ file ], %w[one] ], [ change[:shared], names ], "a component reads the committed registry as it draws"
+    end
+    { "the check's catalog, as poetry-ui makes it from the committed registries" => "<%= Poetry::Ui::CheckCatalog.build(root: Rails.root).helpers.size %>\n",
+      "the check's catalog, made from one committed registry" => "<%= Poetry::Core::Check::Catalog.from_registry(Poetry::Ui.root).inspect %>\n",
+      "the check's catalog, made from every committed registry" => "<%= Poetry::Core::Check::Catalog.committed(app_root: Rails.root).inspect %>\n",
+      "the committed registries, merged" => "<% roots = [ Poetry::Ui.root ] %>\n<%= Poetry::Core::Registry.merged(roots).inspect %>\n",
+      "whether the made registry is the committed one" => "<%= Poetry::Ui.registry.verified? %>\n",
+      "the file itself" => "<%= YAML.load_file(Poetry::Ui.root.join(\"config/component_registry.yml\")).size %>\n",
+      "what an entry file keeps of it" => "<%= Poetry::Ui.committed_charts_registry.inspect %>\n" }.each do |what, view|
+      change(was, is, items: ONE, host: { "app/views/pilot/registry.html.erb" => view }) do |change, names|
+        assert_equal [ [ file ], %w[one] ], [ change[:shared], names ], "the pilot host reads #{what}"
+      end
     end
   end
 
@@ -624,9 +702,9 @@ class PoetryReachTest < Minitest::Test
   end
 
   def test_a_rule_that_sets_a_change_aside_looks_through_the_pilot_host_and_the_items_first
-    task = "#{UI}/lib/tasks/poetry/design.rake"
-    was = { task => "task(:design) { puts 1 }\n" }
-    is = { task => "task(:design) { puts 2 }\n" }
+    task = TASK
+    was = { task => DEFINED }
+    is = { task => DEFINED.gsub("(1)", "(2)") }
     change(was, is, host: { "config/initializers/tasks.rb" => "Rails.application.load_tasks\n" }) { |change| assert_equal [ task ], change[:shared] }
     change(was, is, items: { "raked" => "<%= Rake::Task[\"poetry:design\"].invoke %>\n" }) { |change| assert_equal [ task ], change[:shared] }
     change(was, is, host: { "bin/rake" => "require \"rake\"\nRake.application.run\n" }) { |change| assert_equal [ task ], change[:checked] }
@@ -747,6 +825,33 @@ class PoetryReachTest < Minitest::Test
       File.write(File.join(saved, "assets/poetry/charts.css"), "")
       refute PoetryReach.unloaded?("poetry/charts.css", saved, %w[one two]), "a page loads it, under its own name"
       assert PoetryReach.unloaded?("tailwind-extras.css", saved, %w[one two])
+    end
+  end
+
+  def test_a_stylesheet_the_pilot_hosts_tailwind_entry_takes_in_reaches_every_item
+    sheet = "#{MOTION}/app/assets/stylesheets/poetry-motion.css"
+    was, is = { sheet => ".poetry-motion { opacity: 0 }\n" }, { sheet => ".poetry-motion { opacity: 1 }\n" }
+    host = lambda do |line, copy = ":root { --poetry-motion-duration: 1s }\n"|
+      { "tmp/demos/items/one/index.html" => "<html></html>\n", "app/assets/tailwind/poetry/motion.css" => copy, "app/assets/tailwind/poetry/safelist.txt" => "p-4\n",
+        "app/assets/tailwind/application.css" => %(@import "tailwindcss";\n@import "./poetry/motion.css";\n@source "./poetry/safelist.txt";\n#{line}) }
+    end
+    change(was, is, items: ONE, host: host.("")) do |change, names|
+      assert_equal [ [ sheet ], [] ], [ change[:unloaded], names ], "the entry takes the host's own copies, and no saved page loads the gem's"
+    end
+    gem = "../../../../poetry/gems/poetry-motion/app/assets"
+    change(was, is, items: ONE, host: host.(%(@source "../../views";\n@source not "#{gem}";\n@plugin "@tailwindcss/typography";\n)).merge("app/views/.keep" => "")) do |change, names|
+      assert_equal [ [ sheet ], [] ], [ change[:unloaded], names ], "a folder of the host's, a package and a rule that leaves files out take nothing of a gem's in"
+    end
+    { "imports the gem's stylesheet" => host.(%(@import "#{gem}/stylesheets/poetry-motion.css";\n)),
+      "reads a folder outside the host's tree for class names" => host.(%(@source "#{gem}";\n)),
+      "imports a file the build makes, which is not there to read" => host.(%(@import "../builds/tailwind/poetry_motion.css";\n)),
+      "reads the files a pattern names" => host.(%(@source "../../../vendor/**/*.css";\n)),
+      "imports a file of the host's that names the gem's stylesheet" =>
+        host.("", %(@import url("../../../../vendor/poetry-motion.css");\n)).merge("vendor/poetry-motion.css" => ".poetry-motion { opacity: 0 }\n"),
+      "imports what a url without quotes names outside the host's tree" => host.("@import url(#{gem}/stylesheets/motion.css);\n") }.each do |what, files|
+      change(was, is, items: ONE, host: files) do |change, names|
+        assert_equal [ [ sheet ], %w[one] ], [ change[:shared], names ], "the entry #{what}"
+      end
     end
   end
 

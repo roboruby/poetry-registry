@@ -31,9 +31,10 @@
 #   its group (poetry.dialog);
 # - a stylesheet a gem serves (app/assets) reaches the pages that load
 #   it. Where every item has a saved page (tmp/demos) and none loads it,
-#   that is what names the file and no page besides: a demo is drawn
-#   with the host's copies, which poetry:install writes and which are
-#   read on their own (script/ground_reach.rb);
+#   and the pilot host's Tailwind entry builds its stylesheet without it
+#   (built_with?), that is what names the file and no page besides: a
+#   demo is drawn with the host's copies, which poetry:install writes
+#   and which are read on their own (script/ground_reach.rb);
 # - what a page stands on whole (the engine, the gem's entry file, the
 #   rest of a helpers file or of a controllers' index, a file of a kind
 #   not read here) reaches every item;
@@ -42,9 +43,12 @@
 #   helpers and helper_args sections made from them) reaches no page: the
 #   items it would otherwise reach owe poetry:check again, and nothing
 #   more; so does the registry's list of internals, which the check flags
-#   a host for naming, and so does a gem's rake task (lib/tasks): rake
-#   loads every one of them to run any, a server loads none, and the one
-#   a proof runs is poetry:check;
+#   a host for naming, and so does a gem's rake file (lib/tasks) that
+#   only defines tasks under Poetry's names: rake loads every one of
+#   them to run any task, which a proof does for poetry:check and, each
+#   time the pilot host starts, to build the stylesheet under every page
+#   (script/pilot.rb), and a server loads none. A rake file that does
+#   more as rake loads it reaches every item;
 # - a change to a Ruby file's comments alone, or to a controllers
 #   manifest's prose alone (its doc and method_docs), reaches none;
 # - the text poetry-core writes (llms.txt, the agent skills) and the
@@ -107,16 +111,26 @@ module PoetryReach
   # A comment Ruby reads: the magic comments, which change what a file does.
   MAGIC = /\A#.*\b(frozen_string_literal|encoding|coding|shareable_constant_value|warn_indent|warn_past_scope)\s*:/i
   # What only poetry:check reads, by gem: the check, and poetry-ui's
-  # catalog of it and the task that runs it. No page loads them.
+  # catalog of it. No page loads them. The task that runs it is read as
+  # any rake file is (TASKS).
   CHECKED = {
     "poetry-core" => %r{\Alib/poetry/core/check(?:/.+)?\.rb\z},
-    "poetry-ui" => %r{\Alib/poetry/ui/check_catalog\.rb\z|\Alib/tasks/poetry/check\.rake\z}
+    "poetry-ui" => %r{\Alib/poetry/ui/check_catalog\.rb\z}
   }.freeze
-  # A gem's rake tasks. Rake loads every one of them to run any, and a
-  # server loads none: a change to one reaches the rake runs of a proof,
-  # which are poetry:check's, and no page, while nothing a page is drawn
-  # from names Rake (tasks_apart?).
+  # A gem's rake files. Rake loads every one of them to run any task,
+  # and a server loads none. A proof runs rake for poetry:check and, each
+  # time the pilot host starts, to build the stylesheet under every page
+  # (script/pilot.rb): a change to a rake file reaches no page while the
+  # file, as it was and as it is, does nothing but define tasks under
+  # Poetry's names (defining?) and nothing else is found to run one
+  # (tasks_apart?). Otherwise it reaches every item.
   TASKS = %r{\Alib/tasks/.+\.rake\z}
+  # What a task is defined with when nothing in its definition runs as
+  # rake loads the file: names and lists of names, written out.
+  WRITTEN_OUT = %i[arguments_node symbol_node string_node interpolated_string_node array_node hash_node keyword_hash_node assoc_node].freeze
+  # A namespace of rake's that is Poetry's own: poetry, or one that
+  # begins with it (poetry_docs).
+  OWN = /\Apoetry(?:_\w+)?\z/
   # Where a host loads a gem's files from for their place alone: what is
   # under app and lib, and the config Rails reads from an engine.
   PLACED = %r{\A(?:app|lib)/|\Aconfig/(?:locales|initializers|environments|routes)(?:/|\.rb\z)}
@@ -191,6 +205,22 @@ module PoetryReach
   # so where a server runs: the controller that serves llms.txt, on a
   # route of its own.
   REGISTRY = /(?<!Icons)\.registry\b|\b(?:registry_items|recipe_items|other_registries)\b/
+  # What reads the registry a gem commits (config/component_registry.yml)
+  # without naming a section of it: Registry.committed, by whatever the
+  # class is called there, and what the entry files keep of it
+  # (committed_charts_registry); the class's other methods and the path
+  # it keeps (the icons' registry is another class); what holds a made
+  # registry against it (verified?); what makes the check's catalog from
+  # committed registries (Catalog.committed, from_registry,
+  # from_registries, poetry-ui's CheckCatalog); and the file's own name.
+  COMMITTED = /\.(?:committed\b|verified\?|from_registr(?:y|ies)\b)|\bcommitted_\w+_registry\b|(?<!Icons::)\bRegistry(?:\.|::)|\bCheckCatalog\b|
+               \bcomponent_registry\b/x
+  # The pilot host's Tailwind entry, and the rules by which a stylesheet
+  # takes another file in: one it imports, one it reads for class names,
+  # a plugin, a configuration. A rule that leaves files out (@source
+  # not) takes none in.
+  ENTRY = "app/assets/tailwind/application.css"
+  TAKES = /@(?:import|source|reference|plugin|config)\s+(?:url\(\s*["']?|["'])([^"')\s]+)/
   SERVES_TEXT = %w[poetry-ui app/controllers/poetry/ui/llms_controller.rb].freeze
 
   # What is reached as a change is followed: the components, the names in
@@ -320,7 +350,7 @@ module PoetryReach
         quiet << file
         next
       end
-      if CHECKED[gem]&.match?(rest) || (rest.match?(TASKS) && tasks_apart?)
+      if rest.match?(TASKS) ? tasks_apart? && sides(file, base).compact.all? { defining?(_1) } : CHECKED[gem]&.match?(rest)
         checked << file
         next
       end
@@ -355,9 +385,10 @@ module PoetryReach
         changed = translation_changes(file, base)
         changed ? groups.concat(changed) : shared << file
       when ASSETS
-        if unloaded?($1)
+        asset, name = $1, /(?<![\w.-])#{Regexp.escape(File.basename(rest))}(?![\w-])/
+        if unloaded?(asset) && !built_with?(name)
           unloaded << file
-          extra << [ /(?<![\w.-])#{Regexp.escape(File.basename(rest))}(?![\w-])/, "names #{File.basename(rest)}, which no saved page loads" ]
+          extra << [ name, "names #{File.basename(rest)}, which no saved page loads" ]
         else
           shared << file
         end
@@ -483,27 +514,108 @@ module PoetryReach
   # and no item's. What a rule that sets a change aside for having no
   # reader must hold first.
   def unnamed?(pattern, among = drawn, &apart)
-    among.none? { |gem, rest, text| !apart&.call(gem, rest) && text.match?(pattern) } &&
+    among.none? { |gem, rest, text, kind, what| text.match?(pattern) && !apart&.call(gem, rest, kind, what) } &&
       host.none? { |_, text| text.match?(pattern) } && items.none? { |_, text| text.match?(pattern) }
   end
 
-  # Whether a gem's rake tasks are rake's alone: nothing a page is drawn
-  # from names Rake, which is how a task would be run from one.
+  # Whether no page is drawn with the name a library file stands under:
+  # followed as a change to the file is (spread), the name reaches no
+  # file that stands under every page and nothing an item holds.
+  def unused?(name)
+    reach = Reach.new(components: Set.new, names: [ name ], words: Set.new, groups: [], controllers: Set.new, changed: [], named: Set.new,
+                      scripts: Set.new, exports: [], extra: [], shared: [])
+    spread(reach)
+    found = needles(reach)
+    reach.shared.empty? && items.none? { |_, text| found.any? { |pattern, _| hit?(pattern, text, nil) } }
+  end
+
+  # Whether a gem's rake tasks are rake's alone. Nothing a page is drawn
+  # from names Rake, which is how a task would be run from one, or adds
+  # to rake's tasks itself (rake_tasks). And nothing rake loads runs one
+  # as it builds the stylesheet: every rake file of Poetry's that the
+  # host loads does nothing but define tasks under Poetry's names
+  # (defining?), so none hooks a task of another's; and the pilot host's
+  # own rake files, its Rakefile among them, name neither Poetry, whose
+  # tasks they would have to ask for by name, nor Rake, which lists
+  # every task. An item that ships a rake file is not read for it: with
+  # one, the tasks are not apart.
   def tasks_apart?
-    @tasks_apart = unnamed?(/\bRake\b|\bload_tasks\b/) if @tasks_apart.nil?
+    if @tasks_apart.nil?
+      rakes = Dir.glob("{,gems/{#{loaded.join(",")}}/}lib/tasks/**/*.rake", base: Catalog::POETRY_ROOT)
+      rakefile = File.join(Catalog::ROOT, "Rakefile")
+      own = host.filter_map { |file, text| text if file.end_with?(".rake") }
+      own << uncommented(File.read(rakefile).scrub) if File.file?(rakefile)
+      @tasks_apart = unnamed?(/\bRake\b|\b(?:load|rake)_tasks\b/) && rakes.all? { defining?(File.read(File.join(Catalog::POETRY_ROOT, _1)).scrub) } &&
+                     own.none? { _1.match?(/poetry|\bRake\b/i) } && Catalog.owners.keys.none? { _1.match?(%r{\.rake\z|(?:\A|/)Rakefile\z}) }
+    end
     @tasks_apart
+  end
+
+  # Whether a rake file does nothing as rake loads it but define tasks
+  # under Poetry's names: namespaces that begin at poetry's, in them
+  # tasks, what describes them and more namespaces, each with its names
+  # written out, and beside them methods whose names begin with poetry_.
+  # Anything else is not read here: a task of another's defined again or
+  # added to, a file's task, which no namespace holds, a line that runs
+  # as the file loads.
+  def defining?(source) = (tree = read(source)&.first) ? defines?(tree.statements.body, false) : false
+
+  def defines?(nodes, inside)
+    nodes.all? do |node|
+      next node.receiver.nil? && node.name.start_with?("poetry_") if node.type == :def_node
+      next false unless node.type == :call_node && node.receiver.nil? && (node.arguments.nil? || spans(node.arguments) { !WRITTEN_OUT.include?(_1.type) }.empty?)
+
+      case node.name
+      when :desc then inside && node.block.nil?
+      when :task then inside && node.block&.type != :block_argument_node
+      when :namespace
+        name, block = node.arguments&.arguments&.first, node.block
+        next false unless block&.type == :block_node && (inside || (name.respond_to?(:unescaped) && name.unescaped.match?(OWN)))
+
+        block.body.nil? || (block.body.type == :statements_node && defines?(block.body.body, true))
+      else false
+      end
+    end
   end
 
   # Whether a registry's helpers section, the arguments it lists for each
   # helper and its list of internals are the check's alone: nothing names
-  # one but what makes a registry and reads one whole (poetry-core, a
-  # gem's entry file) and the check itself.
+  # one, or reads the registry a gem commits some other way (COMMITTED),
+  # but what makes a registry and reads one whole (poetry-core, a gem's
+  # entry file), the check itself, and a library file no page is drawn
+  # with (unused?).
   def sections_apart?
     if @sections_apart.nil?
-      named = /\bhelper_args\b|["'](?:helpers|helper_args|internals)["']/
-      @sections_apart = unnamed?(named) { |gem, rest| gem == "poetry-core" || rest.match?(BOOT) }
+      named = Regexp.union(/\bhelper_args\b|["'](?:helpers|helper_args|internals)["']/, COMMITTED)
+      @sections_apart = unnamed?(named) { |gem, rest, kind, what| gem == "poetry-core" || rest.match?(BOOT) || (kind == :name && unused?(what)) }
     end
     @sections_apart
+  end
+
+  # Whether the pilot host's stylesheet may be built with a file a gem
+  # serves, named by +name+: the host's Tailwind entry, or a file the
+  # entry takes from the host's own tree (what it imports, and what
+  # those take in turn), names the file, or takes what is not read here:
+  # something outside the tree, or a path in it that is no file (one the
+  # build makes, a pattern). A name that is no path and no file of the
+  # tree is a package's.
+  def built_with?(name)
+    @built ||= begin
+      texts, unread, queue = {}, false, [ [ File.join(Catalog::ROOT, ENTRY), false ] ]
+      until queue.empty?
+        file, path = queue.shift
+        inside = file.start_with?("#{Catalog::ROOT}/")
+        if inside && File.file?(file)
+          next if texts.key?(file)
+
+          texts[file] = File.read(file).scrub
+          texts[file].scan(TAKES) { |target,| queue << [ File.expand_path(target, File.dirname(file)), target.start_with?(".", "/") ] }
+        elsif !inside || (path && !File.directory?(file)) then unread = true
+        end
+      end
+      [ texts.values, unread ]
+    end
+    @built.last || @built.first.any? { _1.match?(name) }
   end
 
   # Whether the contracts poetry-ui's helpers declare are read only as a
