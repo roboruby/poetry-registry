@@ -366,6 +366,9 @@ script/prove --all                 # every item
   leaves built scripts): they are in the name Poetry goes by, in what
   the file rules read as changed, and in the copy the pages are drawn
   from.
+- An item is proven against what it builds on, and items that build on
+  each other in a ring are proven against one thing together, so what an
+  item is proven against does not follow which item is asked first.
 - An item edited while a proof runs is not recorded as proven: the run
   reads each item's folder once its own changes are made (the build,
   `poetry:add`, rubocop under `--tidy`) and again before it writes the
