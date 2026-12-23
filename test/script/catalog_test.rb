@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # script/catalog.rb: which items a change to the pilot host's files
-# reaches. Plain Ruby, with no host to start; the host a test reads is
-# made here, with git:
+# reaches, and what each item is proven against. Plain Ruby, with no
+# host to start; the host a test reads is made here, with git:
 #
 #   ruby test/script/catalog_test.rb
 require "minitest/autorun"
@@ -52,5 +52,77 @@ class CatalogTest < Minitest::Test
     assert_equal %w[one two], reached
     assert_equal %w[config/routes.rb], shared
     assert_equal %w[app/assets/tailwind/poetry/theme.css], ground
+  end
+
+  # What each item of a built host builds on: "ring" and "round" build
+  # on each other, and "round" on "leaf" besides; "above" builds on
+  # "ring", "beside" on "leaf", and "own" names itself.
+  BELOW = { "ring" => %w[round], "round" => %w[ring leaf], "above" => %w[ring], "beside" => %w[leaf], "leaf" => [], "own" => %w[own] }.freeze
+
+  # A host made for the test and built: each item with a component of
+  # its own and what a site shows of it. Yields what every item is
+  # proven against when the items are asked in the +order+ given.
+  def built
+    Dir.mktmpdir do |dir|
+      items = BELOW.keys.to_h { [ _1, { "demo.html.erb" => "<p>#{_1}</p>\n", "files/app/components/community/#{_1}/component.rb" => "#{_1.capitalize} = 1\n" } ] }
+      shown = BELOW.to_h do |name, below|
+        about = { "type" => "registry:ui", "meta" => { "version" => "1", "screenshot" => { "width" => 800, "height" => 600 } },
+                  "files" => [ { "target" => "app/components/community/#{name}/component.rb" } ], "registryDependencies" => below }
+        [ "public/r/about/#{name}.json", JSON.generate(about) ]
+      end
+      host(dir, files: shown, items: items)
+      standing(dir) do
+        yield(lambda do |order = BELOW.keys|
+          Catalog.forget
+          order.to_h { [ _1, Catalog.renders(_1) ] }
+        end)
+      end
+    end
+  end
+
+  # What an item was proven against before rings were read: what it
+  # carries, and the same of each item below it, by name.
+  def formerly(name)
+    item = JSON.parse(File.read(Catalog.about(name)))
+    parts = [ item.dig("meta", "version"), item["type"], item.dig("meta", "screenshot", "width"), item.dig("meta", "screenshot", "height") ].map(&:to_s)
+    files = [ File.join(Catalog::ITEMS, name, "demo.html.erb"), File.join(Catalog::ITEMS, name, "probe.rb"),
+              File.join(Catalog::ROOT, "app/assets/tailwind/poetry/community/#{name}.css"),
+             *item["files"].map { File.join(Catalog::ROOT, _1["target"]) } ]
+    Catalog.digest((parts + files.map { Catalog.file_digest(_1) } + item["registryDependencies"].sort.map { formerly(_1) }).join(" "))[0, 16]
+  end
+
+  def test_what_an_item_is_proven_against_is_the_same_whichever_item_is_asked_first
+    built do |asked|
+      first = asked.call
+      BELOW.keys.permutation(2).each do |one, other|
+        order = [ one, other ] + (BELOW.keys - [ one, other ])
+        assert_equal first, asked.(order).slice(*BELOW.keys), "asked #{one} first, then #{other}"
+      end
+      assert_equal BELOW.size, first.values.uniq.size, "each item's answer is its own, on a ring too"
+      assert(first.values.all? { _1.match?(/\A\h{16}\z/) })
+    end
+  end
+
+  def test_an_item_on_no_ring_is_proven_against_what_it_was_before_rings_were_read
+    built do |asked|
+      now = asked.call
+      %w[leaf beside].each { |name| assert_equal formerly(name), now[name], name }
+    end
+  end
+
+  def test_a_change_to_one_item_of_a_ring_is_a_change_to_all_of_them_and_to_what_builds_on_them
+    built do |asked|
+      was = asked.call
+      changed = lambda do |name|
+        File.write(File.join(Catalog::ROOT, "app/components/community/#{name}/component.rb"), "#{name.capitalize} = #{rand(2..1_000_000)}\n")
+        now = asked.call
+        BELOW.keys.reject { was[_1] == now[_1] }.sort.tap { was = now }
+      end
+      assert_equal %w[above ring round], changed.("ring")
+      assert_equal %w[above ring round], changed.("round"), "the other one, which the first asked for is not built on by name order"
+      assert_equal %w[above beside leaf ring round], changed.("leaf"), "what one item of the ring builds on outside it"
+      assert_equal %w[above], changed.("above")
+      assert_equal %w[own], changed.("own"), "an item that names itself"
+    end
   end
 end

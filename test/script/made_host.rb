@@ -9,7 +9,7 @@ require "tmpdir"
 require_relative "../../script/catalog"
 
 module MadeHost
-  PLACES = %i[ROOT ITEMS POETRY_ROOT].freeze
+  PLACES = %i[ROOT ITEMS OUT POETRY_ROOT].freeze
   GEMFILE = %w[poetry-core poetry-ui poetry-motion poetry-charts].map { %(gem "#{_1}"\n) }.join
 
   # Writes +files+ (path to text) under +dir+.
@@ -39,7 +39,7 @@ module MadeHost
   def standing(root, poetry: Catalog::POETRY_ROOT)
     places = PLACES.to_h { [ _1, Catalog.const_get(_1) ] }
     read = Catalog.instance_variables.to_h { [ _1, Catalog.instance_variable_get(_1) ] }
-    put(ROOT: root, ITEMS: File.join(root, "registry/items"), POETRY_ROOT: poetry)
+    put(ROOT: root, ITEMS: File.join(root, "registry/items"), OUT: File.join(root, "public/r"), POETRY_ROOT: poetry)
     yield
   ensure
     put(places)

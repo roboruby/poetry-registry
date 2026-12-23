@@ -119,7 +119,7 @@ module Catalog
 
   # Forgets what was read, for a script that changes items as it runs.
   def forget
-    @names = @declared = @owners = @files = @renders = nil
+    @names = @declared = @owners = @files = @renders = @carried = nil
   end
 
   def digest(text) = Digest::SHA256.hexdigest(text)
@@ -135,21 +135,70 @@ module Catalog
   # renders, and the same of every community item it builds on or its
   # demo uses besides. What only describes the item (the origin's pin, a
   # trait) is left out: nothing a demo draws follows it.
+  #
+  # Items that build on each other in a ring are proven against one
+  # thing together: what each of them carries, and what any of them
+  # builds on outside the ring. So a change to one of them is a change
+  # to all, and the answer is the same whichever item is asked first.
   def renders(name)
     @renders ||= {}
-    return @renders[name] if @renders.key?(name)
+    rings(name) { |ring| stamp(ring) } unless @renders.key?(name)
+    @renders[name]
+  end
 
-    @renders[name] = "" # an item that reaches itself through the ones it builds on stops here
-    item = JSON.parse(File.read(about(name)))
-    shot = item.dig("meta", "screenshot") || {}
-    parts = [ item.dig("meta", "version"), item["type"], shot["width"], shot["height"] ].map(&:to_s)
-    files = [ File.join(ITEMS, name, "demo.html.erb"), File.join(ITEMS, name, "probe.rb"),
-              File.join(ROOT, "app/assets/tailwind/poetry/community/#{name}.css"),
-             *item.fetch("files", []).map { File.join(ROOT, _1["target"]) } ]
-    parts += files.map { file_digest(_1) }
-    below = Array(item["registryDependencies"]) + Array(item.dig("meta", "demoDependencies"))
-    parts += below.uniq.select { File.file?(about(_1)) }.sort.map { renders(_1) }
-    @renders[name] = digest(parts.join(" "))[0, 16]
+  # What an item carries of what its demo is proven against, and the
+  # built items it builds on or its demo uses, by name.
+  def carried(name)
+    (@carried ||= {})[name] ||= begin
+      item = JSON.parse(File.read(about(name)))
+      shot = item.dig("meta", "screenshot") || {}
+      parts = [ item.dig("meta", "version"), item["type"], shot["width"], shot["height"] ].map(&:to_s)
+      files = [ File.join(ITEMS, name, "demo.html.erb"), File.join(ITEMS, name, "probe.rb"),
+                File.join(ROOT, "app/assets/tailwind/poetry/community/#{name}.css"),
+               *item.fetch("files", []).map { File.join(ROOT, _1["target"]) } ]
+      below = Array(item["registryDependencies"]) + Array(item.dig("meta", "demoDependencies"))
+      [ parts + files.map { file_digest(_1) }, below.uniq.select { File.file?(about(_1)) }.sort ]
+    end
+  end
+
+  # Keeps what the items of +ring+ are proven against. One item that
+  # nothing below it leads back to: what it carries, and what each
+  # item below it is proven against. Several that reach each other, or
+  # one that names itself: what all of them carry, by name, and what is
+  # below any of them outside the ring, with each item's own name, so
+  # no two of them answer alike.
+  def stamp(ring)
+    alone = ring.first
+    if ring.size == 1 && !carried(alone).last.include?(alone)
+      parts, below = carried(alone)
+      return @renders[alone] = digest((parts + below.map { @renders.fetch(_1) }).join(" "))[0, 16]
+    end
+
+    outside = ring.flat_map { carried(_1).last }.uniq.sort - ring
+    together = digest((ring.sort.flat_map { [ _1, *carried(_1).first ] } + outside.map { @renders.fetch(_1) }).join(" "))
+    ring.each { @renders[_1] = digest("#{together} #{_1}")[0, 16] }
+  end
+
+  # Yields the rings +name+ stands on that are not kept yet, each after
+  # the ones below it: the items that reach each other through what
+  # they build on, and every other item as a ring of one. An item whose
+  # ring is found is kept at once, so one that is seen and not kept is
+  # still open, and leads back to where it was first met.
+  def rings(name, &found)
+    seen = {}
+    open = []
+    walk = lambda do |item|
+      low = seen[item] = seen.size
+      open << item
+      carried(item).last.each do |under|
+        next if @renders.key?(under)
+
+        low = [ low, seen.fetch(under) { walk.(under) } ].min
+      end
+      found.(open.slice!(open.index(item)..)) if low == seen[item]
+      low
+    end
+    walk.(name)
   end
 
   # What the rules are held against: the item as built, what a site
