@@ -260,8 +260,11 @@ script/prove --all                 # every item
   an `@property` reach the rules that use them; a safelist line, or a
   class-shaped word a skill file gains or loses (the stylesheet build
   reads every file of the host for class names), reaches the pages that
-  name it. A page names what its markup holds and what its own files,
-  the controllers it attaches and the scripts every page runs hold. What
+  name it, short of those whose own files hold it: the build made its
+  rule from those when the item was proven, and makes it now. A page
+  names what its markup holds and what its own files, the controllers it
+  attaches and the scripts every page runs hold; the specifier of an
+  import names the file a script loads, and nothing on the page. What
   cannot be read so reaches every item: a rule on `:root`, `html`,
   `body` or `*`, the theme's tokens, a custom variant, an `@import`, the
   order of the layers, the entry's own lines, a file of a kind not known.

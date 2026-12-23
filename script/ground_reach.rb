@@ -20,7 +20,9 @@
 # - a class the stylesheet build reads from these files reaches the items
 #   whose page names it, when the files as a whole gain or lose it: a
 #   safelist line, and a word of a skill file or of AGENTS.md, since the
-#   build reads every file of the host for class names;
+#   build reads every file of the host for class names. For the same
+#   reason it reaches no item whose own files hold the word: the build
+#   made its rule from those when the item was proven, and makes it now;
 # - what cannot be read so reaches every item: a rule on what every page
 #   has (:root, html, body, *), the theme's tokens, a custom variant, an
 #   @import, the order of the layers, the entry's own lines, a file of a
@@ -32,6 +34,8 @@
 # (tmp/demos/items/<name>/index.html), with what can name a class or an
 # attribute on it as it runs: the item's own files, the controllers the
 # page attaches and what those import, and the scripts every page runs.
+# A script names what its strings and its words hold, not the files it
+# imports: an import's specifier puts no name on the page that runs it.
 # The reading errs toward proving more.
 require_relative "catalog"
 require "cgi"
@@ -71,6 +75,12 @@ module GroundReach
   LITERAL = %r{"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`|//[^\n]*|/\*.*?\*/}m
   # A script's import of another, by specifier.
   IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/
+  # A statement of a script that imports another, or passes on what
+  # another exports: what comes before its specifier, and the specifier.
+  STATEMENT = /((?:^|(?<=;))[ \t]*(?:(?:import|export)\b(?:[\w$*,\s]|\{[^{}"'`]*\})*?\bfrom|import)\s*)(?:"[^"\n]*"|'[^'\n]*')/
+  # How many of the files the build reads for class names are told one by
+  # one when they change.
+  FILES_TOLD = 8
   # How the entries of a stylesheet are counted when they change.
   KINDS = { "rule" => "rule", "keyframes" => "@keyframes", "property" => "@property", "utility" => "@utility",
             "other" => "other at-rule" }.freeze
@@ -85,10 +95,14 @@ module GroundReach
   end
 
   # What can name a class or a name on a page: sets of words and names.
-  Index = Struct.new(:classes, :names) do
+  # For an item's page, also the words its own files hold as the
+  # stylesheet build reads them (built_from).
+  Index = Struct.new(:classes, :names, :held) do
     def class?(word) = classes.include?(word)
 
     def name?(word) = names.include?(word)
+
+    def held?(word) = !held.nil? && held.include?(word)
   end
 
   module_function
@@ -116,7 +130,7 @@ module GroundReach
 
   # Forgets what was read, for a script that changes the ground as it runs.
   def forget
-    @now = @changes = nil
+    @now = @changes = @held = @host_variants = nil
   end
 
   # A ground's stamp: a digest of its files.
@@ -284,10 +298,15 @@ module GroundReach
   end
 
   # The classes the build reads from the safelist and the skill files
-  # that these gain or lose as a whole.
+  # that these gain or lose as a whole. One reaches the pages that name
+  # it and whose own files do not hold it: the build read those files
+  # when the page was proven and reads them now, so the rule for a word
+  # they hold was made then and is made now, whatever these files say.
   def source_needs(sources, before, after, needs, told)
+    variants = host_variants | [ before, after ].flat_map { |ground| ground.select { |path, _| path.end_with?(".css") }.values }
+                                                .flat_map { variants_of(_1) }
     read = lambda do |ground|
-      ground.select { |path, _| path == SAFELIST || path.end_with?(".md") }.to_h { |path, text| [ path, candidates(path, text) ] }
+      ground.select { |path, _| path == SAFELIST || path.end_with?(".md") }.to_h { |path, text| [ path, candidates(path, text, variants) ] }
     end
     old = read.(before)
     new = read.(after)
@@ -298,21 +317,41 @@ module GroundReach
       gained = is.include?(word)
       path = sources.find { (gained ? new : old).fetch(_1, Set.new).include?(word) } || sources.first
       counts[path] += 1
-      needs << [ "#{File.basename(path)} #{gained ? "gains" : "loses"} #{word}", ->(page) { page.class?(word) } ]
+      needs << [ "#{File.basename(path)} #{gained ? "gains" : "loses"} #{word}", ->(page) { page.class?(word) && !page.held?(word) } ]
     end
-    sources.each do |path|
-      count = counts[path]
-      told << (count.positive? ? "#{File.basename(path)}: #{count} class#{"es" unless count == 1} gained or lost" : "#{File.basename(path)}: read by no page")
+    # Each file on a line of its own while they are few; past that, the
+    # safelist and then the others as one.
+    counted, silent = sources.partition { counts[_1].positive? }
+    many = ->(count) { "#{count} class#{"es" unless count == 1} gained or lost" }
+    if sources.size > FILES_TOLD
+      alone, others = counted.partition { _1 == SAFELIST }
+      alone.each { told << "#{File.basename(_1)}: #{many.(counts[_1])}" }
+      told << "#{others.size} other files: #{many.(others.sum { counts[_1] })}" if others.any?
+      told << "#{silent.size} files: read by no page" if silent.any?
+    else
+      sources.each { told << "#{File.basename(_1)}: #{counts[_1].positive? ? many.(counts[_1]) : "read by no page"}" }
     end
+  end
+
+  # The variants a stylesheet makes. One that loads a plugin or a config
+  # may make any: it is read as making poetry one.
+  def variants_of(css)
+    css.scan(/@custom-variant\s+([\w-]+)/).flatten + (css.match?(/@(?:plugin|config)\b/) ? [ "poetry" ] : [])
+  end
+
+  # The variants the host's own stylesheets make as they are now: the
+  # entry's, Poetry's and each item's, which no ground holds.
+  def host_variants
+    @host_variants ||= Dir[File.join(Catalog::ROOT, "app/assets/tailwind/**/*.css")].flat_map { variants_of(File.read(_1)) }.to_set
   end
 
   # The words of a file the build reads for class names: each line of the
   # safelist; each word of another file, as written and without the marks
   # around it, that could be a class (class_word?).
-  def candidates(path, text)
+  def candidates(path, text, variants = [])
     return text.lines.map(&:strip).reject(&:empty?).to_set if path == SAFELIST
 
-    text.split(WORD).flat_map { [ _1, _1.sub(/[.,;:!?)\]*]+\z/, "").sub(/\A[(\[*]+/, "") ] }.select { class_word?(_1) }.to_set
+    text.split(WORD).flat_map { [ _1, _1.sub(/[.,;:!?)\]*]+\z/, "").sub(/\A[(\[*]+/, "") ] }.select { class_word?(_1, variants) }.to_set
   end
 
   # Whether a word of a skill file could be a class the build makes: it
@@ -321,11 +360,17 @@ module GroundReach
   # dash (a controller's name) and ends in no dash or mark of prose. A
   # variant alone (data-open, aria-busy, *) is none, and nor is an item's
   # own name, which its stylesheet styles (Catalog: an item's classes
-  # carry its name). A bare word, with no dash, colon, slash or bracket,
-  # is the prose these files are made of: it counts only when a build at
-  # hand makes a rule for it.
-  def class_word?(word)
+  # carry its name). A word wholly in brackets is a class only as a
+  # property and its value ([mask-type:alpha]): [id], an attribute in
+  # prose, is none. A word under poetry: (poetry:state-change) is the
+  # name of an event Poetry's scripts send, and no class unless a
+  # stylesheet of the ground makes poetry a variant (+variants+). A bare
+  # word, with no dash, colon, slash or bracket, is the prose these files
+  # are made of: it counts only when a build at hand makes a rule for it.
+  def class_word?(word, variants = [])
     return false unless word.match?(/\A[!-]?[a-z@\[*]/)
+    return false if word.match?(/\A\[[^\[\]]*\]\z/) && !word.match?(/\A\[[^\[\]:]+:[^\[\]]+\]\z/)
+    return false if word.start_with?("poetry:") && !variants.include?("poetry")
 
     bare = word.gsub(/\[[^\[\]]*\]|\([^()]*\)/, "")
     return false if bare.match?(/[A-Z"'\[\]()]|--|[-,;.:]\z/) || bare.match?(/\A[!-]?(?:data-|aria-|\*)[^:]*\z/)
@@ -606,7 +651,27 @@ module GroundReach
     own.select { File.file?(_1) }.each { words(File.read(_1), classes, names) }
     attached = html.scan(/data-controller="([^"]*)"/).flatten.flat_map(&:split).uniq.filter_map { map[specifier(_1)] }
     shared = [ global(map), *attached.map { script(_1, map) } ]
-    Index.new(Joined.new([ classes, *shared.map(&:classes) ]), Joined.new([ names, *shared.map(&:names) ]))
+    Index.new(Joined.new([ classes, *shared.map(&:classes) ]), Joined.new([ names, *shared.map(&:names) ]), built_from(name))
+  end
+
+  # The words the stylesheet build reads from an item's own files, as it
+  # reads every file of the host that is no stylesheet: the item's files
+  # and its demo, and those of the items it builds on or shows. They are
+  # part of what the item was proven against (Catalog.renders), so they
+  # are as they were then. Only a word that stands between spaces or
+  # quotes counts: one the build is sure to read as written.
+  def built_from(name)
+    below = Set.new
+    queue = [ name ]
+    while (item = queue.shift)
+      queue.concat(Catalog.needs(item)) if below.add?(item)
+    end
+    Joined.new(below.map do |item|
+      (@held ||= {})[item] ||= begin
+        files = Catalog.files(item).map { File.join(Catalog::ROOT, _1) } + [ File.join(Catalog::ITEMS, item, "demo.html.erb") ]
+        files.select { File.file?(_1) && !_1.end_with?(".css") }.flat_map { File.read(_1).split(WORD) }.to_set
+      end
+    end)
   end
 
   # Several sets read as one.
@@ -619,13 +684,17 @@ module GroundReach
   # The words of a script, or of another of an item's files: those of its
   # strings, and so of a template's quoted attributes, can be classes, and
   # every name in it, with the data attributes a dataset reaches, can be
-  # a name.
+  # a name. The specifier of an import statement is none: it names the
+  # file the script loads (@poetry/motion/dock_controller), and puts no
+  # name (dock) on the page that runs the statement. What the file itself
+  # holds is read where it is loaded: a controller's with the pages that
+  # attach it, the rest with the script that imports it.
   def words(script, classes, names)
     script.scan(LITERAL) do |double, single, template|
       text = double || single || template or next
       text.split.each { |word| classes << word << word.delete_prefix(".").delete_suffix(",") }
     end
-    names.merge(script.scan(NAME))
+    names.merge(script.gsub(STATEMENT) { $1 }.scan(NAME))
     script.scan(DATASET) { |dotted, quoted| names << "data-#{(dotted || quoted).gsub(/([A-Z])/) { "-#{$1.downcase}" }}" }
   end
 
