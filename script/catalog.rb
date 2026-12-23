@@ -92,9 +92,10 @@ module Catalog
   # The items whose files changed since +since+ (a revision; the work not
   # committed counts too), the changed files that are no one item's and
   # that every item stands on, and the changed files of the ground, whose
-  # change script/ground_reach.rb reads.
+  # change script/ground_reach.rb reads. A file that moved changed at the
+  # path it left as much as at the one it took, so both are listed.
   def changed(since: "HEAD")
-    tracked, status = Open3.capture2("git", "diff", "--name-only", since, chdir: ROOT, err: File::NULL)
+    tracked, status = Open3.capture2("git", "diff", "--name-only", "--no-renames", since, chdir: ROOT, err: File::NULL)
     abort "#{since} is no revision of this repository" unless status.success?
     new, = Open3.capture2("git", "ls-files", "--others", "--exclude-standard", chdir: ROOT)
     items = Set.new
