@@ -1,0 +1,104 @@
+# community_astryx_component_multi_selector - This application's own components
+
+Components the app defines on the Poetry DSL, rendered with the
+helper named in each heading. Same contract as the gem families:
+`RULE` lines are constraints, options are keywords, content is the
+block.
+
+## community_astryx_component_multi_selector (`astryx_component_multi_selector`)
+
+Class: Community::AstryxComponentMultiSelector::Component - BEM block `community-astryx_component_multi_selector`.
+- `clear:` (boolean) - default false - Shows a button that empties the choice while there is one.
+- `create:` (boolean) - default false - With search:, a query that names no row offers a first row, Create "<query>", that adds it.
+- `default_open:` (boolean) - default false - Opens the list when the page loads, without moving focus.
+- `described_by:` (string) - More ids that describe the trigger, after the field's own.
+- `description:` (string) - Help text under the label, above the trigger.
+- `disabled:` (boolean) - default false - Dims the selector, which keeps its tab stop, opens nothing and posts no value.
+- `disabled_message:` (string) - With disabled:, why: a tooltip above the trigger and its description.
+- `empty_search_text:` (string) - What the list says when the search matches nothing ("No results found").
+- `empty_text:` (string) - What the list says with no options ("No options").
+- `id:` (string) - required - The trigger's DOM id: the label's for, and the start of every other id the selector renders.
+- `indicator_position:` (symbol) - one of start|end, default "start" - Which edge of each row carries its checkbox: start or end.
+- `label:` (string) - The field's label, always rendered for assistive technology (required without labelled_by:).
+- `label_hidden:` (boolean) - default false - Keeps the label and the description for assistive technology only.
+- `label_tooltip:` (string) - Help shown by an info tip after the label.
+- `labelled_by:` (string) - The id of an element that names the trigger: renders the control alone, with no field.
+- `live_status:` (boolean) - default false - The status can change in the browser: a host's script writes the field's status and message values (astryx-component-field's live_status:); not with labelled_by:.
+- `loading:` (boolean) - default false - Shows a spinner in the trigger and holds back the empty text.
+- `max_badges:` (integer) - default 3 - With trigger_display: :badges, how many badges show before +N.
+- `name:` (string) - The form param: name[] after a blank name[], one per chosen value.
+- `optional:` (boolean) - default false - Shows the Optional mark; it wins over required:.
+- `options:` (any) - default [] - The rows: strings, or hashes of value:, label:, description:, icon: (a Lucide name) and disabled:; { type: :divider } draws a rule, { type: :section, title:, options: [...] } a group under a heading.
+- `placeholder:` (string) - The trigger's text while nothing is chosen ("Select…").
+- `read_only:` (boolean) - default false - Shows the choice undimmed with no chevron and no list; it still posts.
+- `required:` (boolean) - default false - Shows the Required mark and sets aria-required.
+- `search:` (boolean) - default false - A search field on top of the list filters the rows by label and takes focus on open.
+- `search_placeholder:` (string) - The search field's placeholder ("Search…").
+- `select_all:` (boolean) - default false - A first row choosing every enabled row the search shows, or none once all are; mixed between.
+- `select_all_label:` (string) - The select-all row's label ("Select all").
+- `size:` (symbol) - one of sm|md|lg, default "md" - The trigger's height: sm 28px, md 32px, lg 36px; the rows follow.
+- `start_icon:` (symbol) - format: icon-name - An icon at the trigger's start, by its Lucide name.
+- `status:` (symbol) - one of error|warning|success - error, warning or success: the trigger's edge and the status message's tint.
+- `status_message:` (string) - The status's message.
+- `status_variant:` (symbol) - one of attached|detached|tooltip, default "attached" - attached tucks the message under the trigger with a glyph inside it (detached for secondary and ghost); detached floats it below; tooltip shows only the glyph, a button that shows the message.
+- `trigger_display:` (symbol) - one of count|labels|badges, default "count" - count ("2 selected"), labels (the first three, then +N) or badges (max_badges:, then +N).
+- `value:` (any) - default [] - The chosen values, in the order they were chosen; the placeholder shows without any.
+- `value_format:` (string) - The trigger's text once something is chosen, with %{count}, %{labels} (all, joined by a comma), %{first} and %{rest} (the count after the first); for count and labels, not badges. It follows every choice made in the browser.
+- `value_format_one:` (string) - value_format: for exactly one choice (value_format: "%{first}, +%{rest}" with value_format_one: "%{first}"); value_format: is used when this is absent.
+- `variant:` (symbol) - one of input|secondary|ghost, default "input" - input is the bordered field; secondary the neutral fill and ghost no fill, both borderless and as wide as their content, for toolbars.
+- PART `astryx-component-multi-selector` - The control: the trigger box, the posted values and the list | states: data-size=sm|md|lg (always - the trigger's height); data-variant=input|secondary|ghost (always - the trigger's look); data-display=count|labels|badges (always - what the trigger shows); data-status=error|warning|success (set when status: is); data-disabled (set when disabled: is); data-read-only (set when read_only: is (and disabled: is not)); data-has-value (something is chosen (the controller flips it)); data-open (the list is open (the controller sets it))
+- PART `astryx-component-multi-selector-box` - The trigger's box: the start icon, the trigger, the spinner, the clear button and the chevron
+- PART `astryx-component-multi-selector-start` - The start icon
+- PART `astryx-component-multi-selector-trigger` - The button showing the choice: role=combobox, or a plain button with search:
+- PART `astryx-component-multi-selector-value` - The trigger's content: the text and the badges
+- PART `astryx-component-multi-selector-value-text` - The placeholder, the count or the labels
+- PART `astryx-component-multi-selector-badges` - With trigger_display: :badges, the badges and the +N
+- PART `astryx-component-multi-selector-overflow` - The +N after the badges
+- PART `astryx-component-multi-selector-badge` - The template the controller copies for each badge
+- PART `astryx-component-multi-selector-values` - The hidden fields posting name[]
+- PART `astryx-component-multi-selector-clear` - The clear button, shown while something is chosen
+- PART `astryx-component-multi-selector-status` - The status glyph, in the chevron's place (a button with the tooltip variant)
+- PART `astryx-component-multi-selector-chevron` - The chevron, turned while the list is open
+- PART `astryx-component-multi-selector-panel` - The popup, a manual popover the controller places under the trigger | states: data-open (the list is open); data-closed (the list is shut); data-side (below or above the trigger)
+- PART `astryx-component-multi-selector-search-row` - With search: the row holding the search field
+- PART `astryx-component-multi-selector-search-field` - The search field's box: the magnifier, the input and its clear button
+- PART `astryx-component-multi-selector-search-icon` - The search field's magnifier
+- PART `astryx-component-multi-selector-search` - The search input, role=combobox
+- PART `astryx-component-multi-selector-search-clear` - The button that empties the query, shown while there is one
+- PART `astryx-component-multi-selector-scroller` - The list's scrolling box, at most 300px tall
+- PART `astryx-component-multi-selector-list` - The listbox, aria-multiselectable
+- PART `astryx-component-multi-selector-empty` - The empty text, an option that cannot be chosen
+- PART `astryx-component-multi-selector-section` - A group of rows under its heading, hidden while none of its rows match
+- PART `astryx-component-multi-selector-heading` - A section's heading
+- PART `astryx-component-multi-selector-option` - One row, role=option; aria-selected marks a chosen one | states: data-value (a row's value); data-label (the text that search and type-to-select match); data-index (the row's place in options:, which each opening sorts by after the chosen rows); data-select-all (the select-all row); data-create (the Create row); data-highlighted (the highlighted row (the controller moves it)); data-keyboard (the highlight came from a key: the row is ringed); data-disabled (disabled: - never highlighted or chosen)
+- PART `astryx-component-multi-selector-indicator` - A row's checkbox
+- PART `astryx-component-multi-selector-option-content` - A row's content: the icon, then the label over the description
+- PART `astryx-component-multi-selector-option-icon` - A row's icon
+- PART `astryx-component-multi-selector-option-text` - A row's label over its description
+- PART `astryx-component-multi-selector-option-label` - A row's label
+- PART `astryx-component-multi-selector-option-description` - A row's second line
+- PART `astryx-component-multi-selector-row-template` - The row the controller copies for a created value
+- PART `astryx-component-multi-selector-live` - The polite live region for result counts and the choice's count
+- PART `astryx-component-multi-selector-glyph-template` - With live_status: the status glyph of one status, which the field's controller stamps in the chevron's place | states: data-status=error|warning|success (always - the status it holds); data-plain (the tooltip variant's glyph for a status with no message)
+- WIRING root: `community--astryx-component-multi-selector` registers; values selection, disabled, read_only, search, creatable, clearable, loading, default_open, display, max_badges, placeholder, name, empty_text, empty_search_text, words; actions morphed on turbo:morph-element | `community--astryx-component-field` targets edge (if live_status?)
+- WIRING status: `community--astryx-component-field` targets glyph (if live_status?)
+- WIRING chevron: `community--astryx-component-field` targets rest (if live_status?)
+- WIRING glyph_template: `community--astryx-component-field` targets glyphTemplate
+- WIRING box: `community--astryx-component-multi-selector` actions press on click, reveal on focusin (if disabled_message?), conceal on focusout (if disabled_message?); targets box
+- WIRING trigger: `community--astryx-component-multi-selector` actions keydown on keydown, keyup on keyup; targets trigger
+- WIRING value_text: `community--astryx-component-multi-selector` targets valueText
+- WIRING badges: `community--astryx-component-multi-selector` targets badges
+- WIRING badge: `community--astryx-component-multi-selector` targets badge
+- WIRING values: `community--astryx-component-multi-selector` targets values
+- WIRING clear: `community--astryx-component-multi-selector` actions hold on pointerdown, clear on click; targets clear
+- WIRING panel: `community--astryx-component-multi-selector` targets panel
+- WIRING search_field: `community--astryx-component-multi-selector` actions searchKeydown on keydown
+- WIRING search: `community--astryx-component-multi-selector` actions filter on input; targets search
+- WIRING search_clear: `community--astryx-component-multi-selector` actions hold on pointerdown, clearSearch on click; targets searchClear
+- WIRING list: `community--astryx-component-multi-selector` actions hold on pointerdown, point on pointerover, pick on click; targets list
+- WIRING empty: `community--astryx-component-multi-selector` targets empty
+- WIRING live: `community--astryx-component-multi-selector` targets live
+- RULE: options: are strings or hashes { value:, label:, description:, icon:, disabled: }, with { type: :divider } and { type: :section, title:, options: [...] } between them; values are unique.
+- RULE: value: is an array of chosen values; name: posts them as name[] after a blank name[], so an empty choice posts [""].
+- RULE: Listen for community--astryx-component-multi-selector:change (detail { value }) to act on a change; a created row adds change: { type: "create", query }.
+- RULE: create: true needs search: true; trigger_display: is count, labels or badges (max_badges: before +N).

@@ -1,0 +1,103 @@
+# community_astryx_component_selector - This application's own components
+
+Components the app defines on the Poetry DSL, rendered with the
+helper named in each heading. Same contract as the gem families:
+`RULE` lines are constraints, options are keywords, content is the
+block.
+
+## community_astryx_component_selector (`astryx_component_selector`)
+
+Class: Community::AstryxComponentSelector::Component - BEM block `community-astryx_component_selector`.
+- `clear:` (boolean) - default false - Shows a button that empties the value while one is chosen.
+- `default_open:` (boolean) - default false - Opens the list when the page loads, without moving focus.
+- `description:` (string) - Help text under the label, above the trigger.
+- `disabled:` (boolean) - default false - Dims the selector, which keeps its tab stop, opens nothing and posts no value.
+- `disabled_message:` (string) - With disabled:, why: a tooltip above the trigger and its description.
+- `empty_search_text:` (string) - What the list says when the search matches nothing ("No results found").
+- `empty_text:` (string) - What the list says with no options ("No options").
+- `id:` (string) - required - The trigger's DOM id: the label's for, and the start of every other id the selector renders.
+- `indicator_position:` (symbol) - one of start|end, default "end" - Which end of the chosen row carries its check: start or end.
+- `label:` (string) - required - The field's label, always rendered for assistive technology.
+- `label_hidden:` (boolean) - default false - Keeps the label and the description for assistive technology only.
+- `label_tooltip:` (string) - Help shown by an info tip after the label.
+- `live_status:` (boolean) - default false - The status can change in the browser: a host's script writes the field's status and message values (astryx-component-field's live_status:).
+- `loading:` (boolean) - default false - Shows a spinner in the trigger and holds back the empty text.
+- `name:` (string) - The form param the value posts under, from a hidden field.
+- `optional:` (boolean) - default false - Shows the Optional mark; it wins over required:.
+- `options:` (any) - default [] - The rows: strings, or hashes of value:, label:, description:, icon: (a Lucide name, or markup such as a status dot or an avatar), value_icon: (false keeps the icon in the row only), value_content: (what the trigger shows once the row is chosen, text or markup), row_content: (markup in place of the row's label, description and end content), layout: (stacked or inline), end_content: (text at the row's end) and disabled:; { type: :divider } draws a rule, { type: :section, title:, options: [...] } a group under a heading.
+- `placeholder:` (string) - The trigger's text while nothing is chosen ("Select…").
+- `placement:` (symbol) - one of below|above - below or above: opens the list beside the trigger instead of over it.
+- `read_only:` (boolean) - default false - Shows the value undimmed with no chevron and no list; it still posts.
+- `required:` (boolean) - default false - Shows the Required mark and sets aria-required.
+- `search:` (boolean) - default false - A search field on top of the list filters the rows by label; the list opens under the trigger.
+- `search_placeholder:` (string) - The search field's placeholder ("Search…").
+- `size:` (symbol) - one of sm|md|lg, default "md" - The trigger's height: sm 28px, md 32px, lg 36px; the rows follow.
+- `start_icon:` (symbol) - format: icon-name - An icon at the trigger's start, by its Lucide name; it replaces the chosen option's icon.
+- `status:` (symbol) - one of error|warning|success - error, warning or success: the trigger's edge and the status message's tint.
+- `status_message:` (string) - The status's message.
+- `status_variant:` (symbol) - one of attached|detached|tooltip, default "attached" - attached tucks the message under the trigger with a glyph inside it (detached for secondary and ghost); detached floats it below; tooltip shows only the glyph, a button that shows the message.
+- `value:` (string) - The chosen option's value; the placeholder shows without it.
+- `value_layout:` (symbol) - one of label|stacked|inline, default "label" - What the trigger shows of the chosen row: label (its icon and label), stacked (the description under the label, one line taller) or inline (the description beside it).
+- `variant:` (symbol) - one of input|secondary|ghost, default "input" - input is the bordered field; secondary the neutral fill and ghost no fill, both borderless and as wide as their content, for toolbars.
+- PART `astryx-component-selector` - The control: the trigger box, the hidden value and the list, inside the field's column | states: data-size=sm|md|lg (always - the trigger's height); data-variant=input|secondary|ghost (always - the trigger's look); data-value-layout=label|stacked|inline (always - what the trigger shows of the chosen row); data-status=error|warning|success (set when status: is); data-disabled (set when disabled: is); data-read-only (set when read_only: is (and disabled: is not)); data-has-value (an option is chosen (the controller flips it)); data-open (the list is open (the controller sets it))
+- PART `astryx-component-selector-box` - The trigger's box: the start icon, the trigger, the spinner, the clear button and the chevron
+- PART `astryx-component-selector-start` - The start icon
+- PART `astryx-component-selector-trigger` - The button showing the value: role=combobox, or a plain button with search:
+- PART `astryx-component-selector-value-icon` - The chosen option's icon in the trigger: a copy of its row's icon, Lucide or markup
+- PART `astryx-component-selector-value-text` - The chosen option's label, or the placeholder; with value_layout: stacked or inline, the label and description parts
+- PART `astryx-component-selector-value-label` - With value_layout: stacked or inline, or when an option has value_content:, the chosen option's label, or the placeholder; hidden while a value_content: shows
+- PART `astryx-component-selector-value-description` - With value_layout: stacked or inline, the chosen option's description, hidden while it has none
+- PART `astryx-component-selector-value-content` - When an option has value_content:, the chosen option's value_content:, copied from its row's template on each choice; hidden while the label shows
+- PART `astryx-component-selector-value` - The hidden field posting the value under name:
+- PART `astryx-component-selector-clear` - The clear button, shown while an option is chosen
+- PART `astryx-component-selector-status` - The status glyph, in the chevron's place (a button with the tooltip variant)
+- PART `astryx-component-selector-chevron` - The chevron, turned while the list is open
+- PART `astryx-component-selector-panel` - The popup, a manual popover the controller places | states: data-open (the list is open); data-closed (the list is shut); data-side (below or above the trigger, without the overlay)
+- PART `astryx-component-selector-search-row` - With search: the row holding the search field
+- PART `astryx-component-selector-search-field` - The search field's box: the magnifier, the input and its clear button
+- PART `astryx-component-selector-search-icon` - The search field's magnifier
+- PART `astryx-component-selector-search` - The search input, role=combobox
+- PART `astryx-component-selector-search-clear` - The button that empties the query, shown while there is one
+- PART `astryx-component-selector-list` - The listbox
+- PART `astryx-component-selector-empty` - The empty text, an option that cannot be chosen
+- PART `astryx-component-selector-section` - A group of rows under its heading, hidden while none of its rows match
+- PART `astryx-component-selector-heading` - A section's heading
+- PART `astryx-component-selector-option` - One row, role=option; aria-selected marks the chosen one | states: data-value (always - the option's value); data-label (always - the text that search and type-to-select match); data-highlighted (the highlighted row (the controller moves it)); data-keyboard (the highlight came from a key: the row is ringed); data-disabled (disabled: - never highlighted or chosen); data-value-icon (false when value_icon: false - the trigger shows no icon for this row)
+- PART `astryx-component-selector-option-content` - A row's content: the icon, then the label over (or beside) the description, then the end content | states: data-layout=stacked|inline (always - the row's layout:)
+- PART `astryx-component-selector-option-icon` - A row's icon: a Lucide icon, or the host's markup as given
+- PART `astryx-component-selector-row-content` - A row's row_content:, in place of its label, description and end content
+- PART `astryx-component-selector-option-value` - A <template> in a row with value_content:, holding what the trigger shows once the row is chosen
+- PART `astryx-component-selector-option-text` - A row's label over its description, or beside it inline
+- PART `astryx-component-selector-option-label` - A row's label
+- PART `astryx-component-selector-option-description` - A row's second line, or its words after the label inline
+- PART `astryx-component-selector-option-end` - A row's end_content:, at the row's end before the check
+- PART `astryx-component-selector-mark` - The chosen row's check
+- PART `astryx-component-selector-live` - The polite live region for result counts and a choice made with the list shut
+- PART `astryx-component-selector-glyph-template` - With live_status: the status glyph of one status, which the field's controller stamps in the chevron's place | states: data-status=error|warning|success (always - the status it holds); data-plain (the tooltip variant's glyph for a status with no message)
+- WIRING root: `community--astryx-component-selector` registers; values disabled, read_only, search, clearable, loading, placement, default_open, placeholder, empty_text, empty_search_text, result_text, results_text, value; actions morphed on turbo:morph-element | `community--astryx-component-field` targets edge (if live_status)
+- WIRING status: `community--astryx-component-field` targets glyph (if live_status)
+- WIRING chevron: `community--astryx-component-field` targets rest (if live_status)
+- WIRING glyph_template: `community--astryx-component-field` targets glyphTemplate
+- WIRING box: `community--astryx-component-selector` actions press on click, reveal on focusin (if disabled_message?), conceal on focusout (if disabled_message?); targets box
+- WIRING trigger: `community--astryx-component-selector` actions keydown on keydown, keyup on keyup, command on command; targets trigger
+- WIRING value_icon: `community--astryx-component-selector` targets valueIcon
+- WIRING value_text: `community--astryx-component-selector` targets valueText
+- WIRING value_label: `community--astryx-component-selector` targets valueLabel
+- WIRING value_description: `community--astryx-component-selector` targets valueDescription
+- WIRING value_content: `community--astryx-component-selector` targets valueContent
+- WIRING value: `community--astryx-component-selector` targets value
+- WIRING clear: `community--astryx-component-selector` actions hold on pointerdown, clear on click; targets clear
+- WIRING panel: `community--astryx-component-selector` targets panel
+- WIRING search_field: `community--astryx-component-selector` actions searchKeydown on keydown
+- WIRING search: `community--astryx-component-selector` actions filter on input; targets search
+- WIRING search_clear: `community--astryx-component-selector` actions hold on pointerdown, clearSearch on click; targets searchClear
+- WIRING list: `community--astryx-component-selector` actions hold on pointerdown, point on pointerover, pick on click; targets list
+- WIRING empty: `community--astryx-component-selector` targets empty
+- WIRING live: `community--astryx-component-selector` targets live
+- RULE: options: are strings or hashes { value:, label:, description:, icon:, value_icon:, value_content:, row_content:, layout:, end_content:, disabled: }, with { type: :divider } and { type: :section, title:, options: [...] } between them; values are unique. value_icon: false keeps a row's icon off the trigger when that option is chosen.
+- RULE: icon: is a Lucide name or markup the host rendered (a status dot, an xsm avatar with tooltip: false, a badge); markup is decorative: no ids, no tab stops.
+- RULE: value_content: on an option is what the trigger shows once it is chosen ("Priority is High", or a badge), in place of its icon and label; row_content: replaces the row's label, description and end content. label: still drives search, type-to-select and the change event.
+- RULE: value_layout: :stacked shows the chosen row's icon, label and description in the trigger (one line taller); :inline puts the description beside the label; :label (the default) shows the icon and label only.
+- RULE: value: is the chosen option's value and name: posts it from a hidden field; a disabled selector posts nothing.
+- RULE: Listen for community--astryx-component-selector:change (detail { value, label }) to act on a choice; set the value from outside with a button's command "--value" (commandfor the id:) or the value attribute, which dispatch nothing.
+- RULE: variant: :ghost or :secondary is the borderless toolbar trigger; pass label_hidden: true beside other toolbar buttons.
