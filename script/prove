@@ -27,6 +27,22 @@
 # helpers section), the item is checked again and nothing more: no build
 # of its own, no browser.
 #
+# Much of what Poetry holds reaches a page only through what the server
+# sends for it, and no reading of files says which pages a change to the
+# base every component shares changes. So the pages are drawn
+# (script/drawn_reach.rb): --draw asks the host for every page with no
+# browser, on the Poetry each item was proven on and on the one the host
+# runs now, and keeps what it answers (tmp/drawn). Where both are kept,
+# --status and --stale hold an item again when what it is handed differs,
+# and an item handed the same is carried: its proof stands, and it owes
+# poetry:check alone. The scripts and stylesheets a browser is handed as
+# files stay the file rules' to read. Wherever the drawing does not
+# look (a page not drawn, or drawn from other files than are on disk now,
+# an error on either side, an address the page or its probe names that
+# nobody drew, a form, a script or a probe that asks a server for
+# something as the page runs), the answer is the file rules' as it is
+# with no drawing.
+#
 # The pilot host's copies of Poetry's files (Catalog::GROUND: the styles
 # and the entry's lines that import them, the agent skills, AGENTS.md)
 # are what poetry:install writes, and every demo is drawn on them. The
@@ -51,6 +67,10 @@
 #   script/prove --all                # every item: the run to make when the pilot host's own layout, the
 #                                     # bundle or these scripts change
 #   script/prove --status             # what the record holds, and what those changes reach; proves nothing
+#                                     # and draws nothing
+#   script/prove --draw               # draws the pages the file rules hold for a change in Poetry, on both
+#                                     # Poetry commits, for --status and --stale to read; proves nothing
+#                                     # (--jobs N: how many are drawn at once)
 #   script/prove --adopt-ground       # for a record written before it kept the host's copies of Poetry's
 #                                     # files: takes them as they are as what its items were proven on
 #
@@ -63,7 +83,8 @@
 #               (script/check_registry --install): the run to make when
 #               Poetry's generators change, which draw no page, so
 #               --stale proves nothing for them alone
-#   --jobs N    how many demos are in the browser at once
+#   --jobs N    how many demos are in the browser at once, or with --draw
+#               how many pages are drawn at once
 #
 # A change to what every item stands on (these scripts, the pilot host's
 # own layout, the bundle) is no item's own: --changed names the files and
@@ -96,28 +117,51 @@ end
 jobs = (value.("--jobs", "a number") || Pilot::JOBS).to_i
 abort "--jobs takes a number, 1 or more" unless jobs.positive?
 since = value.("--since", "a revision")
-changed, stale, all, status, adopt = %w[--changed --stale --all --status --adopt-ground].map { flag.(_1) }
+changed, stale, all, status, adopt, draw = %w[--changed --stale --all --status --adopt-ground --draw].map { flag.(_1) }
 refresh, tidy, install = %w[--refresh --tidy --install].map { flag.(_1) }
 abort "unknown option #{arguments.find { _1.start_with?("-") }}" if arguments.any? { _1.start_with?("-") }
 named = arguments
 unknown = named - Catalog.names
 abort "no item named #{unknown.join(", ")} (registry/items/<name>/item.yml)" if unknown.any?
-if named.empty? && [ changed, stale, all, status, adopt ].none?
-  abort "name the items to prove, or give one of --changed, --stale, --all, --status, --adopt-ground"
+if named.empty? && [ changed, stale, all, status, adopt, draw ].none?
+  abort "name the items to prove, or give one of --changed, --stale, --all, --status, --draw, --adopt-ground"
 end
 abort "--since goes with --changed" if since && !changed
 abort "--tidy goes with --refresh" if tidy && !refresh
 abort "--refresh works on named or changed items" if refresh && (stale || all || status)
-abort "--adopt-ground goes alone" if adopt && (named.any? || [ changed, stale, all, status, refresh, install ].any?)
+abort "--adopt-ground goes alone" if adopt && (named.any? || [ changed, stale, all, status, draw, refresh, install ].any?)
+abort "--draw goes alone, or with --jobs" if draw && (named.any? || [ changed, stale, all, status, refresh, install ].any?)
 
 record = File.file?(RECORD) ? JSON.parse(File.read(RECORD)).fetch("items", {}) : {}
 plural = ->(count, word) { "#{count} #{word}#{"s" unless count == 1}" }
 list = ->(names) { names.size > 12 ? "#{names.first(12).join(", ")} and #{names.size - 12} more" : names.join(", ") }
-# The record, with the grounds no item stands on any more let go.
+# The record, with the grounds no item stands on any more let go, and the
+# pages drawn on a Poetry no item is proven on any more.
 write = lambda do
   FileUtils.mkdir_p(File.dirname(RECORD))
   File.write(RECORD, "#{JSON.pretty_generate("items" => record.sort.to_h)}\n")
   GroundReach.prune(record.values.filter_map { _1["ground"] }.to_set)
+  DrawnReach.prune(record.values.filter_map { _1["poetry"] }.to_set << Catalog.poetry)
+end
+
+# The pages of the items the file rules hold for what a page is drawn
+# with, drawn where they are not kept: on the Poetry each was proven on,
+# and on the one the host runs now. Fails when a side could not be made
+# or a page was left undrawn, which --status then says of that item.
+if draw
+  groups = PoetryReach.to_draw(record.slice(*Catalog.names))
+  if groups.empty?
+    puts "nothing to draw: the file rules hold no item for what a page is drawn with"
+    exit
+  end
+  DrawnReach.prune(record.values.filter_map { _1["poetry"] }.to_set << Catalog.poetry)
+  drawn = begin
+    DrawnReach.draw(groups, jobs: [ jobs, Etc.nprocessors ].min) { puts _1 }
+  rescue RuntimeError => error
+    abort error.message
+  end
+  puts "script/prove --status reads the pages as drawn"
+  exit(drawn ? 0 : 1)
 end
 
 # A record written before it kept the ground says nothing of the copies

@@ -84,7 +84,22 @@
 # rule that sets a change aside looks through all of them first, and
 # where the scripts cannot tell who uses a thing, it reaches every item.
 # A name is matched as a word, so the reading errs toward proving more.
+#
+# These are the file rules. They say who may use a file that changed,
+# and for much of Poetry that is every item: the base every component
+# shares, an engine, a helpers file. Which pages such a change really
+# changes is read from the pages themselves (script/drawn_reach.rb):
+# where the file rules hold an item, for a proof or for the check, the
+# change holds a file a page is drawn with (anything but the files a
+# browser is handed as files, the generators and the gems the host does
+# not load), and the pages are kept as drawn on both Poetry commits, an
+# item is reached when what a browser is handed for it differs, when one
+# of the files handed as files reaches it by the rules above, or when
+# the drawing does not answer for it and the rules above reach it. Every
+# other item of the group owes poetry:check alone. With no drawing kept,
+# or one that does not answer, the rules above stand alone.
 require_relative "catalog"
+require_relative "drawn_reach"
 
 module PoetryReach
   module_function
@@ -243,54 +258,142 @@ module PoetryReach
 
   # For each Poetry an item of the record was proven on that is not the
   # one the pilot host runs now: the items of +record+ it reaches, and
-  # what was read. Returns [reached names, lines saying why].
+  # what was read. Where the file rules hold items for what a page is
+  # drawn with, and the pages are kept as drawn on both
+  # (script/drawn_reach.rb), the drawing says which of them the change
+  # reaches, and the rest owe poetry:check alone. Returns [reached names,
+  # lines saying why, the names that owe the check alone].
   def reached(record)
-    now = Catalog.poetry
-    groups = record.select { |_, entry| entry["poetry"] != now }.group_by { |_, entry| entry["poetry"].to_s }
     names = []
     said = []
     checking = []
-    groups.each do |stamp, entries|
-      held = entries.map(&:first)
+    older(record).each do |stamp, held|
       change = change_since(stamp)
-      if change[:shared].any?
-        names.concat(held)
-        said << "#{held.size} proven on #{stamp}: Poetry changed what every item stands on (#{short(change[:shared])})"
-        next
-      end
-      hit = items_reached(change) & held
-      names.concat(hit)
-      line = if change[:told].empty?
-        "#{held.size} proven on #{stamp}: nothing a page draws with changed"
+      hit, owed = held_by_files(change, held)
+      line = by_the_files(stamp, held, change, hit, owed)
+      drawn, unanswered = drawing(stamp, held, hit, owed)
+      if drawn
+        names.concat(drawn[:reached])
+        checking.concat(held - drawn[:reached])
+        said << "#{line}#{drawn[:said]}"
       else
-        "#{held.size} proven on #{stamp}: Poetry changed #{change[:told].join(", ")}; " \
-          "with what uses and renders them, #{change[:components].size} components; #{hit.size} of these items use them"
-      end
-      if change[:checked].any?
-        owed = held - hit
+        names.concat(hit)
         checking.concat(owed)
-        line += "; what else changed only poetry:check reads (#{short(change[:checked].map { File.basename(_1) })}), " \
-                "so #{owed.size} owe a check"
+        said << "#{line}#{unanswered}"
       end
-      if change[:quiet].any?
-        line += "; #{change[:quiet].size} changed in comments, prose or the text written for agents alone, " \
-                "which no page draws with (#{short(change[:quiet].map { File.basename(_1) })})"
-      end
-      if change[:installing].any?
-        line += "; the generators changed (#{short(change[:installing].map { File.basename(_1) })}), " \
-                "which draw no page: --install with a run installs its items from nothing"
-      end
-      if change[:unshipped].any?
-        folders = change[:unshipped].map { _1.split("/")[1, 2].join("/") }.tally.map { |folder, count| "#{count} under #{folder}" }
-        line += "; #{change[:unshipped].size} changed that their gems do not ship, which no host has (#{short(folders)})"
-      end
-      if change[:unloaded].any?
-        line += "; no saved page loads #{short(change[:unloaded].map { File.basename(_1) })}: a page is drawn with the host's " \
-                "copies, which are read on their own"
-      end
-      said << line
     end
     [ names.uniq.sort, said, (checking - names).uniq.sort ]
+  end
+
+  # The items of +record+ proven on another Poetry than the one the pilot
+  # host runs now, by the Poetry they were proven on.
+  def older(record)
+    now = Catalog.poetry
+    record.select { |_, entry| entry["poetry"] != now }.group_by { |_, entry| entry["poetry"].to_s }.transform_values { _1.map(&:first) }
+  end
+
+  # What the file rules say of the items +held+ for a +change+: [the ones
+  # it reaches, the ones that owe poetry:check alone].
+  def held_by_files(change, held)
+    return [ held, [] ] if change[:shared].any?
+
+    hit = items_reached(change) & held
+    [ hit, change[:checked].any? ? held - hit : [] ]
+  end
+
+  # The line that says what the file rules read in a +change+ for the
+  # items +held+, of which they reach +hit+ and hold +owed+ to the check.
+  def by_the_files(stamp, held, change, hit, owed)
+    return "#{held.size} proven on #{stamp}: Poetry changed what every item stands on (#{short(change[:shared])})" if change[:shared].any?
+
+    line = if change[:told].empty?
+      "#{held.size} proven on #{stamp}: nothing a page draws with changed"
+    else
+      "#{held.size} proven on #{stamp}: Poetry changed #{change[:told].join(", ")}; " \
+        "with what uses and renders them, #{change[:components].size} components; #{hit.size} of these items use them"
+    end
+    if change[:checked].any?
+      line += "; what else changed only poetry:check reads (#{short(change[:checked].map { File.basename(_1) })}), " \
+              "so #{owed.size} owe a check"
+    end
+    if change[:quiet].any?
+      line += "; #{change[:quiet].size} changed in comments, prose or the text written for agents alone, " \
+              "which no page draws with (#{short(change[:quiet].map { File.basename(_1) })})"
+    end
+    if change[:installing].any?
+      line += "; the generators changed (#{short(change[:installing].map { File.basename(_1) })}), " \
+              "which draw no page: --install with a run installs its items from nothing"
+    end
+    if change[:unshipped].any?
+      folders = change[:unshipped].map { _1.split("/")[1, 2].join("/") }.tally.map { |folder, count| "#{count} under #{folder}" }
+      line += "; #{change[:unshipped].size} changed that their gems do not ship, which no host has (#{short(folders)})"
+    end
+    if change[:unloaded].any?
+      line += "; no saved page loads #{short(change[:unloaded].map { File.basename(_1) })}: a page is drawn with the host's " \
+              "copies, which are read on their own"
+    end
+    line
+  end
+
+  # Whether the pages as drawn have something to say of the items proven
+  # on the Poetry +stamp+ names, of which the file rules reach +hit+ and
+  # hold +owed+ to the check: the file rules hold one of them, the
+  # change holds a file a page is drawn with (one a browser is not handed
+  # as a file), and the Poetry they were proven on is a commit, which
+  # can be written out and drawn again.
+  def drawn_with?(stamp, hit, owed)
+    return false if (hit.empty? && owed.empty?) || stamp.include?("+")
+
+    base, files = files_since(stamp)
+    !base.nil? && files.any? { !DrawnReach.handed?(_1, loaded) }
+  end
+
+  # The items of +record+ whose pages the drawing is asked for, by the
+  # Poetry they were proven on.
+  def to_draw(record)
+    older(record).select { |stamp, held| drawn_with?(stamp, *held_by_files(change_since(stamp), held)) }.transform_values(&:sort)
+  end
+
+  # What the files of the change a browser is handed as files reach of
+  # the items +held+, read alone by the file rules: [the items, what was
+  # read]. The rest of the change is what the pages as drawn answer for.
+  def handed_reach(stamp, held)
+    base, files, new = files_since(stamp)
+    handed = files.select { DrawnReach.handed?(_1, loaded) }
+    filed = classify(handed, base, new: new & handed)
+    [ filed[:shared].any? ? held : items_reached(filed) & held, filed ]
+  end
+
+  # What the pages as drawn say of the items +held+, of which the file
+  # rules reach +hit+ and hold +owed+ to the check: [the items reached
+  # and what to add to the file rules' line], or [nil, what to add to it]
+  # when the drawing does not answer, in which case the file rules'
+  # answer stands as it is. An item is reached when its pages differ,
+  # when a file a browser is handed as a file reaches it by the file
+  # rules, or when the drawing does not answer for it and the file rules
+  # reach it; every item is, when the script map differs in a way the
+  # change does not name.
+  def drawing(stamp, held, hit, owed)
+    return unless drawn_with?(stamp, hit, owed)
+
+    answer = DrawnReach.answer(stamp, held, files_since(stamp).last)
+    return [ nil, "; their pages as drawn would say which of them it changes, but #{answer}: script/prove --draw draws them" ] if answer.is_a?(String)
+
+    # The files handed as files are among those the file rules read whole: where those reach no item, these reach none.
+    by_file, filed = hit.empty? ? [ [], nil ] : handed_reach(stamp, held)
+    why = {}
+    held.each { |name| why[name] = "the script map differs in a way Poetry's change does not name (#{answer.every})" } if answer.every
+    answer.differs.each { |name, reason| why[name] ||= reason }
+    answer.unknown.each { |name, reason| why[name] ||= reason if hit.include?(name) }
+    by_file.each { |name| why[name] ||= "a file a browser is handed as a file reaches it (#{short(filed[:shared].empty? ? filed[:told] : filed[:shared])})" }
+    reached = why.keys & held
+    line = ". Their pages as drawn on both say which of them it changes: #{held.size - reached.size} are handed to a browser the same " \
+           "and owe poetry:check alone, #{reached.size} are held"
+    reasons = reached.group_by { why[_1] }.sort_by { |reason, items| [ -items.size, reason ] }
+    line += reasons.map { |reason, items| "\n    #{reason}: #{short(items.sort)}" }.join
+    again = answer.unknown.values.any? { _1.match?(/is not drawn on|not every page/) }
+    line += "\n    script/prove --draw draws the pages that are missing" if again
+    [ { reached: reached, said: line } ]
   end
 
   def short(list) = list.size > 8 ? "#{list.first(8).join(", ")} and #{list.size - 8} more" : list.join(", ")
@@ -303,13 +406,32 @@ module PoetryReach
   # took, which may be one no host has.
   def change_since(stamp)
     (@changes ||= {})[stamp] ||= begin
-      base = stamp.split("+").first
-      if stamp.start_with?("gems-") || !git("cat-file", "-e", "#{base}^{commit}").last.success?
+      base, files, new = files_since(stamp)
+      if base
+        classify(files, base, new: new)
+      else
         { components: Set.new, scripts: Set.new, names: [], shared: [ "#{stamp} is not a commit of the checkout" ], told: [], checked: [],
           quiet: [], installing: [], unshipped: [], unloaded: [], direct: [] }
-      else
+      end
+    end
+  end
+
+  # The files that changed in Poetry's checkout since the commit +stamp+
+  # names, work not committed included: [the commit, the files, those of
+  # them not committed yet, how each changed (A for one that came, D for
+  # one that went, M for one that changed)]. nil when the stamp names no
+  # commit of the checkout.
+  def files_since(stamp)
+    (@files_since ||= {}).fetch(stamp) do
+      base = stamp.split("+").first
+      @files_since[stamp] = if !stamp.start_with?("gems-") && git("cat-file", "-e", "#{base}^{commit}").last.success?
         new = git("ls-files", "--others", "--exclude-standard").first.lines.map(&:strip)
-        classify((git("diff", "--name-only", "--no-renames", base).first.lines.map(&:strip) + new).uniq, base, new: new)
+        how = git("diff", "--name-status", "--no-renames", base).first.lines.to_h do |line|
+          kind, file = line.chomp.split("\t", 2)
+          [ file, %w[A D].include?(kind) ? kind : "M" ]
+        end
+        new.each { how[_1] = "A" }
+        [ base, how.keys, new, how ]
       end
     end
   end

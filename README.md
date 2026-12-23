@@ -224,6 +224,8 @@ script/prove --refresh video-card  # first bring the pilot host up to date with 
                                    # (poetry:add --force) and take their screenshots again
 script/prove --changed             # the items changed since the last commit
 script/prove --status              # what stands as proven; proves nothing
+script/prove --draw                # draws the pages a change in Poetry may reach, on both Poetry
+                                   # commits and with no browser, for --status and --stale to read
 script/prove --stale               # whatever the record does not hold as proven, and what the changes
                                    # in Poetry and in the host's copies of its files since reach
 script/prove --all                 # every item
@@ -308,6 +310,42 @@ script/prove --all                 # every item
   is built with rake each time it starts. A component that renders an
   icon or a button is reached when the icon or the button changes, so a
   change near the root reaches most of the catalog.
+- Which pages a change near the root really changes is read from the
+  pages themselves (`script/drawn_reach.rb`). `script/prove --draw` asks
+  the pilot host for every page the file rules hold, with no browser:
+  once on the Poetry the items were proven on and once on the one the
+  host runs now, each from a copy of this repository as it is on disk
+  with that Poetry beside it (under `~/Library/Caches/poetry-ports`, or
+  `PORTS_DRAWN_ROOT`), as a browser asks and as the scripts ask that
+  read a page with no browser, with one seed, one clock and a session of
+  its own for every request, so the same host on the same Poetry answers
+  the same bytes each time. What it answers is kept in `tmp/drawn`, for
+  the files exactly as they were: the stylesheet under every page is
+  built from the class names in every file git does not ignore, so once
+  one of them changes (a screenshot aside) the pages are drawn again.
+  `--status` and `--stale` then read it and draw nothing: an item whose
+  status, headers and body are the same on both is carried, so its proof
+  stands and it owes `poetry:check` alone; one whose answers differ is
+  held again. The import map is set aside from the body, since it names
+  every script by a stamp of its content: each difference in it must be
+  a script the change in Poetry names, and those scripts, like the
+  stylesheets and whatever else a browser is handed as a file, stay the
+  file rules' to read. A place the drawing does not look counts as every
+  item, never as none: a page that is not drawn, or was drawn from other
+  files than are on disk now, a page that answers an error on either
+  side and a page or a probe that names an address the host answers and
+  nobody drew all leave the answer to the file rules as it is with no
+  drawing, and a difference in the import map that no script of the
+  change accounts for holds every item again. What an item asks a server
+  for as it runs is in no drawing, so it leaves the item to the file
+  rules too: a form that names no address and is sent the way a route
+  takes its page, a stream its page opens, a page that reads the
+  database, and a script that fetches, goes to another address or opens
+  a connection, whether it stands in the page, in a script of the item
+  or of one it builds on, or in its probe. The scripts every page is
+  handed (Poetry's own and the libraries') are taken to ask where a page
+  says; `script/drawn_reach.rb` says what the drawing sees and what it
+  does not.
 - An item edited while a proof runs is not recorded as proven: the run
   reads each item's folder once its own changes are made (the build,
   `poetry:add`, rubocop under `--tidy`) and again before it writes the

@@ -51,7 +51,7 @@ module MadeHost
       Catalog.send(:remove_const, name)
       Catalog.const_set(name, value)
     end
-    [ Catalog, *%i[PoetryReach GroundReach].filter_map { Object.const_get(_1) if Object.const_defined?(_1) } ].each do |reader|
+    [ Catalog, *%i[PoetryReach GroundReach DrawnReach].filter_map { Object.const_get(_1) if Object.const_defined?(_1) } ].each do |reader|
       reader.instance_variables.each { reader.remove_instance_variable(_1) }
     end
   end

@@ -161,8 +161,9 @@ module Catalog
 
   # The Poetry the pilot host runs: its checkout's commit, marked when
   # the checkout holds work that is not committed; the lock file's digest
-  # when the family is installed gems.
-  def poetry
+  # when the family is installed gems. Read once, and again when +fresh+.
+  def poetry(fresh: false)
+    @poetry = nil if fresh
     @poetry ||= begin
       git = ->(*command) { Open3.capture2("git", "-C", POETRY_ROOT, *command, err: File::NULL) }
       head, status = git.("rev-parse", "HEAD")
