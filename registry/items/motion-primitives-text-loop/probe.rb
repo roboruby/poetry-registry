@@ -51,3 +51,12 @@ note("the change events' indexes", js("window.changes"))
 expect("the turn dispatches a change with index 1, the original's onIndexChange") { js("window.changes").first == 1 }
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
                                                       { name: "prefers-reduced-motion", value: "reduce" } ])
+
+# Items with markup of their own: each phrase keeps its icon, and a screen
+# reader hears the first one's words.
+rich = %{[...document.querySelectorAll('[data-slot="motion-primitives-text-loop"]')].find((loop) => loop.querySelector("svg"))}
+expect("each phrase with markup keeps its icon and its words") do
+  js(%{[...#{rich}.querySelectorAll('[data-slot="word-rotate-word"]')].map((word) => [word.querySelectorAll("svg").length, word.textContent.trim()])}) ==
+    [ [ 1, "quick" ], [ 1, "light" ], [ 1, "yours" ] ]
+end
+expect("a screen reader hears the first one's words") { js(%{#{rich}.querySelector(".sr-only")?.textContent.trim()}) == "quick" }

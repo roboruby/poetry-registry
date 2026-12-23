@@ -8,9 +8,9 @@ module Community
     # load, on the spring the original falls back to, stiffness 100,
     # damping 10 and mass 1, which passes the value by about a sixth and
     # settles in a few smaller swings. spring: takes other numbers, as the
-    # original's springOptions does. The original springs whenever its
-    # value prop changes in React; here a changed value arrives as a new
-    # render (or a Turbo morph).
+    # original's springOptions does. When the value changes on the page, by a
+    # Turbo morph or a script, the digits spring from the number they show
+    # to the new one, as the original does when its value prop changes.
     #
     # Adapted from motion-primitives/animated-number (MIT),
     # https://github.com/ibelick/motion-primitives.
@@ -30,7 +30,8 @@ module Community
 
       AGENT_RULES = [
         "value: is the real number, rendered by the server; from: only decorates it with a count.",
-        "Without from: the number renders still, as the original does on mount."
+        "Without from: the number renders still, as the original does on mount, and springs when it changes: " \
+        "render it again with a Turbo morph."
       ].freeze
 
       option :value, :float, required: true, doc: "The number shown, rounded to a whole number."
@@ -43,13 +44,13 @@ module Community
 
       validates :as, inclusion: { in: TAGS }
 
-      part "motion-primitives-animated-number", "The number, counted by poetry-motion's ticker when from: is given"
+      part "motion-primitives-animated-number", "The number, sprung by poetry-motion's ticker: from from: on load, and to each new value"
 
       def call
         content_tag(as, **root_attributes) do
           render(Poetry::Motion::NumberTicker::Component.new(
             value: value.round, from: (from || value).round, format: { maximumFractionDigits: 0 },
-            locale:, animate: !from.nil?, spring:, trigger: :load
+            locale:, spring:, trigger: :load
           ))
         end
       end

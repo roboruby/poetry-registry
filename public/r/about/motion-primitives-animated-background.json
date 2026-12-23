@@ -9,7 +9,7 @@
   ],
   "meta": {
     "community": true,
-    "version": "23c70bbcc0fc",
+    "version": "ad6bb516329f",
     "javascript": "stimulus",
     "source": {
       "registry": "@motion-primitives",
@@ -28,7 +28,7 @@
       "width": 1344,
       "height": 928
     },
-    "demo": "<%# motion-primitives's animated-background demos: tabs whose background\n    follows a click, the same tabs following hover, and a grid of cards\n    whose background follows the pointer. The original's zinc greys are the\n    theme's muted tokens here. %>\n<% tabs = %w[Home About Services Contact] %>\n<% tab = \"px-2 py-0.5 text-muted-foreground transition-colors duration-300 hover:text-foreground data-[checked=true]:text-foreground\" %>\n<% cards = [\n  [\"Dialog\", \"Enhances modal presentations.\"],\n  [\"Popover\", \"For small interactive overlays.\"],\n  [\"Accordion\", \"Collapsible sections for more content.\"],\n  [\"Collapsible\", \"Toggle visibility of hidden content.\"],\n  [\"Drag to Reorder\", \"Reorder items with drag and drop.\"],\n  [\"Swipe to Delete\", \"Delete items with swipe gestures.\"]\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-10 py-6\">\n  <%= motion_primitives_animated_background(default_value: \"Home\", class: \"flex flex-row gap-1\",\n        background_class: \"rounded-lg bg-muted\") do |row| %>\n    <% tabs.each do |name| %>\n      <% row.with_item(id: name, class: tab) { name } %>\n    <% end %>\n  <% end %>\n\n  <%= motion_primitives_animated_background(hover: true, class: \"flex flex-row gap-1\",\n        background_class: \"rounded-lg bg-muted\") do |row| %>\n    <% tabs.each do |name| %>\n      <% row.with_item(id: name, class: tab) { name } %>\n    <% end %>\n  <% end %>\n\n  <%= motion_primitives_animated_background(hover: true, class: \"grid w-full max-w-2xl grid-cols-2 p-2 md:grid-cols-3\",\n        background_class: \"rounded-lg bg-muted\") do |grid| %>\n    <% cards.each_with_index do |(title, description), index| %>\n      <% grid.with_item(id: \"card-#{index + 1}\", as: :div, tabindex: 0, class: \"outline-none\") do %>\n        <div class=\"flex select-none flex-col space-y-1 p-4\">\n          <h3 class=\"text-base font-medium text-foreground\"><%= title %></h3>\n          <p class=\"text-base text-muted-foreground\"><%= description %></p>\n        </div>\n      <% end %>\n    <% end %>\n  <% end %>\n</div>",
+    "demo": "<%# motion-primitives's animated-background demos: tabs whose background\n    follows a click, the same tabs following hover, and a grid of cards\n    whose background follows the pointer. The original's zinc greys are the\n    theme's muted tokens here. The springs are the original's, a bounce of\n    0.2 over 0.3 s for the tabs and 0.6 s for the cards, as stiffness and\n    damping. %>\n<% quick = { stiffness: 899, damping: 48 } %>\n<% easy = { stiffness: 225, damping: 24 } %>\n<% tabs = %w[Home About Services Contact] %>\n<% tab = \"px-2 py-0.5 text-muted-foreground transition-colors duration-300 hover:text-foreground data-[checked=true]:text-foreground\" %>\n<% cards = [\n  [\"Dialog\", \"Enhances modal presentations.\"],\n  [\"Popover\", \"For small interactive overlays.\"],\n  [\"Accordion\", \"Collapsible sections for more content.\"],\n  [\"Collapsible\", \"Toggle visibility of hidden content.\"],\n  [\"Drag to Reorder\", \"Reorder items with drag and drop.\"],\n  [\"Swipe to Delete\", \"Delete items with swipe gestures.\"]\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-10 py-6\">\n  <%= motion_primitives_animated_background(default_value: \"Home\", spring: quick, class: \"flex flex-row gap-1\",\n        background_class: \"rounded-lg bg-muted\") do |row| %>\n    <% tabs.each do |name| %>\n      <% row.with_item(id: name, class: tab) { name } %>\n    <% end %>\n  <% end %>\n\n  <%= motion_primitives_animated_background(hover: true, spring: quick, class: \"flex flex-row gap-1\",\n        background_class: \"rounded-lg bg-muted\") do |row| %>\n    <% tabs.each do |name| %>\n      <% row.with_item(id: name, class: tab) { name } %>\n    <% end %>\n  <% end %>\n\n  <%= motion_primitives_animated_background(hover: true, spring: easy, class: \"grid w-full max-w-2xl grid-cols-2 p-2 md:grid-cols-3\",\n        background_class: \"rounded-lg bg-muted\") do |grid| %>\n    <% cards.each_with_index do |(title, description), index| %>\n      <% grid.with_item(id: \"card-#{index + 1}\", as: :div, tabindex: 0, class: \"outline-none\") do %>\n        <div class=\"flex select-none flex-col space-y-1 p-4\">\n          <h3 class=\"text-base font-medium text-foreground\"><%= title %></h3>\n          <p class=\"text-base text-muted-foreground\"><%= description %></p>\n        </div>\n      <% end %>\n    <% end %>\n  <% end %>\n</div>",
     "component": {
       "helper": "motion_primitives_animated_background",
       "options": [
@@ -59,6 +59,17 @@
           "type": "boolean",
           "default": false,
           "description": "Follows the pointer and keyboard focus instead of clicks."
+        },
+        {
+          "name": "spring",
+          "type": null,
+          "variants": [
+            "gentle",
+            "snappy",
+            "bouncy"
+          ],
+          "default": null,
+          "description": "The spring: a token (gentle, snappy, bouncy), or its own numbers as { stiffness:, damping:, mass: } (stiffness and mass above 0, damping 0 or more, mass 1 when left out)."
         }
       ],
       "styles": [],
@@ -100,5 +111,5 @@
       "target": "app/javascript/controllers/community/motion_primitives_animated_background_controller.js"
     }
   ],
-  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_animated_background_controller.js. motion_primitives_animated_background(default_value: \"home\", class: \"flex gap-1\", background_class: \"rounded-lg bg-muted\") { |row| row.with_item(id: \"home\", class: \"px-2 py-0.5 data-[checked=true]:text-foreground\") { \"Home\" } }. class: lays the items out (it sits on the poetry_layout_group that slides the background); background_class: paints the background; each item is a button (as: :a with href:, or as: :div) carrying data-checked. hover: true follows the pointer and keyboard focus and clears on leave; otherwise a click sets it. duration: (fast, normal, slow or milliseconds) times the slide and fade, animate: false turns motion off. Each change dispatches community--motion-primitives-animated-background:change with { value }."
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_animated_background_controller.js. motion_primitives_animated_background(default_value: \"home\", class: \"flex gap-1\", background_class: \"rounded-lg bg-muted\") { |row| row.with_item(id: \"home\", class: \"px-2 py-0.5 data-[checked=true]:text-foreground\") { \"Home\" } }. class: lays the items out (it sits on the poetry_layout_group that slides the background); background_class: paints the background; each item is a button (as: :a with href:, or as: :div) carrying data-checked. hover: true follows the pointer and keyboard focus and clears on leave; otherwise a click sets it. duration: (fast, normal, slow or milliseconds) times the slide and fade; spring: { stiffness:, damping:, mass: } slides on a spring instead, as the original's transition does. animate: false turns motion off. Each change dispatches community--motion-primitives-animated-background:change with { value }."
 }

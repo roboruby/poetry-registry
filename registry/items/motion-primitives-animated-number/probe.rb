@@ -44,3 +44,33 @@ expect("0.3 s in it has passed 12,480, at about 14,032") { at.call(0.3)&.between
 expect("at its furthest it reaches about 14,515") { furthest.to_f.between?(14_400, 14_530) }
 expect("1 s in it is back near the number, at about 12,507") { at.call(1)&.between?(12_470, 12_530) }
 expect("3 s in it rests on 12,480") { at.call(3) == 12_480 && readings.last&.last == 12_480 }
+
+# A new value from the server, by a real Turbo morph: the stream carries the
+# number already written, and the digits still spring from the one that was
+# showing, never flashing the new one first, pass it on this spring and rest.
+js(<<~JS)
+  (() => {
+    const root = Array.from(document.querySelectorAll('[data-slot="motion-primitives-animated-number"]')).find((r) => r.textContent.includes("12,480"));
+    root.id = "morphed-number";
+    const next = root.cloneNode(true);
+    next.querySelector('[data-slot="number-ticker"]').setAttribute("data-poetry--motion--number-ticker-value-value", "20000");
+    const texts = document.createTreeWalker(next, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) texts.currentNode.data = texts.currentNode.data.replace("12,480", "20,000");
+    window.morphReadings = [];
+    const until = performance.now() + 3300;
+    const read = () => {
+      window.morphReadings.push(Number(document.querySelector('#morphed-number #{digits}').textContent.replace(/[^\\d.]/g, "")));
+      if (performance.now() < until) requestAnimationFrame(read);
+    };
+    window.Turbo.renderStreamMessage(`<turbo-stream action="replace" method="morph" target="morphed-number"><template>${next.outerHTML}</template></turbo-stream>`);
+    requestAnimationFrame(read);
+    return true;
+  })()
+JS
+wait 3.6
+changes = js("window.morphReadings")
+note("the digits after a morph to 20,000", changes.each_slice(12).map(&:first))
+expect("a morphed value starts from the number shown, not from 0 or from the new one") { changes.first(3).all? { _1.between?(12_400, 14_000) } }
+expect("springs past the new one") { changes.max.between?(20_500, 22_000) }
+expect("and rests on it") { changes.last == 20_000 }
+expect("a screen reader is given the new number") { text("#morphed-number .sr-only") == "20,000" }

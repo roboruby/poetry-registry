@@ -3,13 +3,15 @@
   "type": "registry:component",
   "title": "Text Loop",
   "description": "A line of text that swaps through a list of phrases in place, each sliding up and fading as the next arrives.",
-  "registryDependencies": [],
+  "registryDependencies": [
+    "icon"
+  ],
   "dependencies": [
     "poetry-motion"
   ],
   "meta": {
     "community": true,
-    "version": "3b60d9a3f913",
+    "version": "5e8e10add52e",
     "javascript": "stimulus",
     "source": {
       "registry": "@motion-primitives",
@@ -26,9 +28,9 @@
     "screenshot": {
       "path": "screenshots/motion-primitives-text-loop.webp",
       "width": 1344,
-      "height": 432
+      "height": 552
     },
-    "demo": "<div class=\"w-full min-w-0 flex flex-col gap-8\">\n  <p class=\"text-lg\">\n    Build something <%= motion_primitives_text_loop(items: [\"fast\", \"simple\", \"yours\"], class: \"font-semibold\") %> today.\n  </p>\n  <div class=\"flex flex-col gap-1\">\n    <p class=\"text-sm text-muted-foreground\">Slower, longer phrases</p>\n    <p class=\"text-2xl font-semibold\">\n      <%= motion_primitives_text_loop(items: [\"Design the page\", \"Ship the page\", \"Measure the page\"], interval: 4) %>\n    </p>\n  </div>\n  <%# The original's custom variants demo: each word tips up out of a blur on\n      a heavy spring, and the last tips away above it. %>\n  <p class=\"inline-flex text-sm whitespace-pre-wrap\">Beautiful templates for <%= motion_primitives_text_loop(\n      items: [\"Founders\", \"Developers\", \"Designers\", \"Design Engineers\"], class: \"overflow-y-clip\",\n      transition: { type: \"spring\", stiffness: 900, damping: 80, mass: 10 },\n      variants: { initial: { y: 20, rotate_x: 90, opacity: 0, filter: \"blur(4px)\" },\n                  animate: { y: 0, rotate_x: 0, opacity: 1, filter: \"blur(0px)\" },\n                  exit: { y: -20, rotate_x: -90, opacity: 0, filter: \"blur(4px)\" } }) %></p>\n</div>",
+    "demo": "<div class=\"w-full min-w-0 flex flex-col gap-8\">\n  <p class=\"text-lg\">\n    Build something <%= motion_primitives_text_loop(items: [\"fast\", \"simple\", \"yours\"], class: \"font-semibold\") %> today.\n  </p>\n  <div class=\"flex flex-col gap-1\">\n    <p class=\"text-sm text-muted-foreground\">Slower, longer phrases</p>\n    <p class=\"text-2xl font-semibold\">\n      <%= motion_primitives_text_loop(items: [\"Design the page\", \"Ship the page\", \"Measure the page\"], interval: 4) %>\n    </p>\n  </div>\n  <%# with_item takes markup: a phrase with its icon. %>\n  <p class=\"text-lg\">\n    Made to be\n    <%= motion_primitives_text_loop(class: \"font-semibold\") do |loop| %>\n      <% { \"quick\" => :zap, \"light\" => :feather, \"yours\" => :heart }.each do |word, icon| %>\n        <% loop.with_item(class: \"inline-flex items-center gap-1.5\") do %><%= poetry_icon(name: icon, class: \"size-4\") %><%= word %><% end %>\n      <% end %>\n    <% end %>\n  </p>\n  <%# The original's custom variants demo: each word tips up out of a blur on\n      a heavy spring, and the last tips away above it. %>\n  <p class=\"inline-flex text-sm whitespace-pre-wrap\">Beautiful templates for <%= motion_primitives_text_loop(\n      items: [\"Founders\", \"Developers\", \"Designers\", \"Design Engineers\"], class: \"overflow-y-clip\",\n      transition: { type: \"spring\", stiffness: 900, damping: 80, mass: 10 },\n      variants: { initial: { y: 20, rotate_x: 90, opacity: 0, filter: \"blur(4px)\" },\n                  animate: { y: 0, rotate_x: 0, opacity: 1, filter: \"blur(0px)\" },\n                  exit: { y: -20, rotate_x: -90, opacity: 0, filter: \"blur(4px)\" } }) %></p>\n</div>",
     "component": {
       "helper": "motion_primitives_text_loop",
       "options": [
@@ -41,8 +43,8 @@
         {
           "name": "items",
           "type": "list",
-          "required": true,
-          "description": "The phrases, the first one first (at least two)."
+          "default": [],
+          "description": "The phrases, the first one first (at least two); or give each its markup with with_item."
         },
         {
           "name": "mode",
@@ -73,10 +75,26 @@
         }
       ],
       "styles": [],
-      "slots": [],
+      "slots": [
+        {
+          "name": "phrases",
+          "many": true,
+          "description": "The items as markup, in place of items:: with_item (label: what a screen reader hears; other options go on the item).",
+          "types": [
+            "item"
+          ],
+          "setter_args": {
+            "item": 0
+          },
+          "yieldless": [
+            "item"
+          ]
+        }
+      ],
       "agent_rules": [
         "The first item is what renders and what a screen reader hears; order the items so the page reads right with only it.",
         "It loops forever, so use it as decoration, never for content a reader must catch.",
+        "with_item takes markup in place of items:. It is drawn aria-hidden, so no links or buttons in it; label: is what a screen reader hears when the first one's text does not say it.",
         "variants: { initial:, animate:, exit: } (opacity, x, y, scale, rotate, rotateX, rotateY, filter) and transition: (duration and ease, or type: \"spring\" with stiffness and damping) take the original's motion values; listen for community--motion-primitives-text-loop:change (detail index) where the original took onIndexChange."
       ]
     }
@@ -103,5 +121,5 @@
       "target": "app/javascript/controllers/community/motion_primitives_text_loop_controller.js"
     }
   ],
-  "docs": "motion_primitives_text_loop(items: [\"Fast\", \"Simple\", \"Yours\"], interval: 2) renders the first item and turns through the others every interval seconds, forever. It composes poetry_word_rotate (poetry-motion): the items are server-rendered, the first is what a screen reader hears, hover and focus pause it, and reduced motion leaves the first item showing. Pass class: to style the line. variants: and transition: take the original's own: variants: { initial: { y: 20, rotateX: 90, opacity: 0, filter: \"blur(4px)\" }, animate: { y: 0, rotateX: 0, opacity: 1, filter: \"blur(0px)\" }, exit: { y: -20, rotateX: -90, opacity: 0, filter: \"blur(4px)\" } }, transition: { type: \"spring\", stiffness: 900, damping: 80, mass: 10 } (looks in opacity, x, y, scale, rotate, rotateX, rotateY and filter; a tween's duration and ease, or a spring run as a linear() easing over its settling time), the original's rise and fade on 0.3 s when only one is given. mode: :wait brings the next phrase in once the last has left (:pop_layout and :sync overlap them, the phrases sharing one cell). trigger: false keeps the first phrase still, and a Turbo morph that flips it starts or stops the loop. Each turn dispatches community--motion-primitives-text-loop:change with { index }, the original's onIndexChange, from a Stimulus controller at app/javascript/controllers/community/motion_primitives_text_loop_controller.js that poetry:add adds to config/controllers_manifest.json."
+  "docs": "motion_primitives_text_loop(items: [\"Fast\", \"Simple\", \"Yours\"], interval: 2) renders the first item and turns through the others every interval seconds, forever. It composes poetry_word_rotate (poetry-motion): the items are server-rendered, the first is what a screen reader hears, hover and focus pause it, and reduced motion leaves the first item showing. An item with markup of its own is a with_item block in place of items:. Pass class: to style the line. variants: and transition: take the original's own: variants: { initial: { y: 20, rotateX: 90, opacity: 0, filter: \"blur(4px)\" }, animate: { y: 0, rotateX: 0, opacity: 1, filter: \"blur(0px)\" }, exit: { y: -20, rotateX: -90, opacity: 0, filter: \"blur(4px)\" } }, transition: { type: \"spring\", stiffness: 900, damping: 80, mass: 10 } (looks in opacity, x, y, scale, rotate, rotateX, rotateY and filter; a tween's duration and ease, or a spring run as a linear() easing over its settling time), the original's rise and fade on 0.3 s when only one is given. mode: :wait brings the next phrase in once the last has left (:pop_layout and :sync overlap them, the phrases sharing one cell). trigger: false keeps the first phrase still, and a Turbo morph that flips it starts or stops the loop. Each turn dispatches community--motion-primitives-text-loop:change with { index }, the original's onIndexChange, from a Stimulus controller at app/javascript/controllers/community/motion_primitives_text_loop_controller.js that poetry:add adds to config/controllers_manifest.json."
 }

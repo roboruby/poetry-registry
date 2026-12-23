@@ -9,7 +9,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "b2e7f1825453",
+    "version": "625ff29ad087",
     "javascript": "stimulus",
     "source": {
       "registry": "@motion-primitives",
@@ -28,7 +28,7 @@
       "width": 1344,
       "height": 772
     },
-    "demo": "<% lamp = \"https://motion-primitives.com/eb-27-lamp-edouard-wilfrid-buquet.jpg\" %>\n<% alt = \"A desk lamp designed by Edouard Wilfrid Buquet in 1925. It has a double-arm design and is made from nickel-plated brass, aluminium and varnished wood.\" %>\n<div class=\"flex w-full min-w-0 items-center justify-center py-10\">\n  <%# The X sits over the photo: dark beside its token keeps it the light foreground in both schemes, as the original's text-zinc-50. %>\n  <%= motion_primitives_morphing_dialog(label: \"EB27, by Edouard Wilfrid Buquet\", close_button_class: \"dark text-foreground\") do |dialog| %>\n    <% dialog.with_trigger do %>\n      <%= tag.img(src: lamp, alt: alt, class: \"h-48 w-full object-cover\", **dialog.shared(:image)) %>\n      <span class=\"flex grow flex-row items-end justify-between px-3 py-2\">\n        <span>\n          <%= tag.span(\"EB27\", class: \"block\", **dialog.shared(:title)) %>\n          <%= tag.span(\"Edouard Wilfrid Buquet\", class: \"block text-muted-foreground\", **dialog.shared(:subtitle)) %>\n        </span>\n        <span class=\"relative ml-1 flex size-6 shrink-0 items-center justify-center rounded-lg border text-muted-foreground\" aria-hidden=\"true\">\n          <%= poetry_icon(name: :plus, class: \"size-3\") %>\n        </span>\n      </span>\n    <% end %>\n    <%= tag.img(src: lamp, alt: alt, class: \"h-full w-full\", **dialog.shared(:image)) %>\n    <div class=\"p-6\">\n      <%= tag.div(\"EB27\", class: \"text-2xl\", **dialog.shared(:title)) %>\n      <%= tag.div(\"Edouard Wilfrid Buquet\", class: \"text-muted-foreground\", **dialog.shared(:subtitle)) %>\n      <%= tag.div(**dialog.shared(:description)) do %>\n        <p class=\"mt-2 text-muted-foreground\">Little is known about the life of Édouard-Wilfrid Buquet. He was born in France in 1866, but the time and place of his death is unfortunately a mystery.</p>\n        <p class=\"text-muted-foreground\">Research conducted in the 1970s revealed that he'd designed the “EB 27” double-arm desk lamp in 1925, handcrafted from nickel-plated brass, aluminium and varnished wood.</p>\n      <% end %>\n    </div>\n  <% end %>\n</div>",
+    "demo": "<% lamp = \"https://motion-primitives.com/eb-27-lamp-edouard-wilfrid-buquet.jpg\" %>\n<% alt = \"A desk lamp designed by Edouard Wilfrid Buquet in 1925. It has a double-arm design and is made from nickel-plated brass, aluminium and varnished wood.\" %>\n<div class=\"flex w-full min-w-0 items-center justify-center py-10\">\n  <%# The X sits over the photo: dark beside its token keeps it the light foreground in both schemes, as the original's text-zinc-50. %>\n  <%# The original demo's spring, bounce 0.05 over 0.25 s, as stiffness and damping. %>\n  <%= motion_primitives_morphing_dialog(label: \"EB27, by Edouard Wilfrid Buquet\", close_button_class: \"dark text-foreground\",\n        spring: { stiffness: 1140, damping: 64 }) do |dialog| %>\n    <% dialog.with_trigger do %>\n      <%= tag.img(src: lamp, alt: alt, class: \"h-48 w-full object-cover\", **dialog.shared(:image)) %>\n      <span class=\"flex grow flex-row items-end justify-between px-3 py-2\">\n        <span>\n          <%= tag.span(\"EB27\", class: \"block\", **dialog.shared(:title)) %>\n          <%= tag.span(\"Edouard Wilfrid Buquet\", class: \"block text-muted-foreground\", **dialog.shared(:subtitle)) %>\n        </span>\n        <span class=\"relative ml-1 flex size-6 shrink-0 items-center justify-center rounded-lg border text-muted-foreground\" aria-hidden=\"true\">\n          <%= poetry_icon(name: :plus, class: \"size-3\") %>\n        </span>\n      </span>\n    <% end %>\n    <%= tag.img(src: lamp, alt: alt, class: \"h-full w-full\", **dialog.shared(:image)) %>\n    <div class=\"p-6\">\n      <%= tag.div(\"EB27\", class: \"text-2xl\", **dialog.shared(:title)) %>\n      <%= tag.div(\"Edouard Wilfrid Buquet\", class: \"text-muted-foreground\", **dialog.shared(:subtitle)) %>\n      <%= tag.div(**dialog.shared(:description)) do %>\n        <p class=\"mt-2 text-muted-foreground\">Little is known about the life of Édouard-Wilfrid Buquet. He was born in France in 1866, but the time and place of his death is unfortunately a mystery.</p>\n        <p class=\"text-muted-foreground\">Research conducted in the 1970s revealed that he'd designed the “EB 27” double-arm desk lamp in 1925, handcrafted from nickel-plated brass, aluminium and varnished wood.</p>\n      <% end %>\n    </div>\n  <% end %>\n</div>",
     "component": {
       "helper": "motion_primitives_morphing_dialog",
       "options": [
@@ -46,7 +46,7 @@
           "name": "duration",
           "type": "float",
           "default": 0.25,
-          "description": "Seconds the morph takes, each way."
+          "description": "Seconds the morph takes, each way; with spring:, the backdrop's fade."
         },
         {
           "name": "label",
@@ -59,6 +59,17 @@
           "type": "boolean",
           "default": true,
           "description": "Renders the X in the panel's top right corner."
+        },
+        {
+          "name": "spring",
+          "type": null,
+          "variants": [
+            "gentle",
+            "snappy",
+            "bouncy"
+          ],
+          "default": null,
+          "description": "The spring: a token (gentle, snappy, bouncy), or its own numbers as { stiffness:, damping:, mass: } (stiffness and mass above 0, damping 0 or more, mass 1 when left out)."
         }
       ],
       "styles": [],
@@ -104,5 +115,5 @@
       "target": "app/javascript/controllers/community/motion_primitives_morphing_dialog_controller.js"
     }
   ],
-  "docs": "Pass label: (the dialog's accessible name), a trigger and the panel as the block: motion_primitives_morphing_dialog(label: \"EB27\") do |dialog| dialog.with_trigger { ... } ... end. with_trigger is the card, a <button> (class: merges onto its frame); the block is the panel (content_class: styles it). Mark the pieces that travel with **dialog.shared(:image), shared(:title) and shared(:subtitle) on both sides: the same name in the card and the panel morphs one into the other. shared(:description) marks panel text that fades and rises in as it opens and sinks, shrinks and fades as it closes, while the backdrop fades out. Escape, a press outside the panel and the corner X (show_close_button:, close_button_class:) close it; duration: sets the morph's seconds. Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_morphing_dialog_controller.js that runs the morph as a view transition through poetry-motion; poetry:add adds it to config/controllers_manifest.json, and a running server restarts. Reduced motion and browsers without view transitions open and close at once."
+  "docs": "Pass label: (the dialog's accessible name), a trigger and the panel as the block: motion_primitives_morphing_dialog(label: \"EB27\") do |dialog| dialog.with_trigger { ... } ... end. with_trigger is the card, a <button> (class: merges onto its frame); the block is the panel (content_class: styles it). Mark the pieces that travel with **dialog.shared(:image), shared(:title) and shared(:subtitle) on both sides: the same name in the card and the panel morphs one into the other. shared(:description) marks panel text that fades and rises in as it opens and sinks, shrinks and fades as it closes, while the backdrop fades out. Escape, a press outside the panel and the corner X (show_close_button:, close_button_class:) close it; duration: sets the morph's seconds, and spring: { stiffness:, damping:, mass: } runs it on a spring instead, as the original's transition does. Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_morphing_dialog_controller.js that runs the morph as a view transition through poetry-motion; poetry:add adds it to config/controllers_manifest.json, and a running server restarts. Reduced motion and browsers without view transitions open and close at once."
 }

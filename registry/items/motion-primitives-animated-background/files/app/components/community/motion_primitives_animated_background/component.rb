@@ -6,7 +6,8 @@ module Community
     # active item: the item clicked or, with hover: true, the item under the
     # pointer or keyboard focus. The server renders default_value: active
     # with the background in place; the slide is Poetry's layout group
-    # (poetry-motion), and the fade in and out is a CSS keyframe. Each item
+    # (poetry-motion), timed by duration: or on spring:, and the fade in and
+    # out is a CSS keyframe. Each item
     # carries data-checked="true" or "false", so its own classes can restyle
     # the active one (data-[checked=true]:text-foreground).
     #
@@ -78,7 +79,7 @@ module Community
       option :hover, :boolean, default: false, doc: "Follows the pointer and keyboard focus instead of clicks."
       option :background_class, :string, doc: "Classes for the moving background (rounded-lg bg-muted)."
 
-      motion_options duration: :normal
+      motion_options duration: :normal, spring: nil
 
       part "motion-primitives-animated-background",
            "The controller's element, display: contents inside a poetry_layout_group that wears class:"
@@ -97,7 +98,7 @@ module Community
       end
 
       def call
-        render(Poetry::Motion::LayoutGroup::Component.new(animate:, duration:, class: @html_attributes[:class])) do
+        render(Poetry::Motion::LayoutGroup::Component.new(animate:, duration:, spring:, class: @html_attributes[:class])) do
           element_tag(:div, **root_attributes(root_markup).merge("class" => css)) do
             safe_join(entries.map { |entry| item_tag(entry) })
           end

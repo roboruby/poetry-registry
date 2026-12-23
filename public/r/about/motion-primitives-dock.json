@@ -11,8 +11,8 @@
   ],
   "meta": {
     "community": true,
-    "version": "241d637e686b",
-    "javascript": "none",
+    "version": "50cdbb4481ce",
+    "javascript": "stimulus",
     "source": {
       "registry": "@motion-primitives",
       "item": "dock",
@@ -28,9 +28,9 @@
     "screenshot": {
       "path": "screenshots/motion-primitives-dock.webp",
       "width": 1344,
-      "height": 320
+      "height": 352
     },
-    "demo": "<%# Motion-Primitives' dock demo: Home, Products, Components, Activity,\n    Change Log, Email and Theme. The panel is wider than a phone, so it\n    scrolls sideways; the space above it is room for the swell. %>\n<div class=\"w-full min-w-0\">\n  <%= motion_primitives_dock do |dock| %>\n    <% { \"Home\" => :house, \"Products\" => :package, \"Components\" => :component, \"Activity\" => :activity,\n         \"Change Log\" => :\"scroll-text\", \"Email\" => :mail, \"Theme\" => :\"sun-moon\" }.each do |name, icon| %>\n      <% dock.with_item(label: name) { poetry_icon(name: icon) } %>\n    <% end %>\n  <% end %>\n</div>",
+    "demo": "<%# Motion-Primitives' dock demo: Home, Products, Components, Activity,\n    Change Log, Email and Theme. The panel is wider than a phone, so it\n    scrolls sideways; the box is as tall as the dock grows, and holds it at\n    its bottom. %>\n<div class=\"flex h-32 w-full min-w-0 items-end justify-center\">\n  <%= motion_primitives_dock do |dock| %>\n    <% { \"Home\" => :house, \"Products\" => :package, \"Components\" => :component, \"Activity\" => :activity,\n         \"Change Log\" => :\"scroll-text\", \"Email\" => :mail, \"Theme\" => :\"sun-moon\" }.each do |name, icon| %>\n      <% dock.with_item(label: name) { poetry_icon(name: icon) } %>\n    <% end %>\n  <% end %>\n</div>",
     "component": {
       "helper": "motion_primitives_dock",
       "options": [
@@ -38,7 +38,7 @@
           "name": "animate",
           "type": "boolean",
           "default": true,
-          "description": "Turns the swell off; the dock renders the same at rest."
+          "description": "Turns the motion off; the effect renders its finished state either way."
         },
         {
           "name": "distance",
@@ -55,19 +55,29 @@
         {
           "name": "magnification",
           "type": "float",
-          "default": 1.5,
-          "description": "The scale of the item right under the pointer."
+          "default": 2.0,
+          "description": "How many times its width the item right under the pointer grows to."
+        },
+        {
+          "name": "panel_height",
+          "type": "integer",
+          "default": 64,
+          "description": "The panel's height in pixels, and the dock's at rest."
         },
         {
           "name": "spring",
-          "type": "symbol",
+          "type": null,
           "variants": [
             "gentle",
             "snappy",
             "bouncy"
           ],
-          "default": "snappy",
-          "description": "The spring the items follow: gentle, snappy or bouncy."
+          "default": {
+            "stiffness": 150,
+            "damping": 12,
+            "mass": 0.1
+          },
+          "description": "The spring: a token (gentle, snappy, bouncy), or its own numbers as { stiffness:, damping:, mass: } (stiffness and mass above 0, damping 0 or more, mass 1 when left out)."
         }
       ],
       "styles": [],
@@ -89,7 +99,7 @@
       ],
       "agent_rules": [
         "Each with_item is one control: label: is its accessible name and the text shown above it; href: makes it a link, without one it is a button. The block is its icon, a poetry_icon.",
-        "Leave room above the dock for the swell and the label; the dock keeps 3rem of its own."
+        "The dock grows upward while it is in use: place it at the bottom of a box with room above it, or give its box a height (h-32), so what is around it does not move."
       ]
     }
   },
@@ -109,7 +119,11 @@
     {
       "path": "app/components/community/motion_primitives_dock/style.rb",
       "target": "app/components/community/motion_primitives_dock/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_dock_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_dock_controller.js"
     }
   ],
-  "docs": "Call with_item once per control: label: is its accessible name and the text that rises above it on hover or keyboard focus, href: makes it a link (without one it is a button), and the block is its icon, a poetry_icon. magnification: (default 1.5), distance: (150px) and spring: set the swell, which is Poetry's dock motion; animate: false keeps the dock at rest. The dock keeps 3rem above the panel for the swell and the labels, and scrolls sideways when it is wider than its space."
+  "docs": "Call with_item once per control: label: is its accessible name and the text that rises above it on hover or keyboard focus, href: makes it a link (without one it is a button), and the block is its icon, a poetry_icon. Items grow in width and height toward the pointer and push their neighbours aside: magnification: (default 2, 40px to 80px), distance: (150px) and spring: ({ stiffness: 150, damping: 12, mass: 0.1 }, the original's) set it; data-dock-magnification on an item sets its own. animate: false keeps the items at rest. panel_height: (64) is the panel's height and the dock's at rest; in use the dock springs to 128px, or more for larger items, so give the box it sits in a height (h-32) or place it at the bottom of one. It scrolls sideways when it is wider than its space. Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_dock_controller.js."
 }

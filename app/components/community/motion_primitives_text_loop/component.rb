@@ -19,6 +19,11 @@ module Community
     # swaps one child in and out with a presence animation; this composes
     # poetry-motion's word rotate, which slides the items with CSS.
     #
+    # @example Items with markup of their own
+    #   <%= motion_primitives_text_loop do |loop| %>
+    #     <% loop.with_item { safe_join([poetry_icon(name: :zap), "Fast"]) } %>
+    #     <% loop.with_item { safe_join([poetry_icon(name: :feather), "Simple"]) } %>
+    #   <% end %>
     # @example
     #   <%= motion_primitives_text_loop(items: ["Fast", "Simple"], class: "font-medium") %>
     class Component < Poetry::Core::Component
@@ -38,10 +43,25 @@ module Community
       AGENT_RULES = [
         "The first item is what renders and what a screen reader hears; order the items so the page reads right with only it.",
         "It loops forever, so use it as decoration, never for content a reader must catch.",
+        "with_item takes markup in place of items:. It is drawn aria-hidden, so no links or buttons in it; label: is " \
+        "what a screen reader hears when the first one's text does not say it.",
         "variants: { initial:, animate:, exit: } (opacity, x, y, scale, rotate, rotateX, rotateY, filter) and transition: " \
         "(duration and ease, or type: \"spring\" with stiffness and damping) take the original's motion values; " \
         "listen for community--motion-primitives-text-loop:change (detail index) where the original took onIndexChange."
       ].freeze
+
+      renders_many :phrases,
+                   doc: "The items as markup, in place of items:: with_item (label: what a screen reader hears; other " \
+                        "options go on the item).",
+                   types: {
+                     item: {
+                       renders: lambda { |**options, &block|
+                         entries << { options: options, content: capture(&block) }
+                         nil
+                       },
+                       as: :item
+                     }
+                   }
 
       use_stimulus do
         on :root do
@@ -51,7 +71,7 @@ module Community
         end
       end
 
-      option :items, :list, required: true, doc: "The phrases, the first one first (at least two)."
+      option :items, :list, default: [], doc: "The phrases, the first one first (at least two); or give each its markup with with_item."
       option :interval, :float, default: 2, doc: "Seconds each phrase shows."
       option :variants, ActiveModel::Type::Value.new,
              doc: "The original's variants, { initial:, animate:, exit: }, each a look in opacity, x, y, scale, rotate, " \
@@ -77,8 +97,13 @@ module Community
                                                 "filter, and the animate- and exit- looks" }
 
       def rotating_items
-        render Poetry::Motion::WordRotate::Component.new(words: items, interval: (interval * 1000).round, rounds: 0,
-                                                         animate: trigger)
+        rotate = Poetry::Motion::WordRotate::Component.new(words: items, interval: (interval * 1000).round, rounds: 0,
+                                                           animate: trigger)
+        return render(rotate) unless phrases?
+
+        render(rotate) do |words|
+          entries.each { |entry| words.with_word(**entry[:options]) { entry[:content] } }
+        end
       end
 
       def root_attributes
@@ -89,6 +114,11 @@ module Community
       end
 
       private
+
+      # What with_item gave, in order.
+      def entries
+        @entries ||= []
+      end
 
       # The looks and the transition as the custom properties the stylesheet reads.
       def motion_style

@@ -33,7 +33,9 @@ export default class extends Controller {
   static targets = ["trigger", "content", "panel"]
   static values = {
     // Milliseconds the morph takes, each way.
-    duration: { type: Number, default: 250 }
+    duration: { type: Number, default: 250 },
+    // The spring the morph follows in place of the duration, "stiffness damping mass" or a token.
+    spring: String
   }
 
   #open = false
@@ -44,7 +46,7 @@ export default class extends Controller {
 
   connect() {
     this.#scrollLock = useScrollLock(this)
-    this.#layout = useLayout(this, { duration: this.durationValue })
+    this.#layout = useLayout(this, { duration: this.durationValue, spring: this.springValue || undefined })
     useListen(this, this.element, "turbo:morph-element", () => this.#reapply())
     useListen(this, document, "turbo:morph", () => this.#reapply())
     useBeforeCache(this, () => this.#rest())

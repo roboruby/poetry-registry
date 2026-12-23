@@ -1,7 +1,11 @@
 <%# motion-primitives's animated-background demos: tabs whose background
     follows a click, the same tabs following hover, and a grid of cards
     whose background follows the pointer. The original's zinc greys are the
-    theme's muted tokens here. %>
+    theme's muted tokens here. The springs are the original's, a bounce of
+    0.2 over 0.3 s for the tabs and 0.6 s for the cards, as stiffness and
+    damping. %>
+<% quick = { stiffness: 899, damping: 48 } %>
+<% easy = { stiffness: 225, damping: 24 } %>
 <% tabs = %w[Home About Services Contact] %>
 <% tab = "px-2 py-0.5 text-muted-foreground transition-colors duration-300 hover:text-foreground data-[checked=true]:text-foreground" %>
 <% cards = [
@@ -13,21 +17,21 @@
   ["Swipe to Delete", "Delete items with swipe gestures."]
 ] %>
 <div class="flex w-full min-w-0 flex-col items-center gap-10 py-6">
-  <%= motion_primitives_animated_background(default_value: "Home", class: "flex flex-row gap-1",
+  <%= motion_primitives_animated_background(default_value: "Home", spring: quick, class: "flex flex-row gap-1",
         background_class: "rounded-lg bg-muted") do |row| %>
     <% tabs.each do |name| %>
       <% row.with_item(id: name, class: tab) { name } %>
     <% end %>
   <% end %>
 
-  <%= motion_primitives_animated_background(hover: true, class: "flex flex-row gap-1",
+  <%= motion_primitives_animated_background(hover: true, spring: quick, class: "flex flex-row gap-1",
         background_class: "rounded-lg bg-muted") do |row| %>
     <% tabs.each do |name| %>
       <% row.with_item(id: name, class: tab) { name } %>
     <% end %>
   <% end %>
 
-  <%= motion_primitives_animated_background(hover: true, class: "grid w-full max-w-2xl grid-cols-2 p-2 md:grid-cols-3",
+  <%= motion_primitives_animated_background(hover: true, spring: easy, class: "grid w-full max-w-2xl grid-cols-2 p-2 md:grid-cols-3",
         background_class: "rounded-lg bg-muted") do |grid| %>
     <% cards.each_with_index do |(title, description), index| %>
       <% grid.with_item(id: "card-#{index + 1}", as: :div, tabindex: 0, class: "outline-none") do %>

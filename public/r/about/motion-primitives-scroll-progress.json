@@ -9,7 +9,7 @@
   ],
   "meta": {
     "community": true,
-    "version": "93dccf93a3ea",
+    "version": "7fbe168f6221",
     "javascript": "none",
     "source": {
       "registry": "@motion-primitives",
@@ -23,9 +23,9 @@
     "screenshot": {
       "path": "screenshots/motion-primitives-scroll-progress.webp",
       "width": 1344,
-      "height": 3256
+      "height": 3732
     },
-    "demo": "<div class=\"w-full min-w-0 space-y-3\">\n  <%= motion_primitives_scroll_progress %>\n  <p class=\"text-sm text-muted-foreground\">The bar is fixed to the top of this page and grows as you scroll.</p>\n  <% 30.times do %>\n    <p class=\"text-sm\">Scroll progress is a thin bar that follows the reader down a long page. It stays out of the way until the page moves, then grows from the left edge in step with the scroll position.</p>\n  <% end %>\n</div>",
+    "demo": "<%# Motion-Primitives' scroll progress: a bar over the page, and one over a\n    box that scrolls, on the quicker spring of the original's third demo. %>\n<div class=\"w-full min-w-0 space-y-3\">\n  <%= motion_primitives_scroll_progress %>\n  <div class=\"relative overflow-hidden rounded-lg border\">\n    <%= motion_primitives_scroll_progress(container: \"scroll-progress-box\", position: :inline, class: \"absolute inset-x-0 top-0 z-10\",\n          color: \"var(--primary)\", spring: { stiffness: 280, damping: 18, mass: 0.3 }) %>\n    <div id=\"scroll-progress-box\" tabindex=\"0\" role=\"region\" aria-label=\"A box that scrolls\" class=\"h-56 space-y-3 overflow-y-auto p-4\">\n      <% 12.times do %>\n        <p class=\"text-sm\">This bar follows the box, not the page: it trails each scroll on a spring and settles where the reader stopped.</p>\n      <% end %>\n    </div>\n  </div>\n  <p class=\"text-sm text-muted-foreground\">The other bar is fixed to the top of this page and grows as you scroll.</p>\n  <% 30.times do %>\n    <p class=\"text-sm\">Scroll progress is a thin bar that follows the reader down a long page. It stays out of the way until the page moves, then grows from the left edge in step with the scroll position.</p>\n  <% end %>\n</div>",
     "component": {
       "helper": "motion_primitives_scroll_progress",
       "options": [
@@ -34,6 +34,11 @@
           "type": "string",
           "default": "var(--foreground)",
           "description": "The bar's colour, any CSS colour."
+        },
+        {
+          "name": "container",
+          "type": "string",
+          "description": "The id of the element that scrolls, the original's containerRef; the page when blank."
         },
         {
           "name": "position",
@@ -45,6 +50,15 @@
           ],
           "default": "top",
           "description": "top or bottom pins the bar to the viewport edge; inline leaves it in place."
+        },
+        {
+          "name": "spring",
+          "type": null,
+          "default": {
+            "stiffness": 200,
+            "damping": 50
+          },
+          "description": "The spring the bar trails the scroll on: { stiffness:, damping:, mass: } or a poetry-motion spring token; nil follows the scroll exactly."
         },
         {
           "name": "target",
@@ -73,5 +87,5 @@
       "target": "app/components/community/motion_primitives_scroll_progress/style.rb"
     }
   ],
-  "docs": "Place it once in the layout or at the top of a long page. Pass target: with an element id to follow that element's scroll instead of the page, position: bottom to pin it to the bottom edge, and color: (any CSS colour) to change the bar. It composes poetry_scroll_progress, so it needs poetry-motion."
+  "docs": "Place it once in the layout or at the top of a long page. For an element that scrolls inside the page pass its id as container: and place the bar beside it with position: :inline; target: follows one element passing through the page. The bar trails the scroll on the original's spring (stiffness 200, damping 50); spring: sets another, nil follows exactly. position: bottom pins it to the bottom edge, and color: (any CSS colour) changes the bar. It composes poetry_scroll_progress, so it needs poetry-motion."
 }

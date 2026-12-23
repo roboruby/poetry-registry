@@ -8,32 +8,39 @@ docs: >-
   Call with_item once per control: label: is its accessible name and the text
   that rises above it on hover or keyboard focus, href: makes it a link
   (without one it is a button), and the block is its icon, a poetry_icon.
-  magnification: (default 1.5), distance: (150px) and spring: set the swell,
-  which is Poetry's dock motion; animate: false keeps the dock at rest. The
-  dock keeps 3rem above the panel for the swell and the labels, and scrolls
-  sideways when it is wider than its space.
+  Items grow in width and height toward the pointer and push their neighbours
+  aside: magnification: (default 2, 40px to 80px), distance: (150px) and spring:
+  ({ stiffness: 150, damping: 12, mass: 0.1 }, the original's) set it;
+  data-dock-magnification on an item sets its own. animate: false keeps the
+  items at rest. panel_height: (64) is the panel's height and the dock's at
+  rest; in use the dock springs to 128px, or more for larger items, so give
+  the box it sits in a height (h-32) or place it at the bottom of one. It
+  scrolls sideways when it is wider than its space. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/motion_primitives_dock_controller.js.
 css: |
   /* Adapted from Motion-Primitives' dock (MIT, Copyright (c) 2024 ibelick),
-     https://github.com/ibelick/motion-primitives. The label lives inside
-     its item, which Poetry's dock scales by --dock-scale, so it divides
-     its own scale, gap and travel by the same value: the text keeps its
-     size and its 12px gap above the swollen item. It rises 10px and fades
-     in over 200ms, as the original's AnimatePresence did. */
+     https://github.com/ibelick/motion-primitives. The dock is as tall as
+     its panel, and takes the controller's sprung height while it is in
+     use. An item's label sits 12px above it, rises 10px and fades in over
+     200ms, as the original's AnimatePresence did. */
+  [data-slot="motion-primitives-dock"] {
+    height: var(--motion-primitives-dock-height, var(--motion-primitives-dock-panel, 64px));
+  }
+  [data-slot="motion-primitives-dock"] > [data-slot="dock"]:not([data-swelling]) {
+    height: var(--motion-primitives-dock-panel, 64px);
+  }
   [data-slot="motion-primitives-dock-label"] {
     position: absolute;
     bottom: 100%;
-    left: 0;
-    right: 0;
-    margin-inline: auto;
-    margin-bottom: calc(12px / var(--dock-scale, 1));
-    scale: calc(1 / var(--dock-scale, 1));
-    transform-origin: bottom center;
-    translate: 0 calc(10px / var(--dock-scale, 1));
+    left: 50%;
+    margin-bottom: 12px;
+    translate: -50% 10px;
     opacity: 0;
     transition: opacity 200ms ease, translate 200ms ease;
   }
   [data-slot="motion-primitives-dock-item"]:is(:hover, :focus-visible) > [data-slot="motion-primitives-dock-label"] {
-    translate: 0 0;
+    translate: -50% 0;
     opacity: 1;
   }
   @media (prefers-reduced-motion: reduce) {

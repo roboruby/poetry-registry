@@ -32,6 +32,8 @@ module Community
     #     <%= tag.div(**dialog.shared(:description)) do %>...<% end %>
     #   <% end %>
     class Component < Poetry::Core::Component
+      include Poetry::Motion::Options
+
       helper :motion_primitives_morphing_dialog
 
       CONTROLLER = :"community--motion-primitives-morphing-dialog"
@@ -59,6 +61,7 @@ module Community
           controller CONTROLLER do
             register
             value :duration, from: :duration_ms
+            value :spring, from: :spring_value, if: -> { spring.present? }
           end
         end
         on :trigger do
@@ -84,7 +87,8 @@ module Community
       end
 
       option :label, :string, required: true, doc: "The dialog's accessible name, announced when it opens."
-      option :duration, :float, default: 0.25, doc: "Seconds the morph takes, each way."
+      motion_options spring: nil, animate: false
+      option :duration, :float, default: 0.25, doc: "Seconds the morph takes, each way; with spring:, the backdrop's fade."
       option :content_class, :string, doc: "Classes merged onto the panel (a bordered card 500 px wide from sm by default)."
       option :show_close_button, :boolean, default: true, doc: "Renders the X in the panel's top right corner."
       option :close_button_class, :string, doc: "Classes merged onto the close button (for a light X over an image, say)."
@@ -114,6 +118,7 @@ module Community
         raise ArgumentError, "MotionPrimitivesMorphingDialog requires with_trigger (the card that opens it)" unless trigger?
 
         ensure_content!
+        ensure_motion_options!
       end
 
       def root_attributes = super({ "data-closed" => "" })

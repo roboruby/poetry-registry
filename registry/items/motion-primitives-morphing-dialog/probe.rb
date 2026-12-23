@@ -67,3 +67,34 @@ expect("then the dialog is closed") { !js(%(document.querySelector('[data-slot="
 expect("its panel rests unhidden for the next open") { !js(%(document.querySelector('[data-slot="motion-primitives-morphing-dialog-panel"]').hidden)) }
 expect("and focus is back on the card") { active.start_with?("button motion-primitives-morphing-dialog-trigger") }
 js(%(delete document.documentElement.dataset.motion))
+
+# The morph runs on the demo's spring (1140 and 64), which the browser is
+# given as a linear() easing, not on a timed ease.
+js(%(document.documentElement.dataset.motion = "full"))
+js(<<~JS)
+  (() => {
+    window.morphs = {};
+    const until = performance.now() + 700;
+    const watch = () => {
+      for (const animation of document.getAnimations()) {
+        const pseudo = animation.effect?.pseudoElement || "";
+        if (pseudo.startsWith("::view-transition-group")) {
+          const { easing, duration } = animation.effect.getTiming();
+          const frames = animation.effect.getKeyframes().map((frame) => frame.easing);
+          window.morphs[pseudo] = [easing.slice(0, 12), Math.round(duration), frames[0]?.slice(0, 12)];
+        }
+      }
+      if (performance.now() < until) requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+    return true;
+  })()
+JS
+click trigger
+wait 0.8
+morphs = js("window.morphs")
+note("the morph's easing and length, piece by piece", morphs)
+expect("the card's morph runs on a spring") { morphs.values.any? { |easing, _, frame| [ easing, frame ].any? { _1.to_s.start_with?("linear(") } } }
+press "Escape"
+wait 1
+js(%(delete document.documentElement.dataset.motion))
