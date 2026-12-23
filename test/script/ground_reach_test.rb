@@ -6,9 +6,12 @@
 #
 #   ruby test/script/ground_reach_test.rb
 require "minitest/autorun"
+require_relative "made_host"
 require_relative "../../script/ground_reach"
 
 class GroundReachTest < Minitest::Test
+  include MadeHost
+
   SAFELIST = GroundReach::SAFELIST
   THEME = "app/assets/tailwind/poetry/theme.css"
 
@@ -134,6 +137,32 @@ class GroundReachTest < Minitest::Test
     reasons, told = needs(skills.merge(SAFELIST => ""), after.merge(SAFELIST => "size-9\n"))
     assert_equal 4, reasons.size
     assert_equal [ "safelist.txt: 1 class gained or lost", "2 other files: 3 classes gained or lost", "8 files: read by no page" ], told
+  end
+
+  def test_a_class_the_ground_gains_reaches_the_pages_whose_files_do_not_hold_it_as_the_build_reads_them
+    reasons, = needs({ SAFELIST => "" }, { SAFELIST => "gap-12\n" })
+    items = {
+      "in-a-template" => { "demo.html.erb" => "<p>Plain.</p>\n",
+                           "files/app/components/community/spaced/component.html.erb" => %(<div class="flex gap-12"></div>\n) },
+      "in-its-demo" => "<div class='gap-12'></div>\n",
+      "above" => { "demo.html.erb" => "<p>Plain.</p>\n", "item.yml" => { "registryDependencies" => %w[in-a-template] } },
+      "in-its-stylesheet" => { "demo.html.erb" => "<p>Plain.</p>\n",
+                               "files/app/assets/tailwind/poetry/community/in-its-stylesheet.css" => ".in-its-stylesheet { @apply gap-12; }\n" },
+      "under-a-variant" => %(<div class="md:gap-12 [&>*]:gap-12"></div>\n),
+      "made-as-it-runs" => %(<div class="gap-<%= 12 %>"></div>\n),
+      "in-a-ruby-comment" => { "demo.html.erb" => "<p>Plain.</p>\n",
+                               "files/app/components/community/noted/component.rb" => "# Its rows stand gap-12 apart.\nclass Noted; end\n" }
+    }
+    Dir.mktmpdir do |dir|
+      host(dir, items: items)
+      standing(dir) do
+        # Each page names the class, through a script it runs: whether it is reached is its files' to say.
+        reached = items.keys.select { reasons.values.first.(GroundReach::Index.new(Set["gap-12"], Set.new, GroundReach.built_from(_1))) }
+        assert_equal %w[in-its-stylesheet made-as-it-runs under-a-variant], reached.sort,
+                     "a stylesheet is not read for words, and a word under a variant or made as the page is drawn is not the word. " \
+                     "A word in a Ruby comment counts as held, though the build leaves the comment out: public/r holds it (built_from)"
+      end
+    end
   end
 
   def test_an_items_page_holds_the_words_of_its_own_files_and_of_the_items_it_builds_on

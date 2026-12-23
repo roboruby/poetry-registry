@@ -659,7 +659,12 @@ module GroundReach
   # and its demo, and those of the items it builds on or shows. They are
   # part of what the item was proven against (Catalog.renders), so they
   # are as they were then. Only a word that stands between spaces or
-  # quotes counts: one the build is sure to read as written.
+  # quotes counts: one the build is sure to read as written. A word in a
+  # Ruby file's comment counts too, though the build leaves a Ruby
+  # comment out: the host's built copy of each item (public/r), which the
+  # build reads as it reads any file, holds the item's files whole, their
+  # comments with them, so the rule is made from there. That stands while
+  # public/r is built and the build is not told to pass it by.
   def built_from(name)
     below = Set.new
     queue = [ name ]
