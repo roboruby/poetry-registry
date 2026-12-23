@@ -7,30 +7,33 @@
 # - a component's own files reach that component;
 # - its entry in a gem's component registry, and its line in the gem's
 #   descriptions, reach that component;
-# - a file beside the components (app/components/poetry/ui/menus.rb) or
-#   in a gem's library (lib/poetry/charts/geometry/line.rb) reaches the
-#   components that name it (Menus, Geometry), and what names those in
-#   the same gem's library; poetry-core's library, and the base its
+# - a file beside the components (app/components/poetry/ui/menus.rb), a
+#   class beside the helpers (app/helpers/poetry/ui/form_builder.rb) or a
+#   file in a gem's library (lib/poetry/charts/geometry/line.rb) reaches
+#   what names it (Menus, FormBuilder, Geometry), by the name its path
+#   gives it or, where it does not define that, by the constants it does
+#   define (version.rb, VERSION); poetry-core's library, and the base its
 #   components share, reach everything;
-# - a script reaches the controllers that import it, the components that
-#   attach those controllers, and the items whose own scripts import it
-#   or whose own files attach them;
+# - a script reaches the scripts that import it, by the specifiers the
+#   gems' importmaps pin it under, and a controller among them reaches
+#   what attaches it; a script no file is found to load reaches
+#   everything;
 # - a controller a tree's index gains or loses (the lines that import
 #   it, pass it on and name it) and an entry of a controllers manifest,
 #   its prose aside, reach what attaches that controller, as its script
-#   does;
-# - a component reaches the components that render it, by helper or class;
+#   does: the Ruby and the templates that name it by a Symbol or write
+#   its identifier, and the scripts that write its identifier, which put
+#   it on an element as they run, with what loads those scripts;
+# - a component reaches what renders it, by helper or class;
 # - a view helper of a gem's components (components_helper.rb, read
-#   method by method) reaches the helpers, the components, the library
-#   files and the items that call it;
-# - a translation (config/locales, read key by key) reaches the
-#   components, the library files and the items that name its group
-#   (poetry.dialog);
+#   definition by definition) reaches what calls it;
+# - a translation (config/locales, read key by key) reaches what names
+#   its group (poetry.dialog);
 # - a stylesheet a gem serves (app/assets) reaches the pages that load
 #   it. Where every item has a saved page (tmp/demos) and none loads it,
-#   that is no page: a demo is drawn with the host's copies, which
-#   poetry:install writes and which are read on their own
-#   (script/ground_reach.rb);
+#   that is what names the file and no page besides: a demo is drawn
+#   with the host's copies, which poetry:install writes and which are
+#   read on their own (script/ground_reach.rb);
 # - what a page stands on whole (the engine, the gem's entry file, the
 #   rest of a helpers file or of a controllers' index, a file of a kind
 #   not read here) reaches every item;
@@ -54,17 +57,29 @@
 #   is --install's question, which installing answers the same way for
 #   every item, so a few installed from nothing answer it for all;
 # - a file its gem does not ship (its gemspec leaves it out: an eval, a
-#   fidelity ledger) reaches none, when it stands in a folder the gem
-#   ships nothing of and a host loads nothing from for its place alone:
-#   no host that installs the gem has it, and nothing a host has can
-#   count on it;
+#   fidelity ledger) reaches what names its folder and nothing besides,
+#   when it stands in a folder the gem ships nothing of and a host loads
+#   nothing from for its place alone: no host that installs the gem has
+#   it;
 # - tests, docs, the tasks a gem keeps for its own work (rakelib) and gems
 #   the pilot host does not load reach none.
 #
-# An item is reached when its files, its demo or its probe use a reached
-# component, by helper or by class, or name what changed; the items that
-# build on it or show it come with it. A name is matched as a word, so the
-# reading errs toward proving more.
+# Who uses what changed is looked for in every place a page can be drawn
+# from, and each place answers for what it is. A component's files reach
+# that component, a library file the name it is used by, a helper the
+# helper, through any chain. A file that stands under every page (what
+# poetry-core holds, an engine, a view, a helpers file outside its
+# helpers) reaches every item, and so does a file of the pilot host's
+# own (its layout, its views, its scripts, its config), which is around
+# every demo. A gem's entry file is read short of what it hands the
+# registries it makes, while nothing a page is drawn from makes one: it
+# names there what a registry describes, and draws none of it. An item's
+# own files (the host's copies, its demo, its probe, a page it shares)
+# reach that item, and the items that build on it or show it come with
+# it. A place that is not read is not a place where nothing is used: a
+# rule that sets a change aside looks through all of them first, and
+# where the scripts cannot tell who uses a thing, it reaches every item.
+# A name is matched as a word, so the reading errs toward proving more.
 require_relative "catalog"
 
 module PoetryReach
@@ -99,7 +114,8 @@ module PoetryReach
   }.freeze
   # A gem's rake tasks. Rake loads every one of them to run any, and a
   # server loads none: a change to one reaches the rake runs of a proof,
-  # which are poetry:check's, and no page.
+  # which are poetry:check's, and no page, while nothing a page is drawn
+  # from names Rake (tasks_apart?).
   TASKS = %r{\Alib/tasks/.+\.rake\z}
   # Where a host loads a gem's files from for their place alone: what is
   # under app and lib, and the config Rails reads from an engine.
@@ -109,6 +125,9 @@ module PoetryReach
   # helper.
   MADE = /\bpoetry_#\{/
   SENDS = /\b(?:public_send|send|__send__|method|try|instance_eval|class_eval|eval)\b/
+  # A call on a view by a name the code holds and did not write there
+  # (helpers.public_send(name)): it may be any helper's too.
+  HANDED = /(?:\bhelpers|\bview_context|@template|\btemplate|@view|\bview)\.(?:public_send|__send__|send|method|try)\s*\(?\s*[^"':\s(]/
   # The helpers whose declared contracts become the registry's helpers
   # section, and the constants that hold them: read when the registry is
   # made, never when a page is drawn.
@@ -128,19 +147,69 @@ module PoetryReach
   LOCALES = %r{\Aconfig/locales/[^/]+\.ya?ml\z}
   # What a gem serves as an asset, by the path a page asks for it by.
   ASSETS = %r{\Aapp/assets/[^/]+/(.+)\z}
-  # Where script/export_demos saves the demos' pages and what they load,
-  # each file under the name the host gives it, its digest in it.
-  SAVED = File.join(Catalog::ROOT, "tmp/demos")
+  # A file as script/export_demos saves it under tmp/demos: under the name
+  # the host gives it, its digest in it.
   DIGESTED = /-[0-9a-f]{8}\.[a-z0-9]+\z/
   # The lines by which a tree's index loads a controller: the one that
-  # imports it, the one that passes it on, and the one that names it.
+  # imports it, the one that passes it on, and the one that names it, in a
+  # list or as it is registered.
   REGISTERS = [
-    %r{\Aimport\s+\w+\s+from\s*["']@poetry/([a-z_-]+)/(\w+)_controller["'];?\z},
-    %r{\Aexport\s*\{\s*default\s+as\s+\w+\s*\}\s*from\s*["']@poetry/([a-z_-]+)/(\w+)_controller["'];?\z},
-    /\A["'](poetry--[a-z0-9-]+)["']\s*:\s*\w+,?\z/
+    %r{\Aimport\s+(?<word>\w+)\s+from\s*["']@poetry/(?<tree>[a-z_-]+)/(?<name>\w+)_controller["'];?\z},
+    %r{\Aexport\s*\{\s*default\s+as\s+(?<word>\w+)\s*\}\s*from\s*["']@poetry/(?<tree>[a-z_-]+)/(?<name>\w+)_controller["'];?\z},
+    /\A["'](?<id>poetry--[a-z0-9-]+)["']\s*:\s*(?<word>\w+),?\z/,
+    /\A\w+\.register\(\s*["'](?<id>poetry--[a-z0-9-]+)["']\s*,\s*(?<word>\w+)\s*\);?\z/
   ].freeze
+  # The kinds of file that run no Ruby and hold what they name as data:
+  # scripts, styles, lists and pictures. A file of any other kind under a
+  # gem's app, lib or config may call a helper or name a translation,
+  # whatever it is, and is read.
+  INERT = %r{\.(?:m?js|map|css|ya?ml|json|txt|md|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf)\z|/\.keep\z}
+  # The kinds of file with no text to read, among the pilot host's own and
+  # the items'.
+  OPAQUE = %r{\.(?:map|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp[34]|webm|wasm|glb|pdf|zip|gz|enc|key|sqlite3)\z|/\.keep\z}
+  # A translation's key made as the page is drawn (poetry.#{name}.close,
+  # "poetry." + name), a scope that begins at poetry, and the whole tree
+  # asked for at once: each may name any group.
+  KEYED = /\bpoetry\.(?:#\{|["'])|\bscope:\s*\[?\s*[:"']poetry(?![\w.])|\bt(?:ranslate)?\s*\(?\s*[:"']poetry["']?\s*[,)]/
+  # A controller's identifier made where it is used, as the code runs
+  # (poetry--#{name}, "poetry--core--" + name): it may be any controller's.
+  # A prefix kept in a constant and joined elsewhere is not followed.
+  COMPOSED = /poetry--[a-z0-9-]*(?:#\{|\$\{)|["'`]poetry--(?:[a-z0-9]+-{1,2})*["'`]\s*\+/
+  # A script's specifier made as the code runs (@poetry/motion/${name}):
+  # it may be any script's.
+  SPECIFIED = %r{@poetry/[\w/.-]*(?:\$\{|#\{)}
+  # The methods of Poetry's that take a controller by a Symbol of its name
+  # and resolve it against the manifests (controller :dock,
+  # stimulus_action(:menu, :open), event(:calendar, :change)), as words:
+  # a file that holds none of them hands no such name to Poetry itself.
+  NAMING = /\b(?:controller|stimulus_attributes|stimulus_action|stimulus_event|event|event_name|resolve_stimulus_identifier)\b/
+  # A gem's importmap: it pins scripts and loads none (pins reads it).
+  PINS = "config/importmap.rb"
+  # What asks a gem for the registry it makes (Poetry::Ui.registry,
+  # registry_items, recipe_items, other_registries), the icons' registry
+  # aside, which is another thing; and the one file of the gems that does
+  # so where a server runs: the controller that serves llms.txt, on a
+  # route of its own.
+  REGISTRY = /(?<!Icons)\.registry\b|\b(?:registry_items|recipe_items|other_registries)\b/
+  SERVES_TEXT = %w[poetry-ui app/controllers/poetry/ui/llms_controller.rb].freeze
+
+  # What is reached as a change is followed: the components, the names in
+  # the gems' libraries ([gem, name]), the words a helpers file defines
+  # (its helpers and constants), the groups of translations, the
+  # controllers by identifier, the scripts that changed, those that name
+  # a reached controller and all that are reached with what imports them,
+  # the controllers' classes an index gained or lost ([index, words]),
+  # what else is looked for ([pattern, why]) and the files that reach
+  # every item.
+  Reach = Struct.new(:components, :names, :words, :groups, :controllers, :changed, :named, :scripts, :exports, :extra, :shared,
+                     keyword_init: true) do
+    def size = [ components, names, words, controllers, named, scripts, shared ].sum(&:size)
+  end
 
   def git(*arguments) = Open3.capture2("git", "-C", Catalog::POETRY_ROOT, *arguments, err: File::NULL)
+
+  # Forgets what was read, for a run that changes the checkouts as it goes.
+  def forget = instance_variables.each { remove_instance_variable(_1) }
 
   # For each Poetry an item of the record was proven on that is not the
   # one the pilot host runs now: the items of +record+ it reaches, and
@@ -199,7 +268,9 @@ module PoetryReach
   # What changed in Poetry's checkout since the commit +stamp+ names,
   # work not committed included: the components reached, the scripts
   # reached, the names an item may use directly, the files that reach
-  # every item, and the files only poetry:check reads.
+  # every item, and the files only poetry:check reads. A file that moved
+  # is read at both ends: the path it left changed as much as the one it
+  # took, which may be one no host has.
   def change_since(stamp)
     (@changes ||= {})[stamp] ||= begin
       base = stamp.split("+").first
@@ -208,7 +279,7 @@ module PoetryReach
           quiet: [], installing: [], unshipped: [], unloaded: [], direct: [] }
       else
         new = git("ls-files", "--others", "--exclude-standard").first.lines.map(&:strip)
-        classify((git("diff", "--name-only", base).first.lines.map(&:strip) + new).uniq, base, new: new)
+        classify((git("diff", "--name-only", "--no-renames", base).first.lines.map(&:strip) + new).uniq, base, new: new)
       end
     end
   end
@@ -220,8 +291,10 @@ module PoetryReach
     names = []
     scripts = []
     controllers = Set.new
+    exports = []
     helpers = []
     groups = []
+    extra = []
     shared = []
     checked = []
     quiet = []
@@ -237,8 +310,9 @@ module PoetryReach
       gem, rest = match.captures
       next unless loaded.include?(gem) && !rest.match?(QUIET)
 
-      if !new.include?(file) && unshipped?(gem, rest)
+      if !new.include?(file) && (folder = unshipped(gem, rest))
         unshipped << file
+        extra << [ %r{["'/]#{Regexp.escape(File.basename(folder))}(?=["'/])}, "names #{folder}, which #{gem} does not ship" ]
         next
       end
       if TEXT[gem]&.match?(rest) || (rest.end_with?(".rb") && comments_only?(file, base)) ||
@@ -246,7 +320,7 @@ module PoetryReach
         quiet << file
         next
       end
-      if CHECKED[gem]&.match?(rest) || rest.match?(TASKS)
+      if CHECKED[gem]&.match?(rest) || (rest.match?(TASKS) && tasks_apart?)
         checked << file
         next
       end
@@ -256,7 +330,7 @@ module PoetryReach
       end
       case rest
       when HELPERS
-        changed, contracts = helper_changes(file, base, [ gem, rest ] == CONTRACTS ? CONTRACT_CONSTANTS : [])
+        changed, contracts = helper_changes(file, base, [ gem, rest ] == CONTRACTS && contracts_apart? ? CONTRACT_CONSTANTS : [])
         if changed
           helpers.concat(changed)
           checked << file if contracts
@@ -265,14 +339,14 @@ module PoetryReach
         end
       when "config/component_registry.yml"
         entries, checks = registry_changes(gem, base)
-        if entries
+        if entries && (!checks || sections_apart?)
           components.merge(entries)
           checked << file if checks
         else
           shared << file
         end
       when DESCRIPTIONS
-        entries = description_changes(file, base)
+        entries = description_changes(file, base) if descriptions_apart?
         entries ? components.merge(entries) : shared << file
       when MANIFEST
         entries = manifest_changes(file, base)
@@ -280,15 +354,29 @@ module PoetryReach
       when LOCALES
         changed = translation_changes(file, base)
         changed ? groups.concat(changed) : shared << file
-      when ASSETS then (unloaded?($1) ? unloaded : shared) << file
+      when ASSETS
+        if unloaded?($1)
+          unloaded << file
+          extra << [ /(?<![\w.-])#{Regexp.escape(File.basename(rest))}(?![\w-])/, "names #{File.basename(rest)}, which no saved page loads" ]
+        else
+          shared << file
+        end
       when %r{\Aapp/javascript/.+\.js\z}
-        gained = registrations(file, base) if File.basename(rest) == "index.js"
-        gained ? controllers.merge(gained) : scripts << File.join(Catalog::POETRY_ROOT, file)
+        gained, words = registrations(file, base) if File.basename(rest) == "index.js"
+        if gained
+          controllers.merge(gained)
+          exports << [ File.join(Catalog::POETRY_ROOT, file), words ] if words.any?
+        else
+          scripts << File.join(Catalog::POETRY_ROOT, file)
+        end
       else
         kind, what = place(gem, rest)
         case kind
         when :component then components << what
-        when :name then names << what
+        when :name
+          # As it was and as it is: a name it defined and no longer does is one its users still ask for.
+          found = sides(file, base).compact.map { handles(gem, what.last, rest.end_with?(".rb") ? uncommented(_1) : _1) }
+          found.include?(nil) ? shared << file : names.concat(found.flatten.uniq.map { [ gem, _1 ] })
         else shared << file
         end
       end
@@ -300,45 +388,47 @@ module PoetryReach
     told << "#{controllers.size} controllers its indexes and manifests name (#{short(controllers.to_a.sort)})" if controllers.any?
     told << "#{helpers.uniq.size} helpers (#{short(helpers.uniq)})" if helpers.any?
     told << "the translations of #{short(groups.uniq.map { "poetry.#{_1}" })}" if groups.any?
-    helpers = helper_callers(helpers, shared)
-    called = helpers.map { /\b#{Regexp.escape(_1)}\b/ }
-    # A name made as the code runs (poetry_#{name}) may be any helper's:
-    # in Poetry's files where the file also calls by a name it holds, in
-    # an item's wherever it is made.
-    sent = called.any? ? [ ->(text) { text.match?(MADE) && text.match?(SENDS) } ] : []
-    made = called.any? ? [ MADE ] : []
-    users(called + sent, components, names, shared, "calls a helper that changed") { |_, rest| rest.match?(HELPERS) }
-    keyed = groups.uniq.map { /\bpoetry\.#{Regexp.escape(_1)}\b/ }
-    # A key made as the page is drawn (poetry.#{name}.close) names any group.
-    keyed << /\bpoetry\.#\{/ if keyed.any?
-    users(keyed, components, names, shared, "names a translation that changed")
-    reached_scripts, script_shared = reach_scripts(scripts)
-    shared.concat(script_shared)
-    controllers.merge(reached_scripts.filter_map { identifier(_1) })
-    attach = attaching(controllers)
-    components.merge(attached(controllers))
-    users(attach, components, names, shared, "attaches a controller that changed")
-    reach_names(names, components)
-    { components: compose(components), scripts: reached_scripts, names: names.uniq, shared: shared.uniq, told: told, checked: checked,
-      quiet: quiet, installing: installing, unshipped: unshipped, unloaded: unloaded, direct: called + made + keyed + attach }
+    reach = Reach.new(components: components, names: names.uniq, words: helpers.to_set, groups: groups.uniq, controllers: controllers,
+                      changed: scripts, named: Set.new, scripts: Set.new, exports: exports, extra: extra.uniq, shared: shared)
+    spread(reach) if shared.empty?
+    { components: reach.components, scripts: reach.scripts, names: reach.names, shared: reach.shared.uniq, told: told, checked: checked,
+      quiet: quiet, installing: installing, unshipped: unshipped, unloaded: unloaded, direct: needles(reach).map(&:first) }
   end
 
   # Where a file of a gem stands when a page is drawn: in a component,
   # under a name the components use it by, or under every page.
   # poetry-core's are under every page: each component stands on its
-  # library and on the base and the behaviors its components share.
+  # library and on the base and the behaviors its components share. A
+  # class kept beside the helpers (app/helpers/poetry/ui/form_builder.rb)
+  # stands under its name, as a library file does: Rails puts into every
+  # view the modules of the files named *_helper.rb and no other, so
+  # nothing runs it but what names it.
   def place(gem, rest)
     return [ :shared ] if gem == "poetry-core"
 
     case rest
     when %r{\Aapp/components/poetry/[a-z_]+/([a-z0-9_]+)/} then [ :component, "#{gem}/#{$1.tr("_", "-")}" ]
     when %r{\Aapp/components/poetry/[a-z_]+/([a-z0-9_]+)\.rb\z} then [ :name, [ gem, camel($1) ] ]
+    when %r{\Aapp/helpers/poetry/[a-z_]+/([a-z0-9_]+)(?:/.+)?\.rb\z} then $1.end_with?("_helper") ? [ :shared ] : [ :name, [ gem, camel($1) ] ]
     when %r{\Alib/.+\.rb\z}
       if rest.match?(BOOT) then [ :shared ]
       else [ :name, [ gem, camel(rest.sub(%r{\Alib/poetry/[a-z_]+/}, "").split("/").first.delete_suffix(".rb")) ] ]
       end
     else [ :shared ]
     end
+  end
+
+  # The names a file that stands under a name is used by. The name its
+  # path gives it, where it defines that (attachment_lifecycle.rb,
+  # AttachmentLifecycle); where it does not, every constant it does
+  # define besides, its gem's own namespace aside (version.rb, VERSION;
+  # cli.rb, CLI). nil when it defines none: nothing says what uses it.
+  def handles(gem, name, text)
+    return [ name ] if text.match?(/\b(?:module|class)\s+(?:[A-Z]\w*::)*#{name}\b|\b#{name}\s*=(?![=>~])/)
+
+    found = text.scan(/^\s*(?:module|class)\s+(?:[A-Z]\w*::)*([A-Z]\w*)|^\s*([A-Z][A-Z0-9_]*)\s*=(?![=>~])/).flatten.compact.uniq
+    found -= namespace(gem).split("::")
+    [ name, *found ] if found.any?
   end
 
   # What a gem ships, as its gemspec lists it: the files a host that
@@ -350,22 +440,29 @@ module PoetryReach
     end
   end
 
-  # Whether a gem leaves a file out of what it ships, where no host can
-  # count on it: the gem ships nothing of the folder it stands in (the
-  # nearest that is still there, for a file that is gone), and the folder
-  # is none a host loads from for its place alone (PLACED). The pilot
-  # host reads Poetry from its checkout and has such a file, so one in a
-  # folder the gem ships from, or one a host loads unasked, is read as
-  # any other file is. A file at the gem's root is too: the gemspec is
-  # one, and says what the gem loads and what it needs.
-  def unshipped?(gem, rest)
+  # The folder a file stands in that its gem ships nothing of, where no
+  # host can count on the file: the outermost such folder (eval, for
+  # eval/arms/list/poetry.html.erb), from the nearest that is still there
+  # for a file that is gone. nil when the gem ships from the folder, or
+  # the folder is one a host loads from for its place alone (PLACED). The
+  # pilot host reads Poetry from its checkout and has such a file, so one
+  # in a folder the gem ships from, or one a host loads unasked, is read
+  # as any other file is, and what names the folder (a path a file is
+  # read by) is reached. A file at the gem's root is read as any other
+  # too: the gemspec is one, and says what the gem loads and what it
+  # needs.
+  def unshipped(gem, rest)
     listed = shipped(gem)
-    return false if listed.nil? || listed.empty? || rest.match?(PLACED)
+    return if listed.nil? || listed.empty? || rest.match?(PLACED)
 
     root = File.join(Catalog::POETRY_ROOT, "gems", gem)
+    ships = ->(folder) { listed.any? { _1.start_with?("#{folder}/") } }
     folder = File.dirname(rest)
     folder = File.dirname(folder) until folder == "." || File.directory?(File.join(root, folder))
-    folder != "." && listed.none? { _1.start_with?("#{folder}/") }
+    return if folder == "." || ships.(folder)
+
+    folder = File.dirname(folder) until File.dirname(folder) == "." || ships.(File.dirname(folder))
+    folder
   end
 
   # Whether no page loads a file a gem serves as an asset, by the path a
@@ -373,12 +470,70 @@ module PoetryReach
   # under +saved+, and nothing the saved pages load is that file, under
   # its own name or with its digest in it. Where a saved page is
   # missing, there is no telling.
-  def unloaded?(asset, saved = SAVED, names = Catalog.names)
+  def unloaded?(asset, saved = File.join(Catalog::ROOT, "tmp/demos"), names = Catalog.names)
     return false unless names.all? { File.file?(File.join(saved, "items", _1, "index.html")) }
 
     kind = File.extname(asset)
     !File.file?(File.join(saved, "assets", asset)) &&
       Dir.glob("#{asset.delete_suffix(kind)}-*#{kind}", base: File.join(saved, "assets")).none? { _1.match?(DIGESTED) }
+  end
+
+  # Whether nothing a page can be drawn from names +pattern+: no file of
+  # the gems, those +apart+ takes aside, none of the pilot host's own,
+  # and no item's. What a rule that sets a change aside for having no
+  # reader must hold first.
+  def unnamed?(pattern, among = drawn, &apart)
+    among.none? { |gem, rest, text| !apart&.call(gem, rest) && text.match?(pattern) } &&
+      host.none? { |_, text| text.match?(pattern) } && items.none? { |_, text| text.match?(pattern) }
+  end
+
+  # Whether a gem's rake tasks are rake's alone: nothing a page is drawn
+  # from names Rake, which is how a task would be run from one.
+  def tasks_apart?
+    @tasks_apart = unnamed?(/\bRake\b|\bload_tasks\b/) if @tasks_apart.nil?
+    @tasks_apart
+  end
+
+  # Whether a registry's helpers section, the arguments it lists for each
+  # helper and its list of internals are the check's alone: nothing names
+  # one but what makes a registry and reads one whole (poetry-core, a
+  # gem's entry file) and the check itself.
+  def sections_apart?
+    if @sections_apart.nil?
+      named = /\bhelper_args\b|["'](?:helpers|helper_args|internals)["']/
+      @sections_apart = unnamed?(named) { |gem, rest| gem == "poetry-core" || rest.match?(BOOT) }
+    end
+    @sections_apart
+  end
+
+  # Whether the contracts poetry-ui's helpers declare are read only as a
+  # registry is made: nothing names the constants that hold them but the
+  # gems' entry files, which make the registries, and no page makes one.
+  # A helper that read its own contract as it drew would name them too.
+  def contracts_apart?
+    if @contracts_apart.nil?
+      @contracts_apart = registries_apart? && unnamed?(/\b(?:#{CONTRACT_CONSTANTS.join("|")})\b/) { |_, rest| rest.match?(BOOT) }
+    end
+    @contracts_apart
+  end
+
+  # Whether a gem's registry is made only apart from the pages: by the
+  # tasks, the check and the generators, which are read apart, and for
+  # llms.txt. Nothing else a page can be drawn from asks a gem for one
+  # (REGISTRY), the entry files that make them aside.
+  def registries_apart?
+    @registries_apart = unnamed?(REGISTRY, held) { |gem, rest| rest.match?(BOOT) || [ gem, rest ] == SERVES_TEXT } if @registries_apart.nil?
+    @registries_apart
+  end
+
+  # Whether a gem's descriptions are read line by line, each into its
+  # component's entry as a registry is made: nothing names the file but
+  # the gems' entry files, which do that, and no page makes a registry.
+  def descriptions_apart?
+    if @descriptions_apart.nil?
+      @descriptions_apart = registries_apart? && unnamed?(/\b(?:component|registry)_descriptions\b/) { |_, rest| rest.match?(BOOT) }
+    end
+    @descriptions_apart
   end
 
   # A file as it was at +base+ and as it is, or nil when it is new or gone.
@@ -409,11 +564,10 @@ module PoetryReach
   end
 
   # Whether poetry-ui's entry file changed only in the families it cuts
-  # the usage skill's files by, which no other file a page is drawn with
-  # may name.
+  # the usage skill's files by, which nothing else a page can be drawn
+  # from may name.
   def families_only?(file, base)
-    named = /\b(?:#{FAMILY_CONSTANTS.join("|")})\b/
-    only?(file, base, FAMILY_CONSTANTS) && drawn.none? { |gem, rest, text| [ gem, rest ] != FAMILIES && text.match?(named) }
+    only?(file, base, FAMILY_CONSTANTS) && unnamed?(/\b(?:#{FAMILY_CONSTANTS.join("|")})\b/) { |gem, rest| [ gem, rest ] == FAMILIES }
   end
 
   # Whether a controllers manifest changed in its entries' prose alone
@@ -430,9 +584,10 @@ module PoetryReach
 
   # A controllers manifest as it was and as it is: the controllers whose
   # entries differ, their prose aside, by identifier. An entry is read
-  # when a component that attaches its controller is built, and by no
-  # other. nil when the file is not a list of such entries, which is
-  # read as reaching everything.
+  # when a component that attaches its controller is built, and by what
+  # resolves a controller's name against every entry, which a file that
+  # names the controller by a Symbol asks for. nil when the file is not a
+  # list of such entries, which is read as reaching everything.
   def manifest_changes(file, base)
     old, now = sides(file, base)
     entries_changed(old || "{}", now || "{}")
@@ -449,11 +604,13 @@ module PoetryReach
   end
 
   # A tree's index as it was and as it is: the controllers it gained or
-  # lost, by identifier, when the lines that load a controller (REGISTERS)
-  # are all that changed. A controller loaded by the index is one a page
-  # runs only where an element names it, so one gained or lost reaches
-  # what attaches it. nil when another line changed, or the lines came
-  # in another order, which is read as reaching everything.
+  # lost, by identifier, and the names their classes go by in it, when
+  # the lines that load a controller (REGISTERS) are all that changed. A
+  # controller loaded by the index is one a page runs only where an
+  # element names it, so one gained or lost reaches what attaches it, and
+  # what takes its class from the index by name. nil when another line
+  # changed, or the lines came in another order, which is read as
+  # reaching everything.
   def registrations(file, base)
     old, now = both(file, base)
     old.nil? ? nil : registered(old, now)
@@ -465,13 +622,11 @@ module PoetryReach
     return unless before - changed == after - changed
 
     found = changed.map do |line|
-      if (match = REGISTERS.first(2).filter_map { line.match(_1) }.first)
-        "poetry--#{match[1] == "controllers" ? "core" : match[1].tr("_", "-")}--#{match[2].tr("_", "-")}"
-      else
-        line[REGISTERS.last, 1]
-      end
+      match = REGISTERS.filter_map { line.match(_1) }.first or break
+      id = match.names.include?("id") ? match[:id] : "poetry--#{match[:tree] == "controllers" ? "core" : match[:tree].tr("_", "-")}--#{match[:name].tr("_", "-")}"
+      [ id, match[:word] ]
     end
-    found.uniq unless found.include?(nil)
+    [ found.map(&:first).uniq, found.map(&:last).uniq ] if found
   end
 
   # A controller's identifier from its script's path; nil for a script
@@ -547,34 +702,6 @@ module PoetryReach
 
     changed = (before[:methods].keys | after[:methods].keys).reject { before[:methods][_1] == after[:methods][_1] }
     [ changed, before[:apart] != after[:apart] ] if changed.all? { _1.match?(HELPER) }
-  end
-
-  # The helpers +changed+ reaches among the helpers of the loaded gems:
-  # those, and each helper that calls one, through any chain. A method of
-  # another name that calls one, a call outside any method (the declared
-  # contracts, which name helpers and call none, aside), and a helpers
-  # file that does not parse are read as reaching everything (+shared+).
-  def helper_callers(changed, shared)
-    reached = changed.to_set
-    return reached if reached.empty?
-
-    calls = ->(tokens) { tokens.any? { |_, value| reached.include?(value) } }
-    files = drawn.select { |_, rest, _| rest.match?(HELPERS) }.map do |gem, rest, text|
-      [ "gems/#{gem}/#{rest}", text, methods_of(text, [ gem, rest ] == CONTRACTS ? CONTRACT_CONSTANTS : []) ]
-    end
-    loop do
-      size = reached.size
-      files.each { |_, _, read| read&.fetch(:methods)&.each { |name, tokens| reached << name if calls.(tokens) } }
-      break if reached.size == size
-    end
-    files.each do |file, text, read|
-      if read.nil? ? reached.any? { text.match?(/\b#{Regexp.escape(_1)}\b/) } : calls.(read[:rest])
-        shared << "#{file} (calls a helper that changed outside any helper)"
-      end
-    end
-    other = reached.reject { _1.match?(HELPER) }
-    shared << "#{other.first} (calls a helper that changed, and is none itself)" if other.any?
-    reached
   end
 
   # A Ruby source read: its tree, and its tokens with their comments,
@@ -659,41 +786,144 @@ module PoetryReach
     [ entries, checks.any? { old[_1] != new[_1] } ]
   end
 
-  # Every component of the loaded gems: its key and the text of its files.
+  # Every component of the loaded gems: its key, its gem and the text of
+  # its files, a Ruby file's comments left out.
   def sources
     @sources ||= loaded.flat_map do |gem|
       Dir[File.join(Catalog::POETRY_ROOT, "gems", gem, "app/components/poetry/*/*/")].map do |dir|
-        text = Dir[File.join(dir, "**/*")].select { File.file?(_1) }.sort.map { File.read(_1) }.join("\n")
+        files = Dir[File.join(dir, "**/*")].select { File.file?(_1) && !_1.match?(OPAQUE) }.sort
+        text = files.map { |file| file.end_with?(".rb") ? uncommented(File.read(file).scrub) : File.read(file).scrub }.join("\n")
         [ "#{gem}/#{File.basename(dir).tr("_", "-")}", gem, text ]
       end
     end
   end
 
-  # The library files of the loaded gems, by the name they are reached by.
-  def library
-    @library ||= loaded.flat_map do |gem|
+  # What the loaded gems hold that a page can be drawn from, piece by
+  # piece, each with its gem, its path, its text, where it stands (place)
+  # and what it is there (held), a gem's entry file short of what it
+  # hands the registries it makes, while no page makes one
+  # (registries_apart?, unregistered).
+  def drawn
+    @drawn ||= begin
+      apart = registries_apart?
+      held.map { |gem, rest, text, *where| [ gem, rest, apart && rest.match?(BOOT) ? unregistered(text) : text, *where ] }
+    end
+  end
+
+  # Every file under app, lib and config of the loaded gems of a kind
+  # that may run Ruby (INERT says which may not), short of what no page
+  # loads (the generators, the rake tasks, what only poetry:check reads,
+  # the text written for agents) and of the importmap, which pins and
+  # loads nothing. A Ruby file's comments are left out, a gem's helpers
+  # file is read definition by definition (pieces), and a file that
+  # stands under a name is there once for each name it is used by
+  # (handles).
+  def held
+    @held ||= loaded.flat_map do |gem|
       root = File.join(Catalog::POETRY_ROOT, "gems", gem)
-      Dir[File.join(root, "lib/poetry/*/**/*.rb")].map do |file|
-        [ gem, camel(file.delete_prefix("#{root}/").sub(%r{\Alib/poetry/[a-z_]+/}, "").split("/").first.delete_suffix(".rb")), File.read(file) ]
+      Dir.glob("{app,lib,config}/**/*", base: root).sort.flat_map do |rest|
+        next [] if rest.match?(INERT) || rest.match?(INSTALLING) || rest.match?(TASKS) || CHECKED[gem]&.match?(rest) || TEXT[gem]&.match?(rest) ||
+                   rest == PINS || !File.file?(File.join(root, rest))
+
+        text = File.read(File.join(root, rest)).scrub
+        next pieces(gem, rest, text) if rest.match?(HELPERS)
+
+        text = uncommented(text) if rest.end_with?(".rb")
+        kind, what = place(gem, rest)
+        next [ [ gem, rest, text, kind, what ].compact ] unless kind == :name
+
+        names = handles(gem, what.last, text)
+        names ? names.map { [ gem, rest, text, :name, [ gem, _1 ] ] } : [ [ gem, rest, text, :shared ] ]
       end
     end
   end
 
-  # The Ruby and the templates of the loaded gems a page can be drawn
-  # with, each by its gem and its path in it, with its text, a Ruby
-  # file's comments left out: what is in app and lib, short of what no
-  # page loads (the generators, what only poetry:check reads, the text
-  # written for agents).
-  def drawn
-    @drawn ||= loaded.flat_map do |gem|
-      root = File.join(Catalog::POETRY_ROOT, "gems", gem)
-      Dir.glob("{app,lib}/**/*.{rb,erb}", base: root).sort.filter_map do |rest|
-        next if rest.match?(INSTALLING) || CHECKED[gem]&.match?(rest) || TEXT[gem]&.match?(rest)
+  # A helpers file as its definitions, each with its own text: a method,
+  # a constant written outside the methods, a method given another name
+  # (alias), the helpers a loop makes from a list written out (looped),
+  # and what is left. A helper (poetry_*) and a constant are reached by
+  # their names, which is all that runs or reads them (:word). A method
+  # of another name stands under every page, since nothing says who runs
+  # it, and so does what is left, and the whole file when it does not
+  # parse. The constants that hold the declared contracts name helpers
+  # and call none: they are left out.
+  def pieces(gem, rest, source)
+    tree, = read(source)
+    return [ [ gem, rest, source, :shared ] ] if tree.nil?
 
-        text = File.read(File.join(root, rest))
-        [ gem, rest, rest.end_with?(".rb") ? uncommented(text) : text ]
+    text = uncommented(source).b
+    apart = [ gem, rest ] == CONTRACTS ? CONTRACT_CONSTANTS : []
+    parts = spans(tree) { _1.is_a?(Prism::DefNode) || _1.is_a?(Prism::ConstantWriteNode) || _1.is_a?(Prism::AliasMethodNode) || looped(_1) }
+    parts = parts.map { |node, _| [ node, extent(node) ] }
+    found = parts.flat_map do |node, span|
+      names = case node
+      when Prism::DefNode then [ node.name.to_s ]
+      when Prism::ConstantWriteNode then apart.include?(node.name) ? [] : [ node.name.to_s ]
+      when Prism::AliasMethodNode then [ node.new_name.respond_to?(:unescaped) ? node.new_name.unescaped : "" ]
+      else looped(node)
       end
+      slice = text[span].force_encoding(source.encoding)
+      names.map { [ gem, rest, slice, node.is_a?(Prism::ConstantWriteNode) || _1.match?(HELPER) ? :word : :shared, _1 ] }
     end
+    parts.each { |_, span| text[span] = " " * span.size }
+    found << [ gem, rest, text.force_encoding(source.encoding), :shared ]
+  end
+
+  # A gem's entry file with what it hands the registries it makes
+  # blanked (Registry.new(helpers: { "poetry_chart" => ... }, form_builder:
+  # Poetry::Ui::FormBuilder.registry_section), RecipeItems.new(recipes:
+  # Recipes.definitions)): the contracts it declares for its helpers and
+  # the sections it takes from its classes are read as a registry is
+  # made, and name what they describe without drawing it.
+  def unregistered(source)
+    require "prism"
+    result = Prism.parse(source)
+    return source if result.failure?
+
+    made = spans(result.value) do |node|
+      node.is_a?(Prism::CallNode) && node.name == :new && node.receiver.respond_to?(:name) &&
+        %i[Registry RegistryItems RecipeItems].include?(node.receiver.name)
+    end
+    bytes = source.b
+    made.filter_map { |call, _| call.arguments&.location }.each { bytes[_1.start_offset, _1.length] = " " * _1.length }
+    bytes.force_encoding(source.encoding)
+  end
+
+  # Where a node stands with all it holds: a text written below its line
+  # (a heredoc) ends after the node itself does.
+  def extent(node)
+    last = node.location.end_offset
+    queue = [ node ]
+    while (inner = queue.shift)
+      queue.concat(inner.compact_child_nodes)
+      closing = inner.closing_loc if inner.respond_to?(:closing_loc)
+      last = [ last, closing.end_offset ].max if closing
+    end
+    node.location.start_offset...last
+  end
+
+  # The helpers a loop makes, one for each name of a list written out
+  # ({ table_row: [ :tr ] }.each do |name, (tag)| define_method("poetry_#{name}") ...):
+  # their names. nil for any other node, and for a loop whose list or
+  # whose names are not written so.
+  def looped(node)
+    return unless node.is_a?(Prism::CallNode) && %i[each each_key each_pair].include?(node.name) && node.block.is_a?(Prism::BlockNode)
+
+    keys = case node.receiver
+    when Prism::HashNode then node.receiver.elements.map { _1.key if _1.is_a?(Prism::AssocNode) }
+    when Prism::ArrayNode then node.receiver.elements
+    end
+    first = node.block.parameters&.parameters&.requireds&.first
+    return unless keys&.any? && keys.all? { _1.is_a?(Prism::SymbolNode) } && first.is_a?(Prism::RequiredParameterNode)
+
+    made = spans(node.block) { _1.is_a?(Prism::CallNode) && _1.name == :define_method }.map { |call, _| call.arguments&.arguments&.first }
+    named = made.all? do |name|
+      head, tail = name.parts if name.is_a?(Prism::InterpolatedStringNode) && name.parts.size == 2
+      read = tail.statements&.body if tail.is_a?(Prism::EmbeddedStatementsNode)
+      head.is_a?(Prism::StringNode) && head.unescaped == "poetry_" && read&.size == 1 &&
+        read.first.is_a?(Prism::LocalVariableReadNode) && read.first.name == first.name
+    end
+    keys.map { "poetry_#{_1.unescaped}" } if made.any? && named
   end
 
   # A Ruby source with its comments blanked; the source itself when it
@@ -708,169 +938,377 @@ module PoetryReach
     bytes.force_encoding(source.encoding)
   end
 
-  # What uses one of +patterns+ among the files a page can be drawn with,
-  # those +skip+ takes aside: a component's file reaches that component,
-  # a library file the name it is used by, and any other (a helper, a
-  # view, what poetry-core holds) every item, for the reason +why+.
-  def users(patterns, components, names, shared, why, &skip)
-    return if patterns.empty?
+  # The pilot host's own files a page is drawn from, each with its text:
+  # what stands under app, config, lib and vendor, and its rackups, short
+  # of the items' files, the ground (script/ground_reach.rb) and what is
+  # made from the items. Its layout, its views, its scripts and its
+  # config are around every demo, so what one of them uses reaches every
+  # item. The scripts that prove (script, bin) and their tests are not
+  # among them: what they run of Poetry is the check and the generators,
+  # which are read apart above.
+  def host
+    @host ||= (Dir.glob("{app,config,lib,vendor}/**/*", base: Catalog::ROOT) + Dir.glob("*.ru", base: Catalog::ROOT)).sort.filter_map do |file|
+      next if file.match?(OPAQUE) || Catalog.owners.key?(file) || [ Catalog::SHEET, Catalog::GROUND, Catalog::DERIVED ].any? { file.match?(_1) } ||
+              !File.file?(File.join(Catalog::ROOT, file))
 
-    drawn.each do |gem, rest, text|
-      next if skip&.call(gem, rest) || patterns.none? { _1 === text }
+      text = File.read(File.join(Catalog::ROOT, file)).scrub
+      [ file, file.end_with?(".rb") ? uncommented(text) : text ]
+    end
+  end
 
-      kind, what = place(gem, rest)
-      case kind
-      when :component then components << what
-      when :name then names << what
-      else shared << "gems/#{gem}/#{rest} (#{why})"
-      end
+  # Every item's own text: the pilot host's copy of each of its files,
+  # and what stands in its folder to be drawn or run (its demo, its
+  # probe, a page it shares).
+  def items
+    @items ||= Catalog.names.to_h do |name|
+      files = Catalog.files(name).map { File.join(Catalog::ROOT, _1) } + Dir[File.join(Catalog::ITEMS, name, "*.{erb,rb}")].sort
+      [ name, files.reject { _1.match?(OPAQUE) }.select { File.file?(_1) }.map { File.read(_1).scrub }.join("\n") ]
     end
   end
 
   def namespace(gem) = "Poetry::#{camel(gem.delete_prefix("poetry-"))}"
 
-  # A name reaches the components that use it, in its own gem as a word
-  # and in another gem by its full name, and the library files of its own
-  # gem that use it, whose names are reached in turn. A library file of
-  # another gem that uses it is not followed: what crosses gems is
-  # tooling (a check reading an audit), and poetry-core, which every
-  # component stands on, reaches everything when it changes.
-  def reach_names(names, components)
-    queue = names.uniq
-    seen = Set.new
-    until queue.empty?
-      gem, name = queue.shift
-      next unless seen.add?([ gem, name ])
+  def alt(words) = words.map { Regexp.escape(_1) }.join("|")
 
-      full = /\b#{Regexp.escape("#{namespace(gem)}::#{name}")}\b/
-      word = /\b#{Regexp.escape(name)}\b/
-      used = ->(owner, text) { owner == gem ? text.match?(word) : text.match?(full) }
-      sources.each { |key, owner, text| components << key if used.(owner, text) }
-      library.each { |owner, area, text| queue << [ owner, area ] if owner == gem && area != name && text.match?(word) }
-      names << [ gem, name ]
+  # Whether a text holds what +pattern+ looks for; +gem+ is the gem the
+  # text stands in, nil for the pilot host's and an item's.
+  def hit?(pattern, text, gem) = pattern.is_a?(Regexp) ? text.match?(pattern) : pattern.(text, gem)
+
+  # The scripts of the loaded gems, each with its text.
+  def script_texts
+    @script_texts ||= loaded.flat_map { Dir[File.join(Catalog::POETRY_ROOT, "gems", _1, "app/javascript/**/*.js")] }.sort.to_h do |file|
+      [ file, File.read(file).scrub ]
     end
-    names.uniq!
   end
+
+  # The gems' scripts as what puts a controller on a page as it runs:
+  # each with its text and the identifiers written in it. An index's
+  # lines that load a controller are left out: they name it to register
+  # it, and attach nothing.
+  def wired
+    @wired ||= script_texts.to_h do |file, text|
+      text = text.lines.reject { |line| REGISTERS.any? { line.strip.match?(_1) } }.join if File.basename(file) == "index.js"
+      [ file, [ text, text.scan(/(?<!\w)poetry--[a-z0-9]+(?:-{1,2}[a-z0-9]+)*/).uniq ] ]
+    end
+  end
+
+  # A string as it is written: its text, and whether that is all of it.
+  # For one made as the code runs, the text it begins with; nil for what
+  # is no string.
+  def written(node)
+    case node
+    when Prism::StringNode then [ node.unescaped, true ]
+    when Prism::InterpolatedStringNode then [ node.parts.first.is_a?(Prism::StringNode) ? node.parts.first.unescaped : "", false ]
+    end
+  end
+
+  # What the importmaps pin, the gems' and the pilot host's own
+  # (config/importmap.rb), which may pin a script of Poetry's under a
+  # specifier of its own, read as written: each specifier pinned to a
+  # file by name (@poetry/motion/engine, to poetry/motion-kernel/engine.js),
+  # each folder pinned under a specifier (pin_all_from, or a pin whose
+  # two ends are made from one name as a loop runs), and the importmaps
+  # that could not be read so: one that does not parse, or a pin whose
+  # ends are no such strings.
+  def pins
+    @pins ||= begin
+      require "prism"
+      exact = Hash.new { |hash, key| hash[key] = [] }
+      under = []
+      maps = loaded.map { "gems/#{_1}/#{PINS}" }.to_h { [ _1, File.join(Catalog::POETRY_ROOT, _1) ] }
+      maps["#{PINS} of the pilot host"] = File.join(Catalog::ROOT, PINS)
+      unread = maps.select { |_, file| File.file?(file) }.filter_map do |name, file|
+        result = Prism.parse_file(file)
+        made = result.failure? ? nil : spans(result.value) { _1.is_a?(Prism::CallNode) && _1.receiver.nil? && %i[pin pin_all_from].include?(_1.name) }
+        name unless made&.all? { |call, _| pinned(call, exact, under) }
+      end
+      [ exact, under, unread ]
+    end
+  end
+
+  # Reads one pin into +exact+ or +under+; false when it cannot be read.
+  def pinned(call, exact, under)
+    first, *rest = call.arguments&.arguments
+    options = rest.grep(Prism::KeywordHashNode).flat_map(&:elements).grep(Prism::AssocNode).to_h do |pair|
+      [ pair.key.is_a?(Prism::SymbolNode) ? pair.key.unescaped : nil, written(pair.value) ]
+    end
+    if call.name == :pin_all_from
+      head = options["under"]
+      to = options.fetch("to", head)
+      return false unless head&.last && to&.last
+
+      under << [ head.first.chomp("/"), to.first.chomp("/") ]
+    else
+      name = written(first) or return false
+      to = options.key?("to") ? options["to"] : [ "#{name.first}.js", name.last ]
+      return false if to.nil? || name.last != to.last
+
+      if name.last then exact[name.first] << to.first
+      elsif name.first.end_with?("/") && to.first.end_with?("/") then under << [ name.first.chomp("/"), to.first.chomp("/") ]
+      else return false
+      end
+    end
+    true
+  end
+
+  # The specifiers a script of a gem can be imported by: what the
+  # importmaps pin to it by name, what a folder's pin gives it, and the
+  # one its path gives it where a tree's pins follow their folder
+  # (@poetry/controllers is poetry-core's tree, @poetry/<name> the tree of
+  # that name).
+  def specifiers(file)
+    stem = file[%r{/app/javascript/(.+)\.js\z}, 1] or return []
+    exact, under, = pins
+    found = exact.select { |_, targets| targets.include?("#{stem}.js") }.keys
+    under.each do |head, to|
+      next unless stem.start_with?("#{to}/")
+
+      rest = stem.delete_prefix("#{to}/")
+      found << "#{head}/#{rest}"
+      found << head if rest == "index"
+      found << "#{head}/#{rest.delete_suffix("/index")}" if rest.end_with?("/index")
+    end
+    if (match = stem.match(%r{\Apoetry/([a-z_-]+)/(.+)\z}))
+      tree = match[1] == "core" ? "controllers" : match[1]
+      found << "@poetry/#{tree}/#{match[2]}"
+      found << "@poetry/#{tree}" if match[2] == "index"
+    end
+    found.uniq
+  end
+
+  # The gems' scripts by what each imports: a specifier as it is written,
+  # a path where it is relative, and :any for a script that makes a
+  # specifier as it runs.
+  def importing
+    @importing ||= begin
+      by = Hash.new { |hash, key| hash[key] = [] }
+      script_texts.each do |file, text|
+        by[:any] << file if text.match?(SPECIFIED)
+        text.scan(/(?:from\s*|import\s*\(?\s*)["'`]([^"'`]+)["'`]/).flatten.each do |specifier|
+          if specifier.start_with?(".")
+            found = File.expand_path(specifier, File.dirname(file))
+            [ found, "#{found}.js", File.join(found, "index.js") ].each { by[_1] << file }
+          else
+            by[specifier] << file
+          end
+        end
+      end
+      by
+    end
+  end
+
+  # The scripts of the gems that import a script.
+  def importers(file) = (specifiers(file) + [ file, :any ]).flat_map { importing.fetch(_1, []) }.uniq - [ file ]
 
   # The scripts of the loaded gems and what each imports, by path.
   def imports
-    @imports ||= loaded.flat_map { Dir[File.join(Catalog::POETRY_ROOT, "gems", _1, "app/javascript/**/*.js")] }.to_h do |file|
-      [ file, File.read(file).scan(/(?:from\s*|import\s*\(?\s*)["']([^"']+)["']/).flatten.filter_map { resolve(_1, file) } ]
+    @imports ||= script_texts.keys.each_with_object(script_texts.keys.to_h { [ _1, [] ] }) do |file, by|
+      importers(file).each { by[_1] << file }
     end
   end
 
-  # Where a specifier lands: @poetry/controllers is poetry-core's tree,
-  # @poetry/<name> the tree of that name in whichever gem holds it.
-  def resolve(specifier, from)
-    if specifier.start_with?(".")
-      found = File.expand_path(specifier, File.dirname(from))
-      return [ found, "#{found}.js", File.join(found, "index.js") ].find { File.file?(_1) }
-    end
-    match = specifier.match(%r{\A@poetry/([a-z_-]+)(?:/(.+))?\z}) or return
-    tree = match[1] == "controllers" ? "core" : match[1]
-    loaded.each do |gem|
-      file = File.join(Catalog::POETRY_ROOT, "gems", gem, "app/javascript/poetry", tree, "#{match[2] || "index"}.js")
-      return file if File.file?(file)
-    end
-    nil
+  # How a file attaches one of +controllers+ (identifiers). By a Symbol
+  # of its name (:dock, :"toast-trigger", one of %i[menu popper]), which
+  # Poetry resolves against the manifests where a String is a host's own
+  # controller: anywhere in a file that calls one of the methods that
+  # take such a name (NAMING), since the name may be held and handed on
+  # (name = :dock, then controller name), or kept in a constant, which
+  # another file may hand on. A method of another name that passes a name
+  # on to one of those from another file is not followed. Or by the
+  # identifier written out, as an attribute's value or in its name
+  # (data-poetry--motion--dock-gap-value), or made where it is used
+  # (COMPOSED). A dash may follow the identifier there, so a controller
+  # whose name begins with another's (dock-item) is read as the other
+  # too.
+  def attaching(controllers)
+    return [] if controllers.empty?
+
+    short = alt(controllers.flat_map { |id| [ id.split("--").last, id.split("--").last.tr("-", "_") ] }.uniq)
+    symbol = /(?<![\w:]):["']?(?:#{short})["']?(?![\w-])|%i\[[^\]]*?(?<![\w-])(?:#{short})(?![\w-])/
+    [ /\A(?=[\s\S]*?#{NAMING.source})[\s\S]*?(?:#{symbol.source})|\b[A-Z][A-Z0-9_]*\s*=\s*(?:#{symbol.source})/,
+      /(?<!\w)(?:#{alt(controllers)})(?![a-z0-9])|#{COMPOSED.source}/ ]
   end
 
-  # The scripts a change reaches: each changed script and every script
-  # that imports one, through any chain. A tree's index loads every
-  # controller and installs its helpers on every page: a change to it
-  # past the controllers it loads (registrations), or to a helper it
-  # imports, reaches everything.
-  def reach_scripts(changed)
-    importers = Hash.new { |hash, key| hash[key] = [] }
-    imports.each { |file, targets| targets.each { importers[_1] << file } }
+  # What names one of +scripts+ by a specifier, wherever it is written.
+  def loading(scripts)
+    named = scripts.flat_map { specifiers(_1) }.uniq
+    /["'`](?:#{alt(named)})["'`]|#{SPECIFIED.source}/ if named.any?
+  end
+
+  # The scripts a change reaches: each that changed (+changed+), each
+  # that names a reached controller (+named+), and every script that
+  # imports one, through any chain. A tree's index loads every controller
+  # and installs its helpers on every page: a change to it past the
+  # controllers it loads (registrations), a controller it names past
+  # those lines, or a helper it imports, reaches everything.
+  def reach_scripts(changed, named)
     reached = Set.new
     shared = []
-    queue = changed.dup
+    queue = changed + named.to_a
     until queue.empty?
       file = queue.shift
       next unless reached.add?(file)
 
+      path = file.delete_prefix("#{Catalog::POETRY_ROOT}/")
       if File.basename(file) == "index.js"
-        shared << file.delete_prefix("#{Catalog::POETRY_ROOT}/") if changed.include?(file)
+        shared << path if changed.include?(file)
+        shared << "#{path} (names a controller that changed, past the lines that load it)" if named.include?(file)
         next
       end
-      importers[file].each do |importer|
-        if File.basename(importer) == "index.js" && !File.basename(file).end_with?("_controller.js")
-          shared << "#{file.delete_prefix("#{Catalog::POETRY_ROOT}/")} (loaded on every page)"
-        end
+      importers(file).each do |importer|
+        shared << "#{path} (loaded on every page)" if File.basename(importer) == "index.js" && !file.end_with?("_controller.js")
         queue << importer
       end
     end
     [ reached, shared.uniq ]
   end
 
-  # How a file attaches one of +controllers+ (identifiers): by the name
-  # use_stimulus takes (controller :dock, controller(:"toast-trigger")),
-  # or by the identifier written out, as an attribute's value or in its
-  # name (data-poetry--motion--dock-gap-value). A dash may follow the
-  # identifier there, so a controller whose name begins with another's
-  # (dock-item) is read as the other too.
-  def attaching(controllers)
-    return [] if controllers.empty?
-
-    short = controllers.flat_map { |id| [ id.split("--").last, id.split("--").last.tr("-", "_") ] }.uniq
-    [ /\bcontroller[\s(]*:["']?(?:#{short.map { Regexp.escape(_1) }.join("|")})(?![\w-])/,
-      /(?<!\w)(?:#{controllers.map { Regexp.escape(_1) }.join("|")})(?![a-z0-9])/ ]
-  end
-
-  # The components that attach a reached controller.
-  def attached(controllers)
-    patterns = attaching(controllers)
-    sources.filter_map { |key, _, text| key if patterns.any? { text.match?(_1) } }
-  end
-
-  # Helpers and classes of the host's Poetry, by component.
+  # The helper and the class of each component of the host's Poetry, by
+  # component.
   def calls
     @calls ||= begin
       facts = Catalog.host_facts
       by = Hash.new { |hash, key| hash[key] = [] }
-      facts["helpers"].each { |helper, (gem, component)| by["#{gem}/#{component}"] << /\b#{Regexp.escape(helper)}\b/ }
-      facts["classes"].each { |klass, (gem, component)| by["#{gem}/#{component}"] << /\b#{Regexp.escape(klass)}\b/ }
+      facts["helpers"].each { |helper, (gem, component)| by["#{gem}/#{component}"] << helper }
+      facts["classes"].each { |klass, (gem, component)| by["#{gem}/#{component}"] << klass }
       by
     end
   end
 
-  # The reached components and every component that renders one, by
-  # helper, by class or, in its own gem, by its short class name.
-  def compose(components)
-    reached = Set.new(components)
-    loop do
-      grown = sources.filter_map do |key, gem, text|
-        next if reached.include?(key)
+  # What a file that uses something reached holds, each with what it
+  # says of the file ([pattern, why]):
+  #
+  # - a helper or a constant of a helpers file, as a word; and where a
+  #   helper is reached, a helper's name made as the code runs
+  #   (poetry_#{name}), in a gem's file where the file also calls by a
+  #   name it holds, in the pilot host's and an item's wherever it is
+  #   made, and a call on a view by a name handed to it (HANDED);
+  # - a group of translations by its key (poetry.dialog), or a key that
+  #   may be any group's (KEYED);
+  # - a controller by a Symbol of its name or by its identifier
+  #   (attaching);
+  # - a reached script by a specifier it is imported by, which a helper
+  #   or a template may write into a page as well, and a controller's
+  #   class taken by name from an index that gained or lost it;
+  # - a name of a gem's library, as a word in its own gem and by its
+  #   place (Ui::Menus) elsewhere;
+  # - a component by its helper or its class, or in its own gem by its
+  #   short class name;
+  # - and what the change itself asks to look for (a folder a gem does
+  #   not ship, a stylesheet no saved page loads).
+  def needles(reach)
+    found = reach.extra.dup
+    if reach.words.any?
+      found << [ /\b(?:#{alt(reach.words)})\b/, "calls a helper that changed" ]
+      if reach.words.any? { _1.match?(HELPER) }
+        found << [ ->(text, gem) { (text.match?(MADE) && (gem.nil? || text.match?(SENDS))) || text.match?(HANDED) },
+                   "may call a helper that changed, by a name it makes" ]
+      end
+    end
+    found << [ /\bpoetry\.(?:#{alt(reach.groups)})\b|#{KEYED.source}/, "names a translation that changed" ] if reach.groups.any?
+    attaching(reach.controllers).each { found << [ _1, "attaches a controller that changed" ] }
+    loads = loading(reach.scripts.reject { File.basename(_1) == "index.js" })
+    found << [ loads, "loads a script that changed" ] if loads
+    reach.exports.each do |index, words|
+      from, word = loading([ index ]), /\b(?:#{alt(words)})\b/
+      found << [ ->(text, _) { text.match?(from) && text.match?(word) }, "takes a controller that changed from an index" ] if from
+    end
+    if reach.names.any?
+      own = reach.names.group_by(&:first).transform_values { |pairs| /\b(?:#{alt(pairs.map(&:last))})\b/ }
+      full = /\b(?:#{alt(reach.names.map { |gem, name| "#{namespace(gem).delete_prefix("Poetry::")}::#{name}" })})\b/
+      found << [ ->(text, gem) { text.match?(full) || (own.key?(gem) && text.match?(own[gem])) }, "uses a name that changed" ]
+    end
+    if reach.components.any?
+      called = reach.components.flat_map { calls[_1] }
+      call = /\b(?:#{alt(called)})\b/ if called.any?
+      own = reach.components.group_by { _1.split("/").first }.transform_values do |keys|
+        /\b(?:#{alt(keys.map { camel(_1.split("/", 2).last.tr("-", "_")) })})::Component\b/
+      end
+      found << [ ->(text, gem) { (!call.nil? && text.match?(call)) || (own.key?(gem) && text.match?(own[gem])) }, "renders a component that changed" ]
+    end
+    found
+  end
 
-        key if reached.any? do |target|
-          tgem, tname = target.split("/", 2)
-          calls[target].any? { text.match?(_1) } || (tgem == gem && text.match?(/\b#{camel(tname.tr("-", "_"))}::Component\b/))
+  # Follows a change through every place a page can be drawn from, until
+  # nothing more is reached. First the scripts: a reached controller
+  # reaches the scripts that write its identifier, which attach it as
+  # they run, and a reached script the scripts that import it, whose
+  # controllers are reached in turn. Then the Ruby and the templates: a
+  # component's files that use something reached (needles) reach that
+  # component, a library file its name, a helper or a constant of a
+  # helpers file its word, each of which is then looked for itself; a
+  # file that stands under every page, and one of the pilot host's own,
+  # reach every item. Last, a reached script that is no controller and
+  # that nothing is found to load reaches every item too: there is no
+  # telling what runs it.
+  def spread(reach)
+    unread = pins.last
+    reach.shared.concat(unread.map { "#{_1} (its pins could not be read)" }) if reach.changed.any? || reach.controllers.any?
+    loop do
+      size = reach.size
+      wire(reach)
+      break if reach.shared.any? || reach.size == size
+    end
+    until reach.shared.any?
+      size = reach.size
+      found = needles(reach)
+      why = ->(text, gem) { found.find { |pattern, _| hit?(pattern, text, gem) }&.last }
+      sources.each { |key, gem, text| reach.components << key if !reach.components.include?(key) && why.(text, gem) }
+      drawn.each do |gem, rest, text, kind, what|
+        next if kind == :component || (kind == :name && reach.names.include?(what)) || (kind == :word && reach.words.include?(what))
+
+        reason = why.(text, gem) or next
+        case kind
+        when :name then reach.names << what
+        when :word then reach.words << what
+        else reach.shared << "gems/#{gem}/#{rest}#{" in #{what}" if what} (#{reason})"
         end
       end
-      break if grown.empty?
-
-      reached.merge(grown)
+      host.each { |file, text| (reason = why.(text, nil)) && reach.shared << "#{file} of the pilot host (#{reason})" }
+      break if reach.size == size
     end
-    reached
+    strand(reach) if reach.shared.empty?
+  end
+
+  # One step through the gems' scripts: those that name a reached
+  # controller, other than the controller's own, or hold what else the
+  # change looks for, or take from an index a controller's class it
+  # gained or lost; then everything those and the changed scripts reach.
+  def wire(reach)
+    ids = reach.controllers.to_a
+    wired.each do |file, (text, tokens)|
+      next if reach.named.include?(file)
+
+      own = identifier(file)
+      reach.named << file if tokens.any? { |token| ids.any? { _1 != own && (token == _1 || token.start_with?("#{_1}-")) } } ||
+                             (ids.any? && text.match?(COMPOSED)) || reach.extra.any? { |pattern, _| text.match?(pattern) } ||
+                             reach.exports.any? { |index, words| importers(index).include?(file) && text.match?(/\b(?:#{alt(words)})\b/) }
+    end
+    reach.scripts, shared = reach_scripts(reach.changed, reach.named)
+    reach.shared.concat(shared)
+    reach.controllers.merge(reach.scripts.filter_map { identifier(_1) })
+  end
+
+  # The reached scripts nothing is found to load: one that is still
+  # there, is no controller (which runs where it is attached) and no
+  # index, and that no script of the gems imports and no other file
+  # names by a specifier.
+  def strand(reach)
+    reach.scripts.each do |file|
+      next if File.basename(file) == "index.js" || identifier(file) || !File.file?(file) || importers(file).any?
+
+      named = loading([ file ])
+      next if named && (sources.any? { |_, _, text| text.match?(named) } || drawn.any? { |_, _, text| text.match?(named) } ||
+                        host.any? { |_, text| text.match?(named) } || items.any? { |_, text| text.match?(named) })
+
+      reach.shared << "#{file.delete_prefix("#{Catalog::POETRY_ROOT}/")} (no file was found to load it)"
+    end
   end
 
   # The items a change reaches, and those that build on them or show
-  # them: an item whose files use a reached component or name, call a
-  # helper, name a translation or attach a controller that changed
-  # (:direct), or import a reached script.
+  # them: an item whose own files hold what a file that uses something
+  # reached holds (:direct, from needles).
   def items_reached(change)
-    patterns = change[:components].flat_map { calls[_1] } + change[:direct]
-    patterns += change[:names].map { |gem, name| /\b#{Regexp.escape("#{namespace(gem)}::#{name}")}\b/ }
-    direct = Catalog.names.select do |name|
-      files = Catalog.files(name).map { File.join(Catalog::ROOT, _1) } +
-              [ File.join(Catalog::ITEMS, name, "demo.html.erb"), File.join(Catalog::ITEMS, name, "probe.rb") ]
-      texts = files.select { File.file?(_1) }.map { [ _1, File.read(_1) ] }
-      texts.any? do |file, text|
-        patterns.any? { text.match?(_1) } ||
-          (file.end_with?(".js") && text.scan(/(?:from\s*|import\s*\(?\s*)["'](@poetry\/[^"']+)["']/).flatten.any? { change[:scripts].include?(resolve(_1, file)) })
-      end
-    end
-    Catalog.affected(direct)
+    Catalog.affected(items.select { |_, text| change[:direct].any? { hit?(_1, text, nil) } }.keys)
   end
 end

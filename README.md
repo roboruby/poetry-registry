@@ -286,16 +286,25 @@ script/prove --all                 # every item
   tree's index loads, a gem's view helpers, its descriptions and its
   translations are read entry by entry: a change to one reaches what
   attaches that controller, calls that helper or names that group of
-  translations, an item's own files among them. A change to what every
-  page stands on (the engine, a gem's entry file, poetry-core's library
-  and the base its components share, what a helpers file or an index
-  holds past its entries) reaches every item, and so does a stylesheet a
-  gem serves unless every item has a saved page and none loads it. Tests,
-  docs, gems the pilot host does not load and files a gem does not ship
-  reach none, and a gem's rake tasks owe `poetry:check` alone. A
-  component that renders an icon or a button is reached when the icon or
-  the button changes, so a change near the root reaches most of the
-  catalog.
+  translations. Who does is looked for in every place a page is drawn
+  from: the gems' components, libraries, helpers, views and scripts, the
+  pilot host's own files, and each item's. A script is followed through
+  the scripts that import it, by the specifiers the gems' importmaps pin
+  it under, and a controller through the scripts that put it on an
+  element as they run. A user that is an item's own file reaches that
+  item; one that stands under every page (a view of a gem, what
+  poetry-core holds, the pilot host's layout, views, scripts and config)
+  reaches every item, and so does a script no file is found to load. A
+  change to what every page stands on (the engine, a gem's entry file,
+  poetry-core's library and the base its components share, what a
+  helpers file or an index holds past its entries) reaches every item,
+  and so does a stylesheet a gem serves unless every item has a saved
+  page and none loads it. A file that moved is read at the path it left
+  and at the one it took. Tests, docs, gems the pilot host does not load
+  and files a gem does not ship reach none, and a gem's rake tasks owe
+  `poetry:check` alone. A component that renders an icon or a button is
+  reached when the icon or the button changes, so a change near the root
+  reaches most of the catalog.
 - An item edited while a proof runs is not recorded as proven: the run
   reads each item's folder once its own changes are made (the build,
   `poetry:add`, rubocop under `--tidy`) and again before it writes the

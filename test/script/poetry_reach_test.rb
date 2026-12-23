@@ -2,15 +2,20 @@
 
 # script/poetry_reach.rb: what a change in Poetry's checkout reaches, read
 # file by file: which files no host has, which lists are read entry by
-# entry, and what still stands under every page. Plain Ruby, with no host
-# to start; the checkouts it reads are made here, with git:
+# entry, who uses what changed, in every place a page is drawn from, and
+# what still stands under every page. Plain Ruby, with no host to start:
+# the checkout of Poetry a test reads is made here, with git, and so is
+# the pilot host with its items, and the change is read the way
+# script/prove asks for it (PoetryReach.reached):
 #
 #   ruby test/script/poetry_reach_test.rb
 require "minitest/autorun"
-require "tmpdir"
+require_relative "made_host"
 require_relative "../../script/poetry_reach"
 
 class PoetryReachTest < Minitest::Test
+  include MadeHost
+
   UI = "gems/poetry-ui"
   MOTION = "gems/poetry-motion"
   CORE = "gems/poetry-core"
@@ -56,40 +61,46 @@ class PoetryReachTest < Minitest::Test
   def component(name, body) = format(COMPONENT, name, body.lines.map { "        #{_1}" }.join)
 
   # Reads the change from +was+ to +is+ (path to text; nil for a file that
-  # is gone) in a checkout of Poetry made for the test, +fresh+ being the
-  # files not committed yet, and yields what the reader makes of it.
-  def change(was, is, fresh: {})
+  # is gone) in a checkout of Poetry made for the test: +fresh+ are files
+  # not committed yet, +moved+ the files git moves (from one path to
+  # another), and the change itself is committed when +committed+. The
+  # pilot host is made for the test too: its own files (+host+), its
+  # items (+items+, each a demo or its folder's files) and what it says
+  # of Poetry's helpers and classes (+facts+). Yields what the reader
+  # makes of the change, the items PoetryReach.reached names for a record
+  # that proved every item before the change, and what it says of them.
+  def change(was, is = {}, fresh: {}, moved: {}, committed: false, host: {}, items: {}, facts: {})
     Dir.mktmpdir do |dir|
-      write = proc { |path, text| FileUtils.mkdir_p(File.dirname(File.join(dir, path))) && File.write(File.join(dir, path), text) }
-      git = ->(*command) { system("git", "-C", dir, "-c", "user.name=A test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", *command, out: File::NULL, exception: true) }
-      was.each(&write)
+      poetry, root = File.join(dir, "poetry"), File.join(dir, "host")
+      git = lambda do |*command|
+        system("git", "-C", poetry, "-c", "user.name=A test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", *command,
+               out: File::NULL, exception: true)
+      end
+      write(poetry, was)
       git.("init", "--quiet")
       git.("add", "--all")
       git.("commit", "--quiet", "--message", "As it was")
-      base = Open3.capture2("git", "-C", dir, "rev-parse", "HEAD").first.strip
-      is.merge(fresh).each { |path, text| text ? write.(path, text) : File.delete(File.join(dir, path)) }
-      at(dir) { yield PoetryReach.classify(is.keys + fresh.keys, base, new: fresh.keys) }
+      base = Open3.capture2("git", "-C", poetry, "rev-parse", "HEAD").first.strip[0, 12]
+      moved.each do |from, to|
+        FileUtils.mkdir_p(File.dirname(File.join(poetry, to)))
+        git.("mv", from, to)
+      end
+      is.merge(fresh).each { |path, text| text ? write(poetry, path => text) : File.delete(File.join(poetry, path)) }
+      if committed
+        git.("add", "--all")
+        git.("commit", "--quiet", "--message", "As it is")
+      end
+      host(root, files: host, items: items)
+      standing(root, poetry: poetry) do
+        Catalog.instance_variable_set(:@host_facts, { "helpers" => {}, "classes" => {} }.merge(facts))
+        names, said, = PoetryReach.reached(Catalog.names.to_h { [ _1, { "poetry" => base } ] })
+        yield PoetryReach.change_since(base), names, said.join("\n")
+      end
     end
-  end
-
-  # Runs the block with +dir+ as Poetry's checkout, and nothing kept of another.
-  def at(dir)
-    kept = Catalog::POETRY_ROOT
-    stand = lambda do |root|
-      Catalog.send(:remove_const, :POETRY_ROOT)
-      Catalog.const_set(:POETRY_ROOT, root)
-      PoetryReach.instance_variables.each { PoetryReach.remove_instance_variable(_1) }
-    end
-    stand.(dir)
-    # The helpers and classes of the host's components are the host's to say: none here.
-    PoetryReach.instance_variable_set(:@calls, Hash.new { |hash, key| hash[key] = [] })
-    yield
-  ensure
-    stand.(kept)
   end
 
   # Whether an item whose files hold +text+ is reached for what it names itself.
-  def reaches?(change, text) = change[:direct].any? { text.match?(_1) }
+  def reaches?(change, text) = change[:direct].any? { PoetryReach.hit?(_1, text, nil) }
 
   def test_a_file_a_gem_does_not_ship_reaches_none_in_a_folder_it_ships_nothing_of
     was = { "#{UI}/poetry-ui.gemspec" => GEMSPEC, "#{UI}/lib/poetry/ui/version.rb" => "VERSION = 1\n",
@@ -202,11 +213,13 @@ class PoetryReachTest < Minitest::Test
           %(  "poetry--core--#{name.tr("_", "-")}": #{klass},) ]
       end.sort.join("\n")
     end
-    assert_equal %w[poetry--core--reorderable-list], PoetryReach.registered(index.("dialog", "toast"), index.("dialog", "reorderable_list", "toast")).uniq
-    assert_equal %w[poetry--core--toast], PoetryReach.registered(index.("dialog", "toast"), index.("dialog"))
-    assert_equal [], PoetryReach.registered(index.("dialog"), "\n#{index.("dialog")}\n")
-    motion = %(import DockController from "@poetry/motion/dock_controller"\n)
-    assert_equal %w[poetry--motion--dock], PoetryReach.registered("", motion)
+    gained = ->(old, now) { PoetryReach.registered(old, now) }
+    assert_equal [ %w[poetry--core--reorderable-list], %w[ReorderableListController] ],
+                 gained.(index.("dialog", "toast"), index.("dialog", "reorderable_list", "toast"))
+    assert_equal [ %w[poetry--core--toast], %w[ToastController] ], gained.(index.("dialog", "toast"), index.("dialog"))
+    assert_equal [ [], [] ], gained.(index.("dialog"), "\n#{index.("dialog")}\n")
+    assert_equal [ %w[poetry--motion--dock], %w[DockController] ], gained.("", %(import DockController from "@poetry/motion/dock_controller"\n))
+    assert_equal [ %w[poetry--island--island], %w[IslandController] ], gained.("", %(application.register("poetry--island--island", IslandController)\n))
   end
 
   def test_an_index_that_changes_past_the_controllers_it_loads_still_reaches_every_item
@@ -248,6 +261,8 @@ class PoetryReachTest < Minitest::Test
       assert reaches?(change, "<%= poetry_field(label: \"Name\") { } %>"), "a helper that calls the one that changed"
       refute reaches?(change, "<%= poetry_button { } %>")
       assert reaches?(change, %(helpers.public_send("poetry_\#{kind}"))), "an item that makes a helper's name as it runs"
+      assert reaches?(change, "helpers.public_send(entry.fetch(:helper), **options)"), "a call on a view by a name handed to it"
+      refute reaches?(change, "helpers.public_send(:poetry_button)")
     end
   end
 
@@ -283,24 +298,350 @@ class PoetryReachTest < Minitest::Test
     end
   end
 
-  def test_a_helper_called_from_what_is_neither_component_nor_library_still_reaches_every_item
+  def test_a_class_kept_beside_the_helpers_is_reached_by_its_name
     builder = "#{UI}/app/helpers/poetry/ui/form_builder.rb"
-    was = { HELPERS => HELPERS_WERE, builder => "class FormBuilder\n  def label(name) = @template.poetry_label(name)\nend\n" }
-    change(was, { HELPERS => HELPERS_WERE.sub("tag.label(text)", "tag.label(text.to_s)") }) do |change|
-      assert_equal [ "#{builder} (calls a helper that changed)" ], change[:shared]
+    form = "      def poetry_form_with(**, &) = form_with(builder: Poetry::Ui::FormBuilder, **, &)\n\n      private\n"
+    was = { HELPERS => HELPERS_WERE.sub("      private\n", form),
+            builder => "module Poetry\n  module Ui\n    class FormBuilder < ActionView::Helpers::FormBuilder\n      def label(name) = @template.poetry_label(name)\n    end\n  end\nend\n" }
+    items = { "form" => "<%= poetry_form_with(model: record) { |form| form.label(:name) } %>\n",
+              "builder" => "<%= form_with(model: record, builder: Poetry::Ui::FormBuilder) { } %>\n", "button" => "<%= poetry_button { } %>\n" }
+    change(was, { HELPERS => was[HELPERS].sub("tag.label(text)", "tag.label(text.to_s)") }, items: items) do |change, names|
+      assert_empty change[:shared]
+      assert_includes change[:names], [ "poetry-ui", "FormBuilder" ]
+      assert_equal %w[builder form], names
+    end
+  end
+
+  def test_a_helper_called_from_a_view_of_the_gems_still_reaches_every_item
+    view = "#{UI}/app/views/poetry/ui/_field.html.erb"
+    was = { HELPERS => HELPERS_WERE, view => "<%= poetry_label(name) %>\n" }
+    change(was, { HELPERS => HELPERS_WERE.sub("tag.label(text)", "tag.label(text.to_s)") }, items: { "plain" => "<p>Plain.</p>\n" }) do |change, names, said|
+      assert_equal [ "#{view} (calls a helper that changed)" ], change[:shared]
+      assert_equal %w[plain], names
+      assert_includes said, "Poetry changed what every item stands on"
     end
   end
 
   def test_a_helper_called_by_a_method_that_is_none_or_by_a_made_name_still_reaches_every_item
     caller = HELPERS_WERE.sub("def label_for(name) = name.to_s.humanize", "def label_for(name) = poetry_label(name.to_s.humanize)")
     change({ HELPERS => caller }, { HELPERS => caller.sub("tag.label(text)", "tag.label(text.to_s)") }) do |change|
-      assert_equal [ "label_for (calls a helper that changed, and is none itself)" ], change[:shared]
+      assert_equal [ "#{HELPERS} in label_for (calls a helper that changed)" ], change[:shared]
     end
     sender = "#{UI}/app/views/poetry/ui/_any.html.erb"
     was = { HELPERS => HELPERS_WERE, sender => %(<%= public_send("poetry_\#{kind}") %>\n) }
     change(was, { HELPERS => HELPERS_WERE.sub("tag.label(text)", "tag.label(text.to_s)") }) do |change|
-      assert_equal [ "#{sender} (calls a helper that changed)" ], change[:shared]
+      assert_equal [ "#{sender} (may call a helper that changed, by a name it makes)" ], change[:shared]
     end
+  end
+
+  def test_a_helpers_file_is_read_definition_by_definition
+    more = <<-RUBY
+          SCRIPT = <<~JS
+            try { document.documentElement.dataset.theme = "dark" } catch (error) {}
+          JS
+
+          def poetry_script = tag.script(SCRIPT.html_safe)
+          alias poetry_theme_script poetry_script
+
+          private
+    RUBY
+    pieces = PoetryReach.pieces("poetry-ui", "app/helpers/poetry/ui/components_helper.rb", HELPERS_WERE.sub("      private\n", more))
+    by = pieces.group_by { _1[3] }.transform_values { |list| list.map { _1[4] } }
+    assert_equal %w[SCRIPT poetry_button poetry_field poetry_label poetry_row poetry_script poetry_stack poetry_theme_script], by[:word].sort,
+                 "a helper, one made by a loop over a list written out, one given another name, and a constant; the declared contracts aside"
+    assert_equal [ "label_for", nil ], by[:shared], "a method of another name, and what is left"
+    refute_match(/\btry\b|poetry_|label_for|HELPER_CONTRACTS/, pieces.last[2], "what is left holds no definition, nor a text written below one")
+    assert_match(/\btry\b/, pieces.find { _1[4] == "SCRIPT" }[2])
+    assert_equal [ [ "poetry-ui", "app/helpers/poetry/ui/components_helper.rb", "module Poetry(", :shared ] ],
+                 PoetryReach.pieces("poetry-ui", "app/helpers/poetry/ui/components_helper.rb", "module Poetry(")
+  end
+
+  def test_what_the_pilot_host_draws_every_page_with_reaches_every_item
+    layout = "app/views/layouts/application.html.erb"
+    locale = ->(close) { { "en" => { "poetry" => { "dialog" => { "close" => close } } } }.to_yaml }
+    manifest = ->(targets) { JSON.generate("poetry--core--theme" => { "targets" => targets }) }
+    was = { HELPERS => HELPERS_WERE, "#{UI}/config/locales/en.yml" => locale.("Close"), "#{CORE}/config/controllers_manifest.json" => manifest.([]) }
+    items = { "button" => "<%= poetry_button { } %>\n", "label" => "<%= poetry_label(\"Name\") %>\n", "plain" => "<p>Plain.</p>\n" }
+    helper = { HELPERS => HELPERS_WERE.sub("tag.label(text)", "tag.label(text.to_s)") }
+    change(was, helper, items: items) { |_, names| assert_equal %w[label], names }
+    change(was, helper, items: items, host: { layout => "<head><%= poetry_label(\"Theme\") %></head>\n<%= yield %>\n" }) do |change, names, said|
+      assert_equal [ "#{layout} of the pilot host (calls a helper that changed)" ], change[:shared]
+      assert_equal %w[button label plain], names
+      assert_includes said, "#{layout} of the pilot host"
+    end
+    helpers = { "app/helpers/pilot_helper.rb" => "module PilotHelper\n  def closing = t(\"poetry.dialog.close\")\nend\n" }
+    change(was, { "#{UI}/config/locales/en.yml" => locale.("Close it") }, items: items, host: helpers) do |change, names|
+      assert_equal [ "app/helpers/pilot_helper.rb of the pilot host (names a translation that changed)" ], change[:shared]
+      assert_equal %w[button label plain], names
+    end
+    script = { "app/javascript/controllers/theme.js" => %(document.body.dataset.controller = "poetry--core--theme"\n) }
+    change(was, { "#{CORE}/config/controllers_manifest.json" => manifest.(%w[toggle]) }, items: items, host: script) do |change, names|
+      assert_equal [ "app/javascript/controllers/theme.js of the pilot host (attaches a controller that changed)" ], change[:shared]
+      assert_equal %w[button label plain], names
+    end
+    apart = { "script/prove" => "# poetry_label is one of Poetry's helpers\n", "app/assets/images/label.svg" => "<svg><!-- poetry_label --></svg>\n" }
+    change(was, helper, items: items, host: apart) do |_, names|
+      assert_equal %w[label], names, "the scripts that prove, and a file with no text to read, draw no page"
+    end
+  end
+
+  def test_an_items_own_files_reach_it_and_the_items_that_build_on_it_come_with_it
+    items = {
+      "by-demo" => "<%= poetry_label(\"Name\") %>\n",
+      "by-copy" => { "demo.html.erb" => "<%= render Community::Named::Component.new %>\n",
+                     "files/app/components/community/named/component.html.erb" => "<%= helpers.poetry_label(\"Name\") %>\n" },
+      "by-probe" => { "demo.html.erb" => "<p>Plain.</p>\n", "probe.rb" => "page.poetry_label(\"Name\")\n" },
+      "above" => { "demo.html.erb" => "<p>Plain.</p>\n", "item.yml" => { "registryDependencies" => %w[by-copy] } },
+      "plain" => "<p>Plain.</p>\n"
+    }
+    change({ HELPERS => HELPERS_WERE }, { HELPERS => HELPERS_WERE.sub("tag.label(text)", "tag.label(text.to_s)") }, items: items) do |_, names|
+      assert_equal %w[above by-copy by-demo by-probe], names
+    end
+  end
+
+  def test_a_library_file_used_only_by_a_helper_reaches_what_calls_the_helper
+    library = "#{UI}/lib/poetry/ui/attachment_lifecycle.rb"
+    lifecycle = "module Poetry\n  module Ui\n    module AttachmentLifecycle\n      def self.for(record) = record.attached? ? :kept : :gone\n    end\n  end\nend\n"
+    helper = "      def poetry_attachment_for(record) = tag.span(Poetry::Ui::AttachmentLifecycle.for(record))\n\n      private\n"
+    was = { HELPERS => HELPERS_WERE.sub("      private\n", helper), library => lifecycle }
+    items = { "attached" => "<%= poetry_attachment_for(file) %>\n", "button" => "<%= poetry_button { } %>\n" }
+    change(was, { library => lifecycle.sub(":gone", ":lost") }, items: items) do |change, names|
+      assert_empty change[:shared]
+      assert_equal [ [ "poetry-ui", "AttachmentLifecycle" ] ], change[:names]
+      assert_equal %w[attached], names
+    end
+  end
+
+  def test_a_library_file_is_used_by_the_names_it_defines
+    version = "#{UI}/lib/poetry/ui/version.rb"
+    numbered = ->(number) { "module Poetry\n  module Ui\n    VERSION = \"#{number}\"\n  end\nend\n" }
+    was = { version => numbered.("0.1.0"), "#{UI}/app/components/poetry/ui/badge/component.rb" => component("Badge", "def call = tag.span(VERSION)"),
+            "#{UI}/app/components/poetry/ui/card/component.rb" => component("Card", "def call = tag.div") }
+    items = { "badge" => "<%= poetry_badge %>\n", "stamped" => "<p><%= Poetry::Ui::VERSION %></p>\n", "card" => "<%= poetry_card %>\n" }
+    facts = { "helpers" => { "poetry_badge" => %w[poetry-ui badge], "poetry_card" => %w[poetry-ui card] } }
+    change(was, { version => numbered.("0.2.0") }, items: items, facts: facts) do |change, names|
+      assert_empty change[:shared]
+      assert_equal [ %w[poetry-ui Version], %w[poetry-ui VERSION] ], change[:names]
+      assert_equal %w[badge stamped], names
+    end
+    assert_equal %w[Menus], PoetryReach.handles("poetry-ui", "Menus", "module Poetry\n  module Ui\n    module Menus\n      ROLES = %w[menu]\n    end\n  end\nend\n")
+    assert_equal %w[Cli CLI], PoetryReach.handles("poetry-ui", "Cli", "module Poetry\n  module Ui\n    module CLI\n    end\n  end\nend\n")
+    patch = "#{UI}/lib/poetry/ui/core_ext.rb"
+    change({ patch => "String.include(Comparable)\n" }, { patch => "String.prepend(Comparable)\n" }, items: items) do |change, names|
+      assert_equal [ patch ], change[:shared], "a file that defines no name: nothing says what uses it"
+      assert_equal %w[badge card stamped], names
+    end
+  end
+
+  # poetry-core's importmap, and a tree of its scripts where a controller
+  # (dismissable) is put on the page by a script another controller
+  # imports, and by no Ruby and no template.
+  CORE_PINS = <<~RUBY
+    pin "@poetry/controllers", to: "poetry/core/index.js"
+    pin_all_from File.expand_path("../app/javascript/poetry/core", __dir__), under: "@poetry/controllers", to: "poetry/core"
+  RUBY
+  CORE_SCRIPTS = "#{CORE}/app/javascript/poetry/core".freeze
+  LAYERED = {
+    "#{CORE}/config/importmap.rb" => CORE_PINS,
+    "#{CORE_SCRIPTS}/index.js" => <<~JS,
+      import DismissableController from "@poetry/controllers/dismissable_controller"
+      import MenuController from "@poetry/controllers/menu_controller"
+      import TabsController from "@poetry/controllers/tabs_controller"
+      export const controllers = {
+        "poetry--core--dismissable": DismissableController,
+        "poetry--core--menu": MenuController,
+        "poetry--core--tabs": TabsController,
+      }
+    JS
+    "#{CORE_SCRIPTS}/behaviors/layers.js" => %(export function useLayers(controller) { controller.element.dataset.controller += " poetry--core--dismissable" }\n),
+    "#{CORE_SCRIPTS}/menu_controller.js" => %(import { useLayers } from "@poetry/controllers/behaviors/layers"\nexport default class extends Controller { connect() { useLayers(this) } }\n),
+    "#{CORE_SCRIPTS}/dismissable_controller.js" => "export default class extends Controller { close() {} }\n",
+    "#{CORE_SCRIPTS}/tabs_controller.js" => "export default class extends Controller { select() {} }\n",
+    "#{UI}/app/components/poetry/ui/menu/component.rb" => format(COMPONENT, "Menu", "        use_stimulus { controller :menu }"),
+    "#{UI}/app/components/poetry/ui/tabs/component.rb" => format(COMPONENT, "Tabs", "        use_stimulus { controller :tabs }")
+  }.freeze
+  LAYERED_ITEMS = { "menu-by-helper" => "<%= poetry_menu { } %>\n", "menu-by-identifier" => %(<div data-controller="poetry--core--menu"></div>\n),
+                    "tabs" => "<%= poetry_tabs { } %>\n", "plain" => "<p>Plain.</p>\n" }.freeze
+  LAYERED_FACTS = { "helpers" => { "poetry_menu" => %w[poetry-ui menu], "poetry_tabs" => %w[poetry-ui tabs] } }.freeze
+
+  def test_a_controller_another_script_attaches_as_it_runs_reaches_what_loads_that_script
+    script = "#{CORE_SCRIPTS}/dismissable_controller.js"
+    change(LAYERED, { script => LAYERED[script].sub("close() {}", "close() { this.element.hidden = true }") }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, names|
+      assert_empty change[:shared]
+      assert_equal %w[poetry-ui/menu], change[:components].to_a
+      assert_equal %w[menu-by-helper menu-by-identifier], names
+    end
+  end
+
+  def test_a_controller_an_index_loses_reaches_what_loads_the_script_that_attaches_it
+    index = "#{CORE_SCRIPTS}/index.js"
+    change(LAYERED, { index => LAYERED[index].sub(%(  "poetry--core--dismissable": DismissableController,\n), "") }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, names|
+      assert_empty change[:shared]
+      assert_equal %w[menu-by-helper menu-by-identifier], names
+    end
+    manifest = ->(targets) { JSON.generate("poetry--core--dismissable" => { "targets" => targets }) }
+    was = LAYERED.merge("#{CORE}/config/controllers_manifest.json" => manifest.([]))
+    change(was, { "#{CORE}/config/controllers_manifest.json" => manifest.(%w[panel]) }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, names|
+      assert_empty change[:shared]
+      assert_equal %w[menu-by-helper menu-by-identifier], names
+    end
+  end
+
+  def test_a_controller_an_index_names_past_the_lines_that_load_it_still_reaches_every_item
+    index = "#{CORE_SCRIPTS}/index.js"
+    was = LAYERED.merge(index => %(#{LAYERED[index]}export const LAYER = "poetry--core--dismissable"\n))
+    script = "#{CORE_SCRIPTS}/dismissable_controller.js"
+    change(was, { script => "#{LAYERED[script]}// and more\n" }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, names|
+      assert_equal [ "#{index} (names a controller that changed, past the lines that load it)" ], change[:shared]
+      assert_equal LAYERED_ITEMS.keys.sort, names
+    end
+  end
+
+  # poetry-motion's importmap: a controller's script is pinned by the name
+  # of its file, and the engine under a specifier that is not its path.
+  MOTION_PINS = <<~RUBY
+    motion = File.expand_path("../app/javascript/poetry/motion", __dir__)
+    pin "@poetry/motion", to: "poetry/motion/index.js"
+    Dir.glob("*_controller.js", base: motion).each { |file| pin "@poetry/motion/\#{file.delete_suffix(".js")}", to: "poetry/motion/\#{file}" }
+    pin "@poetry/motion/engine", to: "poetry/motion-kernel/engine.js", preload: false
+  RUBY
+  MOTION_SCRIPTS = "#{MOTION}/app/javascript/poetry".freeze
+  MOVING = {
+    "#{MOTION}/config/importmap.rb" => MOTION_PINS,
+    "#{MOTION_SCRIPTS}/motion/index.js" => %(import DockController from "@poetry/motion/dock_controller"\nimport TiltController from "@poetry/motion/tilt_controller"\n),
+    "#{MOTION_SCRIPTS}/motion-kernel/engine.js" => "export const animate = () => {}\n",
+    "#{MOTION_SCRIPTS}/motion/dock_controller.js" => %(import { animate } from "@poetry/motion/engine"\nexport default class extends Controller { connect() { animate() } }\n),
+    "#{MOTION_SCRIPTS}/motion/tilt_controller.js" => "export default class extends Controller {}\n",
+    "#{MOTION_SCRIPTS}/motion/loose.js" => "export const loose = 1\n"
+  }.freeze
+  MOVING_ITEMS = { "docked" => %(<div data-controller="poetry--motion--dock"></div>\n), "tilted" => %(<div data-controller="poetry--motion--tilt"></div>\n) }.freeze
+
+  def test_a_script_is_followed_by_the_specifier_an_importmap_pins_it_under
+    engine = "#{MOTION_SCRIPTS}/motion-kernel/engine.js"
+    change(MOVING, { engine => "export const animate = () => { requestAnimationFrame(animate) }\n" }, items: MOVING_ITEMS) do |change, names|
+      assert_empty change[:shared]
+      assert_equal %w[docked], names
+    end
+    renamed = { "config/importmap.rb" => %(pin "application"\npin_all_from "app/javascript/controllers", under: "controllers"\npin "kernel", to: "poetry/motion-kernel/engine.js"\n) }
+    importing = MOVING_ITEMS.merge("kernel" => %(<script type="module">import { animate } from "kernel"</script>\n))
+    change(MOVING, { engine => "export const animate = () => { requestAnimationFrame(animate) }\n" }, items: importing, host: renamed) do |change, names|
+      assert_empty change[:shared]
+      assert_equal %w[docked kernel], names, "a specifier the pilot host pins the script under"
+    end
+    root = "/checkout"
+    PoetryReach.forget
+    standing(Catalog::ROOT, poetry: root) do
+      PoetryReach.instance_variable_set(:@pins, [ { "@poetry/motion/engine" => [ "poetry/motion-kernel/engine.js" ] }, [ [ "@poetry/motion/behaviors", "poetry/motion/behaviors" ] ], [] ])
+      at = ->(path) { PoetryReach.specifiers("#{root}/gems/poetry-motion/app/javascript/#{path}") }
+      assert_equal %w[@poetry/motion/engine @poetry/motion-kernel/engine], at.("poetry/motion-kernel/engine.js")
+      assert_equal %w[@poetry/motion/behaviors/animate], at.("poetry/motion/behaviors/animate.js")
+      assert_equal %w[@poetry/controllers/index @poetry/controllers], at.("poetry/core/index.js")
+    end
+  end
+
+  def test_a_script_no_file_is_found_to_load_still_reaches_every_item
+    loose = "#{MOTION_SCRIPTS}/motion/loose.js"
+    change(MOVING, { loose => "export const loose = 2\n" }, items: MOVING_ITEMS) do |change, names, said|
+      assert_equal [ "#{loose} (no file was found to load it)" ], change[:shared]
+      assert_equal %w[docked tilted], names
+      assert_includes said, "no file was found to load it"
+    end
+    loads = { "app/views/layouts/application.html.erb" => %(<script type="module">import "@poetry/motion/loose"</script>\n) }
+    change(MOVING, { loose => "export const loose = 2\n" }, items: MOVING_ITEMS, host: loads) do |change, names|
+      assert_equal [ "app/views/layouts/application.html.erb of the pilot host (loads a script that changed)" ], change[:shared]
+      assert_equal %w[docked tilted], names
+    end
+    loading = MOVING_ITEMS.merge("loose" => %(<script type="module">import("@poetry/motion/loose")</script>\n))
+    change(MOVING, { loose => "export const loose = 2\n" }, items: loading) do |change, names|
+      assert_empty change[:shared]
+      assert_equal %w[loose], names
+    end
+  end
+
+  def test_an_importmap_that_cannot_be_read_still_reaches_every_item
+    pins = "#{MOTION}/config/importmap.rb"
+    was = MOVING.merge(pins => "#{MOTION_PINS}PINNED.each { |name, target| pin name, to: target }\n")
+    engine = "#{MOTION_SCRIPTS}/motion-kernel/engine.js"
+    change(was, { engine => "export const animate = () => { requestAnimationFrame(animate) }\n" }, items: MOVING_ITEMS) do |change, names|
+      assert_equal [ "#{pins} (its pins could not be read)" ], change[:shared]
+      assert_equal %w[docked tilted], names
+    end
+  end
+
+  def test_a_file_that_moves_is_read_at_the_path_it_left
+    component = "#{UI}/app/components/poetry/ui/separator/component.rb"
+    was = { "#{UI}/poetry-ui.gemspec" => GEMSPEC, "#{UI}/lib/poetry/ui/version.rb" => "VERSION = 1\n", "#{UI}/eval/README.md" => "Evals.\n",
+            component => component("Separator", "def call = tag.hr") }
+    items = { "divided" => "<%= poetry_separator %>\n", "plain" => "<p>Plain.</p>\n" }
+    facts = { "helpers" => { "poetry_separator" => %w[poetry-ui separator] } }
+    change(was, moved: { component => "#{UI}/eval/separator_component.rb" }, committed: true, items: items, facts: facts) do |change, names|
+      assert_equal [ "#{UI}/eval/separator_component.rb" ], change[:unshipped]
+      assert_empty change[:shared]
+      assert_equal %w[poetry-ui/separator], change[:components].to_a
+      assert_equal %w[divided], names
+    end
+    change(was, moved: { component => "#{UI}/eval/separator_component.rb" }, items: items, facts: facts) do |_, names|
+      assert_equal %w[divided], names, "a move that is not committed yet"
+    end
+  end
+
+  def test_what_an_entry_file_hands_its_registry_is_read_when_a_registry_is_made
+    entry = "#{UI}/lib/poetry/ui.rb"
+    builder = "#{UI}/app/helpers/poetry/ui/form_builder.rb"
+    select = "#{UI}/app/components/poetry/ui/select/component.rb"
+    form = "      def poetry_form_with(**, &) = form_with(builder: Poetry::Ui::FormBuilder, **, &)\n\n      private\n"
+    was = { entry => <<~RUBY, builder => <<~BUILDER, select => component("Select", "def call = tag.select"), HELPERS => HELPERS_WERE.sub("      private\n", form) }
+      module Poetry
+        module Ui
+          def self.registry
+            Poetry::Core::Registry.new(source_root: root, helpers: { "poetry_select" => { "yields" => "its options" } },
+                                       form_builder: Poetry::Ui::FormBuilder.registry_section)
+          end
+        end
+      end
+    RUBY
+      module Poetry
+        module Ui
+          class FormBuilder < ActionView::Helpers::FormBuilder
+            def self.registry_section = { "methods" => %w[select] }
+
+            def select(name) = @template.render(Poetry::Ui::Select::Component.new(name: name))
+          end
+        end
+      end
+    BUILDER
+    items = { "form" => "<%= poetry_form_with(model: record) { |form| form.select(:size) } %>\n", "plain" => "<p>Plain.</p>\n" }
+    is = { select => component("Select", "def call = tag.select(class: \"select\")") }
+    change(was, is, items: items) do |change, names|
+      assert_empty change[:shared]
+      assert_equal %w[form], names
+    end
+    asks = { "app/views/pilot/registry.html.erb" => "<%= Poetry::Ui.registry.components.size %> components\n" }
+    change(was, is, items: items, host: asks) do |change, names|
+      assert_equal [ "#{entry} (uses a name that changed)" ], change[:shared], "a page may make a registry: what the entry file hands it counts"
+      assert_equal %w[form plain], names
+    end
+  end
+
+  def test_a_rule_that_sets_a_change_aside_looks_through_the_pilot_host_and_the_items_first
+    task = "#{UI}/lib/tasks/poetry/design.rake"
+    was = { task => "task(:design) { puts 1 }\n" }
+    is = { task => "task(:design) { puts 2 }\n" }
+    change(was, is, host: { "config/initializers/tasks.rb" => "Rails.application.load_tasks\n" }) { |change| assert_equal [ task ], change[:shared] }
+    change(was, is, items: { "raked" => "<%= Rake::Task[\"poetry:design\"].invoke %>\n" }) { |change| assert_equal [ task ], change[:shared] }
+    change(was, is, host: { "bin/rake" => "require \"rake\"\nRake.application.run\n" }) { |change| assert_equal [ task ], change[:checked] }
+    registry = ->(arguments) { { "components" => {}, "helpers" => {}, "helper_args" => arguments }.to_yaml }
+    file = "#{UI}/config/component_registry.yml"
+    reads = { "#{UI}/app/components/poetry/ui/hint/component.rb" => component("Hint", "def arity = Poetry::Ui.registry_helper_args.fetch(name)\n\ndef args = registry.helper_args") }
+    change({ file => registry.({}) }.merge(reads), { file => registry.({ "poetry_button" => 1 }) }) { |change| assert_equal [ file ], change[:shared] }
+    contracts = { HELPERS => HELPERS_WERE.sub("label: :string", "label: :string, hint: :string") }
+    asks = { "app/views/pilot/registry.html.erb" => "<%= Poetry::Ui.registry.helpers.size %> helpers\n" }
+    change({ HELPERS => HELPERS_WERE }, contracts, host: asks) { |change| assert_equal [ HELPERS ], change[:shared] }
+    reading = HELPERS_WERE.sub("poetry_label(label) + capture(&)", "poetry_label(HELPER_CONTRACTS.dig(\"poetry_field\", :label)) + capture(&)")
+    change({ HELPERS => reading }, { HELPERS => reading.sub("label: :string", "label: :symbol") }) { |change| assert_equal [ HELPERS ], change[:shared] }
+    described = "#{UI}/config/component_descriptions.yml"
+    lines = ->(text) { { "poetry/ui/button" => text }.to_yaml }
+    change({ described => lines.("A button.") }, { described => lines.("A button to press.") }, host: asks) { |change| assert_equal [ described ], change[:shared] }
   end
 
   def test_a_gems_descriptions_are_read_line_by_line
@@ -419,8 +760,11 @@ class PoetryReachTest < Minitest::Test
 
   def test_a_file_names_a_controller_by_the_name_it_attaches_it_by_or_by_its_identifier
     by_name, by_identifier = PoetryReach.attaching(%w[poetry--core--toast-trigger poetry--motion--dock])
-    [ "controller :dock, if: :animate do", "controller(:dock)", %(controller :"toast-trigger"), "controller(:toast_trigger)" ].each { assert_match by_name, _1 }
-    [ "controller :docker", "controller :dock_item", "controllers :dock", %(controller :"toast-trigger-item") ].each { refute_match by_name, _1 }
+    [ "controller :dock, if: :animate do", "controller(:dock)", %(controller :"toast-trigger"), "controller(:toast_trigger)",
+      "stimulus_action(:dock, :open)", "event(\n  :dock,\n  :change\n)", "stimulus_attributes(*%i[menu dock])",
+      "name = animate? ? :dock : :menu\n\nuse_stimulus { controller name }", "MOVING = :dock", "LAYERS = %i[menu dock].freeze" ].each { assert_match by_name, _1 }
+    [ "controller :docker", "controller :dock_item", %(controller :"toast-trigger-item"), "controller :menu, as: \"dock\"",
+      "controllers :dock", "behavior :dock", "tag.div(side: :dock)" ].each { refute_match by_name, _1 }
     [ %(data-controller="poetry--motion--dock"), "data-poetry--core--toast-trigger-target", "poetry--motion--dock#open",
       "data-poetry--motion--dock-gap-value" ].each { assert_match by_identifier, _1 }
     [ %(data-controller="poetry--motion--docks"), "repoetry--motion--dock", "poetry--motion--dock2" ].each { refute_match by_identifier, _1 }
