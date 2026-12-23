@@ -282,9 +282,17 @@ script/prove --all                 # every item
   checkout since (`script/poetry_reach.rb`) and hold an item again when
   the change can reach it: a component it uses or one that renders it, a
   file or library name those components use, a script they load, an entry
-  in a component registry. A change to what every page stands on (styles,
-  the engine, poetry-core's library, the controllers' index) reaches every
-  item; tests, docs and gems the pilot host does not load reach none. A
+  in a component registry. A controllers manifest, the controllers a
+  tree's index loads, a gem's view helpers, its descriptions and its
+  translations are read entry by entry: a change to one reaches what
+  attaches that controller, calls that helper or names that group of
+  translations, an item's own files among them. A change to what every
+  page stands on (the engine, a gem's entry file, poetry-core's library
+  and the base its components share, what a helpers file or an index
+  holds past its entries) reaches every item, and so does a stylesheet a
+  gem serves unless every item has a saved page and none loads it. Tests,
+  docs, gems the pilot host does not load and files a gem does not ship
+  reach none, and a gem's rake tasks owe `poetry:check` alone. A
   component that renders an icon or a button is reached when the icon or
   the button changes, so a change near the root reaches most of the
   catalog.
