@@ -18,14 +18,19 @@
 #   has a clock, chance and a way out of its own, and one that is forked
 #   takes its notes with it. Nothing listens as the host where pages are
 #   drawn, so the machine's own addresses are refused as any other is,
-#   where the socket is opened.
+#   where the socket is opened, and no socket is given an address to
+#   wait at or made to listen, by itself or as a server is made. No
+#   Ractor is made: it runs apart from the thread that draws, with
+#   none of this held in it.
 #
 # A note is taken each time a page reads the clock, draws a number that
-# is no id (rand, shuffle, sample, a generator of its own, a number or
-# bytes asked of SecureRandom, Random or OpenSSL by name, the system's
-# own device) or reaches out (a connection, a lookup, a datagram, a
-# process): a page that does shows what it shows at that moment, on
-# that draw and with no answer, and is not all of what it would show.
+# is no id (rand, shuffle, sample, a generator of its own, a number
+# asked of SecureRandom, bytes a watched file asks of it itself, a
+# number or bytes asked of Random or OpenSSL by name, the system's own
+# device) or reaches out (a connection, a lookup, a datagram, a
+# process, a socket that waits, a Ractor): a page that does shows what
+# it shows at that moment, on that draw and with no answer, and is not
+# all of what it would show.
 # The clock is read in more ways than by its name, and each is noted:
 # a date or a time parsed with its year left out, which is filled in
 # from the day (Date.parse, Date.strptime and the other ways Date
@@ -34,7 +39,10 @@
 # is no part of what the file holds and is another in every copy.
 # A note taken on another thread than the one that draws, or while no
 # page is drawn, belongs to no page, and is kept apart with where it was
-# taken.
+# taken. A refusal met on a page is the page's and is kept apart
+# besides, with the file that was refused and what the page was drawn
+# for: whatever was refused may keep what it has then (a fallback, an
+# empty answer) for every page after, and those meet no refusal.
 #
 # Whose reads of the clock and of chance are noted is said with watch,
 # given a block that knows a file to watch (the host's own, Poetry's)
@@ -51,21 +59,30 @@
 #
 # Text run through eval runs for the file that ran it, and is read as
 # that file. Text run under a name somebody made up for it, in
-# brackets as such names are written, is read as a watched file's, for
-# nobody can say whose it is.
+# brackets as such names are written or as a path where no file
+# stands, is read as a watched file's, for nobody can say whose it is:
+# a frame whose file is not on disk is a watched file's.
 #
 # With no block every read is noted. What reaches out is noted whoever
 # reaches. A read made while a file is being loaded is kept apart even
 # as a page is drawn, and so is a refusal met then: what a file reads
 # as it is loaded it may keep, for every page after and not for the one
-# that loaded it.
+# that loaded it. Whoever draws takes no note of the clock or of chance
+# in what it does itself to make the host ready (unnoted).
 #
 # What is not Ruby's to stop is not stopped: a clock read below Ruby (a
 # database asked for now, a date parsed in a library's own code), the
 # bytes a cipher draws for itself, a text's hash, which Ruby seeds anew
 # in each process, the number Ruby gives an object, which counts on
-# from one page to the next, and a connection a library opens with no
-# socket of Ruby's.
+# from one page to the next, an id turned into a choice
+# (hex(2).to_i(16) % 5 picks one of five, and an id is no draw here),
+# a connection a library opens with no socket of Ruby's, and any call
+# into C by a function's name (Fiddle, FFI), which reads the clock,
+# draws by chance and reaches out with no hook in the way. Which of
+# those libraries are loaded is said (below), for whoever draws to
+# answer for no page then; who loaded one is not: the loaders rename
+# require to wrap it, and a hook put before theirs would be called by
+# them without end.
 #
 # Nothing is held until hold is called: a process that only loads this
 # file keeps its own clock, its own chance, its connections and its
@@ -93,6 +110,8 @@ module DrawnAlone
             millisecond: [ 1_000, :to_i ], microsecond: [ 1_000_000, :to_i ], nanosecond: [ 1_000_000_000, :to_i ] }.freeze
   # Where the system gives out chance as a file.
   DEVICE = %r{\A/dev/u?random\z}
+  # The libraries that call below Ruby by a function's name.
+  BELOW = %w[Fiddle FFI].freeze
   # What a file asks the time through, by the gem it is of and where it
   # stands in the gem: the framework's times, dates, lengths of time and
   # zones, the library of zones, and the helpers a view shows a time
@@ -185,11 +204,23 @@ module DrawnAlone
     end
   end
 
-  # What SecureRandom makes every value from: ids and tokens, of which no note is taken. A number asked of it by name is no id.
+  # What SecureRandom makes every value from: ids and tokens, of which no note is taken. A number asked of it by name is no id,
+  # and neither are bytes a watched file asks for itself: a library asks for bytes to make an id or a token of, a page to show.
   module Bytes
-    def bytes(count) = DrawnAlone.held? ? DrawnAlone.bytes(count) : super
+    def bytes(count)
+      DrawnAlone.drew_itself("SecureRandom.bytes")
+      DrawnAlone.held? ? DrawnAlone.bytes(count) : super
+    end
 
-    def gen_random(count) = DrawnAlone.held? ? DrawnAlone.bytes(count) : super
+    def gen_random(count)
+      DrawnAlone.drew_itself("SecureRandom.gen_random")
+      DrawnAlone.held? ? DrawnAlone.bytes(count) : super
+    end
+
+    def random_bytes(*)
+      DrawnAlone.drew_itself("SecureRandom.random_bytes")
+      super
+    end
 
     def random_number(...)
       DrawnAlone.drew("SecureRandom.random_number") unless DrawnAlone.formatting?
@@ -321,10 +352,15 @@ module DrawnAlone
     end
   end
 
-  # What a socket for datagrams is sent to, named by host and port.
+  # What a socket for datagrams is sent to, named by host and port, and where it waits for what is sent to it.
   module Udp
     def connect(host = nil, port = nil, *)
       DrawnAlone.refuse("#{host}:#{port}") if DrawnAlone.held?
+      super
+    end
+
+    def bind(host = nil, port = nil)
+      DrawnAlone.refuse("a socket bound to #{host}:#{port}") if DrawnAlone.held?
       super
     end
 
@@ -352,7 +388,8 @@ module DrawnAlone
     end
   end
 
-  # A socket of any kind, connected by its address.
+  # A socket of any kind, connected by its address, or given an address to wait at for whoever connects or sends to it:
+  # nothing listens where pages are drawn.
   module Connected
     def connect(address, *)
       DrawnAlone.refuse(DrawnAlone.named(address)) if DrawnAlone.held?
@@ -361,6 +398,29 @@ module DrawnAlone
 
     def connect_nonblock(address, *, **)
       DrawnAlone.refuse(DrawnAlone.named(address)) if DrawnAlone.held?
+      super
+    end
+
+    def bind(address)
+      DrawnAlone.refuse("a socket bound to #{DrawnAlone.named(address)}") if DrawnAlone.held?
+      super
+    end
+
+    def listen(*)
+      DrawnAlone.refuse("a socket that listens") if DrawnAlone.held?
+      super
+    end
+  end
+
+  # A server made by its class, which is bound and listens as it is made.
+  module Served
+    def initialize(*address)
+      DrawnAlone.refuse("a server at #{address.join(":")}") if DrawnAlone.held?
+      super
+    end
+
+    def listen(*)
+      DrawnAlone.refuse("a socket that listens") if DrawnAlone.held?
       super
     end
   end
@@ -539,6 +599,14 @@ module DrawnAlone
     end
   end
 
+  # A Ractor runs apart from the thread that draws, and none of what is held here is held in it.
+  module RanApart
+    def new(*, **)
+      DrawnAlone.refuse("a Ractor") if DrawnAlone.held?
+      super
+    end
+  end
+
   class << self
     # The moment the clock is stopped at; nil while it runs.
     attr_reader :moment
@@ -567,21 +635,43 @@ module DrawnAlone
     # thread that draws: what read the clock ("clock"), what drew a
     # number that is no id ("chance") and what the page reached out for
     # ("outside"). A process that was not held before is not after.
-    def page(moment, seed)
+    # +of+ says what the page is drawn for, to whoever reads the notes
+    # kept apart: a refusal met on a page is kept there with it.
+    def page(moment, seed, of = nil)
       was = held?
       hold(moment, seed)
-      @notes, @thread = {}, Thread.current
+      @notes, @thread, @of = {}, Thread.current, of
       [ yield, @notes ]
     ensure
-      @notes = @thread = nil
+      @notes = @thread = @of = nil
       release unless was
     end
 
     # The notes that are no page's: taken on another thread than the one
     # that draws, while no page was drawn, or as a file was loaded. Each
     # is its kind, its word and the file that asked: the nearest that is
-    # watched, or the nearest of all where none is.
+    # watched, or the nearest of all where none is. A refusal met on a
+    # page is the page's, and is kept here besides ("refused", with what
+    # the page was drawn for after the file): whatever was refused may
+    # keep what it has then for every page after, which meets no refusal
+    # and takes no note.
     def apart = @apart.to_a.dup
+
+    # Runs the block with no note taken on this thread of the clock or of
+    # chance: for what whoever draws does itself to make the host ready,
+    # which is no page's and which no file keeps. What reaches out there
+    # is refused and noted all the same.
+    def unnoted
+      was, Thread.current[:drawn_alone_unnoted] = Thread.current[:drawn_alone_unnoted], true
+      yield
+    ensure
+      Thread.current[:drawn_alone_unnoted] = was
+    end
+
+    # The libraries that call below Ruby by a function's name, where
+    # they are loaded: what is called through one reads the clock, draws
+    # by chance and reaches out with no hook in the way.
+    def below = BELOW.select { Object.const_defined?(_1) }
 
     # Says whose reads of the clock and of chance are noted: the block
     # is given a file's path and says whether it is one to watch, and
@@ -645,6 +735,21 @@ module DrawnAlone
       note("chance", word) if held?
     end
 
+    # Notes that +word+ drew bytes, when the file that asked for them is
+    # a watched one itself. With nobody said to watch, when whoever asked
+    # is not the library that makes ids of them. Bytes asked for from
+    # this file are the ones random_bytes passes down, which were noted
+    # where they were asked for.
+    def drew_itself(word)
+      return unless held?
+
+      asked = caller_locations(2)
+      return if asked.first.path == __FILE__
+
+      path = asked.lazy.filter_map { file_of(_1) }.first
+      note("chance", word) if @own ? path && watched?(path) : !path.to_s.end_with?("/random/formatter.rb")
+    end
+
     # Whether SecureRandom is asked by its own library, which makes an id of what it draws.
     def formatting? = caller_locations(2, 1).first&.path.to_s.end_with?("/random/formatter.rb")
 
@@ -680,18 +785,25 @@ module DrawnAlone
     private
 
     def note(kind, word)
+      return if kind != "outside" && Thread.current[:drawn_alone_unnoted]
+
       ran = caller_locations(2).reject { _1.path == __FILE__ && !_1.label.to_s.end_with?("page") }
       ran = ran.take_while { _1.path != __FILE__ }
       loading = ran.index { _1.label.to_s.match?(LOADING) } if @own
       by = kind == "outside" ? reached_by(ran, loading) : asked_by(kind, ran) if @own
       return unless by || kind == "outside" || @own.nil?
 
+      by ||= ran.filter_map { file_of(_1) }.first.to_s
       if @notes && Thread.current == @thread && !loading
         (@notes[kind] ||= []).then { _1 << word unless _1.include?(word) }
+        keep([ "refused", word, by, @of ]) if kind == "outside"
       else
-        taken = [ kind, word, by || ran.filter_map { file_of(_1) }.first.to_s ]
-        @apart << taken unless @apart.include?(taken)
+        keep([ kind, word, by ])
       end
+    end
+
+    def keep(taken)
+      @apart << taken unless @apart.include?(taken)
     end
 
     # The watched file that reached out, going out from where it did.
@@ -705,17 +817,29 @@ module DrawnAlone
 
     # The file a frame runs for: its own; for text run through eval,
     # the file that ran it; and for text run under a name somebody made
-    # up, that name, which is read as a watched file's, for nobody can
-    # say whose it is. nil for what Ruby runs of its own, and for the
-    # script a process was started with, which are passed over for who
+    # up, that name. nil for what Ruby runs of its own, and for the
+    # script a process was started with or any other file named from
+    # the folder the process stands in, which are passed over for who
     # ran them.
     def file_of(frame)
       path = frame.path.to_s
       path = path[EVALUATED, 1] || path
-      path if path.start_with?("/", "(")
+      path unless path.empty? || path.start_with?("<") || path == $PROGRAM_NAME || (!path.start_with?("/", "(") && on_disk?(path))
     end
 
-    def watched?(path) = @own && @watched.fetch(path) { @watched[path] = path.start_with?("(") || @own.(path) }
+    # A name in brackets, as made-up names are written, and any name
+    # that is no file on disk is one somebody made up for a text: it is
+    # read as a watched file's, for nobody can say whose the text is.
+    def watched?(path) = @own && @watched.fetch(path) { @watched[path] = path.start_with?("(") || !on_disk?(path) || @own.(path) }
+
+    # Whether a file stands under the name +path+. It is remembered for
+    # a whole path alone: a name read from the folder the process
+    # stands in is another file once the process stands elsewhere.
+    def on_disk?(path)
+      return File.exist?(path) unless path.start_with?("/")
+
+      (@on_disk ||= {}).fetch(path) { @on_disk[path] = File.exist?(path) }
+    end
 
     # The watched file that asked for what was read, going out from the
     # read through +ran+, which ends where the page starts: for the
@@ -754,6 +878,9 @@ module DrawnAlone
       UDPSocket.prepend(Udp)
       BasicSocket.prepend(Sent)
       Socket.prepend(Connected)
+      TCPServer.prepend(Served)
+      UNIXServer.prepend(Served) if defined?(UNIXServer)
+      Ractor.singleton_class.prepend(RanApart) if defined?(Ractor)
       Socket.singleton_class.prepend(Opened)
       Addrinfo.singleton_class.prepend(Looked)
       Addrinfo.prepend(LookedBack)

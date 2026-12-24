@@ -60,6 +60,14 @@ class DrawnAloneTest < Minitest::Test
     nil
   end
 
+  # Runs the block with Ruby's warnings put aside: a Ractor is made with one.
+  def quietly
+    was, Warning[:experimental] = Warning[:experimental], false
+    yield
+  ensure
+    Warning[:experimental] = was
+  end
+
   def test_a_process_that_only_loads_the_file_keeps_its_connections
     listening = TCPServer.new("127.0.0.1", 0)
     port = listening.addr[1]
@@ -73,21 +81,29 @@ class DrawnAloneTest < Minitest::Test
         -> { UDPSocket.new.tap { _1.sendmsg("?", 0, to) }.close }, -> { Socket.new(:INET, :DGRAM).tap { _1.send("?", 0, to) }.close },
         -> { Socket.new(:INET, :DGRAM).tap { _1.sendmsg("?", 0, to) }.close }, -> { Socket.getnameinfo(to) }, -> { Addrinfo.tcp("127.0.0.1", port).getnameinfo },
         -> { Socket.new(:INET, :DGRAM).tap { _1.sendmsg_nonblock("?", 0, to) }.close }, -> { Socket.new(:INET, :STREAM).tap { on_its_way(_1, to) }.close },
-        -> { Socket.gethostbyaddr([ 127, 0, 0, 1 ].pack("C4")) }, -> { unanswered { Resolv::DNS.new(nameserver_port: [], search: [], ndots: 1).getaddress("lists.example") } } ]
+        -> { Socket.gethostbyaddr([ 127, 0, 0, 1 ].pack("C4")) }, -> { unanswered { Resolv::DNS.new(nameserver_port: [], search: [], ndots: 1).getaddress("lists.example") } },
+        -> { Socket.new(:INET, :STREAM).tap { _1.bind(Socket.sockaddr_in(0, "127.0.0.1")) }.close }, -> { Socket.new(:INET, :STREAM).tap { _1.listen(1) }.close },
+        -> { UDPSocket.new.tap { _1.bind("127.0.0.1", 0) }.close }, -> { TCPServer.new("127.0.0.1", 0).close }, -> { Socket.tcp_server_sockets("127.0.0.1", 0).each(&:close) },
+        -> { Addrinfo.udp("127.0.0.1", 0).bind.close }, -> { quietly { Ractor.new { 1 }.value } } ]
         .map { (_1.call; :reached) rescue $!.class }
     end
-    assert_equal [ :reached ] * 20, reach.call, "the machine's own address, with nothing held"
+    assert_equal [ :reached ] * 27, reach.call, "the machine's own address, with nothing held"
     Dir.mktmpdir do |dir|
       at = File.join(dir, "s")
       beside = UNIXServer.new(at)
       assert UNIXSocket.new(at).tap(&:close)
       assert_equal [ DrawnAlone::Refused, { "outside" => [ "the socket at #{at}" ] } ], page { UNIXSocket.new(at) rescue $!.class }
       beside.close
+      other = File.join(dir, "t")
+      assert_equal [ DrawnAlone::Refused, { "outside" => [ "a server at #{other}" ] } ], page { UNIXServer.new(other) rescue $!.class }
+      refute File.exist?(other), "a server that is a file is not made either"
+      UNIXServer.new(other).close
     end
     refused, seen = page(&reach)
-    assert_equal [ DrawnAlone::Refused ] * 20, refused, "and the same while a page is drawn: nothing listens as the host there"
-    assert_equal [ "127.0.0.1:#{port}", "the name localhost", "the name of 127.0.0.1:#{port}", "the name of an address", "the name lists.example" ], seen["outside"]
-    assert_equal [ :reached ] * 20, reach.call, "and after"
+    assert_equal [ DrawnAlone::Refused ] * 27, refused, "and the same while a page is drawn: nothing listens as the host there"
+    assert_equal [ "127.0.0.1:#{port}", "the name localhost", "the name of 127.0.0.1:#{port}", "the name of an address", "the name lists.example",
+                   "a socket bound to 127.0.0.1", "a socket that listens", "a socket bound to 127.0.0.1:0", "a server at 127.0.0.1:0", "a Ractor" ], seen["outside"]
+    assert_equal [ :reached ] * 27, reach.call, "and after"
   ensure
     listening&.close
   end
@@ -136,7 +152,7 @@ class DrawnAloneTest < Minitest::Test
     draw = lambda do
       [ SecureRandom.hex(8), SecureRandom.uuid, SecureRandom.random_number(1000), Random.new.rand(1000), Random.new_seed, Random.urandom(4).unpack1("H*"), rand(1000),
         Kernel.rand(1000), Random.rand(1000), (1..20).to_a.shuffle, (1..20).to_a.sample(3), Random.bytes(4).unpack1("H*"),
-        OpenSSL::Random.random_bytes(4).unpack1("H*"), SecureRandom.rand(1000), (1..20).to_a.shuffle(random: SecureRandom) ]
+        OpenSSL::Random.random_bytes(4).unpack1("H*"), SecureRandom.rand(1000), (1..20).to_a.shuffle(random: SecureRandom), SecureRandom.random_bytes(4), SecureRandom.bytes(4) ]
     end
     first, = page(7, &draw)
     again, = page(7, &draw)
@@ -146,12 +162,14 @@ class DrawnAloneTest < Minitest::Test
   end
 
   def test_chance_that_is_no_id_is_noted_and_an_id_is_not
-    assert_empty page { [ SecureRandom.hex(8), SecureRandom.uuid, SecureRandom.alphanumeric(8), SecureRandom.random_bytes(8), SecureRandom.base64(8), Random.new(3).rand ] }.last
+    assert_empty page { [ SecureRandom.hex(8), SecureRandom.uuid, SecureRandom.alphanumeric(8), SecureRandom.base64(8), SecureRandom.urlsafe_base64, Random.new(3).rand ] }.last
     assert_empty page { [ [ 1, 2, 3 ].shuffle(random: Random.new(1)), [ 1, 2, 3 ].sample(random: Random.new(1)) ] }.last, "a generator the page seeds itself"
     { "rand" => -> { rand(6) }, "Random.rand" => -> { Random.rand(6) }, "Random.random_number" => -> { Random.random_number(6) }, "Random.new" => -> { Random.new },
       "Random.new_seed" => -> { Random.new_seed }, "shuffle" => -> { [ 1, 2 ].shuffle }, "shuffle!" => -> { [ 1, 2 ].shuffle! }, "sample" => -> { [ 1, 2 ].sample },
       "SecureRandom.random_number" => -> { SecureRandom.random_number(6) }, "SecureRandom.rand" => -> { SecureRandom.rand(6) },
       "Random.bytes" => -> { Random.bytes(2) }, "Random.urandom" => -> { Random.urandom(2) }, "OpenSSL::Random.random_bytes" => -> { OpenSSL::Random.random_bytes(2) },
+      "SecureRandom.random_bytes" => -> { SecureRandom.random_bytes(2) }, "SecureRandom.bytes" => -> { SecureRandom.bytes(2) },
+      "SecureRandom.gen_random" => -> { SecureRandom.send(:gen_random, 2) },
       "/dev/urandom" => -> { File.read("/dev/urandom", 2) }, "/dev/random" => -> { File.open("/dev/random") { _1.read(2) } } }.each do |word, drawing|
       assert_equal({ "chance" => [ word ] }, page(&drawing).last, word)
     end
@@ -184,7 +202,13 @@ class DrawnAloneTest < Minitest::Test
       "the name of 127.0.0.1:18" => -> { Addrinfo.tcp("127.0.0.1", 18).getnameinfo },
       "the name lists.example" => -> { Resolv::DNS.new(nameserver_port: [ [ "127.0.0.1", 9 ] ]).getaddress("lists.example") },
       "the name hosts.example" => -> { Socket.gethostbyname("hosts.example") },
-      "the name of an address" => -> { Socket.gethostbyaddr([ 127, 0, 0, 1 ].pack("C4")) } }.each do |to, reaching|
+      "the name of an address" => -> { Socket.gethostbyaddr([ 127, 0, 0, 1 ].pack("C4")) },
+      "a socket bound to 127.0.0.1:19" => -> { Socket.new(:INET, :STREAM).bind(Socket.sockaddr_in(19, "127.0.0.1")) },
+      "a socket bound to 127.0.0.1:20" => -> { UDPSocket.new.bind("127.0.0.1", 20) }, "a socket that listens" => -> { Socket.new(:INET, :STREAM).listen(5) },
+      "a server at 127.0.0.1:21" => -> { TCPServer.new("127.0.0.1", 21) }, "a server at 22" => -> { TCPServer.new(22) },
+      "a socket bound to 127.0.0.1:23" => -> { Socket.tcp_server_sockets("127.0.0.1", 23) },
+      "a socket bound to 127.0.0.1:24" => -> { Socket.udp_server_sockets("127.0.0.1", 24) },
+      "a socket bound to 127.0.0.1:25" => -> { Addrinfo.tcp("127.0.0.1", 25).listen }, "a Ractor" => -> { Ractor.new { 1 } } }.each do |to, reaching|
       refused, seen = page { reaching.call rescue $! }
       assert_kind_of DrawnAlone::Refused, refused, to
       assert_kind_of SocketError, refused
@@ -244,11 +268,17 @@ class DrawnAloneTest < Minitest::Test
       { "teller.rb" => "module Teller\n  def self.today = Date.today\nend\n",
         "library.rb" => "module Library\n  MADE = Time.now\n  PICKED = [ 1, 2, 3 ].sample\n  def self.made = Time.now\n  def self.pick = [ 1, 2, 3 ].sample\n" \
                         "  def self.telling = Teller.today\n  def self.written = File.mtime(__FILE__)\n  def self.evaluated = eval(\"Time.now\")\n" \
-                        "  def self.named = eval(\"Time.now\", binding, \"(made)\")\nend\n",
+                        "  def self.named = eval(\"Time.now\", binding, \"(made)\")\n  def self.under(name) = eval(\"Time.now\", binding, name)\n" \
+                        "  def self.token = SecureRandom.random_bytes(4)\n  def self.plain = SecureRandom.bytes(4)\n" \
+                        "  def self.fetch = (TCPSocket.new(\"lists.example\", 443) rescue :none)\nend\n",
         "own.rb" => "module Own\n  def self.now = Time.now\n  def self.today = Teller.today\n  def self.made = Library.made\n  def self.pick = Library.pick\n" \
                     "  def self.telling = Library.telling\n  def self.load_library(dir, name = \"library.rb\") = load(File.join(dir, name))\n" \
                     "  def self.written = File.mtime(__FILE__)\n  def self.known = File.stat(__FILE__).ctime\n  def self.open = File.open(__FILE__, &:mtime)\n" \
-                    "  def self.through = Library.written\n  def self.evaluated = instance_eval(\"Time.now\")\nend\n",
+                    "  def self.through = Library.written\n  def self.evaluated = instance_eval(\"Time.now\")\n  def self.under(name) = eval(\"Time.now\", binding, name)\n" \
+                    "  def self.bytes = SecureRandom.random_bytes(4)\n  def self.plain = SecureRandom.bytes(4)\n  def self.sent = SecureRandom.public_send(:random_bytes, 4)\n" \
+                "  def self.under_it = SecureRandom.send(:gen_random, 4)\n" \
+                    "  def self.token = Library.token\n  def self.one_of_five = SecureRandom.hex(2).to_i(16) % 5\n" \
+                    "  def self.fetch = (TCPSocket.new(\"feeds.example\", 443) rescue :none)\n  def self.asked = Library.fetch\nend\n",
         "kept.rb" => "module Kept\n  AT = Time.now\n  PICKED = [ 1, 2, 3 ].sample\nend\n",
         "fetching.rb" => "module Fetching\n  KEPT = (TCPSocket.new(\"feeds.example\", 443) rescue :none)\nend\n",
         "dialing.rb" => "module Dialing\n  KEPT = (TCPSocket.new(\"hooks.example\", 443) rescue :none)\nend\n" }.each { |name, text| File.write(File.join(dir, name), text) }
@@ -286,6 +316,91 @@ class DrawnAloneTest < Minitest::Test
       assert_empty page { Library.evaluated }.last, "a library's text is the library's"
       assert_equal({ "clock" => [ "Time.now" ] }, page { Library.named }.last, "text under a name somebody made up is nobody's to pass over")
     end
+  end
+
+  def test_text_under_a_name_that_is_no_file_on_disk_is_a_watched_files
+    files do |dir|
+      [ "/made/up.rb", "made up", "made/up.rb", File.join(dir, "gone.rb") ].each do |name|
+        assert_equal({ "clock" => [ "Time.now" ] }, page { Library.under(name) }.last, "#{name}: nobody can say whose the text is")
+      end
+      assert_empty page { Library.under(File.join(dir, "library.rb")) }.last, "under the name of a file that stands there, it is that file's"
+      assert_equal({ "clock" => [ "Time.now" ] }, page { Library.under(File.join(dir, "own.rb")) }.last)
+      # A file named from the folder the process stands in, as the script it was started with is, is passed over for who ran it.
+      Dir.chdir(dir) do
+        assert_empty page { Library.under("teller.rb") }.last
+        assert_equal({ "clock" => [ "Time.now" ] }, page { Own.under("teller.rb") }.last, "the watched file that ran it")
+        File.write("(made up)", "")
+        assert_equal({ "clock" => [ "Time.now" ] }, page { Library.under("(made up)") }.last, "a name in brackets is made up, whatever stands on disk")
+      end
+      assert_equal({ "clock" => [ "Time.now" ] }, page { Library.under("teller.rb") }.last, "and it is no file once the process stands elsewhere")
+      assert_empty page { Library.under("") }.last, "text under no name at all is read for who ran it"
+      assert_equal({ "clock" => [ "Time.now" ] }, page { Own.under("") }.last)
+      started_as, $PROGRAM_NAME = $PROGRAM_NAME, "a script that stands nowhere"
+      assert_empty page { Library.under($PROGRAM_NAME) }.last, "and so is the script the process was started with, under whatever name"
+      assert_equal({ "clock" => [ "Time.now" ] }, page { Own.under($PROGRAM_NAME) }.last)
+      $PROGRAM_NAME = started_as
+    end
+  end
+
+  def test_bytes_are_a_draw_when_a_watched_file_asks_for_them_itself
+    files do
+      assert_equal({ "chance" => [ "SecureRandom.random_bytes" ] }, page { Own.bytes }.last)
+      assert_equal({ "chance" => [ "SecureRandom.bytes" ] }, page { Own.plain }.last)
+      assert_equal({ "chance" => [ "SecureRandom.random_bytes" ] }, page { Own.sent }.last, "asked by a name put together as it runs")
+      assert_equal({ "chance" => [ "SecureRandom.gen_random" ] }, page { Own.under_it }.last, "and the bytes under those")
+      assert_empty page { [ Own.token, Library.plain ] }.last, "a library asks for bytes to make a token of, whoever called it"
+      assert_empty page { Own.one_of_five }.last, "an id turned into a choice is an id here: that is not seen"
+      assert_equal page(3) { Own.bytes }.first, page(3) { Own.bytes }.first, "and they come from the page's seed"
+      refute_equal page(3) { Own.plain }.first, page(4) { Own.plain }.first
+    end
+    was = SecureRandom.random_bytes(4)
+    refute_equal was, SecureRandom.random_bytes(4), "with nothing held they are the system's"
+  end
+
+  def test_a_refusal_met_on_a_page_is_kept_apart_with_the_file_that_met_it_and_what_the_page_was_drawn_for
+    files do |dir|
+      before = DrawnAlone.apart.size
+      own, library = File.join(dir, "own.rb"), File.join(dir, "library.rb")
+      assert_equal [ :none, { "outside" => [ "feeds.example:443" ] } ], DrawnAlone.page(MOMENT, 7, "made") { Own.fetch }, "the page's own note, as ever"
+      assert_equal [ :none, { "outside" => [ "lists.example:443" ] } ], DrawnAlone.page(MOMENT, 7, "made") { Own.asked }
+      assert_equal [ :none, { "outside" => [ "lists.example:443" ] } ], DrawnAlone.page(MOMENT, 7, "other") { Library.fetch }
+      page { Own.fetch }
+      assert_equal [ [ "refused", "feeds.example:443", own, "made" ], [ "refused", "lists.example:443", own, "made" ],
+                     [ "refused", "lists.example:443", library, "other" ], [ "refused", "feeds.example:443", own, nil ] ], DrawnAlone.apart.drop(before),
+                   "the nearest watched file, or the nearest of all where none is; and what the page was drawn for is forgotten with the page"
+      DrawnAlone.page(MOMENT, 7, "made") { Own.fetch }
+      assert_equal 4, DrawnAlone.apart.drop(before).size, "a refusal met again is kept once"
+    end
+  end
+
+  def test_no_note_is_taken_of_the_clock_or_of_chance_where_whoever_draws_says_so
+    files do
+      before = DrawnAlone.apart.size
+      assert_empty page { DrawnAlone.unnoted { [ Own.now, Own.pick, Own.bytes ] } }.last
+      assert_equal({ "chance" => [ "sample" ] }, page { DrawnAlone.unnoted { Own.now }.then { Own.pick } }.last, "and one is taken again after")
+      assert_equal({ "chance" => [ "sample" ] }, page { (DrawnAlone.unnoted { raise "stopped" } rescue Own.pick) }.last, "however the block ends")
+      assert_equal MOMENT, page { DrawnAlone.unnoted { Own.now } }.first, "the clock is stopped there all the same"
+      assert_equal({ "outside" => [ "feeds.example:443" ] }, page { DrawnAlone.unnoted { Own.fetch } }.last, "and what reaches out is refused and noted")
+      DrawnAlone.hold(MOMENT, 7)
+      DrawnAlone.unnoted { [ Own.now, Own.pick ] }
+      outside = DrawnAlone.apart.drop(before).reject { _1.first == "refused" }
+      seen = page { DrawnAlone.unnoted { Thread.new { Own.now }.join } }.last
+      DrawnAlone.release
+      assert_empty outside, "outside any page too"
+      assert_empty seen
+      assert_equal [ "clock", "Time.now" ], DrawnAlone.apart.last.first(2), "another thread's read is not what the block was given"
+    end
+  end
+
+  def test_the_libraries_that_call_below_ruby_are_said_once_they_are_loaded
+    assert_equal %w[Fiddle FFI], DrawnAlone::BELOW
+    loaded = DrawnAlone::BELOW.select { Object.const_defined?(_1) }
+    assert_equal loaded, DrawnAlone.below
+    made = DrawnAlone::BELOW - loaded
+    made.each { Object.const_set(_1, Module.new) }
+    assert_equal %w[Fiddle FFI], DrawnAlone.below
+  ensure
+    made.to_a.each { Object.send(:remove_const, _1) }
   end
 
   def test_chance_is_a_watched_files_when_no_file_being_loaded_stands_between

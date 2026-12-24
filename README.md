@@ -352,21 +352,32 @@ script/prove --all                 # every item
   or of one it builds on, or in its probe. Two moments and two seeds are
   not every one, so an item is left to the file rules as well when its
   page is another at the other moment, when its Ruby or templates (or
-  those of an item it builds on) name the clock or chance that is no id,
-  and when its page reads the clock, draws by chance, reaches for a
-  connection or starts a process as it is drawn, however alike the two
-  sides answer. What a file reads so as it is loaded, or is refused
-  then, holds its item and all that build on it, and every item when
-  the file is the host's or Poetry's. The scripts every page is handed
-  (Poetry's own and the libraries') are taken to ask where a page says.
-  The drawing cannot see a value one page keeps for the next, an
-  installed gem changed in place while the lock stays as it is, a kept
-  file edited by hand, what a proof's browser sends that the asking
-  does not (a cookie from an earlier page, a port in the host's name),
-  a clock or chance read below Ruby that no hook reaches (a database
-  asked for now, a text's hash), or a file a page reads that is
-  neither this repository's nor Poetry's; `script/drawn_reach.rb` says
-  what the drawing sees and what it does not.
+  those of an item it builds on) name the clock, chance that is no id,
+  or what runs below Ruby or apart from it (a call into C by a
+  function's name, a Ractor), and when its page reads the clock, draws
+  by chance, reaches for a connection, waits for one or starts a
+  process as it is drawn, however alike the two sides answer. A read
+  is a page's through any file of the host's or of Poetry's, the ones
+  under `script/` and `db/` too, short of the scripts that draw. What
+  a file reads so as it is loaded, or is refused then, holds its item
+  and all that build on it, and every item when the file is the host's
+  or Poetry's. A refusal met while a page is drawn goes the same way,
+  for what it leaves behind may answer every page after: met by a file
+  of the item drawn or of one it builds on, it holds that file's item
+  and all that build on it, and met by any other file it holds every
+  item. A host that has loaded a library that calls into C by a
+  function's name answers for no item. The scripts every page is
+  handed (Poetry's own and the libraries') are taken to ask where a
+  page says. The drawing cannot see a value one page keeps for the
+  next, an installed gem changed in place while the lock stays as it
+  is, a kept file edited by hand, what a proof's browser sends that
+  the asking does not (a cookie from an earlier page, a port in the
+  host's name), a clock or chance read below Ruby that no hook reaches
+  (a database asked for now, a text's hash), an id turned into a
+  choice, a library that brings C of its own and reaches out there, or
+  a file a page reads that is neither this repository's nor Poetry's;
+  `script/drawn_reach.rb` says what the drawing sees and what it does
+  not.
 - What the proof was made on must still be there to read. A record that
   names Poetry with work that was never committed (`<commit>+<digest>`)
   and is not in the checkout now names a tree nobody can build again, so
@@ -383,7 +394,7 @@ script/prove --all                 # every item
   goes by, in what the file rules read as changed, and in the copy
   the pages are drawn from; a `.DS_Store` never is. A link that leads
   out of the checkout and a repository inside it are read by no rule,
-  so they reach every item.
+  so they reach every item, and no page is drawn while one stands.
   `--status` names what makes Poetry more than its commit, so a
   person can put it right, and a checkout git cannot list goes by no
   name a proof was made on.

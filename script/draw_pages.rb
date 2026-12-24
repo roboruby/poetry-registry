@@ -25,8 +25,11 @@
 # from, an item's demo with the rest, short of the scripts that draw.
 # What is read so outside any page, as the host starts, as a file is
 # loaded or on a thread of its own, is said for the whole host, or for
-# the item whose file read it. The log keeps nothing and reads no
-# clock.
+# the item whose file read it; so is a refusal met as a page is drawn,
+# for the file that met it may answer every page after from what it
+# kept, and a library that calls below Ruby, once the host has loaded
+# one. The log keeps nothing and reads no clock, and the tables are
+# made with no note taken: that is the drawing's own work.
 #
 # A template still says in the page which file it was drawn from, as
 # the host has it do in development, with Poetry's files named from
@@ -134,14 +137,15 @@ module Draw
   # Asks the host for +address+ as +who+ would (a browser, when nobody is named), alone: at this process's moment, seeded from
   # its seed and the address, with what the database gains taken back. Answers the status, the headers, the body, a digest of
   # what the session holds afterwards, how many times the database was asked for its rows or given one, and the notes taken
-  # of what the page read of the clock, drew by chance or reached for outside as it was drawn.
-  def ask(address, verb = "GET", who = DrawnReach::ASKERS.keys.first)
+  # of what the page read of the clock, drew by chance or reached for outside as it was drawn. +of+ is the item the page is
+  # drawn for, which a refusal met on it is kept with.
+  def ask(address, verb = "GET", who = DrawnReach::ASKERS.keys.first, of = nil)
     seed = Digest::SHA256.hexdigest("#{SEED} #{verb} #{address}")[0, 15].to_i(16)
     request = Rack::MockRequest.env_for("http://#{DrawnReach::HOST}#{address}", ASKED.merge(DrawnReach::ASKERS.fetch(who)).merge(method: verb))
     answer = nil
     read = 0
     counting = ->(*, query) { read += 1 unless APART.include?(query[:name]) }
-    _, seen = DrawnAlone.page(MOMENT, seed) do
+    _, seen = DrawnAlone.page(MOMENT, seed, of) do
       ActiveSupport::Notifications.subscribed(counting, "sql.active_record") do
         ActiveRecord::Base.transaction(requires_new: true) do
           status, headers, body = Rails.application.call(request)
@@ -159,7 +163,7 @@ module Draw
 
   # What the host read that is no one page's (DrawnReach.apart): [the lines that say why the pages drawn here do not answer
   # for it, what the items' own files read as they were loaded].
-  def apart = DrawnReach.apart(DrawnAlone.apart, HOME, POETRY, UNFOUND)
+  def apart = DrawnReach.apart(DrawnAlone.apart, HOME, POETRY, UNFOUND, DrawnAlone.below)
 
   # The name of the cookie that holds the session, whose value is sealed another way every time.
   def cookie = Rails.application.config.session_options[:key].to_s
@@ -245,7 +249,8 @@ rescue LoadError, NameError
   nil
 end
 ActiveRecord::Schema.verbose = false
-load File.join(Draw::HOME, "db/schema.rb")
+# The tables are the drawing's to make, and the library that makes them draws by chance as it does: no note is taken of it.
+DrawnAlone.unnoted { load File.join(Draw::HOME, "db/schema.rb") }
 at_exit { Dir["#{out}.sqlite3*"].each { File.delete(_1) } }
 
 if mode == "frame"
@@ -272,7 +277,7 @@ File.open(out, "w") do |lines|
       rows = 0
       seen = {}
       line["drawn"] = DrawnReach.asked(name).select { |_, _, time| time == TIME }.map do |address, who, time|
-        status, headers, body, session, read, noted = Draw.ask(address, "GET", who)
+        status, headers, body, session, read, noted = Draw.ask(address, "GET", who, name)
         rows += read
         noted.each { |kind, words| seen[kind] = seen.fetch(kind, []) | words }
         page, map = DrawnReach.read(address, status, headers, body, Draw, as: who, at: time)

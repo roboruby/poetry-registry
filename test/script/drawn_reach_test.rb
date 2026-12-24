@@ -762,6 +762,37 @@ class DrawnReachTest < Minitest::Test
     end
   end
 
+  def test_no_page_is_drawn_from_a_checkout_that_holds_a_repository_of_its_own
+    moved(WAS, IS, committed: false) do |base|
+      Dir.mktmpdir do |root|
+        extra = File.join(Catalog::POETRY_ROOT, CORE, "app/components/poetry/core/extra")
+        write(extra, "sized.rb" => "SIZE = :md\n")
+        [ %w[init --quiet], %w[add --all], %w[-c user.name=A -c user.email=a@example.com -c commit.gpgsign=false commit --quiet --message Made] ].each do |command|
+          system("git", "-C", extra, *command, out: File::NULL, exception: true)
+        end
+        now = Catalog.poetry(fresh: true)
+        refused = "Poetry's checkout holds a repository of its own (#{CORE}/app/components/poetry/core/extra/), of which git lists no file, " \
+                  "and no copy made from git's list holds what stands there"
+        assert_equal refused, DrawnReach.beside(now, DrawnReach.work, root)
+        said = []
+        with_no_host(->(_, names) { lines(names) { |name| page(demo(name)) } }) { refute(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { said << _1 }) }
+        assert_equal "#{now}: not drawn, #{refused}", said.last
+        assert_equal %w[docked plain tilted], reached(base).first, "the side answers for no item"
+        # A commit that holds such a repository as a module names its folder and none of its files, and is not written out to be drawn either.
+        git = ->(*command) { system("git", "-C", Catalog::POETRY_ROOT, "-c", "user.name=A test", "-c", "user.email=test@example.com", *command, out: File::NULL, err: File::NULL, exception: true) }
+        git.("add", "--all")
+        git.("commit", "--quiet", "--message", "A module")
+        held = Catalog.poetry(fresh: true)[0, 12]
+        assert_equal "Poetry as #{held} is written out is not what git reads as that commit", DrawnReach.written_out(held, File.join(root, "was"))
+        refute File.exist?(File.join(root, "was/poetry.commit")), "and nothing says the copy is that commit"
+        assert_match(/\APoetry's checkout holds a repository of its own/, DrawnReach.beside(Catalog.poetry(fresh: true), DrawnReach.work, root), "the checkout holds it still")
+        git.("rm", "--quiet", "--cached", "#{CORE}/app/components/poetry/core/extra")
+        FileUtils.rm_rf(extra)
+        assert_nil DrawnReach.beside(Catalog.poetry(fresh: true), DrawnReach.work, root)
+      end
+    end
+  end
+
   def test_a_link_that_leads_out_of_poetry_is_not_drawn_through
     moved(WAS, IS, committed: false) do |base|
       Dir.mktmpdir do |root|
@@ -1009,6 +1040,16 @@ class DrawnReachTest < Minitest::Test
       "at.strftime(form)", "at.to_s", "at.iso8601", "Time.iso8601(at)", "day.xmlschema", "selected_date", "list.now_playing", "today", "nowhere", "at.to_dates", "randomize(list)", "dev/random" ].each do |written|
       assert_empty DrawnReach.timed("<%= #{written} %>", "its own"), written
     end
+    { "Fiddle::Function.new(open, [], Fiddle::TYPE_INT)" => "Fiddle::Function", "Fiddle.dlopen(nil)" => "Fiddle.dlopen", "FFI::Library" => "FFI::Library",
+      "extend FFI::Library" => "extend FFI", "include Fiddle" => "include Fiddle", "extend  FFI" => "extend  FFI", %(require "fiddle") => %(require "fiddle"),
+      "require 'ffi'" => "require 'ffi'", "require(\"fiddle/import\")" => "require(\"fiddle/import\"", %(require "ffi/tools") => %(require "ffi/tools"), "Ractor.new { 1 }" => "Ractor.new",
+      "Ractor::Port.new" => "Ractor::Port" }.each do |written, word|
+      assert_equal [ "its own names what runs below Ruby or apart from it (#{word}), where the drawing stops no clock and refuses nothing" ],
+                   DrawnReach.timed("<%= #{written} %>", "its own"), written
+    end
+    [ "Ficus Lyrata (Fiddle Leaf Fig)", "an FFI of its own", "a Ractor", "Fiddler.new", "buffer.fiddle", %(require "ffiddle"), %(require "ffi_yajl"), "NotFiddle::Function" ].each do |written|
+      assert_empty DrawnReach.timed("<p>#{written}</p>", "its own"), written
+    end
     moved(host: { "app/helpers/application_helper.rb" => "module ApplicationHelper\n  def year = Date.current.year\nend\n" }) do |base|
       keep_both(base) { |name| page(demo(name)) }
       names, said, = reached(base)
@@ -1039,21 +1080,34 @@ class DrawnReachTest < Minitest::Test
     Dir.mktmpdir do |dir|
       home, poetry = File.join(File.realpath(dir), "ports"), File.join(File.realpath(dir), "poetry")
       %w[registry/items/made/demo.html.erb registry/items/made/together.html.erb app/views/pilot/show.html.erb app/components/community/made/component.rb
-         config/initializers/made.rb lib/made.rb vendor/made/made.rb].each { assert DrawnReach.watched?(File.join(home, _1), home, poetry), _1 }
+         config/initializers/made.rb lib/made.rb vendor/made/made.rb db/schema.rb db/seeds.rb script/naming.rb script/prove script/made/draw_pages.rb
+         draw_pages.rb].each { assert DrawnReach.watched?(File.join(home, _1), home, poetry), _1 }
       assert DrawnReach.watched?(File.join(poetry, "gems/poetry-ui/app/components/poetry/ui/calendar/component.rb"), home, poetry)
-      [ File.join(home, "script/draw_pages.rb"), File.join(home, "db/schema.rb"), File.join(dir, "gems/activesupport-8.1.3/lib/active_support.rb"),
+      assert DrawnReach.watched?(File.join(poetry, "script/draw_pages.rb"), home, poetry), "a file of Poetry's under the name of a script that draws"
+      [ *DrawnReach::DRAWING.map { File.join(home, _1) }, File.join(dir, "gems/activesupport-8.1.3/lib/active_support.rb"),
         "#{home}-beside/app/made.rb", "#{poetry}-beside/lib/made.rb" ].each { refute DrawnReach.watched?(_1, home, poetry), _1 }
+      # The scripts that draw are the one that is started and what it loads of the scripts beside it, and what those load.
+      scripts = File.expand_path("../../script", __dir__)
+      loaded = [ "draw_pages.rb" ]
+      loaded.each { |file| File.read(File.join(scripts, file)).scan(/^\s*require_relative "(\w+)"/) { |(name)| loaded << "#{name}.rb" unless loaded.include?("#{name}.rb") } }
+      assert_equal loaded.map { "script/#{_1}" }.sort, DrawnReach::DRAWING.sort, "no other file of the host's is left unwatched"
 
       # An item's demo as the host compiles it, under the name of its file, and a library, read as a page is drawn.
       demo = Module.new
       demo.module_eval("def self.year = Time.now.year\ndef self.side = rand(6)\n", File.join(home, "registry/items/made/demo.html.erb"), 1)
       library = Module.new
+      write(dir, "gems/made-1.0/lib/made.rb" => "")
       library.module_eval("def self.year = Time.now.year\n", File.join(dir, "gems/made-1.0/lib/made.rb"), 1)
       DrawnAlone.watch { |file| DrawnReach.watched?(file, home, poetry) }
       seen = ->(&drawing) { DrawnAlone.page(Time.utc(2100, 6, 15), 7, &drawing).last }
       assert_equal({ "clock" => [ "Time.now" ] }, seen.() { demo.year }, "the demo's own read of the clock")
       assert_equal({ "chance" => [ "rand" ] }, seen.() { demo.side })
       assert_empty seen.() { library.year }
+      # A file of the host's that is no page's own, under script/ or db/, read through as a page is drawn.
+      write(home, "script/helper.rb" => "module ScriptHelper\n  def self.year = Time.now.year\nend\n", "db/seeds_helper.rb" => "module DbHelper\n  def self.side = rand(6)\nend\n")
+      %w[script/helper.rb db/seeds_helper.rb].each { load File.join(home, _1) }
+      assert_equal({ "clock" => [ "Time.now" ] }, seen.() { ScriptHelper.year })
+      assert_equal({ "chance" => [ "rand" ] }, seen.() { DbHelper.side })
     end
   ensure
     DrawnAlone.release
@@ -1077,6 +1131,72 @@ class DrawnReachTest < Minitest::Test
                      "the host asks an outside service outside any page (hooks.example:443, from config/initializers/feed.rb), which is refused where pages are drawn" ], lines
       assert_equal [ [ "what tells the time is not found among the host's gems (tzinfo), and a clock read through it is seen by nobody" ], {} ],
                    DrawnReach.apart([], home, poetry, [ "tzinfo" ])
+    end
+  end
+
+  def test_a_refusal_met_on_a_page_holds_by_whose_file_met_it
+    made = { "demo.html.erb" => "<p>Made.</p>\n", "files/app/helpers/made_helper.rb" => "module MadeHelper\nend\n" }
+    above = { "demo.html.erb" => "<p>Above.</p>\n", "item.yml" => { "registryDependencies" => %w[made] } }
+    moved(items: ITEMS.merge("made" => made, "above" => above)) do
+      home, poetry = "/drawn/ports", "/drawn/poetry"
+      helper = "#{home}/app/helpers/made_helper.rb"
+      notes = [ [ "refused", "feeds.example:443", helper, "made" ], [ "refused", "feeds.example:443", "#{home}/registry/items/made/demo.html.erb", "made" ],
+                [ "refused", "lists.example:443", helper, "above" ], [ "refused", "tiles.example:443", helper, "plain" ], [ "refused", "maps.example:443", helper, nil ],
+                [ "refused", "hooks.example:443", "#{home}/app/helpers/application_helper.rb", "made" ],
+                [ "refused", "tweets.example:443", "#{poetry}/gems/poetry-ui/app/components/poetry/ui/feed/component.rb", "made" ],
+                [ "refused", "a process, uname", "/gems/made-1.0/lib/made.rb", "made" ] ]
+      lines, loaded = DrawnReach.apart(notes, home, poetry)
+      assert_equal({ "made" => { "refused" => %w[feeds.example:443 lists.example:443] } }, loaded,
+                   "met by a file of the item drawn, or of one it builds on: the file's item's, each word once")
+      said = ->(by, word) { "#{by} asks an outside service as a page is drawn (#{word}), which is refused there, and no page says what the host keeps of it" }
+      assert_equal [ said.("/gems/made-1.0/lib/made.rb", "a process, uname"), said.("app/helpers/application_helper.rb", "hooks.example:443"),
+                     said.("app/helpers/made_helper.rb", "maps.example:443"), said.("app/helpers/made_helper.rb", "tiles.example:443"),
+                     said.("poetry/gems/poetry-ui/app/components/poetry/ui/feed/component.rb", "tweets.example:443") ], lines,
+                   "met by any other file, or on a page of an item that does not build on the file's, or on no item's page: nobody can say which pages it answers"
+      assert_equal [ "a file of its own asks an outside service as a page is drawn (feeds.example:443), which is refused there, and nobody drew its page with what it is answered" ],
+                   DrawnReach.kept_by(loaded["made"], "its own")
+      assert_equal [ [ "the host has loaded what calls below Ruby (Fiddle), where the drawing stops no clock and refuses nothing" ], {} ],
+                   DrawnReach.apart([], home, poetry, [], [ "Fiddle" ])
+    end
+  end
+
+  def test_a_refusal_met_on_a_page_reaches_the_items_drawn_with_the_file_or_every_item
+    made = { "demo.html.erb" => "<p>Made.</p>\n" }
+    above = { "demo.html.erb" => "<p>Above.</p>\n", "item.yml" => { "registryDependencies" => %w[made] } }
+    names = %w[above docked made plain tilted]
+    moved(items: ITEMS.merge("made" => made, "above" => above)) do |base|
+      drawn = lambda do |root, asked|
+        lines(asked, loaded: File.basename(root) == base ? {} : { "made" => { "refused" => %w[feeds.example:443] } }) { |name| page(ITEMS.fetch(name, "<p>#{name}</p>\n")) }
+      end
+      with_no_host(drawn) { assert(DrawnReach.draw({ base => names }, jobs: 1) { nil }) }
+      reached, said, checking = reached(base)
+      assert_equal %w[above made], reached, "the item whose file met the refusal, and the one that builds on it, on the side it was met on alone"
+      assert_equal %w[docked plain tilted], checking
+      assert_includes said, "a file of its own asks an outside service as a page is drawn (feeds.example:443), which is refused there, " \
+                            "and nobody drew its page with what it is answered: made"
+      assert_includes said, "a file of an item it builds on asks an outside service as a page is drawn (feeds.example:443)"
+    end
+    line = "app/helpers/application_helper.rb asks an outside service as a page is drawn (feeds.example:443), which is refused there, and no page says what the host keeps of it"
+    moved do |base|
+      drawn = ->(root, asked) { lines(asked, apart: File.basename(root) == base ? [] : [ line ]) { |name| page(demo(name)) } }
+      with_no_host(drawn) { assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil }) }
+      reached, said, = reached(base)
+      assert_equal %w[docked plain tilted], reached, "met by a file of the host's own, the side answers for no item"
+      assert_includes said, "on #{Catalog.poetry} #{line}"
+    end
+  end
+
+  def test_the_outside_note_is_the_reason_given_for_a_page_that_has_one
+    moved do |base|
+      asks = [ "its probe asks a server for something as it runs (fetch), and nobody drew what it is answered",
+               "its page asks an outside service as it is drawn (tweets.example:443), which is refused there, and nobody drew what it is answered" ]
+      keep_both(base) { |name| page(demo(name)) }
+      rekeep(Catalog.poetry) { |kept| kept["pages"]["plain"]["asks"] = asks }
+      rekeep(base) { |kept| kept["pages"]["tilted"]["asks"] = asks.first(1) }
+      names, said, = reached(base)
+      assert_equal %w[plain tilted], names
+      assert_includes said, "#{asks.last}: plain", "what was seen as the page was drawn comes before what its files only name"
+      assert_includes said, "#{asks.first}: tilted"
     end
   end
 
