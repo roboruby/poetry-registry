@@ -20,10 +20,11 @@ give it. The full contract of each (options, slots, parts, wiring,
 - item (`poetry_item`): A generic list row with media, content, and actions.
 - metadata_list (`poetry_metadata_list`): A key-value list for labeled attributes on detail pages. [requires: `with_item`]
 - meter (`poetry_meter`): A gauge that shows a quantity within a known range. [requires: `label:`; `value:`]
+- reorderable_list (`poetry_reorderable_list`): A list a person puts in order, one move at a time, saved by the server. [requires: `label:`]
 - sparkline (`poetry_sparkline`): A trend at a glance: a small line through a series of numbers. [requires: `values:`]
 - stat (`poetry_stat`): A single KPI: a muted label over a large metric value. [requires: `label:`; a content block]
 - table (`poetry_table`): A semantic table for rows and columns of data. [requires: a content block]
-- tag_group (`poetry_tag_group`): A set of removable chips or tokens. [requires: `label:`]
+- tag_group (`poetry_tag_group`): A set of chips that can be removed or selected. [requires: `label:`]
 - timeline (`poetry_timeline`): A sequence of dated events as an ordered list. [requires: `with_item`]
 - toolbar (`poetry_toolbar`): A horizontal group of controls that acts as one keyboard tab stop - Tab passes over the group, Arrow keys move between its controls. [requires: `label:`; `with_button`]
 - tree (`poetry_tree`): A hierarchical list of expandable, selectable nodes. [requires: `label:`]

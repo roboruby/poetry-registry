@@ -12,9 +12,10 @@ Content block REQUIRED (the dialog panel) - a blockless call raises.
 Slot REQUIRED: with_trigger (the card that opens the dialog) - a call without it raises.
 - `close_button_class:` (string) - Classes merged onto the close button (for a light X over an image, say).
 - `content_class:` (string) - Classes merged onto the panel (a bordered card 500 px wide from sm by default).
-- `duration:` (float) - default 0.25 - Seconds the morph takes, each way.
+- `duration:` (float) - default 0.25 - Seconds the morph takes, each way; with spring:, the backdrop's fade.
 - `label:` (string) - required - The dialog's accessible name, announced when it opens.
 - `show_close_button:` (boolean) - default true - Renders the X in the panel's top right corner.
+- `spring:` (any) - one of gentle|snappy|bouncy, default nil - The spring: a token (gentle, snappy, bouncy), or its own numbers as { stiffness:, damping:, mass: } (stiffness and mass above 0, damping 0 or more, mass 1 when left out).
 Slots: trigger (The card that opens the dialog: a <button> holding the block, wired for you (aria-haspopup, aria-expanded, aria-controls). class: merges onto the card frame, style: is passed through.; with_trigger yields NOTHING to the block - no |param|, write content directly).
 - PART `motion-primitives-morphing-dialog` - The root: no box of its own, it holds the trigger and the dialog | states: data-open (the dialog is open); data-closed (the dialog is closed)
 - PART `motion-primitives-morphing-dialog-trigger` - The card <button> the panel grows out of; hidden in place while the dialog is open | states: data-open (the dialog is open); data-closed (the dialog is closed)
@@ -25,7 +26,7 @@ Slots: trigger (The card that opens the dialog: a <button> holding the block, wi
 - PART `motion-primitives-morphing-dialog-title` - shared(:title): the title that travels between card and panel
 - PART `motion-primitives-morphing-dialog-subtitle` - shared(:subtitle): the subtitle that travels between card and panel
 - PART `motion-primitives-morphing-dialog-description` - shared(:description): panel text that fades and rises in as the panel opens and back out as it closes
-- WIRING root: `community--motion-primitives-morphing-dialog` registers; values duration
+- WIRING root: `community--motion-primitives-morphing-dialog` registers; values duration, spring (if)
 - WIRING trigger: `community--motion-primitives-morphing-dialog` actions open on click; targets trigger
 - WIRING content: `community--motion-primitives-morphing-dialog` actions dismiss on cancel, outside on pointerdown, closed on close; targets content
 - WIRING panel: `community--motion-primitives-morphing-dialog` targets panel

@@ -14,6 +14,7 @@ Content block REQUIRED (the items, each a direct child) - a blockless call raise
 - `distance:` (integer) - default 140 - How far, in pixels, the swell reaches from the pointer.
 - `label:` (string) - The navigation's accessible name.
 - `magnification:` (float) - default 1.5 - The scale of the item under the pointer.
+- `spring:` (any) - default {"stiffness" => 150, "damping" => 12, "mass" => 0.1} - The items' spring: { stiffness:, damping:, mass: } or a poetry-motion spring token.
 - PART `magicui-dock` - The wrapper centering the frosted bar
 - RULE: Each direct child is one item: a link or button with an accessible name, about 40px square (size-10). A poetry_separator(orientation: :vertical) between groups is not an item and stays still.
-- RULE: Leave room around the dock for the swell; items scale past their box without moving others.
+- RULE: Leave room around the dock for the swell: items grow past the bar and the row widens. An item's size is its class; data-dock-magnification on it sets its own scale.

@@ -1038,7 +1038,7 @@ give it. The full contract of each (options, slots, parts, wiring,
 - community_motion_primitives_spinning_text (`motion_primitives_spinning_text`): no style attributes
 - community_motion_primitives_spotlight (`motion_primitives_spotlight`): no style attributes
 - community_motion_primitives_text_effect (`motion_primitives_text_effect`): no style attributes [requires: `text:`]
-- community_motion_primitives_text_loop (`motion_primitives_text_loop`): no style attributes [requires: `items:`]
+- community_motion_primitives_text_loop (`motion_primitives_text_loop`): no style attributes
 - community_motion_primitives_text_morph (`motion_primitives_text_morph`): no style attributes [requires: `text:`]
 - community_motion_primitives_text_roll (`motion_primitives_text_roll`): no style attributes
 - community_motion_primitives_text_scramble (`motion_primitives_text_scramble`): no style attributes [requires: `text:`]

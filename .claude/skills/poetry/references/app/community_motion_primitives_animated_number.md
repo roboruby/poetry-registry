@@ -13,6 +13,6 @@ Class: Community::MotionPrimitivesAnimatedNumber::Component - BEM block `communi
 - `locale:` (string) - The locale the number is formatted for; the request's when blank.
 - `spring:` (any) - default {"stiffness" => 100, "damping" => 10} - The count's spring: { stiffness:, damping:, mass: } (mass 1 when left out) or a poetry-motion spring token; the original's 100, 10 and 1 by default.
 - `value:` (float) - required - The number shown, rounded to a whole number.
-- PART `motion-primitives-animated-number` - The number, counted by poetry-motion's ticker when from: is given
+- PART `motion-primitives-animated-number` - The number, sprung by poetry-motion's ticker: from from: on load, and to each new value
 - RULE: value: is the real number, rendered by the server; from: only decorates it with a count.
-- RULE: Without from: the number renders still, as the original does on mount.
+- RULE: Without from: the number renders still, as the original does on mount, and springs when it changes: render it again with a Turbo morph.
