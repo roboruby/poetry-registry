@@ -7,18 +7,30 @@
 #
 # - the clock is stopped at the moment a page is asked for, wherever
 #   Ruby is asked for the time: Time.now, Time.new given no moment,
-#   Date.today, DateTime.now, and all that is made of those;
+#   Date.today, DateTime.now, the wall clock asked of Process, and all
+#   that is made of those;
 # - what is drawn by chance comes from a seed of the page's own: the
 #   bytes ids and tokens are made of (SecureRandom), a generator made
-#   with no seed, and the one behind rand, shuffle and sample;
-# - no connection is opened and no name is looked up. Nothing listens
-#   as the host where pages are drawn, so the machine's own addresses
-#   are refused as any other is, where the socket is opened.
+#   with no seed, the one behind rand, shuffle and sample, and the bytes
+#   OpenSSL is asked for;
+# - no connection is opened, no name is looked up, forward or back, no
+#   datagram is sent to an address and no process is started: a process
+#   has a clock, chance and a way out of its own, and one that is forked
+#   takes its notes with it. Nothing listens as the host where pages are
+#   drawn, so the machine's own addresses are refused as any other is,
+#   where the socket is opened.
 #
 # A note is taken each time a page reads the clock, draws a number that
-# is no id (rand, shuffle, sample, a generator of its own) or reaches
-# for a connection: a page that does shows what it shows at that moment,
-# on that draw and with no answer, and is not all of what it would show.
+# is no id (rand, shuffle, sample, a generator of its own, a number or
+# bytes asked of SecureRandom, Random or OpenSSL by name, the system's
+# own device) or reaches out (a connection, a lookup, a datagram, a
+# process): a page that does shows what it shows at that moment, on
+# that draw and with no answer, and is not all of what it would show.
+# The clock is read in more ways than by its name, and each is noted:
+# a date or a time parsed with its year left out, which is filled in
+# from the day (Date.parse, Date.strptime, the same of DateTime; Time's
+# go through Time.now); and the time a file was written, which is no
+# part of what the file holds and is another in every copy.
 # A note taken on another thread than the one that draws, or while no
 # page is drawn, belongs to no page, and is kept apart with where it was
 # taken.
@@ -36,28 +48,59 @@
 #   that is only being loaded: what a library draws because the host's
 #   Ruby asked is the page's, what it draws as it is loaded is not.
 #
-# With no block every read is noted. A connection is noted whoever
-# reaches for it. A read made while a file is being loaded is kept
-# apart even as a page is drawn: what a file reads as it is loaded it
-# may keep, for every page after and not for the one that loaded it.
+# Text run through eval runs for the file that ran it, and is read as
+# that file. Text run under a name somebody made up for it, in
+# brackets as such names are written, is read as a watched file's, for
+# nobody can say whose it is.
 #
-# What is not Ruby's to stop is not stopped: a clock read below Ruby
-# (Process.clock_gettime, a date parsed with parts left out, which is
-# filled in from the day), the bytes a cipher draws for itself, a
-# connection a library opens with no socket of Ruby's, a process a page
-# starts.
+# With no block every read is noted. What reaches out is noted whoever
+# reaches. A read made while a file is being loaded is kept apart even
+# as a page is drawn, and so is a refusal met then: what a file reads
+# as it is loaded it may keep, for every page after and not for the one
+# that loaded it.
+#
+# What is not Ruby's to stop is not stopped: a clock read below Ruby (a
+# database asked for now, a date parsed in a library's own code), the
+# bytes a cipher draws for itself, a text's hash, which Ruby seeds anew
+# in each process, the number Ruby gives an object, which counts on
+# from one page to the next, and a connection a library opens with no
+# socket of Ruby's.
 #
 # Nothing is held until hold is called: a process that only loads this
-# file keeps its own clock, its own chance and its connections.
+# file keeps its own clock, its own chance, its connections and its
+# processes.
 require "date"
 require "securerandom"
 require "socket"
+require "time"
 
 module DrawnAlone
-  # What a page is told when it opens a connection as it is drawn.
+  # What a page is told when it reaches out as it is drawn.
   Refused = Class.new(SocketError)
   # A file as it is loaded, by what Ruby calls where it runs.
   LOADING = /\A<top \(required\)>\z|(?:\A|[#.])(?:require|require_relative|load|autoload)\z/
+  # Text run through eval, as Ruby names where it runs: by the file that ran it.
+  EVALUATED = /\A\(eval at (.+):\d+\)\z/
+  # The parts of a date that say which year it is in. One parsed with none of them is filled in from the day it is parsed on.
+  DATED = %i[year cwyear seconds].freeze
+  # The wall clock, as Process is asked for it.
+  WALL = [ Process::CLOCK_REALTIME, :GETTIMEOFDAY_BASED_CLOCK_REALTIME, :TIME_BASED_CLOCK_REALTIME ].freeze
+  # The units Process gives a time in, as parts of a second.
+  UNITS = { float_second: [ 1, :to_f ], float_millisecond: [ 1_000, :to_f ], float_microsecond: [ 1_000_000, :to_f ], second: [ 1, :to_i ],
+            millisecond: [ 1_000, :to_i ], microsecond: [ 1_000_000, :to_i ], nanosecond: [ 1_000_000_000, :to_i ] }.freeze
+  # Where the system gives out chance as a file.
+  DEVICE = %r{\A/dev/u?random\z}
+  # What a file asks the time through, by the gem it is of and where it
+  # stands in the gem: the framework's times, dates, lengths of time and
+  # zones, the library of zones, and the helpers a view shows a time
+  # with. Ruby's own library of times is found where Time.parse is
+  # defined.
+  TELLERS = {
+    "activesupport" => %r{\Alib/active_support/(?:core_ext/(?:time|date|date_time|date_and_time|numeric|integer|string)/|values/time_zone\.rb\z|
+                          time_with_zone\.rb\z|duration\.rb\z|duration/)}x,
+    "tzinfo" => //,
+    "actionview" => %r{\Alib/action_view/helpers/(?:date_helper\.rb\z|form_options_helper\.rb\z|tags/)}
+  }.freeze
 
   # Time.now, and Time.new given no moment.
   module Clock
@@ -66,19 +109,80 @@ module DrawnAlone
     def new(*moment, **options) = DrawnAlone.held? && moment.empty? && options.except(:in).empty? ? now(**options) : super
   end
 
+  # Date.today, and a date parsed with its year left out, which is filled in from the day below Ruby.
   module Day
     def today(start = Date::ITALY) = DrawnAlone.held? ? Time.at(DrawnAlone.read("Date.today")).to_date.new_start(start) : super
+
+    def parse(*given, **options)
+      DrawnAlone.dated("Date.parse") { _parse(*given.first(2), **options) }
+      super
+    end
+
+    def strptime(*given)
+      DrawnAlone.dated("Date.strptime") { _strptime(*given.first(2)) }
+      super
+    end
   end
 
   module Moment
     def now(start = Date::ITALY) = DrawnAlone.held? ? Time.at(DrawnAlone.read("DateTime.now")).to_datetime.new_start(start) : super
+
+    def parse(*given, **options)
+      DrawnAlone.dated("DateTime.parse") { _parse(*given.first(2), **options) }
+      super
+    end
+
+    def strptime(*given)
+      DrawnAlone.dated("DateTime.strptime") { _strptime(*given.first(2)) }
+      super
+    end
   end
 
-  # What SecureRandom makes every value from: ids and tokens, of which no note is taken.
+  # The wall clock asked of Process, in the unit asked for. The clock that only counts is left to count.
+  module Wall
+    def clock_gettime(id, unit = :float_second)
+      return super unless DrawnAlone.held? && WALL.include?(id) && UNITS.key?(unit)
+
+      parts, as = UNITS.fetch(unit)
+      (DrawnAlone.read("Process.clock_gettime").to_r * parts).public_send(as)
+    end
+  end
+
+  # The time a file was written, read or made, asked of File by the file's path.
+  module Stamped
+    %i[mtime ctime atime birthtime].each do |time|
+      define_method(time) do |*given|
+        DrawnAlone.stamped("File.#{time}")
+        super(*given)
+      end
+    end
+  end
+
+  # The same asked of a file that is open, or of what is known of a file.
+  module StampedOpen
+    %i[mtime ctime atime birthtime].each do |time|
+      define_method(time) do
+        DrawnAlone.stamped("File##{time}")
+        super()
+      end
+    end
+  end
+
+  # What SecureRandom makes every value from: ids and tokens, of which no note is taken. A number asked of it by name is no id.
   module Bytes
     def bytes(count) = DrawnAlone.held? ? DrawnAlone.bytes(count) : super
 
     def gen_random(count) = DrawnAlone.held? ? DrawnAlone.bytes(count) : super
+
+    def random_number(...)
+      DrawnAlone.drew("SecureRandom.random_number") unless DrawnAlone.formatting?
+      super
+    end
+
+    def rand(...)
+      DrawnAlone.drew("SecureRandom.rand") unless DrawnAlone.formatting?
+      super
+    end
   end
 
   # A generator made with no seed, the seed and the bytes the system would give, and the generator behind rand asked by name.
@@ -97,7 +201,17 @@ module DrawnAlone
       DrawnAlone.seed
     end
 
-    def urandom(count) = DrawnAlone.held? ? DrawnAlone.bytes(count) : super
+    def urandom(count)
+      return super unless DrawnAlone.held?
+
+      DrawnAlone.drew("Random.urandom")
+      DrawnAlone.bytes(count)
+    end
+
+    def bytes(...)
+      DrawnAlone.drew("Random.bytes")
+      super
+    end
 
     def rand(...)
       DrawnAlone.drew("Random.rand")
@@ -107,6 +221,16 @@ module DrawnAlone
     def random_number(...)
       DrawnAlone.drew("Random.random_number")
       super
+    end
+  end
+
+  # The bytes OpenSSL is asked for by name. What a cipher draws for itself it draws below Ruby.
+  module Ciphered
+    def random_bytes(count)
+      return super unless DrawnAlone.held?
+
+      DrawnAlone.drew("OpenSSL::Random.random_bytes")
+      DrawnAlone.bytes(count)
     end
   end
 
@@ -146,6 +270,24 @@ module DrawnAlone
     end
   end
 
+  # The system's own chance, opened as a file.
+  module Opening
+    def initialize(path = nil, *, **)
+      DrawnAlone.drew(path) if path.is_a?(String) && path.match?(DEVICE)
+      super
+    end
+  end
+
+  # The same, read whole by its path.
+  module ReadWhole
+    %i[read binread readlines foreach].each do |reading|
+      define_method(reading) do |path = nil, *given, **options, &block|
+        DrawnAlone.drew(path) if path.is_a?(String) && path.match?(DEVICE)
+        super(path, *given, **options, &block)
+      end
+    end
+  end
+
   # A connection by TCP, as it is made.
   module Tcp
     def initialize(host = nil, port = nil, *, **)
@@ -162,7 +304,7 @@ module DrawnAlone
     end
   end
 
-  # What a socket for datagrams is sent to.
+  # What a socket for datagrams is sent to, named by host and port.
   module Udp
     def connect(host = nil, port = nil, *)
       DrawnAlone.refuse("#{host}:#{port}") if DrawnAlone.held?
@@ -170,7 +312,25 @@ module DrawnAlone
     end
 
     def send(message, flags = 0, host = nil, port = nil, *)
-      DrawnAlone.refuse("#{host}:#{port}") if DrawnAlone.held? && host
+      DrawnAlone.refuse(port ? "#{host}:#{port}" : DrawnAlone.named(host)) if DrawnAlone.held? && host
+      super
+    end
+  end
+
+  # What a socket of any kind is sent with an address to send it to: a datagram needs no connection.
+  module Sent
+    def send(message, flags = 0, to = nil, *)
+      DrawnAlone.refuse(DrawnAlone.named(to)) if DrawnAlone.held? && to
+      super
+    end
+
+    def sendmsg(message, flags = 0, to = nil, *)
+      DrawnAlone.refuse(DrawnAlone.named(to)) if DrawnAlone.held? && to
+      super
+    end
+
+    def sendmsg_nonblock(message, flags = 0, to = nil, *, **)
+      DrawnAlone.refuse(DrawnAlone.named(to)) if DrawnAlone.held? && to
       super
     end
   end
@@ -188,7 +348,7 @@ module DrawnAlone
     end
   end
 
-  # A connection opened, and a name looked up, by Socket itself.
+  # A connection opened, and a name looked up, forward or back, by Socket itself.
   module Opened
     def tcp(host = nil, port = nil, *, **)
       DrawnAlone.refuse("#{host}:#{port}") if DrawnAlone.held?
@@ -196,6 +356,21 @@ module DrawnAlone
     end
 
     def getaddrinfo(host = nil, *, **)
+      DrawnAlone.look(host)
+      super
+    end
+
+    def getnameinfo(address, flags = 0)
+      DrawnAlone.look_back(address, flags)
+      super
+    end
+
+    def gethostbyaddr(*)
+      DrawnAlone.refuse("the name of an address") if DrawnAlone.held?
+      super
+    end
+
+    def gethostbyname(host = nil)
       DrawnAlone.look(host)
       super
     end
@@ -224,9 +399,125 @@ module DrawnAlone
     end
   end
 
+  # An address asked for its name, or to connect, which is refused before a socket is made for it.
+  module LookedBack
+    def getnameinfo(flags = 0)
+      DrawnAlone.look_back(self, flags)
+      super
+    end
+
+    def connect(*, **)
+      DrawnAlone.refuse(inspect_sockaddr) if DrawnAlone.held?
+      super
+    end
+  end
+
   module Addressed
     def getaddress(host = nil)
       DrawnAlone.look(host)
+      super
+    end
+  end
+
+  # A name the resolver written in Ruby asks a name server for.
+  module Resolved
+    def fetch_resource(name, *)
+      DrawnAlone.refuse("the name #{name}") if DrawnAlone.held?
+      super
+    end
+  end
+
+  # A process started by a function anything can call: a command in backticks, system, exec, spawn.
+  module Started
+    private
+
+    def `(command)
+      DrawnAlone.start(command)
+      super
+    end
+
+    def system(*command, **)
+      DrawnAlone.start(*command)
+      super
+    end
+
+    def exec(*command, **)
+      DrawnAlone.start(*command)
+      super
+    end
+
+    def spawn(*command, **)
+      DrawnAlone.start(*command)
+      super
+    end
+  end
+
+  # The same asked of Kernel by name.
+  module StartedByName
+    def `(command)
+      DrawnAlone.start(command)
+      super
+    end
+
+    def system(*command, **)
+      DrawnAlone.start(*command)
+      super
+    end
+
+    def exec(*command, **)
+      DrawnAlone.start(*command)
+      super
+    end
+
+    def spawn(*command, **)
+      DrawnAlone.start(*command)
+      super
+    end
+  end
+
+  # The same asked of Process, which every library that starts one comes to, and a process this one turns into.
+  module Spawned
+    def spawn(*command, **)
+      DrawnAlone.start(*command)
+      super
+    end
+
+    def exec(*command, **)
+      DrawnAlone.start(*command)
+      super
+    end
+
+    def daemon(*)
+      DrawnAlone.start("this process, apart from whoever started it")
+      super
+    end
+  end
+
+  # A process that is the other end of a pipe.
+  module Piped
+    def popen(*command, **)
+      DrawnAlone.start(*command)
+      super
+    end
+  end
+
+  # A process started with a terminal of its own.
+  module Terminal
+    def spawn(*command)
+      DrawnAlone.start(*command)
+      super
+    end
+
+    def getpty(*command)
+      DrawnAlone.start(*command)
+      super
+    end
+  end
+
+  # Where Ruby forks, whoever asked: a copy of this process would take its notes with it, and say nothing here.
+  module Forked
+    def _fork
+      DrawnAlone.start("a fork of the host")
       super
     end
   end
@@ -237,9 +528,10 @@ module DrawnAlone
 
     def held? = !@moment.nil?
 
-    # Stops the clock at +moment+, seeds chance from +seed+ and refuses every connection, from here on.
+    # Stops the clock at +moment+, seeds chance from +seed+ and refuses every way out, from here on.
     def hold(moment, seed)
       install
+      later
       @apart ||= []
       @generator = Random.new(seed)
       was = Kernel.srand(seed)
@@ -247,7 +539,7 @@ module DrawnAlone
       @moment = moment
     end
 
-    # Lets the clock run again, chance be chance and connections be made.
+    # Lets the clock run again, chance be chance, connections be made and processes start.
     def release
       Kernel.srand(@ran_on) if @ran_on
       @moment = @generator = @notes = @thread = @ran_on = nil
@@ -256,8 +548,8 @@ module DrawnAlone
     # Runs the block as one page is drawn, at +moment+ and on +seed+,
     # and answers what it answered with the notes taken meanwhile on the
     # thread that draws: what read the clock ("clock"), what drew a
-    # number that is no id ("chance") and where a connection was opened
-    # to ("outside"). A process that was not held before is not after.
+    # number that is no id ("chance") and what the page reached out for
+    # ("outside"). A process that was not held before is not after.
     def page(moment, seed)
       was = held?
       hold(moment, seed)
@@ -269,9 +561,9 @@ module DrawnAlone
     end
 
     # The notes that are no page's: taken on another thread than the one
-    # that draws, or while no page was drawn. Each is its kind, its word
-    # and the file that asked: the nearest that is watched, or the
-    # nearest of all where none is.
+    # that draws, while no page was drawn, or as a file was loaded. Each
+    # is its kind, its word and the file that asked: the nearest that is
+    # watched, or the nearest of all where none is.
     def apart = @apart.to_a.dup
 
     # Says whose reads of the clock and of chance are noted: the block
@@ -284,6 +576,24 @@ module DrawnAlone
       @tells = {}
     end
 
+    # What tells the time among the gems a host is bundled with
+    # (+specs+, by name): [what says of a path whether it is a file one
+    # asks the time through, the libraries that could not be found].
+    # Each gem is found where the bundle has it, whatever its folder is
+    # called, so one that comes from a checkout is known as one that was
+    # installed is. A library that is not found tells the time unseen:
+    # whoever draws must then answer for no page.
+    def tellers(specs = Gem.loaded_specs, time: Time.method(:parse).source_location&.first)
+      found = TELLERS.filter_map do |gem, files|
+        root = specs[gem]&.full_gem_path or next
+        [ [ root, (File.realpath(root) rescue root) ].uniq.map { File.join(_1, "") }, files ]
+      end
+      through = lambda do |path|
+        path == time || found.any? { |roots, files| roots.any? { path.start_with?(_1) && path.delete_prefix(_1).match?(files) } }
+      end
+      [ through, TELLERS.keys.reject { specs[_1] } + (time ? [] : [ "Ruby's library of times" ]) ]
+    end
+
     def bytes(count) = @generator.bytes(count)
 
     def seed = @generator.rand(2**64)
@@ -294,18 +604,53 @@ module DrawnAlone
       @moment
     end
 
+    # Notes that +word+ read the day, when the parts the block finds in
+    # what is parsed leave the year out. What cannot be parsed reads
+    # nothing, and says so itself where it is parsed.
+    def dated(word)
+      return unless held?
+
+      parts = yield
+      note("clock", word) if parts.is_a?(Hash) && !parts.empty? && (parts.keys & DATED).empty?
+    rescue ArgumentError, TypeError
+      nil
+    end
+
+    # Notes that +word+ read the time a file was written. It is the
+    # clock's as any other read is: a watched file's when the file asks
+    # itself. The libraries ask all day, to know whether a file changed,
+    # and keep it to themselves.
+    def stamped(word)
+      note("clock", word) if held?
+    end
+
     def drew(word)
       note("chance", word) if held?
     end
+
+    # Whether SecureRandom is asked by its own library, which makes an id of what it draws.
+    def formatting? = caller_locations(2, 1).first&.path.to_s.end_with?("/random/formatter.rb")
 
     def refuse(to)
       note("outside", to)
       raise Refused, "no page reaches past the host while it is drawn (#{to})"
     end
 
+    # Refuses to start the process +command+ names.
+    def start(*command)
+      refuse("a process, #{command.flatten.grep(String).join(" ").strip[0, 80]}") if held?
+    end
+
     # Refuses to look +host+ up, unless it is an address written in numbers, which nobody is asked for.
     def look(host)
       refuse("the name #{host}") if held? && host && !host.to_s.match?(/\A(?:\d{1,3}(?:\.\d{1,3}){3}|[\h.]*:[\h:.%\w]*|)\z/)
+    end
+
+    # Refuses to ask whose +address+ is, unless the answer asked for is the address in numbers.
+    def look_back(address, flags)
+      return unless held? && (flags.to_i & Socket::NI_NUMERICHOST).zero?
+
+      refuse("the name of #{address.is_a?(Array) ? address.values_at(2, 1).join(":") : named(address)}")
     end
 
     # An address a socket is connected to, as a person reads it.
@@ -320,17 +665,40 @@ module DrawnAlone
     def note(kind, word)
       ran = caller_locations(2).reject { _1.path == __FILE__ && !_1.label.to_s.end_with?("page") }
       ran = ran.take_while { _1.path != __FILE__ }
-      by = asked_by(kind, ran) if @own
+      loading = ran.index { _1.label.to_s.match?(LOADING) } if @own
+      by = kind == "outside" ? reached_by(ran, loading) : asked_by(kind, ran) if @own
       return unless by || kind == "outside" || @own.nil?
 
-      loaded = @own && kind != "outside" && ran.any? { _1.label.to_s.match?(LOADING) }
-      if @notes && Thread.current == @thread && !loaded
+      if @notes && Thread.current == @thread && !loading
         (@notes[kind] ||= []).then { _1 << word unless _1.include?(word) }
       else
-        taken = [ kind, word, by || ran.first&.path.to_s ]
+        taken = [ kind, word, by || ran.filter_map { file_of(_1) }.first.to_s ]
         @apart << taken unless @apart.include?(taken)
       end
     end
+
+    # The watched file that reached out, going out from where it did.
+    # While a file is being loaded that is the file itself or what it
+    # called, and no file further out: the file being loaded is the one
+    # that keeps what it was answered, whoever had it loaded.
+    def reached_by(ran, loading)
+      ran = ran.first(loading + 1) if loading
+      ran.filter_map { file_of(_1) }.find { watched?(_1) }
+    end
+
+    # The file a frame runs for: its own; for text run through eval,
+    # the file that ran it; and for text run under a name somebody made
+    # up, that name, which is read as a watched file's, for nobody can
+    # say whose it is. nil for what Ruby runs of its own, and for the
+    # script a process was started with, which are passed over for who
+    # ran them.
+    def file_of(frame)
+      path = frame.path.to_s
+      path = path[EVALUATED, 1] || path
+      path if path.start_with?("/", "(")
+    end
+
+    def watched?(path) = @own && @watched.fetch(path) { @watched[path] = path.start_with?("(") || @own.(path) }
 
     # The watched file that asked for what was read, going out from the
     # read through +ran+, which ends where the page starts: for the
@@ -339,8 +707,8 @@ module DrawnAlone
     # loaded comes before it.
     def asked_by(kind, ran)
       ran.each do |frame|
-        path = frame.path.to_s
-        return path if @watched.fetch(path) { @watched[path] = @own.(path) }
+        path = file_of(frame) or next
+        return path if watched?(path)
         return if kind == "clock" ? !@tells.fetch(path) { @tells[path] = @through.(path) } : frame.label.to_s.match?(LOADING)
       end
       nil
@@ -353,18 +721,45 @@ module DrawnAlone
       Time.singleton_class.prepend(Clock)
       Date.singleton_class.prepend(Day)
       DateTime.singleton_class.prepend(Moment)
+      Process.singleton_class.prepend(Wall)
+      File.singleton_class.prepend(Stamped)
+      File.prepend(StampedOpen)
+      File::Stat.prepend(StampedOpen)
       SecureRandom.singleton_class.prepend(Bytes)
       Random.singleton_class.prepend(Generators)
       Kernel.singleton_class.prepend(Drawn)
       Kernel.prepend(Function)
       Array.prepend(Picked)
+      File.prepend(Opening)
+      IO.singleton_class.prepend(ReadWhole)
       TCPSocket.prepend(Tcp)
       UNIXSocket.prepend(Unix) if defined?(UNIXSocket)
       UDPSocket.prepend(Udp)
+      BasicSocket.prepend(Sent)
       Socket.prepend(Connected)
       Socket.singleton_class.prepend(Opened)
       Addrinfo.singleton_class.prepend(Looked)
+      Addrinfo.prepend(LookedBack)
       IPSocket.singleton_class.prepend(Addressed)
+      Kernel.prepend(Started)
+      Kernel.singleton_class.prepend(StartedByName)
+      Process.singleton_class.prepend(Spawned)
+      Process.singleton_class.prepend(Forked)
+      IO.singleton_class.prepend(Piped)
+    end
+
+    # What can only be held once it is loaded, which a host may do at any
+    # time: OpenSSL's bytes, the resolver written in Ruby and a process
+    # started with a terminal. Looked for again each time a page is drawn.
+    def later
+      @later ||= {}
+      { "OpenSSL::Random" => Ciphered, "Resolv::DNS" => Resolved, "PTY" => Terminal }.each do |name, hook|
+        next if @later[name] || !Object.const_defined?(name)
+
+        @later[name] = true
+        held = Object.const_get(name)
+        hook == Resolved ? held.prepend(hook) : held.singleton_class.prepend(hook)
+      end
     end
   end
 end

@@ -14,6 +14,7 @@ require "minitest/autorun"
 require "securerandom"
 require_relative "made_host"
 require_relative "../../script/poetry_reach"
+require_relative "../../script/drawn_alone"
 
 class DrawnReachTest < Minitest::Test
   include MadeHost
@@ -189,14 +190,16 @@ class DrawnReachTest < Minitest::Test
   # (script/draw_pages.rb), as DrawnReach.drawn_in returns them: for each
   # moment and draw a page is asked for at, a line for each item of
   # +names+ with the answers the block gives, and a last line with what
-  # the host read that is no one page's.
+  # the host read that is no one page's. A script map is written once
+  # by each process, with the first page that holds it.
   def lines(names, loaded: {}, apart: [])
     DrawnReach::TIMES.keys.flat_map do |time|
+      told = Set.new
       drawn = names.map do |name|
         maps = {}
         answers = DrawnReach.asked(name).select { |_, _, at| at == time }.map do |address, who, at|
           page, map = DrawnReach.read(address, *yield(name, who, at), Host.new, as: who, at: at)
-          maps[page["map"]] = map
+          maps[page["map"]] = map if told.add?(page["map"])
           page.merge("session" => "0a")
         end
         { "name" => name, "maps" => maps, "drawn" => answers, "asks" => [] }
@@ -514,7 +517,8 @@ class DrawnReachTest < Minitest::Test
       now = Catalog.poetry
       later = DrawnReach::LATER
       drawn = lambda do |root, names|
-        written = lines(names, loaded: { "plain" => { "clock" => [ "Time.now" ] } }) { |name| page(items[name].is_a?(String) ? items[name] : "<p>Above.</p>\n") }
+        kept_by_plain = { "clock" => [ "Time.now" ], "outside" => [ "feeds.example:443" ] }
+        written = lines(names, loaded: { "plain" => kept_by_plain }) { |name| page(items[name].is_a?(String) ? items[name] : "<p>Above.</p>\n") }
         next written unless File.basename(root) == now
 
         written.reject { _1["name"] == "tilted" && _1["drawn"].any? { |page| page["when"] == later } } +
@@ -526,8 +530,11 @@ class DrawnReachTest < Minitest::Test
       assert_includes said.last, "1 not drawn, for the host stopped"
       kept = DrawnReach.side(now)
       assert_equal({ "failed" => "the host stopped while its pages were drawn at another moment (boom)" }, kept["pages"]["tilted"])
-      assert_equal [ "a file of its own reads the clock as it is loaded (Time.now), and nobody drew its page at every moment" ], kept["pages"]["plain"]["asks"]
-      assert_equal [ "a file of an item it builds on reads the clock as it is loaded (Time.now), and nobody drew its page at every moment" ],
+      assert_equal [ "a file of its own reads the clock as it is loaded (Time.now), and nobody drew its page at every moment",
+                     "a file of its own asks an outside service as it is loaded (feeds.example:443), which is refused there, and nobody drew its page with what it is answered" ],
+                   kept["pages"]["plain"]["asks"]
+      assert_equal [ "a file of an item it builds on reads the clock as it is loaded (Time.now), and nobody drew its page at every moment",
+                     "a file of an item it builds on asks an outside service as it is loaded (feeds.example:443), which is refused there, and nobody drew its page with what it is answered" ],
                    kept["pages"]["above"]["asks"]
       assert_empty kept["pages"]["docked"]["asks"]
       names, said, checking = reached(base)
@@ -537,7 +544,7 @@ class DrawnReachTest < Minitest::Test
     end
   end
 
-  def test_the_processes_that_draw_are_started_for_each_moment_and_draw_and_one_that_stops_is_said
+  def test_the_processes_that_draw_are_started_for_each_moment_and_draw_and_one_that_does_not_end_cleanly_answers_for_no_page
     runner = <<~'RUBY'
       names = File.read(ARGV[1]).split("\n")
       slice, of, time = ARGV[3].to_i, ARGV[4].to_i, ARGV[5].to_i
@@ -550,6 +557,7 @@ class DrawnReachTest < Minitest::Test
         end
         out.puts %({"apart":[],"loaded":{}})
       end
+      warn "left badly" or exit!(3) if slice == 1 && time == 2
     RUBY
     Dir.mktmpdir do |root|
       write(root, "ports/script/draw_pages.rb" => runner)
@@ -558,10 +566,12 @@ class DrawnReachTest < Minitest::Test
       written = DrawnReach.drawn_in(root, %w[a b c d e f g], 3)
       drawn = written.select { _1["time"] }.map { _1.values_at("name", "time") }
       stopped = written.select { _1["stopped"] }
-      assert_equal %w[a b c d e f g].product([ 0, 1, 2 ]).sort - [ [ "d", 1 ], [ "g", 1 ] ], drawn.sort, "every item at every moment and draw, once"
-      assert_equal %w[d g], stopped.map { _1["name"] }, "the item it stopped at, and the ones it had not come to"
-      assert_equal [ "the host stopped while its pages were drawn at another moment (boom)" ], stopped.map { _1["failed"] }.uniq
-      assert_equal 8, written.count { _1.key?("apart") }, "a process that came to its end says so"
+      assert_equal %w[a b c d e f g].product([ 0, 1, 2 ]).sort - [ [ "a", 1 ], [ "d", 1 ], [ "g", 1 ], [ "b", 2 ], [ "e", 2 ] ], drawn.sort,
+                   "every item at every moment and draw, once, short of all a process drew that did not come to its end"
+      assert_equal %w[a d g b e], stopped.map { _1["name"] }, "the items it had written, the one it stopped at and the ones it had not come to"
+      assert_equal [ "the host stopped while its pages were drawn at another moment (boom)", "the host stopped while its pages were drawn on another draw (left badly)" ],
+                   stopped.map { _1["failed"] }.uniq, "and the pages of one that wrote its last line and left with an error"
+      assert_equal 7, written.count { _1.key?("apart") }, "a process that came to its end says so, and what it read apart is read with its pages or not at all"
     end
   end
 
@@ -920,7 +930,7 @@ class DrawnReachTest < Minitest::Test
     "dealt" => { "demo.html.erb" => "<p><%= %w[a b].sample %></p>\n" },
     "rolled" => { "demo.html.erb" => "<p>Rolled.</p>\n", "files/app/components/community/rolled/component.rb" => "class Rolled\n  def side = rand(6)\nend\n" },
     "shown" => { "demo.html.erb" => "<p>Shown.</p>\n", "item.yml" => { "demoDependencies" => %w[rolled] } },
-    "dated" => { "demo.html.erb" => %(<p><%= Time.zone.parse("2024-01-01").year %> <%= Time.new(2024, 1, 1).year %> <%= SecureRandom.hex(4) %> <%= Date.new(2024, 1, 1) %></p>\n),
+    "dated" => { "demo.html.erb" => %(<p><%= Time.utc(2024, 1, 1).year %> <%= Time.new(2024, 1, 1).year %> <%= SecureRandom.hex(4) %> <%= Date.new(2024, 1, 1) %></p>\n),
                  "files/app/components/community/dated/component.rb" => "class Dated\n  def operand = @operand\n\n  def brand = :brand\nend\n",
                  "probe.rb" => "# Waits until Time.now is a second on, then picks one by rand.\n" }
   }.freeze
@@ -942,15 +952,27 @@ class DrawnReachTest < Minitest::Test
     { "Time.now" => "Time.now", "DateTime.now" => "DateTime.now", "Time.new" => "Time.new", "Time.new()" => "Time.new", "Time.zone.now" => "Time.zone.now",
       "Time.zone.today" => "Time.zone.today", "Date.current" => "Date.current", "Date.yesterday" => "Date.yesterday", "2.hours.from_now" => "from_now",
       "1.week.since" => "since", "time_ago_in_words(at)" => "time_ago_in_words", "at.today?" => "today?", "due.past?" => "past?",
-      "Process.clock_gettime(Process::CLOCK_REALTIME)" => "clock_gettime" }.each do |written, word|
+      "Process.clock_gettime(Process::CLOCK_REALTIME)" => "clock_gettime", "Time.zone.parse(at)" => "Time.zone.parse", "Time.parse(at)" => "Time.parse",
+      "Date.parse(at)" => "Date.parse", "DateTime.strptime(at, form)" => "DateTime.strptime", "Time.strptime(at, form)" => "Time.strptime", "strptime(at)" => "strptime",
+      "at.to_time" => "to_time", "at.to_date" => "to_date", "at.to_datetime" => "to_datetime", "at.in_time_zone" => "in_time_zone", "Time::now" => "Time::now",
+      "Date::today" => "Date::today", "Time.yesterday" => "Time.yesterday", "zone.now" => "now", "zone.today" => "today", "Zone::now" => "now",
+      "form.date_select(:on)" => "date_select", "datetime_select(:event, :at)" => "datetime_select", "select_year(at)" => "select_year",
+      "select_date" => "select_date", "time_zone_select(:user, :zone)" => "time_zone_select", "File.mtime(file)" => "mtime", "file.birthtime" => "birthtime" }.each do |written, word|
       assert_equal [ "its own names the clock (#{word}), and nobody drew its page at every moment" ], DrawnReach.timed("<%= #{written} %>", "its own"), written
     end
     { "rand" => "rand", "rand(6)" => "rand", "Kernel.rand" => "rand", "list.shuffle" => "shuffle", "list.shuffle!" => "shuffle", "list.sample(2)" => "sample",
-      "Random.new" => "Random", "Random::DEFAULT" => "Random", "srand(1)" => "srand" }.each do |written, word|
+      "Random.new" => "Random", "Random::DEFAULT" => "Random", "srand(1)" => "srand", "SecureRandom.random_number(6)" => "SecureRandom",
+      "SecureRandom.rand" => "SecureRandom", "SecureRandom.random_bytes(8)" => "SecureRandom", "SecureRandom::bytes(8)" => "SecureRandom",
+      "list.shuffle(random: SecureRandom)" => "shuffle", "pick(SecureRandom)" => "SecureRandom", "OpenSSL::Random.random_bytes(8)" => "Random",
+      "Random.bytes(8)" => "Random", %(File.read("/dev/urandom", 8)) => "/dev/urandom", "source.random_number(6)" => "random_number",
+      "source::random_bytes(6)" => "random_bytes" }.each do |written, word|
       assert_equal [ "its own draws by chance (#{word}), and nobody drew its page on every draw" ], DrawnReach.timed("<%= #{written} %>", "its own"), written
     end
-    [ "Time.zone.parse(at)", "Time.new(2024, 1, 1)", "Time.at(0)", "Date.new(2024, 1, 1)", "at.since(start)", "SecureRandom.uuid", "@operand", "brand", "a sample of it",
-      "Time.zone.name", "list.until(3)", "strand.size" ].each { assert_empty DrawnReach.timed("<%= #{_1} %>", "its own"), _1 }
+    [ "Time.utc(2024, 1, 1)", "Time.new(2024, 1, 1)", "Time.at(0)", "Date.new(2024, 1, 1)", "at.since(start)", "SecureRandom.uuid", "@operand", "brand", "a sample of it",
+      "Time.zone.name", "list.until(3)", "strand.size", "SecureRandom.hex(8)", "SecureRandom.uuid_v7", "SecureRandom.alphanumeric(4)", "SecureRandom::urlsafe_base64",
+      "at.strftime(form)", "at.to_s", "selected_date", "list.now_playing", "today", "nowhere", "at.to_dates", "randomize(list)", "dev/random" ].each do |written|
+      assert_empty DrawnReach.timed("<%= #{written} %>", "its own"), written
+    end
     moved(host: { "app/helpers/application_helper.rb" => "module ApplicationHelper\n  def year = Date.current.year\nend\n" }) do |base|
       keep_both(base) { |name| page(demo(name)) }
       names, said, = reached(base)
@@ -975,6 +997,65 @@ class DrawnReachTest < Minitest::Test
       assert_includes said, "its page asks an outside service as it is drawn (tweets.example:443), which is refused there, and nobody drew what it is answered: tilted"
     end
     assert_empty DrawnReach.noted({})
+  end
+
+  def test_a_read_is_a_pages_whichever_file_of_the_host_or_of_poetry_asked_for_it
+    Dir.mktmpdir do |dir|
+      home, poetry = File.join(File.realpath(dir), "ports"), File.join(File.realpath(dir), "poetry")
+      %w[registry/items/made/demo.html.erb registry/items/made/together.html.erb app/views/pilot/show.html.erb app/components/community/made/component.rb
+         config/initializers/made.rb lib/made.rb vendor/made/made.rb].each { assert DrawnReach.watched?(File.join(home, _1), home, poetry), _1 }
+      assert DrawnReach.watched?(File.join(poetry, "gems/poetry-ui/app/components/poetry/ui/calendar/component.rb"), home, poetry)
+      [ File.join(home, "script/draw_pages.rb"), File.join(home, "db/schema.rb"), File.join(dir, "gems/activesupport-8.1.3/lib/active_support.rb"),
+        "#{home}-beside/app/made.rb", "#{poetry}-beside/lib/made.rb" ].each { refute DrawnReach.watched?(_1, home, poetry), _1 }
+
+      # An item's demo as the host compiles it, under the name of its file, and a library, read as a page is drawn.
+      demo = Module.new
+      demo.module_eval("def self.year = Time.now.year\ndef self.side = rand(6)\n", File.join(home, "registry/items/made/demo.html.erb"), 1)
+      library = Module.new
+      library.module_eval("def self.year = Time.now.year\n", File.join(dir, "gems/made-1.0/lib/made.rb"), 1)
+      DrawnAlone.watch { |file| DrawnReach.watched?(file, home, poetry) }
+      seen = ->(&drawing) { DrawnAlone.page(Time.utc(2100, 6, 15), 7, &drawing).last }
+      assert_equal({ "clock" => [ "Time.now" ] }, seen.() { demo.year }, "the demo's own read of the clock")
+      assert_equal({ "chance" => [ "rand" ] }, seen.() { demo.side })
+      assert_empty seen.() { library.year }
+    end
+  ensure
+    DrawnAlone.release
+    DrawnAlone.watch
+  end
+
+  def test_what_is_read_as_a_file_is_loaded_is_its_items_and_any_other_read_apart_is_the_whole_hosts
+    made = { "demo.html.erb" => "<p>Made.</p>\n", "files/app/helpers/made_helper.rb" => "module MadeHelper\nend\n" }
+    moved(items: ITEMS.merge("made" => made)) do
+      home, poetry = "/drawn/ports", "/drawn/poetry"
+      notes = [ [ "clock", "Time.now", "#{home}/app/helpers/made_helper.rb" ], [ "outside", "feeds.example:443", "#{home}/app/helpers/made_helper.rb" ],
+                [ "chance", "rand", "#{home}/registry/items/plain/demo.html.erb" ], [ "outside", "hooks.example:443", "#{home}/config/initializers/feed.rb" ],
+                [ "clock", "Date.today", "#{poetry}/gems/poetry-core/lib/poetry/core/defaults.rb" ], [ "chance", "sample", "#{home}/app/helpers/application_helper.rb" ],
+                [ "outside", "a process, uname", "/gems/made-1.0/lib/made.rb" ] ]
+      lines, loaded = DrawnReach.apart(notes, home, poetry)
+      assert_equal({ "made" => { "clock" => %w[Time.now], "outside" => %w[feeds.example:443] }, "plain" => { "chance" => %w[rand] } }, loaded,
+                   "a file an item writes into the host, and its demo: what is refused as the file is loaded is kept as what it reads is")
+      assert_equal [ "app/helpers/application_helper.rb draws by chance as it is loaded or outside any page (sample), and no page says what the host keeps of it",
+                     "poetry/gems/poetry-core/lib/poetry/core/defaults.rb reads the clock as it is loaded or outside any page (Date.today), and no page says what the host keeps of it",
+                     "the host asks an outside service outside any page (a process, uname, from /gems/made-1.0/lib/made.rb), which is refused where pages are drawn",
+                     "the host asks an outside service outside any page (hooks.example:443, from config/initializers/feed.rb), which is refused where pages are drawn" ], lines
+      assert_equal [ [ "what tells the time is not found among the host's gems (tzinfo), and a clock read through it is seen by nobody" ], {} ],
+                   DrawnReach.apart([], home, poetry, [ "tzinfo" ])
+    end
+  end
+
+  def test_what_the_processes_wrote_is_let_go_once_it_is_kept
+    moved do |base|
+      out = File.join(DrawnReach.cache, base, "out")
+      write(out, "bodies/items-plain.html.gz" => "a body kept in an earlier form", "pages-0-9.jsonl" => "{}\n")
+      drawn = lambda do |root, names|
+        write(File.join(root, "out"), "pages-0-0.jsonl" => "{}\n", "pages-0-0.log" => "what the process said\n")
+        lines(names) { |name| page(demo(name)) }
+      end
+      with_no_host(drawn) { assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil }) }
+      assert_equal %w[frame.json pages-0-0.log], Dir.children(out).sort, "what a process said besides its lines stays, to be read when one stops"
+      assert_equal %w[docked plain tilted], DrawnReach.side(base)["pages"].keys, "and the pages are kept"
+    end
   end
 
   def test_what_a_host_reads_outside_any_page_leaves_every_item_to_the_file_rules

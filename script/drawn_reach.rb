@@ -13,21 +13,25 @@
 #   of its own, with the stylesheet built there: the commit the proof
 #   was made on, written out by git, and Poetry as it is now, which is a
 #   copy of its checkout taken once (what git holds of it, the new files
-#   git does not ignore, and the ones it ignores where a host reads,
-#   Catalog.left). No page is drawn from the checkout itself, which
+#   git does not ignore, the ones it ignores that a host reads,
+#   Catalog.left, and the empty folders a host asks for,
+#   Catalog.hollow). No page is drawn from the checkout itself, which
 #   other work may change and change back while the pages are drawn; and
-#   the copy is read by git for the name and the work it gives Poetry,
-#   which must be the ones the run began on. The copies stand outside
-#   the repository, under PORTS_DRAWN_ROOT (~/Library/Caches/poetry-ports
+#   each copy is read by git before a page is drawn from it: the one of
+#   today for the name and the work it gives Poetry, which must be the
+#   ones the run began on, and the one of a commit for that commit and
+#   nothing else, each time it is used again. A copy that holds a link
+#   leading out of it is not drawn from. The copies stand outside the
+#   repository, under PORTS_DRAWN_ROOT (~/Library/Caches/poetry-ports
 #   when it is not set);
 # - a page is asked for with no browser (script/draw_pages.rb), in the
 #   environment the proof starts the host in, with a session of its own
 #   and one secret on every side, and alone (script/drawn_alone.rb): the
 #   clock stopped, what is drawn by chance drawn from a seed, and every
-#   connection refused where the socket is opened, the machine's own
-#   addresses too, so that no drawing leans on a service or is counted
-#   by one. So the same host on the same Poetry answers the same bytes
-#   whenever it is asked;
+#   way out refused where it is taken (a connection, the machine's own
+#   addresses too, a lookup, a datagram, a process), so that no drawing
+#   leans on a service or is counted by one. So the same host on the
+#   same Poetry answers the same bytes whenever it is asked;
 # - a page is asked for in four ways (WAYS): as a browser asks and as
 #   the scripts ask that read a page with no browser, and as a browser
 #   again at another moment (another year, month, day, weekday and hour)
@@ -105,42 +109,67 @@
 #   ASKS: a page can read the clock and show nothing of it at two
 #   moments;
 # - a page that reads the clock or draws by chance as it is drawn, from
-#   Ruby of the host's or of Poetry's own. A note is taken where Ruby is
-#   asked (script/drawn_alone.rb), so a component of Poetry's that reads
-#   the day holds the item that renders it, whose files name no clock;
-# - a page that reaches for a connection as it is drawn. It is refused
-#   on both sides alike, whatever the service would answer, so two pages
-#   that fail the same way are not the same page;
-# - what a file reads so as it is loaded, which it may keep for every
-#   page after. Read by an item's file, it holds that item and every
-#   item that builds on it. Read by any other file of the host's or of
-#   Poetry's, or on a thread of the host's own, or outside any page, it
-#   is no one page's, and the drawing answers for no item on that side.
+#   any file of the host's (an item's demo with the rest) or of
+#   Poetry's. A note is taken where Ruby is asked
+#   (script/drawn_alone.rb), so a component of Poetry's that reads the
+#   day holds the item that renders it, whose files name no clock. The
+#   helpers a file asks the time through are found among the gems the
+#   host is bundled with, wherever the bundle has them;
+# - a page that reaches for a connection or starts a process as it is
+#   drawn. It is refused on both sides alike, whatever would have
+#   answered, so two pages that fail the same way are not the same page;
+# - what a file reads so as it is loaded, or is refused then, which it
+#   may keep for every page after. Read by an item's file, it holds that
+#   item and every item that builds on it. Read by any other file of the
+#   host's or of Poetry's, or on a thread of the host's own, or outside
+#   any page, it is no one page's, and the drawing answers for no item
+#   on that side.
 #
 # Where the drawing does not answer (for one item, or for all: a side
-# that does not start or whose processes stop, a copy of Poetry that is
-# not the Poetry the run began on, other layers before the routes or one
-# that is Poetry's own, a folder served that the file rules do not
-# read), the answer is the file rules' alone, as it is without any
-# drawing.
+# that does not start, a copy of Poetry that is not the Poetry the run
+# began on, other layers before the routes or one that is Poetry's own,
+# a folder served that the file rules do not read, a library that tells
+# the time and is not found among the host's gems), the answer is the
+# file rules' alone, as it is without any drawing. A process that does
+# not come to its end answers for none of its pages, the ones it wrote
+# no more than the rest, for what it read outside any page is said in
+# its last line.
 #
-# What the drawing cannot see at all is said here so nobody takes it for
-# seen. The scripts that are Poetry's own and the libraries' ask a
-# server too, and every page is handed them: they are taken to ask where
-# a page says (an address in an attribute, a form, a stream's element),
-# which is read above, so one that puts an address together by itself
-# is not seen, and neither is a way of asking that ASKS does not list.
-# The clock and chance are seen as far as Ruby is asked for them by the
-# host's own Ruby or Poetry's, itself or through the helpers that tell
-# the time. A clock read below Ruby (a date parsed with parts left out,
-# an id made of the time), a value a library reads or draws for itself
-# and a page then shows, and a value one page reads and keeps for the
-# next are seen only as far as the two moments and the two draws show
-# them. A connection opened with no socket of Ruby's, and a process a
-# page starts, are not refused. And a page is asked for with the headers
-# a proof's browser sends on a first visit, with no cookie: a host that
-# answers another browser, or a second visit, another way is not asked
-# as that one.
+# What the drawing cannot see is said here, so that nobody takes it for
+# seen:
+#
+# - a value one page keeps for the next. The pages of a process are
+#   drawn by one host, one after another, and a page that shows what an
+#   earlier one left behind (a memo, a counter, a cache) is drawn after
+#   the pages that came before it there, and after no others;
+# - an installed gem changed in place while the lock stays as it is. A
+#   drawing is kept for the files of the repository and for Poetry by
+#   its name; the gems of the bundle are read where they are installed,
+#   and are taken to be what the lock says;
+# - a kept file edited by hand. What is kept under tmp/drawn says which
+#   Poetry and which files it was drawn from, and is believed;
+# - what a proof's browser sends that the asking here does not: a
+#   cookie from an earlier page, and a port in the name of the host. A
+#   host that answers by either is not asked as that browser asks;
+# - a clock or chance read below Ruby, which no hook reaches: a database
+#   asked for now, a date a library parses in code of its own, the bytes
+#   a cipher draws for itself, a text's hash, which Ruby seeds anew in
+#   each process, the number Ruby gives an object. And a read no word
+#   names, put together as the page runs, where the page does not come
+#   to it while it is drawn;
+# - a time or a draw a library takes for itself and a page then shows.
+#   The clock is a page's when a file of the host's or of Poetry's reads
+#   it, itself or through the helpers that tell the time; a library
+#   keeps times of its own all day, and those are taken for its own;
+# - a file a page reads that is neither the repository's nor Poetry's:
+#   one of the machine's own, or of a gem;
+# - a connection a library opens with no socket of Ruby's;
+# - the scripts that are Poetry's own and the libraries', which ask a
+#   server too and are handed to every page. They are taken to ask
+#   where a page says (an address in an attribute, a form, a stream's
+#   element), which is read above, so one that puts an address together
+#   by itself is not seen, and neither is a way of asking that ASKS
+#   does not list.
 require_relative "catalog"
 require "cgi"
 require "rbconfig"
@@ -151,7 +180,7 @@ module DrawnReach
   module_function
 
   # The form the drawings are kept in: one kept in another is not read.
-  FORM = "4"
+  FORM = "5"
   # What every page is asked for with, on every side.
   HOST = "localhost"
   SECRET = "one secret for the pages drawn to be compared, the same on every side".unpack1("H*")
@@ -235,14 +264,26 @@ module DrawnReach
   # A file that runs Ruby as a page is drawn: Ruby, and a template of any kind that holds it.
   RUBY = /\.(?:rb|ruby|erb|builder|jbuilder|haml|slim)\z/
   # How Ruby asks for the time, wherever it is written: the clock by
-  # name, a length of time counted from now, the helpers that say how
-  # long ago, a date asked whether it is today or past, and the clock
-  # below Ruby.
-  CLOCKED = /\b(?:Time|DateTime)\.(?:now|current)\b|\bTime\.new\b(?!\s*\(\s*[^\s)])|\bTime\.zone\.(?:now|today|yesterday|tomorrow)\b|
-             \bDate\.(?:today|current|yesterday|tomorrow)\b|\.(?:ago|from_now)\b|\.(?:since|until)\b(?!\s*\()|
-             \b(?:time_ago_in_words|distance_of_time_in_words_to_now)\b|\.(?:today|past|future|yesterday|tomorrow)\?|\bclock_gettime\b/x
-  # How Ruby draws by chance what is no id: a number, an order, one of several, a generator.
-  CHANCED = /(?<![\w.:@$])rand\b|\.rand\b|\.(?:shuffle|sample)\b|\bRandom(?=\.|::)|\bsrand\b/
+  # name, on Time, on a date or on a zone, called with a dot or with
+  # two colons; a text read as a time or a date, which is filled in
+  # from the day where it leaves a part out (parse, strptime, to_time,
+  # to_date, to_datetime, in_time_zone: the word is enough, whether or
+  # not the text at hand is whole); a length of time counted from now;
+  # the helpers that say how long ago and the ones that offer a date
+  # to pick, which start at today; a date asked whether it is today or
+  # past; the clock below Ruby; and the time a file was written.
+  CLOCKED = /\b(?:Time|DateTime|Date)(?:(?:\.|::)zone)?(?:\.|::)(?:now|current|today|yesterday|tomorrow|parse|strptime)\b|
+             \bTime(?:\.|::)new\b(?!\s*\(\s*[^\s)])|
+             (?:\.|::)(?:now|today|ago|from_now|to_time|to_date|to_datetime|in_time_zone|mtime|ctime|atime|birthtime)\b(?!\?)|
+             \.(?:since|until)\b(?!\s*\()|\.(?:today|past|future|yesterday|tomorrow)\?|
+             \b(?:time_ago_in_words|distance_of_time_in_words_to_now|clock_gettime|strptime)\b|
+             \b(?:date|time|datetime)_select\b|\bselect_(?:date|time|datetime|year|month|day|hour|minute|second)\b|
+             \btime_zone_(?:select|options_for_select)\b/x
+  # How Ruby draws by chance what is no id: a number, an order, one of
+  # several, a generator, bytes asked for by name, the system's own
+  # device, and SecureRandom wherever it is not asked for an id.
+  CHANCED = %r{(?<![\w.:@$])rand\b|(?:\.|::)(?:rand|random_number|random_bytes)\b|\.(?:shuffle|sample)\b|\bRandom(?=\.|::)|\bsrand\b|
+               \bSecureRandom\b(?!(?:\.|::)(?:hex|uuid|uuid_v[47]|urlsafe_base64|base64|base58|base36|alphanumeric)\b)|/dev/u?random\b}x
   # The folders of a gem whose files a browser is handed as files, and
   # the generators, which write a host and draw no page: the file rules
   # read these. The rest of a gem the host loads acts on a proof through
@@ -496,7 +537,7 @@ module DrawnReach
   # not known, whether or not the two that were drawn differ.
   def timed(text, whose)
     [ [ CLOCKED, "names the clock", "at every moment" ], [ CHANCED, "draws by chance", "on every draw" ] ].filter_map do |words, does, short_of|
-      word = text[words]&.delete_prefix(".") or next
+      word = text[words]&.sub(/\A(?:\.|::)/, "") or next
       "#{whose} #{does} (#{word}), and nobody drew its page #{short_of}"
     end
   end
@@ -536,12 +577,61 @@ module DrawnReach
 
   # What an item's file read as it was loaded, from the notes taken
   # then, as lines that say why the drawing does not answer for a page
-  # drawn with it: the file may keep what it read, for every page after.
+  # drawn with it: the file may keep what it read, or what it has when
+  # it is refused, for every page after.
   def kept_by(seen, whose)
-    [ [ "clock", "reads the clock", "at every moment" ], [ "chance", "draws by chance", "on every draw" ] ].filter_map do |kind, does, short_of|
+    found = [ [ "clock", "reads the clock", "at every moment" ], [ "chance", "draws by chance", "on every draw" ] ].filter_map do |kind, does, short_of|
       word = seen.fetch(kind, []).first or next
       "a file of #{whose} #{does} as it is loaded (#{word}), and nobody drew its page #{short_of}"
     end
+    word = seen.fetch("outside", []).first
+    found << "a file of #{whose} asks an outside service as it is loaded (#{word}), which is refused there, and nobody drew its page with what it is answered" if word
+    found
+  end
+
+  # Whether +file+ is one whose reads of the clock and of chance are a
+  # page's, for a host that stands in +home+ beside the Poetry in
+  # +poetry+: any file of Poetry's, and any file of the host's, an
+  # item's demo and the page it shares among them. Two folders of the
+  # host's draw no page: the scripts that draw (script/), and the
+  # database as it is made (db/), which the drawing loads for its
+  # tables and which holds no row, while the library that makes the
+  # tables draws by chance as it does.
+  def watched?(file, home, poetry)
+    file.start_with?("#{poetry}/") || (file.start_with?("#{home}/") && !file.start_with?("#{home}/script/", "#{home}/db/"))
+  end
+
+  # What a host read that is no one page's, from the notes it kept
+  # apart (script/drawn_alone.rb: each its kind, its word and the file
+  # that asked), for a host that stands in +home+ beside the Poetry in
+  # +poetry+: [the lines that say why the pages drawn there do not
+  # answer for it, what the items' own files read as they were
+  # loaded]. A read made by an item's own file (one it writes into the
+  # host, its demo, the page it shares) is the item's, and is given by
+  # item, each with the words read by kind: it holds the item and all
+  # that build on it, whichever page loaded the file. Any other is a
+  # line: the clock or chance, read by Ruby of the host's or of
+  # Poetry's own as the host started, as a file was loaded or on a
+  # thread of its own, of which no page says what the host keeps; a
+  # connection or a process reached for so. +unfound+ are the
+  # libraries that tell the time and were not found among the host's
+  # gems: a clock read through one of them is seen by nobody, which is
+  # a line too.
+  def apart(notes, home, poetry, unfound = [])
+    lines = unfound.map { "what tells the time is not found among the host's gems (#{_1}), and a clock read through it is seen by nobody" }
+    loaded = {}
+    notes.each do |kind, word, file|
+      by = file.to_s.sub("#{poetry}/", "poetry/").delete_prefix("#{home}/")
+      owner = Catalog.owners[by] || by[%r{\Aregistry/items/([^/]+)/}, 1]
+      next ((loaded[owner] ||= {})[kind] ||= []) << word if owner
+
+      lines << case kind
+      when "outside" then "the host asks an outside service outside any page (#{word}, from #{by}), which is refused where pages are drawn"
+      when "clock" then "#{by} reads the clock as it is loaded or outside any page (#{word}), and no page says what the host keeps of it"
+      else "#{by} draws by chance as it is loaded or outside any page (#{word}), and no page says what the host keeps of it"
+      end
+    end
+    [ lines.uniq.sort, loaded ]
   end
 
   # The item +name+ and the items it builds on or shows, directly or
@@ -814,8 +904,8 @@ module DrawnReach
     why = today ? beside(stamp, untracked, root) : written_out(stamp, root)
     return failed.(why) if why
 
+    FileUtils.rm_rf(out)
     FileUtils.mkdir_p(out)
-    Dir[File.join(out, "{frame.json,names,pages-*}")].each { File.delete(_1) }
     built, output = run(root, RbConfig.ruby, "bin/rails", "tailwindcss:build")
     return failed.("the host does not build its stylesheet there (#{output.lines.last(3).join(" ").strip[0, 300]})") unless built
 
@@ -866,6 +956,8 @@ module DrawnReach
     used = pages.values.flat_map { |page| page.fetch("drawn", []).map { _1["map"] } }.to_set
     write(stamp, "form" => FORM, "poetry" => stamp, "from" => from, "work" => untracked, "frame" => frame,
                  "apart" => (still["apart"].to_a | lines.flat_map { _1["apart"].to_a }).sort, "maps" => maps.slice(*used), "pages" => pages.sort.to_h)
+    # The lines the processes wrote are read now, and kept so far as they are kept at all: only what they said besides stays.
+    Dir[File.join(out, "pages-*.jsonl")].each { File.delete(_1) }
     stopped = lines.select { _1["stopped"] }.map { _1["name"] }.uniq
     say.("#{stamp}: the pages of #{drawing.size - stopped.size} items drawn by #{jobs} at a time, #{took.call} s in all" \
          "#{", #{stopped.size} not drawn, for the host stopped" if stopped.any?}")
@@ -883,9 +975,11 @@ module DrawnReach
   # +names+, and returns the lines it wrote (script/draw_pages.rb): each
   # moment and each draw a page is asked for at is drawn by processes of
   # its own, which stand at that moment and on that draw from before the
-  # host is loaded, +jobs+ of them at a time. A process that stops
-  # before it has asked for all its pages leaves a line for each item it
-  # did not write, saying so.
+  # host is loaded, +jobs+ of them at a time. A process that does not
+  # come to its end (its last line written, and nothing gone wrong as
+  # it left) answers for none of its pages, the ones it wrote no more
+  # than the rest: what it read outside any page is said in its last
+  # line alone. Each of its items is given a line saying so.
   def drawn_in(root, names, jobs)
     return [] if names.empty?
 
@@ -895,6 +989,7 @@ module DrawnReach
     units = TIMES.keys.each_index.to_a.product(slices.times.to_a)
     waiting = units.dup
     running = {}
+    ended = {}
     begin
       until waiting.empty? && running.empty?
         while running.size < jobs && (unit = waiting.shift)
@@ -903,7 +998,8 @@ module DrawnReach
                               unit.last.to_s, slices.to_s, unit.first.to_s, chdir: ports, unsetenv_others: true, %i[out err] => "#{written}.log")
           running[pid] = unit
         end
-        running.delete(Process.wait)
+        gone = running.delete(Process.wait)
+        ended[gone] = $?.success?
       end
     ensure
       running.each_key { Process.kill("TERM", _1) rescue nil }
@@ -911,12 +1007,11 @@ module DrawnReach
     units.flat_map do |time, slice|
       written = File.join(out, "pages-#{time}-#{slice}")
       lines = File.file?("#{written}.jsonl") ? File.readlines("#{written}.jsonl").filter_map { JSON.parse(_1) rescue nil } : []
-      next lines if lines.any? { _1.key?("apart") }
+      next lines if ended[[ time, slice ]] && lines.last&.key?("apart")
 
       said = File.file?("#{written}.log") ? File.readlines("#{written}.log").last(3).join(" ").strip[0, 300] : ""
       asked_for = [ "its pages were drawn", TIMES.keys[time] ].compact.join(" ")
-      unwritten = names.each_slice(slices).filter_map { _1[slice] } - lines.map { _1["name"] }
-      lines + unwritten.map { { "name" => _1, "failed" => "the host stopped while #{asked_for} (#{said})", "stopped" => true } }
+      names.each_slice(slices).filter_map { _1[slice] }.map { { "name" => _1, "failed" => "the host stopped while #{asked_for} (#{said})", "stopped" => true } }
     end
   end
 

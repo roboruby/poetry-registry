@@ -20,10 +20,13 @@
 # What a page reads besides its files is said with the page, for it is
 # then more than was drawn: the database, which holds no row on either
 # side; the clock and chance, where Ruby of the host's or of Poetry's
-# own asks for them as the page is drawn; a connection, which is
-# refused. What is read so outside any page, as the host starts or on a
-# thread of its own, is said for the whole host. The log keeps nothing
-# and reads no clock.
+# own asks for them as the page is drawn; a connection or a process,
+# which is refused. The host's own is every file of the copy it runs
+# from, an item's demo with the rest, short of the scripts that draw.
+# What is read so outside any page, as the host starts, as a file is
+# loaded or on a thread of its own, is said for the whole host, or for
+# the item whose file read it. The log keeps nothing and reads no
+# clock.
 #
 # A template still says in the page which file it was drawn from, as
 # the host has it do in development, with Poetry's files named from
@@ -40,7 +43,8 @@
 #     draws the items of the file NAMES, every OF-th from SLICE on, as a
 #     page is asked for at the TIME-th of the moments and draws, and
 #     writes OUT: a line of JSON for each, and a last one with what the
-#     host read outside any page
+#     host read outside any page. A script map is written once, with
+#     the first page that holds it
 ENV["RAILS_ENV"] = "development"
 ENV["TZ"] = "UTC"
 mode, *given = ARGV
@@ -63,13 +67,9 @@ SEED = DrawnReach::TIMES.fetch(TIME).last
 # The host's own Ruby and templates, and all of Poetry's: whose reads of the clock and of chance are a page's.
 HOME = File.realpath(File.expand_path("..", __dir__))
 POETRY = File.realpath(File.expand_path("../poetry", HOME))
-OWN = [ *%w[app config lib].map { File.join(HOME, _1, "") }, File.join(POETRY, "") ].freeze
-# What a file asks the time through: the framework's times, dates, lengths of time and zones, the helpers a view shows a
-# time with, the library of zones, and Ruby's own library of times.
-TELLS = %r{/activesupport-[^/]+/lib/active_support/(?:core_ext/(?:time|date|date_time|date_and_time|numeric|integer|string)/|values/time_zone\.rb|
-           time_with_zone\.rb|duration\.rb|duration/)|/tzinfo-[^/]+/|/actionview-[^/]+/lib/action_view/helpers/(?:date_helper\.rb|form_options_helper\.rb|tags/)|
-           /lib/ruby/[^/]+/time\.rb\z|/gems/time-[^/]+/lib/time\.rb\z}x
-DrawnAlone.watch(through: ->(file) { file.match?(TELLS) }) { |file| OWN.any? { file.start_with?(_1) } }
+# What a file asks the time through, found among the gems the host is bundled with, and what could not be found there.
+THROUGH, UNFOUND = DrawnAlone.tellers
+DrawnAlone.watch(through: THROUGH) { |file| DrawnReach.watched?(file, HOME, POETRY) }
 DrawnAlone.hold(MOMENT, SEED)
 
 # A log that keeps nothing, and so reads no clock to date a line with.
@@ -157,27 +157,9 @@ module Draw
     answer << read << seen
   end
 
-  # What the host read that is no one page's: [the lines that say why the pages drawn here do not answer for it, what the
-  # items' own files read as they were loaded]. The lines: the clock or chance, read by Ruby of the host's or of Poetry's own
-  # as the host started, as a file was loaded or on a thread of its own, of which no page says what the host keeps; a
-  # connection reached for outside any page. What an item's own file reads as it is loaded is the item's, and is given by
-  # item, each with the words read by kind: it holds the item and all that build on it, whichever page loaded the file.
-  def apart
-    lines = []
-    loaded = {}
-    DrawnAlone.apart.each do |kind, word, file|
-      by = file.to_s.sub("#{POETRY}/", "poetry/").delete_prefix("#{HOME}/")
-      owner = Catalog.owners[by] unless kind == "outside"
-      next ((loaded[owner] ||= {})[kind] ||= []) << word if owner
-
-      lines << case kind
-      when "outside" then "the host asks an outside service outside any page (#{word}, from #{by}), which is refused where pages are drawn"
-      when "clock" then "#{by} reads the clock as it is loaded or outside any page (#{word}), and no page says what the host keeps of it"
-      else "#{by} draws by chance as it is loaded or outside any page (#{word}), and no page says what the host keeps of it"
-      end
-    end
-    [ lines.uniq.sort, loaded ]
-  end
+  # What the host read that is no one page's (DrawnReach.apart): [the lines that say why the pages drawn here do not answer
+  # for it, what the items' own files read as they were loaded].
+  def apart = DrawnReach.apart(DrawnAlone.apart, HOME, POETRY, UNFOUND)
 
   # The name of the cookie that holds the session, whose value is sealed another way every time.
   def cookie = Rails.application.config.session_options[:key].to_s
@@ -275,6 +257,8 @@ end
 names = File.read(given[0]).split("\n")
 slice, of = given[2].to_i, given[3].to_i
 started_by = Process.ppid
+# The script maps written so far: nearly every page of a host holds the same one.
+told = Set.new
 File.open(out, "w") do |lines|
   lines.sync = true
   names.each_slice(of) do |group|
@@ -292,18 +276,15 @@ File.open(out, "w") do |lines|
         rows += read
         noted.each { |kind, words| seen[kind] = seen.fetch(kind, []) | words }
         page, map = DrawnReach.read(address, status, headers, body, Draw, as: who, at: time)
-        line["maps"][page["map"]] = map
-        asked = [ ("to-a-script" unless who == DrawnReach::ASKERS.keys.first), time&.tr(" ", "-") ].compact.map { "-#{_1}" }.join
-        saved = File.join(File.dirname(out), "bodies", "#{address.delete_prefix("/").tr("/?=&", "-")}#{asked}.html.gz")
-        FileUtils.mkdir_p(File.dirname(saved))
-        Zlib::GzipWriter.open(saved, 1) { _1.write(body) }
+        line["maps"][page["map"]] = map if told.add?(page["map"])
         page.merge("session" => session)
       end
       # What the item's files say is the same whenever they are read: it is read once, where a page is first asked for.
       line["asks"] = (TIME.nil? ? DrawnReach.asks(name, Draw::HOME, Draw) : []) + DrawnReach.noted(seen)
       line["asks"] << "its page reads the database, which holds no row where the pages are drawn" if rows.positive?
     rescue StandardError, ScriptError => error
-      line = { "name" => name, "maps" => {}, "failed" => "#{error.class}: #{error.message.lines.first.to_s.strip[0, 200]}" }
+      # The maps it had come to stay with it: no later page writes them again.
+      line = { "name" => name, "maps" => line["maps"], "failed" => "#{error.class}: #{error.message.lines.first.to_s.strip[0, 200]}" }
     end
     lines.puts JSON.generate(line.merge("seconds" => (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(2)))
   end

@@ -322,8 +322,9 @@ script/prove --all                 # every item
   changes no page. A page is asked for as a browser asks and as the
   scripts ask that read a page with no browser, with a session of its
   own, the clock stopped, chance drawn from a seed and every connection
-  refused, so the same host on the same Poetry answers the same bytes
-  each time and no drawing leans on a service; and as a browser again at
+  and every process refused, so the same host on the same Poetry
+  answers the same bytes each time and no drawing leans on a service;
+  and as a browser again at
   another moment and on another seed. What it answers is kept in
   `tmp/drawn`, for the files exactly as they were: the stylesheet under
   every page is built from the class names in every file git does not
@@ -352,11 +353,20 @@ script/prove --all                 # every item
   not every one, so an item is left to the file rules as well when its
   page is another at the other moment, when its Ruby or templates (or
   those of an item it builds on) name the clock or chance that is no id,
-  and when its page reads the clock, draws by chance or reaches for a
-  connection as it is drawn, however alike the two sides answer. The
-  scripts every page is handed (Poetry's own and the libraries') are
-  taken to ask where a page says; `script/drawn_reach.rb` says what the
-  drawing sees and what it does not.
+  and when its page reads the clock, draws by chance, reaches for a
+  connection or starts a process as it is drawn, however alike the two
+  sides answer. What a file reads so as it is loaded, or is refused
+  then, holds its item and all that build on it, and every item when
+  the file is the host's or Poetry's. The scripts every page is handed
+  (Poetry's own and the libraries') are taken to ask where a page says.
+  The drawing cannot see a value one page keeps for the next, an
+  installed gem changed in place while the lock stays as it is, a kept
+  file edited by hand, what a proof's browser sends that the asking
+  does not (a cookie from an earlier page, a port in the host's name),
+  a clock or chance read below Ruby that no hook reaches (a database
+  asked for now, a text's hash), or a file a page reads that is
+  neither this repository's nor Poetry's; `script/drawn_reach.rb` says
+  what the drawing sees and what it does not.
 - What the proof was made on must still be there to read. A record that
   names Poetry with work that was never committed (`<commit>+<digest>`)
   and is not in the checkout now names a tree nobody can build again, so
