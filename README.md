@@ -31,6 +31,14 @@ poetryui.com serves them from this repository's build output.
   what must hold after each. `script/probe` runs it, and `script/prove`
   with the item's other checks, so a behaviour is held for good. An app
   never receives it.
+- `registry/items/<name>/cache.json`, where the item's component asks an
+  outside service as it renders and keeps the answer in `Rails.cache`:
+  what the pilot host's cache holds before the demo is drawn, each key as
+  the component makes it with the answer as it was saved. The pilot host
+  writes them as it starts (`config/initializers/item_cache.rb`), so the
+  demo is drawn from the saved answer on every machine, and no proof
+  waits on the service or fails when it refuses whoever asks. The item
+  is proven again when the file changes. An app never receives it.
 - `registry/items/<name>/screenshot.webp`: the demo as headless Chrome
   renders it, written by `script/screenshot_registry` and copied into the
   build output. Take it again when the item or its demo changes. It shows

@@ -395,6 +395,22 @@ class CatalogTest < Minitest::Test
     end
   end
 
+  def test_what_the_hosts_cache_holds_for_a_demo_is_what_its_item_is_proven_against
+    built do |asked|
+      was = asked.call
+      keeps = lambda do |name, held|
+        File.write(File.join(Catalog::ITEMS, name, "cache.json"), JSON.generate("a key" => held))
+        now = asked.call
+        BELOW.keys.reject { was[_1] == now[_1] }.sort.tap { was = now }
+      end
+      assert_equal %w[above beside leaf ring round], keeps.("leaf", { "an answer" => 1 }), "the item and all that build on it"
+      assert_equal %w[above beside leaf ring round], keeps.("leaf", { "an answer" => 2 }), "another answer kept is a change"
+      assert_equal [], keeps.("leaf", { "an answer" => 2 }), "the same answer is none"
+      assert_equal %w[own], keeps.("own", {}), "and no other item's"
+      refute_equal formerly("beside"), was["beside"], "what an item builds on keeps an answer now, so it is proven against another thing"
+    end
+  end
+
   def test_a_change_to_one_item_of_a_ring_is_a_change_to_all_of_them_and_to_what_builds_on_them
     built do |asked|
       was = asked.call

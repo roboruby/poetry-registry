@@ -151,7 +151,9 @@ module Catalog
   # version, which leaves out the pin of its origin), its type and its
   # screenshot's size, which a frame is cut to, its demo, the pilot
   # host's copy of each of its files and of its stylesheet, which is what
-  # renders, and the same of every community item it builds on or its
+  # renders, what the pilot host's cache holds for its demo where the
+  # item keeps any (cache.json, which config/initializers/item_cache.rb
+  # reads), and the same of every community item it builds on or its
   # demo uses besides. What only describes the item (the origin's pin, a
   # trait) is left out: nothing a demo draws follows it.
   #
@@ -175,6 +177,9 @@ module Catalog
       files = [ File.join(ITEMS, name, "demo.html.erb"), File.join(ITEMS, name, "probe.rb"),
                 File.join(ROOT, "app/assets/tailwind/poetry/community/#{name}.css"),
                *item.fetch("files", []).map { File.join(ROOT, _1["target"]) } ]
+      # An item that keeps nothing in the host's cache is proven against what it always was.
+      kept = File.join(ITEMS, name, "cache.json")
+      files << kept if File.file?(kept)
       below = Array(item["registryDependencies"]) + Array(item.dig("meta", "demoDependencies"))
       [ parts + files.map { file_digest(_1) }, below.uniq.select { File.file?(about(_1)) }.sort ]
     end
