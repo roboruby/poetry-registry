@@ -95,17 +95,20 @@ class DrawnAloneTest < Minitest::Test
 
   def test_a_date_read_from_a_text_that_leaves_its_year_out_reads_the_day
     { "Date.parse" => -> { Date.parse("3 Feb") }, "Date.strptime" => -> { Date.strptime("02-03", "%m-%d") }, "DateTime.parse" => -> { DateTime.parse("10:00") },
-      "DateTime.strptime" => -> { DateTime.strptime("10", "%H") }, "Time.now" => -> { Time.parse("10:00") } }.each do |word, reading|
+      "DateTime.strptime" => -> { DateTime.strptime("10", "%H") }, "Time.now" => -> { Time.parse("10:00") }, "Date.iso8601" => -> { Date.iso8601("--0203") },
+      "Date.xmlschema" => -> { Date.xmlschema("--02-03") }, "Date.jisx0301" => -> { Date.jisx0301("--0203") }, "DateTime.iso8601" => -> { DateTime.iso8601("--0203") },
+      "DateTime.xmlschema" => -> { DateTime.xmlschema("--02-03") }, "DateTime.jisx0301" => -> { DateTime.jisx0301("-W05-6") } }.each do |word, reading|
       assert_equal({ "clock" => [ word ] }, page(&reading).last, word)
     end
     assert_equal({ "clock" => [ "Date.parse" ] }, page { Date.parse("Monday") }.last, "a day of the week is one of this week")
     assert_equal MOMENT.getlocal.to_date, page { Time.parse("10:00") }.first.to_date, "a time is filled in from the clock as it is stopped"
     whole, seen = page do
       [ Date.parse("2024-02-03"), Date.strptime("2024-02-03", "%Y-%m-%d"), DateTime.parse("2024-02-03T10:00:00").to_date, Date.iso8601("2024-02-03"),
-        Date.strptime("1706918400", "%s"), Date.strptime("2024-034", "%Y-%j"), Date.strptime("2024-W05-6", "%G-W%V-%u"), Date.strptime,
-          (Date.parse("no date") rescue :none) ]
+        Date.strptime("1706918400", "%s"), Date.strptime("2024-034", "%Y-%j"), Date.strptime("2024-W05-6", "%G-W%V-%u"), Date.xmlschema("2024-02-03"), Date.jisx0301("R06.02.03"), DateTime.iso8601("2024-02-03T10:00:00+00:00").to_date,
+        DateTime.xmlschema("2024-02-03T10:00:00Z").to_date, DateTime.jisx0301("2024-02-03T10:00:00+00:00").to_date, Date.iso8601("2024-W05-6"), Date.strptime, Date.iso8601,
+        (Date.parse("no date") rescue :none), (Date.iso8601("no date") rescue :none) ]
     end
-    assert_equal [ Date.new(2024, 2, 3) ] * 7 + [ Date.new(-4712, 1, 1), :none ], whole
+    assert_equal [ Date.new(2024, 2, 3) ] * 13 + [ Date.new(-4712, 1, 1) ] * 2 + [ :none ] * 2, whole
     assert_empty seen, "a date written whole reads no clock, and neither does one that cannot be read"
   end
 

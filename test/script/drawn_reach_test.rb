@@ -953,7 +953,7 @@ class DrawnReachTest < Minitest::Test
       "Time.zone.today" => "Time.zone.today", "Date.current" => "Date.current", "Date.yesterday" => "Date.yesterday", "2.hours.from_now" => "from_now",
       "1.week.since" => "since", "time_ago_in_words(at)" => "time_ago_in_words", "at.today?" => "today?", "due.past?" => "past?",
       "Process.clock_gettime(Process::CLOCK_REALTIME)" => "clock_gettime", "Time.zone.parse(at)" => "Time.zone.parse", "Time.parse(at)" => "Time.parse",
-      "Date.parse(at)" => "Date.parse", "DateTime.strptime(at, form)" => "DateTime.strptime", "Time.strptime(at, form)" => "Time.strptime", "strptime(at)" => "strptime",
+      "Date.parse(at)" => "Date.parse", "Date.iso8601(at)" => "Date.iso8601", "DateTime::xmlschema(at)" => "DateTime::xmlschema", "Date.jisx0301(at)" => "Date.jisx0301", "DateTime.strptime(at, form)" => "DateTime.strptime", "Time.strptime(at, form)" => "Time.strptime", "strptime(at)" => "strptime",
       "at.to_time" => "to_time", "at.to_date" => "to_date", "at.to_datetime" => "to_datetime", "at.in_time_zone" => "in_time_zone", "Time::now" => "Time::now",
       "Date::today" => "Date::today", "Time.yesterday" => "Time.yesterday", "zone.now" => "now", "zone.today" => "today", "Zone::now" => "now",
       "form.date_select(:on)" => "date_select", "datetime_select(:event, :at)" => "datetime_select", "select_year(at)" => "select_year",
@@ -970,7 +970,7 @@ class DrawnReachTest < Minitest::Test
     end
     [ "Time.utc(2024, 1, 1)", "Time.new(2024, 1, 1)", "Time.at(0)", "Date.new(2024, 1, 1)", "at.since(start)", "SecureRandom.uuid", "@operand", "brand", "a sample of it",
       "Time.zone.name", "list.until(3)", "strand.size", "SecureRandom.hex(8)", "SecureRandom.uuid_v7", "SecureRandom.alphanumeric(4)", "SecureRandom::urlsafe_base64",
-      "at.strftime(form)", "at.to_s", "selected_date", "list.now_playing", "today", "nowhere", "at.to_dates", "randomize(list)", "dev/random" ].each do |written|
+      "at.strftime(form)", "at.to_s", "at.iso8601", "Time.iso8601(at)", "day.xmlschema", "selected_date", "list.now_playing", "today", "nowhere", "at.to_dates", "randomize(list)", "dev/random" ].each do |written|
       assert_empty DrawnReach.timed("<%= #{written} %>", "its own"), written
     end
     moved(host: { "app/helpers/application_helper.rb" => "module ApplicationHelper\n  def year = Date.current.year\nend\n" }) do |base|

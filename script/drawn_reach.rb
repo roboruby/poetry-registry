@@ -266,14 +266,15 @@ module DrawnReach
   # How Ruby asks for the time, wherever it is written: the clock by
   # name, on Time, on a date or on a zone, called with a dot or with
   # two colons; a text read as a time or a date, which is filled in
-  # from the day where it leaves a part out (parse, strptime, to_time,
-  # to_date, to_datetime, in_time_zone: the word is enough, whether or
-  # not the text at hand is whole); a length of time counted from now;
+  # from the day where it leaves a part out (parse, strptime, a date's
+  # iso8601, xmlschema and jisx0301, to_time, to_date, to_datetime,
+  # in_time_zone: the word is enough, whether or not the text at hand
+  # is whole); a length of time counted from now;
   # the helpers that say how long ago and the ones that offer a date
   # to pick, which start at today; a date asked whether it is today or
   # past; the clock below Ruby; and the time a file was written.
   CLOCKED = /\b(?:Time|DateTime|Date)(?:(?:\.|::)zone)?(?:\.|::)(?:now|current|today|yesterday|tomorrow|parse|strptime)\b|
-             \bTime(?:\.|::)new\b(?!\s*\(\s*[^\s)])|
+             \b(?:DateTime|Date)(?:\.|::)(?:iso8601|xmlschema|jisx0301)\b|\bTime(?:\.|::)new\b(?!\s*\(\s*[^\s)])|
              (?:\.|::)(?:now|today|ago|from_now|to_time|to_date|to_datetime|in_time_zone|mtime|ctime|atime|birthtime)\b(?!\?)|
              \.(?:since|until)\b(?!\s*\()|\.(?:today|past|future|yesterday|tomorrow)\?|
              \b(?:time_ago_in_words|distance_of_time_in_words_to_now|clock_gettime|strptime)\b|

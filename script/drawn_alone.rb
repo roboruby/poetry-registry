@@ -28,9 +28,10 @@
 # that draw and with no answer, and is not all of what it would show.
 # The clock is read in more ways than by its name, and each is noted:
 # a date or a time parsed with its year left out, which is filled in
-# from the day (Date.parse, Date.strptime, the same of DateTime; Time's
-# go through Time.now); and the time a file was written, which is no
-# part of what the file holds and is another in every copy.
+# from the day (Date.parse, Date.strptime and the other ways Date
+# reads a text that let the year be left out, the same of DateTime;
+# Time's go through Time.now); and the time a file was written, which
+# is no part of what the file holds and is another in every copy.
 # A note taken on another thread than the one that draws, or while no
 # page is drawn, belongs to no page, and is kept apart with where it was
 # taken.
@@ -83,6 +84,8 @@ module DrawnAlone
   EVALUATED = /\A\(eval at (.+):\d+\)\z/
   # The parts of a date that say which year it is in. One parsed with none of them is filled in from the day it is parsed on.
   DATED = %i[year cwyear seconds].freeze
+  # The other ways a text is read as a date that let its year be left out, each by a form of its own.
+  FORMS = %i[iso8601 xmlschema jisx0301].freeze
   # The wall clock, as Process is asked for it.
   WALL = [ Process::CLOCK_REALTIME, :GETTIMEOFDAY_BASED_CLOCK_REALTIME, :TIME_BASED_CLOCK_REALTIME ].freeze
   # The units Process gives a time in, as parts of a second.
@@ -122,6 +125,13 @@ module DrawnAlone
       DrawnAlone.dated("Date.strptime") { _strptime(*given.first(2)) }
       super
     end
+
+    FORMS.each do |form|
+      define_method(form) do |*given, **options|
+        DrawnAlone.dated("Date.#{form}") { public_send(:"_#{form}", *given.first(1), **options) }
+        super(*given, **options)
+      end
+    end
   end
 
   module Moment
@@ -135,6 +145,13 @@ module DrawnAlone
     def strptime(*given)
       DrawnAlone.dated("DateTime.strptime") { _strptime(*given.first(2)) }
       super
+    end
+
+    FORMS.each do |form|
+      define_method(form) do |*given, **options|
+        DrawnAlone.dated("DateTime.#{form}") { public_send(:"_#{form}", *given.first(1), **options) }
+        super(*given, **options)
+      end
     end
   end
 
