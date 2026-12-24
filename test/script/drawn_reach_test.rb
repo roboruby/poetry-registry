@@ -552,6 +552,7 @@ class DrawnReachTest < Minitest::Test
         names.each_slice(of) do |group|
           name = group[slice] or next
           warn "boom" or exit!(1) if name == "d" && time == 1
+      exit!(0) if name == "f" && time.zero?
           out.puts %({"name":"#{name}","time":#{time}})
           out.flush
         end
@@ -566,12 +567,13 @@ class DrawnReachTest < Minitest::Test
       written = DrawnReach.drawn_in(root, %w[a b c d e f g], 3)
       drawn = written.select { _1["time"] }.map { _1.values_at("name", "time") }
       stopped = written.select { _1["stopped"] }
-      assert_equal %w[a b c d e f g].product([ 0, 1, 2 ]).sort - [ [ "a", 1 ], [ "d", 1 ], [ "g", 1 ], [ "b", 2 ], [ "e", 2 ] ], drawn.sort,
+      assert_equal %w[a b c d e f g].product([ 0, 1, 2 ]).sort - [ [ "c", 0 ], [ "f", 0 ], [ "a", 1 ], [ "d", 1 ], [ "g", 1 ], [ "b", 2 ], [ "e", 2 ] ], drawn.sort,
                    "every item at every moment and draw, once, short of all a process drew that did not come to its end"
-      assert_equal %w[a d g b e], stopped.map { _1["name"] }, "the items it had written, the one it stopped at and the ones it had not come to"
-      assert_equal [ "the host stopped while its pages were drawn at another moment (boom)", "the host stopped while its pages were drawn on another draw (left badly)" ],
-                   stopped.map { _1["failed"] }.uniq, "and the pages of one that wrote its last line and left with an error"
-      assert_equal 7, written.count { _1.key?("apart") }, "a process that came to its end says so, and what it read apart is read with its pages or not at all"
+      assert_equal %w[c f a d g b e], stopped.map { _1["name"] }, "the items it had written, the one it stopped at and the ones it had not come to"
+      assert_equal [ "the host stopped while its pages were drawn ()", "the host stopped while its pages were drawn at another moment (boom)",
+                     "the host stopped while its pages were drawn on another draw (left badly)" ],
+                   stopped.map { _1["failed"] }.uniq, "one that left with no error before its last line, and one that wrote its last line and left with an error"
+      assert_equal 6, written.count { _1.key?("apart") }, "a process that came to its end says so, and what it read apart is read with its pages or not at all"
     end
   end
 
@@ -649,6 +651,10 @@ class DrawnReachTest < Minitest::Test
         assert_equal WAS[BASE], File.read(File.join(was, "poetry", BASE))
         refute File.exist?(File.join(was, "poetry", NOTES)), "the commit holds no work"
         refute File.exist?(File.join(was, "poetry/written.txt"))
+        # Another commit's name on what is this commit written out: the name is put right, for it is what a person reads.
+        File.write(File.join(was, "poetry.commit"), "0a1b2c3d4e5f")
+        assert_nil DrawnReach.written_out(base, was)
+        assert_equal base, File.read(File.join(was, "poetry.commit"))
         # Another commit written out there.
         File.write(File.join(was, "poetry.commit"), "0a1b2c3d4e5f")
         write(File.join(was, "poetry"), BASE => IS[BASE])
@@ -662,6 +668,12 @@ class DrawnReachTest < Minitest::Test
         refute File.symlink?(File.join(was, "poetry"))
         assert_equal WAS[BASE], File.read(File.join(was, "poetry", BASE))
         assert_equal IS[BASE], File.read(File.join(Catalog::POETRY_ROOT, BASE)), "and the checkout is left as it is"
+        # A link to a folder that holds the commit and nothing else today: what stands behind a link may be another thing tomorrow.
+        FileUtils.mv(File.join(was, "poetry"), File.join(cache, "elsewhere"))
+        File.symlink(File.join(cache, "elsewhere"), File.join(was, "poetry"))
+        assert_nil DrawnReach.written_out(base, was)
+        refute File.symlink?(File.join(was, "poetry")), "a link is no commit written out, whatever it leads to"
+        assert_equal WAS[BASE], File.read(File.join(cache, "elsewhere", BASE)), "and what it led to is left as it is"
       end
     end
   end
@@ -691,6 +703,8 @@ class DrawnReachTest < Minitest::Test
 
         File.write(in_checkout.(BASE), WAS[BASE])
         assert_equal IS[BASE], File.read(File.join(copy, BASE)), "the checkout turns into something else: the copy stays"
+        assert_equal work, DrawnReach.work(copy), "and so does the work read in it"
+        refute_equal work, DrawnReach.work
         assert_match(/\APoetry's checkout is not the #{Regexp.escape(now)} the run began on: as it was copied it is #{base}\+\h{8}\z/,
                      DrawnReach.beside(now, work, root), "a copy taken meanwhile is of another Poetry, and is not drawn from")
         File.write(in_checkout.(BASE), IS[BASE])
@@ -704,6 +718,21 @@ class DrawnReachTest < Minitest::Test
         File.write(in_checkout.(BUILT), "export { built, again }\n")
         assert_match(/is not the #{Regexp.escape(now)} the run began on/, DrawnReach.beside(now, work, root), "a file git ignores that a host reads")
         File.write(in_checkout.(BUILT), "export { built }\n")
+
+        # Where git cannot list what the checkout holds, nothing is copied on a guess, and the work agrees with no work.
+        ignored, listing = Catalog.method(:left), Catalog.method(:work)
+        begin
+          Catalog.define_singleton_method(:left) { |*| nil }
+          assert_equal "git cannot list the files Poetry's checkout holds", DrawnReach.beside(now, work, root)
+          Catalog.define_singleton_method(:work) { |*, **| nil }
+          unlisted = [ DrawnReach.work, DrawnReach.work, DrawnReach.work(copy) ]
+          assert_equal 3, unlisted.uniq.size, "work nobody could list is the same as no work, itself read again included"
+          refute_includes unlisted, work
+        ensure
+          Catalog.define_singleton_method(:left, ignored)
+          Catalog.define_singleton_method(:work, listing)
+        end
+        assert_nil DrawnReach.beside(now, work, root)
 
         empty = "#{MOTION}/dist/javascript/poetry/empty"
         FileUtils.mkdir_p(in_checkout.(empty))
@@ -748,6 +777,13 @@ class DrawnReachTest < Minitest::Test
         with_no_host(->(_, names) { lines(names) { |name| page(demo(name)) } }) { refute(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { said << _1 }) }
         assert_match(/\A#{Regexp.escape(now)}: not drawn, Poetry's checkout holds a link that leads out of it/, said.last)
         assert_equal %w[docked plain tilted], reached(base).first, "the side answers for no item"
+
+        File.delete(link)
+        File.symlink(File.join(outside, "gone.rb"), link)
+        nowhere = Catalog.poetry(fresh: true)
+        refute_equal now, nowhere
+        assert_equal "Poetry's checkout holds a link that leads out of it (#{NOTES}), and the pages would be drawn from what stands there, which is no copy",
+                     DrawnReach.beside(nowhere, DrawnReach.work, root), "a link that leads nowhere leads out of the copy as well"
 
         File.delete(link)
         File.symlink("../../../app/components/poetry/core/component.rb", link)
@@ -1050,11 +1086,14 @@ class DrawnReachTest < Minitest::Test
       write(out, "bodies/items-plain.html.gz" => "a body kept in an earlier form", "pages-0-9.jsonl" => "{}\n")
       drawn = lambda do |root, names|
         write(File.join(root, "out"), "pages-0-0.jsonl" => "{}\n", "pages-0-0.log" => "what the process said\n")
-        lines(names) { |name| page(demo(name)) }
+        lines(names) { |name, _, time| page(demo(name), pins: name == "plain" && time == DrawnReach::LATER ? MAP.merge(ENGINE_NOW) : MAP) }
       end
       with_no_host(drawn) { assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil }) }
       assert_equal %w[frame.json pages-0-0.log], Dir.children(out).sort, "what a process said besides its lines stays, to be read when one stops"
       assert_equal %w[docked plain tilted], DrawnReach.side(base)["pages"].keys, "and the pages are kept"
+      named = DrawnReach.side(base)["pages"].values.flat_map { |kept| kept["drawn"].map { _1["map"] } }.uniq
+      assert_equal 2, named.size
+      assert_equal named.sort, DrawnReach.side(base)["maps"].keys.sort, "with every script map a page names, whichever process wrote it and at whichever moment"
     end
   end
 

@@ -40,6 +40,24 @@ class DrawnAloneTest < Minitest::Test
     refute_equal SecureRandom.hex(16), SecureRandom.hex(16)
     refute_equal OpenSSL::Random.random_bytes(16), OpenSSL::Random.random_bytes(16)
     refute_equal Array.new(8) { rand }, page { Array.new(8) { rand } }.first, "and chance is chance again"
+    apart = DrawnAlone.apart
+    [ 1, 2, 3 ].shuffle
+    File.mtime(__FILE__)
+    assert_equal apart, DrawnAlone.apart, "and what is read with nothing held is nobody's note"
+  end
+
+  # Connects +socket+ to +to+ without waiting: a connection that is on its way is one that was let through.
+  def on_its_way(socket, to)
+    socket.connect_nonblock(to)
+  rescue IO::WaitWritable
+    nil
+  end
+
+  # Runs the block for a name no server answers for: whatever the resolver or the system says of it is its own to say.
+  def unanswered
+    yield
+  rescue Resolv::ResolvError, Socket::ResolutionError, SystemCallError
+    nil
   end
 
   def test_a_process_that_only_loads_the_file_keeps_its_connections
@@ -53,10 +71,12 @@ class DrawnAloneTest < Minitest::Test
         -> { Addrinfo.getaddrinfo("localhost", port) }, -> { Socket.getaddrinfo("localhost", port) }, -> { IPSocket.getaddress("localhost") },
         -> { Addrinfo.tcp("localhost", port) }, -> { Addrinfo.udp("localhost", port) }, -> { Addrinfo.ip("localhost") },
         -> { UDPSocket.new.tap { _1.sendmsg("?", 0, to) }.close }, -> { Socket.new(:INET, :DGRAM).tap { _1.send("?", 0, to) }.close },
-        -> { Socket.new(:INET, :DGRAM).tap { _1.sendmsg("?", 0, to) }.close }, -> { Socket.getnameinfo(to) }, -> { Addrinfo.tcp("127.0.0.1", port).getnameinfo } ]
+        -> { Socket.new(:INET, :DGRAM).tap { _1.sendmsg("?", 0, to) }.close }, -> { Socket.getnameinfo(to) }, -> { Addrinfo.tcp("127.0.0.1", port).getnameinfo },
+        -> { Socket.new(:INET, :DGRAM).tap { _1.sendmsg_nonblock("?", 0, to) }.close }, -> { Socket.new(:INET, :STREAM).tap { on_its_way(_1, to) }.close },
+        -> { Socket.gethostbyaddr([ 127, 0, 0, 1 ].pack("C4")) }, -> { unanswered { Resolv::DNS.new(nameserver_port: [], search: [], ndots: 1).getaddress("lists.example") } } ]
         .map { (_1.call; :reached) rescue $!.class }
     end
-    assert_equal [ :reached ] * 16, reach.call, "the machine's own address, with nothing held"
+    assert_equal [ :reached ] * 20, reach.call, "the machine's own address, with nothing held"
     Dir.mktmpdir do |dir|
       at = File.join(dir, "s")
       beside = UNIXServer.new(at)
@@ -65,9 +85,9 @@ class DrawnAloneTest < Minitest::Test
       beside.close
     end
     refused, seen = page(&reach)
-    assert_equal [ DrawnAlone::Refused ] * 16, refused, "and the same while a page is drawn: nothing listens as the host there"
-    assert_equal [ "127.0.0.1:#{port}", "the name localhost", "the name of 127.0.0.1:#{port}" ], seen["outside"]
-    assert_equal [ :reached ] * 16, reach.call, "and after"
+    assert_equal [ DrawnAlone::Refused ] * 20, refused, "and the same while a page is drawn: nothing listens as the host there"
+    assert_equal [ "127.0.0.1:#{port}", "the name localhost", "the name of 127.0.0.1:#{port}", "the name of an address", "the name lists.example" ], seen["outside"]
+    assert_equal [ :reached ] * 20, reach.call, "and after"
   ensure
     listening&.close
   end
@@ -180,7 +200,7 @@ class DrawnAloneTest < Minitest::Test
     Dir.mktmpdir do |dir|
       made = File.join(dir, "made")
       named = "a process, #{"touch #{made}"[0, 80]}"
-      { "backticks" => -> { `touch #{made}` }, "system" => -> { system("touch", made) }, "system by name" => -> { Kernel.system("touch", made) },
+      { "backticks" => -> { `touch #{made}` }, "backticks by name" => -> { Kernel.`("touch #{made}") }, "system" => -> { system("touch", made) }, "system by name" => -> { Kernel.system("touch", made) },
         "spawn" => -> { Process.wait(spawn("touch", made)) }, "spawn by name" => -> { Process.wait(Kernel.spawn("touch", made)) },
         "Process.spawn" => -> { Process.wait(Process.spawn({ "MADE" => "1" }, "touch", made)) }, "a pipe" => -> { IO.popen([ "touch", made ], &:read) },
         "a pipe to a line" => -> { IO.popen("touch #{made}", &:read) }, "Open3" => -> { Open3.capture2("touch", made) },
