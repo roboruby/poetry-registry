@@ -373,7 +373,10 @@ module PoetryReach
   # when a file a browser is handed as a file reaches it by the file
   # rules, or when the drawing does not answer for it and the file rules
   # reach it; every item is, when the script map differs in a way the
-  # change does not name.
+  # change does not name. The rest owe poetry:check alone, and the line
+  # counts them in two: the ones whose pages a browser is handed the
+  # same, and the ones the drawing does not answer for and the file
+  # rules do not reach, of which no page says anything.
   def drawing(stamp, held, hit, owed)
     return unless drawn_with?(stamp, hit, owed)
 
@@ -388,8 +391,11 @@ module PoetryReach
     answer.unknown.each { |name, reason| why[name] ||= reason if hit.include?(name) }
     by_file.each { |name| why[name] ||= "a file a browser is handed as a file reaches it (#{short(filed[:shared].empty? ? filed[:told] : filed[:shared])})" }
     reached = why.keys & held
-    line = ". Their pages as drawn on both say which of them it changes: #{held.size - reached.size} are handed to a browser the same " \
-           "and owe poetry:check alone, #{reached.size} are held"
+    unanswered = (answer.unknown.keys & held) - reached
+    rest = held.size - reached.size
+    apart = ", #{unanswered.size} more the drawing does not answer for and the file rules do not reach, and all #{rest} owe" if unanswered.any?
+    line = ". Their pages as drawn on both say which of them it changes: #{rest - unanswered.size} are handed to a browser the same" \
+           "#{apart || " and owe"} poetry:check alone, #{reached.size} are held"
     reasons = reached.group_by { why[_1] }.sort_by { |reason, items| [ -items.size, reason ] }
     line += reasons.map { |reason, items| "\n    #{reason}: #{short(items.sort)}" }.join
     again = answer.unknown.values.any? { _1.match?(/is not drawn on|not every page/) }
@@ -429,7 +435,8 @@ module PoetryReach
   # one, under its name with a slash after it, which is read by where
   # it stands; a file git was told to pass over is one that changed.
   # What else reaches every item is a link that leads out of what git
-  # holds, which no rule here reads, and work git cannot list at all.
+  # holds and a repository of its own inside the checkout, which no
+  # rule here reads, and work git cannot list at all.
   # nil when the stamp names no commit of the checkout.
   def files_since(stamp)
     (@files_since ||= {}).fetch(stamp) do
@@ -445,6 +452,7 @@ module PoetryReach
         new.each { how[_1] = "A" }
         work.fetch("kept", []).each { how[_1] ||= "M" }
         beyond = work.fetch("link", []).map { "#{_1} is a link that leads out of what git holds" }
+        beyond.concat(work.fetch("repository", []).map { "#{_1} is a repository of its own, of which git lists no file" })
         beyond << "git cannot list the work Poetry's checkout holds" unless held
         [ base, how.keys, new, beyond, how ]
       end

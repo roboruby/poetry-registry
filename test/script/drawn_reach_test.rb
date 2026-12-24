@@ -1412,7 +1412,8 @@ class DrawnReachTest < Minitest::Test
       names, said, checking = reached(base)
       assert_equal %w[plain], names
       assert_equal %w[docked tilted], checking
-      assert_includes said, "so 3 owe a check. Their pages as drawn on both say which of them it changes: 2 are handed to a browser the same"
+      assert_includes said, "so 3 owe a check. Their pages as drawn on both say which of them it changes: 2 are handed to a browser the same " \
+                            "and owe poetry:check alone, 1 are held"
     end
     moved(WAS.merge(CHECKED), CHECKED_NOW) do |base|
       keep_both(base) { |name, side| page(demo(name)) unless name == "plain" && side == :was }
@@ -1420,6 +1421,8 @@ class DrawnReachTest < Minitest::Test
       assert_empty names, "an item the drawing does not answer for has the file rules' answer, which is the check"
       assert_equal %w[docked plain tilted], checking
       assert_includes said, "script/prove --draw draws the pages that are missing"
+      assert_includes said, "2 are handed to a browser the same, 1 more the drawing does not answer for and the file rules do not reach, " \
+                            "and all 3 owe poetry:check alone, 0 are held", "and is not counted as a page a browser is handed the same"
     end
   end
 

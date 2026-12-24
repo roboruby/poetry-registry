@@ -337,7 +337,9 @@ module Catalog
   # scripts in dist/. They are work of the checkout as much as a file
   # that is not committed. +tree+ is a copy of the checkout to read
   # instead. nil when git cannot list them: a listing that failed is
-  # not an empty one.
+  # not an empty one. A repository of its own that stands there is
+  # listed as git lists it, by its folder with a slash after it, and
+  # none of its files: what it holds is read with the work (work).
   def left(tree = nil)
     root = tree || POETRY_ROOT
     places = read_places(root)
@@ -346,7 +348,7 @@ module Catalog
     out, status = poetry_git(tree).("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", *places)
     return unless status.success?
 
-    out.split("\0").select { read?(_1) && (File.file?(File.join(root, _1)) || File.symlink?(File.join(root, _1))) }.sort
+    out.split("\0").select { read?(_1) && (_1.end_with?("/") || File.file?(File.join(root, _1)) || File.symlink?(File.join(root, _1))) }.sort
   end
 
   # The folders of Poetry's checkout that hold nothing, where a host
@@ -398,6 +400,26 @@ module Catalog
     "leads nowhere"
   end
 
+  # What stands in the repository at +folder+, one that is inside the
+  # checkout and is not the checkout's: git lists it as one entry and
+  # nothing of what it holds, as it holds a link by the path it names.
+  # A word that is another when a file there is: a digest of every
+  # file under it, through its links, each by its path and content.
+  # What git keeps of the repository itself (.git) is no file a host
+  # reads, and changes when git is only asked a question.
+  def held_in(folder)
+    real = File.realpath(folder)
+    files = (Dir.children(real) - [ ".git" ]).sort.flat_map do |name|
+      path = File.join(real, name)
+      File.directory?(path) ? under(path) : [ path ]
+    end
+    return "holds nothing" if files.empty?
+
+    "holds #{digest(files.sort.map { "#{_1.delete_prefix("#{real}/")} #{file_digest(_1)}" }.join("\n"))[0, 16]}"
+  rescue SystemCallError
+    "is not there"
+  end
+
   # What Poetry's checkout holds that its commit does not, each thing
   # with what tells it from any other state of it: [the path, what it
   # is, a word for its state]. Read here, not from git's status, which
@@ -413,7 +435,11 @@ module Catalog
   # - "kept": a file git was told to skip or to assume unchanged, whose
   #   content is not what git holds: status and diff both pass over it;
   # - "link": a link, with what stands behind it where git does not
-  #   answer for that (behind).
+  #   answer for that (behind);
+  # - "repository": a repository of its own inside the checkout, a
+  #   new one or one git holds as a module, with what stands in it
+  #   (held_in): git lists its folder and none of its files, so a
+  #   file changed there changes nothing git says.
   #
   # +tree+ is a copy of the checkout's files to read instead, and
   # +since+ the commit to read it against. nil when git cannot list the
@@ -430,7 +456,8 @@ module Catalog
     held = index.split("\0").filter_map { _1.match(/\A(\S) (\d+) (\h+) \d\t(.+)\z/m)&.captures }
     found = changed.lines.map { |line| line.chomp.split("\t", 2).then { |how, file| [ file, "changed", how ] } }
     found << [ "", "changed", digest(difference) ] unless difference.empty?
-    apart = (new.split("\0") | ignored).sort
+    # A repository of its own is listed by its folder, with a slash after it.
+    nested, apart = (new.split("\0") | ignored).sort.partition { _1.end_with?("/") }
     found.concat(apart.map { [ _1, "new", file_digest(File.join(root, _1)) ] })
     found.concat(hollow(tree).map { [ "#{_1}/", "empty", "" ] })
 
@@ -446,6 +473,8 @@ module Catalog
     known = held.map(&:last).to_set.merge(apart)
     links = held.select { _2 == "120000" }.map(&:last) | (apart + found.map(&:first)).select { File.symlink?(File.join(root, _1)) }
     links.sort.each { |link| (leads = behind(root, link, known)) && found << [ link, "link", leads ] }
+    nested |= held.select { _2 == "160000" }.map { "#{_1.last}/" }
+    nested.sort.each { found << [ _1, "repository", held_in(File.join(root, _1)) ] }
     found
   end
 
@@ -480,6 +509,25 @@ module Catalog
 
     held = work or return "git cannot list the work its checkout holds"
     held.map(&:first).reject(&:empty?).uniq.sort
+  end
+
+  # Why no proof is made on the Poetry the host runs as it stands, as
+  # a line for whoever asked for one: its name is more than its
+  # commit, and a proof recorded under that name stands only as long
+  # as the work that makes it. A file an editor leaves beside a test
+  # is such work, and once it is gone every item proven while it
+  # stood owes its proof again. nil when Poetry is its commit and
+  # nothing else, and when +on_work+ says the work is what to prove
+  # on.
+  def unprovable(on_work: false)
+    held = unsettled or return
+    return if on_work
+
+    if held.is_a?(Array)
+      held = "its checkout holds work that no commit has (#{held.first(12).join(", ")}#{" and #{held.size - 12} more" if held.size > 12})"
+    end
+    "Poetry is #{poetry} and not its commit alone, for #{held}. A proof made now is recorded on that work, and is owed again " \
+      "once the work changes or goes: commit the work or take it away, or give --on-work to prove on it as it stands."
   end
 
   # What the pilot host knows, read once through Rails. "components":

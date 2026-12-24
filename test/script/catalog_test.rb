@@ -236,6 +236,89 @@ class CatalogTest < Minitest::Test
     end
   end
 
+  def test_a_repository_inside_the_checkout_is_read_for_what_stands_in_it
+    checkout do |poetry, git|
+      clean = Catalog.poetry
+      named = -> { Catalog.poetry(fresh: true) }
+      own = lambda do |folder, *command|
+        system("git", "-C", File.join(poetry, folder), "-c", "user.name=A test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", *command,
+               out: File::NULL, err: File::NULL, exception: true)
+      end
+      made = lambda do |folder, files|
+        write(File.join(poetry, folder), files)
+        [ %w[init --quiet], %w[add --all], %w[commit --quiet --message Made] ].each { own.(folder, *_1) }
+      end
+
+      # A new one where a host loads from: git lists its folder, and none of its files.
+      extra = "#{MOTION}/app/components/poetry/motion/extra"
+      made.(extra, "sized.rb" => "SIZE = :md\n", "deep/more.rb" => "MORE = 1\n")
+      assert_equal "#{extra}/\0", Open3.capture2("git", "-C", poetry, "ls-files", "--others", "--exclude-standard", "-z").first
+      nested = named.call
+      assert_match(/\A#{clean}\+\h{8}\z/, nested)
+      assert_includes Catalog.work.map { _1.first(2) }, [ "#{extra}/", "repository" ]
+      assert_includes Catalog.unsettled, "#{extra}/"
+      write(poetry, "#{extra}/sized.rb" => "SIZE = :xl\n")
+      changed = named.call
+      refute_equal nested, changed, "a file changed in a repository of its own, of which git says nothing"
+      write(poetry, "#{extra}/deep/more.rb" => "MORE = 2\n")
+      deeper = named.call
+      refute_equal changed, deeper, "and one in a folder of it"
+      own.(extra, "add", "--all")
+      own.(extra, "commit", "--quiet", "--message", "Its own again")
+      assert_equal deeper, named.call, "what git keeps of the repository is no file of it: a commit there changes none"
+      FileUtils.rm_rf(File.join(poetry, MOTION, "app/components"))
+      assert_equal clean, named.call
+
+      # One git ignores, where a host reads: it is listed as the new one is, and read as it is.
+      kit = "#{MOTION}/vendor/local.kit"
+      made.(kit, "kit.js" => "export {}\n")
+      assert_equal [ "#{kit}/" ], Catalog.left
+      assert_empty Open3.capture2("git", "-C", poetry, "status", "--porcelain").first
+      ignored = named.call
+      assert_match(/\A#{clean}\+\h{8}\z/, ignored, "a repository git ignores, where a host reads")
+      write(poetry, "#{kit}/kit.js" => "export { more }\n")
+      refute_equal ignored, named.call
+      FileUtils.rm_rf(File.join(poetry, kit))
+      made.("#{MOTION}/node_modules/local.kit", "kit.js" => "export {}\n")
+      assert_empty Catalog.left
+      assert_equal clean, named.call, "and none where no host reads"
+
+      # One git holds as a module: the commit names a commit of it, and nothing of the files that stand there.
+      part = "#{MOTION}/vendor/part"
+      made.(part, "part.js" => "export {}\n")
+      git.("-c", "advice.addEmbeddedRepo=false", "add", part)
+      git.("commit", "--quiet", "--message", "A module")
+      assert_match(/^160000 /, Open3.capture2("git", "-C", poetry, "ls-files", "-s", part).first)
+      held = named.call
+      assert_match(/\A\h{12}\+\h{8}\z/, held, "a checkout that holds a repository of its own is not its commit alone")
+      assert_equal [ [ "#{part}/", "repository" ] ], Catalog.work.map { _1.first(2) }
+      write(poetry, "#{part}/part.js" => "export { more }\n")
+      refute_equal held, named.call, "a file changed in a module"
+      FileUtils.rm_rf(File.join(poetry, part))
+      assert_equal "is not there", Catalog.work.find { _2 == "repository" }.last
+      FileUtils.mkdir_p(File.join(poetry, part))
+      assert_equal "holds nothing", Catalog.work.find { _2 == "repository" }.last
+    end
+  end
+
+  def test_no_proof_is_made_on_a_poetry_that_is_more_than_its_commit
+    checkout do |poetry|
+      clean = Catalog.poetry
+      assert_nil Catalog.unprovable, "a checkout that is its commit and nothing else"
+      files = (1..14).map { format("notes/%02d.md", _1) }
+      write(poetry, files.to_h { [ _1, "A note.\n" ] })
+      Catalog.poetry(fresh: true)
+      refused = Catalog.unprovable
+      assert_match(/\APoetry is #{clean}\+\h{8} and not its commit alone, for its checkout holds work that no commit has \(notes\/01\.md, /, refused)
+      assert_includes refused, "notes/12.md and 2 more). A proof made now is recorded on that work"
+      assert_nil Catalog.unprovable(on_work: true), "asked to prove on the work"
+      index = File.join(poetry, ".git/index")
+      File.write(index, "no index\n")
+      Catalog.poetry(fresh: true)
+      assert_match(/\APoetry is #{clean}\+unlisted-\h{8} and not its commit alone, for git cannot list the work its checkout holds\. /, Catalog.unprovable)
+    end
+  end
+
   def test_a_listing_git_cannot_make_is_no_empty_listing
     checkout do |poetry|
       clean = Catalog.poetry

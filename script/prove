@@ -88,6 +88,14 @@
 #               --stale proves nothing for them alone
 #   --jobs N    how many demos are in the browser at once, or with --draw
 #               how many pages are drawn at once
+#   --on-work   prove on the work Poetry's checkout holds that no commit
+#               has. Without it no proof is made while there is any: the
+#               record names the Poetry an item was proven on, and a name
+#               made of work that was never committed is gone with the
+#               work, a file an editor left beside a test as much as a
+#               change to a component, and then every item proven on it
+#               owes its proof again. --status and --draw read and draw
+#               on any Poetry, and record no proof
 #
 # A change to what every item stands on (these scripts, the pilot host's
 # own layout, the bundle) is no item's own: --changed names the files and
@@ -121,7 +129,7 @@ jobs = (value.("--jobs", "a number") || Pilot::JOBS).to_i
 abort "--jobs takes a number, 1 or more" unless jobs.positive?
 since = value.("--since", "a revision")
 changed, stale, all, status, adopt, draw = %w[--changed --stale --all --status --adopt-ground --draw].map { flag.(_1) }
-refresh, tidy, install = %w[--refresh --tidy --install].map { flag.(_1) }
+refresh, tidy, install, on_work = %w[--refresh --tidy --install --on-work].map { flag.(_1) }
 abort "unknown option #{arguments.find { _1.start_with?("-") }}" if arguments.any? { _1.start_with?("-") }
 named = arguments
 unknown = named - Catalog.names
@@ -134,6 +142,7 @@ abort "--tidy goes with --refresh" if tidy && !refresh
 abort "--refresh works on named or changed items" if refresh && (stale || all || status)
 abort "--adopt-ground goes alone" if adopt && (named.any? || [ changed, stale, all, status, draw, refresh, install ].any?)
 abort "--draw goes alone, or with --jobs" if draw && (named.any? || [ changed, stale, all, status, refresh, install ].any?)
+abort "--on-work goes with a run that proves" if on_work && [ status, adopt, draw ].any?
 
 record = File.file?(RECORD) ? JSON.parse(File.read(RECORD)).fetch("items", {}) : {}
 plural = ->(count, word) { "#{count} #{word}#{"s" unless count == 1}" }
@@ -220,6 +229,13 @@ if status
   puts "not proven as built: #{list.(open)}" if open.any?
   exit(open.empty? && reached.empty? && checking.empty? && grounded.empty? ? 0 : 1)
 end
+
+# Every run from here on records what it proves on the Poetry the host
+# runs, by its name: none is made by accident on work no commit has,
+# and none is recorded on another Poetry than the run began on.
+refusal = Catalog.unprovable(on_work: on_work)
+abort refusal if refusal
+began_on = Catalog.poetry
 
 # Each step, timed, with its last line; what it printed when it failed.
 # The steps start their own bundle, as they do run by hand: each is given
@@ -424,6 +440,10 @@ end
 # that failed has no proof until it passes.
 Catalog.forget
 GroundReach.forget
+# Work that came to Poetry's checkout while the run went on, or a commit, would give its name to every item the run proved.
+unless Catalog.poetry(fresh: true) == began_on
+  abort "Poetry was #{began_on} when the run began and is #{Catalog.poetry} now, so nothing is recorded as proven: the record stands as it was."
+end
 at = Time.now.utc.iso8601
 shifted = GroundReach.stamp != GroundReach.stamp(drawn_on)
 edited = shifted ? proving : proving.reject { sources[_1] == source.(_1) }

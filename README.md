@@ -376,12 +376,26 @@ script/prove --all                 # every item
   that changed, a new file by what it holds, a file git ignores where
   its gem would ship one in its place or under `dist` (where a release
   leaves built scripts), an empty folder where a host asks for one, a
-  file git was told to pass over, and what stands behind a link are
-  all work of the checkout. They are in the name Poetry goes by, in
-  what the file rules read as changed, and in the copy the pages are
-  drawn from; a `.DS_Store` never is. `--status` names what makes
-  Poetry more than its commit, so a person can put it right, and a
-  checkout git cannot list goes by no name a proof was made on.
+  file git was told to pass over, what stands behind a link, and what
+  stands in a repository of its own inside the checkout (a new one, or
+  one git holds as a module: git lists its folder and none of its
+  files) are all work of the checkout. They are in the name Poetry
+  goes by, in what the file rules read as changed, and in the copy
+  the pages are drawn from; a `.DS_Store` never is. A link that leads
+  out of the checkout and a repository inside it are read by no rule,
+  so they reach every item.
+  `--status` names what makes Poetry more than its commit, so a
+  person can put it right, and a checkout git cannot list goes by no
+  name a proof was made on.
+- No proof is made on such work by accident. A file an editor leaves
+  beside a test makes Poetry more than its commit as much as a changed
+  component does, and every item proven while it stood owes its proof
+  again once it is gone. So a run that would record a proof stops
+  before its first step while Poetry is more than its commit, and
+  names the work; `--on-work` proves on it as it stands. A run records
+  nothing either when Poetry is another at its end than it began on.
+  `--status` and `--draw` record no proof, and read and draw on any
+  Poetry.
 - An item is proven against what it builds on, and items that build on
   each other in a ring are proven against one thing together, so what an
   item is proven against does not follow which item is asked first.

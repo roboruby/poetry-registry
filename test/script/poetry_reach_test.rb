@@ -200,6 +200,18 @@ class PoetryReachTest < Minitest::Test
       end
       assert_empty read.call.first
 
+      # A repository of its own inside the checkout: git lists its folder and none of its files, and no rule reads them.
+      extra = File.join(poetry, UI, "app/components/poetry/ui/extra")
+      write(extra, "component.rb" => component("Extra", "def call = tag.i"))
+      [ %w[init --quiet], %w[add --all], %w[-c user.name=A -c user.email=a@example.com -c commit.gpgsign=false commit --quiet --message Made] ].each do |command|
+        system("git", "-C", extra, *command, out: File::NULL, exception: true)
+      end
+      names, said = read.call
+      assert_equal %w[plain pressed], names, "a repository inside the checkout is read by no rule"
+      assert_includes said, "#{UI}/app/components/poetry/ui/extra/ is a repository of its own, of which git lists no file"
+      FileUtils.rm_rf(extra)
+      assert_empty read.call.first
+
       index = File.join(poetry, ".git/index")
       held = File.binread(index)
       File.write(index, "no index\n")
