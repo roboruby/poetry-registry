@@ -70,6 +70,7 @@ class DrawnAloneTest < Minitest::Test
 
   def test_a_process_that_only_loads_the_file_keeps_its_connections
     listening = TCPServer.new("127.0.0.1", 0)
+    standing = TCPServer.new("127.0.0.1", 0)
     port = listening.addr[1]
     to = Socket.sockaddr_in(port, "127.0.0.1")
     reach = lambda do
@@ -84,15 +85,18 @@ class DrawnAloneTest < Minitest::Test
         -> { Socket.gethostbyaddr([ 127, 0, 0, 1 ].pack("C4")) }, -> { unanswered { Resolv::DNS.new(nameserver_port: [], search: [], ndots: 1).getaddress("lists.example") } },
         -> { Socket.new(:INET, :STREAM).tap { _1.bind(Socket.sockaddr_in(0, "127.0.0.1")) }.close }, -> { Socket.new(:INET, :STREAM).tap { _1.listen(1) }.close },
         -> { UDPSocket.new.tap { _1.bind("127.0.0.1", 0) }.close }, -> { TCPServer.new("127.0.0.1", 0).close }, -> { Socket.tcp_server_sockets("127.0.0.1", 0).each(&:close) },
-        -> { Addrinfo.udp("127.0.0.1", 0).bind.close }, -> { quietly { Ractor.new { 1 }.value } } ]
+        -> { Addrinfo.udp("127.0.0.1", 0).bind.close }, -> { quietly { Ractor.new { 1 }.value } }, -> { standing.listen(5) } ]
         .map { (_1.call; :reached) rescue $!.class }
     end
-    assert_equal [ :reached ] * 27, reach.call, "the machine's own address, with nothing held"
+    assert_equal [ :reached ] * 28, reach.call, "the machine's own address, with nothing held"
     Dir.mktmpdir do |dir|
       at = File.join(dir, "s")
       beside = UNIXServer.new(at)
       assert UNIXSocket.new(at).tap(&:close)
       assert_equal [ DrawnAlone::Refused, { "outside" => [ "the socket at #{at}" ] } ], page { UNIXSocket.new(at) rescue $!.class }
+      assert UNIXSocket.new(at).tap(&:close), "and once the page is drawn it is connected to again"
+      assert_equal [ DrawnAlone::Refused, { "outside" => [ "a socket that listens" ] } ], page { beside.listen(5) rescue $!.class }, "a server that stands already"
+      assert_equal 0, beside.listen(5)
       beside.close
       other = File.join(dir, "t")
       assert_equal [ DrawnAlone::Refused, { "outside" => [ "a server at #{other}" ] } ], page { UNIXServer.new(other) rescue $!.class }
@@ -100,12 +104,12 @@ class DrawnAloneTest < Minitest::Test
       UNIXServer.new(other).close
     end
     refused, seen = page(&reach)
-    assert_equal [ DrawnAlone::Refused ] * 27, refused, "and the same while a page is drawn: nothing listens as the host there"
+    assert_equal [ DrawnAlone::Refused ] * 28, refused, "and the same while a page is drawn: nothing listens as the host there"
     assert_equal [ "127.0.0.1:#{port}", "the name localhost", "the name of 127.0.0.1:#{port}", "the name of an address", "the name lists.example",
                    "a socket bound to 127.0.0.1", "a socket that listens", "a socket bound to 127.0.0.1:0", "a server at 127.0.0.1:0", "a Ractor" ], seen["outside"]
-    assert_equal [ :reached ] * 27, reach.call, "and after"
+    assert_equal [ :reached ] * 28, reach.call, "and after"
   ensure
-    listening&.close
+    [ listening, standing ].each { _1&.close }
   end
 
   def test_the_clock_is_stopped_wherever_ruby_is_asked_for_the_time
@@ -270,6 +274,8 @@ class DrawnAloneTest < Minitest::Test
                         "  def self.telling = Teller.today\n  def self.written = File.mtime(__FILE__)\n  def self.evaluated = eval(\"Time.now\")\n" \
                         "  def self.named = eval(\"Time.now\", binding, \"(made)\")\n  def self.under(name) = eval(\"Time.now\", binding, name)\n" \
                         "  def self.token = SecureRandom.random_bytes(4)\n  def self.plain = SecureRandom.bytes(4)\n" \
+                        "  def self.handed = Date::ITALY.then(&Date.method(:today))\n" \
+                        "  def self.compiled = RubyVM::InstructionSequence.compile(\"Time.now\").eval\n" \
                         "  def self.fetch = (TCPSocket.new(\"lists.example\", 443) rescue :none)\nend\n",
         "own.rb" => "module Own\n  def self.now = Time.now\n  def self.today = Teller.today\n  def self.made = Library.made\n  def self.pick = Library.pick\n" \
                     "  def self.telling = Library.telling\n  def self.load_library(dir, name = \"library.rb\") = load(File.join(dir, name))\n" \
@@ -278,6 +284,7 @@ class DrawnAloneTest < Minitest::Test
                     "  def self.bytes = SecureRandom.random_bytes(4)\n  def self.plain = SecureRandom.bytes(4)\n  def self.sent = SecureRandom.public_send(:random_bytes, 4)\n" \
                 "  def self.under_it = SecureRandom.send(:gen_random, 4)\n" \
                     "  def self.token = Library.token\n  def self.one_of_five = SecureRandom.hex(2).to_i(16) % 5\n" \
+                    "  def self.handed = Date::ITALY.then(&Date.method(:today))\n" \
                     "  def self.fetch = (TCPSocket.new(\"feeds.example\", 443) rescue :none)\n  def self.asked = Library.fetch\nend\n",
         "kept.rb" => "module Kept\n  AT = Time.now\n  PICKED = [ 1, 2, 3 ].sample\nend\n",
         "fetching.rb" => "module Fetching\n  KEPT = (TCPSocket.new(\"feeds.example\", 443) rescue :none)\nend\n",
@@ -333,6 +340,9 @@ class DrawnAloneTest < Minitest::Test
         assert_equal({ "clock" => [ "Time.now" ] }, page { Library.under("(made up)") }.last, "a name in brackets is made up, whatever stands on disk")
       end
       assert_equal({ "clock" => [ "Time.now" ] }, page { Library.under("teller.rb") }.last, "and it is no file once the process stands elsewhere")
+      assert_empty page { Library.handed }.last, "what Ruby runs of its own is read for who called it"
+      assert_equal({ "clock" => [ "Date.today" ] }, page { Own.handed }.last)
+      assert_equal({ "clock" => [ "Time.now" ] }, page { Library.compiled }.last, "text compiled under no name of its own goes by one in angle brackets, which is no file")
       assert_empty page { Library.under("") }.last, "text under no name at all is read for who ran it"
       assert_equal({ "clock" => [ "Time.now" ] }, page { Own.under("") }.last)
       started_as, $PROGRAM_NAME = $PROGRAM_NAME, "a script that stands nowhere"
@@ -352,9 +362,11 @@ class DrawnAloneTest < Minitest::Test
       assert_empty page { Own.one_of_five }.last, "an id turned into a choice is an id here: that is not seen"
       assert_equal page(3) { Own.bytes }.first, page(3) { Own.bytes }.first, "and they come from the page's seed"
       refute_equal page(3) { Own.plain }.first, page(4) { Own.plain }.first
+      before = DrawnAlone.apart
+      refute_equal Own.bytes, Own.bytes, "with nothing held they are the system's"
+      [ Own.plain, Own.under_it ]
+      assert_equal before, DrawnAlone.apart, "and no note is taken of them"
     end
-    was = SecureRandom.random_bytes(4)
-    refute_equal was, SecureRandom.random_bytes(4), "with nothing held they are the system's"
   end
 
   def test_a_refusal_met_on_a_page_is_kept_apart_with_the_file_that_met_it_and_what_the_page_was_drawn_for

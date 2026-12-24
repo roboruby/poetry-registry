@@ -816,15 +816,16 @@ module DrawnAlone
     end
 
     # The file a frame runs for: its own; for text run through eval,
-    # the file that ran it; and for text run under a name somebody made
-    # up, that name. nil for what Ruby runs of its own, and for the
-    # script a process was started with or any other file named from
-    # the folder the process stands in, which are passed over for who
-    # ran them.
+    # the file that ran it; and for text run or compiled under a name
+    # somebody made up, that name. nil for text under no name, and for
+    # the script a process was started with or any other file named
+    # from the folder the process stands in, which are passed over for
+    # who ran them. What Ruby runs of its own goes by the path of
+    # whoever called it, and is read as that file.
     def file_of(frame)
       path = frame.path.to_s
       path = path[EVALUATED, 1] || path
-      path unless path.empty? || path.start_with?("<") || path == $PROGRAM_NAME || (!path.start_with?("/", "(") && on_disk?(path))
+      path unless path.empty? || path == $PROGRAM_NAME || (!path.start_with?("/", "(") && on_disk?(path))
     end
 
     # A name in brackets, as made-up names are written, and any name

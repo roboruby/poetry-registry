@@ -1047,7 +1047,8 @@ class DrawnReachTest < Minitest::Test
       assert_equal [ "its own names what runs below Ruby or apart from it (#{word}), where the drawing stops no clock and refuses nothing" ],
                    DrawnReach.timed("<%= #{written} %>", "its own"), written
     end
-    [ "Ficus Lyrata (Fiddle Leaf Fig)", "an FFI of its own", "a Ractor", "Fiddler.new", "buffer.fiddle", %(require "ffiddle"), %(require "ffi_yajl"), "NotFiddle::Function" ].each do |written|
+    [ "Ficus Lyrata (Fiddle Leaf Fig)", "an FFI of its own", "a Ractor", "Fiddler.new", "buffer.fiddle", %(require "ffiddle"), %(require "ffi_yajl"), "NotFiddle::Function",
+      "include Fiddler", "extend FFITools" ].each do |written|
       assert_empty DrawnReach.timed("<p>#{written}</p>", "its own"), written
     end
     moved(host: { "app/helpers/application_helper.rb" => "module ApplicationHelper\n  def year = Date.current.year\nend\n" }) do |base|

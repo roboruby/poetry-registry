@@ -263,9 +263,12 @@ class CatalogTest < Minitest::Test
       write(poetry, "#{extra}/deep/more.rb" => "MORE = 2\n")
       deeper = named.call
       refute_equal changed, deeper, "and one in a folder of it"
+      File.rename(File.join(poetry, extra, "deep/more.rb"), File.join(poetry, extra, "deep/other.rb"))
+      renamed = named.call
+      refute_equal deeper, renamed, "and one under another name"
       own.(extra, "add", "--all")
       own.(extra, "commit", "--quiet", "--message", "Its own again")
-      assert_equal deeper, named.call, "what git keeps of the repository is no file of it: a commit there changes none"
+      assert_equal renamed, named.call, "what git keeps of the repository is no file of it: a commit there changes none"
       FileUtils.rm_rf(File.join(poetry, MOTION, "app/components"))
       assert_equal clean, named.call
 
