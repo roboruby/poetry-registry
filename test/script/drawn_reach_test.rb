@@ -616,10 +616,22 @@ class DrawnReachTest < Minitest::Test
         refute File.symlink?(File.join(was, "poetry"))
         assert_equal "Poetry's checkout does not hold 0a1b2c3d4e5f", DrawnReach.written_out("0a1b2c3d4e5f", File.join(cache, "none"))
 
-        # What stands there already is taken only when it says it is that commit written out.
+        # What stands there already is taken only when it says it is that commit written out, and git reads it as that commit.
+        FileUtils.mkdir_p(File.join(was, "poetry/kept"))
+        assert_nil DrawnReach.written_out(base, was)
+        assert File.directory?(File.join(was, "poetry/kept")), "a commit written out is not written out again"
+        # Changed by hand since: it says the commit, git reads another thing, and it is written out again.
+        write(File.join(was, "poetry"), BASE => IS[BASE])
+        assert_nil DrawnReach.written_out(base, was)
+        assert_equal WAS[BASE], File.read(File.join(was, "poetry", BASE)), "a file of the copy changed by hand is not drawn as the commit's"
+        refute File.exist?(File.join(was, "poetry/kept"))
         write(File.join(was, "poetry"), "written.txt" => "once\n")
         assert_nil DrawnReach.written_out(base, was)
-        assert File.file?(File.join(was, "poetry/written.txt")), "a commit written out is not written out again"
+        refute File.exist?(File.join(was, "poetry/written.txt")), "nor a file put there"
+        File.delete(File.join(was, "poetry", ENGINE))
+        assert_nil DrawnReach.written_out(base, was)
+        assert File.file?(File.join(was, "poetry", ENGINE)), "nor a copy a file was taken from"
+        write(File.join(was, "poetry"), "written.txt" => "once\n")
         # A copy of the checkout left there, when this Poetry was the one the host ran: it holds the work the checkout held.
         File.delete(File.join(was, "poetry.commit"))
         write(File.join(was, "poetry"), BASE => IS[BASE], NOTES => "NOTES = 1\n")
@@ -651,7 +663,7 @@ class DrawnReachTest < Minitest::Test
   WORK = IS.merge(NOTES => "NOTES = 1\n", BUILT => "export { built }\n", "#{MOTION}/node_modules/kept/index.js" => "kept\n").freeze
 
   def test_the_poetry_the_host_runs_is_drawn_from_a_copy_of_its_checkout_that_is_read_for_its_name
-    moved(WAS.merge(".gitignore" => "dist/\nnode_modules/\n"), WORK, committed: false) do |base|
+    moved(WAS.merge(".gitignore" => "dist/\nnode_modules/\n", "#{MOTION}/poetry-motion.gemspec" => gemspec("poetry-motion")), WORK, committed: false) do |base|
       now, work = Catalog.poetry, DrawnReach.work
       assert_match(/\A#{base}\+\h{8}\z/, now)
       in_checkout = ->(path) { File.join(Catalog::POETRY_ROOT, path) }
@@ -675,20 +687,29 @@ class DrawnReachTest < Minitest::Test
         assert_nil DrawnReach.beside(now, work, root), "and back: it is that Poetry again"
 
         File.write(in_checkout.(NOTES), "NOTES = 2\n")
-        assert_equal "Poetry's checkout holds other work than when the run began", DrawnReach.beside(now, work, root),
-                     "a new file changed again leaves Poetry under the same name, and is other work"
+        assert_match(/is not the #{Regexp.escape(now)} the run began on/, DrawnReach.beside(now, work, root), "a new file changed again is another Poetry")
         File.write(in_checkout.(NOTES), "NOTES = 1\n")
+        assert_equal "Poetry's checkout holds other work than when the run began", DrawnReach.beside(now, "0a1b2c3d4e5f6a7b", root),
+                     "and the work the copy holds is read beside the name"
         File.write(in_checkout.(BUILT), "export { built, again }\n")
         assert_match(/is not the #{Regexp.escape(now)} the run began on/, DrawnReach.beside(now, work, root), "a file git ignores that a host reads")
         File.write(in_checkout.(BUILT), "export { built }\n")
 
+        empty = "#{MOTION}/dist/javascript/poetry/empty"
+        FileUtils.mkdir_p(in_checkout.(empty))
+        hollow = Catalog.poetry(fresh: true)
+        refute_equal now, hollow, "an empty folder where a host asks for one is work"
+        assert_nil DrawnReach.beside(hollow, DrawnReach.work, root), "and stands in the copy, which git holds nothing of"
+        assert File.directory?(File.join(copy, empty))
+        FileUtils.rm_rf(in_checkout.(empty))
+
         system("git", "-C", Catalog::POETRY_ROOT, "add", BASE, exception: true)
-        staged = Catalog.poetry(fresh: true)
-        refute_equal now, staged
-        assert_nil DrawnReach.beside(staged, work, root), "what is staged is read from the copy as from the checkout"
+        assert_equal now, Catalog.poetry(fresh: true), "what is staged is the same files on disk"
+        assert_nil DrawnReach.beside(now, work, root), "and is read from the copy as from the checkout"
         File.delete(in_checkout.(ENGINE))
         gone = Catalog.poetry(fresh: true)
-        assert_nil DrawnReach.beside(gone, work, root), "a file that is gone is gone from the copy"
+        refute_equal now, gone
+        assert_nil DrawnReach.beside(gone, DrawnReach.work, root), "a file that is gone is gone from the copy"
         refute File.exist?(File.join(copy, ENGINE))
       end
     end
@@ -698,6 +719,41 @@ class DrawnReachTest < Minitest::Test
         assert_nil DrawnReach.beside(Catalog.poetry, DrawnReach.work, root), "a checkout with nothing but what is committed"
         assert_equal IS[BASE], File.read(File.join(root, "poetry", BASE))
         refute_equal base, Catalog.poetry
+      end
+    end
+  end
+
+  def test_a_link_that_leads_out_of_poetry_is_not_drawn_through
+    moved(WAS, IS, committed: false) do |base|
+      Dir.mktmpdir do |root|
+        outside = File.join(root, "outside")
+        write(outside, "notes.rb" => "NOTES = 1\n")
+        link = File.join(Catalog::POETRY_ROOT, NOTES)
+        FileUtils.mkdir_p(File.dirname(link))
+        File.symlink(File.join(outside, "notes.rb"), link)
+        now = Catalog.poetry(fresh: true)
+        assert_equal "Poetry's checkout holds a link that leads out of it (#{NOTES}), and the pages would be drawn from what stands there, which is no copy",
+                     DrawnReach.beside(now, DrawnReach.work, root), "the copy holds the link, and what it leads to may be another thing by the time a page is drawn"
+        said = []
+        with_no_host(->(_, names) { lines(names) { |name| page(demo(name)) } }) { refute(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { said << _1 }) }
+        assert_match(/\A#{Regexp.escape(now)}: not drawn, Poetry's checkout holds a link that leads out of it/, said.last)
+        assert_equal %w[docked plain tilted], reached(base).first, "the side answers for no item"
+
+        File.delete(link)
+        File.symlink("../../../app/components/poetry/core/component.rb", link)
+        inside = Catalog.poetry(fresh: true)
+        assert_nil DrawnReach.beside(inside, DrawnReach.work, root), "a link to a file of the checkout leads to the copy of it"
+        assert_equal IS[BASE], File.read(File.join(root, "poetry", NOTES))
+
+        # A commit that holds such a link is not written out to be drawn either.
+        File.delete(link)
+        File.symlink(File.join(outside, "notes.rb"), link)
+        git = ->(*command) { system("git", "-C", Catalog::POETRY_ROOT, "-c", "user.name=A test", "-c", "user.email=test@example.com", *command, out: File::NULL, exception: true) }
+        git.("add", "--all")
+        git.("commit", "--quiet", "--message", "A link")
+        linked = Catalog.poetry(fresh: true)[0, 12]
+        assert_equal "Poetry as #{linked} is written out is not what git reads as that commit", DrawnReach.written_out(linked, File.join(root, "was"))
+        refute File.exist?(File.join(root, "was/poetry.commit")), "and nothing says the copy is that commit"
       end
     end
   end
@@ -961,10 +1017,20 @@ class DrawnReachTest < Minitest::Test
         File.write(File.join(Catalog::POETRY_ROOT, NOTES), "NOTES = 2\n")
         asked.clear
         DrawnReach.forget
+        later = Catalog.poetry(fresh: true)
+        refute_equal now, later, "a new file that changed: Poetry is another, and its name says so"
+        assert_includes reached(base)[1], "their pages are not drawn on #{later}: script/prove --draw draws them"
         assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil })
-        assert_equal [ [ now, %w[docked plain tilted] ] ], asked, "Poetry under the same name, with a new file that changed: every page of it is drawn again"
-        assert_equal DrawnReach.work, DrawnReach.side(now)["work"]
+        assert_equal [ [ later, %w[docked plain tilted] ] ], asked, "every page of it is drawn, and the side the items were proven on stands"
+        assert_equal DrawnReach.work, DrawnReach.side(later)["work"]
         assert_equal %w[docked plain tilted], reached(base).last
+        # Pages kept under the right name from other work, as a kept file changed by hand would be: drawn again.
+        rekeep(later) { _1["work"] = "0a1b2c3d4e5f6a7b" }
+        asked.clear
+        DrawnReach.forget
+        assert_includes reached(base)[1], "Poetry's checkout holds other work than the pages on #{later} were drawn on"
+        assert(DrawnReach.draw({ base => %w[docked plain tilted] }, jobs: 1) { nil })
+        assert_equal [ [ later, %w[docked plain tilted] ] ], asked
       end
     end
   end
@@ -992,7 +1058,7 @@ class DrawnReachTest < Minitest::Test
   end
 
   def test_the_work_of_poetrys_checkout_counts_the_files_git_ignores_that_a_host_reads
-    moved(WAS.merge(".gitignore" => "dist/\nnode_modules/\n"), IS) do |base|
+    moved(WAS.merge(".gitignore" => "dist/\nnode_modules/\n", "#{MOTION}/poetry-motion.gemspec" => gemspec("poetry-motion")), IS) do |base|
       keep_both(base) { |name| page(demo(name)) }
       assert_equal %w[docked plain tilted], reached(base).last
       now, work = Catalog.poetry, DrawnReach.work
@@ -1274,10 +1340,11 @@ class DrawnReachTest < Minitest::Test
       assert_equal %w[docked plain tilted], reached(base).last
       now = Catalog.poetry
       File.write(File.join(Catalog::POETRY_ROOT, notes), "NOTES = 2\n")
-      assert_equal now, Catalog.poetry(fresh: true), "a new file changed again leaves Poetry under the same name"
+      later = Catalog.poetry(fresh: true)
+      refute_equal now, later, "a new file changed again is another Poetry: its name tells what the file holds"
       names, said, = reached(base)
       assert_equal %w[docked plain tilted], names
-      assert_includes said, "Poetry's checkout holds other work than the pages on #{now} were drawn on"
+      assert_includes said, "their pages are not drawn on #{later}: script/prove --draw draws them"
     end
   end
 

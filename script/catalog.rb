@@ -17,6 +17,7 @@ require "digest"
 require "fileutils"
 require "json"
 require "open3"
+require "securerandom"
 require "set"
 require "yaml"
 
@@ -46,9 +47,21 @@ module Catalog
   # The folders of a gem of Poetry's whose files a host is served as
   # files: its scripts and its assets, and what a build leaves of them.
   SERVED = %w[app/javascript app/assets lib/assets vendor/assets vendor/javascript dist].freeze
-  # The folders of a gem of Poetry's, and of the gem that gathers them,
-  # that a host reads files from: what it loads, and what it is served.
-  READ = %w[app lib config vendor/assets vendor/javascript dist].freeze
+  # A gem's files that no host loads.
+  QUIET = %r{\A(test|docs?|rakelib|bin|exe|spec|tmp)/|\A[^/]+\.(md|txt)\z|\A(Gemfile|Gemfile\.lock|Rakefile|\.[^/]+)\z|/\.keep\z}
+  # The generators: they write a host and draw no page.
+  INSTALLING = %r{\Alib/generators/}
+  # Where a host loads a gem's files from for their place alone: what is
+  # under app and lib, and the config Rails reads from an engine.
+  PLACED = %r{\A(?:app|lib)/|\Aconfig/(?:locales|initializers|environments|routes)(?:/|\.rb\z)}
+  # The folders of a gem those places stand in, and the one a build
+  # leaves its files in, which every gemspec ships as it finds it.
+  PLACES = %w[app lib config].freeze
+  BUILT = "dist"
+  # What the Finder writes into any folder a person opens. Git is told
+  # to ignore it and nothing reads it, so it is never work of a
+  # checkout, wherever it stands.
+  FINDER = ".DS_Store"
 
   module_function
 
@@ -220,50 +233,253 @@ module Catalog
   # an index of the copy's own (+tree+.index, taken from the checkout
   # with the files), so that nothing is written in the checkout.
   def poetry_git(tree = nil)
-    return ->(*command) { Open3.capture2("git", "-C", POETRY_ROOT, *command, err: File::NULL) } unless tree
+    return ->(*command, **given) { Open3.capture2("git", "-C", POETRY_ROOT, *command, err: File::NULL, **given) } unless tree
 
     held = Open3.capture2("git", "-C", POETRY_ROOT, "rev-parse", "--absolute-git-dir", err: File::NULL).first.strip
     apart = { "GIT_INDEX_FILE" => "#{tree}.index", "GIT_OPTIONAL_LOCKS" => "0" }
-    lambda do |*command|
-      Open3.capture2(apart, "git", "--git-dir", held, "--work-tree", tree, "-c", "core.fsmonitor=false", *command, chdir: tree, err: File::NULL)
+    lambda do |*command, **given|
+      Open3.capture2(apart, "git", "--git-dir", held, "--work-tree", tree, "-c", "core.fsmonitor=false", *command, chdir: tree, err: File::NULL, **given)
     end
   end
 
+  # The gems the pilot host loads (Gemfile), and the umbrella gem itself.
+  def loaded
+    @loaded ||= File.read(File.join(ROOT, "Gemfile")).scan(/\bpoetry-[a-z_]+\b/).uniq
+  end
+
+  # What a gem ships, as its gemspec lists it: the files a host that
+  # installs the gem has. nil when the gemspec cannot be read.
+  def shipped(gem)
+    (@shipped ||= {}).fetch(gem) do
+      spec = Gem::Specification.load(File.join(POETRY_ROOT, "gems", gem, "#{gem}.gemspec"))
+      @shipped[gem] = spec&.files&.to_set
+    end
+  end
+
+  # The folder a file stands in that its gem ships nothing of, where no
+  # host can count on the file: the outermost such folder (eval, for
+  # eval/arms/list/poetry.html.erb), from the nearest that is still there
+  # for a file that is gone. nil when the gem ships from the folder, or
+  # the folder is one a host loads from for its place alone (PLACED). The
+  # pilot host reads Poetry from its checkout and has such a file, so one
+  # in a folder the gem ships from, or one a host loads unasked, is read
+  # as any other file is, and what names the folder (a path a file is
+  # read by) is reached. A file at the gem's root is read as any other
+  # too: the gemspec is one, and says what the gem loads and what it
+  # needs.
+  def unshipped(gem, rest)
+    listed = shipped(gem)
+    return if listed.nil? || listed.empty? || rest.match?(PLACED)
+
+    root = File.join(POETRY_ROOT, "gems", gem)
+    ships = ->(folder) { listed.any? { _1.start_with?("#{folder}/") } }
+    folder = File.dirname(rest)
+    folder = File.dirname(folder) until folder == "." || File.directory?(File.join(root, folder))
+    return if folder == "." || ships.(folder)
+
+    folder = File.dirname(folder) until File.dirname(folder) == "." || ships.(File.dirname(folder))
+    folder
+  end
+
+  # Forgets what was read of Poetry's gems, for a run that changes the
+  # checkouts as it goes.
+  def forget_gems
+    @loaded = @shipped = nil
+  end
+
+  # Whether a file git does not hold, at +path+ in Poetry's checkout,
+  # is one a host reads all the same, so that the file rules would read
+  # a change to it (script/poetry_reach.rb). No list of folders says
+  # so, for a list goes stale: the answer is the rules' own. A file
+  # under the family's lib is read, and one in a gem the host loads when
+  # it stands under dist, where a build leaves what the gem then ships
+  # as it finds it, or where the gem would ship a file in its place: it
+  # is not one no host loads (QUIET), and its folder is one the gem
+  # ships from or a host loads from for its place alone (unshipped). So
+  # an icon beside the icons counts, and a file under vendor, and
+  # nothing under node_modules or coverage. A .DS_Store never does.
+  def read?(path)
+    return false if File.basename(path) == FINDER
+    return true if path.start_with?("lib/")
+
+    gem, rest = path.match(%r{\Agems/([^/]+)/(.+)\z})&.captures
+    return false unless gem && loaded.include?(gem)
+
+    rest.start_with?("#{BUILT}/") || (!rest.match?(QUIET) && unshipped(gem, rest).nil?)
+  end
+
+  # Where git is asked for the files it ignores under +root+: the
+  # family's lib, and of each gem the host loads the files at its root
+  # and the folders a file could be read in (read?). A folder at a gem's
+  # root that no host loads from, or that the gem ships nothing of and
+  # no host loads from for its place, holds no such file however deep,
+  # and is not walked: node_modules is one.
+  def read_places(root)
+    places = File.directory?(File.join(root, "lib")) ? [ "lib" ] : []
+    loaded.each do |gem|
+      home = File.join(root, "gems", gem)
+      next unless File.directory?(home)
+
+      listed = shipped(gem)
+      places << ":(glob)gems/#{gem}/*"
+      Dir.children(home).sort.each do |top|
+        next unless File.directory?(File.join(home, top)) && !"#{top}/".match?(QUIET)
+
+        ships = listed.nil? || listed.empty? || listed.any? { _1.start_with?("#{top}/") }
+        places << "gems/#{gem}/#{top}" if top == BUILT || PLACES.include?(top) || ships
+      end
+    end
+    places
+  end
+
   # The files Poetry's checkout holds that git ignores and a host reads
-  # all the same: what stands in the folders a host loads a gem from or
-  # is served (READ), as a build that was stopped leaves its scripts in
-  # dist/. They are work of the checkout as much as a file that is not
-  # committed. +tree+ is a copy of the checkout to read instead.
+  # all the same (read?), as a build that was stopped leaves its
+  # scripts in dist/. They are work of the checkout as much as a file
+  # that is not committed. +tree+ is a copy of the checkout to read
+  # instead. nil when git cannot list them: a listing that failed is
+  # not an empty one.
   def left(tree = nil)
     root = tree || POETRY_ROOT
-    folders = Dir.glob("{gems/*/,}{#{READ.join(",")}}", base: root).select { File.directory?(File.join(root, _1)) }.sort
-    return [] if folders.empty?
+    places = read_places(root)
+    return [] if places.empty?
 
-    out, status = poetry_git(tree).("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", *folders)
-    status.success? ? out.split("\0").select { File.file?(File.join(root, _1)) }.sort : []
+    out, status = poetry_git(tree).("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", *places)
+    return unless status.success?
+
+    out.split("\0").select { read?(_1) && (File.file?(File.join(root, _1)) || File.symlink?(File.join(root, _1))) }.sort
+  end
+
+  # The folders of Poetry's checkout that hold nothing, where a host
+  # asks whether the folder is there: under dist, which a gem serves its
+  # built scripts from once the folder stands, and where a host loads
+  # from for the place alone (PLACED). Git knows nothing of an empty
+  # folder, so it is work by its name. The generators aside: they copy
+  # files into a host and draw no page, and whether an item still
+  # installs is --install's question. A folder that holds a .DS_Store
+  # alone holds nothing.
+  def hollow(tree = nil)
+    root = tree || POETRY_ROOT
+    homes = [ [ "", %w[lib] ] ] + loaded.map { [ "gems/#{_1}/", PLACES + [ BUILT ] ] }
+    folders = homes.flat_map { |home, tops| tops.flat_map { |top| Dir.glob("#{home}#{top}/**/", File::FNM_DOTMATCH, base: root) } }
+    folders.map { _1.chomp("/") }.uniq.sort.select do |folder|
+      inside = "#{folder.sub(%r{\Agems/[^/]+/}, "")}/"
+      (inside.start_with?("#{BUILT}/") || inside.match?(PLACED)) && !inside.match?(INSTALLING) && (Dir.children(File.join(root, folder)) - [ FINDER ]).empty?
+    end
+  end
+
+  # Every file under +folder+, through the links it holds, each by the
+  # path it really stands at.
+  def under(folder, seen = Set.new)
+    real = File.realpath(folder)
+    return [] unless seen.add?(real)
+
+    Dir.children(real).sort.flat_map do |name|
+      path = File.join(real, name)
+      File.directory?(path) ? under(path, seen) : [ path ]
+    end
+  end
+
+  # What stands behind the link at +link+ in the checkout under +root+
+  # that git does not answer for: git holds a link as the path it names
+  # and nothing of what is there. nil when it leads to files of the
+  # checkout whose content is told already (+known+: the ones git
+  # holds, the new ones, the ignored ones a host reads); else a word
+  # for where it leads, with a digest of every file there that is not.
+  def behind(root, link, known)
+    home = "#{File.realpath(root)}/"
+    target = File.realpath(File.join(root, link))
+    files = File.directory?(target) ? under(target) : [ target ]
+    return "leads to an empty folder" if files.empty?
+
+    named = files.map { _1.start_with?(home) ? _1.delete_prefix(home) : _1 }
+    loose = named.zip(files).reject { |name, file| file.start_with?(home) && known.include?(name) }
+    "leads to #{digest(loose.sort.map { |name, file| "#{name} #{file_digest(file)}" }.join("\n"))[0, 16]}" if loose.any?
+  rescue SystemCallError
+    "leads nowhere"
+  end
+
+  # What Poetry's checkout holds that its commit does not, each thing
+  # with what tells it from any other state of it: [the path, what it
+  # is, a word for its state]. Read here, not from git's status, which
+  # says less than a host reads:
+  #
+  # - "changed": a file git holds that changed, or one that came or
+  #   went, and under no path the difference itself;
+  # - "new": a new file git does not ignore, with its content: status
+  #   names it and says nothing more, names only the folder when the
+  #   folder is new, and names nothing when it is set to show no new
+  #   files. And a file git ignores that a host reads (left);
+  # - "empty": an empty folder where a host asks for one (hollow);
+  # - "kept": a file git was told to skip or to assume unchanged, whose
+  #   content is not what git holds: status and diff both pass over it;
+  # - "link": a link, with what stands behind it where git does not
+  #   answer for that (behind).
+  #
+  # +tree+ is a copy of the checkout's files to read instead, and
+  # +since+ the commit to read it against. nil when git cannot list the
+  # work: a listing that failed is not an empty one.
+  def work(tree = nil, since: "HEAD")
+    root = tree || POETRY_ROOT
+    git = poetry_git(tree)
+    asked = [ [ "diff", "--no-renames", "--name-status", since ], [ "diff", "--no-renames", since ],
+              %w[ls-files --others --exclude-standard -z], %w[ls-files -s -v -z] ].map { git.(*_1) }
+    ignored = left(tree)
+    return unless ignored && asked.all? { _2.success? }
+
+    changed, difference, new, index = asked.map(&:first)
+    held = index.split("\0").filter_map { _1.match(/\A(\S) (\d+) (\h+) \d\t(.+)\z/m)&.captures }
+    found = changed.lines.map { |line| line.chomp.split("\t", 2).then { |how, file| [ file, "changed", how ] } }
+    found << [ "", "changed", digest(difference) ] unless difference.empty?
+    apart = (new.split("\0") | ignored).sort
+    found.concat(apart.map { [ _1, "new", file_digest(File.join(root, _1)) ] })
+    found.concat(hollow(tree).map { [ "#{_1}/", "empty", "" ] })
+
+    flagged = held.select { |tag, _, _, _| tag.match?(/[a-zS]/) }
+    there = flagged.select { |_, _, _, file| File.file?(File.join(root, file)) }
+    now, read = git.("hash-object", "--stdin-paths", stdin_data: there.map { "#{_1.last}\n" }.join)
+    return unless read.success? && now.lines.size == there.size
+
+    as_is = there.map(&:last).zip(now.lines.map(&:strip)).to_h
+    flagged.each { |_, _, was, file| found << [ file, "kept", as_is[file] || "gone" ] unless as_is[file] == was }
+
+    # A link git holds, a new one, and one that stands where git holds a file.
+    known = held.map(&:last).to_set.merge(apart)
+    links = held.select { _2 == "120000" }.map(&:last) | (apart + found.map(&:first)).select { File.symlink?(File.join(root, _1)) }
+    links.sort.each { |link| (leads = behind(root, link, known)) && found << [ link, "link", leads ] }
+    found
   end
 
   # The Poetry the pilot host runs: its checkout's commit, marked when
-  # the checkout holds work that is not committed, the files git ignores
-  # that a host reads among it (left); the lock file's digest when the
-  # family is installed gems. Read once, and again when +fresh+.
+  # the checkout holds work the commit does not (work); the lock file's
+  # digest when the family is installed gems. Read once, and again when
+  # +fresh+.
   def poetry(fresh: false)
     @poetry = nil if fresh
     @poetry ||= poetry_of || "gems-#{file_digest(File.join(ROOT, "Gemfile.lock"))[0, 12]}"
   end
 
   # The name of the Poetry in the checkout, or in +tree+, a copy of its
-  # files: the same name wherever the same files stand. nil where
-  # Poetry is no checkout.
+  # files: the same name wherever the same files stand, and the bare
+  # commit where nothing but the commit does. nil where Poetry is no
+  # checkout. Where git cannot list the work, a name no other reading
+  # gives, this one's next included: no proof is read as made on a
+  # checkout nobody could read.
   def poetry_of(tree = nil)
-    git = poetry_git(tree)
-    head, status = git.("rev-parse", "HEAD")
+    head, status = poetry_git(tree).("rev-parse", "HEAD")
     return unless status.success?
 
-    # Where no ignored file is read, nothing is added, and the checkout is named as it always was.
-    work = git.("status", "--porcelain").first + git.("diff", "HEAD").first +
-           left(tree).map { "#{_1} #{file_digest(File.join(tree || POETRY_ROOT, _1))}\n" }.join
-    work.empty? ? head[0, 12] : "#{head[0, 12]}+#{digest(work)[0, 8]}"
+    held = work(tree) or return "#{head[0, 12]}+unlisted-#{SecureRandom.hex(4)}"
+    held.empty? ? head[0, 12] : "#{head[0, 12]}+#{digest(held.map { "#{_1.join(" ")}\n" }.join)[0, 8]}"
+  end
+
+  # What makes the Poetry the host runs more than its commit, for a
+  # person to read: the paths of the work its checkout holds, or why
+  # they cannot be said. nil when it is the commit and nothing else.
+  def unsettled
+    return unless poetry.include?("+")
+
+    held = work or return "git cannot list the work its checkout holds"
+    held.map(&:first).reject(&:empty?).uniq.sort
   end
 
   # What the pilot host knows, read once through Rails. "components":

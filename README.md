@@ -360,12 +360,18 @@ script/prove --all                 # every item
 - What the proof was made on must still be there to read. A record that
   names Poetry with work that was never committed (`<commit>+<digest>`)
   and is not in the checkout now names a tree nobody can build again, so
-  it reaches every item it was written for. The files git ignores in
-  Poetry's checkout count as its work where a host reads them (`app`,
-  `lib`, `config`, `vendor` and `dist` of each gem, where a release
-  leaves built scripts): they are in the name Poetry goes by, in what
-  the file rules read as changed, and in the copy the pages are drawn
-  from.
+  it reaches every item it was written for. Poetry goes by its commit
+  alone only while its checkout holds nothing else a host reads, and
+  that is read from the files, for git's status says less: a file
+  that changed, a new file by what it holds, a file git ignores where
+  its gem would ship one in its place or under `dist` (where a release
+  leaves built scripts), an empty folder where a host asks for one, a
+  file git was told to pass over, and what stands behind a link are
+  all work of the checkout. They are in the name Poetry goes by, in
+  what the file rules read as changed, and in the copy the pages are
+  drawn from; a `.DS_Store` never is. `--status` names what makes
+  Poetry more than its commit, so a person can put it right, and a
+  checkout git cannot list goes by no name a proof was made on.
 - An item is proven against what it builds on, and items that build on
   each other in a ring are proven against one thing together, so what an
   item is proven against does not follow which item is asked first.

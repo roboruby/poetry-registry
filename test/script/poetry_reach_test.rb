@@ -126,7 +126,8 @@ class PoetryReachTest < Minitest::Test
   def test_a_file_git_ignores_that_a_host_reads_is_read_as_work_of_the_checkout
     index = "#{MOTION}/app/javascript/poetry/motion/index.js"
     built = "#{MOTION}/dist/javascript/poetry/motion/index.js"
-    was = { ".gitignore" => "dist/\nnode_modules/\n", index => "export {}\n", "#{MOTION}/config/importmap.rb" => %(pin "@poetry/motion", to: "poetry/motion/index.js"\n) }
+    was = { ".gitignore" => "dist/\nnode_modules/\n", index => "export {}\n", "#{MOTION}/config/importmap.rb" => %(pin "@poetry/motion", to: "poetry/motion/index.js"\n),
+            "#{MOTION}/poetry-motion.gemspec" => gemspec("poetry-motion") }
     change(was, items: { "plain" => "<p>Plain.</p>\n", "moved" => %(<div data-controller="poetry--motion--dock"></div>\n) }) do |_, names, _|
       assert_empty names
       base = Catalog.poetry
@@ -139,11 +140,74 @@ class PoetryReachTest < Minitest::Test
       write(Catalog::POETRY_ROOT, built => "export { built }\n")
       PoetryReach.forget
       assert_match(/\A#{base}\+\h{8}\z/, Catalog.poetry(fresh: true))
-      _, files, new, how = PoetryReach.files_since(base)
+      _, files, new, _, how = PoetryReach.files_since(base)
       assert_equal [ [ built ], [ built ], { built => "A" } ], [ files, new, how ], "what a build left is a file that came"
       names, said, = PoetryReach.reached(record)
       assert_equal %w[moved plain], names, "a host is served the built scripts in place of the ones git holds"
       assert_includes said.join, "Poetry changed what every item stands on (#{built})"
+    end
+  end
+
+  def test_work_that_git_status_passes_over_is_read_where_it_stands
+    button = "#{UI}/app/components/poetry/ui/button/component.rb"
+    badge = "#{UI}/app/components/poetry/ui/badge/component.rb"
+    was = { ".gitignore" => "dist/\n.DS_Store\n", button => component("Button", "def call = tag.button"), badge => component("Badge", "def call = tag.span"),
+            "#{MOTION}/app/javascript/poetry/motion/index.js" => "export {}\n", "lib/poetry.rb" => "module Poetry; end\n" }
+    facts = { "helpers" => { "poetry_button" => %w[poetry-ui button] } }
+    change(was, items: { "plain" => "<p>Plain.</p>\n", "pressed" => "<%= poetry_button %>\n" }, facts: facts) do |_, names, _|
+      assert_empty names
+      poetry, base = Catalog::POETRY_ROOT, Catalog.poetry
+      record = Catalog.names.to_h { [ _1, { "poetry" => base } ] }
+      git = ->(*command) { system("git", "-C", poetry, *command, out: File::NULL, exception: true) }
+      read = lambda do
+        PoetryReach.forget
+        Catalog.poetry(fresh: true)
+        PoetryReach.reached(record).first(2).then { |reached, said| [ reached, said.join("\n") ] }
+      end
+
+      write(poetry, "#{UI}/app/components/poetry/ui/.DS_Store" => "\0", "lib/.DS_Store" => "\0", "#{UI}/.DS_Store" => "\0")
+      assert_equal base, Catalog.poetry(fresh: true), "what the Finder leaves is no work"
+      assert_empty read.call.first
+
+      git.("update-index", "--skip-worktree", button)
+      write(poetry, button => component("Button", "def call = tag.button(class: :pressed)"))
+      names, said = read.call
+      assert_equal %w[pressed], names, "a file git is told to pass over changed all the same: it is read as any file that changed"
+      assert_includes said, "Poetry changed 1 components (ui/button)"
+      write(poetry, button => was[button])
+      git.("update-index", "--no-skip-worktree", button)
+      assert_empty read.call.first
+
+      FileUtils.mkdir_p(File.join(poetry, MOTION, "dist/javascript"))
+      names, said = read.call
+      assert_equal %w[plain pressed], names, "an empty folder where a gem serves its built scripts from: the host serves none of the gem's"
+      assert_includes said, "Poetry changed what every item stands on (#{MOTION}/dist/javascript/)"
+      FileUtils.rm_rf(File.join(poetry, MOTION, "dist"))
+      FileUtils.mkdir_p(File.join(poetry, UI, "app/components/poetry/ui/button/previews"))
+      assert_equal %w[pressed], read.call.first, "an empty folder is read by where it stands: in a component, it is the component's"
+      FileUtils.rm_rf(File.join(poetry, UI, "app/components/poetry/ui/button/previews"))
+      assert_empty read.call.first
+
+      Dir.mktmpdir do |outside|
+        write(outside, "component.rb" => component("Badge", "def call = tag.b"))
+        File.delete(File.join(poetry, badge))
+        File.symlink(File.join(outside, "component.rb"), File.join(poetry, badge))
+        names, said = read.call
+        assert_equal %w[plain pressed], names, "a link that leads out of the checkout is read by no rule"
+        assert_includes said, "#{badge} is a link that leads out of what git holds"
+        File.delete(File.join(poetry, badge))
+        write(poetry, badge => was[badge])
+      end
+      assert_empty read.call.first
+
+      index = File.join(poetry, ".git/index")
+      held = File.binread(index)
+      File.write(index, "no index\n")
+      names, said = read.call
+      assert_equal %w[plain pressed], names, "a checkout git cannot list is not a checkout with no work"
+      assert_includes said, "git cannot list the work Poetry's checkout holds"
+      File.binwrite(index, held)
+      assert_empty read.call.first
     end
   end
 

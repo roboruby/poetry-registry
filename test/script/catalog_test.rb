@@ -54,39 +54,202 @@ class CatalogTest < Minitest::Test
     assert_equal %w[app/assets/tailwind/poetry/theme.css], ground
   end
 
-  def test_poetry_is_named_with_the_files_git_ignores_that_a_host_reads
+  MOTION = "gems/poetry-motion"
+
+  # Poetry's checkout made for a test and committed, with a gem the host
+  # loads, which ships what git holds of it (poetry-motion), and one the
+  # host does not load (poetry-figma). Yields the checkout, a way to ask
+  # git of it, and a folder beside it.
+  def checkout
     Dir.mktmpdir do |dir|
       poetry = File.join(dir, "poetry")
-      write(poetry, ".gitignore" => "dist/\nnode_modules/\ntmp/\nlocal.rb\n", "lib/poetry.rb" => "module Poetry; end\n",
-                    "gems/poetry-motion/app/javascript/poetry/motion/index.js" => "export {}\n", "gems/poetry-motion/lib/poetry/motion.rb" => "MOTION = 1\n")
-      git = ->(*command) { system("git", "-C", poetry, "-c", "user.name=A test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", *command, out: File::NULL, exception: true) }
+      write(poetry, ".gitignore" => "dist/\nnode_modules/\ncoverage/\ntmp/\nlocal.*\n.DS_Store\n", "lib/poetry.rb" => "module Poetry; end\n",
+                    "#{MOTION}/poetry-motion.gemspec" => gemspec("poetry-motion"), "#{MOTION}/lib/poetry/motion.rb" => "MOTION = 1\n",
+                    "#{MOTION}/app/javascript/poetry/motion/index.js" => "export {}\n", "#{MOTION}/icons/star.svg" => "<svg/>\n",
+                    "#{MOTION}/vendor/javascript/spring.js" => "export {}\n", "#{MOTION}/test/motion_test.rb" => "# a test\n",
+                    "#{MOTION}/lib/generators/poetry/motion/install_generator.rb" => "# installs\n", "gems/poetry-figma/lib/poetry/figma.rb" => "FIGMA = 1\n")
+      git = lambda do |*command|
+        system("git", "-C", poetry, "-c", "user.name=A test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", *command,
+               out: File::NULL, exception: true)
+      end
       git.("init", "--quiet")
       git.("add", "--all")
       git.("commit", "--quiet", "--message", "As it is")
       host(File.join(dir, "host"))
-      standing(File.join(dir, "host"), poetry: poetry) do
-        clean = Catalog.poetry
-        assert_match(/\A\h{12}\z/, clean, "a checkout with nothing but what is committed goes by its commit, as it always did")
-        assert_empty Catalog.left
+      standing(File.join(dir, "host"), poetry: poetry) { yield poetry, git, File.join(dir, "outside") }
+    end
+  end
 
-        write(poetry, "gems/poetry-motion/node_modules/kept/index.js" => "kept\n", "gems/poetry-motion/tmp/cache.rb" => "CACHE = 1\n", "tmp/local.rb" => "LOCAL = 1\n")
-        assert_empty Catalog.left
-        assert_equal clean, Catalog.poetry(fresh: true), "a file git ignores where no host reads leaves Poetry under its name"
+  def test_poetry_is_named_with_the_files_git_ignores_that_a_host_reads
+    checkout do |poetry|
+      clean = Catalog.poetry
+      assert_match(/\A\h{12}\z/, clean, "a checkout with nothing but what is committed goes by its commit, as it always did")
+      assert_empty Catalog.left
 
-        built = "gems/poetry-motion/dist/javascript/poetry/motion/index.js"
-        write(poetry, built => "export { built }\n")
-        assert_equal [ built ], Catalog.left
-        left = Catalog.poetry(fresh: true)
-        assert_match(/\A#{clean}\+\h{8}\z/, left, "what a build leaves where a host is served from is work of the checkout")
-        write(poetry, built => "export { built, again }\n")
-        refute_equal left, Catalog.poetry(fresh: true), "by what it holds"
+      # Where no host reads: a folder no host loads from, one the gem ships nothing of, a gem the host does not load, the checkout's own root.
+      write(poetry, "#{MOTION}/node_modules/kept/index.js" => "kept\n", "#{MOTION}/tmp/cache.rb" => "CACHE = 1\n", "#{MOTION}/test/local.rb" => "LOCAL = 1\n",
+                    "#{MOTION}/coverage/index.html" => "<p>All of it.</p>\n", "#{MOTION}/extras/local.rb" => "LOCAL = 2\n", "#{MOTION}/config/local.rb" => "LOCAL = 3\n",
+                    "gems/poetry-figma/lib/local.rb" => "LOCAL = 4\n", "tmp/local.rb" => "LOCAL = 5\n", "local.rb" => "LOCAL = 6\n")
+      assert_empty Catalog.left
+      assert_equal clean, Catalog.poetry(fresh: true), "a file git ignores where no host reads leaves Poetry under its name"
 
-        write(poetry, "gems/poetry-motion/lib/poetry/motion/local.rb" => "LOCAL = 1\n", "lib/local.rb" => "LOCAL = 2\n", "gems/poetry-motion/config/local.rb" => "LOCAL = 3\n")
-        assert_equal [ built, "gems/poetry-motion/config/local.rb", "gems/poetry-motion/lib/poetry/motion/local.rb", "lib/local.rb" ].sort, Catalog.left,
-                     "and so is a file it ignores where a host loads a gem from, or the gem that gathers them"
-        File.delete(*Catalog.left.map { File.join(poetry, _1) })
-        assert_equal clean, Catalog.poetry(fresh: true)
+      # What the Finder leaves in a folder a person opened, wherever that is.
+      write(poetry, [ "", "lib/", "#{MOTION}/", "#{MOTION}/app/", "#{MOTION}/icons/", "#{MOTION}/lib/poetry/" ].to_h { [ "#{_1}.DS_Store", "\0\0\0\1Bud1" ] })
+      assert_empty Catalog.left
+      assert_equal clean, Catalog.poetry(fresh: true), "a .DS_Store is no work, in a folder a host reads too"
+      assert_nil Catalog.unsettled
+
+      built = "#{MOTION}/dist/javascript/poetry/motion/index.js"
+      write(poetry, built => "export { built }\n", "#{MOTION}/dist/javascript/poetry/motion/.DS_Store" => "\0")
+      assert_equal [ built ], Catalog.left
+      left = Catalog.poetry(fresh: true)
+      assert_match(/\A#{clean}\+\h{8}\z/, left, "what a build leaves where a host is served from is work of the checkout")
+      assert_equal [ built ], Catalog.unsettled, "and is named, for a person to put right"
+      write(poetry, built => "export { built, again }\n")
+      refute_equal left, Catalog.poetry(fresh: true), "by what it holds"
+
+      # Wherever the gem would ship a file in its place, which no list of folders says: beside its icons, under vendor, in its library,
+      # at its root, in the family's library, and where a host loads from for the place alone though the gem ships nothing from there yet.
+      read = %W[#{MOTION}/icons/local.svg #{MOTION}/vendor/javascript/local.js #{MOTION}/lib/poetry/motion/local.rb #{MOTION}/local.rb lib/local.rb
+                #{MOTION}/config/initializers/local.rb]
+      write(poetry, read.to_h { [ _1, "local\n" ] })
+      assert_equal [ built, *read ].sort, Catalog.left, "a file git ignores where its gem ships from, or where a host loads from for the place alone"
+      File.delete(*Catalog.left.map { File.join(poetry, _1) })
+      refute_equal clean, Catalog.poetry(fresh: true), "the folders they stood in are left with nothing"
+      %w[dist config lib/poetry/motion].each { FileUtils.rm_rf(File.join(poetry, MOTION, _1)) }
+      assert_equal clean, Catalog.poetry(fresh: true)
+    end
+  end
+
+  def test_the_folders_at_a_gems_root_that_hold_what_a_host_loads_for_its_place_are_the_ones_the_rule_names
+    tops = Catalog::PLACED.source.scan(/\\A(?:\(\?:)?([a-z|]+)/).flat_map { _1.first.split("|") }
+    assert_equal Catalog::PLACES, tops, "PLACES says where git is asked for ignored files: it follows PLACED"
+  end
+
+  def test_an_empty_folder_where_a_host_asks_for_one_is_work_by_its_name
+    checkout do |poetry|
+      clean = Catalog.poetry
+      make = ->(*folders) { folders.each { FileUtils.mkdir_p(File.join(poetry, _1)) } }
+      # Where no host asks: among the generators and the tests, where the gem ships nothing, beside its icons, in a gem the host does
+      # not load, at the checkout's own root.
+      make.("#{MOTION}/lib/generators/poetry/motion/templates/test/system", "#{MOTION}/test/dummy/public", "#{MOTION}/node_modules", "#{MOTION}/tmp",
+            "#{MOTION}/icons/empty", "gems/poetry-figma/app/assets/empty", "gems/poetry-figma/dist/javascript", "empty")
+      assert_empty Catalog.hollow
+      assert_equal clean, Catalog.poetry(fresh: true), "an empty folder where no host asks for one"
+
+      scripts = "#{MOTION}/dist/javascript"
+      make.(scripts)
+      assert_equal [ scripts ], Catalog.hollow, "a gem serves its built scripts once the folder stands, with nothing in it too"
+      built = Catalog.poetry(fresh: true)
+      assert_match(/\A#{clean}\+\h{8}\z/, built, "git knows nothing of the folder: it is work by its name")
+      assert_equal [ "#{scripts}/" ], Catalog.unsettled
+      write(poetry, "#{scripts}/.DS_Store" => "\0")
+      assert_equal built, Catalog.poetry(fresh: true), "a folder that holds a .DS_Store alone holds nothing"
+      FileUtils.rm_rf(File.join(poetry, scripts))
+      assert_equal [ "#{MOTION}/dist" ], Catalog.hollow, "the folder it stood in is the empty one then"
+      refute_equal built, Catalog.poetry(fresh: true)
+      FileUtils.rm_rf(File.join(poetry, MOTION, "dist"))
+
+      placed = %W[#{MOTION}/app/components/poetry/motion/dock #{MOTION}/config/locales #{MOTION}/lib/poetry/motion/extras lib/poetry/extras]
+      make.(*placed)
+      assert_equal placed.sort, Catalog.hollow, "and where a host loads from for the place alone"
+      %W[#{MOTION}/app/components #{MOTION}/config #{MOTION}/lib/poetry/motion lib/poetry].each { FileUtils.rm_rf(File.join(poetry, _1)) }
+      assert_equal clean, Catalog.poetry(fresh: true)
+    end
+  end
+
+  def test_work_that_git_status_passes_over_moves_the_name
+    checkout do |poetry, git, outside|
+      clean = Catalog.poetry
+      named = -> { Catalog.poetry(fresh: true) }
+      status = -> { Open3.capture2("git", "-C", poetry, "status", "--porcelain").first }
+      motion = "#{MOTION}/lib/poetry/motion.rb"
+      { "--skip-worktree" => "--no-skip-worktree", "--assume-unchanged" => "--no-assume-unchanged" }.each do |pass_over, look_again|
+        git.("update-index", pass_over, motion)
+        assert_equal clean, named.call, "a file git is told to pass over (#{pass_over}), as git holds it"
+        write(poetry, motion => "MOTION = 2\n")
+        assert_empty status.call, "git's status says nothing of it"
+        kept = named.call
+        assert_match(/\A#{clean}\+\h{8}\z/, kept, "changed all the same (#{pass_over}): Poetry is another")
+        assert_equal [ motion ], Catalog.unsettled
+        write(poetry, motion => "MOTION = 3\n")
+        refute_equal kept, named.call, "by what it holds"
+        File.delete(File.join(poetry, motion))
+        assert_match(/\A#{clean}\+\h{8}\z/, named.call, "and gone")
+        write(poetry, motion => "MOTION = 1\n")
+        git.("update-index", look_again, motion)
+        assert_equal clean, named.call
       end
+
+      # A new file by its content, and a new folder by every file in it.
+      write(poetry, "#{MOTION}/lib/poetry/motion/new.rb" => "NEW = 1\n")
+      new = named.call
+      write(poetry, "#{MOTION}/lib/poetry/motion/new.rb" => "NEW = 2\n")
+      changed = named.call
+      refute_equal new, changed, "a new file that changes again: status names it and says no more"
+      write(poetry, "#{MOTION}/lib/poetry/fresh/one.rb" => "ONE = 1\n")
+      one = named.call
+      refute_equal changed, one
+      write(poetry, "#{MOTION}/lib/poetry/fresh/two.rb" => "TWO = 1\n")
+      two = named.call
+      refute_equal one, two, "a second file in a new folder: status names the folder and says no more"
+      git.("config", "status.showUntrackedFiles", "no")
+      assert_empty status.call, "git's status set to show no new file"
+      assert_equal two, named.call, "the name is read the same"
+      git.("config", "--unset", "status.showUntrackedFiles")
+      [ "#{MOTION}/lib/poetry/motion", "#{MOTION}/lib/poetry/fresh" ].each { FileUtils.rm_rf(File.join(poetry, _1)) }
+      assert_equal clean, named.call
+
+      # A link by what stands behind it: git holds the path it names and nothing of what is there.
+      write(outside, "linked.rb" => "LINKED = 1\n", "dist/javascript/poetry/motion/index.js" => "export { outside }\n")
+      link = File.join(poetry, MOTION, "lib/poetry/linked.rb")
+      File.symlink(File.join(outside, "linked.rb"), link)
+      linked = named.call
+      assert_match(/\A#{clean}\+\h{8}\z/, linked)
+      write(outside, "linked.rb" => "LINKED = 2\n")
+      refute_equal linked, named.call, "the file a link leads to, outside the checkout, changes"
+      File.delete(File.join(outside, "linked.rb"))
+      assert_match(/\A#{clean}\+\h{8}\z/, named.call, "a link that leads nowhere")
+      File.delete(link)
+      link = File.join(poetry, MOTION, "dist")
+      File.symlink(File.join(outside, "dist"), link)
+      served = named.call
+      write(outside, "dist/javascript/poetry/motion/index.js" => "export { outside, again }\n")
+      refute_equal served, named.call, "a file in the folder a link leads to changes"
+      File.delete(link)
+      assert_equal clean, named.call
+
+      # A link git holds, to a file git holds: the commit says all of it. To one git ignores where no host reads: it does not.
+      File.symlink("motion.rb", File.join(poetry, MOTION, "lib/poetry/alias.rb"))
+      git.("add", "--all")
+      git.("commit", "--quiet", "--message", "A link")
+      inside = named.call
+      assert_match(/\A\h{12}\z/, inside, "a link to a file of the commit is the commit's")
+      write(poetry, "#{MOTION}/tmp/cache.rb" => "CACHE = 1\n")
+      File.symlink("../../tmp/cache.rb", File.join(poetry, MOTION, "lib/poetry/cache.rb"))
+      git.("add", "--all")
+      git.("commit", "--quiet", "--message", "A link to what git ignores")
+      cached = named.call
+      assert_match(/\A\h{12}\+\h{8}\z/, cached, "a link the commit holds to a file it does not: the file is read through it")
+      write(poetry, "#{MOTION}/tmp/cache.rb" => "CACHE = 2\n")
+      refute_equal cached, named.call
+    end
+  end
+
+  def test_a_listing_git_cannot_make_is_no_empty_listing
+    checkout do |poetry|
+      clean = Catalog.poetry
+      index = File.join(poetry, ".git/index")
+      held = File.binread(index)
+      File.write(index, "no index\n")
+      assert_nil Catalog.left, "git cannot list the files it ignores: that is not none"
+      assert_nil Catalog.work
+      first, second = Catalog.poetry(fresh: true), Catalog.poetry(fresh: true)
+      assert_match(/\A#{clean}\+unlisted-\h{8}\z/, first, "a checkout git cannot list is not its commit alone")
+      refute_equal first, second, "and no two readings of it agree: no proof is read as made on it"
+      assert_equal "git cannot list the work its checkout holds", Catalog.unsettled
+      File.binwrite(index, held)
+      assert_equal clean, Catalog.poetry(fresh: true)
     end
   end
 

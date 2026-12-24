@@ -105,16 +105,14 @@ module PoetryReach
   module_function
 
   # The gems the pilot host loads (Gemfile), and the umbrella gem itself.
-  def loaded
-    @loaded ||= File.read(File.join(Catalog::ROOT, "Gemfile")).scan(/\bpoetry-[a-z_]+\b/).uniq
-  end
+  def loaded = Catalog.loaded
 
   # A gem's files that no host loads.
-  QUIET = %r{\A(test|docs?|rakelib|bin|exe|spec|tmp)/|\A[^/]+\.(md|txt)\z|\A(Gemfile|Gemfile\.lock|Rakefile|\.[^/]+)\z|/\.keep\z}
+  QUIET = Catalog::QUIET
   # A gem's library files that load with the gem whatever a host renders.
   BOOT = %r{\Alib/poetry(?:-[a-z_]+)?(?:/[a-z_]+)?\.rb\z|\Alib/.+/(engine|railtie)\.rb\z}
   # The generators: they write a host and draw no page.
-  INSTALLING = %r{\Alib/generators/}
+  INSTALLING = Catalog::INSTALLING
   # The text poetry-core writes for agents and readers, by gem: no page
   # draws with it.
   TEXT = { "poetry-core" => %r{\Alib/poetry/core/(llms|skill)_text\.rb\z} }.freeze
@@ -148,7 +146,7 @@ module PoetryReach
   OWN = /\Apoetry(?:_\w+)?\z/
   # Where a host loads a gem's files from for their place alone: what is
   # under app and lib, and the config Rails reads from an engine.
-  PLACED = %r{\A(?:app|lib)/|\Aconfig/(?:locales|initializers|environments|routes)(?:/|\.rb\z)}
+  PLACED = Catalog::PLACED
   # A helper's name made as the code runs (poetry_#{name}), and a call of
   # a method by a name the code holds: a file with both may call any
   # helper.
@@ -254,7 +252,10 @@ module PoetryReach
   def git(*arguments) = Open3.capture2("git", "-C", Catalog::POETRY_ROOT, *arguments, err: File::NULL)
 
   # Forgets what was read, for a run that changes the checkouts as it goes.
-  def forget = instance_variables.each { remove_instance_variable(_1) }
+  def forget
+    instance_variables.each { remove_instance_variable(_1) }
+    Catalog.forget_gems
+  end
 
   # For each Poetry an item of the record was proven on that is not the
   # one the pilot host runs now: the items of +record+ it reaches, and
@@ -406,11 +407,11 @@ module PoetryReach
   # took, which may be one no host has.
   def change_since(stamp)
     (@changes ||= {})[stamp] ||= begin
-      base, files, new = files_since(stamp)
+      base, files, new, beyond = files_since(stamp)
       # Work that was never committed, and is not the work the checkout holds now, is a tree nobody can read again.
       lost = "#{stamp} names work in Poetry's checkout that was never committed and is not there now" if stamp.include?("+") && stamp != Catalog.poetry
       if base && !lost
-        classify(files, base, new: new)
+        classify(files, base, new: new).then { |change| change.merge(shared: change[:shared] | beyond) }
       else
         { components: Set.new, scripts: Set.new, names: [], shared: [ lost || "#{stamp} is not a commit of the checkout" ], told: [], checked: [],
           quiet: [], installing: [], unshipped: [], unloaded: [], direct: [] }
@@ -419,22 +420,33 @@ module PoetryReach
   end
 
   # The files that changed in Poetry's checkout since the commit +stamp+
-  # names, work not committed included, and with it the files git
-  # ignores that a host is served all the same (Catalog.left): [the
-  # commit, the files, those of them not committed yet, how each changed
-  # (A for one that came, D for one that went, M for one that changed)].
+  # names, with the work the checkout holds that no commit has
+  # (Catalog.work): [the commit, the files, those of them not committed
+  # yet, what else reaches every item, how each file changed (A for one
+  # that came, D for one that went, M for one that changed)]. Of the
+  # work, a new file and one git ignores that a host reads all the same
+  # are files that came; so is an empty folder where a host asks for
+  # one, under its name with a slash after it, which is read by where
+  # it stands; a file git was told to pass over is one that changed.
+  # What else reaches every item is a link that leads out of what git
+  # holds, which no rule here reads, and work git cannot list at all.
   # nil when the stamp names no commit of the checkout.
   def files_since(stamp)
     (@files_since ||= {}).fetch(stamp) do
       base = stamp.split("+").first
       @files_since[stamp] = if !stamp.start_with?("gems-") && git("cat-file", "-e", "#{base}^{commit}").last.success?
-        new = git("ls-files", "--others", "--exclude-standard").first.lines.map(&:strip) | Catalog.left
+        held = Catalog.work
+        work = held.to_a.group_by { _2 }.transform_values { |found| found.map(&:first) }
+        new = work.fetch("new", []) | work.fetch("empty", [])
         how = git("diff", "--name-status", "--no-renames", base).first.lines.to_h do |line|
           kind, file = line.chomp.split("\t", 2)
           [ file, %w[A D].include?(kind) ? kind : "M" ]
         end
         new.each { how[_1] = "A" }
-        [ base, how.keys, new, how ]
+        work.fetch("kept", []).each { how[_1] ||= "M" }
+        beyond = work.fetch("link", []).map { "#{_1} is a link that leads out of what git holds" }
+        beyond << "git cannot list the work Poetry's checkout holds" unless held
+        [ base, how.keys, new, beyond, how ]
       end
     end
   end
@@ -587,39 +599,13 @@ module PoetryReach
     [ name, *found ] if found.any?
   end
 
-  # What a gem ships, as its gemspec lists it: the files a host that
-  # installs the gem has. nil when the gemspec cannot be read.
-  def shipped(gem)
-    (@shipped ||= {}).fetch(gem) do
-      spec = Gem::Specification.load(File.join(Catalog::POETRY_ROOT, "gems", gem, "#{gem}.gemspec"))
-      @shipped[gem] = spec&.files&.to_set
-    end
-  end
+  # What a gem ships, as its gemspec lists it, and the folder a file
+  # stands in that its gem ships nothing of, where no host can count on
+  # the file (Catalog.unshipped, which says the same of a file git does
+  # not hold).
+  def shipped(gem) = Catalog.shipped(gem)
 
-  # The folder a file stands in that its gem ships nothing of, where no
-  # host can count on the file: the outermost such folder (eval, for
-  # eval/arms/list/poetry.html.erb), from the nearest that is still there
-  # for a file that is gone. nil when the gem ships from the folder, or
-  # the folder is one a host loads from for its place alone (PLACED). The
-  # pilot host reads Poetry from its checkout and has such a file, so one
-  # in a folder the gem ships from, or one a host loads unasked, is read
-  # as any other file is, and what names the folder (a path a file is
-  # read by) is reached. A file at the gem's root is read as any other
-  # too: the gemspec is one, and says what the gem loads and what it
-  # needs.
-  def unshipped(gem, rest)
-    listed = shipped(gem)
-    return if listed.nil? || listed.empty? || rest.match?(PLACED)
-
-    root = File.join(Catalog::POETRY_ROOT, "gems", gem)
-    ships = ->(folder) { listed.any? { _1.start_with?("#{folder}/") } }
-    folder = File.dirname(rest)
-    folder = File.dirname(folder) until folder == "." || File.directory?(File.join(root, folder))
-    return if folder == "." || ships.(folder)
-
-    folder = File.dirname(folder) until File.dirname(folder) == "." || ships.(File.dirname(folder))
-    folder
-  end
+  def unshipped(gem, rest) = Catalog.unshipped(gem, rest)
 
   # Whether no page loads a file a gem serves as an asset, by the path a
   # page would ask for it by: every item (+names+) has a saved page

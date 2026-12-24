@@ -617,17 +617,33 @@ module DrawnReach
     answer
   end
 
-  # A digest of the work in Poetry's checkout that is in no commit and
-  # that the name of the Poetry the host runs does not tell apart: the
-  # new files git does not ignore, and the ones it ignores that a host
-  # reads all the same (Catalog.left), as they are now. +tree+ is a copy
-  # of the checkout to read instead.
+  # A digest of the work Poetry's checkout holds that is in no commit
+  # (Catalog.work), as it is now. +tree+ is a copy of the checkout to
+  # read instead. Where git cannot list the work, a digest no other
+  # reading gives: a listing that failed is no work to agree with.
   def work(tree = nil)
-    out, status = Catalog.poetry_git(tree).("ls-files", "--others", "--exclude-standard", "-z")
-    return "" unless status.success?
+    held = Catalog.work(tree) or return "unlisted-#{SecureRandom.hex(8)}"
+    Catalog.digest(held.map { _1.join(" ") }.join("\n"))[0, 16]
+  end
 
-    root = tree || Catalog::POETRY_ROOT
-    Catalog.digest((out.split("\0") + Catalog.left(tree)).uniq.sort.map { "#{_1} #{Catalog.file_digest(File.join(root, _1))}" }.join("\n"))[0, 16]
+  # Whether the copy of Poetry at +poetry+ holds the commit +stamp+ and
+  # nothing else, as git reads it there: through an index made of the
+  # commit for the copy alone, every file against the commit, with
+  # whatever else a host would read of the copy.
+  def committed?(stamp, poetry)
+    Catalog.poetry_git(poetry).("read-tree", stamp).last.success? && Catalog.work(poetry, since: stamp) == []
+  end
+
+  # The links among +files+ of the copy at +poetry+ that lead out of
+  # it, or nowhere: what stands there is not the copy's, and may be
+  # another thing by the time a page is drawn.
+  def led_out(poetry, files)
+    home = "#{File.realpath(poetry)}/"
+    files.select { File.symlink?(File.join(poetry, _1)) }.reject do |link|
+      File.realpath(File.join(poetry, link)).start_with?(home)
+    rescue SystemCallError
+      false
+    end
   end
 
   # Whether a browser is handed the same thing for +name+ on both sides:
@@ -946,16 +962,25 @@ module DrawnReach
 
   # Writes the commit +stamp+ names out of Poetry's checkout to
   # +root+/poetry, beside the copy of the repository as its Gemfile
-  # looks for it, unless it stands there already. nil, or why it cannot.
+  # looks for it, unless it stands there already: a copy kept from an
+  # earlier run says which commit it is of, and is used again only when
+  # git reads it as that commit and nothing else (committed?), for a
+  # file changed there by hand would be drawn as the commit's. nil, or
+  # why it cannot: a commit that cannot be written out, or one git does
+  # not read back as itself, as when it holds a link that leads out of
+  # it.
   def written_out(stamp, root)
     poetry, commit = File.join(root, "poetry"), File.join(root, "poetry.commit")
-    return if File.directory?(poetry) && !File.symlink?(poetry) && File.file?(commit) && File.read(commit) == stamp
+    kept = File.directory?(poetry) && !File.symlink?(poetry) && File.file?(commit) && File.read(commit) == stamp
+    return if kept && committed?(stamp, poetry)
 
     File.symlink?(poetry) ? File.delete(poetry) : FileUtils.rm_rf(poetry)
+    FileUtils.rm_f(commit)
     FileUtils.mkdir_p(poetry)
     written = Open3.pipeline([ "git", "-C", Catalog::POETRY_ROOT, "archive", "--format=tar", stamp, err: File::NULL ],
                              [ "tar", "-x", "-C", poetry, err: File::NULL ])
     return "Poetry's checkout does not hold #{stamp}" unless written.all?(&:success?)
+    return "Poetry as #{stamp} is written out is not what git reads as that commit" unless committed?(stamp, poetry)
 
     File.write(commit, stamp)
     nil
@@ -963,13 +988,17 @@ module DrawnReach
 
   # Copies Poetry's checkout as it is to +root+/poetry, for the Poetry
   # the host runs now: the files git holds as they are on disk, the new
-  # ones it does not ignore, and the ones it ignores that a host reads
-  # (Catalog.left). The checkout itself is never drawn from: it may turn
-  # into something else, and back, while the pages are drawn. So that
-  # the copy is known to be of one state, and of which, it is read
+  # ones it does not ignore, the ones it ignores that a host reads
+  # (Catalog.left), and the empty folders a host asks for
+  # (Catalog.hollow). The checkout itself is never drawn from: it may
+  # turn into something else, and back, while the pages are drawn. So
+  # that the copy is known to be of one state, and of which, it is read
   # itself for the name it gives Poetry and for the work it holds: nil
   # when those are +stamp+ and +held+, as the checkout was read when the
-  # run began; else why the pages cannot be drawn there.
+  # run began; else why the pages cannot be drawn there. A link is
+  # copied as a link, so one that leads out of the checkout would have
+  # the pages drawn from what stands there at that moment: the pages
+  # are not drawn then.
   def beside(stamp, held, root)
     poetry = File.join(root, "poetry")
     File.symlink?(poetry) ? File.delete(poetry) : FileUtils.rm_rf(poetry)
@@ -980,19 +1009,22 @@ module DrawnReach
     index = git.("rev-parse", "--git-path", "index").first.strip
     return "Poetry at #{Catalog::POETRY_ROOT} is no checkout git can list" unless status.success? && !index.empty?
 
+    ignored = Catalog.left or return "git cannot list the files Poetry's checkout holds"
     in_checkout = ->(file) { File.join(Catalog::POETRY_ROOT, file) }
-    files = (listed.split("\0") | Catalog.left).select { File.file?(in_checkout.(_1)) || File.symlink?(in_checkout.(_1)) }.sort
+    files = (listed.split("\0") | ignored).select { File.file?(in_checkout.(_1)) || File.symlink?(in_checkout.(_1)) }.sort
     File.write("#{poetry}.files", files.join("\0"))
     FileUtils.cp(File.expand_path(index, Catalog::POETRY_ROOT), "#{poetry}.index")
     copied = Open3.pipeline([ { "COPYFILE_DISABLE" => "1" }, "tar", "-c", "-f", "-", "--null", "-T", "#{poetry}.files", chdir: Catalog::POETRY_ROOT, err: File::NULL ],
                             [ "tar", "-x", "-f", "-", "-C", poetry, err: File::NULL ])
     return "Poetry's checkout changed while it was copied" unless copied.all?(&:success?)
 
+    Catalog.hollow.each { FileUtils.mkdir_p(File.join(poetry, _1)) }
     named = Catalog.poetry_of(poetry)
     return "Poetry's checkout is not the #{stamp} the run began on: as it was copied it is #{named || "no checkout"}" unless named == stamp
     return "Poetry's checkout holds other work than when the run began" unless work(poetry) == held
 
-    nil
+    out = led_out(poetry, files).first
+    out && "Poetry's checkout holds a link that leads out of it (#{out}), and the pages would be drawn from what stands there, which is no copy"
   rescue SystemCallError => error
     "Poetry's checkout changed while it was copied (#{error.class})"
   end

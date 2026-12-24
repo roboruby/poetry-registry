@@ -12,6 +12,20 @@ module MadeHost
   PLACES = %i[ROOT ITEMS OUT POETRY_ROOT].freeze
   GEMFILE = %w[poetry-core poetry-ui poetry-motion poetry-charts].map { %(gem "#{_1}"\n) }.join
 
+  # A gemspec as Poetry's gems write theirs: the gem ships what git
+  # holds of its folder, and what a build left in dist.
+  def gemspec(gem)
+    <<~RUBY
+      Gem::Specification.new do |spec|
+        spec.name = "#{gem}"
+        spec.version = "0"
+        spec.summary = "A gem made for a test."
+        spec.authors = [ "A test" ]
+        spec.files = Dir.chdir(__dir__) { IO.popen(%w[git ls-files -z], err: File::NULL, &:read).split("\\x0") } + Dir.glob("dist/**/*", base: __dir__)
+      end
+    RUBY
+  end
+
   # Writes +files+ (path to text) under +dir+.
   def write(dir, files)
     files.each do |path, text|
