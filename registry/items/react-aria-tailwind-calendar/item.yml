@@ -1,7 +1,7 @@
 name: react-aria-tailwind-calendar
 type: registry:style
 title: React Aria Tailwind calendar
-description: A restyle of Poetry's calendar after React Aria's Tailwind calendar, with round day cells, a semibold heading, small muted weekday labels, the tailwind button look on the month arrows and, in range mode, React Aria's tinted range band.
+description: A restyle of Poetry's calendar after React Aria's Tailwind calendar, with round day cells, a semibold heading, small muted weekday labels, the tailwind button look on the month arrows, several months in a row, the red invalid look beside its error text and, in range mode, React Aria's tinted range band.
 restyles: calendar
 registryDependencies:
   - react-aria-tailwind-button
@@ -17,9 +17,24 @@ docs: >-
   the neighbouring months' days disabled (left selectable, they are pale).
   min: and max: give the disabled days, pale and never drawn selected; when
   no day lies beyond them the month arrow says so (aria-disabled) and takes
-  react-aria-tailwind-button's disabled quiet grey. One month is shown: React
-  Aria's visibleDuration, its RTL arrows and its invalid state have no
-  Poetry option.
+  react-aria-tailwind-button's disabled quiet grey. For React Aria's
+  visibleDuration pass number_of_months: 2 (or more) with paged_navigation:
+  true, its default of turning by the months shown: the months sit in a row
+  12px apart, each title centred beside its one arrow, and with
+  outside_days: :disabled a day two months show is drawn chosen in its own
+  month only. Three differences stay there: below Poetry's md breakpoint the
+  months stack, each title over its grid, where the original squeezes them
+  in one row; month: is the first month shown, where the original puts the
+  focused month in the middle of three; and every header is as tall as an
+  arrow, where the original's arrowless middle header is 8px shorter. For
+  its invalid state wrap the calendar in poetry_field(id:, error:, group:
+  true), or use form.calendar on a model with an error: the error text sits
+  beside the months (under them where there is no room), and the selected
+  day, or the range's band and caps, take the theme's destructive red. The
+  days are not announced invalid: Poetry's Calendar has no invalid option, so
+  nothing ties the error to a day. unavailable: days keep Poetry's strike;
+  the original draws them like any other day and only refuses them. Right to
+  left the arrows' chevrons are mirrored, as the original's are.
 css: |
   /* Adapted from React Aria's tailwind-calendar (Apache-2.0),
      https://github.com/adobe/react-spectrum. A restyle of poetry_calendar through
@@ -30,7 +45,8 @@ css: |
      weekdays -> muted-foreground, neutral-300 disabled -> muted-foreground at
      30%, blue-600 selection -> primary, blue-100 band -> ring mixed into
      background, blue-200/300 hover and press on the band -> a stronger ring
-     mix, blue focus ring -> ring. */
+     mix, blue focus ring -> ring, red-600 invalid -> destructive, red-100
+     invalid band -> destructive mixed into background. */
   .react-aria-tailwind-calendar [data-slot="calendar"] {
     display: flex;
     flex-direction: column;
@@ -41,9 +57,45 @@ css: |
     color: var(--foreground);
     font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   }
+  /* Several months (number_of_months:): the original's row of months, each
+     the single calendar's 252px and 12px from the next. The root takes what
+     its months need and no more than it is given, and a month may squeeze
+     (its grid is a size container, so the cells follow). Stacking below the
+     md breakpoint is Poetry's and stays; the original squeezes one row. */
+  .react-aria-tailwind-calendar [data-slot="calendar"]:has(> [data-slot="calendar-months"]) {
+    width: fit-content;
+  }
+  .react-aria-tailwind-calendar [data-slot="calendar-months"] {
+    column-gap: 0.75rem;
+  }
+  .react-aria-tailwind-calendar [data-slot="calendar-month"] {
+    width: calc(9 * 0.25rem * 7);
+    max-width: 100%;
+    min-width: 0;
+  }
+  /* The header. Every one is as tall as an arrow, so three months' grids
+     start level (the original's arrowless middle header is 8px shorter and
+     lifts its grid). The room Poetry keeps in a header that lacks an arrow
+     is given up on purpose from the md breakpoint, where the months sit in
+     the original's row: its heading is flex-1 beside its one arrow, so each
+     title is centred in what the arrow leaves and the two lean toward the
+     seam. Below it, where Poetry stacks the months and the original has no
+     say, the room stays and each title sits over its grid. */
   .react-aria-tailwind-calendar [data-slot="calendar-nav"] {
+    min-height: 2rem;
     margin: 0 0 1rem;
-    padding: 0;
+    padding-block: 0;
+  }
+  @media (min-width: 48rem) {
+    .react-aria-tailwind-calendar [data-slot="calendar-nav"] {
+      gap: 0;
+      padding-inline: 0;
+    }
+  }
+  /* Right to left the original swaps the two chevrons. Poetry's row already
+     puts the previous arrow at the right, so each icon is mirrored. */
+  .react-aria-tailwind-calendar [data-slot="calendar-nav"] > [data-slot="button"] svg:where(:dir(rtl), [dir="rtl"] *) {
+    scale: -1 1;
   }
   .react-aria-tailwind-calendar [data-slot="calendar-caption"] {
     flex: 1;
@@ -169,6 +221,72 @@ css: |
   .react-aria-tailwind-calendar [data-slot="calendar-week"] > :last-child button[data-slot="calendar-day"][data-range-middle] {
     border-start-end-radius: 9999px;
     border-end-end-radius: 9999px;
+  }
+
+  /* A chosen day the neighbouring month's grid also shows (with several
+     months a date at the seam is two buttons). Under outside_days: :disabled,
+     the original's calendar, the copy is a disabled day: the last rule draws
+     it pale and unchosen, and a band stops square at its month's edge
+     mid-week, as the original's does. Left selectable (Poetry's default) the
+     copy is the same live day and looks as it does in its own month: the
+     fill or the cap with its text, and in the band the band's text, never
+     an outside day's pale. */
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-outside]:is([data-selected], [data-range-start], [data-range-end]):not(:disabled) {
+    color: var(--primary-foreground);
+  }
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-outside][data-range-middle]:not(:disabled) {
+    color: var(--foreground);
+  }
+
+  /* Invalid, through Poetry's Field: poetry_field(error:, group: true) around
+     the calendar, or form.calendar with a model's error, says
+     data-invalid="true" on the field (the Calendar has no invalid option of
+     its own). The original's invalid:bg-red-600 on the selected day and, in
+     range mode, its red-100 band, red-200 and red-300 under the pointer and
+     pressed, and red-600 caps: a destructive mix at 15, 27 and 45%, close
+     to those three reds in the default theme. The text on the red is the
+     background token (the themes have no destructive foreground). A
+     disabled day is left to the last rule: the original draws no invalid
+     day that is disabled. */
+  .react-aria-tailwind-calendar [data-slot="field"][data-invalid="true"] button[data-slot="calendar-day"][data-selected]:not(:disabled) {
+    background: var(--destructive);
+    color: var(--background);
+  }
+  .react-aria-tailwind-calendar [data-slot="field"][data-invalid="true"] button[data-slot="calendar-day"][data-range-middle]:not(:disabled) {
+    background: color-mix(in oklab, var(--destructive) 15%, var(--background));
+  }
+  .react-aria-tailwind-calendar [data-slot="field"][data-invalid="true"] button[data-slot="calendar-day"][data-range-middle]:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--destructive) 27%, var(--background));
+  }
+  .react-aria-tailwind-calendar [data-slot="field"][data-invalid="true"] button[data-slot="calendar-day"][data-range-middle]:active:not(:disabled) {
+    background: color-mix(in oklab, var(--destructive) 45%, var(--background));
+  }
+  .react-aria-tailwind-calendar [data-slot="field"][data-invalid="true"] button[data-slot="calendar-day"]:is([data-range-start], [data-range-end]):not(:disabled) {
+    background:
+      radial-gradient(circle closest-side, var(--destructive) calc(100% - 1px), transparent 100%),
+      color-mix(in oklab, var(--destructive) 15%, var(--background));
+    color: var(--background);
+  }
+  /* The error text (the original's errorMessage, text-sm text-red-600). It
+     is a flex item of the original's row of months, so it sits beside them,
+     level with their top: the field that holds the calendar is laid out as
+     that row, and the text goes under the months where there is no room
+     beside them. A label or a hint keeps a line of its own. */
+  .react-aria-tailwind-calendar [data-slot="field"]:has(> [data-slot="calendar"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .react-aria-tailwind-calendar [data-slot="field"]:has(> [data-slot="calendar"]) > :is([data-slot="field-label"], [data-slot="field-description"]) {
+    flex-basis: 100%;
+  }
+  .react-aria-tailwind-calendar [data-slot="field"]:has(> [data-slot="calendar"]) > [data-slot="field-error"] {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 400;
+    color: var(--destructive);
   }
 
   /* Disabled last, as the original's isDisabled variant is (a day out of

@@ -2,17 +2,25 @@
 /* Adapted from React Aria's CSS NavigationTree (Apache-2.0, Adobe),
    https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
    its data-slot seam, scoped to .react-aria-css-navigationtree. */
+/* The tree is the panel, as the original's is. */
 .react-aria-css-navigationtree [data-slot="tree"] {
-  @apply gap-0 outline-none;
+  @apply box-border max-h-[300px] w-[250px] max-w-full gap-0 overflow-auto rounded-xl border-[0.5px] border-border bg-popover p-1 outline-none;
   forced-color-adjust: none;
+}
+/* A section is a group of the tree: its rows touch as the tree's do, and
+   every section but the first stands 16px below what is before it. Poetry
+   stands a group 12px from what is before it and from a row written
+   directly after it; the original puts nothing under a section. */
+.react-aria-css-navigationtree [data-slot="tree-group"] {
+  @apply mb-0 gap-0;
+}
+.react-aria-css-navigationtree [data-slot="tree-group"]:not(:first-child) {
+  @apply mt-4;
 }
 /* The original sets only the header's size, so it keeps the page's 1.5
    line (18px at 12px). */
-.react-aria-css-navigationtree :is(h2, h3, h4, h5, h6):has(+ [data-slot="tree"]) {
-  @apply m-0 px-2 py-1 text-xs leading-normal font-semibold text-foreground;
-}
-.react-aria-css-navigationtree [data-slot="tree"] + :is(h2, h3, h4, h5, h6, [data-slot="tree"]) {
-  @apply mt-4;
+.react-aria-css-navigationtree [data-slot="tree-group-heading"] {
+  @apply px-2 py-1 text-xs leading-normal font-semibold text-foreground;
 }
 .react-aria-css-navigationtree [data-slot="tree-item"] {
   @apply relative flex min-h-8 items-center gap-0 rounded-lg py-0 pr-0 text-sm text-foreground outline-none;
@@ -64,10 +72,11 @@
 .react-aria-css-navigationtree [data-slot="tree-item"][data-current-ancestor]:not([data-expanded]) [data-slot="tree-item-label"]::before {
   @apply block size-1;
 }
-/* The chevron moves to the row's end; a leaf keeps its space. */
+/* The chevron's 24px box, written after the label by toggle_position:
+   :end; a leaf's spacer keeps its space. */
 .react-aria-css-navigationtree [data-slot="tree-item-toggle"],
 .react-aria-css-navigationtree [data-slot="tree-item"] [role="gridcell"] > span[aria-hidden="true"] {
-  @apply order-1 flex size-6 shrink-0 items-center justify-center rounded-lg text-inherit;
+  @apply flex size-6 shrink-0 items-center justify-center rounded-lg text-inherit;
   rotate: none;
 }
 .react-aria-css-navigationtree [data-slot="tree-item-toggle"] svg {

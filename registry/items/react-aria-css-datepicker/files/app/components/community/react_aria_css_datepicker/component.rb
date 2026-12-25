@@ -13,6 +13,9 @@ module Community
     # :second adds the original's time segments: the field is then Poetry's
     # DateTimeField (ISO yyyy-mm-ddThh:mm, :ss with seconds) and the
     # calendar still picks the day, keeping the time the field holds.
+    # unavailable: names the days the calendar refuses (the original's
+    # isDateUnavailable): they keep focus and the arrow keys, are struck
+    # through and cannot be picked.
     #
     # Composes Poetry's Field, DateField (or DateTimeField), Popover,
     # Button and Calendar, dressed by the merged react-aria-css-form,
@@ -30,7 +33,9 @@ module Community
       AGENT_RULES = [
         "name: is required; the date posts as ISO yyyy-mm-dd through the date field's native input.",
         "granularity: :minute (or :second) adds time segments; the value then posts as yyyy-mm-ddThh:mm(:ss).",
-        "error_message: shows the error line and marks the field invalid; invalid: marks it without a line."
+        "error_message: shows the error line and marks the field invalid; invalid: marks it without a line.",
+        "unavailable: lists the days the calendar refuses (days, Ranges of days, weekday names); a typed date is " \
+        "not checked against it, so the model validates."
       ].freeze
 
       # The original's granularity, down to the smallest unit the field
@@ -60,6 +65,10 @@ module Community
       option :invalid, :boolean, default: false, doc: "Marks the field invalid without an error line."
       option :min, ActiveModel::Type::Value.new, doc: "The earliest selectable date (Date or ISO string)."
       option :max, ActiveModel::Type::Value.new, doc: "The latest selectable date (Date or ISO string)."
+      option :unavailable, ActiveModel::Type::Value.new,
+             doc: "The days the calendar refuses, as Poetry's Calendar takes them: a list of days (a Date or ISO " \
+                  "string), Ranges of days and weekday names (:saturday). They keep focus and the arrow keys, " \
+                  "are struck through and cannot be picked; a typed date is not checked against the list."
       option :month, ActiveModel::Type::Value.new, doc: "The month the calendar opens on when no value is set."
       option :required, :boolean, default: false, doc: "Marks the date required."
       option :disabled, :boolean, default: false, doc: "Disables the field and its button."
@@ -136,9 +145,10 @@ module Community
 
       # The original's calendar: the month title a level-two heading, only
       # the weeks the month needs, one-letter weekdays, and the neighbouring
-      # months' days disabled.
+      # months' days disabled. The unavailable days go to it as given.
       def calendar_options
         { selected: parsed(value), month: parsed(value) || parsed(month), min: parsed(min), max: parsed(max),
+          unavailable: unavailable.presence,
           heading_level: :h2, fixed_weeks: false, weekday_format: :narrow, outside_days: :disabled }.compact
       end
 

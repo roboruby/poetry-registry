@@ -10,7 +10,10 @@ module Community
     # granularity: :minute or :second adds the original's time segments to
     # both ends: each field is then Poetry's DateTimeField (ISO
     # yyyy-mm-ddThh:mm, :ss with seconds) and the calendar still picks the
-    # days, keeping the times the fields hold.
+    # days, keeping the times the fields hold. unavailable: names the days
+    # the calendar refuses (the original's isDateUnavailable), and
+    # contiguous: false lets a range run across them (its
+    # allowsNonContiguousRanges).
     # The label, description and error are Poetry's field in React Aria's
     # form look (react-aria-css-form), the fields are Poetry's date fields in
     # react-aria-css-datefield's segments, and the popover and calendar wear
@@ -35,7 +38,10 @@ module Community
         "value: preselects the range - Date..Date, [start, end] or { start:, end: }.",
         "Always pass label: (the visible field label); it names the group of two fields.",
         "Listen for community--react-aria-css-daterangepicker:change (detail.start, detail.end).",
-        "granularity: :minute (or :second) adds time segments at both ends; each posts as yyyy-mm-ddThh:mm(:ss)."
+        "granularity: :minute (or :second) adds time segments at both ends; each posts as yyyy-mm-ddThh:mm(:ss).",
+        "unavailable: lists the days the calendar refuses (days, Ranges of days, weekday names); a pick that would " \
+        "run across one starts a new range there unless contiguous: false. Typed dates are not checked: the model " \
+        "validates."
       ].freeze
 
       # The original's granularity, down to the smallest unit each end
@@ -62,6 +68,14 @@ module Community
                                          "time segments (Poetry's DateTimeField); the calendar still picks the days."
       option :min, ActiveModel::Type::Value.new, doc: "The earliest allowed date (Date or ISO string)."
       option :max, ActiveModel::Type::Value.new, doc: "The latest allowed date (Date or ISO string)."
+      option :unavailable, ActiveModel::Type::Value.new,
+             doc: "The days the calendar refuses, as Poetry's Calendar takes them: a list of days (a Date or ISO " \
+                  "string), Ranges of days and weekday names (:saturday). They keep focus and the arrow keys, " \
+                  "are struck through and cannot be picked; typed dates are not checked against the list."
+      option :contiguous, :boolean, default: true,
+                                    doc: "Whether a range must be free of unavailable days: a pick that would run " \
+                                         "across one starts a new range at the picked day. false lets a range run " \
+                                         "across them (the original's allowsNonContiguousRanges)."
       option :description, :string, doc: "Help text under the field (hidden while an error shows)."
       option :error_message, :string, doc: "An error under the field; marks both dates invalid."
       option :disabled, :boolean, default: false, doc: "Disables both fields and the button."
@@ -154,27 +168,43 @@ module Community
           key: "#{base_id}-popover" }
       end
 
+      # Popover hands a composed trigger its wiring. This keeps the wiring
+      # and draws nothing in the trigger's own place, after the anchor, so
+      # the button can be drawn inside the group, in the field's row, as
+      # the original's FieldButton is. The empty string matters: a block
+      # that answers nil gets Popover's default button.
+      def hold_trigger(wiring)
+        @trigger_wiring = wiring
+        "".html_safe
+      end
+
       # The FieldButton: a small secondary button whose tinted face (the
       # primary mixed into the background) is the item's css. The original
-      # names it by itself and the field's label: "Calendar Trip dates".
+      # names it by itself and the field's label: "Calendar Trip dates". It
+      # carries the wiring hold_trigger kept, so the template sets the
+      # trigger before the anchor that renders it.
       def trigger_options
         { variant: :secondary, size: :"icon-xs", disabled:, class: css(:button),
-          label: [ t("community.react_aria_css_daterangepicker.open", default: "Calendar"), label.presence ].compact.join(" ") }
+          label: [ t("community.react_aria_css_daterangepicker.open", default: "Calendar"), label.presence ].compact.join(" "),
+          **@trigger_wiring }
       end
 
       # The original's range calendar: the month title a level-two heading,
       # only the weeks the month needs, one-letter weekdays, and the
       # neighbouring months' days disabled. Its range description's id
-      # derives from the key, so it follows this picker's own.
+      # derives from the key, so it follows this picker's own. The
+      # unavailable days and whether a range may run across them go to it as
+      # given.
       def calendar_options
         { mode: :range, selected: [ start_date, end_date ].compact.presence, month: start_date,
-          min: to_date(min), max: to_date(max), key: "#{base_id}-calendar",
+          min: to_date(min), max: to_date(max), unavailable: unavailable.presence, contiguous:,
+          key: "#{base_id}-calendar",
           heading_level: :h2, fixed_weeks: false, weekday_format: :narrow, outside_days: :disabled }.compact
       end
 
       private :base_id, :group_id, :range, :start_date, :end_date, :invalid?, :date_field, :time?,
               :date_field_options, :edge_value, :bound, :wall_time, :raw_range,
-              :group_attributes, :popover_options, :trigger_options, :calendar_options
+              :group_attributes, :popover_options, :hold_trigger, :trigger_options, :calendar_options
     end
   end
 end

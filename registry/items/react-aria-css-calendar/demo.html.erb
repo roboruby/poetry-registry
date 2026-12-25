@@ -1,12 +1,35 @@
 <div class="react-aria-css-button react-aria-css-calendar flex w-full min-w-0 flex-wrap items-start gap-8">
-  <div class="flex flex-col gap-2">
+  <div id="react-aria-css-calendar-demo-single" class="flex flex-col gap-2">
     <p class="text-sm font-medium">Single</p>
     <%= poetry_calendar(month: Date.new(2026, 11, 1), selected: Date.new(2026, 11, 12), today: Date.new(2026, 11, 8),
           heading_level: :h2, fixed_weeks: false, weekday_format: :narrow, outside_days: :disabled) %>
   </div>
-  <div class="flex flex-col gap-2">
+  <div id="react-aria-css-calendar-demo-range" class="flex flex-col gap-2">
     <p class="text-sm font-medium">Range</p>
     <%= poetry_calendar(mode: :range, month: Date.new(2026, 11, 1), selected: Date.new(2026, 11, 10)..Date.new(2026, 11, 17), today: Date.new(2026, 11, 8),
           heading_level: :h2, fixed_weeks: false, weekday_format: :narrow, outside_days: :disabled) %>
+  </div>
+  <div id="react-aria-css-calendar-demo-months" class="flex min-w-0 flex-col gap-2">
+    <p class="text-sm font-medium">Two months</p>
+    <%# December 1 is chosen: November's grid shows it too, closing its last
+        week, as a disabled day of the next month and never as the choice. %>
+    <%= poetry_calendar(number_of_months: 2, paged_navigation: true, month: Date.new(2026, 11, 1), selected: Date.new(2026, 12, 1), today: Date.new(2026, 11, 8),
+          heading_level: :h2, fixed_weeks: false, weekday_format: :narrow, outside_days: :disabled) %>
+  </div>
+  <div id="react-aria-css-calendar-demo-unavailable" class="flex flex-col gap-2">
+    <p class="text-sm font-medium">Unavailable days</p>
+    <%# The original's appointment calendar: nothing before today, no weekends,
+        and three runs of days already taken. %>
+    <%= poetry_calendar(month: Date.new(2026, 11, 1), today: Date.new(2026, 11, 8), min: Date.new(2026, 11, 8),
+          unavailable: [ :saturday, :sunday, Date.new(2026, 11, 8)..Date.new(2026, 11, 13),
+                         Date.new(2026, 11, 22)..Date.new(2026, 11, 24), Date.new(2026, 12, 1)..Date.new(2026, 12, 2) ],
+          heading_level: :h2, fixed_weeks: false, weekday_format: :narrow, outside_days: :disabled) %>
+  </div>
+  <div id="react-aria-css-calendar-demo-invalid" class="flex flex-col gap-2">
+    <p class="text-sm font-medium">Invalid</p>
+    <%= poetry_field(id: "react-aria-css-calendar-invalid", error: "We are closed on weekends", group: true) do %>
+      <%= poetry_calendar(month: Date.new(2026, 11, 1), selected: Date.new(2026, 11, 14), today: Date.new(2026, 11, 8),
+            heading_level: :h2, fixed_weeks: false, weekday_format: :narrow, outside_days: :disabled) %>
+    <% end %>
   </div>
 </div>

@@ -16,9 +16,23 @@ docs: >-
   step. The date posts as ISO yyyy-mm-dd through the date field's native
   input, with or without JS. description: adds help text, error_message: the
   error line (and the invalid colours), min:/max: bound the calendar and the
-  field. The open calendar is the original's: a level-two month heading, only
-  the weeks the month needs, one-letter weekdays and the neighbouring months'
-  days disabled. granularity: :minute (or :second) adds the original's time
+  field. unavailable: is the original's isDateUnavailable, as a list Poetry's
+  Calendar reads: days, Ranges of days and weekday names (unavailable:
+  [:saturday, :sunday, Date.new(2026, 12, 25)]); a rule a list cannot say is
+  Ruby over the days in reach. In the calendar such a day is struck through
+  and said to be unavailable, keeps focus and the arrow keys, and takes no
+  press, Enter or Space, so the field keeps its value and the calendar stays
+  open; how it is drawn is react-aria-css-calendar's. A date typed into the
+  segments is not checked against the list, where the original marks the
+  field invalid ("Selected date unavailable."): the calendar draws it chosen
+  and struck through, and the model validates. The open calendar is the
+  original's: one month (the original's picker shows no more), a level-two
+  month heading, only the weeks the month needs, one-letter weekdays and the
+  neighbouring months' days disabled; it opens with focus on its day, and
+  while it is open the chevron stays pressed, as the original's does.
+  Alt+ArrowDown on a segment does not open the calendar, as the original's
+  does: it steps the value down, as a bare arrow does.
+  granularity: :minute (or :second) adds the original's time
   segments: the field becomes Poetry's DateTimeField, value: takes a Time or an
   ISO date-time (a Date starts at midnight), the value posts as
   yyyy-mm-ddThh:mm (with :ss), and the calendar still picks the day, keeping
@@ -121,7 +135,10 @@ css: |
      square face (the original's field button: tint-200 under a tint-1400
      chevron, tint-300 on hover and press, which the theme's primary mixed
      into the background stands for). It keeps that face and colour when
-     the field is invalid; disabled, it loses the face and greys out. */
+     the field is invalid; disabled, it loses the face and greys out.
+     While its calendar is open it stays pressed, deeper and a tenth
+     smaller, as the original's does (its picker hands the open state to
+     the button as isPressed). */
   .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"] {
     position: relative;
     flex-shrink: 0;
@@ -136,11 +153,11 @@ css: |
     transition-property: scale, background;
     transition-duration: 200ms;
   }
-  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:is(:hover, :active):not(:disabled) {
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:is(:hover, :active, [aria-expanded="true"]):not(:disabled) {
     background: color-mix(in oklab, var(--primary) 16%, var(--background));
     color: var(--primary);
   }
-  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:active:not(:disabled) {
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:is(:active, [aria-expanded="true"]):not(:disabled) {
     scale: 0.9;
   }
   .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:disabled {

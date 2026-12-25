@@ -220,6 +220,37 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/* The original rings the row that holds keyboard focus: 2px, drawn
+   inside the row. A Poetry row is no focus stop, so a body row wears
+   that ring while a control in it holds keyboard focus. On a selected
+   row the ring takes the row's own text colour and steps in to 4px, and
+   the last row's ring follows the table's bottom corners. */
+.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])):has(:focus-visible) {
+  outline-color: var(--primary-foreground);
+  outline-offset: -4px;
+}
+.react-aria-css-table [data-slot="table-body"]:last-child > [data-slot="table-row"]:last-child {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+/* The empty state: one row whose only cell spans the columns, the
+   original's centred italic line in a table at least 100px tall.
+   poetry_data_table renders the row from empty_text: (its cell wears
+   cn-data-table-empty); on a composed poetry_table the body says
+   data-empty, as the original's does. */
+.react-aria-css-table [data-slot="table"]:has(.cn-data-table-empty, [data-slot="table-body"][data-empty]) {
+  height: 100%;
+  min-height: 100px;
+}
+.react-aria-css-table [data-slot="table-cell"].cn-data-table-empty,
+.react-aria-css-table [data-slot="table-body"][data-empty] [data-slot="table-cell"] {
+  height: auto;
+  text-align: center;
+  font-style: italic;
+}
 .react-aria-css-table [data-slot="table-cell"] img {
   width: 30px;
   height: 30px;

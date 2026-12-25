@@ -2,6 +2,8 @@
   <div class="react-aria-css-form react-aria-css-datefield">
     <%= render(Poetry::Ui::Field::Component.new(id: group_id, group: true, label_text: label, hint: description, error: error_message)) do |field| %>
       <%= render(Poetry::Ui::Popover::Component.new(**popover_options)) do |popover| %>
+        <%# The trigger first: its wiring has to be held by the time the anchor renders the button. %>
+        <% popover.with_trigger(compose: true) { |wiring| hold_trigger(wiring) } %>
         <% popover.with_anchor do %>
           <%= element_tag(:div, **group_attributes(field)) do %>
             <div data-slot="react-aria-css-daterangepicker-fields" class="<%= css(:fields) %>">
@@ -9,10 +11,10 @@
               <span aria-hidden="true" class="<%= css(:dash) %>">–</span>
               <%= render date_field(:end) %>
             </div>
+            <%= render Poetry::Ui::Button::Component.new(**trigger_options) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:button_icon)) %>
+            <% end %>
           <% end %>
-        <% end %>
-        <% popover.with_trigger(**trigger_options) do %>
-          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:button_icon)) %>
         <% end %>
         <%= render Poetry::Ui::Calendar::Component.new(**calendar_options) %>
       <% end %>

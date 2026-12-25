@@ -26,6 +26,28 @@
 .react-aria-css-tree [data-slot="tree"][data-selection-mode="multiple"] {
   --community-react-aria-css-tree-checkbox: calc(var(--spacing) * 6.5);
 }
+/* Sections are Poetry's groups (tree.with_group): a rowgroup whose first
+   child is its heading row and whose rows follow as its own children. As
+   in the original, the rows stand flush, every section but the first
+   stands 16px under what is above it, and nothing is added under one
+   (Poetry parts a group from a row written after it; the original does
+   not). */
+.react-aria-css-tree [data-slot="tree-group"] {
+  gap: 0;
+  margin: 0;
+}
+.react-aria-css-tree [data-slot="tree-group"]:not(:first-child) {
+  margin-top: calc(var(--spacing) * 4);
+}
+/* A section's header: 16px in a medium weight, in the text colour, on the
+   18px line the original's page gives it, so 26px tall. */
+.react-aria-css-tree [data-slot="tree-group-heading"] {
+  padding: var(--spacing) calc(var(--spacing) * 2);
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: calc(var(--spacing) * 4.5);
+}
 /* Empty: Poetry's placeholder row is the only row without aria-posinset. */
 .react-aria-css-tree [data-slot="tree"]:not(:has([aria-posinset])) {
   align-items: center;
@@ -69,9 +91,12 @@
 .react-aria-css-tree [data-slot="tree-item"]:hover {
   background: transparent;
 }
-/* The hairline under every visible row but the last (collapsed rows stay
-   in the DOM, hidden, so "last" means no visible row after it). */
-.react-aria-css-tree [data-slot="tree-item"]:has(~ [data-slot="tree-item"]:not([hidden]))::after {
+/* The hairline under every visible row but the last among its siblings,
+   the original's :not(:last-child): in a group that is the group's last
+   row showing, whatever follows the group, and outside one a row keeps
+   its hairline while a row or a group follows it (collapsed rows stay in
+   the DOM, hidden, so "last" means nothing showing after it). */
+.react-aria-css-tree [data-slot="tree-item"]:has(~ [data-slot="tree-item"]:not([hidden]), ~ [data-slot="tree-group"])::after {
   content: "";
   display: block;
   position: absolute;

@@ -47,3 +47,59 @@ expect("and the segments show it") do
   js(%(Array.from(document.querySelectorAll(#{"#{timed} [data-slot=\"date-field-segment\"]".to_json})).map((segment) => segment.textContent).join(" "))) == "11 20 2026 8 45 AM"
 end
 expect("and the calendar closes") { count('[data-slot="calendar"]') == 0 }
+
+# unavailable: is the original's isDateUnavailable. Appointment date holds
+# its forms example, "today" held to Monday, November 2: no day before it,
+# no weekend, and three taken stretches (the 2nd to the 7th, the 16th to
+# the 18th, the 25th and the 26th). A taken day says it is unavailable and
+# is struck through, keeps focus and the arrow keys, and refuses a press,
+# Enter and Space: the field keeps its value and the calendar stays open.
+appointment = %([data-slot="react-aria-css-datepicker"]:has(input[name="appointment[date]"]))
+held = %(#{appointment} input[name="appointment[date]"])
+# A day's own button in the open calendar: whether it is disabled, what it
+# says to a screen reader, whether it is marked unavailable, and its strike.
+day = lambda do |date|
+  shown.call(%(((button) => [button.disabled, button.getAttribute("aria-disabled"), button.hasAttribute("data-unavailable"), getComputedStyle(button).textDecorationLine])(root.querySelector('[data-slot="calendar-day"][data-date="#{date}"]:not([data-outside])'))))
+end
+chosen = -> { shown.call(%(Array.from(root.querySelectorAll('[data-slot="calendar-day"][data-selected]')).map((button) => button.dataset.date))) }
+untouched = -> { chosen.call == [] && value(held) == "" && count('[data-slot="calendar"]') == 1 }
+# The chevron's size and face: at rest, and pressed while its calendar is
+# open, as the original's is (its picker hands the open state to the button).
+face = -> { js(%(((button) => [getComputedStyle(button).scale, getComputedStyle(button).backgroundColor])(document.querySelector(#{"#{appointment} [data-slot=\"popover-trigger\"]".to_json})))) }
+rest = face.call
+click %(#{appointment} [data-slot="popover-trigger"])
+wait 0.5
+expect("while its calendar is open the chevron stays pressed: a deeper face, a tenth smaller") do
+  rest.first == "none" && face.call.first == "0.9" && face.call.last != rest.last
+end
+expect("Appointment date's chevron opens November 2026 with focus on its first day in reach, the taken 2nd") do
+  shown.call(%(#{title}.textContent.trim())) == "November 2026" && active == "button calendar-day Monday, November 2, 2026"
+end
+expect("a Saturday and a day of a taken stretch are unavailable: said so, struck through, not disabled") do
+  [ day.("2026-11-14"), day.("2026-11-17") ] == [ [ false, "true", true, "line-through" ] ] * 2
+end
+expect("an open day is none of that, and the Sunday before the earliest day is disabled as well") do
+  day.("2026-11-13") == [ false, nil, false, "none" ] && day.("2026-11-01").first(3) == [ true, "true", true ]
+end
+click '[data-slot="calendar-day"][data-date="2026-11-17"]'
+wait 0.3
+expect("a press on the taken 17th picks nothing: no day chosen, the field empty, the calendar open") { untouched.call }
+# A click that reaches the button itself, as a screen reader's does.
+shown.call(%(root.querySelector('[data-slot="calendar-day"][data-date="2026-11-17"]').click()))
+wait 0.3
+expect("nor does a click that reaches the button itself") { untouched.call }
+focus '[data-slot="calendar-day"][data-date="2026-11-13"]'
+press "ArrowRight"
+expect("ArrowRight from Friday the 13th lands on the unavailable Saturday") do
+  active == "button calendar-day Saturday, November 14, 2026"
+end
+press "Enter"
+press " "
+wait 0.3
+expect("Enter and Space on it pick nothing") { untouched.call }
+press "ArrowLeft"
+press "Enter"
+wait 0.5
+expect("Enter on the open Friday picks it: the field holds the 13th and the calendar closes") do
+  value(held) == "2026-11-13" && count('[data-slot="calendar"]') == 0
+end

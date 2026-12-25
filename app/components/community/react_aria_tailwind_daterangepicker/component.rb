@@ -93,11 +93,23 @@ module Community
           key: "#{base_id}-popover" }
       end
 
+      # Popover hands a composed trigger its wiring. This keeps the wiring
+      # and draws nothing in the trigger's own place, after the anchor, so
+      # the button can be drawn inside the group, in the field's row, as
+      # the original's FieldButton is. The empty string matters: a block
+      # that answers nil gets Popover's default button.
+      def hold_trigger(wiring)
+        @trigger_wiring = wiring
+        "".html_safe
+      end
+
       # The original names the button by itself and the field's label:
-      # "Calendar Trip dates".
+      # "Calendar Trip dates". It carries the wiring hold_trigger kept, so
+      # the template sets the trigger before the anchor that renders it.
       def trigger_options
         { variant: :ghost, size: :"icon-xs", disabled:, class: css(:button),
-          label: [ t("community.react_aria_tailwind_daterangepicker.open", default: "Calendar"), label.presence ].compact.join(" ") }
+          label: [ t("community.react_aria_tailwind_daterangepicker.open", default: "Calendar"), label.presence ].compact.join(" "),
+          **@trigger_wiring }
       end
 
       # The original's range calendar: the month title a level-two heading,
@@ -111,7 +123,7 @@ module Community
       end
 
       private :base_id, :group_id, :range, :start_date, :end_date, :invalid?, :date_field_options,
-              :group_attributes, :popover_options, :trigger_options, :calendar_options
+              :group_attributes, :popover_options, :hold_trigger, :trigger_options, :calendar_options
     end
   end
 end

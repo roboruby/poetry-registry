@@ -1,7 +1,7 @@
 name: react-aria-css-table
 type: registry:style
 title: React Aria Table
-description: A restyle of Poetry's table and data table after React Aria's CSS Table, a rounded hairline-bordered card with tinted column headers, divided columns, striped rows, solid accent selected rows and a sort chevron only on the sorted column.
+description: A restyle of Poetry's table and data table after React Aria's CSS Table, a rounded hairline-bordered card with tinted column headers, divided columns, striped rows, solid accent selected rows, a sort chevron only on the sorted column, a ring on the row that holds keyboard focus and a centred italic empty state.
 restyles: table
 registryDependencies:
   - react-aria-css-checkbox
@@ -24,8 +24,39 @@ docs: >-
   app/javascript/controllers/community/react_aria_css_table_controller.js
   clicks the row's checkbox; poetry:add adds it to
   config/controllers_manifest.json); without it only the checkbox selects. A
-  loading row can hold react_aria_css_progresscircle(indeterminate: true).
-  Markup and options stay Poetry's.
+  body row shows the original's focus ring (2px, drawn inside the row; on a
+  selected row in the row's own text colour, 4px in) while a control in it,
+  its checkbox, a link or a button, holds keyboard focus. Rows and cells are
+  not focus stops in Poetry: Tab moves through the controls, and arrow keys
+  do not move from cell to cell as the original's do. An empty
+  poetry_data_table shows its empty_text: as the original's centred italic
+  line, in a table at least 100px tall. On poetry_table, say data-empty on
+  the body and give it one row whose cell spans the columns:
+  poetry_table_body(data: { empty: true }) { poetry_table_row {
+  poetry_table_cell(colspan: 3) { "No results found." } } }. The original's
+  drop-target outline is not styled: nothing in a Poetry table is a drop
+  target. A loading row can hold
+  react_aria_css_progresscircle(indeterminate: true). Loading more rows as a
+  person scrolls is the host's to answer, as it is with the original, and
+  takes no JavaScript of the host's. On poetry_table, the loading row is the
+  body's last row and its one cell holds a lazy frame:
+  poetry_table_row(id: "files-more") { poetry_table_cell(colspan: 4) {
+  poetry_deferred(src: files_path(page: 2), id: "files-page-2") {
+  react_aria_css_progresscircle(indeterminate: true, label: "Loading more…")
+  } } }. When that row scrolls into view, in the page or in the table's own
+  scrolling box (sticky_header: true with a container_class: that caps its
+  height), Turbo asks for src with a GET. The host's action answers the
+  frame of the same id, holding one stream that puts the next rows and the
+  next loading row in the loading row's place, and on the last page the rows
+  alone: turbo_frame_tag("files-page-2") { turbo_stream.replace("files-more")
+  { page 2's rows, then the loading row whose frame is files-page-3 } }. The
+  frame sits inside a cell: as a child of the body or of a row, the browser
+  moves it out of the table. A loading row loads once it shows, where the
+  original starts one container height sooner; the recipe was run with Turbo
+  8.0.23. The demo's loading row is static and fetches nothing, since the
+  pilot host has no route to answer a page. poetry_data_table takes no
+  loading row: it pages with its pagination links. Markup and options stay
+  Poetry's.
 css: |
   /* Adapted from React Aria's CSS Table (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_table and
@@ -247,6 +278,37 @@ css: |
   .react-aria-css-table [data-slot="table-row"] :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* The original rings the row that holds keyboard focus: 2px, drawn
+     inside the row. A Poetry row is no focus stop, so a body row wears
+     that ring while a control in it holds keyboard focus. On a selected
+     row the ring takes the row's own text colour and steps in to 4px, and
+     the last row's ring follows the table's bottom corners. */
+  .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])):has(:focus-visible) {
+    outline-color: var(--primary-foreground);
+    outline-offset: -4px;
+  }
+  .react-aria-css-table [data-slot="table-body"]:last-child > [data-slot="table-row"]:last-child {
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+  /* The empty state: one row whose only cell spans the columns, the
+     original's centred italic line in a table at least 100px tall.
+     poetry_data_table renders the row from empty_text: (its cell wears
+     cn-data-table-empty); on a composed poetry_table the body says
+     data-empty, as the original's does. */
+  .react-aria-css-table [data-slot="table"]:has(.cn-data-table-empty, [data-slot="table-body"][data-empty]) {
+    height: 100%;
+    min-height: 100px;
+  }
+  .react-aria-css-table [data-slot="table-cell"].cn-data-table-empty,
+  .react-aria-css-table [data-slot="table-body"][data-empty] [data-slot="table-cell"] {
+    height: auto;
+    text-align: center;
+    font-style: italic;
   }
   .react-aria-css-table [data-slot="table-cell"] img {
     width: 30px;

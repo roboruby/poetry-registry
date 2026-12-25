@@ -2,8 +2,8 @@
 /* Adapted from React Aria's Tailwind NavigationTree (Apache-2.0, Adobe),
    https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
    its data-slot seam, scoped to .react-aria-tailwind-navigationtree. */
-.react-aria-tailwind-navigationtree [data-slot="tree"],
-.react-aria-tailwind-navigationtree nav:has([data-slot="tree"]) {
+/* The tree is the panel, as the original's is. */
+.react-aria-tailwind-navigationtree [data-slot="tree"] {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -20,35 +20,24 @@
   color: var(--foreground);
   outline: none;
 }
-/* Inside a sectioned nav the nav is the panel; each tree is bare. The
-   original's 2px gap spaces its sections, not the rows inside one. */
-.react-aria-tailwind-navigationtree nav [data-slot="tree"] {
+/* A section is a group of the tree. The tree's 2px gap spaces its
+   sections, not the rows inside one, and every section but the first adds
+   the original's mt-4 above it. Poetry stands a group 12px from what is
+   before it and from a row written directly after it; the original puts
+   nothing under a section. */
+.react-aria-tailwind-navigationtree [data-slot="tree-group"] {
   gap: 0;
-  width: auto;
-  max-height: none;
-  overflow: visible;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  margin-bottom: 0;
 }
-.react-aria-tailwind-navigationtree nav:has([data-slot="tree"]) {
-  gap: 0;
+.react-aria-tailwind-navigationtree [data-slot="tree-group"]:not(:first-child) {
+  margin-top: calc(var(--spacing) * 4);
 }
-.react-aria-tailwind-navigationtree :is(h2, h3, h4, h5, h6):has(+ [data-slot="tree"]) {
-  margin: 0;
+.react-aria-tailwind-navigationtree [data-slot="tree-group-heading"] {
   padding: var(--spacing) calc(var(--spacing) * 2);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
   font-weight: var(--font-weight-semibold);
   color: var(--foreground);
-}
-.react-aria-tailwind-navigationtree [data-slot="tree"] + :is(h2, h3, h4, h5, h6, [data-slot="tree"]) {
-  margin-top: calc(var(--spacing) * 4);
-}
-/* Sections in a nav: the original's mt-4 plus its tree's 2px gap. */
-.react-aria-tailwind-navigationtree nav [data-slot="tree"] + :is(h2, h3, h4, h5, h6, [data-slot="tree"]) {
-  margin-top: calc(var(--spacing) * 4.5);
 }
 .react-aria-tailwind-navigationtree [data-slot="tree-item"] {
   position: relative;
@@ -129,10 +118,10 @@
   width: var(--spacing);
   height: var(--spacing);
 }
-/* The chevron moves to the row's end; a leaf keeps its 24px space. */
+/* The chevron's 24px box, written after the label by toggle_position:
+   :end; a leaf's spacer keeps its space. */
 .react-aria-tailwind-navigationtree [data-slot="tree-item-toggle"],
 .react-aria-tailwind-navigationtree [data-slot="tree-item"] [role="gridcell"] > span[aria-hidden="true"] {
-  order: 1;
   display: flex;
   flex-shrink: 0;
   align-items: center;

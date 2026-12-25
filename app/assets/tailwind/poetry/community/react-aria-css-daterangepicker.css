@@ -21,11 +21,13 @@
       cursor: default;
     }
   }
-  [data-slot="popover"]:focus-within > [data-slot="popover-anchor"] [data-slot="react-aria-css-daterangepicker-group"] {
+  /* The group holds the dates and the button, so focus on either
+     outlines it, as the original's data-focus-within does. */
+  [data-slot="react-aria-css-daterangepicker-group"]:focus-within {
     outline: 2px solid var(--ring);
     outline-offset: -1px;
   }
-  [data-slot="popover"]:focus-within > [data-slot="popover-anchor"] [data-slot="react-aria-css-daterangepicker-group"][data-invalid] {
+  [data-slot="react-aria-css-daterangepicker-group"][data-invalid]:focus-within {
     outline-color: var(--destructive);
   }
   /* Each date field sheds its own field chrome inside the group. */
@@ -33,8 +35,12 @@
     width: auto;
     flex: none;
   }
+  /* The end date fills the row and keeps the original's 1.75rem before
+     the button; the margin is inside the row, so dates wider than the
+     field scroll up to the button. */
   [data-slot="react-aria-css-daterangepicker-fields"] > :is([data-slot="date-field"], [data-slot="date-time-field"]):last-child {
     flex: 1;
+    margin-inline-end: 1.75rem;
   }
   [data-slot="react-aria-css-daterangepicker-fields"] :is([data-slot="date-field"] [data-slot="date-field-group"], [data-slot="date-time-field"] [data-slot="date-time-field-group"]) {
     width: auto !important;
@@ -78,15 +84,24 @@
   /* The FieldButton: a tinted square, the original's tint-200 face under
      a tint-1400 chevron, tint-300 under the pointer and while pressed,
      which the theme's primary mixed into the background stands for, as
-     in react-aria-css-datepicker. */
+     in react-aria-css-datepicker. It sits in the group's row. While its
+     calendar is open it stays pressed, as the original's does (its
+     picker hands the open state to the button as isPressed). */
   [data-slot="popover-trigger"][data-slot="popover-trigger"] {
     background: color-mix(in oklab, var(--primary) 8%, var(--background));
     color: var(--primary);
     box-shadow: none;
   }
-  [data-slot="popover-trigger"][data-slot="popover-trigger"]:is(:hover, :active):not(:disabled) {
+  [data-slot="popover-trigger"][data-slot="popover-trigger"]:is(:hover, :active, [aria-expanded="true"]):not(:disabled) {
     background: color-mix(in oklab, var(--primary) 16%, var(--background));
     color: var(--primary);
+  }
+  /* Its own ring under the keyboard, inside the group's: the original's
+     sits 2px off the button and ends at the group's edge; the group's
+     border here is a real pixel, so this one sits 1px off. */
+  [data-slot="popover-trigger"][data-slot="popover-trigger"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
   }
   /* The FieldButton disabled: no fill, the disabled text colour, undimmed. */
   [data-slot="popover-trigger"][data-slot="popover-trigger"]:disabled {

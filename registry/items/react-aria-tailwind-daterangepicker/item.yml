@@ -15,9 +15,22 @@ docs: >-
   takes [start, end] or { start:, end: }, and min:/max: bound both the fields
   and the calendar. description: and error_message: render under the field;
   disabled: disables both fields and the calendar button; open: server-renders
-  the calendar. The behaviour is react-aria-css-daterangepicker's Stimulus
+  the calendar. The calendar button sits in the field's row, as the
+  original's does: the field's hover and focus borders and its keyboard ring
+  hold while the pointer or the keyboard is on the button, the button stays
+  pressed while its calendar is open, and in a parent narrower than the dates
+  they scroll inside the row and stop at the button. Right to left the button
+  mirrors to the left with its 4px outside it; the original's margin is
+  physical, so there its button sits against the left border. The behaviour
+  is react-aria-css-daterangepicker's Stimulus
   controller (installed as a dependency), so changes dispatch
   community--react-aria-css-daterangepicker:change with detail { start, end }.
+  Three things the original's field does with the keyboard and the pointer
+  are not here: Left and Right do not cross from the start date to the end
+  date or on to the button (Tab does), Alt+ArrowDown does not open the
+  calendar (on a segment it steps the value down, as a bare arrow does), and
+  a press on the dash between the dates focuses no segment (on a date's own
+  blank space it focuses that date's first segment).
   The open calendar is the original's: a level-two month heading, only the
   weeks the month needs, one-letter weekdays, the neighbouring months' days
   disabled, and the chosen range described to a screen reader. The label,
@@ -56,10 +69,6 @@ css: |
         border-color: color-mix(in oklab, var(--border) 50%, transparent);
         cursor: default;
       }
-    }
-    /* The open popover's trigger keeps the field looking focused. */
-    [data-slot="popover"]:has([data-slot="popover-trigger"][aria-expanded="true"]) [data-slot="react-aria-tailwind-daterangepicker-group"] {
-      border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
     }
     /* Each date field sheds its own field chrome inside the group. */
     [data-slot="react-aria-tailwind-daterangepicker-fields"] > [data-slot="date-field"] {
@@ -100,7 +109,12 @@ css: |
     [data-slot="react-aria-tailwind-daterangepicker-group"][data-disabled] [data-slot="react-aria-tailwind-daterangepicker-dash"] {
       color: color-mix(in oklab, var(--foreground) 11%, transparent);
     }
-    /* FieldButton: quiet, padded, a foreground tint on hover and press. */
+    /* FieldButton: quiet, padded, a foreground tint on hover and press. It
+       sits in the group's row, so the group's hover, focus and ring rules
+       above hold while the pointer or the keyboard is on it. While its
+       calendar is open it stays pressed, as the original's does (the picker
+       hands its open state to the button as isPressed), and the field's
+       border is at rest: focus is in the calendar, outside the group. */
     [data-slot="popover-trigger"][data-slot="popover-trigger"] {
       border: 0;
       background: transparent;
@@ -115,7 +129,8 @@ css: |
         background: color-mix(in oklab, var(--foreground) 5%, transparent);
         color: var(--muted-foreground);
       }
-      &:active:not(:disabled) {
+      &:active:not(:disabled),
+      &[aria-expanded="true"]:not(:disabled) {
         background: color-mix(in oklab, var(--foreground) 10%, transparent);
       }
       &:focus-visible {
@@ -136,7 +151,8 @@ css: |
     &:hover:not(:disabled) {
       background: color-mix(in oklab, var(--foreground) 10%, transparent);
     }
-    &:active:not(:disabled) {
+    &:active:not(:disabled),
+    &[aria-expanded="true"]:not(:disabled) {
       background: color-mix(in oklab, var(--foreground) 20%, transparent);
     }
   }

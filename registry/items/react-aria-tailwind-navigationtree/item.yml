@@ -5,20 +5,33 @@ description: A restyle of Poetry's tree after React Aria's Tailwind NavigationTr
 restyles: tree
 docs: >-
   Add the react-aria-tailwind-navigationtree class to an element around
-  poetry_tree. A lone tree becomes React Aria's panel (1px border, background,
-  rounded-lg, 4px padding, 224px wide, 288px tall before it scrolls, 2px
-  between rows). For sections, wrap the trees in a nav: the nav becomes the
-  panel, and a heading (h2 to h6) directly before each tree is styled as the
-  section header (14px semibold, 4px 8px), with 16px before every section but
-  the first; pass the heading's text as the tree's label:. Rows indent 16px a
-  level, the label is a 14px link with 6px 8px padding, a hovered link shows a
-  2px pill at its leading edge, and the chevron sits at the row's end in a
-  24px box (a leaf keeps the space) and rotates 90 degrees as its parent
-  expands. Mark the page being shown with current: true on its item (current:
-  current_page?(path) in an app): its label keeps the pill, in the ring
-  colour even on hover, and while a row above it is collapsed that row shows
-  a 4px dot where the pill would be. Poetry's own tint and heavier weight on
-  those rows give way to the pill and the dot.
+  poetry_tree, and write the whole navigation as one tree,
+  poetry_tree(label: "Documentation", toggle_position: :end). The tree is
+  React Aria's panel (1px border, background, rounded-lg, 4px padding, 224px
+  wide, 288px tall before it scrolls, 2px between rows), whatever element is
+  around it. Sections are groups of that tree, tree.with_group(heading:
+  "Guides") { |group| group.with_item(...) }: the group's heading is styled
+  as the section header (14px semibold, 4px 8px), every section but the first
+  stands 16px below the one before it, the rows of a section touch as the
+  original's do, and the tree stays one Tab stop whose arrow keys cross from
+  one section into the next. A group needs a heading: (the original also
+  takes a section named by an aria-label alone). A navigation written before
+  as a nav of one tree for each section under headings becomes one tree with
+  a group for each section: the stylesheet no longer makes a nav the panel or
+  styles a heading element before a tree. Rows indent 16px a level, the label
+  is a 14px link with 6px 8px padding, and a hovered link shows a 2px pill at
+  its leading edge. A row holds its label alone, where the original's rows
+  take other content beside the link (its docs show a More options button in
+  each). toggle_position: :end writes each row's chevron after its
+  label, as the original's markup has it, so the document reads label, then
+  chevron, and the stylesheet reorders nothing: the chevron sits at the row's
+  end in a 24px box (a leaf keeps the space) and rotates 90 degrees as its
+  parent expands. Mark the page being shown with current: true on its item
+  (current: current_page?(path) in an app), in a section or outside one: its
+  label keeps the pill, in the ring colour even on hover, and while a row
+  above it is collapsed that row shows a 4px dot where the pill would be.
+  Poetry's own tint and heavier weight on those rows give way to the pill and
+  the dot.
   Colours follow the token map: white surface to background, neutral text to
   foreground, borders to border, the chevron, the hover pill and the
   ancestor's dot to muted-foreground, the blue current pill and focus outline
@@ -27,8 +40,8 @@ css: |
   /* Adapted from React Aria's Tailwind NavigationTree (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
      its data-slot seam, scoped to .react-aria-tailwind-navigationtree. */
-  .react-aria-tailwind-navigationtree [data-slot="tree"],
-  .react-aria-tailwind-navigationtree nav:has([data-slot="tree"]) {
+  /* The tree is the panel, as the original's is. */
+  .react-aria-tailwind-navigationtree [data-slot="tree"] {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -45,35 +58,24 @@ css: |
     color: var(--foreground);
     outline: none;
   }
-  /* Inside a sectioned nav the nav is the panel; each tree is bare. The
-     original's 2px gap spaces its sections, not the rows inside one. */
-  .react-aria-tailwind-navigationtree nav [data-slot="tree"] {
+  /* A section is a group of the tree. The tree's 2px gap spaces its
+     sections, not the rows inside one, and every section but the first adds
+     the original's mt-4 above it. Poetry stands a group 12px from what is
+     before it and from a row written directly after it; the original puts
+     nothing under a section. */
+  .react-aria-tailwind-navigationtree [data-slot="tree-group"] {
     gap: 0;
-    width: auto;
-    max-height: none;
-    overflow: visible;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
+    margin-bottom: 0;
   }
-  .react-aria-tailwind-navigationtree nav:has([data-slot="tree"]) {
-    gap: 0;
+  .react-aria-tailwind-navigationtree [data-slot="tree-group"]:not(:first-child) {
+    margin-top: calc(var(--spacing) * 4);
   }
-  .react-aria-tailwind-navigationtree :is(h2, h3, h4, h5, h6):has(+ [data-slot="tree"]) {
-    margin: 0;
+  .react-aria-tailwind-navigationtree [data-slot="tree-group-heading"] {
     padding: var(--spacing) calc(var(--spacing) * 2);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     font-weight: var(--font-weight-semibold);
     color: var(--foreground);
-  }
-  .react-aria-tailwind-navigationtree [data-slot="tree"] + :is(h2, h3, h4, h5, h6, [data-slot="tree"]) {
-    margin-top: calc(var(--spacing) * 4);
-  }
-  /* Sections in a nav: the original's mt-4 plus its tree's 2px gap. */
-  .react-aria-tailwind-navigationtree nav [data-slot="tree"] + :is(h2, h3, h4, h5, h6, [data-slot="tree"]) {
-    margin-top: calc(var(--spacing) * 4.5);
   }
   .react-aria-tailwind-navigationtree [data-slot="tree-item"] {
     position: relative;
@@ -154,10 +156,10 @@ css: |
     width: var(--spacing);
     height: var(--spacing);
   }
-  /* The chevron moves to the row's end; a leaf keeps its 24px space. */
+  /* The chevron's 24px box, written after the label by toggle_position:
+     :end; a leaf's spacer keeps its space. */
   .react-aria-tailwind-navigationtree [data-slot="tree-item-toggle"],
   .react-aria-tailwind-navigationtree [data-slot="tree-item"] [role="gridcell"] > span[aria-hidden="true"] {
-    order: 1;
     display: flex;
     flex-shrink: 0;
     align-items: center;

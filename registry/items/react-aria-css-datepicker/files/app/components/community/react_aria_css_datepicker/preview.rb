@@ -16,6 +16,12 @@ module Community
         render_component(name: "event[due_on]", label: "Due on", value: Date.new(2026, 10, 1),
                          error_message: "Must be in the future.")
       end
+
+      def unavailable
+        render_component(name: "appointment[date]", label: "Appointment date", month: Date.new(2026, 11, 1),
+                         min: Date.new(2026, 11, 2),
+                         unavailable: [ :saturday, :sunday, Date.new(2026, 11, 16)..Date.new(2026, 11, 18) ])
+      end
     end
   end
 end
