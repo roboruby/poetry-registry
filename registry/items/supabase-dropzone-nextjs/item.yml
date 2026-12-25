@@ -1,7 +1,7 @@
 name: supabase-dropzone-nextjs
 type: registry:component
 title: Dropzone (File Upload)
-description: A drag-and-drop card for choosing files, listing each with a preview, its size or why it was refused, that posts them to an upload route the host passes in.
+description: A drag-and-drop card for choosing files, listing each with a preview and its size, or in error with why it was refused until it is removed, that posts them to an upload route the host passes in.
 docs: >-
   Pass upload_url: (a host route that takes the files as params[:files], a
   multipart POST with the CSRF token) and the limits: max_files: (default 1),
@@ -10,6 +10,24 @@ docs: >-
   files on the server (Active Storage, or Supabase Storage through the server
   SDK) and redirect back passing uploaded: with the count to show the success
   line. Validate size and type on the server too. It ships no Supabase client.
+  A file over the count, of another type or too large stays in the list in
+  error with its reason until it is removed, as the original lists it
+  (Poetry's rejections: :chips); the card is destructive and the Upload files
+  row is gone while any is listed, and a refused file is never posted. What
+  still differs: of more files than max_files: Poetry lists the first ones
+  and marks the rest, and removing a listed file admits the next that waited
+  for room, where the original marks every file of such a drop and clears
+  them once enough are removed. The words are Poetry's: a reason reads "Not
+  added: at most 2 files", "Not an accepted file type" or "Larger than 10.0
+  MB" (the original's: "Too many files", "File type must be image/*", "File
+  is larger than 10 MB (Size: 12 MB)"), and the line under the list counts
+  every refused file on any refusal, "1 file was not added", where the
+  original's shows only over the limit and counts the surplus, "You may
+  upload only up to 2 files, please remove 1 file." A host gives that line
+  other words in its locale file (poetry.file_input.rejected_count), for
+  every File Input it renders. The original keeps a disabled Upload files
+  button while a refused file is listed within the limit; here the row is
+  gone until none is.
 css: |
   /* Adapted from Supabase UI's dropzone-nextjs (Apache-2.0, Copyright
      Supabase), https://github.com/supabase/supabase. */
@@ -28,8 +46,11 @@ css: |
     white-space: pre-line;
     line-height: 1.5rem;
   }
+  /* The list sits 16 px under the zone's text and 8 px over the line that
+     counts the refused files or the Upload files row, as the original's:
+     the FileInput's own 8 px gap is half of the first and all of the second. */
   [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items]:not(:empty) {
-    margin-top: 1rem;
+    margin-top: 0.5rem;
     text-align: left;
   }
   [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-errors] {
@@ -38,22 +59,24 @@ css: |
   [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-clear] {
     display: none;
   }
-  /* A drag over the card: primary while it would be taken, destructive when refused. */
+  /* A drag over the card: primary while it would be taken, destructive when
+     refused. The card stays destructive while a refused file is listed. */
   [data-slot=supabase-dropzone-nextjs] form:has([data-slot=file-input][data-dragging]) {
     border-color: var(--primary);
     background: color-mix(in oklab, var(--primary) 10%, var(--card));
   }
   [data-slot=supabase-dropzone-nextjs] form:has([data-slot=file-input][data-drag-reject]),
-  [data-slot=supabase-dropzone-nextjs] form:has([data-slot=file-input-errors]:not([hidden]):not(:empty)) {
+  [data-slot=supabase-dropzone-nextjs] form:has([data-slot=file-input][data-rejected]) {
     border-color: var(--destructive);
     background: color-mix(in oklab, var(--destructive) 10%, var(--card));
   }
   /* The chosen files as the original lists them: rows with a rule under
      each, a 40 px tile (the image, or a file icon on muted), the name over
-     its size or why it was refused, and a quiet remove button at the end. */
+     its size or why it was refused, and a quiet remove button at the end.
+     A row is no chip: it takes no ring while its remove button has focus,
+     the button's own shows. */
   [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items]:not(:empty) {
     gap: 0;
-    margin-bottom: 1rem;
   }
   [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items] > [data-slot=attachment] {
     gap: 1rem;
@@ -63,6 +86,7 @@ css: |
     border-color: var(--border);
     border-radius: 0;
     background: transparent;
+    box-shadow: none;
   }
   [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items] [data-slot=attachment-media] {
     width: 2.5rem;
@@ -91,6 +115,15 @@ css: |
   [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items] [data-slot=attachment-action]:hover {
     background: transparent;
     color: var(--foreground);
+  }
+  /* A refused file is a row as any other, as the original lists it: only
+     the reason under its name is destructive. The rule under it and its
+     tile's fill are every row's, above; here its icon keeps its colour and
+     its picture its full strength. A refused chip is also an error chip, so
+     the rule names both states. */
+  [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items] > [data-slot=attachment][data-rejected][data-upload-state=error] > [data-slot=attachment-media] {
+    color: var(--foreground);
+    opacity: 1;
   }
 source:
   registry: "@supabase"

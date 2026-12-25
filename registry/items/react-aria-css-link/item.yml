@@ -1,7 +1,7 @@
 name: react-aria-css-link
 type: registry:style
 title: React Aria link
-description: A restyle of Poetry's link after React Aria's plain CSS link, with an always-underlined accent-blue link that thickens on hover, darkens when pressed and rings on keyboard focus.
+description: A restyle of Poetry's link after React Aria's plain CSS link, with an always-underlined accent-blue link that thickens on hover, darkens when pressed, rings on keyboard focus and pales to the muted text colour when disabled.
 restyles: link
 docs: >-
   A restyle of poetry_link, applied inside any element carrying the
@@ -9,9 +9,14 @@ docs: >-
   and markup are Poetry's. React Aria's link colour maps to chart-5 (the deep
   end of the theme's blue ramp, standing in for the indigo tint, since primary
   is near-black), the pressed colour to chart-5 mixed with the foreground, the
-  focus ring to ring, disabled text to muted-foreground. Current
-  (aria-current) and disabled (aria-disabled) links follow Poetry's
-  attributes.
+  focus ring to ring, disabled text to muted-foreground. A current link
+  (current: true) follows Poetry's aria-current. A link switched off with
+  disabled: true is the original's disabled link: Poetry writes it with no
+  href, so a click does nothing and Tab passes it, and it reads in the muted
+  colour at full strength, still underlined, with no hover or pressed look.
+  Pass the option; aria-disabled written by hand over a live href leaves the
+  link live. Not carried: the forced-colors mapping to LinkText and the
+  larger type on high-density screens.
 css: |
   /* Adapted from React Aria's CSS link (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_link
@@ -39,10 +44,12 @@ css: |
   .react-aria-css-link [data-slot="link"][aria-current] {
     @apply cursor-default font-semibold;
   }
+  /* A link switched off (disabled: true). The original pales it by colour
+     alone, so the half strength Poetry gives a disabled link is put back. */
   .react-aria-css-link [data-slot="link"][aria-disabled="true"] {
     @apply cursor-default text-muted-foreground;
     color: var(--muted-foreground);
-    pointer-events: none;
+    opacity: 1;
   }
 source:
   registry: "@react-aria"

@@ -18,6 +18,8 @@ module Community
       element :phone_field, "flex min-w-0 flex-col gap-2"
       element :phone, "flex min-w-0 gap-2"
       element :country, "w-auto gap-1.5"
+      # The original's one small chevron, after the flag and dialling code.
+      element :country_chevron, "size-3.5 shrink-0 text-muted-foreground"
       element :country_name, "flex-1"
       element :country_code, "text-muted-foreground"
       element :phone_input, "flex-1"

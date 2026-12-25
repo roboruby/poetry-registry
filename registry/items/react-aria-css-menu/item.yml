@@ -1,7 +1,7 @@
 name: react-aria-css-menu
 type: registry:style
 title: React Aria menu
-description: A restyle of Poetry's dropdown menu after React Aria's CSS Menu, with a solid hairline panel and soft drop shadow, full-width section headers, a check column, a filled focus row, boxed shortcut keys and a 200ms slide from the trigger.
+description: A restyle of Poetry's dropdown menu after React Aria's CSS Menu, with a solid hairline panel and soft drop shadow, full-width section headers, a check column and an icon column, a small description under a row's label, a filled focus row, boxed shortcut keys, an italic empty state and a 200ms slide from the trigger. A menu that loads more rows as it scrolls is not carried.
 restyles: dropdown-menu
 docs: >-
   A restyle of poetry_dropdown_menu. The panel and every submenu portal to
@@ -9,9 +9,22 @@ docs: >-
   app), or on each panel through content_class: "react-aria-css-menu" on the
   menu and on every with_sub. Sections are with_group blocks that open with a
   with_label, which becomes the full-width header; a group holding checkbox or
-  radio items indents its plain items to the check column. The panel sizes to
-  its content (at least 150px and the trigger's width). Slots, options,
-  keyboard and behaviour stay Poetry's.
+  radio items indents its plain items to the check column. An icon goes in a
+  row's block before its words (poetry_icon, then the label): it is 16px with
+  8px after it, and the rows of the same section that have none keep that
+  column, so the labels of a section start on one line. description: on a row
+  puts a small line under the label's words, in the row's own colour, with the
+  shortcut centred on the two lines. Poetry's menu needs a row, so an empty
+  menu is one disabled item, menu.with_item(disabled: true) { "No actions
+  available." }: a panel that holds nothing else draws it as the original's
+  empty state, centred and italic. No key moves to that row and no press
+  chooses it; opened from the keyboard, the empty menu leaves focus on its
+  trigger, where the original focuses the menu. The panel sizes to its
+  content (at least 150px and the trigger's width). Slots, options, keyboard
+  and behaviour stay Poetry's. Not carried: a menu that fetches more rows as
+  it scrolls, and the loading row with a progress ring it shows meanwhile. A
+  Poetry menu takes no rows after it renders, so a loading row would have
+  nothing to load.
 css: |
   /* Adapted from React Aria's CSS Menu (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of
@@ -83,27 +96,74 @@ css: |
   }
 
   /* Rows: items, checkbox and radio items, submenu rows. The label reads
-     at weight 500, as the original's [slot=label] does. */
+     at weight 500, as the original's [slot=label] does. The original's
+     columns are 12px, the check, the icon, the label, the end, 12px: a row
+     keeps 4px of margin and 8px of padding at each side, and a column its
+     section has is added to the padding at the start. Each is a custom
+     property, since the two add up. */
   .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) {
-    @apply mx-1 gap-0 rounded-sm px-3 py-1.5 text-sm font-medium text-popover-foreground opacity-100;
+    --community-react-aria-css-menu-check: 0px;
+    --community-react-aria-css-menu-icon: 0px;
+    --community-react-aria-css-menu-gap: 0px;
+    @apply mx-1 rounded-sm py-1.5 text-sm font-medium text-popover-foreground opacity-100;
+    gap: 0 var(--community-react-aria-css-menu-gap);
+    padding-inline: calc(var(--spacing) * 2 + var(--community-react-aria-css-menu-check) + var(--community-react-aria-css-menu-icon)) calc(var(--spacing) * 2);
   }
   .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) svg {
     color: currentColor;
   }
-  /* The check column: 12px start plus a 24px column holding the indicator. */
+  /* The check column: 24px holding the indicator, kept by checkbox and
+     radio rows and by the plain rows of a section that has them. */
   .react-aria-css-menu :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]),
-  .react-aria-css-menu :is([data-slot="dropdown-menu-group"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]):has(> :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-group"]))
-      > :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub"] > [data-slot="dropdown-menu-sub-trigger"]) {
-    padding-inline-start: calc(var(--spacing) * 9);
+  :is(.react-aria-css-menu, .react-aria-css-menu *):has(> :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-group"]))
+      > [data-slot="dropdown-menu-item"],
+  :is(.react-aria-css-menu, .react-aria-css-menu *):has(> :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-group"]))
+      > [data-slot="dropdown-menu-sub"] > [data-slot="dropdown-menu-sub-trigger"] {
+    --community-react-aria-css-menu-check: calc(var(--spacing) * 6);
   }
   .react-aria-css-menu [data-slot$="-item-indicator"] {
     @apply size-4;
-    inset-inline-start: calc(var(--spacing) * 3);
+    inset-inline-start: calc(var(--spacing) * 2);
   }
   .react-aria-css-menu [data-slot="dropdown-menu-checkbox-item-indicator"] svg {
     stroke-width: 3px;
+  }
+  /* A row's icon: 16px with 8px after it, less the gap a row with a
+     shortcut already keeps between its children. It is the row's own child,
+     or the child of the text part a described row holds its label in; a
+     submenu row's last svg is its chevron. */
+  .react-aria-css-menu :is(:is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]) > svg,
+      [data-slot="dropdown-menu-sub-trigger"] > svg:not(:last-child), [data-slot="dropdown-menu-item-text"] > svg) {
+    @apply size-4;
+    margin-inline-end: calc(var(--spacing) * 2 - var(--community-react-aria-css-menu-gap));
+  }
+  /* The icon column: where a row of a section has an icon, the rows
+     without one keep its 24px, so every label of the section starts on
+     one line. */
+  :is(.react-aria-css-menu, .react-aria-css-menu *):has(
+      > :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]) > svg,
+      > :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]) > [data-slot="dropdown-menu-item-text"] > svg,
+      > [data-slot="dropdown-menu-sub"] > [data-slot="dropdown-menu-sub-trigger"] > svg:not(:last-child))
+      > :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]):not(:has(> svg, > [data-slot="dropdown-menu-item-text"] > svg)),
+  :is(.react-aria-css-menu, .react-aria-css-menu *):has(
+      > :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]) > svg,
+      > :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]) > [data-slot="dropdown-menu-item-text"] > svg,
+      > [data-slot="dropdown-menu-sub"] > [data-slot="dropdown-menu-sub-trigger"] > svg:not(:last-child))
+      > [data-slot="dropdown-menu-sub"] > [data-slot="dropdown-menu-sub-trigger"]:not(:has(> svg:not(:last-child))) {
+    --community-react-aria-css-menu-icon: calc(var(--spacing) * 6);
+  }
+  /* A described row: the description reads small under the label's words,
+     in the row's own colour (the original does not mute it), and the two
+     lines take 34px, so the row stands 46px as the original's does. Its
+     check stays on the label's line. */
+  .react-aria-css-menu [data-slot="dropdown-menu-item-description"] {
+    @apply text-xs/3.5 font-normal;
+    color: inherit;
+  }
+  .react-aria-css-menu :has(> [data-slot="dropdown-menu-item-text"]) > [data-slot$="-item-indicator"] {
+    top: calc(var(--spacing) * 2);
   }
   /* A section's first row sits 4px below its header, its last 4px above the next. */
   .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
@@ -131,19 +191,34 @@ css: |
       [data-slot="dropdown-menu-radio-item"])[data-disabled] {
     @apply bg-transparent text-muted-foreground/60;
   }
-  .react-aria-css-menu [data-slot="dropdown-menu-sub-trigger"] svg {
+  .react-aria-css-menu [data-slot="dropdown-menu-sub-trigger"] > svg:last-child {
     margin-inline-start: auto;
   }
+  /* An empty menu. Poetry's menu needs a row, so the caller renders one
+     disabled item, and a panel that holds nothing else draws it as the
+     original's empty state: centred, italic, in the text colour, at least
+     32px tall, with no margin or padding of a row. */
+  .react-aria-css-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) > [data-slot="dropdown-menu-item"][data-disabled]:only-child,
+  :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).react-aria-css-menu > [data-slot="dropdown-menu-item"][data-disabled]:only-child {
+    @apply m-0 justify-center p-0 font-normal text-popover-foreground italic;
+    min-height: calc(var(--spacing) * 8);
+  }
 
-  /* Keyboard shortcuts: a small key cap at the row's end. */
+  /* Keyboard shortcuts: a small key cap at the row's end, 16px clear of
+     the label. A row is a flex box and keeps the 16px as its gap; a
+     described row is a grid whose shortcut has a column of its own, and
+     there the key cap keeps it as a margin. */
   .react-aria-css-menu [data-slot="dropdown-menu-shortcut"] {
     @apply ms-auto rounded-sm bg-foreground/7 px-1 text-xs font-normal tracking-normal;
     color: inherit;
     text-align: end;
     border: 0.5px solid color-mix(in oklab, var(--foreground) 15%, transparent);
   }
-  .react-aria-css-menu :has(> [data-slot="dropdown-menu-shortcut"]) {
-    column-gap: calc(var(--spacing) * 4);
+  .react-aria-css-menu :has(> [data-slot="dropdown-menu-shortcut"]):not(:has(> [data-slot="dropdown-menu-item-text"])) {
+    --community-react-aria-css-menu-gap: calc(var(--spacing) * 4);
+  }
+  .react-aria-css-menu [data-slot="dropdown-menu-item-text"] ~ [data-slot="dropdown-menu-shortcut"] {
+    margin-inline-start: calc(var(--spacing) * 4);
   }
   .react-aria-css-menu :is(:focus, [data-highlighted]) > [data-slot="dropdown-menu-shortcut"] {
     @apply bg-primary-foreground/10;

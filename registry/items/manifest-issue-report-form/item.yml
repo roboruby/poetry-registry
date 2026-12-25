@@ -14,7 +14,8 @@ docs: >-
   declarant_name, email, team, location, category, subcategory, issue_title,
   description, impact, urgency, frequency, start_date, office, workstation,
   additional_comments, attempted_actions[] and attachments[] (multipart).
-  show_title: false hides the heading.
+  show_title: false hides the heading. An attached file's pill leads with
+  the File Input's file mark, where the original draws a small paperclip.
 css: |
   /* Adapted from Manifest UI's issue-report-form (MIT, Copyright (c) 2026
      MNFST, Inc), https://github.com/mnfst/manifest. */
@@ -108,14 +109,31 @@ css: |
     background: var(--accent);
     color: var(--accent-foreground);
   }
+  /* The original's paperclip rides in the prompt, a row of the mark and
+     its words; the File Input's own upload mark gives way to it. */
   .community-manifest-issue-report-form-actions [data-slot=file-input-dropzone] > svg {
+    display: none;
+  }
+  .community-manifest-issue-report-form-actions [data-slot=file-input-prompt] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .community-manifest-issue-report-form-actions [data-slot=file-input-prompt] > svg {
     width: 1rem;
     height: 1rem;
-    color: currentColor;
+    flex-shrink: 0;
   }
   .dark .community-manifest-issue-report-form-actions [data-slot=file-input-dropzone] {
     border-color: var(--input);
     background: color-mix(in oklab, var(--input) 30%, transparent);
+  }
+  /* The keyboard's focus mark, as Poetry's buttons draw it: the button
+     look above sets the border and the shadow the File Input draws its
+     own with. */
+  .community-manifest-issue-report-form-actions [data-slot=file-input-dropzone]:has(:focus-visible) {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
   }
   @container issue-report (min-width: 28rem) {
     .community-manifest-issue-report-form-actions [data-slot=file-input-dropzone] {

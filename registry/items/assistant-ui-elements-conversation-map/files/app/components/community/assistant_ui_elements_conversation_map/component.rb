@@ -6,8 +6,10 @@ module Community
     # tick is heavier, the turns in view are mid-weight, the rest are faint.
     # Pointing at the rail grows the ticks out by tier; hovering or
     # keyboard-focusing a tick opens a small card with that turn's title and
-    # preview. A click scrolls the turn's message root (DOM id
-    # "message_<id>") into view and dispatches
+    # preview. The rail has one card: it stays up while the pointer or focus
+    # moves along the ticks, and stands beside each in turn with that turn's
+    # words. A click scrolls the turn's message root (DOM id "message_<id>")
+    # into view and dispatches
     # community--assistant-ui-elements-conversation-map:select with the id.
     # Arrow Up/Down, Home and End move between ticks (one tab stop).
     #
@@ -22,6 +24,8 @@ module Community
       SIDES = %i[right left].freeze
       TICK_SLOT = "assistant-ui-elements-conversation-map-tick"
       CARD_SLOT = "assistant-ui-elements-conversation-map-card"
+      TITLE_SLOT = "assistant-ui-elements-conversation-map-card-title"
+      PREVIEW_SLOT = "assistant-ui-elements-conversation-map-card-preview"
 
       AGENT_RULES = [
         "entries: is [{id:, title:, preview:}] in thread order; a tick's click scrolls #message_<id> into view.",
@@ -35,6 +39,8 @@ module Community
             action :keydown, on: :keydown
             action :focus_in, on: :focusin
             action :focus_out, on: :focusout
+            action :pointer_over, on: :pointerover
+            action :press_outside, on: "poetry--core--dismissable:interact-outside"
             action :select, on: :click
           end
         end
@@ -50,7 +56,9 @@ module Community
       part "assistant-ui-elements-conversation-map", "The nav rail holding the ticks"
       part "assistant-ui-elements-conversation-map-tick", "One turn's button, with its bar inside",
            states: { "data-active" => "the active turn", "data-in-view" => "the active turn or one on screen" }
-      part "assistant-ui-elements-conversation-map-card", "The hover card's title and preview"
+      part "assistant-ui-elements-conversation-map-card", "The rail's one hover card: the title and preview of the tick it stands beside"
+      part "assistant-ui-elements-conversation-map-card-title", "The card's title, the tick's turn's"
+      part "assistant-ui-elements-conversation-map-card-preview", "The card's preview; not drawn for a turn with none"
 
       private
 
@@ -70,23 +78,32 @@ module Community
         root_attributes("data-slot" => root_slot, "aria-label" => "Conversation map")
       end
 
-      def card(entry, index, &)
+      # One hover card for the rail. Its trigger is the stack of ticks, so its
+      # own timers open it 120 ms after the pointer enters the ticks and close
+      # it 80 ms after the pointer leaves them and the card; the controller
+      # points it at the tick under the pointer or focus and fills it.
+      def card(&)
         options = { side:, side_offset: 10, open_delay: 120, close_delay: 80,
-                    content_class: css(:card), class: css(:tick_box) }
-        options[:key] = "#{stable_key}-#{entry[:id]}" if stable_key
+                    content_class: css(:card), class: css(:card_root) }
+        options[:key] = "#{stable_key}-card" if stable_key
         render(Poetry::Ui::HoverCard::Component.new(**options), &)
       end
 
-      def anchor_attributes(wiring)
-        Poetry::Core::HTML::Attributes.merged({ class: css(:anchor) }, wiring).symbolize_keys
+      def stack_attributes(wiring)
+        Poetry::Core::HTML::Attributes.merged({ class: css(:stack) }, wiring).symbolize_keys
       end
 
-      def tick(entry, index, current, on_screen)
+      # What the card holds before a tick is pointed at: the tab stop's turn.
+      def shown = rows[tabbable_index]
+
+      def tick(entry, index)
+        current = index == active_index
+        on_screen = current || in_view.include?(entry[:id].to_s)
         element_tag(:button, element_tag(:span, "", class: bar_class(current, on_screen)),
                     type: "button", class: css(:tick), "aria-label": entry[:title],
                     "aria-current": (current ? "true" : nil), tabindex: (index == tabbable_index ? 0 : -1),
                     data: { slot: TICK_SLOT, active: (current ? "" : nil), in_view: (on_screen ? "" : nil),
-                            entry_id: entry[:id] })
+                            entry_id: entry[:id], preview: entry[:preview].presence })
       end
 
       def bar_class(current, on_screen)

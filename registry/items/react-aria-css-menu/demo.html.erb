@@ -1,30 +1,57 @@
-<div class="flex w-full min-w-0 flex-col items-center gap-6 pt-2 pb-96">
-  <%= poetry_dropdown_menu(open: true, align: :start, content_class: "react-aria-css-menu") do |menu| %>
-    <% menu.with_trigger(variant: :outline, id: "react-aria-css-menu-demo-trigger") { "Actions" } %>
-    <% menu.with_group do |group| %>
-      <% group.with_label { "Document" } %>
-      <% group.with_item { "New…" } %>
-      <% group.with_item(shortcut: "⌘O") { "Open…" } %>
-      <% group.with_item(disabled: true) { "Save" } %>
-      <% group.with_sub(content_class: "react-aria-css-menu") do |sub| %>
-        <% sub.with_trigger { "Share" } %>
-        <% sub.with_item { "SMS" } %>
-        <% sub.with_item { "Twitter" } %>
-        <% sub.with_item { "Email" } %>
+<%# Three menus, each rendered open and none modal, so all three show at once. Each sits in a box as tall as its panel and stays under its trigger. %>
+<div class="flex w-full min-w-0 flex-wrap justify-center gap-x-8 gap-y-4 pt-2">
+  <%# Icons in their column, a row without one keeping it, sections, the check column and a submenu. %>
+  <div class="h-144 w-60">
+    <%= poetry_dropdown_menu(id: "react-aria-css-menu-demo-actions", open: true, modal: false, avoid_collisions: false, align: :start, content_class: "react-aria-css-menu") do |menu| %>
+      <% menu.with_trigger(variant: :outline) { "Actions" } %>
+      <% menu.with_group do |group| %>
+        <% group.with_label { "Document" } %>
+        <% group.with_item(shortcut: "⌘O") do %><%= poetry_icon(name: :"folder-open") %>Open<% end %>
+        <% group.with_item(shortcut: "⌘R") do %><%= poetry_icon(name: :pencil) %>Rename…<% end %>
+        <% group.with_item(shortcut: "⌘D") do %><%= poetry_icon(name: :copy) %>Duplicate<% end %>
+        <% group.with_item(shortcut: "⌘⌫") do %><%= poetry_icon(name: :trash) %>Delete…<% end %>
+        <% group.with_item(disabled: true) { "Save" } %>
+        <% group.with_sub(content_class: "react-aria-css-menu") do |sub| %>
+          <% sub.with_trigger do %><%= poetry_icon(name: :share) %>Share<% end %>
+          <% sub.with_item do %><%= poetry_icon(name: :mail) %>Email<% end %>
+          <% sub.with_item do %><%= poetry_icon(name: :smartphone) %>SMS<% end %>
+          <% sub.with_item do %><%= poetry_icon(name: :link) %>Copy link<% end %>
+        <% end %>
+      <% end %>
+      <% menu.with_group do |group| %>
+        <% group.with_label { "Panels" } %>
+        <% group.with_checkbox_item(checked: true) { "Sidebar" } %>
+        <% group.with_checkbox_item { "Searchbar" } %>
+        <% group.with_checkbox_item(checked: true) { "Tools" } %>
+        <% group.with_item { "Console" } %>
+      <% end %>
+      <% menu.with_label(id: "react-aria-css-menu-demo-alignment", aria: { hidden: "true" }) { "Text alignment" } %>
+      <% menu.with_radio_group(value: "start", aria: { labelledby: "react-aria-css-menu-demo-alignment" }) do |radios| %>
+        <% radios.with_radio_item(value: "start") { "Left" } %>
+        <% radios.with_radio_item(value: "center") { "Center" } %>
+        <% radios.with_radio_item(value: "end") { "Right" } %>
       <% end %>
     <% end %>
-    <% menu.with_group do |group| %>
-      <% group.with_label { "Panels" } %>
-      <% group.with_checkbox_item(checked: true) { "Sidebar" } %>
-      <% group.with_checkbox_item { "Searchbar" } %>
-      <% group.with_checkbox_item(checked: true) { "Tools" } %>
-      <% group.with_item { "Console" } %>
+  </div>
+  <%# A description under each label, the shortcut centred on the two lines, and a check that stays on the label's line. %>
+  <div class="h-80 w-60">
+    <%= poetry_dropdown_menu(id: "react-aria-css-menu-demo-edit", open: true, modal: false, avoid_collisions: false, align: :start, content_class: "react-aria-css-menu") do |menu| %>
+      <% menu.with_trigger(variant: :outline) { "Edit" } %>
+      <% menu.with_item(description: "Copy the selected text", shortcut: "⌘C") do %><%= poetry_icon(name: :copy) %>Copy<% end %>
+      <% menu.with_item(description: "Cut the selected text", shortcut: "⌘X") do %><%= poetry_icon(name: :scissors) %>Cut<% end %>
+      <% menu.with_item(description: "Paste the copied text", shortcut: "⌘V") do %><%= poetry_icon(name: :"clipboard-paste") %>Paste<% end %>
+      <% menu.with_item(description: "Select the whole page", shortcut: "⌘A") { "Select all" } %>
+      <% menu.with_separator %>
+      <% menu.with_group(aria: { label: "Writing" }) do |group| %>
+        <% group.with_checkbox_item(checked: true, description: "Underline misspelled words") { "Check spelling" } %>
+      <% end %>
     <% end %>
-    <% menu.with_label(id: "react-aria-css-menu-demo-alignment", aria: { hidden: "true" }) { "Text alignment" } %>
-    <% menu.with_radio_group(value: "start", aria: { labelledby: "react-aria-css-menu-demo-alignment" }) do |radios| %>
-      <% radios.with_radio_item(value: "start") { "Left" } %>
-      <% radios.with_radio_item(value: "center") { "Center" } %>
-      <% radios.with_radio_item(value: "end") { "Right" } %>
+  </div>
+  <%# An empty menu: Poetry's menu needs a row, so it is one disabled item. %>
+  <div class="h-24 w-60">
+    <%= poetry_dropdown_menu(id: "react-aria-css-menu-demo-empty", open: true, modal: false, avoid_collisions: false, align: :start, content_class: "react-aria-css-menu") do |menu| %>
+      <% menu.with_trigger(variant: :outline) { "More" } %>
+      <% menu.with_item(disabled: true) { "No actions available." } %>
     <% end %>
-  <% end %>
+  </div>
 </div>

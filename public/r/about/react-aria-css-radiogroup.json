@@ -2,7 +2,7 @@
   "name": "react-aria-css-radiogroup",
   "type": "registry:style",
   "title": "React Aria RadioGroup",
-  "description": "A restyle of Poetry's radio group after React Aria's CSS RadioGroup, a column or row of round radios with a scaling selection dot, label, description and error text in React Aria's measure.",
+  "description": "A restyle of Poetry's radio group after React Aria's CSS RadioGroup, a column or row of round radios with a scaling selection dot, a description line under a radio's label, and label, description and error text in React Aria's measure.",
   "registryDependencies": [
     "react-aria-css-form",
     "react-aria-css-checkboxgroup",
@@ -11,7 +11,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "de3108aecb8e",
+    "version": "89ca19c6b600",
     "javascript": "none",
     "source": {
       "registry": "@react-aria",
@@ -26,10 +26,10 @@
     "screenshot": {
       "path": "screenshots/react-aria-css-radiogroup.webp",
       "width": 2304,
-      "height": 356
+      "height": 424
     },
-    "demo": "<%\n  pet_class = Class.new do\n    include ActiveModel::Model\n    attr_accessor :pet, :plan\n    def self.name = \"Pet\"\n  end\n  pet = pet_class.new(pet: \"dogs\", plan: nil)\n  pet.errors.add(:plan, \"must be chosen\")\n  pets = [[\"dogs\", \"Dogs\"], [\"cats\", \"Cats\"], [\"dragons\", \"Dragons\"]]\n  plans = [[\"free\", \"Free\"], [\"pro\", \"Pro\"], [\"team\", \"Team\"]]\n%>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-8\">\n  <div class=\"w-full min-w-0 max-w-xs\">\n    <%= form_with(model: pet, as: :pet, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"react-aria-css-form react-aria-css-radiogroup\") do |f| %>\n      <%= f.radio_group :pet, pets, label: \"Favorite pet\", hint: \"Choose one.\" %>\n    <% end %>\n  </div>\n  <div class=\"w-full min-w-0 max-w-xs\">\n    <%= form_with(model: pet, as: :pet, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"react-aria-css-form react-aria-css-radiogroup\", data: { orientation: \"horizontal\" }) do |f| %>\n      <%= f.radio_group :plan, plans, label: \"Plan\" %>\n    <% end %>\n  </div>\n</div>"
+    "demo": "<%\n  pet_class = Class.new do\n    include ActiveModel::Model\n    attr_accessor :shipping, :pet, :plan\n    def self.name = \"Pet\"\n  end\n  pet = pet_class.new(shipping: \"standard\", pet: \"dogs\", plan: nil)\n  pet.errors.add(:plan, \"must be chosen\")\n  pets = [[\"dogs\", \"Dogs\"], [\"cats\", \"Cats\"], [\"dragons\", \"Dragons\"]]\n  plans = [[\"free\", \"Free\"], [\"pro\", \"Pro\"], [\"team\", \"Team\"]]\n%>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-8\">\n  <div class=\"w-full min-w-0 max-w-xs\">\n    <%= form_with(model: pet, as: :pet, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"react-aria-css-form react-aria-css-radiogroup\") do |f| %>\n      <%= f.radio_group :shipping, label: \"Shipping options\" do |group| %>\n        <% group.with_item(value: \"standard\", label: \"Standard Shipping (Free)\", description: \"Delivers in 5–7 business days\") %>\n        <% group.with_item(value: \"expedited\", label: \"Expedited Shipping ($9.99)\", description: \"Delivers in 2–3 business days\") %>\n        <% group.with_item(value: \"overnight\", label: \"Overnight Shipping ($19.99)\", description: \"Next-day delivery\", disabled: true) %>\n      <% end %>\n    <% end %>\n  </div>\n  <div class=\"w-full min-w-0 max-w-xs\">\n    <%= form_with(model: pet, as: :pet, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"react-aria-css-form react-aria-css-radiogroup\") do |f| %>\n      <%= f.radio_group :pet, pets, label: \"Favorite pet\", hint: \"Choose one.\" %>\n    <% end %>\n  </div>\n  <div class=\"w-full min-w-0 max-w-xs\">\n    <%= form_with(model: pet, as: :pet, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"react-aria-css-form react-aria-css-radiogroup\", data: { orientation: \"horizontal\" }) do |f| %>\n      <%= f.radio_group :plan, plans, label: \"Plan\" %>\n    <% end %>\n  </div>\n</div>"
   },
   "files": [],
-  "docs": "Add the react-aria-css-radiogroup class (with react-aria-css-form) to the form_with that holds f.radio_group, or to a wrapper around a bare poetry_radio_group. Items stack in a column with a 12px gap; add data-orientation=\"horizontal\" to the same element for a wrapping row. Markup and options stay Poetry's."
+  "docs": "Add the react-aria-css-radiogroup class (with react-aria-css-form) to the form_with that holds f.radio_group, or to a wrapper around a bare poetry_radio_group. Items stack in a column with a 12px gap; add data-orientation=\"horizontal\" to the same element for a wrapping row. A radio's own description (description: on group.with_item, which f.radio_group reaches through its block) is the original's: a 12px line in the text colour, under the label's text and 4px under its row, that the radio names in aria-describedby; a press on it chooses nothing. A disabled radio pales its description as far as its label, to half strength: 3.7:1 on the default theme's light background, where the original's is 2.3:1. An invalid group hides its radios' descriptions as it hides its own, as the original does. Markup and options stay Poetry's."
 }

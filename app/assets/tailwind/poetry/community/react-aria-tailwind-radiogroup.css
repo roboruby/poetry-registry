@@ -50,11 +50,27 @@
   gap: calc(var(--spacing) * 4);
 }
 .react-aria-tailwind-radiogroup [data-slot="radio-group"] > div {
-  gap: calc(var(--spacing) * 2);
+  column-gap: calc(var(--spacing) * 2);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
   color: var(--foreground);
   -webkit-tap-highlight-color: transparent;
+}
+/* A radio's own description (description: on with_item) is the original's
+   Description under its RadioField: the small muted line of the group's
+   description, 4px under the label's row. Poetry lays a described row out
+   as a grid and puts the line in its second column, so it starts under
+   the label's text, 26px in: the 18px radio and the 8px gap, the
+   original's ms-6.5. It takes no part in the row's width. */
+.react-aria-tailwind-radiogroup [data-slot="radio-group"] > div:has(> [data-slot="radio-group-item-description"]) {
+  row-gap: var(--spacing);
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item-description"] {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--muted-foreground);
+  contain: inline-size;
 }
 .react-aria-tailwind-radiogroup [data-slot="radio-group"] label[data-slot="label"] {
   font-size: var(--text-sm);
@@ -114,6 +130,10 @@
 }
 .react-aria-tailwind-radiogroup [data-slot="radio-group"] > div:has([data-slot="radio-group-item"]:disabled) label[data-slot="label"] {
   color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+}
+/* and its description fades as the group's does under a disabled group */
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"]:disabled ~ [data-slot="radio-group-item-description"] {
+  color: color-mix(in oklab, var(--muted-foreground) 16%, var(--muted));
 }
 @media (forced-colors: active) {
   .react-aria-tailwind-radiogroup [data-slot="radio-group-item"][data-checked] {

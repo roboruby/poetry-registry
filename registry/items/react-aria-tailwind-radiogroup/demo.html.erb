@@ -1,16 +1,23 @@
 <%
   prefs_class = Class.new do
     include ActiveModel::Model
-    attr_accessor :pet, :plan, :tier, :locked
+    attr_accessor :shipping, :pet, :plan, :tier, :locked
     def self.name = "Prefs"
   end
-  prefs = prefs_class.new(pet: "dogs", plan: nil, tier: "pro", locked: "pro")
+  prefs = prefs_class.new(shipping: "standard", pet: "dogs", plan: nil, tier: "pro", locked: "pro")
   prefs.errors.add(:plan, "needs a choice.")
 
   pets = [["dogs", "Dogs"], ["cats", "Cats"], ["dragons", "Dragons"]]
   plans = [["free", "Free"], ["pro", "Pro"], ["team", "Team"]]
 %>
 <div class="flex w-full min-w-0 flex-wrap items-start gap-8">
+  <%= form_with(model: prefs, as: :prefs, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-tailwind-radiogroup w-full min-w-0 max-w-xs") do |f| %>
+    <%= f.radio_group :shipping, label: "Shipping options" do |group| %>
+      <% group.with_item(value: "standard", label: "Standard Shipping (Free)", description: "Delivers in 5–7 business days") %>
+      <% group.with_item(value: "expedited", label: "Expedited Shipping ($9.99)", description: "Delivers in 2–3 business days") %>
+      <% group.with_item(value: "overnight", label: "Overnight Shipping ($19.99)", description: "Next-day delivery", disabled: true) %>
+    <% end %>
+  <% end %>
   <%= form_with(model: prefs, as: :prefs, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-tailwind-radiogroup w-full min-w-0 max-w-xs") do |f| %>
     <%= f.radio_group :pet, pets, label: "Favorite pet", hint: "Choose one." %>
   <% end %>

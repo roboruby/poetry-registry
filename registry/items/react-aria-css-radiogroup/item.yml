@@ -1,7 +1,7 @@
 name: react-aria-css-radiogroup
 type: registry:style
 title: React Aria RadioGroup
-description: A restyle of Poetry's radio group after React Aria's CSS RadioGroup, a column or row of round radios with a scaling selection dot, label, description and error text in React Aria's measure.
+description: A restyle of Poetry's radio group after React Aria's CSS RadioGroup, a column or row of round radios with a scaling selection dot, a description line under a radio's label, and label, description and error text in React Aria's measure.
 restyles: radio-group
 registryDependencies:
   - react-aria-css-form
@@ -10,8 +10,15 @@ docs: >-
   Add the react-aria-css-radiogroup class (with react-aria-css-form) to the
   form_with that holds f.radio_group, or to a wrapper around a bare
   poetry_radio_group. Items stack in a column with a 12px gap; add
-  data-orientation="horizontal" to the same element for a wrapping row. Markup
-  and options stay Poetry's.
+  data-orientation="horizontal" to the same element for a wrapping row. A
+  radio's own description (description: on group.with_item, which
+  f.radio_group reaches through its block) is the original's: a 12px line in
+  the text colour, under the label's text and 4px under its row, that the
+  radio names in aria-describedby; a press on it chooses nothing. A disabled
+  radio pales its description as far as its label, to half strength: 3.7:1
+  on the default theme's light background, where the original's is 2.3:1.
+  An invalid group hides its radios' descriptions as it hides its own, as
+  the original does. Markup and options stay Poetry's.
 css: |
   /* Adapted from React Aria's CSS RadioGroup (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_radio_group
@@ -37,7 +44,35 @@ css: |
     gap: var(--spacing);
   }
   .react-aria-css-radiogroup [data-slot="radio-group"] > div {
-    gap: calc(var(--spacing) * 2);
+    column-gap: calc(var(--spacing) * 2);
+  }
+  /* A radio's own description (description: on with_item) is the original's
+     Description under its RadioField. Poetry lays a described row out as a
+     grid and puts the line in its second column, so it starts under the
+     label's text, 26px in: the 18px radio and the 8px gap, the original's
+     margin. The row gap is the original's 4px above the line. It reads in
+     the small type and the text colour, as the original's does, and takes
+     no part in the row's width. */
+  .react-aria-css-radiogroup [data-slot="radio-group"] > div:has(> [data-slot="radio-group-item-description"]) {
+    row-gap: var(--spacing);
+  }
+  .react-aria-css-radiogroup [data-slot="radio-group-item-description"] {
+    display: block;
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: normal;
+    color: inherit;
+    contain: inline-size;
+  }
+  /* A disabled radio pales its description as far as its label, which
+     Poetry's theme draws at half strength. */
+  .react-aria-css-radiogroup [data-slot="radio-group-item"]:disabled ~ [data-slot="radio-group-item-description"] {
+    opacity: 0.5;
+  }
+  /* An invalid group hides its radios' descriptions, as it hides its own:
+     the original's rule matches both. */
+  .react-aria-css-radiogroup [data-slot="radio-group"][aria-invalid="true"] [data-slot="radio-group-item-description"] {
+    display: none;
   }
   /* The options' labels are regular weight, and an invalid group keeps them
      in the text colour (the theme reddens the whole invalid field). */

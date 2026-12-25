@@ -1,7 +1,7 @@
 name: react-aria-tailwind-radiogroup
 type: registry:style
 title: React Aria Tailwind RadioGroup
-description: A restyle of Poetry's radio group after React Aria's Tailwind RadioGroup, 18px round radios that fill their ring when selected, under a small label with description and error text.
+description: A restyle of Poetry's radio group after React Aria's Tailwind RadioGroup, 18px round radios that fill their ring when selected, each with an optional description line, under a small label with description and error text.
 restyles: radio-group
 registryDependencies:
   - react-aria-tailwind-field
@@ -11,8 +11,15 @@ docs: >-
   in a column with an 8px gap; add data-orientation="horizontal" to the same
   element for a row with a 16px gap. The label, hint and error follow
   react-aria-tailwind-field's rules, restated here so the item stands alone. A
-  disabled radio pales its ring and label and wins over selected and invalid.
-  Markup and options stay Poetry's.
+  radio's own description (description: on group.with_item, which
+  f.radio_group reaches through its block) is the original's: the small
+  muted line of the group's description, under the label's text and 4px
+  under its row, that the radio names in aria-describedby; a press on it
+  chooses nothing. A disabled radio pales its ring and label and wins over
+  selected and invalid, and fades its description into the surface as a
+  disabled group fades its own: 1.3:1 on the default theme's light
+  background, where the original's is 1.2:1, so what a person must read does
+  not go there. Markup and options stay Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind RadioGroup (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_radio_group
@@ -65,11 +72,27 @@ css: |
     gap: calc(var(--spacing) * 4);
   }
   .react-aria-tailwind-radiogroup [data-slot="radio-group"] > div {
-    gap: calc(var(--spacing) * 2);
+    column-gap: calc(var(--spacing) * 2);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     color: var(--foreground);
     -webkit-tap-highlight-color: transparent;
+  }
+  /* A radio's own description (description: on with_item) is the original's
+     Description under its RadioField: the small muted line of the group's
+     description, 4px under the label's row. Poetry lays a described row out
+     as a grid and puts the line in its second column, so it starts under
+     the label's text, 26px in: the 18px radio and the 8px gap, the
+     original's ms-6.5. It takes no part in the row's width. */
+  .react-aria-tailwind-radiogroup [data-slot="radio-group"] > div:has(> [data-slot="radio-group-item-description"]) {
+    row-gap: var(--spacing);
+  }
+  .react-aria-tailwind-radiogroup [data-slot="radio-group-item-description"] {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--muted-foreground);
+    contain: inline-size;
   }
   .react-aria-tailwind-radiogroup [data-slot="radio-group"] label[data-slot="label"] {
     font-size: var(--text-sm);
@@ -129,6 +152,10 @@ css: |
   }
   .react-aria-tailwind-radiogroup [data-slot="radio-group"] > div:has([data-slot="radio-group-item"]:disabled) label[data-slot="label"] {
     color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  }
+  /* and its description fades as the group's does under a disabled group */
+  .react-aria-tailwind-radiogroup [data-slot="radio-group-item"]:disabled ~ [data-slot="radio-group-item-description"] {
+    color: color-mix(in oklab, var(--muted-foreground) 16%, var(--muted));
   }
   @media (forced-colors: active) {
     .react-aria-tailwind-radiogroup [data-slot="radio-group-item"][data-checked] {

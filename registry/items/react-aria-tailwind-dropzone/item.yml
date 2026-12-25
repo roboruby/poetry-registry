@@ -1,13 +1,26 @@
 name: react-aria-tailwind-dropzone
 type: registry:style
 title: React Aria Tailwind DropZone
-description: A restyle of Poetry's file-input dropzone after React Aria's Tailwind DropZone, with a thin border, an inset focus outline and a highlighted fill while a file is dragged over.
+description: A restyle of Poetry's file-input dropzone after React Aria's Tailwind DropZone, with a thin border, an inset focus outline and a highlighted fill while a file it takes is dragged over.
 restyles: file-input
 docs: >-
   Wrap poetry_file_input(variant: :dropzone) in an element carrying the
-  react-aria-tailwind-dropzone class (on body for every dropzone). Markup,
-  options and the dragging state stay Poetry's. The original's w-[30%] is not
-  applied; size the wrapper to taste.
+  react-aria-tailwind-dropzone class (on body for every dropzone). Markup and
+  options stay Poetry's. A drag the zone takes outlines and tints it; a drag
+  it refuses (a file outside accept:, or more files than max_files:) leaves
+  it as it rests, as the original's zone is no drop target then, and a
+  refused file dropped all the same is named in Poetry's line under the
+  zone. Pass paste: true and files pasted while focus is in the zone land in
+  it, as the original's zone takes a paste. Poetry's zone takes files, where
+  the original's takes any dragged data, text as well, and Poetry lists the
+  files taken as chips under the zone, where the original leaves that to the
+  app. Not carried: React Aria's keyboard drag session, in which a drag
+  started with Enter on a draggable element of the same library names the
+  zone as a target to Tab to, drops on it with Enter and speaks its start
+  and end. A page has no file to drag that way: the zone is a tab stop named
+  by its prompt, and opens the file browser from the keyboard. The
+  original's forced-colors Highlight outline is not carried either, and its
+  w-[30%] is not applied; size the wrapper to taste.
 css: |
   /* Adapted from React Aria's Tailwind DropZone (Apache-2.0), https://github.com/adobe/react-spectrum.
      A restyle of poetry_file_input through its data-slot seam, scoped to .react-aria-tailwind-dropzone. */
@@ -15,11 +28,16 @@ css: |
     @apply min-h-24 gap-0 rounded-lg border border-solid border-border bg-background p-8 text-center text-base text-balance text-foreground shadow-none outline-none;
     @apply hover:bg-background;
   }
+  /* The highlight is for a drag the zone takes. A drag Poetry's controller
+     refuses (data-drag-reject beside data-dragging) leaves the zone at rest,
+     as the original's is no drop target then. The outline is the whole of
+     the focus mark: ring-0 takes off the 3px ring Poetry's zone draws
+     around itself on keyboard focus, which shadow-none leaves standing. */
   .react-aria-tailwind-dropzone [data-slot="file-input-dropzone"]:has(:focus-visible),
-  .react-aria-tailwind-dropzone [data-dragging] [data-slot="file-input-dropzone"] {
-    @apply border-border shadow-none outline-2 -outline-offset-1 outline-solid outline-ring;
+  .react-aria-tailwind-dropzone [data-dragging]:not([data-drag-reject]) [data-slot="file-input-dropzone"] {
+    @apply border-border shadow-none ring-0 outline-2 -outline-offset-1 outline-solid outline-ring;
   }
-  .react-aria-tailwind-dropzone [data-dragging] [data-slot="file-input-dropzone"] {
+  .react-aria-tailwind-dropzone [data-dragging]:not([data-drag-reject]) [data-slot="file-input-dropzone"] {
     background-color: color-mix(in oklab, var(--ring) 25%, var(--background));
   }
   .react-aria-tailwind-dropzone [data-slot="file-input-prompt"] {

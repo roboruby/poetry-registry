@@ -4,9 +4,10 @@
   ["Labels", [["label-add", "Add label…", false], ["label-remove", "Remove label…", false]]]
 ] %>
 <div class="react-aria-tailwind-commandpalette w-full min-w-0 flex flex-col gap-6 items-start">
-  <%# The trigger (or Cmd+J, Ctrl+J elsewhere) opens the real, restyled palette. %>
+  <%# The trigger (or Cmd+J, Ctrl+J elsewhere) opens the real, restyled palette. It opens with no row
+      highlighted, as the original does: typing or an arrow key highlights one. %>
   <div class="flex flex-wrap items-center gap-3">
-    <%= poetry_command_dialog(hotkey: "meta+j", placeholder: "Search commands", list_label: "Commands", show_clear: true) do |palette| %>
+    <%= poetry_command_dialog(hotkey: "meta+j", placeholder: "Search commands", list_label: "Commands", show_clear: true, auto_highlight: :typing) do |palette| %>
       <% palette.with_trigger(variant: :outline) { "Open Command Palette" } %>
       <% palette.with_empty { "No results found." } %>
       <% groups.each do |heading, items| %>
@@ -20,11 +21,12 @@
     <%= element_tag(:span, "or press ⌘J", class: "text-sm text-muted-foreground") %>
   </div>
 
-  <%# A native modal opens only from script, so this shows the open state in place: the overlay and the restyled panel. %>
+  <%# A native modal opens only from script, so this shows the open state in place: the overlay and the restyled panel.
+      value: seats the highlight on a row, as an arrow key would, so the picture shows the filled row. %>
   <div class="w-full min-w-0 rounded-lg bg-black/50 px-2 py-10 flex justify-center">
     <div data-slot="command-dialog" class="w-full min-w-0 flex justify-center">
       <div data-slot="dialog-content">
-        <%= poetry_command(id: "react-aria-tailwind-commandpalette-preview", "aria-label": "Search commands", placeholder: "Search commands", list_label: "Commands", value: "assign", show_clear: true) do |command| %>
+        <%= poetry_command(id: "react-aria-tailwind-commandpalette-preview", "aria-label": "Search commands", placeholder: "Search commands", list_label: "Commands", value: "assign", show_clear: true, auto_highlight: :typing) do |command| %>
           <% command.with_empty { "No results found." } %>
           <% groups.each do |heading, items| %>
             <% command.with_group(heading: heading) do |group| %>

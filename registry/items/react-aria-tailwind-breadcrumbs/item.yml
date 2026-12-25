@@ -1,7 +1,7 @@
 name: react-aria-tailwind-breadcrumbs
 type: registry:style
 title: React Aria Tailwind breadcrumbs
-description: A restyle of Poetry's breadcrumb after React Aria's Tailwind breadcrumbs, a gap-1 row of underlined secondary links ending in a plain current crumb with 12px chevrons between them.
+description: A restyle of Poetry's breadcrumb after React Aria's Tailwind breadcrumbs, a gap-1 row of underlined secondary links ending in a plain current crumb, with 12px chevrons between them and a disabled crumb drawn like the current one.
 restyles: breadcrumb
 registryDependencies:
   - react-aria-tailwind-link
@@ -11,8 +11,15 @@ docs: >-
   links take the secondary look of react-aria-tailwind-link (foreground at
   reduced strength, soft underline that firms up on hover, Poetry's ring
   outline on focus). The current page is the disabled link of the original:
-  same colour, no underline, default cursor. Separators are 12px chevrons in
-  the muted-foreground colour. Slots, options and markup are Poetry's.
+  same colour, no underline, default cursor. A crumb that is not the current
+  page is switched off as a block item holding a disabled Link,
+  crumb.with_item { poetry_link(href: "/components", disabled: true) {
+  "Components" } }: Poetry writes it with no href, so a click does nothing and
+  Tab passes it, and it is drawn as the original draws it, like the current
+  crumb at full strength, while the trail's page stays the only aria-current.
+  The original's isDisabled on the whole trail is every ancestor written so.
+  Separators are 12px chevrons in the muted-foreground colour. Slots, options
+  and markup are Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind breadcrumbs (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_breadcrumb
@@ -30,7 +37,8 @@ css: |
     @apply size-3;
   }
   .react-aria-tailwind-breadcrumbs [data-slot="breadcrumb-link"],
-  .react-aria-tailwind-breadcrumbs [data-slot="breadcrumb-page"] {
+  .react-aria-tailwind-breadcrumbs [data-slot="breadcrumb-page"],
+  .react-aria-tailwind-breadcrumbs [data-slot="breadcrumb-item"] > [data-slot="link"][aria-disabled="true"] {
     --rat-crumb-deco: 50%;
     color: color-mix(in oklab, var(--foreground) 85%, transparent);
     border-radius: 0.125rem;
@@ -54,6 +62,14 @@ css: |
   .react-aria-tailwind-breadcrumbs [data-slot="breadcrumb-page"] {
     cursor: default;
     font-weight: 400;
+    text-decoration-line: none;
+  }
+  /* A crumb switched off: a block item holding poetry_link(disabled: true).
+     The original draws it as it draws the current crumb, colour unchanged, so
+     the half strength Poetry gives a disabled link is put back. */
+  .react-aria-tailwind-breadcrumbs [data-slot="breadcrumb-item"] > [data-slot="link"][aria-disabled="true"] {
+    cursor: default;
+    opacity: 1;
     text-decoration-line: none;
   }
   /* React Aria makes the current crumb's link disabled (data-disabled), and the

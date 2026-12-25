@@ -9,8 +9,11 @@ module Community
     # multipart form (with the host's CSRF token) to upload_url:, and the
     # host stores them (Active Storage, or Supabase Storage from the server)
     # and redirects back with uploaded: set to show the success state.
-    # Drop, the list, the previews and the size and count checks are
-    # Poetry's FileInput dropzone, shown at once in the browser.
+    # Drop, the list, the previews and the size, type and count checks are
+    # Poetry's FileInput dropzone, shown at once in the browser. A file the
+    # checks refuse stays in the list in error with its reason until it is
+    # removed (rejections: :chips), as the original lists it; it is never
+    # posted, and the Upload files row is gone while any is listed.
     #
     # Adapted from Supabase UI's dropzone-nextjs (Apache-2.0, Copyright
     # Supabase), https://github.com/supabase/supabase. The Supabase client
@@ -42,7 +45,8 @@ module Community
                                   doc: "How many files the host just stored; above zero, the success state shows."
 
       part "supabase-dropzone-nextjs", "The upload card: the dropzone form, or the success line"
-      part "supabase-dropzone-nextjs-actions", "The Upload files row, shown once a file is chosen"
+      part "supabase-dropzone-nextjs-actions", "The Upload files row, shown once a file is chosen and while " \
+                                               "no refused file is listed"
       part "supabase-dropzone-nextjs-success", "The success line after the host stored the files"
 
       def before_render
@@ -84,7 +88,8 @@ module Community
       def file_input
         Poetry::Ui::FileInput::Component.new(
           variant: :dropzone, name: name, multiple: multiple?, max_files: (max_files if multiple?),
-          max_size: max_file_size, accept: accept, preview: true, prompt: prompt_text, hint: hint_text
+          max_size: max_file_size, accept: accept, preview: true, rejections: :chips,
+          prompt: prompt_text, hint: hint_text
         )
       end
     end

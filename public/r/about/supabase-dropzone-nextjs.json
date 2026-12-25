@@ -2,7 +2,7 @@
   "name": "supabase-dropzone-nextjs",
   "type": "registry:component",
   "title": "Dropzone (File Upload)",
-  "description": "A drag-and-drop card for choosing files, listing each with a preview, its size or why it was refused, that posts them to an upload route the host passes in.",
+  "description": "A drag-and-drop card for choosing files, listing each with a preview and its size, or in error with why it was refused until it is removed, that posts them to an upload route the host passes in.",
   "registryDependencies": [
     "file-input",
     "icon"
@@ -10,7 +10,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "a5bfc291daab",
+    "version": "0efc50dad415",
     "javascript": "none",
     "source": {
       "registry": "@supabase",
@@ -92,5 +92,5 @@
       "target": "app/components/community/supabase_dropzone_nextjs/style.rb"
     }
   ],
-  "docs": "Pass upload_url: (a host route that takes the files as params[:files], a multipart POST with the CSRF token) and the limits: max_files: (default 1), max_file_size: in bytes (10.megabytes) and allowed_mime_types: (a list such as [\"image/*\"]). name: changes the param (default \"files[]\"). Store the files on the server (Active Storage, or Supabase Storage through the server SDK) and redirect back passing uploaded: with the count to show the success line. Validate size and type on the server too. It ships no Supabase client."
+  "docs": "Pass upload_url: (a host route that takes the files as params[:files], a multipart POST with the CSRF token) and the limits: max_files: (default 1), max_file_size: in bytes (10.megabytes) and allowed_mime_types: (a list such as [\"image/*\"]). name: changes the param (default \"files[]\"). Store the files on the server (Active Storage, or Supabase Storage through the server SDK) and redirect back passing uploaded: with the count to show the success line. Validate size and type on the server too. It ships no Supabase client. A file over the count, of another type or too large stays in the list in error with its reason until it is removed, as the original lists it (Poetry's rejections: :chips); the card is destructive and the Upload files row is gone while any is listed, and a refused file is never posted. What still differs: of more files than max_files: Poetry lists the first ones and marks the rest, and removing a listed file admits the next that waited for room, where the original marks every file of such a drop and clears them once enough are removed. The words are Poetry's: a reason reads \"Not added: at most 2 files\", \"Not an accepted file type\" or \"Larger than 10.0 MB\" (the original's: \"Too many files\", \"File type must be image/*\", \"File is larger than 10 MB (Size: 12 MB)\"), and the line under the list counts every refused file on any refusal, \"1 file was not added\", where the original's shows only over the limit and counts the surplus, \"You may upload only up to 2 files, please remove 1 file.\" A host gives that line other words in its locale file (poetry.file_input.rejected_count), for every File Input it renders. The original keeps a disabled Upload files button while a refused file is listed within the limit; here the row is gone until none is."
 }

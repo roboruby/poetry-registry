@@ -1,7 +1,7 @@
 name: react-aria-css-togglebutton
 type: registry:style
 title: React Aria toggle button
-description: A restyle of Poetry's toggle after React Aria's vanilla CSS toggle button, with a soft tinted face, a specular edge, a mid-tone fill when pressed and a press scale.
+description: A restyle of Poetry's toggle after React Aria's vanilla CSS toggle button, with a soft tinted face, a specular edge, a mid-tone fill when pressed, a press scale, and the original's quiet face as a class.
 restyles: toggle
 docs: >-
   A restyle of poetry_toggle, applied inside any element carrying the
@@ -9,9 +9,15 @@ docs: >-
   selected state is Poetry's data-pressed; the default variant is the primary
   face, a pale tint of the primary at rest and a mid-tone of it (the primary
   at 55% lightness) under white text when pressed, and variant: :outline is
-  the secondary (gray) face. An icon-only toggle
+  the secondary (gray) face. The original's third variant, quiet, has no
+  variant of Poetry's to land on, so it is a class of this item's on the
+  default variant, poetry_toggle(class: "react-aria-css-togglebutton-quiet"):
+  no face at rest under the page's text colour, a pale tint of the primary
+  ringed by a pixel of the same while hovered or held down, no fill when
+  disabled, and pressed it wears the primary face's mid-tone fill, as the
+  original's selected quiet button does. An icon-only toggle
   turns into a round 2rem button. Nothing else changes: the options and markup
-  are Poetry's.
+  are Poetry's. The original's forced-colors rules are not carried.
 css: |
   /* Adapted from React Aria's css-togglebutton (Apache-2.0),
      https://github.com/adobe/react-spectrum. A restyle of poetry_toggle through
@@ -71,9 +77,27 @@ css: |
     --rac-bg-selected-pressed: color-mix(in oklab, var(--foreground) 42%, var(--background));
     --rac-edge-selected: color-mix(in oklab, var(--foreground) 42%, var(--background));
   }
+  /* Quiet, the original's third variant: Poetry's toggle has no variant for
+     it, so it is this item's class on the default one. No face at rest, under
+     the page's text colour. Pressed it takes the rules below as any toggle
+     does, so it wears the primary face's fill, as the original's selected
+     rule follows its quiet one. */
+  .react-aria-css-togglebutton [data-slot="toggle"].react-aria-css-togglebutton-quiet {
+    --rac-bg: transparent;
+    --rac-text: var(--foreground);
+    box-shadow: 0 0 0 1px transparent;
+  }
   .react-aria-css-togglebutton [data-slot="toggle"]:hover:not(:disabled):not([data-pressed]) {
     background: color-mix(in oklab, var(--rac-bg) 85%, var(--rac-text));
     color: var(--rac-text);
+  }
+  /* Hovered or held down, quiet takes the tint's second step (the primary at
+     16%, as the sibling button's pressed face) under the primary, ringed by a
+     pixel of the same. */
+  .react-aria-css-togglebutton [data-slot="toggle"].react-aria-css-togglebutton-quiet:is(:hover, :active):not(:disabled):not([data-pressed]) {
+    background: color-mix(in oklab, var(--primary) 16%, var(--background));
+    color: var(--primary);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 16%, var(--background));
   }
   .react-aria-css-togglebutton [data-slot="toggle"][data-pressed],
   .react-aria-css-togglebutton [data-slot="toggle"][data-pressed]:hover:not(:disabled) {
@@ -98,13 +122,13 @@ css: |
   .react-aria-css-togglebutton [data-slot="toggle"]:active:not(:disabled) {
     scale: 0.95;
   }
+  /* Keyboard focus adds the outline and nothing else, as the original's
+     does: each face keeps its own edge, so a toggle pressed from the
+     keyboard still wears the pressed face's shading. */
   .react-aria-css-togglebutton [data-slot="toggle"]:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
     border: 0;
-    box-shadow:
-      inset 0 -1px 0 var(--rac-edge),
-      inset 0 0 0 1px var(--rac-edge);
   }
   /* Disabled, pressed or not: the original's gray-300 face under gray-600
      text (rgb 165 on 226; dark about 123 on 74). */
@@ -118,6 +142,13 @@ css: |
   .dark .react-aria-css-togglebutton [data-slot="toggle"]:disabled,
   .dark .react-aria-css-togglebutton [data-slot="toggle"][data-disabled] {
     background: color-mix(in oklab, var(--foreground) 31%, var(--background));
+    /* Said again here: the dark pressed rule above outweighs the plain
+       disabled one, and left a disabled pressed toggle its lit edge. */
+    box-shadow: none;
+  }
+  /* A disabled quiet toggle keeps no fill, pressed or not. */
+  .react-aria-css-togglebutton [data-slot="toggle"].react-aria-css-togglebutton-quiet:is(:disabled, [data-disabled]) {
+    background: transparent;
   }
   .react-aria-css-togglebutton [data-slot="toggle"] > svg,
   .react-aria-css-togglebutton [data-slot="toggle"] svg {

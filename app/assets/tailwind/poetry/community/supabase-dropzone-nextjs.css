@@ -16,8 +16,11 @@
   white-space: pre-line;
   line-height: 1.5rem;
 }
+/* The list sits 16 px under the zone's text and 8 px over the line that
+   counts the refused files or the Upload files row, as the original's:
+   the FileInput's own 8 px gap is half of the first and all of the second. */
 [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items]:not(:empty) {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
   text-align: left;
 }
 [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-errors] {
@@ -26,22 +29,24 @@
 [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-clear] {
   display: none;
 }
-/* A drag over the card: primary while it would be taken, destructive when refused. */
+/* A drag over the card: primary while it would be taken, destructive when
+   refused. The card stays destructive while a refused file is listed. */
 [data-slot=supabase-dropzone-nextjs] form:has([data-slot=file-input][data-dragging]) {
   border-color: var(--primary);
   background: color-mix(in oklab, var(--primary) 10%, var(--card));
 }
 [data-slot=supabase-dropzone-nextjs] form:has([data-slot=file-input][data-drag-reject]),
-[data-slot=supabase-dropzone-nextjs] form:has([data-slot=file-input-errors]:not([hidden]):not(:empty)) {
+[data-slot=supabase-dropzone-nextjs] form:has([data-slot=file-input][data-rejected]) {
   border-color: var(--destructive);
   background: color-mix(in oklab, var(--destructive) 10%, var(--card));
 }
 /* The chosen files as the original lists them: rows with a rule under
    each, a 40 px tile (the image, or a file icon on muted), the name over
-   its size or why it was refused, and a quiet remove button at the end. */
+   its size or why it was refused, and a quiet remove button at the end.
+   A row is no chip: it takes no ring while its remove button has focus,
+   the button's own shows. */
 [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items]:not(:empty) {
   gap: 0;
-  margin-bottom: 1rem;
 }
 [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items] > [data-slot=attachment] {
   gap: 1rem;
@@ -51,6 +56,7 @@
   border-color: var(--border);
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
 }
 [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items] [data-slot=attachment-media] {
   width: 2.5rem;
@@ -79,5 +85,14 @@
 [data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items] [data-slot=attachment-action]:hover {
   background: transparent;
   color: var(--foreground);
+}
+/* A refused file is a row as any other, as the original lists it: only
+   the reason under its name is destructive. The rule under it and its
+   tile's fill are every row's, above; here its icon keeps its colour and
+   its picture its full strength. A refused chip is also an error chip, so
+   the rule names both states. */
+[data-slot=supabase-dropzone-nextjs] [data-slot=file-input-items] > [data-slot=attachment][data-rejected][data-upload-state=error] > [data-slot=attachment-media] {
+  color: var(--foreground);
+  opacity: 1;
 }
 

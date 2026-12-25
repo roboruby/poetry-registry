@@ -77,6 +77,132 @@ expect("and so does its menu open") { shown_bar.call(bar.call("eve-complete", "m
 press "Escape"
 expect("a turn another tab is writing has no action bar") { js(%(document.querySelector('#{bar.call("eve-elsewhere", "m2")}'))).nil? }
 
+# More is one button: it opens the menu and wears the tooltip its
+# neighbours wear. The bubble shows on hover and on keyboard focus, goes
+# with the press that opens the menu, and is back when the closing menu
+# hands focus to the button, as the original's. An open panel is moved to
+# the body, so each is found from its button by id, never by its place.
+more = %(#{bar.call("eve-complete", "m2")} button[aria-haspopup="menu"])
+refresh = %(#{bar.call("eve-complete", "m2")} button[aria-label="Refresh"])
+more_button = "document.querySelector(#{more.to_json})"
+tip_box = %(#{more_button}.closest('[data-slot="tooltip-trigger"]'))
+bubble = ->(button) { %(document.getElementById(document.querySelector(#{button.to_json}).closest('[data-slot="tooltip-trigger"]').id.replace(/-trigger$/, "-content"))) }
+more_tip = bubble.call(more)
+more_menu = %(document.getElementById(#{more_button}.getAttribute("aria-controls")))
+shown = ->(panel) { js("(() => { const panel = #{panel}; return panel.hasAttribute('data-open') && !panel.hidden && panel.getBoundingClientRect().height > 0 })()") }
+tip_shown = -> { shown.call(more_tip) }
+menu_shown = -> { shown.call(more_menu) }
+on_more = -> { js("document.activeElement === #{more_button}") }
+# A bubble's gap under its button and its offset from the button's centre.
+under = lambda do |button|
+  js(<<~JS)
+    (() => {
+      const button = document.querySelector(#{button.to_json}).getBoundingClientRect(), bubble = #{bubble.call(button)}.getBoundingClientRect()
+      return [bubble.top - button.bottom, (bubble.left + bubble.right) / 2 - (button.left + button.right) / 2]
+    })()
+  JS
+end
+token = lambda do |name|
+  js(%((() => { const probe = document.createElement("span"); probe.style.color = "var(#{name})"; document.body.append(probe);
+    const colour = getComputedStyle(probe).color; probe.remove(); return colour })()))
+end
+
+# The pointer on an element with the page left where it is. hover and
+# click bring their target to the middle of the window first, and a
+# tooltip closes when what holds its trigger scrolls: on a busy machine
+# that scroll can land after the bubble opened.
+middle = ->(selector) { js("((box) => [box.x + box.width / 2, box.y + box.height / 2])(document.querySelector(#{selector.to_json}).getBoundingClientRect())") }
+rest_on = lambda do |selector, nudge = 0|
+  x, y = middle.call(selector)
+  @page.mouse.move(x: x + nudge, y: y + nudge)
+  sleep 0.3
+end
+press_on = lambda do |selector|
+  x, y = middle.call(selector)
+  @page.mouse.move(x: x, y: y)
+  sleep 0.3
+  @page.mouse.click(x: x, y: y)
+  sleep 0.3
+end
+# What a panel leaves behind as it closes arrives once its exit has run
+# (focus goes back to the button then), and a busy machine runs it late:
+# asked for up to two seconds.
+soon = lambda do |&state|
+  20.times.any? do
+    held = state.call
+    sleep 0.1 unless held
+    held
+  end
+end
+
+hover more
+wait 1
+rest_on.call(composer)
+wait 0.5
+expect("at rest More has one name, no description and no bubble") do
+  attr(more, "aria-label") == "More" && text(more) == "" && attr(more, "aria-describedby").nil? && attr(more, "title").nil? &&
+    !tip_shown.call && !menu_shown.call
+end
+expect("the tooltip's trigger is a box the size of the button") do
+  js("((box, button) => [box.x, box.y, box.width, box.height].join() === [button.x, button.y, button.width, button.height].join())" \
+     "(#{tip_box}.getBoundingClientRect(), #{more_button}.getBoundingClientRect())")
+end
+rest_on.call(refresh)
+beside = nil
+soon.call { (beside = under.call(refresh))[0].positive? }
+rest_on.call(more)
+expect("the pointer on More shows its bubble, which says More") do
+  soon.call { tip_shown.call } && js("#{more_tip}.getAttribute('role')") == "tooltip" && js("#{more_tip}.innerText.trim()") == "More"
+end
+place = nil
+expect("under the button and centred on it, as far below as its neighbour's") do
+  soon.call { (place = under.call(more))[0].positive? && (place[0] - beside[0]).abs <= 0.5 && place[1].abs <= 1 }
+end
+note "the bubble's gap under More and its offset from the button's centre, and Refresh's", [ place, beside ]
+expect("the bubble is not the button's description, which would say its name twice") { attr(more, "aria-describedby").nil? }
+press_on.call(more)
+expect("a press opens the menu and takes the bubble away") do
+  soon.call { menu_shown.call && !tip_shown.call } && attr(more, "aria-expanded") == "true" && js("#{more_menu}.innerText.trim()") == "Export as Markdown"
+end
+expect("the menu opens 6px under the button, from its left edge") do
+  soon.call do
+    js("((menu, button) => Math.abs(menu.top - button.bottom - 6) <= 1 && Math.abs(menu.left - button.left) <= 1)" \
+       "(#{more_menu}.getBoundingClientRect(), #{more_button}.getBoundingClientRect())")
+  end
+end
+expect("the button is tinted while its menu is open") { soon.call { js("getComputedStyle(#{more_button}).backgroundColor") == token.call("--accent") } }
+rest_on.call(more, 3)
+wait 0.3
+expect("the bubble stays away while the menu is open, though the pointer moves on the button") { menu_shown.call && !tip_shown.call }
+press "Escape"
+expect("Escape closes the menu and gives focus back to More, and the bubble is back") do
+  soon.call { !menu_shown.call && on_more.call && tip_shown.call } && attr(more, "aria-expanded") == "false"
+end
+press "Escape"
+expect("a second Escape takes the bubble away and leaves focus on More") { soon.call { !tip_shown.call } && on_more.call }
+
+# The same from the keyboard, the pointer elsewhere.
+rest_on.call(composer)
+wait 0.5
+focus refresh
+press "Tab"
+expect("Tab from Refresh lands on More and shows its bubble at once") do
+  soon.call { on_more.call && tip_shown.call } && js("#{more_tip}.getAttribute('data-instant')") == "focus"
+end
+[ [ "Enter", "Enter" ], [ " ", "Space" ], [ "ArrowDown", "the Down arrow" ] ].each do |key, name|
+  press key
+  expect("#{name} opens the menu on its first row and takes the bubble away") do
+    soon.call { menu_shown.call && !tip_shown.call && js("document.activeElement === #{more_menu}.querySelector('[role=\"menuitem\"]')") }
+  end
+  press "Escape"
+  expect("Escape after #{name} closes the menu, focus is on More again and the bubble is back") do
+    soon.call { !menu_shown.call && on_more.call && tip_shown.call }
+  end
+end
+press "Escape"
+expect("and Escape once more takes the bubble away") { soon.call { !tip_shown.call } && on_more.call }
+js("void #{more_button}.blur()")
+
 # The jump-to-latest button sits where the original's does: centred, 14px
 # above the first follow-up (or the composer).
 js(%(void (document.querySelector('#eve-complete [data-slot="message-scroller-viewport"]').scrollTop = 0)))
@@ -166,10 +292,6 @@ mic_button = "document.querySelector(#{mic.to_json})"
 calls = -> { js("window.__recognizer.calls") }
 tooltip = -> { js(%(document.getElementById(#{mic_button}.id.replace(/-trigger$/, "-content")).textContent.trim())) }
 ink = -> { js("getComputedStyle(#{mic_button}).color") }
-token = lambda do |name|
-  js(%((() => { const probe = document.createElement("span"); probe.style.color = "var(#{name})"; document.body.append(probe);
-    const colour = getComputedStyle(probe).color; probe.remove(); return colour })()))
-end
 glyph = ->(position) { visible?("#{mic} svg:#{position}-of-type") }
 
 expect("a running session's composer offers the microphone beside Stop") do

@@ -724,11 +724,28 @@
                       <%= hidden_field_tag :message_id, message[:id], id: nil %>
                       <%= assistant_ui_tooltip_icon_button(tooltip: "Refresh", type: :submit) { icon.(:"refresh-cw") } %>
                     <% end %>
-                    <%= poetry_dropdown_menu(key: "#{chat_id}-#{message[:id]}-more", side: :bottom, align: :start, side_offset: 6, content_class: "min-w-[8rem] rounded-xl p-1.5") do |menu| %>
-                      <% menu.with_trigger(variant: :ghost, size: :icon, label: "More", class: "size-6 p-1") { icon.(:ellipsis) } %>
-                      <% menu.with_item(href: "data:text/markdown;charset=utf-8,#{ERB::Util.url_encode(plain_text.(message))}", download: "message.md") do %>
-                        <%= icon.(:download) %> Export as Markdown
+                    <%# More is one button that opens the menu and wears a tooltip, as
+                        its neighbours do. A menu and a tooltip cannot share a trigger
+                        element, so the tooltip's trigger is a box that hugs the button
+                        (the bubble is placed against it; the menu's root is a flex box
+                        so that no line of text makes either taller than the button)
+                        and the tooltip's actions are joined onto the menu's button:
+                        hover and keyboard focus show the bubble, and the press that
+                        opens the menu hides it. The button is tinted while its menu
+                        is open. %>
+                    <%= poetry_tooltip(key: "#{chat_id}-#{message[:id]}-more-tip", side: :bottom, delay_duration: 0, class: "contents") do |tip| %>
+                      <% tip.with_trigger(compose: true) do |wiring| %>
+                        <% tooltip_actions = wiring[:data].delete(:action) %>
+                        <%= tag.div(class: "inline-flex", **wiring) do %>
+                          <%= poetry_dropdown_menu(key: "#{chat_id}-#{message[:id]}-more", side: :bottom, align: :start, side_offset: 6, class: "flex", content_class: "min-w-[8rem] rounded-xl p-1.5") do |menu| %>
+                            <% menu.with_trigger(variant: :ghost, size: :icon, label: "More", class: "size-6 p-1 motion-safe:active:scale-90 data-popup-open:bg-accent", data: { action: tooltip_actions }) { icon.(:ellipsis) } %>
+                            <% menu.with_item(href: "data:text/markdown;charset=utf-8,#{ERB::Util.url_encode(plain_text.(message))}", download: "message.md") do %>
+                              <%= icon.(:download) %> Export as Markdown
+                            <% end %>
+                          <% end %>
+                        <% end %>
                       <% end %>
+                      More
                     <% end %>
                   </div>
                   <% end %>

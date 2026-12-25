@@ -7,10 +7,13 @@ module Community
     # in first-appearance order), each row showing its shortcut keys as
     # chips. Filtering, arrow keys, aria-activedescendant and the highlight
     # are poetry_command's own; this component lays the original's look
-    # over it. active_id: seats the initial highlight and query: fills the
-    # input (the server renders the filtered state, the empty message
-    # included). With run_url:, picking a command (Enter or a click) posts
-    # its id to that route; without one nothing posts.
+    # over it. active_id: seats the highlight, and as in the original only
+    # the arrow keys move it: a hovered row is tinted, typing keeps the
+    # highlight on its row, and while the query hides that row none is
+    # highlighted. query: fills the input (the server renders the filtered
+    # state, the empty message included). With run_url:, picking a command
+    # (Enter or a click) posts its id to that route; without one nothing
+    # posts.
     #
     # Adapted from @assistant-ui/elements-command-palette (MIT, Copyright
     # (c) 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui
@@ -24,9 +27,6 @@ module Community
 
       CONTROLLER = :"community--assistant-ui-elements-command-palette"
       SURFACES = Community::AssistantUiElementsSurfacesHelper
-      # A highlight value no command carries: seats no highlight when the
-      # query leaves nothing visible.
-      NO_HIGHLIGHT = "assistant-ui-elements-command-palette:none"
       LABEL = "Type a command"
 
       AGENT_RULES = [
@@ -34,7 +34,8 @@ module Community
         "first-appearance order.",
         "Pass run_url: and picking a command (Enter or a click) posts id=<command id> to it; without run_url: " \
         "nothing posts.",
-        "query: fills the input and the server renders the filtered list; active_id: seats the highlight."
+        "query: fills the input and the server renders the filtered list; active_id: seats the highlight, which " \
+        "only the arrow keys move (typing keeps it on its row, a hovered row is only tinted)."
       ].freeze
 
       use_stimulus do
@@ -93,35 +94,23 @@ module Community
       # @api private
       def fold(text) = text.to_s.strip.downcase.unicode_normalize(:nfkd).gsub(/\p{Mn}/, "")
 
-      # Poetry's filter band for a label (prefix 4, word 3, substring 2,
-      # hidden 0; an empty query keeps every row at 1).
+      # Whether a command survives the query: its label holds the query,
+      # as poetry_command's filter reads the two.
       # @api private
-      def score(label)
-        needle = fold(query)
-        return 1 if needle.empty?
+      def match?(command) = fold(command[:label]).include?(fold(query))
 
-        text = fold(label)
-        return 4 if text.start_with?(needle)
-        return 3 if text.split(/[\s\-_\/]+/).any? { |word| word.start_with?(needle) }
+      # The active command: active_id:'s, else the first the query keeps.
+      # @api private
+      def active_command
+        return command_list.find { |command| match?(command) } if active_id.blank?
 
-        text.include?(needle) ? 2 : 0
+        command_list.find { |command| command[:id] == active_id }
       end
 
-      # Whether a command survives the query.
+      # poetry_command's value:, the active command while the query keeps
+      # its row.
       # @api private
-      def match?(command) = score(command[:label]).positive?
-
-      # The highlighted id: active_id: with no query, else the best match
-      # (the seat poetry_command's filter pass makes), else none.
-      # @api private
-      def highlight_id
-        return active_id.presence if fold(query).empty?
-
-        best = command_list.select { |command| match?(command) }.max_by.with_index do |command, index|
-          [ score(command[:label]), -index ]
-        end
-        best ? best[:id] : NO_HIGHLIGHT
-      end
+      def highlight_id = (active_command[:id] if active_command && match?(active_command))
 
       # Nothing survives the query.
       # @api private
@@ -148,12 +137,18 @@ module Community
       end
 
       # One row's options for poetry_command's with_item: the key chips go
-      # in Command's shortcut slot, which its filter leaves out.
+      # in Command's shortcut slot, which its filter leaves out. A row the
+      # query hides renders hidden, and the active one keeps its mark there
+      # as poetry_command leaves it on a row its filter hides: the
+      # highlight is back when the query shows the row again.
       # @api private
       def item_options(command)
         options = { value: command[:id], class: run_url.present? ? css(:item_runnable) : css(:item),
                     shortcut: keys_markup(command[:keys]) }
-        options.merge!(hidden: true, "data-hidden": "") unless match?(command)
+        return options if match?(command)
+
+        options.merge!(hidden: true, "data-hidden": "")
+        options[:"data-highlighted"] = "" if command == active_command
         options
       end
 
@@ -167,16 +162,17 @@ module Community
         safe_join([ "No command matches “", element_tag(:span, query, **element_attributes(:query)), "”" ])
       end
 
-      # poetry_command with the groups and rows, plus the server state its
-      # filter pass would set on connect: the query in the input and the
-      # empty message shown and the list marked data-empty when nothing
-      # matches (Poetry gap: no initial
-      # query option, and the empty part always renders hidden).
+      # poetry_command with the groups and rows, its highlight left to the
+      # arrow keys (auto_highlight: :never, highlight_on_hover: false),
+      # plus the server state its filter pass would set on connect: the
+      # query in the input and the empty message shown and the list marked
+      # data-empty when nothing matches (Poetry gap: no initial query
+      # option, and the empty part always renders hidden).
       # @api private
       def command_markup
         palette = Poetry::Ui::Command::Component.new(
           "aria-label": LABEL, placeholder: LABEL, list_label: "Commands", loop: true,
-          value: highlight_id, class: css(:command)
+          auto_highlight: :never, highlight_on_hover: false, value: highlight_id, class: css(:command)
         )
         palette.input_trailing = -> { esc_markup }
         html = render(palette) do |command|

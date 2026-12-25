@@ -1,7 +1,7 @@
 name: react-aria-tailwind-tabs
 type: registry:style
 title: Tabs
-description: A restyle of Poetry's tabs after React Aria's Tailwind Tabs, with chromeless pill triggers, a full-size inverted pill that slides to the selected tab and padded panels that fade in.
+description: A restyle of Poetry's tabs after React Aria's Tailwind Tabs, with chromeless pill triggers, a full-size inverted pill that slides to the selected tab and padded panels that cross-fade.
 restyles: tabs
 docs: >-
   A restyle of poetry_tabs, applied inside any element carrying the
@@ -9,12 +9,22 @@ docs: >-
   the list over the panel, vertical sets it beside the panel. The selected
   tab's pill is drawn by the tab list itself and placed on the selected tab
   through CSS anchor positioning, so it slides and resizes to a newly chosen
-  tab over 150 ms, the label turning the page's background colour over it.
-  Under reduced motion it moves at once, as the original's does, and so it
-  does in a browser that does not transition an anchored position; a browser
-  without anchor positioning draws the pill on the selected tab itself,
-  without the slide. A disabled tab dims its label, and a disabled selected
-  tab shows a light grey pill. Markup, slots and options stay Poetry's.
+  tab over 150 ms, the label turning the page's background colour over it; a
+  browser without anchor positioning draws the pill on the selected tab
+  itself, without the slide. The new panel fades in over 150 ms while the
+  old one fades out over it (a browser that cannot hold a hidden element for
+  a transition hides the old one at once). For the rest of the original's
+  motion, put data-controller="community--react-aria-tailwind-tabs" on the
+  same element: the tabs then ease from the old panel's height to the new
+  one's over 150 ms, and the pill slides in a browser that does not
+  transition an anchored position (the controller is at
+  app/javascript/controllers/community/react_aria_tailwind_tabs_controller.js;
+  poetry:add adds it to config/controllers_manifest.json). Under reduced
+  motion nothing moves, the panels included: the original still fades them
+  there, and here they swap at once. The first panel also fades in as the
+  page loads, which the original's does not. A disabled tab dims its label,
+  and a disabled selected tab shows a light grey pill. Markup, slots and
+  options stay Poetry's.
 css: |
   /* Adapted from React Aria's tailwind-tabs (Apache-2.0),
      https://github.com/adobe/react-spectrum. A restyle of poetry_tabs through
@@ -25,21 +35,35 @@ css: |
      anchored to the active trigger with CSS anchor positioning and drawn
      under the labels, so it slides and resizes over the original's 150ms;
      without anchor positioning the active trigger's background is the pill.
-     The focus ring is tailwind-utils' focusRing written inline: 2px solid
-     ring, offset 2, on focus-visible. */
+     The panels share one grid cell: the new one fades in over the original's
+     150ms while the old one fades out over it, and the tabs clip them on the
+     block axis, as the original's TabPanels does. The focus ring is
+     tailwind-utils' focusRing written inline: 2px solid ring, offset 2, on
+     focus-visible. */
   .react-aria-tailwind-tabs [data-slot="tabs"] {
-    display: flex;
+    display: grid;
+    position: relative;
     gap: calc(var(--spacing) * 4);
     max-width: 100%;
     font-family: var(--font-sans);
+    /* The clip leaves a focus ring its room the way the original's list
+       does, with padding under an equal negative margin. A clip margin
+       would not: the browser counts it only when both axes clip. */
+    padding-block: calc(var(--spacing) * 1);
+    margin-block: calc(var(--spacing) * -1);
+    overflow-y: clip;
   }
   .react-aria-tailwind-tabs [data-slot="tabs"][data-orientation="horizontal"] {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "list" "panel";
+    align-content: start;
   }
   .react-aria-tailwind-tabs [data-slot="tabs"][data-orientation="vertical"] {
-    flex-direction: row;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "list panel";
   }
   .react-aria-tailwind-tabs [data-slot="tabs-list"] {
+    grid-area: list;
     position: relative;
     isolation: isolate;
     anchor-scope: --react-aria-tailwind-tabs-active;
@@ -64,9 +88,12 @@ css: |
     flex-direction: row;
     align-items: center;
   }
+  /* Beside the panel the list fills a column sized to it: a maximum of 100%
+     there would be the column's width, less than the list with its bleed. */
   .react-aria-tailwind-tabs [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"] {
     flex-direction: column;
     align-items: flex-start;
+    max-width: none;
   }
   .react-aria-tailwind-tabs [data-slot="tabs-trigger"] {
     position: relative;
@@ -183,8 +210,14 @@ css: |
     outline-offset: 2px;
     box-shadow: none;
   }
+  /* Every panel sits in the one panel cell, at its own height. The selected
+     one fades in; the one just left stays out of flow over it, inert as the
+     original's is, while it fades out. A panel left is told by either of
+     Poetry's marks: hidden is written first, and when the panel itself holds
+     focus the browser resolves its style before data-hidden follows. */
   .react-aria-tailwind-tabs [data-slot="tabs-content"] {
-    flex: 1;
+    grid-area: panel;
+    align-self: start;
     box-sizing: border-box;
     padding: calc(var(--spacing) * 4);
     font-size: var(--text-sm);
@@ -192,33 +225,41 @@ css: |
     color: var(--foreground);
     outline: 0 solid var(--ring);
     outline-offset: 2px;
-    animation: community-react-aria-tailwind-tabs-fade 150ms ease-out;
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @starting-style {
+    .react-aria-tailwind-tabs [data-slot="tabs-content"] {
+      opacity: 0;
+    }
   }
   .react-aria-tailwind-tabs [data-slot="tabs-content"]:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  .react-aria-tailwind-tabs [data-slot="tabs-content"][data-hidden] {
+  .react-aria-tailwind-tabs [data-slot="tabs-content"]:is([data-hidden], [hidden]) {
     display: none;
-  }
-  @keyframes community-react-aria-tailwind-tabs-fade {
-    from { opacity: 0; }
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    pointer-events: none;
+    interactivity: inert;
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), display 150ms allow-discrete;
   }
   @media (prefers-reduced-motion: reduce) {
     .react-aria-tailwind-tabs [data-slot="tabs-trigger"],
-    .react-aria-tailwind-tabs [data-slot="tabs-list"]::after {
+    .react-aria-tailwind-tabs [data-slot="tabs-list"]::after,
+    .react-aria-tailwind-tabs [data-slot="tabs-content"],
+    .react-aria-tailwind-tabs [data-slot="tabs-content"]:is([data-hidden], [hidden]) {
       transition: none;
-    }
-    .react-aria-tailwind-tabs [data-slot="tabs-content"] {
-      animation: none;
     }
   }
   :root[data-motion="reduce"] .react-aria-tailwind-tabs [data-slot="tabs-trigger"],
-  :root[data-motion="reduce"] .react-aria-tailwind-tabs [data-slot="tabs-list"]::after {
+  :root[data-motion="reduce"] .react-aria-tailwind-tabs [data-slot="tabs-list"]::after,
+  :root[data-motion="reduce"] .react-aria-tailwind-tabs [data-slot="tabs-content"],
+  :root[data-motion="reduce"] .react-aria-tailwind-tabs [data-slot="tabs-content"]:is([data-hidden], [hidden]) {
     transition: none;
-  }
-  :root[data-motion="reduce"] .react-aria-tailwind-tabs [data-slot="tabs-content"] {
-    animation: none;
   }
   @media (forced-colors: active) {
     .react-aria-tailwind-tabs [data-slot="tabs-list"]::after {

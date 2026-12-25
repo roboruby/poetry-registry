@@ -157,14 +157,17 @@ module Community
         ).merge("aria-haspopup" => "listbox").symbolize_keys
       end
 
-      # One list row's options. Keywords and the filter text go in as data
-      # attributes (Command's keywords:/filter_value: options also leak out
-      # as raw attributes), and disabled: only when the model is.
+      # One list row's options. The search reads the name and the id as one
+      # text, so a run of letters inside either finds the model, and the
+      # model's own keywords from their start. Both go in as data
+      # attributes (Command's keywords: and filter_value: options leaked
+      # out as raw attributes before Poetry 0.2.0), and disabled: only when
+      # the model is.
       # @api private
       def item_options(model)
         options = { class: css(:item), "data-model-selector-item": "", "data-name": model[:name].to_s,
-                    "data-keywords": [ model[:id], *Array(model[:keywords]) ].join(" "),
-                    "data-filter-value": model[:name].to_s }
+                    "data-keywords": Array(model[:keywords]).join(" ").presence,
+                    "data-filter-value": "#{model[:name]} #{model[:id]}" }
         options[:"data-checked"] = "" if model[:id].to_s == selected_id
         options[:disabled] = true if model[:disabled].present?
         options

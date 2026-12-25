@@ -10,7 +10,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "78c5c923fa49",
+    "version": "07491747fca9",
     "javascript": "stimulus",
     "source": {
       "registry": "@assistant-ui",
@@ -26,7 +26,7 @@
       "width": 1344,
       "height": 1054
     },
-    "demo": "<% commands = [\n  { id: \"search\", label: \"Search threads\", group: \"Navigation\", keys: [ \"⌘\", \"K\" ] },\n  { id: \"settings\", label: \"Open settings\", group: \"Navigation\", keys: [ \"⌘\", \",\" ] },\n  { id: \"history\", label: \"Go to history\", group: \"Navigation\", keys: [ \"⌘\", \"H\" ] },\n  { id: \"new-thread\", label: \"New thread\", group: \"Thread\", keys: [ \"⌘\", \"N\" ] },\n  { id: \"rename\", label: \"Rename thread\", group: \"Thread\", keys: [] },\n  { id: \"archive\", label: \"Archive thread\", group: \"Thread\", keys: [ \"⌘\", \"⌫\" ] },\n  { id: \"switch-model\", label: \"Switch model\", group: \"Model\", keys: [ \"⌘\", \"M\" ] },\n  { id: \"reasoning\", label: \"Toggle reasoning\", group: \"Model\", keys: [ \"⌘\", \"R\" ] }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-6\">\n  <%= assistant_ui_elements_command_palette(commands: commands, active_id: \"settings\", run_url: \"/commands/run\") %>\n  <%= assistant_ui_elements_command_palette(commands: commands, query: \"zzz\") %>\n</div>",
+    "demo": "<% commands = [\n  { id: \"search\", label: \"Search threads\", group: \"Navigation\", keys: [ \"⌘\", \"K\" ] },\n  { id: \"settings\", label: \"Open settings\", group: \"Navigation\", keys: [ \"⌘\", \",\" ] },\n  { id: \"history\", label: \"Go to history\", group: \"Navigation\", keys: [ \"⌘\", \"H\" ] },\n  { id: \"new-thread\", label: \"New thread\", group: \"Thread\", keys: [ \"⌘\", \"N\" ] },\n  { id: \"rename\", label: \"Rename thread\", group: \"Thread\", keys: [] },\n  { id: \"archive\", label: \"Archive thread\", group: \"Thread\", keys: [ \"⌘\", \"⌫\" ] },\n  { id: \"switch-model\", label: \"Switch model\", group: \"Model\", keys: [ \"⌘\", \"M\" ] },\n  { id: \"reasoning\", label: \"Toggle reasoning\", group: \"Model\", keys: [ \"⌘\", \"R\" ] }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-6\">\n  <%= assistant_ui_elements_command_palette(commands: commands, active_id: \"settings\", run_url: \"/commands/run\") %>\n  <%= assistant_ui_elements_command_palette(commands: commands, query: \"zzz\", active_id: \"search\") %>\n</div>",
     "component": {
       "helper": "assistant_ui_elements_command_palette",
       "options": [
@@ -58,7 +58,7 @@
       "agent_rules": [
         "commands: is a list of hashes {id:, label:, group:, keys: []} (string keys work); groups show in first-appearance order.",
         "Pass run_url: and picking a command (Enter or a click) posts id=<command id> to it; without run_url: nothing posts.",
-        "query: fills the input and the server renders the filtered list; active_id: seats the highlight."
+        "query: fills the input and the server renders the filtered list; active_id: seats the highlight, which only the arrow keys move (typing keeps it on its row, a hovered row is only tinted)."
       ]
     }
   },
@@ -84,5 +84,5 @@
       "target": "app/javascript/controllers/community/assistant_ui_elements_command_palette_controller.js"
     }
   ],
-  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_command_palette_controller.js; poetry:add adds it to config/controllers_manifest.json. Pass commands: as hashes {id:, label:, group:, keys: []} (string keys work); one group shows per distinct group: in first-appearance order. active_id: seats the highlight, query: fills the input and the server renders the list filtered by it. Pass run_url: and picking a command (Enter or a click) posts id=<command id> to that route; without it nothing posts. It is poetry_command underneath, so filtering, arrow keys (wrapping) and aria-activedescendant are Poetry's."
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_command_palette_controller.js; poetry:add adds it to config/controllers_manifest.json. Pass commands: as hashes {id:, label:, group:, keys: []} (string keys work); one group shows per distinct group: in first-appearance order. active_id: seats the highlight (the first command the query keeps when absent), and as in the original only the arrow keys move it: hovering a row tints it and leaves the highlight where it is, and typing keeps the highlight on its row. While the query hides that row no row is highlighted and Enter does nothing; the highlight is back when the query shows the row again. query: fills the input and the server renders the list filtered by it. Pass run_url: and picking a command (Enter or a click) posts id=<command id> to that route; without it nothing posts, and no row is tinted on hover. It is poetry_command underneath (auto_highlight: :never, highlight_on_hover: false), so filtering, arrow keys (wrapping) and aria-activedescendant are Poetry's."
 }
