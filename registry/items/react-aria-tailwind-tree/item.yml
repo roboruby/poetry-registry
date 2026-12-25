@@ -1,7 +1,7 @@
 name: react-aria-tailwind-tree
 type: registry:style
 title: React Aria Tailwind Tree
-description: A restyle of Poetry's tree after React Aria's Tailwind Tree, a 192px bordered panel of tight text-sm rows with a 32px chevron button that turns 90 degrees as a parent opens.
+description: A restyle of Poetry's tree after React Aria's Tailwind Tree, a 192px bordered panel of tight text-sm rows with a 32px chevron button that turns 90 degrees as a parent opens, and in a selecting tree a column of 18px boxes before rows that take a tinted fill once selected.
 restyles: tree
 docs: >-
   Add the react-aria-tailwind-tree class to an element around poetry_tree (or
@@ -12,12 +12,39 @@ docs: >-
   2px inset focus ring, and rounded top and bottom corners on the first and
   last row; the chevron is a 32px button before the label, indented 12px a
   level, turning 90 degrees on an open parent; a disabled row greys out.
-  Markup and options stay Poetry's.
+  With selection_mode: :single or :multiple on the tree (every item then
+  needs a value:, and selected: takes the values to start with) the rows
+  select as the original's do. Each row starts with the original's 18px box
+  (a 1px edge, filled with the foreground colour once checked), the boxes in
+  one straight column and the level's indent after them. A selected row
+  takes the highlight fill, a top border a shade deeper and a deeper fill
+  under the pointer or a press, and stands above its neighbours; every row
+  that can be selected darkens under the pointer, not parents and link rows
+  alone. Rows of a run stay square, as in the original. A press on a row,
+  Space or Enter selects it or lets it go, Shift with a press or an arrow
+  selects a run, Ctrl or Cmd with A every row, and only the chevron and the
+  arrow keys open and close. The original's blue highlights are mixes of the
+  ring token (18 percent for the fill, 28 under the pointer, 30 for the
+  border), so in a theme whose ring is grey a selected row reads grey, close
+  to a row under the pointer, and the checked box is what tells them apart.
+  Still unlike the original: there is no highlight selection (its
+  selectionBehavior "replace", which selects without a box and keeps a double
+  press for the row's action); Escape does not clear the selection; a link
+  row follows its link from its text only, and the rest of the row selects;
+  Left and Right do not move focus onto the box; a row that opens but cannot
+  be selected (disabledBehavior "selection") is not offered; a label too long
+  for its row is cut with an ellipsis, as Poetry's tree cuts it, where the
+  original wraps it, and the box takes 18px of the row's room. Markup and
+  options stay Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind Tree (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
-     its data-slot seam, scoped to .react-aria-tailwind-tree. */
+     its data-slot seam, scoped to .react-aria-tailwind-tree. Colours follow
+     the theme: the blue highlights of a selected row are mixes of --ring. */
   .react-aria-tailwind-tree [data-slot="tree"] {
+    --community-react-aria-tailwind-tree-selected: color-mix(in oklab, var(--ring) 18%, var(--background));
+    --community-react-aria-tailwind-tree-selected-hover: color-mix(in oklab, var(--ring) 28%, var(--background));
+    --community-react-aria-tailwind-tree-selected-border: color-mix(in oklab, var(--ring) 30%, var(--background));
     position: relative;
     display: flex;
     flex-direction: column;
@@ -75,11 +102,26 @@ css: |
     border-bottom-right-radius: var(--radius);
   }
   /* Only a row that does something darkens under the pointer or a press: a
-     parent (it opens) or a link row. A plain leaf stays, as in the original,
-     whose hover and press key on states a plain leaf never gets. */
-  .react-aria-tailwind-tree [data-slot="tree-item"]:is([aria-expanded], :has(a[data-slot="tree-item-label"])):hover:not([data-disabled]),
-  .react-aria-tailwind-tree [data-slot="tree-item"]:is([aria-expanded], :has(a[data-slot="tree-item-label"])):active:not([data-disabled]) {
+     parent (it opens), a link row, and every row of a selecting tree. A
+     plain leaf stays, as in the original, whose hover and press key on
+     states a plain leaf never gets. A selected row has its own fills. */
+  .react-aria-tailwind-tree [data-slot="tree-item"]:is([aria-expanded], :has(a[data-slot="tree-item-label"]), [data-selection-mode] > *):hover:not([data-disabled], [data-selected]),
+  .react-aria-tailwind-tree [data-slot="tree-item"]:is([aria-expanded], :has(a[data-slot="tree-item-label"]), [data-selection-mode] > *):active:not([data-disabled], [data-selected]) {
     background: color-mix(in oklab, var(--foreground) 6%, var(--background));
+  }
+  /* Selected (a selecting tree: Poetry mirrors each row's box onto
+     data-selected): the highlight fill, deeper under the pointer or a
+     press, a top border a shade deeper, and the row above its neighbours.
+     The rows of a run stay square. After the dark scheme's border rule,
+     which weighs the same. */
+  .react-aria-tailwind-tree [data-slot="tree-item"][data-selected] {
+    z-index: 20;
+    border-top-color: var(--community-react-aria-tailwind-tree-selected-border);
+    background: var(--community-react-aria-tailwind-tree-selected);
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"][data-selected]:hover:not([data-disabled]),
+  .react-aria-tailwind-tree [data-slot="tree-item"][data-selected]:active:not([data-disabled]) {
+    background: var(--community-react-aria-tailwind-tree-selected-hover);
   }
   .react-aria-tailwind-tree [data-slot="tree-item"]:focus-visible {
     outline: 2px solid var(--ring);
@@ -130,8 +172,52 @@ css: |
   .react-aria-tailwind-tree [data-slot="tree-item"][data-expanded] [data-slot="tree-item-toggle"] svg {
     rotate: 90deg;
   }
+  /* A row's selection box is Poetry's Checkbox under the tree's own slot,
+     which the checkbox restyle, keyed on the checkbox slot, does not reach:
+     it takes the original's box here, as react-aria-tailwind-checkbox draws
+     it. An 18px box with a 1px edge, filled with the foreground colour once
+     checked, the check in the background colour, its edge deeper while the
+     row is pressed (a press on the chevron is not one on the row). The
+     boxes stand in one column at the row's start with the level's indent
+     after them, as in the original, so the box gives the row's indent back
+     and takes it at its end. */
+  .react-aria-tailwind-tree [data-slot="tree-item-checkbox"] {
+    --community-react-aria-tailwind-tree-box: color-mix(in oklab, var(--foreground) 40%, var(--background));
+    box-sizing: border-box;
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
+    margin-inline: calc((var(--poetry-tree-level, 1) - 1) * -0.75rem) calc((var(--poetry-tree-level, 1) - 1) * 0.75rem);
+    border: 1px solid var(--community-react-aria-tailwind-tree-box);
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+    background: var(--background);
+    color: var(--background);
+    cursor: default;
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"]:active:not([data-disabled], :has([data-slot="tree-item-toggle"]:active)) [data-slot="tree-item-checkbox"] {
+    --community-react-aria-tailwind-tree-box: color-mix(in oklab, var(--foreground) 60%, var(--background));
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item-checkbox"][data-checked] {
+    --community-react-aria-tailwind-tree-box: var(--foreground);
+    background: var(--community-react-aria-tailwind-tree-box);
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"]:active:not([data-disabled], :has([data-slot="tree-item-toggle"]:active)) [data-slot="tree-item-checkbox"][data-checked] {
+    --community-react-aria-tailwind-tree-box: color-mix(in oklab, var(--foreground) 85%, var(--background));
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item-checkbox"] svg {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+  }
+  /* Disabled, last so it beats checked. */
+  .react-aria-tailwind-tree [data-slot="tree-item-checkbox"]:disabled {
+    --community-react-aria-tailwind-tree-box: var(--border);
+    color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+    opacity: 1;
+  }
   @media (prefers-reduced-motion: reduce) {
-    .react-aria-tailwind-tree [data-slot="tree-item-toggle"] svg {
+    .react-aria-tailwind-tree [data-slot="tree-item-toggle"] svg,
+    .react-aria-tailwind-tree [data-slot="tree-item-checkbox"] {
       transition: none;
     }
   }
@@ -139,6 +225,13 @@ css: |
     .react-aria-tailwind-tree [data-slot="tree-item"][data-disabled],
     .react-aria-tailwind-tree [data-slot="tree-item"][data-disabled] [data-slot="tree-item-toggle"] {
       color: GrayText;
+    }
+    .react-aria-tailwind-tree [data-slot="tree-item-checkbox"][data-checked] {
+      --community-react-aria-tailwind-tree-box: Highlight;
+      color: HighlightText;
+    }
+    .react-aria-tailwind-tree [data-slot="tree-item-checkbox"]:disabled {
+      --community-react-aria-tailwind-tree-box: GrayText;
     }
   }
 source:

@@ -1,32 +1,111 @@
+<% close = { action: "poetry--core--drawer#close" } %>
 <div class="w-full min-w-0 flex flex-col gap-6 items-start">
-  <%# The trigger opens the real, restyled sheet from the bottom edge. %>
-  <%= poetry_sheet(side: :bottom, content_class: "react-aria-css-sheet") do |sheet| %>
-    <% sheet.with_trigger(variant: :outline) { "Open sheet" } %>
-    <% sheet.with_title { "Notice" } %>
-    <% sheet.with_description { "This is a sheet that slides up from the bottom of the screen." } %>
-    <%= element_tag(:p, "Bottom sheets suit pickers and short tasks: the page stays in view behind them, dimmed.", class: "text-sm") %>
-  <% end %>
+  <div class="flex flex-wrap gap-3">
+    <%# The sheet that swipes is Poetry's drawer wearing the class: a drag down dismisses it, and a drag up against its open edge gives a little and springs back, the surface running on below the window. %>
+    <%= poetry_drawer(overscroll: true, show_swipe_handle: true, class: "react-aria-css-sheet") do |drawer| %>
+      <% drawer.with_trigger(variant: :outline) { "Open sheet" } %>
+      <% drawer.with_title { "Notice" } %>
+      <% drawer.with_description { "This is a sheet that slides up from the bottom of the screen." } %>
+      <%= element_tag(:p, "Bottom sheets suit pickers and short tasks: the page stays in view behind them, dimmed.", class: "text-sm") %>
+    <% end %>
 
-  <%# Snap points come with Poetry's drawer wearing the same class: it opens halfway, the handle or a drag raises it, and the backdrop shows only at the full height. %>
-  <%= poetry_drawer(snap_points: [0.5, 1], class: "react-aria-css-sheet") do |drawer| %>
-    <% drawer.with_trigger(variant: :outline) { "Open with snap points" } %>
-    <% drawer.with_title { "Directions" } %>
-    <% drawer.with_description { "Drag the sheet up, or press its handle, to see every step." } %>
-    <ol class="flex list-decimal flex-col gap-3 ps-5 text-sm">
-      <% ["Head north on Market Street.", "Turn left onto 4th Street.", "Continue past the park for two blocks.", "Turn right onto Mission Street.", "The museum is on your left."].each do |step| %>
-        <li><%= step %></li>
-      <% end %>
-    </ol>
-  <% end %>
+    <%# Snap points: it opens halfway, the handle or a drag raises it, and the backdrop shows only at the full height. %>
+    <%= poetry_drawer(snap_points: [0.5, 1], overscroll: true, class: "react-aria-css-sheet") do |drawer| %>
+      <% drawer.with_trigger(variant: :outline) { "Open with snap points" } %>
+      <% drawer.with_title { "Directions" } %>
+      <% drawer.with_description { "Drag the sheet up, or press its handle, to see every step." } %>
+      <ol class="flex list-decimal flex-col gap-3 ps-5 text-sm">
+        <% ["Head north on Market Street.", "Turn left onto 4th Street.", "Continue past the park for two blocks.", "Turn right onto Mission Street.", "The museum is on your left."].each do |step| %>
+          <li><%= step %></li>
+        <% end %>
+      </ol>
+    <% end %>
 
-  <%# A native modal opens only from script, so this shows the open state in place: the backdrop, the inset panel and its handle. %>
-  <div class="react-aria-css-sheet relative w-full min-w-0 h-80 overflow-hidden rounded-lg bg-black/40 flex flex-col justify-end">
-    <div data-slot="sheet-content" data-side="bottom" class="cn-sheet-content cn-sheet-side-bottom relative flex flex-col">
-      <div data-slot="sheet-header" class="cn-sheet-header flex flex-col">
-        <h2 data-slot="sheet-title" class="cn-sheet-title">Notice</h2>
-        <p data-slot="sheet-description" class="cn-sheet-description">This is a sheet that slides up from the bottom of the screen.</p>
+    <%# Stacked sheets: each opens from inside the one before, which steps back behind it and comes forward again when it leaves. %>
+    <%= poetry_drawer(overscroll: true, show_swipe_handle: true, class: "react-aria-css-sheet") do |settings| %>
+      <% settings.with_trigger(variant: :outline) { "Settings" } %>
+      <% settings.with_title { "Settings" } %>
+      <% settings.with_description { "Manage your account and preferences." } %>
+      <div class="flex min-h-88 flex-col gap-6 pt-4">
+        <%= poetry_field_group do %>
+          <%= poetry_field(id: "react-aria-css-sheet-homepage", label_text: "Homepage") do |field| %>
+            <%= poetry_input(name: "homepage", value: "react-aria.adobe.com", **field.control_attributes) %>
+          <% end %>
+          <%= poetry_field(id: "react-aria-css-sheet-theme", label_text: "Theme", group: true) do |field| %>
+            <%= poetry_radio_group(name: "theme", value: "auto", **field.control_attributes) do |group| %>
+              <% group.with_item(value: "auto", label: "Auto") %>
+              <% group.with_item(value: "light", label: "Light") %>
+              <% group.with_item(value: "dark", label: "Dark") %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <div class="mt-auto flex">
+          <%= poetry_drawer(overscroll: true, show_swipe_handle: true, class: "react-aria-css-sheet") do |account| %>
+            <% account.with_trigger(variant: :secondary) do %>Account<%= poetry_icon(name: :"chevron-right") %><% end %>
+            <% account.with_title { "Account" } %>
+            <% account.with_description { "Swipe this sheet away to return to Settings." } %>
+            <div class="flex min-h-88 flex-col gap-6 pt-4">
+              <%= poetry_field_group do %>
+                <%= poetry_field(id: "react-aria-css-sheet-name", label_text: "Name") do |field| %>
+                  <%= poetry_input(name: "name", value: "Devon Govett", **field.control_attributes) %>
+                <% end %>
+                <%= poetry_field(id: "react-aria-css-sheet-username", label_text: "Username") do |field| %>
+                  <%= poetry_input(name: "username", value: "@devongovett", **field.control_attributes) %>
+                <% end %>
+                <%= poetry_field(id: "react-aria-css-sheet-email", label_text: "Email") do |field| %>
+                  <%= poetry_input(name: "email", type: "email", value: "devon@example.com", **field.control_attributes) %>
+                <% end %>
+              <% end %>
+              <div class="mt-auto flex justify-between">
+                <%= poetry_button(data: close) { "Save" } %>
+                <%= poetry_drawer(overscroll: true, show_swipe_handle: true, class: "react-aria-css-sheet") do |advanced| %>
+                  <% advanced.with_trigger(variant: :secondary) do %>Advanced<%= poetry_icon(name: :"chevron-right") %><% end %>
+                  <% advanced.with_title { "Advanced" } %>
+                  <% advanced.with_description { "Swipe this sheet away to return to Account." } %>
+                  <div class="flex min-h-88 flex-col gap-6 pt-4">
+                    <%= poetry_fieldset(legend: "Notification settings", legend_variant: :label) do %>
+                      <%= poetry_field_group(variant: :choices) do %>
+                        <% [["account", "Account activity", true], ["mentions", "Mentions", false], ["dms", "Direct message", true], ["marketing", "Marketing emails", false]].each do |value, label, checked| %>
+                          <%= poetry_field(id: "react-aria-css-sheet-notify-#{value}", label_text: label, orientation: :horizontal) do |field| %>
+                            <%= poetry_checkbox(name: "notify[#{value}]", checked: checked, **field.control_attributes) %>
+                          <% end %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                    <div class="mt-auto flex">
+                      <%= poetry_button(data: close) { "Save" } %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
       </div>
-      <p class="text-sm">Bottom sheets suit pickers and short tasks: the page stays in view behind them, dimmed.</p>
+    <% end %>
+
+    <%# Poetry's sheet takes the look with no gesture: it floats off every edge and closes by its X, Escape or the backdrop. %>
+    <%= poetry_sheet(side: :bottom, content_class: "react-aria-css-sheet") do |plain| %>
+      <% plain.with_trigger(variant: :outline) { "Open without the swipe" } %>
+      <% plain.with_title { "Notice" } %>
+      <% plain.with_description { "This sheet only opens and closes." } %>
+      <%= element_tag(:p, "Bottom sheets suit pickers and short tasks: the page stays in view behind them, dimmed.", class: "text-sm") %>
+    <% end %>
+  </div>
+
+  <%# A native modal opens only from script, so this shows the first sheet's open state in place: the backdrop, the panel on the bottom edge and its handle. %>
+  <div class="relative flex h-80 w-full min-w-0 flex-col justify-end overflow-hidden rounded-lg bg-black/40">
+    <div data-slot="drawer" class="react-aria-css-sheet contents">
+      <div data-slot="drawer-content" data-swipe-direction="down" data-overscroll class="cn-drawer-content cn-drawer-direction-down relative flex flex-col">
+        <div data-slot="drawer-swipe-handle" aria-hidden="true" class="cn-drawer-swipe-handle flex items-center justify-center after:block after:shrink-0"></div>
+        <div data-slot="drawer-header" class="cn-drawer-header flex flex-col">
+          <h2 data-slot="drawer-title" class="cn-drawer-title">Notice</h2>
+          <p data-slot="drawer-description" class="cn-drawer-description">This is a sheet that slides up from the bottom of the screen.</p>
+        </div>
+        <div data-slot="drawer-body" class="cn-drawer-body">
+          <p class="text-sm">Bottom sheets suit pickers and short tasks: the page stays in view behind them, dimmed.</p>
+        </div>
+      </div>
     </div>
   </div>
 </div>

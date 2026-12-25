@@ -1,7 +1,7 @@
 name: react-aria-tailwind-taggroup
 type: registry:style
 title: React Aria Tailwind TagGroup
-description: A restyle of Poetry's tag group after React Aria's Tailwind TagGroup, with bordered pill tags, a round remove button and gray, green, yellow and blue colour variants.
+description: A restyle of Poetry's tag group after React Aria's Tailwind TagGroup, with bordered pill tags that fill when selected, a round remove button and gray, green, yellow and blue colour variants.
 restyles: tag-group
 registryDependencies:
   - react-aria-tailwind-field
@@ -13,12 +13,22 @@ docs: >-
   whole group, or on one tag (data: { color: "blue" } on with_tag): green
   takes the theme's success colour, blue its info colour, and yellow its
   warning colour, whose text leans toward yellow but whose face stays the
-  warning tint (the theme has no yellow). Add data-selected="true" to a tag
-  for the selected face, a look only: it does not make the tag selected for
-  assistive technology. Disabled tags use with_tag(disabled: true) and read
-  pale. For the original's description and error text, put the group in
-  poetry_field(id:, hint:, error:) and pass it the field's wiring,
-  poetry_tag_group(label:, id: field.id, described_by:
+  warning tint (the theme has no yellow). With selection_mode: :single or
+  :multiple a person selects tags with a click, Space or Enter, and a
+  selected tag fills whatever its colour variant: a mix of the theme's ring
+  and foreground under text in the background colour, with a clear border
+  and the default cursor, grey in the default theme where the original's is
+  blue. selected: lists the values that start selected and selection_name:
+  posts them with the form. A link tag is never selected. Selection is
+  Poetry's, a toggle on click: the original selects on press, and it also
+  extends a range with Shift, selects all with Ctrl or Cmd and A, clears
+  with Escape, can forbid an empty selection or replace the selection on
+  each press, enters selection by a long press on touch, removes every
+  selected tag on Delete from one of them, and announces each tag by name
+  where Poetry says the count. Disabled tags use with_tag(disabled: true)
+  and read pale, selected or not. For the original's description and error
+  text, put the group in poetry_field(id:, hint:, error:) and pass it the
+  field's wiring, poetry_tag_group(label:, id: field.id, described_by:
   field.control_attributes["aria-describedby"]), as form.tag_group does
   from the model's errors: the 12px description, as the original's
   Description is, and the 14px error show under the tags and describe the
@@ -93,7 +103,7 @@ css: |
   .react-aria-tailwind-taggroup [data-slot="tag-group-tag"]:has([data-slot="tag-group-remove"]) {
     padding-right: calc(var(--spacing) * 1);
   }
-  .react-aria-tailwind-taggroup [data-slot="tag-group-tag"]:hover:not([data-disabled]):not([data-selected="true"]) {
+  .react-aria-tailwind-taggroup [data-slot="tag-group-tag"]:hover:not([data-disabled]):not([data-selected]) {
     border-color: var(--rac-border-hover);
   }
   .react-aria-tailwind-taggroup [data-slot="tag-group-tag"]:focus-visible {
@@ -147,7 +157,7 @@ css: |
     --rac-border: color-mix(in oklab, var(--info) 10%, transparent);
     --rac-border-hover: color-mix(in oklab, var(--info) 20%, transparent);
   }
-  .react-aria-tailwind-taggroup [data-slot="tag-group-tag"][data-selected="true"] {
+  .react-aria-tailwind-taggroup [data-slot="tag-group-tag"][data-selected] {
     --rac-bg: color-mix(in oklab, var(--ring) 55%, var(--foreground));
     --rac-text: var(--background);
     --rac-border: transparent;

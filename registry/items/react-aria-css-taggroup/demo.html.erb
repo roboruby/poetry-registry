@@ -1,7 +1,8 @@
 <%# No react-aria-css-form here: its column gap would replace gap-8, and these tag groups sit outside a form. %>
 <div class="react-aria-css-taggroup flex w-full min-w-0 flex-col items-start gap-8">
+  <%# Tags a person selects and removes: a selected tag's remove button takes the tag's own text colour. %>
   <div class="w-full min-w-0 max-w-sm">
-    <%= poetry_tag_group(label: "Categories", name: "categories") do |g| %>
+    <%= poetry_tag_group(label: "Categories", name: "categories", selection_mode: :multiple, selected: %w[travel]) do |g| %>
       <% %w[News Travel Gaming Shopping].each do |c| %>
         <% g.with_tag(value: c.downcase, label: c) %>
       <% end %>
@@ -22,11 +23,14 @@
       <% end %>
     <% end %>
   </div>
+  <%# The selection posts as amenities[], one hidden checkbox a tag; the disabled tag takes no part. %>
   <div class="w-full min-w-0 max-w-sm">
-    <%= poetry_tag_group(label: "Selected and disabled") do |g| %>
-      <% g.with_tag(value: "a", label: "Selected", removable: false, data: { selected: "true" }) %>
-      <% g.with_tag(value: "b", label: "Plain") %>
-      <% g.with_tag(value: "c", label: "Disabled", disabled: true) %>
+    <%= poetry_tag_group(label: "Amenities", selection_mode: :multiple, selected: %w[laundry pool], selection_name: "amenities") do |g| %>
+      <% g.with_tag(value: "laundry", label: "Laundry", removable: false) %>
+      <% g.with_tag(value: "fitness", label: "Fitness center", removable: false) %>
+      <% g.with_tag(value: "parking", label: "Parking", removable: false, disabled: true) %>
+      <% g.with_tag(value: "pool", label: "Swimming pool", removable: false) %>
+      <% g.with_tag(value: "breakfast", label: "Breakfast", removable: false) %>
     <% end %>
   </div>
 </div>

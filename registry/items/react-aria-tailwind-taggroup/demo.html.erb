@@ -1,7 +1,8 @@
 <div class="react-aria-tailwind-taggroup react-aria-tailwind-field flex w-full min-w-0 flex-col items-start gap-6">
+  <%# A person selects categories with a click, Space or Enter; the selection posts as categories[]. %>
   <div class="w-full min-w-0 max-w-sm">
-    <%= poetry_tag_group(label: "Categories") do |g| %>
-      <% g.with_tag(value: "news", label: "News", removable: false, data: { selected: "true" }) %>
+    <%= poetry_tag_group(label: "Categories", selection_mode: :multiple, selected: %w[news], selection_name: "categories") do |g| %>
+      <% g.with_tag(value: "news", label: "News", removable: false) %>
       <% g.with_tag(value: "travel", label: "Travel", removable: false) %>
       <% g.with_tag(value: "gaming", label: "Gaming", removable: false) %>
       <% g.with_tag(value: "shopping", label: "Shopping", removable: false, disabled: true) %>
@@ -25,9 +26,10 @@
       <% end %>
     <% end %>
   </div>
+  <%# Each colour group takes one selection: the selected tag fills in place of its colour. %>
   <% %w[green yellow blue].each do |color| %>
     <div class="w-full min-w-0 max-w-sm" data-color="<%= color %>">
-      <%= poetry_tag_group(label: "#{color.capitalize} tags", key: color) do |g| %>
+      <%= poetry_tag_group(label: "#{color.capitalize} tags", key: color, selection_mode: :single) do |g| %>
         <% %w[Alpha Beta Gamma].each do |c| %>
           <% g.with_tag(value: "#{color}-#{c.downcase}", label: c, removable: false) %>
         <% end %>

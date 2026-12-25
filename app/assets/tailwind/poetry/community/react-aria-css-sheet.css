@@ -4,6 +4,18 @@
    through its data-slot seam, scoped to .react-aria-css-sheet: on the
    panel itself (content_class:) or on any ancestor. Unlayered, so it wins
    over the theme's cn-sheet-* rules (m-0, w-full, border-t, backdrop). */
+/* The hairline and the shadow of both panels, the sheet's and the
+   drawer's: 6 and 12 percent in the light scheme, 20 and 50 in the dark
+   one, as the original's theme has them. Stacked sheets of one colour
+   are told apart by that line alone. */
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"], [data-slot="drawer"].react-aria-css-sheet > [data-slot="drawer-content"]) {
+  --community-react-aria-css-sheet-hairline: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --community-react-aria-css-sheet-shadow: 0 8px 20px color-mix(in oklab, var(--color-black) 12%, transparent);
+}
+.dark :is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"], [data-slot="drawer"].react-aria-css-sheet > [data-slot="drawer-content"]) {
+  --community-react-aria-css-sheet-hairline: color-mix(in oklab, var(--foreground) 20%, transparent);
+  --community-react-aria-css-sheet-shadow: 0 8px 20px color-mix(in oklab, var(--color-black) 50%, transparent);
+}
 :is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"]) {
   width: calc(100% - var(--spacing) * 3);
   max-width: 800px;
@@ -13,10 +25,10 @@
   padding: calc(var(--spacing) * 8);
   border-width: 0;
   border-radius: 32px;
-  outline: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
+  outline: 1px solid var(--community-react-aria-css-sheet-hairline);
   background-color: var(--popover);
   color: var(--popover-foreground);
-  box-shadow: 0 8px 20px color-mix(in oklab, var(--color-black) 12%, transparent);
+  box-shadow: var(--community-react-aria-css-sheet-shadow);
   overflow: auto;
 }
 :is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-side="bottom"] {
@@ -105,55 +117,62 @@
   }
 }
 
-/* Snap points: the same look on poetry_drawer, which swipes and rests at
-   snap_points:, with the class on the drawer itself. A class on an
-   ancestor reaches sheets only, so a host that styles every sheet keeps
-   its drawers as they were. The drawer's inset puts the 8px float on its
-   edges, and its own slide and swipe stay as they are. */
-[data-slot="drawer"].react-aria-css-sheet {
-  [data-slot="drawer-content"] {
-    --drawer-inset: calc(var(--spacing) * 2);
-    gap: calc(var(--spacing) * 4);
-    padding: calc(var(--spacing) * 8);
-    border-width: 0;
-    border-radius: 32px;
-    outline: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
-    background-color: var(--popover);
-    color: var(--popover-foreground);
-    box-shadow: 0 8px 20px color-mix(in oklab, var(--color-black) 12%, transparent);
-  }
-  [data-slot="drawer-content"]:is([data-swipe-direction="down"], [data-swipe-direction="up"]) {
+/* The sheet that swipes: the same look on poetry_drawer, with the class on
+   the drawer itself. A class on an ancestor reaches sheets only, so a host
+   that styles every sheet keeps its drawers as they were. Every rule
+   reaches the drawer's own parts through child combinators: a drawer
+   nested inside is another drawer, and takes the look when it wears the
+   class too. The drawer's inset puts the 8px float on its edges, and its
+   own slide and swipe stay as they are. */
+[data-slot="drawer"].react-aria-css-sheet > [data-slot="drawer-content"] {
+  --drawer-inset: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 8);
+  border-width: 0;
+  border-radius: 32px;
+  outline: 1px solid var(--community-react-aria-css-sheet-hairline);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--community-react-aria-css-sheet-shadow);
+
+  &:is([data-swipe-direction="down"], [data-swipe-direction="up"]) {
     width: calc(100% - var(--spacing) * 3);
     max-width: 800px;
     max-height: calc(100% - 32px);
     margin-inline: auto;
   }
-  [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
+  &:is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
     width: min(340px, calc(100% - var(--spacing) * 3));
     max-width: none;
   }
   /* A sheet with snap points is as tall as its content, up to 32px short
      of the window, as the original's is; a fraction among its points is a
      share of that height (Poetry's own runs the window's full height). */
-  [data-slot="drawer-content"][data-snap-points] {
+  &[data-snap-points] {
     height: fit-content;
     max-height: calc(100% - 32px);
   }
-  :is([data-slot="drawer-header"], [data-slot="drawer-body"], [data-slot="drawer-footer"]) {
+  > :is([data-slot="drawer-header"], [data-slot="drawer-body"], [data-slot="drawer-footer"]) {
     padding: 0;
   }
-  [data-slot="drawer-header"] {
+  /* The body scrolls, and would cut a focus ring at its edge: it keeps
+     4px of room on every side, which its margin takes back. */
+  > [data-slot="drawer-body"] {
+    margin: calc(var(--spacing) * -1);
+    padding: calc(var(--spacing) * 1);
+  }
+  > [data-slot="drawer-header"] {
     gap: calc(var(--spacing) * 1);
     text-align: start;
   }
-  [data-slot="drawer-title"] {
+  > [data-slot="drawer-header"] > [data-slot="drawer-title"] {
     margin: 0;
     font-size: 1.3rem;
     font-weight: 400;
   }
   /* The handle: the same pill, 12px from the top edge. On a sheet with
      snap points it is the drawer's button that steps between them. */
-  [data-slot="drawer-swipe-handle"] {
+  > [data-slot="drawer-swipe-handle"] {
     position: absolute;
     top: 9px;
     left: 0;
@@ -161,13 +180,13 @@
     height: 12px;
     margin: 0;
   }
-  [data-slot="drawer-swipe-handle"]::after {
+  > [data-slot="drawer-swipe-handle"]::after {
     width: 80px;
     height: 6px;
     border-radius: 6px;
     background-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
   }
-  [data-slot="drawer-content"]::backdrop {
+  &::backdrop {
     background-color: color-mix(in oklab, var(--color-black) 40%, transparent);
     backdrop-filter: blur(0px);
   }
@@ -175,16 +194,120 @@
      point, the full height (1): the offset the drawer writes is 0 there.
      It fades as the sheet travels to or from that point, a drag
      included, and is hidden while the sheet opens and closes. */
-  [data-slot="drawer-content"][data-snap-points]::backdrop {
+  &[data-snap-points]::backdrop {
     opacity: calc(1 - sign(var(--drawer-snap-point-offset, 1px) + var(--drawer-swipe-movement-y, 0px)));
     transition: opacity 450ms ease-in-out;
   }
-  [data-slot="drawer-content"][data-snap-points]:is([data-starting-style], [data-ending-style])::backdrop {
+  &[data-snap-points]:is([data-starting-style], [data-ending-style])::backdrop {
     opacity: 0;
+  }
+
+  /* overscroll: true, the original's overscroll padding. The sheet sits
+     on the edge it leaves by, square there, and the drawer continues its
+     surface past that edge by --drawer-bleed, stated here because a theme
+     whose drawers float hands 0px. The hairline moves from the outline
+     into the shadow: an outline would cross the surface where the sheet
+     and its continuation meet, a shadow is covered there, and the
+     continuation carries the hairline on down its own sides. */
+  &[data-overscroll] {
+    --drawer-bleed: 3rem;
+    outline-style: none;
+    box-shadow:
+      0 0 0 1px var(--community-react-aria-css-sheet-hairline),
+      var(--community-react-aria-css-sheet-shadow);
+  }
+  &[data-overscroll][data-swipe-direction="down"] {
+    margin-bottom: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  &[data-overscroll][data-swipe-direction="up"] {
+    margin-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  &[data-overscroll][data-swipe-direction="left"] {
+    margin-left: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  &[data-overscroll][data-swipe-direction="right"] {
+    margin-right: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  &[data-overscroll]:is([data-swipe-direction="down"], [data-swipe-direction="up"])::after {
+    box-shadow:
+      -1px 0 var(--community-react-aria-css-sheet-hairline),
+      1px 0 var(--community-react-aria-css-sheet-hairline);
+  }
+  &[data-overscroll]:is([data-swipe-direction="left"], [data-swipe-direction="right"])::after {
+    box-shadow:
+      0 -1px var(--community-react-aria-css-sheet-hairline),
+      0 1px var(--community-react-aria-css-sheet-hairline);
+  }
+
+  /* Stacked sheets, in the stylesheet alone. A drawer nested in another's
+     markup opens over it in the top layer, and :has() tells the one
+     below: it steps back as the original's does, 120px of depth at a
+     perspective of 1000px for each sheet open over it (a scale of
+     1000/1120, and that again for each one more); its handle fades; and
+     only the bottom-most sheet dims the page. data-open leaves a sheet as
+     its exit starts, so the one below comes forward as the one in front
+     slides away. What stepping back uncovers at the sheet's own edge is
+     more of its surface. The point a sheet steps back about is the
+     original's: 150px outside the free edge of a bottom or a right sheet,
+     which then shows 16px behind the sheet in front, and 150px in from
+     the edge a top or a left sheet sits on, counted from the far end of
+     the surface where it runs on past that edge, so such a sheet draws
+     back behind the one in front. */
+  &[data-swipe-direction="down"] {
+    transform-origin: center -150px;
+  }
+  &[data-swipe-direction="up"] {
+    transform-origin: center 150px;
+  }
+  &[data-swipe-direction="left"] {
+    transform-origin: 150px center;
+  }
+  &[data-swipe-direction="right"] {
+    transform-origin: -150px center;
+  }
+  &[data-overscroll][data-swipe-direction="up"] {
+    transform-origin: center calc(150px - 100vh);
+  }
+  &[data-overscroll][data-swipe-direction="left"] {
+    transform-origin: calc(150px - 100vw) center;
+  }
+  &:has([data-slot="drawer-content"][data-open]) {
+    --drawer-bleed: 50vmax;
+    scale: 0.8929;
+  }
+  &:has([data-slot="drawer-content"][data-open] [data-slot="drawer-content"][data-open]) {
+    scale: 0.7972;
+  }
+  &:has([data-slot="drawer-content"][data-open] [data-slot="drawer-content"][data-open] [data-slot="drawer-content"][data-open]) {
+    scale: 0.7118;
+  }
+  &:has([data-slot="drawer-content"][data-open]) > [data-slot="drawer-swipe-handle"] {
+    opacity: 0;
+  }
+  [data-slot="drawer"].react-aria-css-sheet > [data-slot="drawer-content"]::backdrop {
+    background-color: transparent;
+  }
+  /* The step back rides the drawer's own transition and the handle fades
+     over the original's 300ms; under reduced motion both take their
+     place at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: transform, opacity, scale;
+
+    > [data-slot="drawer-swipe-handle"] {
+      transition: opacity 300ms;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="drawer"].react-aria-css-sheet [data-slot="drawer-content"][data-snap-points]::backdrop {
+  [data-slot="drawer"].react-aria-css-sheet > [data-slot="drawer-content"][data-snap-points]::backdrop {
     transition: none;
   }
 }
