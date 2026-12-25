@@ -23,6 +23,22 @@
 #   build reads every file of the host for class names. For the same
 #   reason it reaches no item whose own files hold the word: the build
 #   made its rule from those when the item was proven, and makes it now;
+# - which classes those are is the build's to say, where it can be asked
+#   (made). It is run in a folder of its own on the files themselves, as
+#   they were and as they are, each under its own name, so a skill file
+#   is read as the markdown it is, with the host's stylesheets as they
+#   are. What the files gain is then the classes it makes a rule for
+#   from the files as they are and made none for from the files as they
+#   were: a word gained that it makes no new rule for (the name of a
+#   package, of an event) reaches no item, and a class the reading here
+#   does not see (w-[13px], a class set in braces) is seen. What they
+#   lose is every class-shaped word they lose, as ever, and each class
+#   the build made a rule for and makes none for now. Where the build
+#   cannot be asked, every class-shaped word gained is a class too.
+#   What a class brings beside its rule (keyframes, a variable of the
+#   theme, an @property) is taken to reach the pages that name the class
+#   and no other, asked or not: a page that uses those and does not name
+#   the class is not reached;
 # - what cannot be read so reaches every item: a rule on what every page
 #   has (:root, html, body, *), the theme's tokens, a custom variant, an
 #   @import, the order of the layers, the entry's own lines, a file of a
@@ -40,6 +56,8 @@
 require_relative "catalog"
 require "cgi"
 require "strscan"
+require "securerandom"
+require "tmpdir"
 
 module GroundReach
   # Where the grounds are kept: a list of each one's files by stamp, and
@@ -49,6 +67,54 @@ module GroundReach
   STYLES = "app/assets/tailwind/poetry/"
   ENTRY = "app/assets/tailwind/application.css"
   SAFELIST = "app/assets/tailwind/poetry/safelist.txt"
+  # Every stylesheet of the host: the entry, Poetry's and each item's.
+  SHEETS = "app/assets/tailwind/"
+  # The one line of a stylesheet that may name a file for the build to
+  # read: the entry's, for the safelist.
+  SOURCE = %(@source "./poetry/safelist.txt")
+  # What keeps the build from being asked (made), in any file among the
+  # stylesheets: a script loaded, which may read any file of the host; a
+  # word on where the build is to look for words; a file taken in by a
+  # path that may climb out of the host's stylesheets (any .. between
+  # the word that takes it in and the next semicolon), where nothing
+  # here reads what it names. In capitals as in small letters. A path
+  # written any other way, one that starts at the root among them, is
+  # plain?'s to refuse.
+  UNASKED = /@(?:plugin|config)\b|\bsource\(|@(?:import|reference)\b[^;]*\.\./i
+  # The word that takes a stylesheet in, and a line that does so as the
+  # installer writes one: the word, one path in quotes, how it is taken
+  # in, and the statement's end. The path is a .css file's, from where
+  # the line stands (./) and made of letters, digits and . / - _ @
+  # alone, or the name of the build's own stylesheet. A path written any
+  # other way is not read here for where it leads (plain?): a folder's,
+  # which the build finds through a package.json that may name any file;
+  # a package's, looked for in folders above the host; the safelist's,
+  # which the copy holds empty.
+  TAKES = /@(?:import|reference)/i
+  TAKEN_IN = %r{\A\s*@(?:import|reference)\s+(?<quote>["'])(?<path>\./[\w@./-]+\.css|tailwindcss)\k<quote>[^"'\\;@]*;\s*\z}
+  # The same word where no plain word follows it on its line. Before a
+  # plain word it takes nothing in, for the build takes in a path in
+  # quotes alone: a sentence of a comment names it so ("across @import
+  # files").
+  UNNAMED = /@(?:import|reference)(?![ \t]+[a-z])/i
+  # An @ word spelled with a backslash, which may be read as another.
+  SPELLED = /(?<!\\)@[\w-]*\\/
+  # A comment that starts against a word or an @. The build drops a
+  # comment wherever it stands, so one may cut in two a word the lines
+  # above look for (@sou/**/rce, sou/**/rce(), or part it from what
+  # follows, and the build reads it whole.
+  SPLIT = %r{[\w@-]/\*}
+  # How long one run of the build may take, in seconds.
+  PATIENCE = 120
+  # Where what the build answered is kept, in which form, and how many
+  # answers at most.
+  MADE = "tmp/registry/made.json"
+  MADE_FORM = "2"
+  MADE_KEPT = 64
+  # A class as a stylesheet names one, in a selector or wherever a word
+  # follows a full stop: it begins with no digit, and a mark or a
+  # leading digit in it is escaped.
+  CLASS = /\.((?:\\\h{1,6} ?|\\.|[A-Za-z_-]|[^\x00-\x7F])(?:\\\h{1,6} ?|\\.|[\w-]|[^\x00-\x7F])*)/
   # A line of the entry that imports an item's stylesheet: poetry:add
   # writes it, and the item's stylesheet is part of what the item is
   # proven against (Catalog.renders).
@@ -302,6 +368,14 @@ module GroundReach
   # it and whose own files do not hold it: the build read those files
   # when the page was proven and reads them now, so the rule for a word
   # they hold was made then and is made now, whatever these files say.
+  #
+  # Which classes they are is the build's to say, where it can be asked
+  # (made), and it is asked with the host's stylesheets as they stand,
+  # so only when +after+ is the ground as it is now. What the files gain
+  # is then what the build gained, and no word it makes no new rule for;
+  # what they lose is every class-shaped word they lose (candidates), as
+  # ever, with what the build lost. Where it cannot be asked, every
+  # class-shaped word they gain is a class as well.
   def source_needs(sources, before, after, needs, told)
     variants = host_variants | [ before, after ].flat_map { |ground| ground.select { |path, _| path.end_with?(".css") }.values }
                                                 .flat_map { variants_of(_1) }
@@ -312,12 +386,16 @@ module GroundReach
     new = read.(after)
     was = old.values.reduce(Set.new, :|)
     is = new.values.reduce(Set.new, :|)
+    files = ->(ground) { ground.select { |path, _| path == SAFELIST || path.end_with?(".md") } }
+    change = made(files.(before), files.(after)) if after == now
+    gained = change ? change["gained"].to_set : is - was
+    lost = change ? (was - is) | change["lost"] : was - is
     counts = Hash.new(0)
-    (was ^ is).sort.each do |word|
-      gained = is.include?(word)
-      path = sources.find { (gained ? new : old).fetch(_1, Set.new).include?(word) } || sources.first
+    (gained.map { [ _1, true ] } + lost.map { [ _1, false ] }).sort_by { |word, gain| [ word, gain ? 0 : 1 ] }.each do |word, gain|
+      words, ground = gain ? [ new, after ] : [ old, before ]
+      path = sources.find { words.fetch(_1, Set.new).include?(word) } || sources.find { ground[_1].to_s.include?(word) } || sources.first
       counts[path] += 1
-      needs << [ "#{File.basename(path)} #{gained ? "gains" : "loses"} #{word}", ->(page) { page.class?(word) && !page.held?(word) } ]
+      needs << [ "#{File.basename(path)} #{gain ? "gains" : "loses"} #{word}", ->(page) { page.class?(word) && !page.held?(word) } ]
     end
     # Each file on a line of its own while they are few; past that, the
     # safelist and then the others as one.
@@ -331,6 +409,9 @@ module GroundReach
     else
       sources.each { told << "#{File.basename(_1)}: #{counts[_1].positive? ? many.(counts[_1]) : "read by no page"}" }
     end
+    idle = change ? (is - was).count { |word| gained.none? { holds?(word, _1) } } : 0
+    told << "#{idle} word#{idle == 1 ? " gained that holds" : "s gained that hold"} no class the stylesheet build gained" if idle.positive?
+    told << "the stylesheet build could not be asked what the change makes" if after == now && change.nil? && (is - was).any?
   end
 
   # The variants a stylesheet makes. One that loads a plugin or a config
@@ -385,7 +466,264 @@ module GroundReach
   # host's, and those the saved pages name.
   def built
     @built ||= Dir[File.join(Catalog::ROOT, "app/assets/builds/*.css"), File.join(DEMOS, "assets/*.css")].each_with_object(Set.new) do |file, all|
-      File.read(file).scan(/\.((?:\\.|[\w-])+)/) { |(name)| all << unescape(name) }
+      all.merge(named(File.read(file)))
+    end
+  end
+
+  # Whether +word+ holds the class +name+ whole: as it stands, or set off
+  # from the rest by what no class name is written with (ordinal:}), and
+  # not as a part of a longer name (flex in flexsearch-ui).
+  def holds?(word, name)
+    at = -1
+    while (at = word.index(name, at + 1))
+      around = "#{word[at - 1] unless at.zero?}#{word[at + name.size]}"
+      return true unless around.match?(/[\w-]/)
+    end
+    false
+  end
+
+  # The classes a stylesheet names: those it holds a rule for, those its
+  # rules only name (a class inside another's selector), and any word
+  # after a full stop that could be one (the end of a file's name).
+  def named(css) = css.scan(CLASS).each_with_object(Set.new) { |(name), all| all << unescape(name) }
+
+  # What the stylesheet build makes of a change to the files it reads
+  # for words, the safelist and the skill files, each by its path with
+  # its text: "gained", the classes it makes a rule for from the files as
+  # they are (+is+) and made none for from the files as they were
+  # (+was+), and "lost", the other way round. Both hold every class the
+  # stylesheets name (named), so more than the classes with a rule. nil
+  # when the build cannot be asked: its program is not known; a file
+  # among the stylesheets, whatever its name, for a name says little of
+  # what the build takes in (where the system folds capitals, the path
+  # ./tokens.css finds Tokens.CSS), names a file for the build to read past the
+  # safelist, loads a script, says where it is to look for words, or
+  # takes in a file by its whole path, by a path that holds ".." or on
+  # anything but a plain line (plain?), any of which may put the words
+  # asked about in both stylesheets, or holds a word a backslash or a
+  # comment may hide from this reading; one of them is a link, which
+  # the build follows to where its file stands and a copy does not, or
+  # a package.json, which may send the build to any file; or
+  # what the build answered cannot be believed or told class by class
+  # (ask). The files as they are (+is+) are the host's own as they
+  # stand: asked about any others, the build is not believed.
+  #
+  # The answer is kept with all it stands on: the program, every file
+  # among the stylesheets and both sets of files; the last MADE_KEPT
+  # are. It is kept under tmp, which the build passes by: a file of
+  # words anywhere else in the host is one the build reads.
+  def made(was, is)
+    return { "gained" => [], "lost" => [] } if was == is
+
+    program = builder or return
+    folder = File.join(Catalog::ROOT, SHEETS)
+    among = Dir.glob("**/*", File::FNM_DOTMATCH, base: folder).reject { %w[. ..].include?(File.basename(_1)) }
+    return if among.any? { File.symlink?(File.join(folder, _1)) || File.basename(_1).casecmp?("package.json") }
+
+    sheets = among.select { File.file?(File.join(folder, _1)) }.sort - [ SAFELIST.delete_prefix(SHEETS) ]
+    texts = sheets.to_h { [ _1, File.binread(File.join(folder, _1)) ] }
+    sources = texts.flat_map { |path, text| text.scan(/@source\b[^;{}]*/i).map { [ path, squeeze(_1) ] } }
+    return unless sources.all? { |path, line| path == ENTRY.delete_prefix(SHEETS) && line == SOURCE }
+    return if texts.any? { |_, text| text.match?(UNASKED) || text.match?(SPELLED) || text.match?(SPLIT) || !plain?(text) }
+
+    digests = ->(files) { files.sort.map { |path, text| "#{path} #{Catalog.digest(text)}" } }
+    key = Catalog.digest([ MADE_FORM, program, File.size(program), File.mtime(program).to_i,
+                           *digests.(texts), "", *digests.(was), "", *digests.(is) ].join("\n"))
+    kept = answers
+    return kept[key] if kept.key?(key)
+
+    answer = ask(program, texts, was, is) or return
+    remember(key, answer)
+    answer
+  rescue SystemCallError
+    nil
+  end
+
+  # Whether every line of +text+ that holds the word that takes a
+  # stylesheet in is plain: one whole statement as the installer writes
+  # it (TAKEN_IN), or a line that only names the word, with no quote,
+  # backslash or url( after it. Where the path leads is UNASKED's to
+  # say; a path spelled any other way (over two lines, beside another
+  # statement, with a character a path of the host's does not hold) may
+  # lead out of the host's stylesheets unseen.
+  def plain?(text)
+    text.each_line(chomp: true).all? do |line|
+      at = line.index(TAKES) or next true
+
+      line.match?(TAKEN_IN) || (!line.match?(UNNAMED) && !line[at..].match?(/["'\\]|url\(/i))
+    end
+  end
+
+  # What the build answered before, by what each answer stands on; none
+  # of it when the file is not in the form written here.
+  def answers
+    file = File.join(Catalog::ROOT, MADE)
+    kept = File.file?(file) ? JSON.parse(File.read(file)) : {}
+    return {} unless kept.is_a?(Hash) && kept["form"] == MADE_FORM && kept["answers"].is_a?(Hash)
+
+    kept["answers"].select do |_, answer|
+      answer.is_a?(Hash) && %w[gained lost].all? { |part| answer[part].is_a?(Array) && answer[part].all?(String) }
+    end
+  rescue JSON::ParserError, SystemCallError
+    {}
+  end
+
+  # Keeps an answer with the last of those kept before: written beside
+  # the file and moved into its place, so no reader meets half of it.
+  # One that cannot be written is asked for again.
+  def remember(key, answer)
+    file = File.join(Catalog::ROOT, MADE)
+    beside = "#{file}.#{Process.pid}"
+    FileUtils.mkdir_p(File.dirname(file))
+    File.write(beside, JSON.generate("form" => MADE_FORM, "answers" => answers.merge(key => answer).to_a.last(MADE_KEPT).to_h))
+    File.rename(beside, file)
+  rescue SystemCallError
+    FileUtils.rm_f(beside)
+    nil
+  end
+
+  # The program that builds the host's stylesheet: that of the gem as it
+  # is loaded here, which under script/prove, where the bundle is set
+  # up, is the version the bundle locks. Where the gem is not loaded,
+  # it is not known.
+  def builder
+    return unless Gem.loaded_specs.key?("tailwindcss-ruby")
+
+    require "tailwindcss/ruby"
+    Tailwindcss::Ruby.executable
+  rescue LoadError, StandardError
+    nil
+  end
+
+  # Asks the build what a change to the files it reads for words makes:
+  # the answer of made, or nil when what it built cannot be believed or
+  # told class by class.
+  #
+  # Each run has a folder of its own that holds those files alone, under
+  # their own paths, and beside them, in every folder that holds one as
+  # they were or as they are, a file of the same kind, named as no other
+  # is, with a mark written for this asking; the host's stylesheets
+  # (+texts+, by path under SHEETS) stand beside the runs' folders with
+  # an empty safelist and one more mark in a text file. A run is
+  # believed when the stylesheet it wrote holds every mark of its
+  # folder, so it read each kind of file wherever one stands, and not
+  # the mark beside the stylesheets, so it did not read their folder
+  # for words.
+  #
+  # The build is run on the files as they were and as they are, and
+  # once more on the files as they are from the host's stylesheets
+  # where they stand. That one must build the very stylesheet the copy
+  # builds from the same files: a copy the build does not take the same
+  # stylesheets from (one of them found by a way the copy does not
+  # hold, a package of the host's, a file nothing here copied) is not
+  # the host's, and nothing is answered. When the stylesheets of the
+  # files as they were and as they are are the same, byte for byte, the
+  # change makes nothing. Otherwise the classes one holds a rule for and
+  # the other
+  # does not are read out of them, and that reading is put to the build
+  # in turn: the files as they were with the classes gained, one to a
+  # line as the safelist holds its own, must build the very stylesheet
+  # that the files as they are build with the classes lost. Then what
+  # those classes bring, their rules and whatever the build writes with
+  # them (keyframes, variables of the theme, @property rules), is all
+  # the two differ by; if not (a variable of the theme kept for a word
+  # that has no rule, a class this could not read, a class whose
+  # selector names another that has a rule of its own), nothing is
+  # answered.
+  #
+  # The folder is made and removed here, and the asking done in it
+  # (asked): whatever ends the asking, a signal to this run or a second
+  # one after it as much as an error, is put off while the folder is
+  # removed, so the folder goes whole, and what ended the asking is what
+  # leaves here, not taken for a build that failed. What the build's
+  # program keeps in a temporary folder while it runs it keeps in this
+  # one, and a build stopped midway leaves it here.
+  def ask(program, texts, was, is)
+    Thread.handle_interrupt(Object => :never) do
+      dir = Dir.mktmpdir("ground-reach")
+      Thread.handle_interrupt(Object => :immediate) { asked(dir, program, texts, was, is) }
+    ensure
+      FileUtils.rm_rf(dir) if dir
+    end
+  end
+
+  # The asking of ask, in the folder made for it. The builds of a step
+  # run at once, and whatever ends the wait for them ends them first,
+  # each stopping its build (run), before anything else is done about
+  # it: so nothing writes into the folder as it is removed.
+  def asked(dir, program, texts, was, is)
+    mark = -> { "n#{SecureRandom.hex(8)}" }
+    unread = mark.()
+    texts.merge(SAFELIST.delete_prefix(SHEETS) => "", "unread.txt" => "[--ground-unread:#{unread}]\n").each do |path, text|
+      FileUtils.mkdir_p(File.dirname(File.join(dir, "sheets", path)))
+      File.binwrite(File.join(dir, "sheets", path), text)
+    end
+    kinds = (was.keys | is.keys | [ "classes.txt" ]).map { [ File.dirname(_1), File.extname(_1) ] }.uniq.sort
+    marks = kinds.to_h { |folder, kind| mark.().then { [ File.join(folder, "ground-read-#{_1}#{kind}"), _1 ] } }
+    copied = File.join(dir, "sheets", ENTRY.delete_prefix(SHEETS))
+    build = lambda do |run, files, classes = [], entry = copied|
+      files.merge(marks.transform_values { "[--ground-read:#{_1}]\n" }, "classes.txt" => classes.map { "#{_1}\n" }.join).each do |path, text|
+        FileUtils.mkdir_p(File.dirname(File.join(dir, run, path)))
+        File.write(File.join(dir, run, path), text)
+      end
+      css = run(program, "-i", entry, "-o", File.join(dir, "#{run}.css"),
+                chdir: File.join(dir, run), temporary: FileUtils.mkdir_p(File.join(dir, "temporary")).first)
+      css if css && marks.each_value.all? { css.include?(_1) } && !css.include?(unread)
+    end
+    together = lambda do |*runs|
+      Thread.handle_interrupt(Object => :never) do
+        threads = runs.map do |given|
+          Thread.new { Thread.handle_interrupt(Object => :immediate) { build.(*given) } }.tap { _1.report_on_exception = false }
+        end
+        Thread.handle_interrupt(Object => :immediate) { threads.map(&:value) }
+      ensure
+        threads&.each do |thread|
+          thread.kill
+          thread.join
+        rescue StandardError
+          nil
+        end
+      end
+    end
+    before, after, stands = together.([ "was", was ], [ "is", is ], [ "is-where-they-stand", is, [], File.join(Catalog::ROOT, ENTRY) ])
+    return unless before && after && after == stands
+    return { "gained" => [], "lost" => [] } if before == after
+
+    had = named(before)
+    has = named(after)
+    answer = { "gained" => (has - had).to_a.sort, "lost" => (had - has).to_a.sort }
+    first, second = together.([ "was-and-gained", was, answer["gained"] ], [ "is-and-lost", is, answer["lost"] ])
+    answer if first && first == second
+  end
+
+  # Runs the build and reads the stylesheet it wrote (the file after
+  # -o): nil when it failed, was not done within the seconds given, or
+  # wrote what cannot be read as text. +temporary+ is the folder it is
+  # to keep its own temporary files in, where one is given. It is not
+  # told of NODE_PATH: a package found only through it is found from
+  # the copy as from the host, and no file of it is read here.
+  def run(*command, chdir:, within: PATIENCE, temporary: nil)
+    pid = waiting = nil
+    # Started and watched in one step, whatever would end this thread meanwhile: a build nobody watches is one nobody stops.
+    Thread.handle_interrupt(Object => :never) do
+      told = { "NODE_PATH" => nil }.merge({ "TMPDIR" => temporary }.compact)
+      pid = Process.spawn(told, *command, chdir: chdir, pgroup: true, in: File::NULL, out: File::NULL, err: File::NULL)
+      waiting = Process.detach(pid)
+    end
+    return unless waiting.join(within)
+
+    out = command[command.index("-o") + 1]
+    css = File.read(out) if waiting.value.success? && File.file?(out)
+    css if css&.valid_encoding?
+  ensure
+    # Out of time, or this run is ending under it: the build is stopped, with whatever it started, and waited for.
+    if pid && (waiting.nil? || waiting.alive?)
+      begin
+        Process.kill("-KILL", pid)
+      rescue Errno::ESRCH
+        nil
+      end
+      waiting&.join
     end
   end
 

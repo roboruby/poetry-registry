@@ -271,7 +271,30 @@ script/prove --all                 # every item
   class-shaped word a skill file gains or loses (the stylesheet build
   reads every file of the host for class names), reaches the pages that
   name it, short of those whose own files hold it: the build made its
-  rule from those when the item was proven, and makes it now. A page
+  rule from those when the item was proven, and makes it now. Which
+  classes those files gain is the build's own answer where it can be
+  asked: it is run in a folder of its own on the files as they were and
+  as they are, with a copy of the host's stylesheets, and the classes it
+  makes a rule for only from the files as they are are what they gain.
+  The copy is held against the stylesheets where they stand: both must
+  build the same stylesheet from the files as they are. So a word
+  a skill file gains that the build makes no new rule for (the name of a
+  package, of an event) reaches no item, and a class no reading of words
+  would cut out of a sentence is seen. What a class brings beside its
+  rule (keyframes, a variable of the theme, an `@property`) reaches the
+  pages that name the class and no other, asked or not. The last 64
+  answers are kept (`tmp/registry/made.json`), each for as long as the
+  stylesheets, the files and the build's program stay as they were when
+  it was given.
+  Where the build cannot be asked (no bundle is set up; a file among the
+  stylesheets, of any kind, loads a script, names other files for the
+  build to read, takes one in by its whole path, by a path that holds
+  `..` or on anything but a plain line of its own (a `.css` file by a
+  path that starts with `./`), or holds a word a backslash or a comment
+  may hide; one of them is a link or a `package.json`; or what the
+  build answered cannot be believed or told class by class), every
+  class-shaped word gained counts as a class, as every one lost always
+  does. A page
   names what its markup holds and what its own files, the controllers it
   attaches and the scripts every page runs hold; the specifier of an
   import names the file a script loads, and nothing on the page. What
