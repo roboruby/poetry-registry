@@ -5,11 +5,12 @@ module Community
     # The pieces the manifest event items share. piece: :signal_badge (the
     # default) renders an event's signal (Going Fast, Popular, Just Added,
     # Sales end soon, Few Tickets Left, Canceled, Ended, Postponed) as a soft
-    # rounded pill in a status token; piece: :map_placeholder renders the
-    # map-pin "Loading map..." panel that fills its box while a map loads or
-    # where no map is drawn. Component.format_number(1234567) is the
-    # original's comma grouping ("1,234,567"). The original's lazy-loaded
-    # map wrapper is not here: items that draw a map compose mapcn_map.
+    # rounded pill in a status token (Popular in two of them mixed);
+    # piece: :map_placeholder renders the map-pin "Loading map..." panel
+    # that fills its box while a map loads or where no map is drawn.
+    # Component.format_number(1234567) is the original's comma grouping
+    # ("1,234,567"). The original's lazy-loaded map wrapper is not here:
+    # items that draw a map compose mapcn_map.
     #
     # Adapted from manifest's event-shared (MIT, Copyright (c) 2026 MNFST,
     # Inc), https://github.com/mnfst/manifest.
@@ -25,11 +26,13 @@ module Community
 
       PIECES = %i[signal_badge map_placeholder].freeze
 
-      # Each signal's label and tone. The original's orange, pink, blue,
-      # red, yellow and gray tints become the theme's status tokens.
+      # Each signal's label and tone. The original's orange, blue, red,
+      # yellow and gray tints become the theme's status tokens, so its two
+      # oranges and its yellow are all the warning colour; its pink, which
+      # no token names, is a tone of its own mixed from two of them.
       SIGNALS = {
         "going-fast" => [ "Going Fast", :warning ],
-        "popular" => [ "Popular", :success ],
+        "popular" => [ "Popular", :popular ],
         "just-added" => [ "Just Added", :info ],
         "sales-end-soon" => [ "Sales end soon", :destructive ],
         "few-tickets-left" => [ "Few Tickets Left", :warning ],
@@ -53,7 +56,7 @@ module Community
 
       part "manifest-event-shared", "The root: the signal pill (a span) or the placeholder panel (a div)",
            states: { "data-signal" => { condition: "on the badge - the resolved signal", values: SIGNALS.keys },
-                     "data-tone" => { condition: "on the badge - the signal's token", values: %w[warning success info destructive muted] } }
+                     "data-tone" => { condition: "on the badge - the signal's token, or popular for the mix", values: %w[warning popular info destructive muted] } }
       part "manifest-event-shared-label", "The placeholder's caption"
 
       # The original's formatNumber: digits grouped in threes with commas, the same on every render.

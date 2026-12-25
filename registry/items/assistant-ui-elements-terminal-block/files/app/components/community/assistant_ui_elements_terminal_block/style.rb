@@ -9,11 +9,16 @@ module Community
     # the scheme. Ink is dark in both schemes and the original wears its
     # dark shades there in both, so an ink colour is a dark scope of its
     # own (the dark class on the span) and reads the token's dark value
-    # whatever the page's scheme. Magenta has no token: chart-4 on paper
-    # (chart-1 on dark paper) and chart-1 on ink, both apart from chart-2's
-    # blue.
+    # whatever the page's scheme. Magenta has no token: it is red and blue
+    # mixed, the theme's destructive and info tokens half and half, which
+    # is a magenta in the default theme, as the original's fuchsia is.
     class Style < Poetry::Core::Style
       S = Community::AssistantUiElementsSurfacesHelper
+
+      # The mix is written on the span, not kept in a custom property on
+      # the root: a property that holds var() is worked out where it is
+      # declared, and on ink the tokens turn dark only on the span.
+      MAGENTA = "text-[color-mix(in_oklch,var(--destructive),var(--info))]"
 
       # cn(ghostButton, ink && "text-background/45 hover:text-background ..."):
       # tailwind-merge drops the ghost button's text colour and hover colour.
@@ -22,17 +27,17 @@ module Community
 
       ANSI_PAPER = {
         30 => "text-foreground/70", 31 => "text-destructive", 32 => "text-success", 33 => "text-warning",
-        34 => "text-chart-2", 35 => "text-chart-4 dark:text-chart-1", 36 => "text-info", 37 => "text-foreground/85",
+        34 => "text-chart-2", 35 => MAGENTA, 36 => "text-info", 37 => "text-foreground/85",
         90 => "text-muted-foreground", 91 => "text-destructive", 92 => "text-success", 93 => "text-warning",
-        94 => "text-chart-2", 95 => "text-chart-4 dark:text-chart-1", 96 => "text-info", 97 => "text-foreground/85"
+        94 => "text-chart-2", 95 => MAGENTA, 96 => "text-info", 97 => "text-foreground/85"
       }.freeze
 
       ANSI_INK = {
         30 => "text-background/70 dark:text-foreground/70", 31 => "dark text-destructive", 32 => "dark text-success",
-        33 => "dark text-warning", 34 => "text-chart-2", 35 => "text-chart-1", 36 => "dark text-info",
+        33 => "dark text-warning", 34 => "text-chart-2", 35 => "dark #{MAGENTA}", 36 => "dark text-info",
         37 => "text-background/90 dark:text-foreground/90", 90 => "text-background/50 dark:text-muted-foreground",
         91 => "dark text-destructive", 92 => "dark text-success", 93 => "dark text-warning", 94 => "text-chart-2",
-        95 => "text-chart-1", 96 => "dark text-info", 97 => "text-background/90 dark:text-foreground/90"
+        95 => "dark #{MAGENTA}", 96 => "dark text-info", 97 => "text-background/90 dark:text-foreground/90"
       }.freeze
 
       base "group/terminal-block w-full max-w-md overflow-hidden rounded-2xl font-mono text-xs"

@@ -29,7 +29,7 @@ module Community
 
 SIGNAL_TONES = {
   "going-fast" => :warning, "few-tickets-left" => :warning, "postponed" => :warning,
-  "popular" => :success, "just-added" => :info, "sales-end-soon" => :danger,
+  "popular" => :popular, "just-added" => :info, "sales-end-soon" => :danger,
   "canceled" => :muted, "ended" => :muted
 }.freeze
 

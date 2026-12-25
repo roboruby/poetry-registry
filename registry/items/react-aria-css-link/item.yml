@@ -1,29 +1,34 @@
 name: react-aria-css-link
 type: registry:style
 title: React Aria link
-description: A restyle of Poetry's link after React Aria's plain CSS link, with an always-underlined accent-blue link that thickens on hover, darkens when pressed, rings on keyboard focus and pales to the muted text colour when disabled.
+description: A restyle of Poetry's link after React Aria's plain CSS link, always underlined in the theme's primary colour, with an underline that thickens on hover, a pressed colour, a 2px outline on keyboard focus and the muted text colour when disabled.
 restyles: link
 docs: >-
   A restyle of poetry_link, applied inside any element carrying the
   react-aria-css-link class (on body for the whole app). The link's options
-  and markup are Poetry's. React Aria's link colour maps to chart-5 (the deep
-  end of the theme's blue ramp, standing in for the indigo tint, since primary
-  is near-black), the pressed colour to chart-5 mixed with the foreground, the
-  focus ring to ring, disabled text to muted-foreground. A current link
-  (current: true) follows Poetry's aria-current. A link switched off with
+  and markup are Poetry's. The link wears the theme's primary, the colour
+  Poetry's own link wears, as the original wears its theme's tint: a host with
+  a coloured primary gets its links in that colour. In Poetry's default theme
+  primary is near-black where the original's default tint is indigo, so there
+  the underline, always drawn, is what says link. The pressed colour is
+  primary mixed a fifth of the way to the foreground: darker in light and
+  lighter in dark, as the original's is, and next to no change in the default
+  theme, where the two are both near-black. The focus outline is ring, 2px, in
+  place of Poetry's 3px ring; disabled text is muted-foreground. A current
+  link (current: true) follows Poetry's aria-current. A link switched off with
   disabled: true is the original's disabled link: Poetry writes it with no
   href, so a click does nothing and Tab passes it, and it reads in the muted
   colour at full strength, still underlined, with no hover or pressed look.
   Pass the option; aria-disabled written by hand over a live href leaves the
-  link live. Not carried: the forced-colors mapping to LinkText and the
-  larger type on high-density screens.
+  link live. Not carried: the forced-colors mapping to LinkText and the larger
+  type on high-density screens.
 css: |
   /* Adapted from React Aria's CSS link (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_link
      through its data-slot seam, scoped to .react-aria-css-link. */
   .react-aria-css-link [data-slot="link"] {
     @apply relative cursor-pointer rounded-sm text-sm underline outline-none;
-    color: var(--chart-5);
+    color: var(--primary);
     text-decoration-line: underline;
     text-decoration-color: currentColor;
     text-underline-offset: auto;
@@ -36,10 +41,13 @@ css: |
     text-decoration-thickness: 1.5px;
   }
   .react-aria-css-link [data-slot="link"]:active {
-    color: color-mix(in oklab, var(--chart-5) 80%, var(--foreground));
+    color: color-mix(in oklab, var(--primary) 80%, var(--foreground));
   }
+  /* Written out: outline-2 beside the outline-none above draws nothing.
+     The original shows the outline alone, so Poetry's ring is taken off. */
   .react-aria-css-link [data-slot="link"]:focus-visible {
-    @apply outline-2 outline-ring;
+    outline: 2px solid var(--ring);
+    box-shadow: none;
   }
   .react-aria-css-link [data-slot="link"][aria-current] {
     @apply cursor-default font-semibold;
