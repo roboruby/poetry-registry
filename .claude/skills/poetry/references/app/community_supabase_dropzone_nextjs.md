@@ -15,7 +15,7 @@ Class: Community::SupabaseDropzoneNextjs::Component - BEM block `community-supab
 - `upload_url:` (string) - Where the form posts the chosen files (a host route).
 - `uploaded:` (integer) - default 0 - How many files the host just stored; above zero, the success state shows.
 - PART `supabase-dropzone-nextjs` - The upload card: the dropzone form, or the success line
-- PART `supabase-dropzone-nextjs-actions` - The Upload files row, shown once a file is chosen
+- PART `supabase-dropzone-nextjs-actions` - The Upload files row, shown once a file is chosen and while no refused file is listed
 - PART `supabase-dropzone-nextjs-success` - The success line after the host stored the files
 - RULE: upload_url: is a host route that takes the files as params[name] (multipart) and stores them; the component never talks to Supabase.
 - RULE: After storing the files, redirect back and pass uploaded: (the count) to show the success state.

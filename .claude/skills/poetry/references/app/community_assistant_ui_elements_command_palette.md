@@ -21,4 +21,4 @@ Class: Community::AssistantUiElementsCommandPalette::Component - BEM block `comm
 - WIRING query: `community--assistant-ui-elements-command-palette` targets query
 - RULE: commands: is a list of hashes {id:, label:, group:, keys: []} (string keys work); groups show in first-appearance order.
 - RULE: Pass run_url: and picking a command (Enter or a click) posts id=<command id> to it; without run_url: nothing posts.
-- RULE: query: fills the input and the server renders the filtered list; active_id: seats the highlight.
+- RULE: query: fills the input and the server renders the filtered list; active_id: seats the highlight, which only the arrow keys move (typing keeps it on its row, a hovered row is only tinted).
