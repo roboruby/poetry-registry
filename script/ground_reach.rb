@@ -363,14 +363,18 @@ module GroundReach
     all = [ old, new ].flat_map { |read| read.flat_map { |path, (list, _)| list.map { [ File.basename(path), _1 ] } } }
     seen = Set.new
     until queue.empty?
-      name, base = queue.shift
-      next unless seen.add?(name)
+      name, base, applied = queue.shift
+      next unless seen.add?([ name, applied ])
 
-      pattern = /(?<![\w-])#{Regexp.escape(name)}(?![\w-])/
+      # A name is looked for where it stands whole; a utility where an
+      # @apply names it, under any variant, with any value or mark.
+      pattern = if applied then /@apply[^;{}]*(?<!\w)#{Regexp.escape(name.delete_suffix("-*"))}(?!\w)/
+      else /(?<![\w-])#{Regexp.escape(name)}(?![\w-])/
+      end
       all.each do |where, entry|
         react(entry, where, every, needs, queue, via: name) if entry.name != name && spelled(entry.text).match?(pattern)
       end
-      needs << [ "#{base} #{name}", ->(page) { page.name?(name) } ]
+      needs << [ "#{base} #{name}", ->(page) { page.name?(name) } ] unless applied
     end
   end
 
@@ -392,6 +396,9 @@ module GroundReach
     when "utility"
       name = entry.name
       needs << [ "#{base} @utility #{name}#{using}", ->(page) { utility?(page, name) } ]
+      # The build writes a utility's lines into every rule and utility
+      # that applies it: those are followed as what uses a name is.
+      names << [ name, base, true ]
     else every << "#{base} #{entry.name}#{using}"
     end
   end

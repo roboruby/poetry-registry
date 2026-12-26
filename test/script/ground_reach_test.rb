@@ -286,6 +286,41 @@ class GroundReachTest < Minitest::Test
     assert_equal [ "loader.css: written so that the build and a browser may read its rules apart" ], every, "as it was is enough"
   end
 
+  def test_a_utility_that_changes_reaches_what_applies_it
+    path = "#{GroundReach::STYLES}loader.css"
+    other = "#{GroundReach::STYLES}community/card.css"
+    reached = lambda do |before, after, classes, beside = {}|
+      every = []
+      needs = []
+      GroundReach.sheet_needs([ path ], beside.merge(path => before), beside.merge(path => after), every, needs, [])
+      assert_empty every
+      needs.any? { |_, test| test.(GroundReach::Index.new(classes.to_set, Set[], nil)) }
+    end
+    tint = ->(colour, rest = "") { "@utility tint { color: #{colour}; }\n#{rest}" }
+    { ".m1 { @apply tint; }" => "a rule that applies it",
+      ".m1 { @apply flex hover:tint; }" => "one that applies it under a variant",
+      ".m1 { @apply !tint; }" => "one that applies it marked important",
+      ".m1 { @apply tint/50; }" => "one that applies it with a modifier",
+      ".m1 { @media (hover: hover) { @apply tint; } }" => "one that applies it under an at-rule",
+      "@utility panel { @apply tint; }\n.m1 { @apply panel; }" => "a rule that applies a utility that applies it" }.each do |rest, what|
+      assert reached.(tint.("red", rest), tint.("blue", rest), %w[m1]), "#{what} is reached"
+      refute reached.(tint.("red", rest), tint.("red", rest), %w[m1]), "and not when nothing changes"
+    end
+    assert reached.(tint.("red", "@utility panel { @apply tint; }"), tint.("blue", "@utility panel { @apply tint; }"), %w[panel]),
+           "a page that names a utility that applies it is reached"
+    assert reached.(tint.("red"), tint.("blue"), %w[m1], other => ".m1 { @apply tint; }"), "a rule of another stylesheet that applies it is reached"
+    wide = ->(colour) { "@utility tint-* { color: #{colour}; opacity: --value(integer); }\n.m1 { @apply hover:tint-5; }\n.m2 { @apply -tint-5; }" }
+    assert reached.(wide.("red"), wide.("blue"), %w[m1]), "a utility that takes a value is followed by what stands before the value"
+    assert reached.(wide.("red"), wide.("blue"), %w[m2]), "and under a minus"
+    { ".m1 { color: tint; }" => "a rule that names it outside an @apply", ".m1 { @apply tinted; }" => "a rule that applies a longer word",
+      ".m1 { @apply flex; }\n.m2 { @apply tint; }" => "a rule beside one that applies it" }.each do |rest, what|
+      refute reached.(tint.("red", rest), tint.("blue", rest), %w[m1]), "#{what} is not reached"
+    end
+    both = ->(colour) { "#{tint.(colour)}@keyframes tint { to { color: #{colour}; } }\n.m1 { @apply tint; }\n.m2 { animation: tint 1s; }" }
+    assert reached.(both.("red"), both.("blue"), %w[m1]), "keyframes of the same name do not hide what applies the utility"
+    assert reached.(both.("red"), both.("blue"), %w[m2]), "nor the utility what uses the keyframes"
+  end
+
   def test_an_escape_is_read_as_css_reads_one
     { "s\\70in" => "spin", "s\\70 in" => "spin", "s\\70\tin" => "spin", "s\\70\nin" => "spin", "s\\70\r\nin" => "spin", "s\\000070in" => "spin",
       "s\\70  in" => "sp in", "\"sp\\\nin\"" => "\"spin\"", "\"sp\\\r\nin\"" => "\"spin\"", "\"sp\\\fin\"" => "\"spin\"", "md\\:gap-2" => "md:gap-2",
