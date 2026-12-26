@@ -65,7 +65,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
       # Plain Ruby, with no bundle and no host to start.
       - name: The scripts' own tests
-        run: ruby -e 'Dir.glob("test/script/*_test.rb").sort.each { |file| require File.expand_path(file) }'
+        run: script/test
       - name: What this run proves
         id: plan
         env:
@@ -191,6 +191,14 @@ jobs:
       - name: Every item installs from nothing, on the styles the installer writes
         if: ${{ !cancelled() && matrix.whole }}
         run: script/check_registry --install
+      # What no item's proof looks at, in one job of a run, whatever the
+      # proof before it said.
+      - name: The pilot host's own tests
+        if: ${{ !cancelled() && (matrix.whole || matrix.since) }}
+        run: bin/rails test test/controllers
+      - name: The Ruby is in the style the linter holds it to
+        if: ${{ !cancelled() && (matrix.whole || matrix.since) }}
+        run: bin/rubocop
 
   # The one job to require of a pull request: the jobs above change with
   # what a run proves, and this one is always there.

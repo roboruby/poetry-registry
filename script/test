@@ -1,0 +1,108 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs the tests of the scripts here (test/script), several at once. They
+# are plain Ruby and are run so: no bundle, no pilot host, no browser. A
+# test mostly waits on the git it starts, in a repository of its own under
+# the system's temporary folder, so none is in another's way.
+#
+# Every test file is read once. The run then splits into as many processes
+# as --jobs says, and each takes the next test of one list until none is
+# left, so the longest file is not what the run waits for. A test runs
+# once, in one of them. The run fails when a test does, when a process
+# ends before its tests have answered, and when there is no test to run.
+#
+#   script/test                                   # every file
+#   script/test test/script/catalog_test.rb       # the named ones
+#   script/test --name reach                      # the tests whose name has it
+#   script/test --jobs 4                          # that many at once (otherwise one for each processor)
+#   ruby test/script/catalog_test.rb              # one file alone, in one process, as ever
+require "etc"
+require "minitest"
+
+ROOT = File.expand_path("..", __dir__)
+$stdout.sync = true
+arguments = ARGV.dup
+value = lambda do |flag, what|
+  at = arguments.index(flag) or next
+  given = arguments[at + 1]
+  abort "#{flag} takes #{what}" if given.nil? || given.start_with?("--")
+  arguments.slice!(at, 2)
+  given
+end
+jobs = (value.("--jobs", "a number") || Etc.nprocessors).to_i
+abort "--jobs takes a number, 1 or more" unless jobs.positive?
+wanted = value.("--name", "part of a test's name")
+abort "unknown option #{arguments.find { _1.start_with?("-") }}" if arguments.any? { _1.start_with?("-") }
+files = arguments.any? ? arguments.map { File.expand_path(_1) } : Dir[File.join(ROOT, "test/script/*_test.rb")].sort
+missing = files.reject { File.file?(_1) }
+abort "no test file at #{missing.join(", ")}" if missing.any?
+
+# A test file asks for its tests to run as Ruby ends (minitest/autorun).
+# Here they are run below instead.
+def Minitest.autorun = nil
+files.each { require _1 }
+ARGV.clear
+seed = Minitest.seed = Random.new_seed % 100_000
+tests = Minitest::Runnable.runnables.flat_map { |suite| suite.runnable_methods.map { [ suite, _1 ] } }.uniq
+tests.select! { |suite, name| "#{suite}##{name}".include?(wanted) } if wanted
+abort "no test to run" if tests.empty?
+tests.shuffle!(random: Random.new(seed))
+jobs = [ jobs, tests.size ].min
+puts "#{tests.size} test#{"s" unless tests.size == 1} of #{files.size} file#{"s" unless files.size == 1}, #{jobs} at once"
+
+# The list the processes take from: the place of each test, eight digits,
+# in a pipe they share. A pipe hands each reader whole records of its own.
+PLACE = 8
+began = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+list, filling = IO.pipe
+hands = Array.new(jobs) do
+  answers, telling = IO.pipe(binmode: true)
+  pid = fork do
+    filling.close
+    answers.close
+    while (place = list.read(PLACE))
+      suite, name = tests.fetch(place.to_i)
+      Marshal.dump([ place.to_i, suite.new(name).run ], telling)
+    end
+    telling.close
+    # Nothing the parent asked for as Ruby ends is this process's to do.
+    exit!(0)
+  end
+  telling.close
+  [ pid, answers ]
+end
+list.close
+tests.each_index { filling.write(_1.to_s.rjust(PLACE, "0")) }
+filling.close
+
+answered = {}
+reading = Mutex.new
+hands.map do |_, answers|
+  Thread.new do
+    until answers.eof?
+      place, result = Marshal.load(answers)
+      reading.synchronize do
+        answered[place] = result
+        print result.result_code
+      end
+    end
+  rescue EOFError, ArgumentError, TypeError
+    nil # its process ended in the middle of an answer: the test is one that never answered
+  end
+end.each(&:join)
+stopped = hands.count { |pid, _| !Process.wait2(pid).last.success? }
+seconds = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - began).round(1)
+puts
+
+results = answered.values
+wrong = results.reject { _1.passed? || _1.skipped? }.sort_by { [ _1.klass, _1.name ] }
+wrong.each do |result|
+  result.failures.each { |failure| puts "\n#{failure.result_label}: #{result.klass}##{result.name} [#{failure.location}]\n#{failure.message}" }
+end
+silent = tests.each_index.reject { answered.key?(_1) }.map { tests[_1].join("#") }
+puts "\n#{results.size} runs, #{results.sum(&:assertions)} assertions, #{results.count { _1.failure && !_1.error? && !_1.skipped? }} failures, " \
+     "#{results.count(&:error?)} errors, #{results.count(&:skipped?)} skips, in #{seconds} s (seed #{seed})"
+puts "never answered: #{silent.join(", ")}" if silent.any?
+abort "#{stopped} of #{jobs} processes stopped before the end" if stopped.positive?
+exit(wrong.empty? && silent.empty? ? 0 : 1)
