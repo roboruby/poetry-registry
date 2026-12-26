@@ -65,7 +65,7 @@ CEILING = 6000
 # component's own column, and a phone less the docs page's gutters.
 COLUMN = { "registry:block" => 816, "registry:style" => 816 }.freeze
 GUTTER = 48
-DEVICES = { "desktop" => [1280, 900], "phone" => [390, 844] }.freeze
+DEVICES = { "desktop" => [ 1280, 900 ], "phone" => [ 390, 844 ] }.freeze
 DEMO_HEIGHT = "Math.round(document.getElementById('demo').getBoundingClientRect().height)"
 # Every word of the demo, hidden or shown, to hold the saved page against the
 # host's. The data inside script and style elements is no word of the demo: a
@@ -197,7 +197,7 @@ abort "no demo for #{unknown.join(", ")} (registry/items/<name>/demo.html.erb)" 
 about = ->(name) { File.join(Pilot::ROOT, "public/r/about/#{name}.json") }
 unbuilt = names.reject { File.file?(about.(_1)) }
 abort "not built: #{unbuilt.join(", ")}; run script/build_registry first" if unbuilt.any?
-items = names.to_h { [_1, JSON.parse(File.read(about.(_1)))] }
+items = names.to_h { [ _1, JSON.parse(File.read(about.(_1))) ] }
 
 # What a demo is proven against (Catalog.renders): what the item carries,
 # its demo, the pilot host's copy of each of its files and of its
@@ -238,14 +238,14 @@ else
   why =
     if all then "all asked for"
     elsif only then "the ones named, and no other"
-    else [("#{changed.size} changed" if changed.any?), ("#{named.size} named" if named.any?)].compact.join(", ")
+    else [ ("#{changed.size} changed" if changed.any?), ("#{named.size} named" if named.any?) ].compact.join(", ")
     end
-  puts "#{todo.size} of #{names.size} demos to save and prove (#{why}), #{[jobs, todo.size].min} at a time"
+  puts "#{todo.size} of #{names.size} demos to save and prove (#{why}), #{[ jobs, todo.size ].min} at a time"
 end
 
 # The record as the run leaves it. A demo done again has no proof until it passes.
 doing = todo.to_set
-record = names.to_h { [_1, doing.include?(_1) ? {} : earlier.fetch(_1, {})] }
+record = names.to_h { [ _1, doing.include?(_1) ? {} : earlier.fetch(_1, {}) ] }
 FileUtils.mkdir_p(File.join(out, "items"))
 (Dir.children(File.join(out, "items")) - names).each { FileUtils.rm_rf(File.join(out, "items", _1)) }
 File.write(manifest, "#{JSON.pretty_generate("items" => record)}\n")
@@ -303,7 +303,7 @@ browser = Pilot.browser
 # own: what one stores (the scheme it is switched to, a choice a demo
 # remembers) is not there for another to find, as when they ran one
 # after another.
-contexts = Array.new([jobs, todo.size].min) { browser.contexts.create }
+contexts = Array.new([ jobs, todo.size ].min) { browser.contexts.create }
 said = Mutex.new
 say = ->(line) { said.synchronize { puts line } }
 
@@ -312,7 +312,7 @@ say = ->(line) { said.synchronize { puts line } }
 measure = lambda do |name, context|
   page, problems = Pilot.page(context)
   text = nil
-  heights = [900, 500].map do |height|
+  heights = [ 900, 500 ].map do |height|
     page.command("Emulation.setDeviceMetricsOverride", width: Pilot::WINDOW[0], height: height, deviceScaleFactor: 1, mobile: false)
     if height == 900
       Pilot.visit(page, "#{host}/items/#{name}")
@@ -323,7 +323,7 @@ measure = lambda do |name, context|
     end
     page.evaluate(DEMO_HEIGHT)
   end
-  [(heights.first - heights.last).abs > 1, text]
+  [ (heights.first - heights.last).abs > 1, text ]
 ensure
   page&.close
 end
@@ -397,18 +397,18 @@ end
 # from another, so the two are apart the way the docs site and the demos are.
 serve = lambda do |app|
   port = Pilot.free_port
-  server = Puma::Server.new(app, nil, min_threads: 1, max_threads: [8, jobs * 6].max)
+  server = Puma::Server.new(app, nil, min_threads: 1, max_threads: [ 8, jobs * 6 ].max)
   server.add_tcp_listener("127.0.0.1", port)
   server.run
   at_exit { server.stop(true) }
   "http://127.0.0.1:#{port}"
 end
-missing = ->(_env) { [404, { "content-type" => "text/plain" }, ["not found"]] }
-demos = serve.call(Rack::Static.new(missing, urls: [""], root: out, index: "index.html", cascade: true))
+missing = ->(_env) { [ 404, { "content-type" => "text/plain" }, [ "not found" ] ] }
+demos = serve.call(Rack::Static.new(missing, urls: [ "" ], root: out, index: "index.html", cascade: true))
 framing = serve.call(lambda do |env|
   query = Rack::Utils.parse_query(env["QUERY_STRING"])
   page = format(FRAMING, name: query["item"], width: query["width"].to_i, height: query["height"].to_i, origin: demos, ceiling: CEILING)
-  [200, { "content-type" => "text/html; charset=utf-8" }, [page]]
+  [ 200, { "content-type" => "text/html; charset=utf-8" }, [ page ] ]
 end)
 
 # Frames a saved demo at one width. Answers what is wrong with it, nothing when it passes.
@@ -417,8 +417,8 @@ prove = lambda do |name, device, follows, text, context|
   item = items.fetch(name)
   shot = item.dig("meta", "screenshot") || {}
   # The box the docs page draws: the screenshot's width at most, and its height at that width.
-  wide = [COLUMN.fetch(item["type"], shot["width"].to_i / 2), width - GUTTER].min
-  tall = shot["width"].to_i.positive? ? (shot["height"].to_i / 2.0 * [1, wide / (shot["width"].to_i / 2.0)].min).round : 400
+  wide = [ COLUMN.fetch(item["type"], shot["width"].to_i / 2), width - GUTTER ].min
+  tall = shot["width"].to_i.positive? ? (shot["height"].to_i / 2.0 * [ 1, wide / (shot["width"].to_i / 2.0) ].min).round : 400
 
   page, problems = Pilot.page(context)
   page.command("Emulation.setDeviceMetricsOverride", width: width, height: height, deviceScaleFactor: 1, mobile: device == "phone")
@@ -480,7 +480,7 @@ demo = lambda do |name, context|
   store.(name, follows)
   DEVICES.keys.filter_map { |device| prove.(name, device, follows, text, context) }
 rescue Ferrum::Error => error
-  ["#{name}: the browser gave up (#{error.class.name.split("::").last}: #{error.message.lines.first.to_s.strip[0, 160]})"]
+  [ "#{name}: the browser gave up (#{error.class.name.split("::").last}: #{error.message.lines.first.to_s.strip[0, 160]})" ]
 end
 
 # The pilot host's first page is its slowest (it reads every pinned
@@ -493,7 +493,7 @@ failed = todo.zip(Pilot.map(todo, jobs: jobs) { |name, hand| demo.(name, context
 if jobs > 1 && failed.any?
   puts "#{failed.size} demo#{"s" unless failed.size == 1} failed beside the others; each is tried again alone:"
   puts failed.values.flatten.map { "  #{_1}" }
-  failed = failed.keys.to_h { [_1, demo.(_1, contexts.first)] }.select { |_, problems| problems.any? }
+  failed = failed.keys.to_h { [ _1, demo.(_1, contexts.first) ] }.select { |_, problems| problems.any? }
 end
 (todo - failed.keys).each { record[_1].update("proved" => key.(_1), "poetry" => poetry) }
 finish.call(failed.values.flatten)

@@ -35,7 +35,7 @@ expect("three cards, each opening its site in a new tab") do
 end
 expect("the cards are named React, Turbopack and Speedy Web Compiler") do
   (1..3).map { |n| text(%([data-slot="cult-ui-circuit-board-card"]:nth-child(#{n}) h3)) } ==
-    ["React", "Turbopack", "Speedy Web Compiler"]
+    [ "React", "Turbopack", "Speedy Web Compiler" ]
 end
 expect("every gradient a stroke names is on the page") do
   js(<<~JS)

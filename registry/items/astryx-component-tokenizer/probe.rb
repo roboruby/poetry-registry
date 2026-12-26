@@ -69,7 +69,7 @@ expect("the label names the input and the box is a group named Tags") do
     attr(box.call("tags"), "role") == "group" && attr(box.call("tags"), "aria-label") == "Tags"
 end
 expect("the field shows Design and Engineering, posted as tags[] after a blank") do
-  tokens.call("tags") == %w[Design Engineering] && posted.call("tags", "tags") == ["", "design", "engineering"]
+  tokens.call("tags") == %w[Design Engineering] && posted.call("tags", "tags") == [ "", "design", "engineering" ]
 end
 expect("the field is 32px tall with 24px tokens") do
   height.call(box.call("tags")) == 32 && height.call("#{box.call("tags")} > [data-slot='astryx-component-token']") == 24
@@ -118,7 +118,7 @@ expect("Enter adds Research as a token and shuts the list") do
   soon.call { tokens.call("tags") == %w[Design Engineering Research] && !open.call("tags") && attr(tags, "aria-expanded") == "false" }
 end
 expect("the query empties and the input keeps focus") { value(tags) == "" && active.start_with?("input astryx-component-tokenizer-input") }
-expect("tags[] posts the three ids") { posted.call("tags", "tags") == ["", "design", "engineering", "research"] }
+expect("tags[] posts the three ids") { posted.call("tags", "tags") == [ "", "design", "engineering", "research" ] }
 expect("Added Research is said") { soon.call { said.call == "Added Research" } }
 expect("the change event carries the ids and the addition") do
   changes.call.last == { "value" => %w[design engineering research], "change" => { "type" => "add", "item" => { "id" => "research", "label" => "Research" } } }
@@ -127,7 +127,7 @@ shot("added")
 
 # A click adds a row; focus stays in the input.
 type("sa")
-expect("sa shows Sales") { soon.call { open.call("tags") && shown.call("tags") == ["Sales"] } }
+expect("sa shows Sales") { soon.call { open.call("tags") && shown.call("tags") == [ "Sales" ] } }
 click("#{menu.call("tags")} [data-value='sales']")
 expect("a click adds Sales and the input keeps focus") do
   soon.call { tokens.call("tags") == %w[Design Engineering Research Sales] && !open.call("tags") && active.start_with?("input") }
@@ -151,7 +151,7 @@ end
 remove_design = "#{box.call("tags")} > [data-slot='astryx-component-token'][data-value='design'] [data-slot='astryx-component-token-remove']"
 expect("each token's X is named after it") { attr(remove_design, "aria-label") == "Remove Design" }
 click(remove_design)
-expect("the X removes Design") { soon.call { tokens.call("tags") == %w[Engineering Research] && posted.call("tags", "tags") == ["", "engineering", "research"] } }
+expect("the X removes Design") { soon.call { tokens.call("tags") == %w[Engineering Research] && posted.call("tags", "tags") == [ "", "engineering", "research" ] } }
 expect("and the input takes focus") { soon.call { active.start_with?("input astryx-component-tokenizer-input") } }
 expect("Removed Design is said") { soon.call { said.call == "Removed Design" } }
 expect("the tokens' X buttons stay tab stops before the input") do
@@ -169,7 +169,7 @@ skills = input.call("skills")
 reach.call("skills")
 focus(skills)
 type("go")
-expect("go shows Go") { soon.call { open.call("skills") && shown.call("skills") == ["Go"] } }
+expect("go shows Go") { soon.call { open.call("skills") && shown.call("skills") == [ "Go" ] } }
 press("Enter")
 expect("Enter adds Go, the third skill") { soon.call { tokens.call("skills") == %w[React TypeScript Go] } }
 expect("at the limit the input hides and the list shuts") do
@@ -178,7 +178,7 @@ expect("at the limit the input hides and the list shuts") do
 end
 type("py")
 expect("a fourth skill is refused: nothing opens") { stays.call { !open.call("skills") && tokens.call("skills") == %w[React TypeScript Go] } }
-expect("and three post") { posted.call("skills", "skills") == ["", "react", "typescript", "go"] }
+expect("and three post") { posted.call("skills", "skills") == [ "", "react", "typescript", "go" ] }
 2.times { press("Backspace") }
 press("Backspace")
 expect("Backspace in the emptied input removes Go and the input comes back") do
@@ -191,11 +191,11 @@ labels = input.call("labels")
 reach.call("labels")
 focus(labels)
 type("urgent")
-expect("the text offers Create \"urgent\", highlighted") { soon.call { open.call("labels") && shown.call("labels") == ["Create \"urgent\""] && highlighted.call("labels") == "Create \"urgent\"" } }
+expect("the text offers Create \"urgent\", highlighted") { soon.call { open.call("labels") && shown.call("labels") == [ "Create \"urgent\"" ] && highlighted.call("labels") == "Create \"urgent\"" } }
 press("Enter")
-expect("Enter adds an urgent token") { soon.call { tokens.call("labels") == ["urgent"] && posted.call("labels", "labels") == ["", "urgent"] } }
+expect("Enter adds an urgent token") { soon.call { tokens.call("labels") == [ "urgent" ] && posted.call("labels", "labels") == [ "", "urgent" ] } }
 expect("the change says it was created from the query") do
-  changes.call.last == { "value" => ["urgent"], "change" => { "type" => "create", "item" => { "id" => "urgent", "label" => "urgent" }, "query" => "urgent" } }
+  changes.call.last == { "value" => [ "urgent" ], "change" => { "type" => "create", "item" => { "id" => "urgent", "label" => "urgent" }, "query" => "urgent" } }
 end
 expect("the new token's X is named after it") do
   attr("#{box.call("labels")} > [data-slot='astryx-component-token'] [data-slot='astryx-component-token-remove']", "aria-label") == "Remove urgent"
@@ -212,11 +212,11 @@ invite = input.call("invite")
 reach.call("invite")
 click(invite)
 expect("entries on focus open the list with every person") do
-  soon.call { open.call("invite") && shown.call("invite") == ["Alice Johnson", "Bob Smith", "Charlie Brown", "Diana Prince", "Eve Williams"] }
+  soon.call { open.call("invite") && shown.call("invite") == [ "Alice Johnson", "Bob Smith", "Charlie Brown", "Diana Prince", "Eve Williams" ] }
 end
 press("Enter")
 expect("Enter adds Alice and the list stays open on the rest, Bob highlighted") do
-  soon.call { tokens.call("invite") == ["Alice Johnson"] && open.call("invite") && shown.call("invite").first == "Bob Smith" && highlighted.call("invite") == "Bob Smith" }
+  soon.call { tokens.call("invite") == [ "Alice Johnson" ] && open.call("invite") && shown.call("invite").first == "Bob Smith" && highlighted.call("invite") == "Bob Smith" }
 end
 shot("entries")
 press("Escape")
@@ -226,7 +226,7 @@ reach.call("team")
 clear = "#{root.call("team")} button[data-slot='astryx-component-tokenizer-clear']"
 expect("Clear all shows while tokens do") { visible?(clear) && attr(clear, "aria-label") == "Clear all" }
 click(clear)
-expect("Clear all removes every token") { soon.call { tokens.call("team").empty? && posted.call("team", "team") == [""] } }
+expect("Clear all removes every token") { soon.call { tokens.call("team").empty? && posted.call("team", "team") == [ "" ] } }
 expect("hides itself, focuses the input and says so") do
   soon.call { !visible?(clear) && active.start_with?("input") && said.call == "All items removed" }
 end
@@ -269,7 +269,7 @@ expect("leaving folds it again") { soon.call { tokens.call("overflow").size < 6 
 reach.call("disabled")
 locked = input.call("disabled")
 expect("a disabled field keeps its tokens without an X and posts nothing") do
-  tokens.call("disabled") == ["Alice Johnson", "Charlie Brown"] && count("#{root.call("disabled")} [data-slot='astryx-component-token-remove']").zero? &&
+  tokens.call("disabled") == [ "Alice Johnson", "Charlie Brown" ] && count("#{root.call("disabled")} [data-slot='astryx-component-token-remove']").zero? &&
     count("#{root.call("disabled")} input[type='hidden']").zero? && js(%(document.querySelectorAll('#{root.call("disabled")} input[type="hidden"]').length)).zero?
 end
 expect("its input keeps a tab stop, read only and aria-disabled") { attr(locked, "aria-disabled") == "true" && !attr(locked, "readonly").nil? }
@@ -280,7 +280,7 @@ type("al")
 press("Backspace")
 press("Backspace")
 expect("clicks and keys change nothing and open no list") do
-  stays.call { tokens.call("disabled") == ["Alice Johnson", "Charlie Brown"] && value(locked) == "" && changes.call.size == before } &&
+  stays.call { tokens.call("disabled") == [ "Alice Johnson", "Charlie Brown" ] && value(locked) == "" && changes.call.size == before } &&
     count("#{root.call("disabled")} [data-slot='astryx-component-tokenizer-menu']").zero?
 end
 expect("its reason shows in a tooltip on focus") { soon.call { visible?(text: "You need the Editor role to change this") } }

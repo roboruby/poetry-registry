@@ -59,6 +59,6 @@ expect("every type's first letter arrives at a rest pose within a deadline") do
   end
 end
 click '[data-cult-ui-text-animate-for]'
-away = names.keys.to_h { [_1, pose.call(_1) != rest[_1]] }
+away = names.keys.to_h { [ _1, pose.call(_1) != rest[_1] ] }
 expect("a replay holds every type\x27s first letter away from its rest at the start") { away.values.all? }
 expect("and every first letter arrives at its rest") { names.keys.all? { |type| settle.call(5) { pose.call(type) == rest[type] } } }

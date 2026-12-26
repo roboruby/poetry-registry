@@ -16,19 +16,19 @@ form = "#demo form"
 labels = js(%{[...document.querySelectorAll("#{form} [data-slot=field-label]")].map((label) => label.textContent.replace(/\\s+/g, " ").trim())})
 note("the labels", labels)
 expect("all twelve labels are on the page, in the original's order") do
-  labels == ["First Name", "Last Name", "Gender", "Birth Date", "Profession", "Education", "Email Address",
-             "Confirm Email", "Phone Number", "Location", "Preferred Language", "Timezone"]
+  labels == [ "First Name", "Last Name", "Gender", "Birth Date", "Profession", "Education", "Email Address",
+             "Confirm Email", "Phone Number", "Location", "Preferred Language", "Timezone" ]
 end
 expect("every label leads with an icon a screen reader skips") do
   js(%{[...document.querySelectorAll("#{form} [data-slot=field-label]")].every((label) => label.firstElementChild?.tagName === "svg" && label.firstElementChild.getAttribute("aria-hidden") === "true")})
 end
 expect("the inputs start with the original's values") do
   %w[first_name last_name email email_confirmation phone location].map { |field| value("#account_#{field}") } ==
-    ["Emma", "Roberts", "emma@mail.com", "emma@mail.com", "+1 (555) 123-4567", "Florida, USA"]
+    [ "Emma", "Roberts", "emma@mail.com", "emma@mail.com", "+1 (555) 123-4567", "Florida, USA" ]
 end
 expect("the selects start on Female, UI/UX Designer, University, English and Eastern Time (ET)") do
   %w[gender profession education language timezone].map { |field| text("#account_#{field} [data-slot=select-value]") } ==
-    ["Female", "UI/UX Designer", "University", "English", "Eastern Time (ET)"]
+    [ "Female", "UI/UX Designer", "University", "English", "Eastern Time (ET)" ]
 end
 expect("the two email fields take an email") { %w[email email_confirmation].all? { |field| attr("#account_#{field}", "type") == "email" } }
 click 'label[for="account_first_name"]'
@@ -39,7 +39,7 @@ click "#account_gender"
 wait 0.3
 expect("the gender select opens on its four options") do
   js(%{[...document.querySelectorAll('[data-slot=select-content][data-open] [data-slot=select-item]')].map((item) => item.textContent.trim())}) ==
-    ["Male", "Female", "Other", "Prefer not to say"]
+    [ "Male", "Female", "Other", "Prefer not to say" ]
 end
 click '[data-slot=select-content][data-open] [data-slot=select-item][data-value="other"]'
 wait 0.3

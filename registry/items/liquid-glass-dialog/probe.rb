@@ -25,7 +25,7 @@ within = lambda do |seconds, &check|
   true
 end
 modal = ->(id) { js(%{#{pane.call(id)}.matches(":modal") && #{pane.call(id)}.hasAttribute("data-open")}) }
-shut = ->(id) { js(%{!#{pane.call(id)}.open}) }
+shut = ->(id) { js(%(!#{pane.call(id)}.open)) }
 open_it = lambda do |id|
   click trigger.call(id)
   within.call(3) { modal.call(id) }
@@ -34,7 +34,7 @@ outside = lambda do
   @page.mouse.click(x: 6, y: 6)
   sleep 0.2
 end
-returned = ->(id) { js(%{#{pane.call(id)}.returnValue}) }
+returned = ->(id) { js(%(#{pane.call(id)}.returnValue)) }
 glass = ->(id) { %{#{pane.call(id)}.querySelector('[data-slot="liquid-glass-card"]')} }
 # How many of the pane's canvas pixels are not transparent.
 pixels = lambda do |id|

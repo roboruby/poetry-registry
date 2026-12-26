@@ -73,15 +73,15 @@ default = "#neobrutalism-radio-group-default-default"
 scroll.call(comfortable)
 now = look.call(comfortable)
 expect("an item is a 16px circle with a 2px solid ink border and no fill") do
-  now.values_at("width", "height") == [16, 16] && now["radius"] != "0px" && now["border"] == ["2px", "solid", ink] &&
+  now.values_at("width", "height") == [ 16, 16 ] && now["radius"] != "0px" && now["border"] == [ "2px", "solid", ink ] &&
     now["background"] == "rgba(0, 0, 0, 0)" && now["shadow"] == "none"
 end
-expect("the checked item shows an 8px dot in the ink") { now["checked"] == "true" && now["dot"] == [8, 8, ink] }
+expect("the checked item shows an 8px dot in the ink") { now["checked"] == "true" && now["dot"] == [ 8, 8, ink ] }
 expect("an unchecked item shows no dot") { look.call(compact)["dot"].nil? }
 
 click compact
 expect("a click on Compact checks it, shows its dot and clears Comfortable's") do
-  poll.call { look.call(compact)["checked"] == "true" && look.call(compact)["dot"] == [8, 8, ink] && look.call(comfortable)["dot"].nil? }
+  poll.call { look.call(compact)["checked"] == "true" && look.call(compact)["dot"] == [ 8, 8, ink ] && look.call(comfortable)["dot"].nil? }
 end
 focus compact
 press "ArrowUp"
@@ -95,11 +95,11 @@ scroll.call(default)
 focus comfortable
 press "ArrowDown"
 expect("an arrow key moves focus to Compact and draws a 2px ink ring, 2px off") do
-  poll.call { attr(":focus", "id") == "neobrutalism-radio-group-default-compact" && look.call(compact)["outline"] == ["solid", "2px", "2px", ink] }
+  poll.call { attr(":focus", "id") == "neobrutalism-radio-group-default-compact" && look.call(compact)["outline"] == [ "solid", "2px", "2px", ink ] }
 end
 press "ArrowUp"
 expect("the ring follows back to Comfortable") do
-  poll.call { look.call(comfortable)["outline"] == ["solid", "2px", "2px", ink] && look.call(compact)["outline"][1] != "2px" }
+  poll.call { look.call(comfortable)["outline"] == [ "solid", "2px", "2px", ink ] && look.call(compact)["outline"][1] != "2px" }
 end
 js(%((document.activeElement.blur(), true)))
 
@@ -109,12 +109,12 @@ pro = "#neobrutalism-radio-group-card-pro"
 scroll.call(pro)
 before = card.call("neobrutalism-radio-group-card-plus")
 expect("the checked card has the main fill, an ink border, a 5px corner and black text") do
-  before["background"] == blue && before["color"] == black && before["border"] == ["2px", ink] && before["corner"] == "5px" && before["shadow"] == "none"
+  before["background"] == blue && before["color"] == black && before["border"] == [ "2px", ink ] && before["corner"] == "5px" && before["shadow"] == "none"
 end
-expect("its dot is black on the main fill") { look.call(plus)["dot"] == [8, 8, black] }
+expect("its dot is black on the main fill") { look.call(plus)["dot"] == [ 8, 8, black ] }
 expect("an unchecked card is the white surface with ink text") do
   now = card.call("neobrutalism-radio-group-card-pro")
-  now["background"] == white && now["color"] == ink && now["border"] == ["2px", ink]
+  now["background"] == white && now["color"] == ink && now["border"] == [ "2px", ink ]
 end
 click pro
 expect("clicking Pro gives it the main fill and returns Plus to the white surface") do
@@ -136,7 +136,7 @@ expect("clicking it leaves it unchecked") { look.call(off)["checked"] == "false"
 # Invalid.
 scroll.call("#neobrutalism-radio-group-invalid-email")
 expect("an invalid item's border and dot are the original's red") do
-  poll.call { (now = look.call("#neobrutalism-radio-group-invalid-email")) && now["border"] == ["2px", "solid", red] && now["dot"] == [8, 8, red] }
+  poll.call { (now = look.call("#neobrutalism-radio-group-invalid-email")) && now["border"] == [ "2px", "solid", red ] && now["dot"] == [ 8, 8, red ] }
 end
 
 # Dark: the ink follows the page; the card keeps its fill and black text.
@@ -144,11 +144,11 @@ js(%((document.documentElement.classList.add("dark"), true)))
 expect("in dark the dot and border are the page's light ink") do
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
-    dark_ink != ink && look.call(default)["border"] == ["2px", "solid", dark_ink] && look.call("#neobrutalism-radio-group-default-comfortable")["dot"] == [8, 8, dark_ink]
+    dark_ink != ink && look.call(default)["border"] == [ "2px", "solid", dark_ink ] && look.call("#neobrutalism-radio-group-default-comfortable")["dot"] == [ 8, 8, dark_ink ]
   end
 end
 expect("and the checked card keeps the main fill with black text and a black dot") do
   now = card.call("neobrutalism-radio-group-card-pro")
-  now["background"] == blue && now["color"] == black && look.call(pro)["dot"] == [8, 8, black]
+  now["background"] == blue && now["color"] == black && look.call(pro)["dot"] == [ 8, 8, black ]
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

@@ -53,7 +53,7 @@ end
 js(%(void (() => { window.astryxLightboxHeard = []; for (const name of ["open-change", "index-change"]) document.addEventListener(`community--astryx-component-lightbox:${name}`, (event) => window.astryxLightboxHeard.push(`${event.target.id}:${name}:${JSON.stringify(event.detail)}`)); })()))
 
 # The one photo.
-expect("the viewers start closed") { [one, gallery, zoomable].none? { open.(_1) } }
+expect("the viewers start closed") { [ one, gallery, zoomable ].none? { open.(_1) } }
 reveal.("#{one} [data-slot=\"button\"]")
 click text: "View image"
 expect("the button opens a modal viewer") { soon.call { open.(one) } }
@@ -174,7 +174,7 @@ before = shift.call
 expect("a drag pans the zoomed photo, and keeps it open") { soon.call { shift.call != before && open.(zoomable) } }
 @page.mouse.click(x: x + 120, y: y + 40)
 @page.mouse.click(x: x + 120, y: y + 40, count: 2)
-expect("a second double-click zooms back") { soon.call { !pressed.call && ["", "1"].include?(scale.call.to_s) } }
+expect("a second double-click zooms back") { soon.call { !pressed.call && [ "", "1" ].include?(scale.call.to_s) } }
 focus media
 press "Enter"
 expect("Enter on the photo zooms it") { soon.call { pressed.call } }

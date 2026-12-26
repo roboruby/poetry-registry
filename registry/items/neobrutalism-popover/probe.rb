@@ -66,19 +66,19 @@ expect("the open panel sits on body and carries the class") do
   panel["parent"] == "BODY" && js(%(#{open_panels}[0].classList.contains("neobrutalism-popover")))
 end
 expect("the panel is the page tint") { panel["background"] == tint }
-expect("its border is 2px ink on every side") { panel["widths"] == ["2px"] * 4 && panel["colors"].uniq == [ink] }
-expect("its corners are 5px") { panel["corners"] == ["5px"] * 4 }
+expect("its border is 2px ink on every side") { panel["widths"] == [ "2px" ] * 4 && panel["colors"].uniq == [ ink ] }
+expect("its corners are 5px") { panel["corners"] == [ "5px" ] * 4 }
 expect("it has no shadow") { panel["shadow"] == "none" }
 expect("it pads 16px with a 16px gap") { panel["padding"] == "16px" && panel["gap"] == "16px" }
 expect("it is 320px wide") { panel["width"] == 320 }
-expect("its words are 16px on 24px at weight 500 in the page's text") { panel["font"] == ["16px", "24px", "500"] && panel["color"] == ink }
+expect("its words are 16px on 24px at weight 500 in the page's text") { panel["font"] == [ "16px", "24px", "500" ] && panel["color"] == ink }
 trigger_box = js(%(#{trigger_for.call("Open popover")}.getBoundingClientRect().toJSON()))
 expect("it opens 4px below the trigger") { (panel["y"] - (trigger_box["y"] + trigger_box["height"]) - 4).abs < 1 }
 expect("it is centred on the trigger") { ((panel["x"] + panel["width"] / 2) - (trigger_box["x"] + trigger_box["width"] / 2)).abs < 1 }
 expect("focus moved to the first input") { poll.call { js(%(document.activeElement === #{open_panels}[0].querySelector("input"))) } }
 input = look.call(%(#{open_panels}[0].querySelectorAll("input")[1]))
 expect("an input in it wears the input restyle: 2px ink border, 5px corners, 32px high") do
-  input["widths"] == ["2px"] * 4 && input["colors"].uniq == [ink] && input["corners"] == ["5px"] * 4 && input["height"] == 32
+  input["widths"] == [ "2px" ] * 4 && input["colors"].uniq == [ ink ] && input["corners"] == [ "5px" ] * 4 && input["height"] == 32
 end
 label = look.call(%(#{open_panels}[0].querySelector("label")))
 expect("a label in it is 14px bold") { label["font"][0] == "14px" && label["font"][2] == "700" }

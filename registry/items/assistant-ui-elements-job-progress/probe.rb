@@ -29,4 +29,3 @@ end
 expect("with its width transition running") { js(%(document.querySelector('#{card} #{fill}').getAnimations().length)) == 1 }
 wait 2
 expect("and it settles at the new width") { (width.call / track.call - 0.875).abs < 0.01 }
-

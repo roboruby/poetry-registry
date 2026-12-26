@@ -79,13 +79,13 @@ JS
 expect("a page link is a 40px tinted square with a 2px ink border, a 5px corner and no shadow") do
   link = look.call(page_one)
   link["width"] == 40 && link["height"] == 40 && link["background"] == tint && link["color"] == ink &&
-    link["widths"] == %w[2px 2px 2px 2px] && link["colors"].uniq == [ink] && link["corners"].uniq == ["5px"] &&
-    link["shadow"] == "none" && link["font"] == ["14px", "20px", "500"]
+    link["widths"] == %w[2px 2px 2px 2px] && link["colors"].uniq == [ ink ] && link["corners"].uniq == [ "5px" ] &&
+    link["shadow"] == "none" && link["font"] == [ "14px", "20px", "500" ]
 end
 expect("the current page carries aria-current and the main fill with black words") do
   link = look.call(current)
   attr(current, "aria-current") == "page" && link["background"] == main && link["width"] == 40 &&
-    link["colors"].uniq == [ink] && link["color"] == black
+    link["colors"].uniq == [ ink ] && link["color"] == black
 end
 expect("Previous is 40px high with the chevron before its words, padded 10px on the chevron side") do
   link = look.call(previous)
@@ -98,7 +98,7 @@ expect("Previous is 40px high with the chevron before its words, padded 10px on 
     })()
   JS
   order && link["height"] == 40 && link["padding"] == "8px 16px 8px 10px" && link["background"] == tint &&
-    link["widths"] == %w[2px 2px 2px 2px] && link["corners"].uniq == ["5px"] && link["shadow"] == "none"
+    link["widths"] == %w[2px 2px 2px 2px] && link["corners"].uniq == [ "5px" ] && link["shadow"] == "none"
 end
 expect("Next has the chevron after its words and the padding mirrored") do
   link = look.call(following)
@@ -115,7 +115,7 @@ end
 expect("the ellipsis is a 36px square with no border and a 16px icon") do
   gap = look.call(ellipsis)
   icon = js(%(document.querySelector(#{(ellipsis + " svg").to_json}).getBoundingClientRect().width))
-  gap["width"] == 36 && gap["height"] == 36 && gap["widths"].uniq == ["0px"] && icon == 16
+  gap["width"] == 36 && gap["height"] == 36 && gap["widths"].uniq == [ "0px" ] && icon == 16
 end
 
 js(%((document.querySelector(#{page_one.to_json}).scrollIntoView({ block: "center" }), true)))
@@ -135,7 +135,7 @@ press "Tab"
 expect("Tab reaches Previous and draws the 2px ink outline") do
   poll.call do
     now = look.call(previous)
-    focused.call(previous) && now["outline"] == ["solid", "2px", ink]
+    focused.call(previous) && now["outline"] == [ "solid", "2px", ink ]
   end
 end
 js(%((document.activeElement.blur(), true)))
@@ -146,7 +146,7 @@ expect("in dark the ink is the light text colour, the tint is navy and the curre
     dark_ink = token.call("color", "var(--foreground)")
     link = look.call(page_one)
     now = look.call(current)
-    dark_ink != ink && link["colors"].uniq == [dark_ink] && link["background"] != tint &&
+    dark_ink != ink && link["colors"].uniq == [ dark_ink ] && link["background"] != tint &&
       link["color"] == dark_ink && now["background"] == main && now["color"] == black
   end
 end

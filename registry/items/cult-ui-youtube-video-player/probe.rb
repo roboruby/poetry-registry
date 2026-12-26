@@ -23,7 +23,7 @@ corner = ->(index) { of.(index, "getComputedStyle(root.querySelector('[data-slot
 centred = lambda do |index|
   left, top, width, height = box.(index)
   window_width, window_height = js("[document.documentElement.clientWidth, window.innerHeight]")
-  wanted = [window_width * 0.9, 1200].min
+  wanted = [ window_width * 0.9, 1200 ].min
   (width - wanted).abs < 1.5 && ((left + width / 2) - window_width / 2.0).abs < 1.5 && ((top + height / 2) - window_height / 2.0).abs < 1.5
 end
 # Polls a delayed state until it holds or the deadline passes.
@@ -58,7 +58,7 @@ end
 click "#{player} button[aria-label='Play video']"
 expect("Play puts YouTube's player in place of the thumbnail, with the original's options") do
   within.call do
-    frames.(0) == ["https://www.youtube.com/embed/jNQXAC9IVRw?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&showinfo=0&controls=1"] &&
+    frames.(0) == [ "https://www.youtube.com/embed/jNQXAC9IVRw?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&showinfo=0&controls=1" ] &&
       of.(0, "root.querySelector('img').checkVisibility()") == false
   end
 end
@@ -122,5 +122,5 @@ end
 
 click "#{player}:has(img[src*='dQw4w9WgXcQ']) button[aria-label='Play video']", nth: 2
 expect("the short address plays the video by its id") do
-  within.call { frames.(13) == ["https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&showinfo=0&controls=1"] }
+  within.call { frames.(13) == [ "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&showinfo=0&controls=1" ] }
 end

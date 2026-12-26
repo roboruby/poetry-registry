@@ -63,7 +63,7 @@ toggle = ".neobrutalism-saas-navbar-toggle"
 menu = "#neobrutalism-saas-navbar-menu"
 names = %w[Features Product Pricing FAQ]
 anchors = %w[#features #product #pricing #faq]
-words = ["Sign in", "Start free trial"]
+words = [ "Sign in", "Start free trial" ]
 
 ink = token.call("color", "var(--foreground)")
 card = token.call("background-color", "var(--card)")
@@ -84,15 +84,15 @@ end
 expect("the header is sticky at the top on the card's surface, the page's text on it, over a 4px ink rule") do
   now = look.call(header)
   now["position"] == "sticky" && now["z"] == "40" && now["background"] == card && now["color"] == ink &&
-    now["widths"] == ["0px", "0px", "4px", "0px"] && now["colors"][2] == ink
+    now["widths"] == [ "0px", "0px", "4px", "0px" ] && now["colors"][2] == ink
 end
 expect("the bar is 64px high") { look.call(bar)["height"].round == 64 }
 expect("the mark is a 32px square in the main fill with a black letter, a 2px ink border and a 5px corner, beside the name at 20px weight 700") do
   box = look.call(square)
   link = look.call(mark)
   box["width"].round == 32 && box["height"].round == 32 && box["background"] == main && box["color"] == black &&
-    box["widths"].uniq == ["2px"] && box["colors"].uniq == [ink] && box["corners"].uniq == ["5px"] &&
-    text(square) == "P" && text(mark) == "P Planly" && link["font"] == ["20px", "28px", "700"]
+    box["widths"].uniq == [ "2px" ] && box["colors"].uniq == [ ink ] && box["corners"].uniq == [ "5px" ] &&
+    text(square) == "P" && text(mark) == "P Planly" && link["font"] == [ "20px", "28px", "700" ]
 end
 
 if visible?(toggle)
@@ -109,7 +109,7 @@ if visible?(toggle)
   expect("the menu button is the neutral 36px square: the card's surface, a 2px ink border, a 5px corner, a hard 4px shadow") do
     now = look.call(toggle)
     now["width"].round == 36 && now["height"].round == 36 && now["background"] == card &&
-      now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] &&
+      now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] &&
       now["shadow"].include?("4px 4px 0px 0px")
   end
 
@@ -141,7 +141,7 @@ if visible?(toggle)
   end
   expect("a panel link is 16px at weight 500 with a 5px corner, 8px by 12px of padding, and no fill at rest") do
     now = look.call("#{menu} nav > a")
-    now["font"][0] == "16px" && now["font"][2] == "500" && now["corners"].uniq == ["5px"] && now["padding"] == "8px 12px" &&
+    now["font"][0] == "16px" && now["font"][2] == "500" && now["corners"].uniq == [ "5px" ] && now["padding"] == "8px 12px" &&
       now["background"] == "rgba(0, 0, 0, 0)"
   end
   hover "#{menu} nav > a"
@@ -185,6 +185,6 @@ else
   expect("a link at rest is not underlined") { look.call("#{bar} nav a")["decoration"][0] == "none" }
   hover "#{bar} nav a"
   expect("a hovered link is underlined, 2px thick and 4px below") do
-    poll.call { look.call("#{bar} nav a")["decoration"] == ["underline", "2px", "4px"] }
+    poll.call { look.call("#{bar} nav a")["decoration"] == [ "underline", "2px", "4px" ] }
   end
 end

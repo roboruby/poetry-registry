@@ -136,7 +136,7 @@ end
 expect("in a padding: 6 section a layout's header, content and footer pad 24px, not 16px, and the layout reaches its edges") do
   layout = inset.call("astryx-component-section-price")
   layout["header"] == every.call("24px").values && layout["content"] == every.call("24px").values &&
-    layout["footer"] == every.call("24px").values && layout["reach"] == [0, 0, 0]
+    layout["footer"] == every.call("24px").values && layout["reach"] == [ 0, 0, 0 ]
 end
 expect("in a section without padding they pad the 16px default") do
   layout = inset.call("astryx-component-section-card-foot")
@@ -147,7 +147,7 @@ expect("in a section without padding inside a padding: 5 section they pad the pr
 end
 expect("padding_inline moves the section's own padding and leaves the layout's insets, as the original's does") do
   layout = inset.call("astryx-component-section-price", "[--astryx-container-padding-inline-start:calc(var(--spacing)*8)]")
-  layout["box"] == %w[24px 24px 24px 32px] && layout["header"] == every.call("24px").values && layout["reach"] == [0, 0, 0]
+  layout["box"] == %w[24px 24px 24px 32px] && layout["header"] == every.call("24px").values && layout["reach"] == [ 0, 0, 0 ]
 end
 expect("the theme's section padding moves a section's layout insets, and an enclosing layout's own padding stops at the section") do
   moved = js(<<~JS)

@@ -170,7 +170,7 @@ expect("and the Ocean swatch is pressed") { settle.call { attr('[data-slot="togg
 js("document.getElementById('fluted-glass-color_shadow').value = ''")
 focus("#fluted-glass-color_shadow")
 type("#ff0000")
-expect("a typed shadow tint reaches the shader as red") { settle.call { read.call["shadow"] == [1, 0, 0, 1] } }
+expect("a typed shadow tint reaches the shader as red") { settle.call { read.call["shadow"] == [ 1, 0, 0, 1 ] } }
 
 click("#fluted-glass-fit")
 click(text: "contain")

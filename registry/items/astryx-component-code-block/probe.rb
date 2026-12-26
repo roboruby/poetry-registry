@@ -57,7 +57,7 @@ expect("inside a 1px border in the border colour at 8px corners") do
   style.(showcase, "border-top-width") == "1px" && style.(showcase, "border-top-color") == token.("color", "var(--border)") &&
     style.(showcase, "border-top-left-radius") == "8px"
 end
-expect("no ring round the card at rest") { ["none", "rgba(0, 0, 0, 0) 0px 0px 0px 0px"].include?(style.(showcase, "box-shadow")) }
+expect("no ring round the card at rest") { [ "none", "rgba(0, 0, 0, 0) 0px 0px 0px 0px" ].include?(style.(showcase, "box-shadow")) }
 expect("a keyword, a function and a string take the original's hues") do
   style.("#{showcase} .k", "color") == "rgb(0, 100, 224)" && style.("#{showcase} .nf", "color") == "rgb(4, 47, 151)" &&
     style.("#{showcase} .s1", "color") == "rgb(9, 68, 31)"
@@ -135,7 +135,7 @@ since = ->(start) { Process.clock_gettime(Process::CLOCK_MONOTONIC) - start }
 
 expect("every copy button is named Copy code, in the tooltip's trigger with its own slot kept") do
   soon.call do
-    names.call.uniq == [copy_code] && names.call.size >= 10 &&
+    names.call.uniq == [ copy_code ] && names.call.size >= 10 &&
       js(%([...document.querySelectorAll("[data-slot='code-block-copy-button']")].every((button) => button.parentElement.matches("[data-slot='tooltip-trigger']"))))
   end
 end
@@ -175,7 +175,7 @@ js(%(void document.getElementById("astryx-component-code-block-probe-before").re
 clicked = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 click npm_copy
 outcome = nil
-soon.call { [copied_words, failed_words].include?(outcome = attr(npm_copy, "aria-label")) }
+soon.call { [ copied_words, failed_words ].include?(outcome = attr(npm_copy, "aria-label")) }
 note("headless Chrome's clipboard answered", outcome)
 if outcome == failed_words
   expect("a click on Copy says the write was refused, in its name and its tooltip, with the cross") do
@@ -189,7 +189,7 @@ else
   expect("the engine announces the same word") { attr(npm, "data-poetry--core--clipboard-text-message-value") == copied_words }
 end
 expect("after the click the tooltip is closed") { !tip.(npm_copy)["open"] }
-sleep [1.85 - since.(clicked), 0].max
+sleep [ 1.85 - since.(clicked), 0 ].max
 expect("1.7s on, past Poetry's own 1.5s, the name and the glyph still say so") do
   attr(npm_copy, "aria-label") == outcome && glyphs.call != "1,0,0"
 end

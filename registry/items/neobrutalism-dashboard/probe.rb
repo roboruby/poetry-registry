@@ -96,7 +96,7 @@ black = token.call("color", "oklch(0% 0 0)")
 green = token.call("background-color", "#05e17a")
 blue = token.call("background-color", "#5294ff")
 yellow = token.call("background-color", "#facc00")
-framed = ->(now) { now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] }
+framed = ->(now) { now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] }
 
 if js("innerWidth") >= 768
   # At rest.
@@ -265,7 +265,7 @@ if js("innerWidth") >= 768
       dark_surface = token.call("background-color", "var(--card)")
       card = look.call('[data-slot="card"].neobrutalism-card-sm')
       badge = look.call('[data-slot="card"].neobrutalism-card-sm [data-slot="badge"]')
-      dark_ink != ink && dark_surface != surface && card["background"] == dark_surface && card["colors"].uniq == [dark_ink] &&
+      dark_ink != ink && dark_surface != surface && card["background"] == dark_surface && card["colors"].uniq == [ dark_ink ] &&
         look.call(".neobrutalism-dashboard-rule")["background"] == dark_surface &&
         badge["background"] == green && badge["color"] == black
     end
@@ -306,7 +306,7 @@ else
   expect("the sheet is the white surface in a 2px ink frame") do
     poll.call do
       now = look.call(sheet)
-      now["background"] == surface && now["widths"][0] == "2px" && now["colors"].uniq == [ink]
+      now["background"] == surface && now["widths"][0] == "2px" && now["colors"].uniq == [ ink ]
     end
   end
   press "Escape"

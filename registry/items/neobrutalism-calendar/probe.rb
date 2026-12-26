@@ -77,7 +77,7 @@ square = %w[0px 0px 0px 0px]
 # At rest.
 expect("the month is the page tint in the page's text, inside a 2px ink border with a 5px corner and the hard shadow 4px down and right") do
   root = look.call(single)
-  root["background"] == tint && root["color"] == ink && root["widths"] == line && root["colors"].uniq == [ink] &&
+  root["background"] == tint && root["color"] == ink && root["widths"] == line && root["colors"].uniq == [ ink ] &&
     root["corners"] == round && root["shadow"] == "#{ink} 4px 4px 0px 0px" && root["padding"] == "12px"
 end
 expect("a month of five weeks is 280 by 312.8, as the original measures") do
@@ -90,13 +90,13 @@ expect("the month name is 14px on 20px in bold, not capitalised") do
 end
 expect("the weekdays are 12.8px on 20.8px at weight 500 in the page's text") do
   weekday = look.call(%(#{single} [data-slot="calendar-weekday"]))
-  weekday["font"] == ["12.8px", "20.8px", "500"] && weekday["color"] == ink && weekday["width"] == 36 &&
+  weekday["font"] == [ "12.8px", "20.8px", "500" ] && weekday["color"] == ink && weekday["width"] == 36 &&
     (weekday["height"] - 20.8).abs < 0.1
 end
 expect("a plain day is a 36px box on the card's surface with a 2px ink border and a 5px corner, 14px on 20px at weight 500") do
   plain = look.call(day.call(single, "2026-12-15"))
   plain["width"] == 36 && plain["height"] == 36 && plain["background"] == card && plain["color"] == ink &&
-    plain["widths"] == line && plain["colors"].uniq == [ink] && plain["corners"] == round &&
+    plain["widths"] == line && plain["colors"].uniq == [ ink ] && plain["corners"] == round &&
     plain["font"] == %w[14px 20px 500] && plain["shadow"] == "none" && plain["opacity"] == "1"
 end
 expect("the rows are 8px apart and the days touch") do
@@ -117,7 +117,7 @@ expect("the previous arrow is a flat 28px box on the card's surface with a 2px i
   arrow = look.call(previous)
   chevron = look.call("#{previous} svg")
   arrow["width"] == 28 && arrow["height"] == 28 && arrow["background"] == card && arrow["widths"] == line &&
-    arrow["colors"].uniq == [ink] && arrow["corners"] == round && arrow["shadow"] == "none" &&
+    arrow["colors"].uniq == [ ink ] && arrow["corners"] == round && arrow["shadow"] == "none" &&
     chevron["width"] == 16 && chevron["color"] == ink
 end
 
@@ -148,7 +148,7 @@ expect("each caption dropdown is a box on the card's surface with a 2px ink bord
   %w[month year].all? do |unit|
     box = look.call(%(#{dropdown} [data-calendar-unit="#{unit}"]))
     label = look.call(%(#{dropdown} [data-calendar-unit="#{unit}"] [data-slot="calendar-caption-label"]))
-    box["background"] == card && box["widths"] == line && box["colors"].uniq == [ink] && box["corners"] == round &&
+    box["background"] == card && box["widths"] == line && box["colors"].uniq == [ ink ] && box["corners"] == round &&
       label["height"] == 28 && label["font"] == %w[14px 20px 700] && label["padding"] == "0px 8px"
   end
 end
@@ -174,7 +174,7 @@ hover previous
 wait 0.3
 expect("a hovered arrow keeps its fill and its place") do
   arrow = look.call(previous)
-  arrow["background"] == card && ["0px", "0px 0px"].include?(arrow["translate"]) && arrow["shadow"] == "none"
+  arrow["background"] == card && [ "0px", "0px 0px" ].include?(arrow["translate"]) && arrow["shadow"] == "none"
 end
 
 # A click moves the pick, and today drops its fill.
@@ -190,7 +190,7 @@ end
 press "ArrowRight"
 expect("ArrowRight moves focus to the 16th, which draws a 2px ink outline 2px off the box") do
   poll.call do
-    focused.call(day.call(single, "2026-12-16")) && look.call(day.call(single, "2026-12-16"))["outline"] == ["solid", "2px", ink, "2px"]
+    focused.call(day.call(single, "2026-12-16")) && look.call(day.call(single, "2026-12-16"))["outline"] == [ "solid", "2px", ink, "2px" ]
   end
 end
 js(%((document.activeElement.blur(), true)))
@@ -252,7 +252,7 @@ press "Tab"
 expect("Tab reaches the month select, and its box draws a 2px ink outline 2px off with no ring") do
   poll.call do
     box = look.call(%(#{dropdown} [data-calendar-unit="month"]))
-    focused.call(%(#{dropdown} [data-calendar-unit="month"] select)) && box["outline"] == ["solid", "2px", ink, "2px"] &&
+    focused.call(%(#{dropdown} [data-calendar-unit="month"] select)) && box["outline"] == [ "solid", "2px", ink, "2px" ] &&
       box["shadow"] == "none"
   end
 end
@@ -264,8 +264,8 @@ js(%((document.documentElement.classList.add("dark"), true)))
 expect("in dark a day's border and the month's frame are the page's light text colour") do
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
-    dark_ink != ink && look.call(day.call(single, "2026-12-03"))["colors"].uniq == [dark_ink] &&
-      look.call(single)["colors"].uniq == [dark_ink] && look.call(previous)["colors"].uniq == [dark_ink]
+    dark_ink != ink && look.call(day.call(single, "2026-12-03"))["colors"].uniq == [ dark_ink ] &&
+      look.call(single)["colors"].uniq == [ dark_ink ] && look.call(previous)["colors"].uniq == [ dark_ink ]
   end
 end
 expect("and the tint turns navy, the days the dark card in the light text, the picked day still main with black figures") do

@@ -64,7 +64,7 @@ end
 expect("no job is completed while Status holds the four open statuses") { jobs.().none? { |job| job["status"] == "completed" } }
 expect("the Status chip reads its first status and a count, from the multi-selector's own format") { chip_text.("status") == "Scheduled, +3" }
 expect("the power search holds the same filter, hidden") do
-  hidden.(power) && JSON.parse(attr("#{power} [data-slot='astryx-component-power-search']", "data-community--astryx-component-power-search-value-value") || "[]").map { |filter| filter["field"] } == ["status"]
+  hidden.(power) && JSON.parse(attr("#{power} [data-slot='astryx-component-power-search']", "data-community--astryx-component-power-search-value-value") || "[]").map { |filter| filter["field"] } == [ "status" ]
 end
 
 # Sort by Job: each section in summary order, its header still first.
@@ -76,7 +76,7 @@ expect("a press on Job's Sort button sorts each section by summary, headers on t
       list.chunk_while { |a, b| a["customer"] == b["customer"] }.all? { |group| group.map { |job| job["summary"] } == group.map { |job| job["summary"] }.sort_by(&:downcase) }
   end
 end
-expect("the sections keep their own order") { headers.() == ["Beacon Street Bistro", "Elm & 5th Lofts", "Harborview Grand Hotel", "Northgate Dental Group", "Pinnacle Property Mgmt", "Riverside Athletic Club", "Summit Medical Plaza"] }
+expect("the sections keep their own order") { headers.() == [ "Beacon Street Bistro", "Elm & 5th Lofts", "Harborview Grand Hotel", "Northgate Dental Group", "Pinnacle Property Mgmt", "Riverside Athletic Club", "Summit Medical Plaza" ] }
 click "#{heading.('priority')} [data-astryx-component-table-sort-button]"
 expect("Priority sorts again") { soon.call { attr(heading.("priority"), "aria-sort") == "ascending" && attr(heading.("summary"), "aria-sort").nil? } }
 
@@ -223,7 +223,7 @@ click "[#{data}-section-button='grouping']"
 expect("the rail shows Grouping under its title") { soon.call { js("document.querySelector('[#{data}-section-heading]').textContent.trim()") == "Grouping" && attr("[#{data}-section-button='grouping']", "aria-current") == "true" } }
 radio.("grouping", "status")
 expect("grouping by status heads the rows by status, in their order") do
-  soon.call { headers.() == ["Scheduled", "In progress", "On hold", "Overdue", "Completed"] && shown.() == 125 && rows.()[1] == "SJ-2148" }
+  soon.call { headers.() == [ "Scheduled", "In progress", "On hold", "Overdue", "Completed" ] && shown.() == 125 && rows.()[1] == "SJ-2148" }
 end
 radio.("grouping", "none")
 expect("no grouping: no header in sight, every job in the sort's order (the most urgent first, in their own order)") { soon.call { headers.().empty? && shown.() == 125 && rows.().first == "SJ-2148" } }

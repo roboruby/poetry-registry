@@ -33,7 +33,7 @@ expect("Home returns to the first") { at.call.zero? }
 5.times { press "ArrowDown" }
 expect("five steps down reach the sixth emoji, the first of the second row") { at.call == 5 }
 
-picked = js(%{document.activeElement.dataset.emoji})
+picked = js(%(document.activeElement.dataset.emoji))
 press "Enter"
 wait 0.3
 chip = js(%{(() => {

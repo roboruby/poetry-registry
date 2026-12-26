@@ -83,7 +83,7 @@ end
 expect("an unpressed item is the card's surface with a 2px ink border and 5px corners") do
   now = look.call(italic)
   now["pressed"] == "false" && now["background"] == card && now["color"] == ink &&
-    now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] && now["corners"] == %w[5px 5px 5px 5px] &&
+    now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] && now["corners"] == %w[5px 5px 5px 5px] &&
     now["shadow"] == "none"
 end
 expect("the items sit 8px apart and the group's gap is 8px") do
@@ -129,7 +129,7 @@ expect("the focused item draws a 2px ink outline and rises over its neighbours")
         return { outline: [style.outlineStyle, style.outlineWidth, style.outlineColor], z: style.zIndex };
       })()
     JS
-    now["outline"] == ["solid", "2px", ink] && now["z"] == "10"
+    now["outline"] == [ "solid", "2px", ink ] && now["z"] == "10"
   end
 end
 js(%((document.activeElement.blur(), true)))
@@ -204,7 +204,7 @@ expect("in dark an unpressed item is the dark card with a light border and a pre
     dark_card = token.call("background-color", "var(--card)")
     plain = look.call(italic)
     on = look.call(bold)
-    dark_ink != ink && plain["background"] == dark_card && plain["colors"].uniq == [dark_ink] && plain["color"] == dark_ink &&
+    dark_ink != ink && plain["background"] == dark_card && plain["colors"].uniq == [ dark_ink ] && plain["color"] == dark_ink &&
       on["background"] == blue && on["color"] == black
   end
 end

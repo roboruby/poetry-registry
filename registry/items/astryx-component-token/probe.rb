@@ -20,14 +20,14 @@ expect("a token is 24px tall, 12/20 medium, with 8px inline padding") do
 end
 expect("the showcase's X is named from its label") { count(remove_of.("Removable")) == 1 }
 expect("the X is a 16px circle around a 12px glyph") do
-  box.(remove_of.("Removable")) == [16, 16] && box.("#{remove_of.("Removable")} svg") == [12, 12]
+  box.(remove_of.("Removable")) == [ 16, 16 ] && box.("#{remove_of.("Removable")} svg") == [ 12, 12 ]
 end
 expect("an icon before the label is 16px at a 1.5 stroke") do
   icon = '#astryx-component-token-showcase [data-slot="astryx-component-token"]:last-child svg'
-  box.(icon) == [16, 16] && style.(icon, "strokeWidth") == "1.5px"
+  box.(icon) == [ 16, 16 ] && style.(icon, "strokeWidth") == "1.5px"
 end
 expect("the sizes are 20, 24 and 28px tall") do
-  %w[Small Medium Large].map { box.(token_of.(_1))[1] } == [20, 24, 28]
+  %w[Small Medium Large].map { box.(token_of.(_1))[1] } == [ 20, 24, 28 ]
 end
 expect("the label cuts what does not fit with an ellipsis") do
   style.('#astryx-component-token-showcase [data-slot="astryx-component-token-label"]', "textOverflow") == "ellipsis"

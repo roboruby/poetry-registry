@@ -85,7 +85,7 @@ browser = Pilot.browser
 # One at a time the demos share the browser's own context, as they
 # always have. Several at a time each has a context of its own, so
 # nothing one stores is there for another to find.
-contexts = jobs > 1 ? Array.new([jobs, names.size].min) { browser.contexts.create } : [browser]
+contexts = jobs > 1 ? Array.new([ jobs, names.size ].min) { browser.contexts.create } : [ browser ]
 said = Mutex.new
 
 # One demo: opened, and captured unless only a check was asked for.
@@ -102,7 +102,7 @@ shoot = lambda do |name, context|
     left, top, width, height = page.evaluate(FRAME)
     sleep 0.5 if page.evaluate(STILL).to_i.positive?
     shot = page.command("Page.captureScreenshot", format: "webp", quality: 85, captureBeyondViewport: true,
-                                                  clip: {x: left, y: top, width: width, height: height, scale: 2})
+                                                  clip: { x: left, y: top, width: width, height: height, scale: 2 })
     page.evaluate(MOVE)
     File.binwrite(path, Base64.decode64(shot.fetch("data")))
     said.synchronize { puts "#{name.ljust(26)} #{(File.size(path) / 1024.0).round.to_s.rjust(4)} KB  #{width.round} x #{height.round}" }
@@ -118,7 +118,7 @@ end
 failures = names.zip(Pilot.map(names, jobs: jobs) { |name, hand| shoot.(name, contexts[hand]) }).to_h.compact
 # A demo that fails beside the others may only have been slow: it is
 # tried once more alone, and that is its verdict.
-failures = failures.keys.to_h { [_1, shoot.(_1, contexts.first)] }.compact if jobs > 1 && failures.any?
+failures = failures.keys.to_h { [ _1, shoot.(_1, contexts.first) ] }.compact if jobs > 1 && failures.any?
 
 passed, said = Loads.verdict(names.size, failures.values)
 abort said unless passed

@@ -73,27 +73,27 @@ docs_group = mark.call(docs, "docs")
 address_group = mark.call(address, "address")
 ask_group = mark.call(ask, "ask")
 first_group = mark.call(first_name, "first")
-groups = [search_group, docs_group, address_group, ask_group, first_group]
+groups = [ search_group, docs_group, address_group, ask_group, first_group ]
 
 ink = token.call("color", "var(--foreground)")
 card = token.call("background-color", "var(--card)")
-line = ["2px", ink]
+line = [ "2px", ink ]
 
 expect("every group is a 2px ink border with a 5px corner on the card's surface, with no shadow") do
   groups.all? do |group|
     now = look.call(group)
-    now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] &&
+    now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] &&
       now["background"] == card && now["color"] == ink && now["shadow"] == "none"
   end
 end
 expect("the single-row groups are 40px high and the others grow") do
-  [search_group, docs_group, address_group].all? { look.call(_1)["height"] == 40 } &&
+  [ search_group, docs_group, address_group ].all? { look.call(_1)["height"] == 40 } &&
     look.call(ask_group)["height"] > 100 && look.call(first_group)["height"] > 60
 end
 expect("the field is borderless, flat and square, 14px on 20px at weight 500, padded 8px 6px between two addons") do
   now = look.call(search)
-  now["widths"] == %w[0px 0px 0px 0px] && now["shadow"] == "none" && now["corners"].uniq == ["0px"] &&
-    now["background"] == "rgba(0, 0, 0, 0)" && now["font"] == ["14px", "20px", "500"] && now["padding"] == "8px 6px"
+  now["widths"] == %w[0px 0px 0px 0px] && now["shadow"] == "none" && now["corners"].uniq == [ "0px" ] &&
+    now["background"] == "rgba(0, 0, 0, 0)" && now["font"] == [ "14px", "20px", "500" ] && now["padding"] == "8px 6px"
 end
 expect("the textarea is borderless, 80px at least, 8px by 12px and does not resize") do
   now = look.call(ask)
@@ -104,7 +104,7 @@ expect("the block-start field sits 12px above its bottom edge's padding") do
 end
 expect("the search addon is 14px at weight 500 in the ink, 8px in on its outer side") do
   now = look.call("#{search_group} [data-slot=input-group-addon][data-align=inline-start]")
-  now["color"] == ink && now["font"] == ["14px", "20px", "500"] && now["padding"] == "6px 0px 6px 8px"
+  now["color"] == ink && now["font"] == [ "14px", "20px", "500" ] && now["padding"] == "6px 0px 6px 8px"
 end
 expect("the block-end addon is ruled by a 2px ink line on top, 10px at the sides") do
   now = look.call("#{ask_group} [data-slot=input-group-addon]")
@@ -129,8 +129,8 @@ expect("the neutral copy button is 32px wide and 36px high on the card, ruled on
 end
 expect("the send button in the block addon is a 32px square with its own 2px border and 5px corner") do
   now = look.call(send)
-  now["width"] == 32 && now["height"] == 32 && now["widths"] == %w[2px 2px 2px 2px] && now["corners"].uniq == ["5px"] &&
-    now["colors"].uniq == [ink] && now["shadow"] == "none"
+  now["width"] == 32 && now["height"] == 32 && now["widths"] == %w[2px 2px 2px 2px] && now["corners"].uniq == [ "5px" ] &&
+    now["colors"].uniq == [ ink ] && now["shadow"] == "none"
 end
 
 # Hover: a button of a group neither slides nor takes a shadow.
@@ -159,8 +159,8 @@ focus search
 expect("keyboard focus in the field draws a 2px ink ring 2px off the group, and the border stays put") do
   poll.call do
     now = look.call(search_group)
-    focused.call(search) && now["outline"] == ["solid", "2px", "2px", ink] && now["widths"] == %w[2px 2px 2px 2px] &&
-      now["colors"].uniq == [ink] && now["shadow"] == "none" && now["x"] == before["x"]
+    focused.call(search) && now["outline"] == [ "solid", "2px", "2px", ink ] && now["widths"] == %w[2px 2px 2px 2px] &&
+      now["colors"].uniq == [ ink ] && now["shadow"] == "none" && now["x"] == before["x"]
   end
 end
 expect("the field itself draws no ring of its own") do
@@ -179,7 +179,7 @@ expect("an invalid field turns the group's border red and keeps the field flat")
   poll.call do
     now = look.call(search_group)
     red = token.call("color", "oklch(63.7% 0.237 25.331)")
-    now["colors"].uniq == [red] && now["shadow"] == "none" && look.call(search)["widths"] == %w[0px 0px 0px 0px]
+    now["colors"].uniq == [ red ] && now["shadow"] == "none" && look.call(search)["widths"] == %w[0px 0px 0px 0px]
   end
 end
 js(%((document.querySelector(#{search.to_json}).removeAttribute("aria-invalid"), true)))
@@ -191,7 +191,7 @@ press "Tab"
 expect("Tab from the field reaches the Search button with a 2px ink outline") do
   poll.call do
     now = look.call(submit)
-    focused.call(submit) && now["outline"] == ["solid", "2px", "2px", ink]
+    focused.call(submit) && now["outline"] == [ "solid", "2px", "2px", ink ]
   end
 end
 js(%((document.activeElement.blur(), true)))
@@ -210,7 +210,7 @@ expect("in dark the border, the rule and the ring are the light text colour on t
     dark_ink = token.call("color", "var(--foreground)")
     dark_card = token.call("background-color", "var(--card)")
     now = look.call(docs_group)
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["background"] == dark_card && now["color"] == dark_ink &&
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["background"] == dark_card && now["color"] == dark_ink &&
       look.call(submit)["colors"][3] == dark_ink
   end
 end

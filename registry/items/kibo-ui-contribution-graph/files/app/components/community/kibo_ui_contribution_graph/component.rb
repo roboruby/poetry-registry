@@ -71,19 +71,19 @@ module Community
       def month_labels
         labels = weeks.each_with_index.filter_map do |week, index|
           day = week.compact.first or next
-          [index, day[:date].month]
+          [ index, day[:date].month ]
         end.chunk_while { |a, b| a.last == b.last }.map(&:first)
         labels.each_with_index.select do |(index, _), position|
           if position.zero? then labels[1] && labels[1].first - index >= MIN_LABEL_WEEKS
           elsif position == labels.size - 1 then weeks.size - index >= MIN_LABEL_WEEKS
           else true
           end
-        end.map { |(index, month), _| [index, I18n.t("date.abbr_month_names")[month]] }
+        end.map { |(index, month), _| [ index, I18n.t("date.abbr_month_names")[month] ] }
       end
 
       def label_height = font_size + LABEL_MARGIN
 
-      def width = [(weeks.size * step) - block_margin, 0].max
+      def width = [ (weeks.size * step) - block_margin, 0 ].max
 
       def height = label_height + (step * 7) - block_margin
 

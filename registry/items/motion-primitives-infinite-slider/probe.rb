@@ -33,7 +33,7 @@ before = at.(1)
 hover viewport, nth: 1
 after = at.(1)
 step = (after[1] - before[1]).abs
-note("the second slider's travel across the hover, pixels in its milliseconds", [step.round(1), (after[0] - before[0]).round])
+note("the second slider's travel across the hover, pixels in its milliseconds", [ step.round(1), (after[0] - before[0]).round ])
 expect("the hover pace takes over where the items are, with no jump") { step <= 100 * (after[0] - before[0]) / 1000.0 + 4 }
 hover_pace = speed.(1)
 note("speed_on_hover: 20 under the pointer, pixels a second", hover_pace)

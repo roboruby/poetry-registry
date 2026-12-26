@@ -58,7 +58,7 @@ end
 [ [ play, "the clear Play button" ], [ save, "the tinted Save button" ] ].each do |id, what|
   expect("#{what} draws its glass: marked ready, its canvas first in the button and holding pixels") do
     within.call(8) { ready.call(id) } &&
-      js(%{#{host.call(id)}.firstElementChild === #{canvas.call(id)}}) && within.call(3) { shown.call(id) > 1000 }
+      js(%(#{host.call(id)}.firstElementChild === #{canvas.call(id)})) && within.call(3) { shown.call(id) > 1000 }
   end
   expect("once ready, #{what}'s CSS look gives way: its background is transparent") do
     transparent.call(style.call(id, "backgroundColor"))
@@ -102,12 +102,12 @@ js(<<~JS)
     return true;
   })()
 JS
-clicks = ->(id) { js(%{window.glassClicks[#{id.delete_prefix("#").to_json}] || 0}) }
+clicks = ->(id) { js(%(window.glassClicks[#{id.delete_prefix("#").to_json}] || 0)) }
 js(%{void #{host.call(clear)}.scrollIntoView({ block: "center" })})
 sleep 0.2
 focus play
 press "Tab"
-expect("Tab moves focus from Play to the next glass button, Clear") { js(%{document.activeElement === #{host.call(clear)}}) }
+expect("Tab moves focus from Play to the next glass button, Clear") { js(%(document.activeElement === #{host.call(clear)})) }
 expect("the focused button wears a 2 px outline in the ring colour") do
   within.call(1) { style.call(clear, "outlineStyle") == "solid" && style.call(clear, "outlineWidth") == "2px" }
 end
@@ -122,7 +122,7 @@ expect("and it fades to 0.4 and shows it will not act") do
 end
 
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
-scale = ->(id) { js(%{#{host.call(id)}.style.scale}).to_s.split.first.to_f.then { _1.zero? ? 1.0 : _1 } }
+scale = ->(id) { js(%(#{host.call(id)}.style.scale)).to_s.split.first.to_f.then { _1.zero? ? 1.0 : _1 } }
 away = -> { @page.mouse.move(x: 2, y: 2) }
 away.call
 hover clear
@@ -142,7 +142,7 @@ note("pressed scale", scale.call(play))
 away.call
 expect("let go and left, it settles back to its size") { within.call(4) { scale.call(play) == 1.0 } }
 
-moved = ->(id) { js(%{#{host.call(id)}.style.translate}).to_s }
+moved = ->(id) { js(%(#{host.call(id)}.style.translate)).to_s }
 # How far right the pull has moved it: the translate's first number (the engine may write a calc()).
 reach = ->(id) { moved.call(id)[/-?\d+(\.\d+)?/].to_f }
 # Holds the button at its centre and drags the pointer 140 px to the right, from rest: the

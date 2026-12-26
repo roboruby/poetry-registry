@@ -43,7 +43,7 @@ card = token.call("background-color", "var(--card)")
 
 expect("the band is ruled 2px top and bottom in the ink, with no side rules, on the card in the page's text") do
   now = look.call(band)
-  now["widths"] == %w[2px 2px 0px 0px] && now["colors"].uniq == [ink] && now["background"] == card && now["color"] == ink
+  now["widths"] == %w[2px 2px 0px 0px] && now["colors"].uniq == [ ink ] && now["background"] == card && now["color"] == ink
 end
 expect("the band is as wide as the demo's column") do
   js(%(document.querySelector(#{band.to_json}).getBoundingClientRect().width >= document.querySelector(".neobrutalism-marquee").getBoundingClientRect().width - 1))
@@ -57,7 +57,7 @@ expect("the track pads 48px above and below") do
 end
 expect("the first copy reads the items in order") do
   texts = js(%(Array.from(document.querySelectorAll('[data-slot="marquee-track"]:first-child [data-slot="neobrutalism-marquee-item"]')).map((item) => item.textContent)))
-  texts == ["Item 1", "Item 2", "Item 3", "Item 4", "Item 5"]
+  texts == [ "Item 1", "Item 2", "Item 3", "Item 4", "Item 5" ]
 end
 expect("the copies after the first are aria-hidden and inert") do
   js(%(Array.from(document.querySelectorAll('[data-slot="marquee-track"]')).slice(1).every((track) => track.getAttribute("aria-hidden") === "true" && track.inert)))
@@ -66,7 +66,7 @@ end
 pause = '.neobrutalism-marquee [data-slot="marquee-pause"]'
 root = '.neobrutalism-marquee [data-slot="marquee"]'
 expect("the pause control rests unpressed, ruled 2px in the ink") do
-  attr(pause, "aria-pressed") == "false" && attr(root, "data-paused").nil? && look.call(pause)["widths"].uniq == ["2px"]
+  attr(pause, "aria-pressed") == "false" && attr(root, "data-paused").nil? && look.call(pause)["widths"].uniq == [ "2px" ]
 end
 click pause
 expect("the pause control holds the loop: pressed, and data-paused set") do
@@ -86,7 +86,7 @@ expect("in dark the rules turn light and the band takes the dark card") do
     dark_ink = token.call("color", "var(--foreground)")
     dark_card = token.call("background-color", "var(--card)")
     now = look.call(band)
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["background"] == dark_card && now["color"] == dark_ink
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["background"] == dark_card && now["color"] == dark_ink
   end
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

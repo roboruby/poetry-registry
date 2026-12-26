@@ -50,7 +50,7 @@ SCHEMA = "https://ui.shadcn.com/schema/registry-item.json"
 # license is LICENSE beside item.yml; `sources:` names several (a bundle
 # with its libraries inside), each with `notice:` naming its license file.
 def origins(meta, dir)
-  sources = meta["sources"] || (meta["source"] && [meta["source"]]) or return []
+  sources = meta["sources"] || (meta["source"] && [ meta["source"] ]) or return []
   sources.map do |source|
     license = File.join(dir, source.fetch("notice", "LICENSE"))
     unless File.file?(license)
@@ -66,7 +66,7 @@ end
 # The item's meta: community, the first origin as `source` (what every
 # installer reads), and every origin as `sources` when there are several.
 def community_meta(origins)
-  meta = {"community" => true, "source" => origins.first}
+  meta = { "community" => true, "source" => origins.first }
   meta["sources"] = origins if origins.size > 1
   meta.compact
 end
@@ -80,7 +80,7 @@ end
 def version(item)
   meta = item["meta"]
   unpinned = meta.merge(
-    {"source" => meta["source"]&.except("sha256"), "sources" => meta["sources"]&.map { _1.except("sha256") }}.compact
+    { "source" => meta["source"]&.except("sha256"), "sources" => meta["sources"]&.map { _1.except("sha256") } }.compact
   )
   Digest::SHA256.hexdigest(JSON.generate(item.merge("meta" => unpinned)))[0, 12]
 end
@@ -93,7 +93,7 @@ def requirements(files, restyles, host)
   used = text.scan(/\bpoetry_[a-z0-9_]+\b/).uniq.filter_map { host["helpers"][_1] }
   used += text.scan(/Poetry::[A-Z]\w+(?:::[A-Z]\w+)+?(?=::Component)/).uniq.filter_map { host["classes"][_1] }
   components = used.select { |gem, _| gem == "poetry-ui" }.map(&:last) + Array(restyles)
-  [components.uniq.sort, used.map(&:first).uniq.sort - ["poetry-ui"]]
+  [ components.uniq.sort, used.map(&:first).uniq.sort - [ "poetry-ui" ] ]
 end
 
 # How much JavaScript of its own an item brings: an island's module, a
@@ -132,8 +132,8 @@ def webp_size(path)
   head = File.binread(path, 30)
   case head[12, 4]
   when "VP8 " then head[26, 4].unpack("vv").map { _1 & 0x3fff }
-  when "VP8L" then head[21, 4].unpack1("V").then { |bits| [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1] }
-  when "VP8X" then [head[24, 3], head[27, 3]].map { "#{_1}\0".unpack1("V") + 1 }
+  when "VP8L" then head[21, 4].unpack1("V").then { |bits| [ (bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1 ] }
+  when "VP8X" then [ head[24, 3], head[27, 3] ].map { "#{_1}\0".unpack1("V") + 1 }
   else abort "#{path} is not a WebP image"
   end
 end
@@ -145,7 +145,7 @@ def credit(origin) = origin.except("notice")
 # at twice the page's size, and says its pixels so a page can show it at
 # that size.
 def listed(item, dir, declared)
-  meta = {"community" => true, "version" => item["meta"]["version"], "javascript" => javascript(item)}
+  meta = { "community" => true, "version" => item["meta"]["version"], "javascript" => javascript(item) }
   origin = item["meta"]["source"]
   meta["source"] = origin.slice("registry", "item", "license", "repository") if origin
   meta["traits"] = Array(declared["traits"]) if Array(declared["traits"]).any?
@@ -154,7 +154,7 @@ def listed(item, dir, declared)
   screenshot = File.join(dir, "screenshot.webp")
   if File.file?(screenshot)
     width, height = webp_size(screenshot)
-    meta["screenshot"] = {"path" => "screenshots/#{item["name"]}.webp", "width" => width, "height" => height}
+    meta["screenshot"] = { "path" => "screenshots/#{item["name"]}.webp", "width" => width, "height" => height }
   end
   item.slice("name", "type", "title", "description", "registryDependencies", "dependencies").merge("meta" => meta)
 end
@@ -170,8 +170,8 @@ def page(item, dir, facts)
   meta["demo"] = File.read(demo).strip if File.file?(demo)
   path = item["files"].filter_map { |file| file["target"][%r{\Aapp/components/(.+)/component\.rb\z}, 1] }.first
   meta["component"] = facts.fetch(path) { abort "#{item["name"]}: the pilot host registers no component at #{path}" } if path && facts
-  {"name" => item["name"], "files" => item["files"].map { |file| file.slice("path", "target") }, "docs" => item["docs"],
-   "meta" => meta}.compact
+  { "name" => item["name"], "files" => item["files"].map { |file| file.slice("path", "target") }, "docs" => item["docs"],
+   "meta" => meta }.compact
 end
 
 asked = ARGV.dup
@@ -191,20 +191,20 @@ items = paths.map do |path|
   meta = YAML.safe_load_file(path)
   files = Dir.glob("files/**/*", base: dir).sort.select { |file| File.file?(File.join(dir, file)) }.map do |file|
     target = file.delete_prefix("files/")
-    {"path" => target, "target" => target, "content" => File.read(File.join(dir, file))}
+    { "path" => target, "target" => target, "content" => File.read(File.join(dir, file)) }
   end
   components, gems = requirements(files, meta["restyles"], host)
-  item = {"$schema" => SCHEMA, "name" => meta.fetch("name"), "type" => meta.fetch("type", "registry:component"),
+  item = { "$schema" => SCHEMA, "name" => meta.fetch("name"), "type" => meta.fetch("type", "registry:component"),
           "title" => meta["title"], "description" => meta["description"],
           "registryDependencies" => (Array(meta["registryDependencies"]) + components).uniq,
           "dependencies" => (Array(meta["dependencies"]) + gems).uniq,
           "files" => files, "docs" => meta["docs"], "css" => meta["css"],
-          "meta" => community_meta(origins(meta, dir))}.compact
+          "meta" => community_meta(origins(meta, dir)) }.compact
   item["meta"]["version"] = version(item)
   File.write(File.join(OUT, "#{item["name"]}.json"), JSON.pretty_generate(item) + "\n")
   screenshot = File.join(dir, "screenshot.webp")
   FileUtils.cp(screenshot, File.join(OUT, "screenshots", "#{item["name"]}.webp")) if File.file?(screenshot)
-  [item, dir, meta]
+  [ item, dir, meta ]
 end
 items.each do |item, dir, declared|
   piloted = piloted?(item)

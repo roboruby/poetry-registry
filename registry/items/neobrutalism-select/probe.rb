@@ -80,18 +80,18 @@ main = token.call("background-color", "hsl(217 100% 66%)")
 black = token.call("color", "oklch(0% 0 0)")
 clear = "rgba(0, 0, 0, 0)"
 face = lambda do |now|
-  now["background"] == main && now["color"] == black && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["5px"] && now["shadow"] == "none"
+  now["background"] == main && now["color"] == black && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "5px" ] && now["shadow"] == "none"
 end
 frame = lambda do |now|
-  now["background"] == tint && now["color"] == ink && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["5px"] && now["shadow"] == "none"
+  now["background"] == tint && now["color"] == ink && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "5px" ] && now["shadow"] == "none"
 end
 lit = lambda do |now|
-  now["background"] == main && now["color"] == black && now["colors"].uniq == [ink] && now["widths"].uniq == ["2px"]
+  now["background"] == main && now["color"] == black && now["colors"].uniq == [ ink ] && now["widths"].uniq == [ "2px" ]
 end
 at_rest = lambda do |now|
-  now["background"] == clear && now["colors"].uniq == [clear] && now["widths"].uniq == ["2px"] && now["corners"].uniq == ["5px"]
+  now["background"] == clear && now["colors"].uniq == [ clear ] && now["widths"].uniq == [ "2px" ] && now["corners"].uniq == [ "5px" ]
 end
 
 # At rest.
@@ -99,7 +99,7 @@ expect("every select starts closed") { %w[default large-list disabled with-icon]
 expect("the trigger is the main fill with black words, a 2px ink border, 5px corners and no shadow, 180 by 40") do
   now = look.call(trigger_js.call("default"))
   face.call(now) && now["width"] == 180 && now["height"] == 40 && now["padding"] == "8px 12px" &&
-    now["font"] == ["14px", "20px", "500"]
+    now["font"] == [ "14px", "20px", "500" ]
 end
 expect("its placeholder is in the same black, and its chevron 16px in black at full strength") do
   value = look.call(part.call(trigger_js.call("default"), "select-value"))
@@ -134,13 +134,13 @@ expect("the theme's frosted layer under the panel is gone, and the list holds 4p
 end
 expect("the label is 14px on 20px at weight 500 with no fill, 6px 32px 6px 8px inside a transparent 2px border") do
   now = look.call(part.call(panel.call("default"), "select-label"))
-  now["font"] == ["14px", "20px", "500"] && now["background"] == clear && now["color"] == ink &&
-    now["padding"] == "6px 32px 6px 8px" && now["colors"].uniq == [clear] && now["widths"].uniq == ["2px"] &&
+  now["font"] == [ "14px", "20px", "500" ] && now["background"] == clear && now["color"] == ink &&
+    now["padding"] == "6px 32px 6px 8px" && now["colors"].uniq == [ clear ] && now["widths"].uniq == [ "2px" ] &&
     now["height"] == 36 && now["transform"] == "none"
 end
 expect("an option at rest is 36px high and 168px wide, 14px on 20px at weight 500, inside a transparent 2px border with 5px corners") do
   now = look.call(option.call("default", "Blueberry"))
-  at_rest.call(now) && now["height"] == 36 && now["width"] == 168 && now["font"] == ["14px", "20px", "500"] &&
+  at_rest.call(now) && now["height"] == 36 && now["width"] == 168 && now["font"] == [ "14px", "20px", "500" ] &&
     now["padding"] == "6px 32px 6px 8px" && now["tracking"] == "normal" && now["transform"] == "none"
 end
 expect("opened by a click with nothing chosen, no option is lit, though Poetry's focus sits on Apple") do
@@ -173,7 +173,7 @@ end
 expect("keyboard focus on the trigger draws a 2px ink outline 2px off it, with no ring") do
   poll.call do
     now = look.call(trigger_js.call("default"))
-    now["outline"] == ["solid", "2px", ink, "2px"] && now["shadow"] == "none" && now["colors"].uniq == [ink]
+    now["outline"] == [ "solid", "2px", ink, "2px" ] && now["shadow"] == "none" && now["colors"].uniq == [ ink ]
   end
 end
 
@@ -254,7 +254,7 @@ expect("in dark the trigger keeps the main fill and black words inside a light b
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
     now = look.call(trigger_js.call("default"))
-    dark_ink != ink && now["background"] == main && now["color"] == black && now["colors"].uniq == [dark_ink]
+    dark_ink != ink && now["background"] == main && now["color"] == black && now["colors"].uniq == [ dark_ink ]
   end
 end
 expect("and the panel is the navy tint in the light text with a light frame") do
@@ -263,14 +263,14 @@ expect("and the panel is the navy tint in the light text with a light frame") do
     navy = token.call("background-color", "light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86))")
     now = look.call(panel.call("default"))
     open.call("default") && navy != tint && now["background"] == navy && now["color"] == dark_ink &&
-      now["colors"].uniq == [dark_ink]
+      now["colors"].uniq == [ dark_ink ]
   end
 end
 hover text: "Grapes"
 expect("a lit option keeps the main fill and black words inside a light border") do
   poll.call do
     now = look.call(option.call("default", "Grapes"))
-    now["background"] == main && now["color"] == black && now["colors"].uniq == [token.call("color", "var(--foreground)")]
+    now["background"] == main && now["color"] == black && now["colors"].uniq == [ token.call("color", "var(--foreground)") ]
   end
 end
 press "Escape"

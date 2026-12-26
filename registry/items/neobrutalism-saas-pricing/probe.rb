@@ -81,10 +81,10 @@ plans = lambda do
      "Array.from(card.querySelectorAll('[data-community--neobrutalism-saas-pricing-target=\"text\"]')).map((element) => element.textContent.trim()))")
 end
 weights = lambda do
-  [look.call(monthly)["font"][2], look.call(yearly)["font"][2]]
+  [ look.call(monthly)["font"][2], look.call(yearly)["font"][2] ]
 end
-at_rest = [["$0", "Free forever"], ["$10", "$120 billed yearly"], ["$19", "$228 billed yearly"]]
-by_month = [["$0", "Free forever"], ["$12", "Billed monthly"], ["$24", "Billed monthly"]]
+at_rest = [ [ "$0", "Free forever" ], [ "$10", "$120 billed yearly" ], [ "$19", "$228 billed yearly" ] ]
+by_month = [ [ "$0", "Free forever" ], [ "$12", "Billed monthly" ], [ "$24", "Billed monthly" ] ]
 showing_yearly = lambda do
   attr(toggle, "aria-checked") == "true" && plans.call == at_rest && weights.call == %w[500 700]
 end
@@ -96,18 +96,18 @@ expect("the section is the card's surface with the page's text on it, over a 4px
   now = look.call(section)
   # One size for both layers: Chrome 159 gives it once, Chrome 158 once per layer.
   grid = js("getComputedStyle(document.querySelector(#{section.to_json})).backgroundSize")
-  now["background"] == card && now["color"] == ink && now["widths"] == ["0px", "0px", "4px", "0px"] && now["colors"][2] == ink &&
-    grid.split(", ").uniq == ["56px 56px"]
+  now["background"] == card && now["color"] == ink && now["widths"] == [ "0px", "0px", "4px", "0px" ] && now["colors"][2] == ink &&
+    grid.split(", ").uniq == [ "56px 56px" ]
 end
 expect("the eyebrow reads PRICING in yellow, outlined in the ink") do
   eyebrow = js("(() => { const element = document.querySelector('.neobrutalism-saas-pricing-eyebrow'); const style = getComputedStyle(element); " \
                "return [element.innerText.trim(), style.color, style.webkitTextStrokeWidth, style.webkitTextStrokeColor, style.paintOrder]; })()")
   # The browser writes "stroke fill" as "stroke": the stroke first, the rest after.
-  eyebrow == ["PRICING", token.call("color", "#facc00"), "2.5px", ink, "stroke"]
+  eyebrow == [ "PRICING", token.call("color", "#facc00"), "2.5px", ink, "stroke" ]
 end
 expect("the switch's frame is the page tint with a 2px ink border, a 5px corner and a hard 4px shadow, 44px high") do
   now = look.call(frame)
-  now["background"] == tint && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] &&
+  now["background"] == tint && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] &&
     now["shadow"].include?("4px 4px 0px 0px") && now["height"].round == 44
 end
 expect("the switch is named Bill yearly and on at rest, in the main blue") do
@@ -117,16 +117,16 @@ end
 expect("the badge reads Save 20% in bold black on the green, 24px high with a 2px ink border") do
   now = look.call(badge)
   text(badge) == "Save 20%" && now["background"] == green && now["color"] == black && now["font"][2] == "700" &&
-    now["height"].round == 24 && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink]
+    now["height"].round == 24 && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ]
 end
 expect("at rest the plans read their yearly prices, and Yearly is bold beside Monthly") { showing_yearly.call }
 expect("a plan's name is 24px on a 32px line at weight 700, its price 48px bold") do
-  look.call("#{pro} [data-slot=\"card-title\"]")["font"] == ["24px", "32px", "700"] &&
-    look.call("#{pro} [data-community--neobrutalism-saas-pricing-target=\"text\"]")["font"] == ["48px", "48px", "700"]
+  look.call("#{pro} [data-slot=\"card-title\"]")["font"] == [ "24px", "32px", "700" ] &&
+    look.call("#{pro} [data-community--neobrutalism-saas-pricing-target=\"text\"]")["font"] == [ "48px", "48px", "700" ]
 end
 expect("each card is the page tint with a 2px ink border, a 5px corner and a hard 4px shadow") do
   now = look.call(pro)
-  now["background"] == tint && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] &&
+  now["background"] == tint && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] &&
     now["shadow"].include?("4px 4px 0px 0px")
 end
 expect("each feature list sits under a 2px ink rule across the card, 24px above the list") do
@@ -139,19 +139,19 @@ expect("the popular plan's button is the default in the main blue, the others th
   fills = js("Array.from(document.querySelectorAll(#{"#{cards} [data-slot=\"button\"]".to_json})).map((button) => " \
              "[button.innerText.trim(), getComputedStyle(button).backgroundColor, Math.round(button.getBoundingClientRect().width)])")
   inner = (look.call(pro)["width"] - 4 - 48).round
-  fills.map(&:first) == ["Start for free", "Start 14-day trial", "Contact sales"] &&
-    fills.map { _1[1] } == [card, token.call("background-color", "hsl(217 100% 66%)"), card] && fills.all? { (_1[2] - inner).abs <= 1 }
+  fills.map(&:first) == [ "Start for free", "Start 14-day trial", "Contact sales" ] &&
+    fills.map { _1[1] } == [ card, token.call("background-color", "hsl(217 100% 66%)"), card ] && fills.all? { (_1[2] - inner).abs <= 1 }
 end
 expect("the popular plan's ticks are yellow boxes, the others' white, each 20px with a 2px ink border and a 5px corner") do
   ticks = js("Array.from(document.querySelectorAll(#{cards.to_json})).map((card) => { const box = card.querySelector('li > span'); " \
              "const style = getComputedStyle(box); return [style.backgroundColor, style.borderTopWidth, style.borderTopColor, style.borderTopLeftRadius, " \
              "Math.round(box.getBoundingClientRect().width)]; })")
-  ticks.map(&:first) == [card, yellow, card] && ticks.all? { _1[1..] == ["2px", ink, "5px", 20] }
+  ticks.map(&:first) == [ card, yellow, card ] && ticks.all? { _1[1..] == [ "2px", ink, "5px", 20 ] }
 end
 expect("the section's stars are violet and green with a 2px ink outline that does not scale") do
   stars = js("Array.from(document.querySelectorAll(#{"#{section} > svg".to_json})).map((svg) => { const path = svg.querySelector('path'); " \
              "const style = getComputedStyle(path); return [getComputedStyle(svg).color, style.stroke, style.strokeWidth, style.vectorEffect]; })")
-  stars == [[violet, ink, "2px", "non-scaling-stroke"], [green_text, ink, "2px", "non-scaling-stroke"]]
+  stars == [ [ violet, ink, "2px", "non-scaling-stroke" ], [ green_text, ink, "2px", "non-scaling-stroke" ] ]
 end
 expect("the sticker reads Most popular in bold black on a green star, 96px over the popular card's corner") do
   now = look.call(sticker)
@@ -213,7 +213,7 @@ reduced = js("matchMedia('(prefers-reduced-motion: reduce)').matches")
 expect("at rest the sticker's star is not turned") { look.call(sticker_star)["rotate"] == "none" }
 expect(reduced ? "with motion reduced the star has no transition" : "the star's turn runs 700ms, easing out") do
   transition = look.call(sticker_star)["transition"]
-  reduced ? transition[0] == "none" : transition == ["rotate", "0.7s", "cubic-bezier(0, 0, 0.2, 1)"]
+  reduced ? transition[0] == "none" : transition == [ "rotate", "0.7s", "cubic-bezier(0, 0, 0.2, 1)" ]
 end
 js(%(void document.querySelector(#{sticker.to_json}).scrollIntoView({block: "center"})))
 wait(0.2)

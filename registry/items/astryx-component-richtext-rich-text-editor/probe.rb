@@ -94,7 +94,7 @@ press "Tab"
 expect("Tab at the start of a line indents and keeps focus in the editor") { soon.call { focused.call == "astryx-rte-release-notes" && count("#{notes} ul ul").positive? } }
 press "Escape"
 press "Tab"
-expect("Escape then Tab moves focus out of the editor") { soon.call { !["astryx-rte-release-notes", nil, ""].include?(focused.call) && active != "body" } }
+expect("Escape then Tab moves focus out of the editor") { soon.call { ![ "astryx-rte-release-notes", nil, "" ].include?(focused.call) && active != "body" } }
 
 plan = "#astryx-rte-plan"
 click "#{plan} p"

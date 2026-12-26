@@ -35,7 +35,7 @@ expect("a span with role img, named by its label, not a tab stop") do
   geometry["tag"] == "SPAN" && geometry["role"] == "img" && geometry["tab"].nil?
 end
 expect("the dots sit 8px apart in the first row") do
-  js(%(((a, b) => b.getBoundingClientRect().left - a.getBoundingClientRect().right)(...document.querySelectorAll("#astryx-component-status-dot-variants .astryx-component-status-dot"))) ) == 8
+  js(%(((a, b) => b.getBoundingClientRect().left - a.getBoundingClientRect().right)(...document.querySelectorAll("#astryx-component-status-dot-variants .astryx-component-status-dot")))) == 8
 end
 
 animation = ->(name) { js(%(getComputedStyle(document.querySelector(#{dot.call(name).to_json})).animationName)) }

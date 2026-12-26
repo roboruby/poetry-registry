@@ -35,7 +35,7 @@ expanded = ->(item) { attr(trigger.call(item), "aria-expanded") == "true" }
 open_values = lambda do |root|
   js(%{Array.from(document.querySelectorAll(#{"#{root} [data-liquid-glass-accordion-item][data-open]".to_json})).map((el) => el.dataset.liquidGlassAccordionItem)})
 end
-focused = ->(selector) { js(%{document.activeElement === #{find.call(selector)}}) }
+focused = ->(selector) { js(%(document.activeElement === #{find.call(selector)})) }
 # How many of a host's canvas pixels are not transparent.
 drawn = lambda do |item|
   js(<<~JS)
@@ -137,7 +137,7 @@ expect("pressed again, the tile closes") { within.call(2) { open_values.call(til
 # the motion takes seconds: the deadlines are long.)
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
 hajj = pill.call("hajj")
-label = js(%{#{find.call(hajj)}.offsetWidth})
+label = js(%(#{find.call(hajj)}.offsetWidth))
 js(<<~JS)
   (() => {
     const host = #{find.call(hajj)};
@@ -148,23 +148,23 @@ js(<<~JS)
     return true;
   })()
 JS
-rest = -> { js(%{#{find.call(hajj)}.style.width}) == "" && js("window.pillWrites.length") > 2 }
+rest = -> { js(%(#{find.call(hajj)}.style.width)) == "" && js("window.pillWrites.length") > 2 }
 settled = within.call(20) { rest.call }
 writes = js("window.pillWrites")
 grown = writes.map { _1.first.to_f }.reject(&:zero?)
-card = js(%{#{find.call(panel.call(hajj))}.offsetWidth})
+card = js(%(#{find.call(panel.call(hajj))}.offsetWidth))
 note("a pill's width as it grows, every write (px)", grown.each_slice([ grown.size / 8, 1 ].max).map { _1.first.round })
 expect("with motion on, a pill grows frame by frame from its label to its card, cut to its size") do
   settled && grown.size >= 3 && grown.first < grown.last && grown.first >= label - 1 && (grown.last - card).abs < 8 &&
     grown.each_cons(2).all? { |a, b| b >= a - 0.01 } && writes.any? { _1.last.to_s.start_with?("inset(") }
 end
 expect("at rest it gives its size back to CSS and is as wide as its card") do
-  js(%{#{find.call(hajj)}.offsetWidth}) == card && js(%{#{find.call(hajj)}.style.getPropertyValue("--liquid-glass-accordion-clip")}) == ""
+  js(%(#{find.call(hajj)}.offsetWidth)) == card && js(%{#{find.call(hajj)}.style.getPropertyValue("--liquid-glass-accordion-clip")}) == ""
 end
 js(%{void #{find.call(trigger.call(pill.call("shahada")))}.click()})
 expect("pressing another pill closes the open one as it opens") { within.call(2) { open_values.call(pills) == %w[shahada] } }
 expect("and both reach their size") do
-  within.call(20) { js(%{#{find.call(hajj)}.style.width}) == "" && js(%{#{find.call(pill.call("shahada"))}.style.width}) == "" }
+  within.call(20) { js(%(#{find.call(hajj)}.style.width)) == "" && js(%(#{find.call(pill.call("shahada"))}.style.width)) == "" }
 end
 
 fitr = tile.call("fitr")
@@ -178,9 +178,9 @@ js(<<~JS)
     return true;
   })()
 JS
-sprung = within.call(20) { js("window.tileHeights.length") > 2 && js(%{#{find.call(panel.call(fitr))}.style.height}) == "" }
+sprung = within.call(20) { js("window.tileHeights.length") > 2 && js(%(#{find.call(panel.call(fitr))}.style.height)) == "" }
 heights = js("window.tileHeights")
-content = js(%{#{find.call(panel.call(fitr))}.firstElementChild.offsetHeight})
+content = js(%(#{find.call(panel.call(fitr))}.firstElementChild.offsetHeight))
 note("a tile's height peak and its content's height (px)", [ heights.max.to_f.round(1), content ])
 expect("with motion on, a tile's height springs a little past its content's, and settles") do
   sprung && heights.max.to_f > content + 2
@@ -190,6 +190,6 @@ expect("settled, it stands 10 px apart") { js(%{getComputedStyle(#{find.call(fit
 
 js(%{void #{find.call(trigger.call(pill.call("zakat")))}.click()})
 expect("with motion reduced, a pill takes its card's size at once") do
-  within.call(1) { open_values.call(pills) == %w[zakat] } && js(%{#{find.call(pill.call("zakat"))}.style.width}) == "" &&
-    js(%{#{find.call(pill.call("zakat"))}.offsetWidth}) == js(%{#{find.call(panel.call(pill.call("zakat")))}.offsetWidth})
+  within.call(1) { open_values.call(pills) == %w[zakat] } && js(%(#{find.call(pill.call("zakat"))}.style.width)) == "" &&
+    js(%(#{find.call(pill.call("zakat"))}.offsetWidth)) == js(%(#{find.call(panel.call(pill.call("zakat")))}.offsetWidth))
 end

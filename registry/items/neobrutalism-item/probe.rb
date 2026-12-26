@@ -54,10 +54,10 @@ main = token.call("background-color", "hsl(217 100% 66%)")
 black = token.call("color", "oklch(0% 0 0)")
 
 expect("a row is the page tint with a 2px ink border, a 5px corner, no shadow, 14px/20px at weight 500") do
-  [basic, image, link].all? do |row|
+  [ basic, image, link ].all? do |row|
     now = look.call(row)
     now["background"] == tint && now["color"] == ink && now["widths"] == %w[2px 2px 2px 2px] &&
-      now["colors"].uniq == [ink] && now["corner"] == "5px" && now["shadow"] == "none" &&
+      now["colors"].uniq == [ ink ] && now["corner"] == "5px" && now["shadow"] == "none" &&
       now["padding"] == "14px 16px" && now["gap"] == "14px" && now["font"] == %w[14px 20px 500]
   end
 end
@@ -113,7 +113,7 @@ hover link
 expect("a link row fills with the main colour and takes the black text under the pointer") do
   poll.call do
     now = look.call(link)
-    now["background"] == main && now["color"] == black && now["colors"].uniq == [ink]
+    now["background"] == main && now["color"] == black && now["colors"].uniq == [ ink ]
   end
 end
 js(%((document.querySelector(#{image.to_json}).scrollIntoView({ block: "center" }), true)))
@@ -133,7 +133,7 @@ expect("Tab reaches the link row and draws a 2px ink outline 2px off it") do
   poll.call do
     now = look.call(link)
     js(%(document.activeElement === document.querySelector(#{link.to_json}))) &&
-      now["outline"] == ["solid", "2px", ink, "2px"]
+      now["outline"] == [ "solid", "2px", ink, "2px" ]
   end
 end
 js(%((document.activeElement.blur(), true)))
@@ -146,7 +146,7 @@ expect("in dark the row is the navy tint with the light ink border and text") do
     dark_tint = token.call("background-color", "light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86))")
     now = look.call(basic)
     dark_ink != ink && dark_tint != tint && now["background"] == dark_tint && now["color"] == dark_ink &&
-      now["colors"].uniq == [dark_ink]
+      now["colors"].uniq == [ dark_ink ]
   end
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

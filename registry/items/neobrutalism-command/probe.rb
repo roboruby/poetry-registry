@@ -87,19 +87,19 @@ main = token.call("background-color", "hsl(217 100% 66%)")
 black = token.call("color", "oklch(0% 0 0)")
 clear = "rgba(0, 0, 0, 0)"
 lit = lambda do |now|
-  now["background"] == main && now["color"] == black && now["colors"].uniq == [ink] && now["widths"].uniq == ["2px"]
+  now["background"] == main && now["color"] == black && now["colors"].uniq == [ ink ] && now["widths"].uniq == [ "2px" ]
 end
 at_rest = lambda do |now|
-  now["background"] == clear && now["color"] == ink && now["colors"].uniq == [clear] && now["widths"].uniq == ["2px"] &&
-    now["corners"].uniq == ["5px"]
+  now["background"] == clear && now["color"] == ink && now["colors"].uniq == [ clear ] && now["widths"].uniq == [ "2px" ] &&
+    now["corners"].uniq == [ "5px" ]
 end
 
 # The inline palette at rest.
 scroll_to.call(inline)
 expect("the inline palette is the page tint in the page's text, a 2px ink frame with square corners") do
   now = look.call(inline)
-  now["background"] == tint && now["color"] == ink && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["0px"] && now["shadow"] == "none" && now["padding"] == "0px" && now["font"][2] == "500"
+  now["background"] == tint && now["color"] == ink && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "0px" ] && now["shadow"] == "none" && now["padding"] == "0px" && now["font"][2] == "500"
 end
 expect("its input row is 36px over a 2px ink rule, 12px in from the frame") do
   now = look.call(%(#{inline} [data-slot="command-input-wrapper"]))
@@ -113,7 +113,7 @@ end
 expect("the input is 14px on 20px at weight 500, its placeholder the text colour at half") do
   now = look.call(%(#{inline} [data-slot="command-input"]))
   placeholder = js(%((() => { const style = getComputedStyle(document.querySelector(#{"#{inline} [data-slot=\"command-input\"]".to_json}), "::placeholder"); return [style.color, style.opacity]; })()))
-  now["font"] == %w[14px 20px 500] && now["background"] == clear && placeholder == [ink, "0.5"]
+  now["font"] == %w[14px 20px 500] && now["background"] == clear && placeholder == [ ink, "0.5" ]
 end
 expect("a heading is bold 16px on 24px, 6px by 8px, in the text colour") do
   now = look.call(%(#{inline} [data-slot="command-group-heading"]))
@@ -182,12 +182,12 @@ wait 0.4
 panel = %(dialog:has(#{default_palette}))
 expect("the panel is 512px wide, square, the page tint, with no border of its own and a 4px ink shadow") do
   now = look.call(panel)
-  now["width"] == 512 && now["corners"].uniq == ["0px"] && now["widths"].uniq == ["0px"] && now["padding"] == "0px" &&
+  now["width"] == 512 && now["corners"].uniq == [ "0px" ] && now["widths"].uniq == [ "0px" ] && now["padding"] == "0px" &&
     now["background"] == tint && now["shadow"].include?("4px 4px 0px 0px") && now["shadow"].include?(ink)
 end
 expect("the palette inside it draws the 2px ink frame, square") do
   now = look.call(default_palette)
-  now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["0px"] && now["width"] == 512
+  now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "0px" ] && now["width"] == 512
 end
 expect("the input row is 48px over a 2px ink rule, and the input 48px") do
   now = look.call(%(#{default_palette} [data-slot="command-input-wrapper"]))
@@ -217,7 +217,7 @@ x_button = %(#{default_palette} [data-slot="command-input-wrapper"] > [data-slot
 expect("the close X is a bare 16px X at the end of the input row, no fill, no border, full opacity") do
   now = look.call(x_button)
   wrapper = look.call(%(#{default_palette} [data-slot="command-input-wrapper"]))
-  now["width"] == 16 && now["height"] == 16 && now["background"] == clear && now["widths"].uniq == ["0px"] &&
+  now["width"] == 16 && now["height"] == 16 && now["background"] == clear && now["widths"].uniq == [ "0px" ] &&
     now["opacity"] == "1" && now["color"] == ink && (now["x"] + 16 - (wrapper["x"] + wrapper["width"] - 12)).abs < 1
 end
 hover x_button
@@ -228,9 +228,9 @@ expect("Escape closes it and gives focus back to Open Menu") do
 end
 
 # The hotkey toggles it.
-@page.keyboard.type([:meta, "j"])
+@page.keyboard.type([ :meta, "j" ])
 expect("⌘J opens it") { poll.call { open_state.call(default_palette) } }
-@page.keyboard.type([:meta, "j"])
+@page.keyboard.type([ :meta, "j" ])
 expect("⌘J again closes it") { poll.call { !open_state.call(default_palette) } }
 
 # The X closes it.
@@ -270,13 +270,13 @@ expect("in dark the panel is the navy tint with a light frame and a light shadow
     navy = token.call("background-color", "light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86))")
     now = look.call(default_palette)
     open_state.call(default_palette) && dark_ink != ink && navy != tint && now["background"] == navy &&
-      now["color"] == dark_ink && now["colors"].uniq == [dark_ink] && look.call(panel)["shadow"].include?(dark_ink)
+      now["color"] == dark_ink && now["colors"].uniq == [ dark_ink ] && look.call(panel)["shadow"].include?(dark_ink)
   end
 end
 expect("and the lit row keeps the main fill and black words inside a light border") do
   poll.call do
     now = look.call(row.call(default_palette, "Calendar"))
-    now["background"] == main && now["color"] == black && now["colors"].uniq == [token.call("color", "var(--foreground)")]
+    now["background"] == main && now["color"] == black && now["colors"].uniq == [ token.call("color", "var(--foreground)") ]
   end
 end
 press "Escape"

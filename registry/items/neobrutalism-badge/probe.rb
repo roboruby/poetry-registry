@@ -54,10 +54,10 @@ expect("the neutral's fill is the card with the page's text") do
   neutral["background"] == token.call("background-color", "var(--card)") && neutral["color"] == ink
 end
 expect("both have a 2px solid ink border, a 5px corner and are 24px high") do
-  [main, neutral].all? { _1["border"] == ["solid", "2px", ink] && _1["radius"] == "5px" && _1["height"] == 24 }
+  [ main, neutral ].all? { _1["border"] == [ "solid", "2px", ink ] && _1["radius"] == "5px" && _1["height"] == 24 }
 end
 expect("the words are 12px on 16px at weight 500, padded 2px by 10px, with no shadow") do
-  [main, neutral].all? { _1["font"] == ["12px", "16px", "500"] && _1["padding"] == "2px 10px" && _1["shadow"] == "none" }
+  [ main, neutral ].all? { _1["font"] == [ "12px", "16px", "500" ] && _1["padding"] == "2px 10px" && _1["shadow"] == "none" }
 end
 expect("an icon beside the words is 12px with a 4px gap") do
   with_icon = look.call("neobrutalism-badge-icon")
@@ -85,7 +85,7 @@ expect("in dark the border follows the page's light text colour") do
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
     dark = look.call("neobrutalism-badge-default")
-    dark_ink != ink && dark["border"] == ["solid", "2px", dark_ink] && dark["color"] == dark_ink
+    dark_ink != ink && dark["border"] == [ "solid", "2px", dark_ink ] && dark["color"] == dark_ink
   end
 end
 expect("the tint turns navy and the neutral the dark card") do

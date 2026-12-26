@@ -61,10 +61,10 @@ main = token.call("background-color", "hsl(217 100% 66%)")
 black = token.call("color", "oklch(0% 0 0)")
 
 expect("each control is a 32px square in the main fill with black on it, a 2px ink border, a 5px corner and no shadow") do
-  [previous, following].all? do |selector|
+  [ previous, following ].all? do |selector|
     now = look.call(selector)
     now["width"] == 32 && now["height"] == 32 && now["background"] == main && now["color"] == black &&
-      now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] && now["shadow"] == "none"
+      now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] && now["shadow"] == "none"
   end
 end
 expect("the controls sit 48px outside the strip, centred on its height") do
@@ -142,7 +142,7 @@ expect("in dark the border is the page's light text colour and the fill and arro
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
     now = look.call(following)
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["background"] == main && now["color"] == black
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["background"] == main && now["color"] == black
   end
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

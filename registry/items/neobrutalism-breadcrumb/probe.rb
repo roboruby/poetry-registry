@@ -64,12 +64,12 @@ end
 expect("an item keeps its own 6px gap") { look.call('[data-slot="breadcrumb-item"]')["gap"] == "6px" }
 separator = look.call('[data-slot="breadcrumb-separator"] > svg')
 expect("the separator is a 14px glyph in the text colour, the custom one too") do
-  separator.values_at("width", "height") == [14, 14] && separator["color"] == foreground &&
-    look.call('[data-slot="breadcrumb-separator"] > svg', 4).values_at("width", "height") == [14, 14]
+  separator.values_at("width", "height") == [ 14, 14 ] && separator["color"] == foreground &&
+    look.call('[data-slot="breadcrumb-separator"] > svg', 4).values_at("width", "height") == [ 14, 14 ]
 end
 ellipsis = look.call('[data-slot="breadcrumb-ellipsis"]')
 expect("the ellipsis is a 36px square holding a 16px icon") do
-  ellipsis.values_at("width", "height") == [36, 36] &&
+  ellipsis.values_at("width", "height") == [ 36, 36 ] &&
     js(%(document.querySelector('[data-slot="breadcrumb-ellipsis"] > svg').getBoundingClientRect().width)) == 16
 end
 

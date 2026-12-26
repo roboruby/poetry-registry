@@ -115,18 +115,18 @@ end
 
 click airplane
 expect("a click on Airplane mode turns it on: aria-checked, the hidden checkbox and the drawing") do
-  within.call(2) { checked.call(airplane) && js(%{#{input_of.call("airplane")}.checked}) && shows_on.call(airplane) }
+  within.call(2) { checked.call(airplane) && js(%(#{input_of.call("airplane")}.checked)) && shows_on.call(airplane) }
 end
 click airplane
 expect("a second click turns it off, drawing included") do
-  within.call(2) { !checked.call(airplane) && !js(%{#{input_of.call("airplane")}.checked}) && shows_off.call(airplane) }
+  within.call(2) { !checked.call(airplane) && !js(%(#{input_of.call("airplane")}.checked)) && shows_off.call(airplane) }
 end
 
 js(%{void document.getElementById("notifications").scrollIntoView({ block: "center" })})
 focus notifications
 press " "
 expect("Space on the focused control turns Notifications off") do
-  within.call(2) { !checked.call(notifications) && !js(%{#{input_of.call("notifications")}.checked}) && shows_off.call(notifications) }
+  within.call(2) { !checked.call(notifications) && !js(%(#{input_of.call("notifications")}.checked)) && shows_off.call(notifications) }
 end
 expect("focus stays on the control, and its outline is drawn in the ring colour") do
   look = js(<<~JS)
@@ -147,7 +147,7 @@ end
 
 click text: "Notifications"
 expect("a click on the label turns it on again") do
-  within.call(2) { checked.call(notifications) && js(%{#{input_of.call("notifications")}.checked}) && shows_on.call(notifications) }
+  within.call(2) { checked.call(notifications) && js(%(#{input_of.call("notifications")}.checked)) && shows_on.call(notifications) }
 end
 
 js(%{void document.getElementById("locked").scrollIntoView({ block: "center" })})
@@ -209,7 +209,7 @@ sleep 0.2
 expect("dragged across, the knob is not yet toggled until it is let go") { !checked.call(airplane) }
 @page.mouse.up
 expect("let go past the middle, it is on: aria-checked, the hidden checkbox and the drawing") do
-  within.call(3) { checked.call(airplane) && js(%{#{input_of.call("airplane")}.checked}) && shows_on.call(airplane) }
+  within.call(3) { checked.call(airplane) && js(%(#{input_of.call("airplane")}.checked)) && shows_on.call(airplane) }
 end
 
 # Drag it back a little (the knob is nearer its end than the middle) and let go: it stays on.
@@ -239,7 +239,7 @@ end
 sleep 0.3
 @page.mouse.up
 expect("dragged back to the start and let go, it is off") do
-  within.call(3) { !checked.call(airplane) && !js(%{#{input_of.call("airplane")}.checked}) && shows_off.call(airplane) }
+  within.call(3) { !checked.call(airplane) && !js(%(#{input_of.call("airplane")}.checked)) && shows_off.call(airplane) }
 end
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
 
@@ -247,7 +247,7 @@ click airplane
 expect("Airplane mode is on before the reset") { within.call(2) { checked.call(airplane) && shows_on.call(airplane) } }
 js(%{void document.getElementById("liquid-glass-switch-form").reset()})
 expect("form.reset() brings back the rendered state: Airplane mode off, drawing included") do
-  within.call(3) { !checked.call(airplane) && !js(%{#{input_of.call("airplane")}.checked}) && shows_off.call(airplane) }
+  within.call(3) { !checked.call(airplane) && !js(%(#{input_of.call("airplane")}.checked)) && shows_off.call(airplane) }
 end
 expect("and Notifications on") { within.call(2) { checked.call(notifications) && shows_on.call(notifications) } }
 

@@ -79,14 +79,14 @@ main = token.call("background-color", "hsl(217 100% 66%)")
 black = token.call("color", "oklch(0% 0 0)")
 clear = "rgba(0, 0, 0, 0)"
 frame = lambda do |now|
-  now["background"] == tint && now["color"] == ink && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["5px"] && now["shadow"] == "none" && now["padding"] == "4px"
+  now["background"] == tint && now["color"] == ink && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "5px" ] && now["shadow"] == "none" && now["padding"] == "4px"
 end
 lit = lambda do |now|
-  now["background"] == main && now["color"] == black && now["colors"].uniq == [ink] && now["widths"].uniq == ["2px"]
+  now["background"] == main && now["color"] == black && now["colors"].uniq == [ ink ] && now["widths"].uniq == [ "2px" ]
 end
 at_rest = lambda do |now|
-  now["background"] == clear && now["colors"].uniq == [clear] && now["widths"].uniq == ["2px"] && now["corners"].uniq == ["5px"]
+  now["background"] == clear && now["colors"].uniq == [ clear ] && now["widths"].uniq == [ "2px" ] && now["corners"].uniq == [ "5px" ]
 end
 
 # The docs page's menu.
@@ -108,18 +108,18 @@ expect("the theme's frosted layer under the panel is gone") do
 end
 expect("a row at rest is 36px high, 14px on 20px at weight 500, 6px by 8px inside a transparent 2px border with 5px corners") do
   now = look.call(row.call("default", "Billing"))
-  at_rest.call(now) && now["height"] == 36 && now["font"] == ["14px", "20px", "500"] && now["padding"] == "6px 8px" &&
+  at_rest.call(now) && now["height"] == 36 && now["font"] == [ "14px", "20px", "500" ] && now["padding"] == "6px 8px" &&
     now["tracking"] == "normal" && now["transform"] == "none"
 end
 expect("its icon is 16px in the page's text, not muted, and its shortcut 12px with wide tracking in the same colour") do
   icon = look.call(%(#{row.call("default", "Billing")}.querySelector("svg")))
   hint = look.call(part.call(row.call("default", "Billing"), "dropdown-menu-shortcut"))
-  icon["width"] == 16 && icon["color"] == ink && hint["color"] == ink && hint["font"] == ["12px", "16px", "500"] &&
+  icon["width"] == 16 && icon["color"] == ink && hint["color"] == ink && hint["font"] == [ "12px", "16px", "500" ] &&
     hint["tracking"] == "1.2px"
 end
 expect("the label is bold 14px on 20px, 6px by 8px, in the page's text") do
   now = look.call(part.call(panel.call("default"), "dropdown-menu-label"))
-  now["font"] == ["14px", "20px", "700"] && now["padding"] == "6px 8px" && now["color"] == ink && now["transform"] == "none"
+  now["font"] == [ "14px", "20px", "700" ] && now["padding"] == "6px 8px" && now["color"] == ink && now["transform"] == "none"
 end
 expect("a separator is a 2px rule of ink running to the frame") do
   now = look.call(part.call(panel.call("default"), "dropdown-menu-separator"))
@@ -246,14 +246,14 @@ expect("in dark the panel is the navy tint in the light text with a light frame"
     navy = token.call("background-color", "light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86))")
     now = look.call(panel.call("default"))
     open.call("default") && dark_ink != ink && navy != tint && now["background"] == navy && now["color"] == dark_ink &&
-      now["colors"].uniq == [dark_ink]
+      now["colors"].uniq == [ dark_ink ]
   end
 end
 hover text: "Settings"
 expect("and a lit row keeps the main fill and black words inside a light border") do
   poll.call do
     now = look.call(row.call("default", "Settings"))
-    now["background"] == main && now["color"] == black && now["colors"].uniq == [token.call("color", "var(--foreground)")]
+    now["background"] == main && now["color"] == black && now["colors"].uniq == [ token.call("color", "var(--foreground)") ]
   end
 end
 press "Escape"

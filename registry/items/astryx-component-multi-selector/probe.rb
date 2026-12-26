@@ -71,7 +71,7 @@ expect("a chosen count, labels and an empty badge field show on the server") do
   display.call("visible") == "4 selected" && display.call("form-columns") == "Name, Email" && display.call("statuses") == "All statuses"
 end
 expect("the column picker posts a blank columns[] alone, the visible one its four values") do
-  posted.call("columns") == [""] && posted.call("visible") == ["", "name", "email", "role", "status"]
+  posted.call("columns") == [ "" ] && posted.call("visible") == [ "", "name", "email", "role", "status" ]
 end
 
 # Search: a query that matches nothing, then one that matches, and select all.
@@ -96,7 +96,7 @@ shot("search-empty")
 3.times { press("Backspace") }
 type("an")
 expect("the query an keeps select all, Canada, Germany, France and Japan") do
-  soon.call { shown.call("countries") == ["Select all", "Canada", "Germany", "France", "Japan"] }
+  soon.call { shown.call("countries") == [ "Select all", "Canada", "Germany", "France", "Japan" ] }
 end
 expect("and says 4 results") { soon.call { said.call("countries") == "4 results" } }
 press("ArrowDown")
@@ -109,7 +109,7 @@ expect("Enter on select all chooses the four shown, and keeps the list open") do
 end
 expect("select all is checked for the shown rows") { attr(select_all, "aria-selected") == "true" && box_state.call(select_all) == "checked" }
 expect("the hidden fields post the four in the list's order") do
-  posted.call("countries") == ["", "Canada", "Germany", "France", "Japan"]
+  posted.call("countries") == [ "", "Canada", "Germany", "France", "Japan" ]
 end
 expect("the change event carries the array") { soon.call { changes.call.last == { "value" => %w[Canada Germany France Japan] } } }
 expect("and says 4 of 10 selected") { soon.call { said.call("countries") == "4 of 10 selected" } }
@@ -123,7 +123,7 @@ click(countries)
 expect("reopened, select all is mixed and named so, the chosen rows first") do
   soon.call { open.call("countries") } && box_state.call(select_all) == "indeterminate" &&
     attr(select_all, "aria-label") == "Select all, partially selected" &&
-    order.call("countries").first(5) == ["Canada", "Germany", "France", "Japan", "United States"]
+    order.call("countries").first(5) == [ "Canada", "Germany", "France", "Japan", "United States" ]
 end
 press("Escape")
 expect("Escape shuts it") { soon.call { !open.call("countries") } }
@@ -154,8 +154,8 @@ expect("a click on Email checks it, keeps the list open, and the trigger says 1 
   soon.call { display.call("columns") == "1 selected" } && open.call("columns") &&
     attr("##{id.call("columns")}-option-1", "aria-selected") == "true" && box_state.call("##{id.call("columns")}-option-1") == "checked"
 end
-expect("the hidden fields post a blank columns[] and Email") { posted.call("columns") == ["", "Email"] }
-expect("the change event carries [Email]") { soon.call { changes.call.last == { "value" => ["Email"] } } }
+expect("the hidden fields post a blank columns[] and Email") { posted.call("columns") == [ "", "Email" ] }
+expect("the change event carries [Email]") { soon.call { changes.call.last == { "value" => [ "Email" ] } } }
 press("Escape")
 expect("Escape shuts it and focus stays on the trigger") do
   soon.call { !open.call("columns") && attr(columns, "aria-expanded") == "false" && active.start_with?("button astryx-component-multi-selector-trigger") }
@@ -179,7 +179,7 @@ press("ArrowDown")
 expect("two ArrowDowns move to Status") { soon.call { lit.call("columns") == "Status" } }
 press("Enter")
 expect("Enter checks Status") { soon.call { display.call("columns") == "3 selected" } && open.call("columns") }
-expect("the hidden fields post them in the order chosen") { posted.call("columns") == ["", "Email", "Name", "Status"] }
+expect("the hidden fields post them in the order chosen") { posted.call("columns") == [ "", "Email", "Name", "Status" ] }
 press("Escape")
 expect("Escape shuts it") { soon.call { !open.call("columns") } }
 press("ArrowDown")
@@ -230,7 +230,7 @@ end
 expect("and says All selected") { soon.call { said.call("visible") == "All selected" } }
 click(visible_all)
 expect("a second click drops them all: the placeholder shows and select all is empty") do
-  soon.call { display.call("visible") == "Columns" && box_state.call(visible_all) == "unchecked" } && posted.call("visible") == [""]
+  soon.call { display.call("visible") == "Columns" && box_state.call(visible_all) == "unchecked" } && posted.call("visible") == [ "" ]
 end
 expect("and says Selection cleared") { soon.call { said.call("visible") == "Selection cleared" } }
 press("Escape")
@@ -265,12 +265,12 @@ click(tags)
 expect("the tags open with focus in their search field") { soon.call { open.call("tags") && active.start_with?("input astryx-component-multi-selector-search") } }
 type("design")
 expect("a query an existing label equals offers no Create row") do
-  soon.call { shown.call("tags") == ["Design"] } && !visible?(create_row)
+  soon.call { shown.call("tags") == [ "Design" ] } && !visible?(create_row)
 end
 js(%(void (() => { const input = document.querySelector(#{tag_search.to_json}); input.select(); })()))
 type("Ops")
 expect("Ops offers Create \"Ops\" as the only row") do
-  soon.call { shown.call("tags") == ["Create \"Ops\""] && text(create_row) == "Create \"Ops\"" }
+  soon.call { shown.call("tags") == [ "Create \"Ops\"" ] && text(create_row) == "Create \"Ops\"" }
 end
 expect("and says it") { soon.call { said.call("tags") == "Create \"Ops\"" } }
 shot("create")
@@ -293,7 +293,7 @@ clear = "#{root.call("tags")} button[data-slot='astryx-component-multi-selector-
 expect("the clear button shows while tags are chosen, named Clear all Tags") { visible?(clear) && attr(clear, "aria-label") == "Clear all Tags" }
 click(clear)
 expect("it empties the choice and shows the placeholder") do
-  soon.call { posted.call("tags") == [""] && display.call("tags") == "Select…" && !visible?(clear) }
+  soon.call { posted.call("tags") == [ "" ] && display.call("tags") == "Select…" && !visible?(clear) }
 end
 expect("and opens nothing") { stays.call { !open.call("tags") } }
 expect("the change event carries an empty array") { soon.call { changes.call.last == { "value" => [] } } }
@@ -350,7 +350,7 @@ click(plan)
 expect("a read-only selector opens nothing") { stays.call { attr(plan, "aria-expanded") == "false" && count("##{id.call("plan")}-panel").zero? } }
 expect("it is aria-readonly with no chevron, and still posts") do
   attr(plan, "aria-readonly") == "true" && count("#{root.call("plan")} [data-slot='astryx-component-multi-selector-chevron']").zero? &&
-    posted.call("plan") == ["", "Team", "Business"]
+    posted.call("plan") == [ "", "Team", "Business" ]
 end
 
 # The status a host's script sets (live_status: true): it writes the

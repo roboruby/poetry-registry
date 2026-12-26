@@ -42,9 +42,9 @@ drawn = lambda do |element|
   JS
 end
 open = ->(id) { js(%{(() => { const pane = #{content.call(id)}; return pane.hasAttribute("data-open") && !pane.hidden })()}) }
-hidden = ->(id) { js(%{#{content.call(id)}.hidden}) }
+hidden = ->(id) { js(%(#{content.call(id)}.hidden)) }
 focused = -> { js(%{(document.activeElement?.innerText || "").trim()}) }
-on_button = ->(id) { js(%{document.activeElement === #{trigger.call(id)}}) }
+on_button = ->(id) { js(%(document.activeElement === #{trigger.call(id)})) }
 shown = ->(id) { js(%{#{trigger.call(id)}.querySelector('[data-slot="select-value"]').textContent.trim()}) }
 native = ->(id) { js(%{#{trigger.call(id)}.closest('[data-slot="select"]').querySelector('[data-slot="select-native"]').value}) }
 option = ->(id, words) { %{[...#{content.call(id)}.querySelectorAll('[role="option"]')].find((row) => row.innerText.trim() === "#{words}")} }
@@ -54,7 +54,7 @@ expect("Delivery's button is Poetry's select trigger, marked as the popup's anch
     within.call(8) { js(%{#{trigger.call("delivery")}.hasAttribute("data-liquid-glass-anchor") && #{trigger.call("delivery")}.hasAttribute("data-liquid-glass-ready")}) }
 end
 expect("its canvas is the button's first child and holds the glass's pixels") do
-  js(%{#{trigger.call("delivery")}.firstElementChild.tagName === "CANVAS"}) && within.call(3) { drawn.call(trigger.call("delivery")) > 1000 }
+  js(%(#{trigger.call("delivery")}.firstElementChild.tagName === "CANVAS")) && within.call(3) { drawn.call(trigger.call("delivery")) > 1000 }
 end
 expect("its list is hidden at rest and marked as the popup's surface") do
   hidden.call("delivery") && js(%{#{content.call("delivery")}.hasAttribute("data-liquid-glass-popup")})
@@ -178,7 +178,7 @@ expect("Escape closes it again, with focus back on the button") do
 end
 
 expect("the quick select carries its tempo on its anchor and shows 30 days") do
-  within.call(8) { js(%{#{trigger.call("return-window")}.dataset.liquidGlassTempo === "quick"}) } && shown.call("return-window") == "30 days"
+  within.call(8) { js(%(#{trigger.call("return-window")}.dataset.liquidGlassTempo === "quick")) } && shown.call("return-window") == "30 days"
 end
 expect("the disabled select's button is disabled at 40%") do
   js(%{#{trigger.call("courier")}.disabled && getComputedStyle(#{trigger.call("courier")}).opacity === "0.4"})

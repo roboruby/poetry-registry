@@ -39,7 +39,7 @@ chips = lambda do |nth = 0|
   JS
 end
 shown = ->(nth = 0) { chips.call(nth).select { _1["opacity"] > 0.99 } }
-places = ->(nth = 0) { chips.call(nth).to_h { [_1["words"], [_1["left"].round, _1["opacity"].round(2)]] } }
+places = ->(nth = 0) { chips.call(nth).to_h { [ _1["words"], [ _1["left"].round, _1["opacity"].round(2) ] ] } }
 
 # The controller's own turn, offsets and glide, read through Stimulus.
 globe = lambda do
@@ -95,7 +95,7 @@ expect("motion reduced, the globe does not turn on its own") { globe.call["turne
 
 before = places.call
 at = middle.call
-drag.call(at, [at[0] + 80, at[1]])
+drag.call(at, [ at[0] + 80, at[1] ])
 expect("a sideways drag turns it at once: a chip moves with its place") { until_true.call { places.call != before } }
 expect("and leaves no glide behind") { globe.call["glide"].zero? && globe.call["phi"] > 0.2 }
 
@@ -135,13 +135,13 @@ before = places.call
 expect("a chip follows its place as the globe turns") { until_true.call { places.call != before } }
 
 at = middle.call
-drag.call([at[0] - 60, at[1]], [at[0] + 60, at[1]], steps: 3)
+drag.call([ at[0] - 60, at[1] ], [ at[0] + 60, at[1] ], steps: 3)
 released = globe.call["phi"]
 expect("a fast drag glides on after the release") { until_true.call(2) { globe.call["phi"] > released + 0.2 } }
 expect("and the glide slows to a stop") { until_true.call(8) { globe.call["glide"] < 0.0002 } }
 
 at = middle.call
-drag.call([at[0], at[1] + (at[2] / 2) - 10], [at[0], at[1] - (at[2] / 2) - 150], steps: 10)
+drag.call([ at[0], at[1] + (at[2] / 2) - 10 ], [ at[0], at[1] - (at[2] / 2) - 150 ], steps: 10)
 note "tilt after an upward drag", globe.call["theta"]
 expect("a tilt pulled past 0.4 eases back to it") { until_true.call(6) { globe.call["theta"].between?(-0.405, 0.4) } }
 js("delete document.documentElement.dataset.motion")

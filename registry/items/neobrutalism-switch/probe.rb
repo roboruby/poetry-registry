@@ -59,11 +59,11 @@ white = token.call("color", "oklch(100% 0 0)")
 
 rest = look.call(plain)
 expect("the default track is 48px by 24px, round, with a 2px ink border and the card's surface") do
-  rest.values_at("width", "height") == [48, 24] && rest["border"] == ["2px", "solid", ink] &&
+  rest.values_at("width", "height") == [ 48, 24 ] && rest["border"] == [ "2px", "solid", ink ] &&
     rest["background"] == card && rest["shadow"] == "none" && rest["radius"].to_f >= 12
 end
 expect("its thumb is a white 16px circle with a 2px ink border, 4px in from the track's edge border") do
-  rest["thumbSize"] == [16, 16] && rest["thumbBackground"] == white && rest["thumbBorder"] == ["2px", ink] &&
+  rest["thumbSize"] == [ 16, 16 ] && rest["thumbBackground"] == white && rest["thumbBorder"] == [ "2px", ink ] &&
     rest["thumbRadius"].to_f >= 8 && rest["thumbShadow"] == "none" && rest["offset"] == 6
 end
 
@@ -72,7 +72,7 @@ js(%((window.scrollTo(0, 0), true)))
 press "Tab"
 expect("Tab reaches the first switch") { poll.call { js("document.activeElement.id") == plain } }
 expect("its ring is 2px solid in the ink, 2px off the track") do
-  poll.call { look.call(plain)["outline"] == ["solid", "2px", "2px", ink] && look.call(plain)["shadow"] == "none" }
+  poll.call { look.call(plain)["outline"] == [ "solid", "2px", "2px", ink ] && look.call(plain)["shadow"] == "none" }
 end
 js(%((document.activeElement.blur(), true)))
 
@@ -99,13 +99,13 @@ js(%((document.activeElement.blur(), true)))
 # On at load.
 on = look.call("neobrutalism-switch-card-notifications")
 expect("a switch on at load has the main fill and its thumb slid across") do
-  on["checked"] == "true" && on["background"] == blue && on["offset"] == 26 && on["border"] == ["2px", "solid", ink]
+  on["checked"] == "true" && on["background"] == blue && on["offset"] == 26 && on["border"] == [ "2px", "solid", ink ]
 end
 
 # Small.
 small = look.call("neobrutalism-switch-small")
 expect("the small track is 36px by 20px with a 12px thumb") do
-  small.values_at("width", "height") == [36, 20] && small["thumbSize"] == [12, 12]
+  small.values_at("width", "height") == [ 36, 20 ] && small["thumbSize"] == [ 12, 12 ]
 end
 click "#neobrutalism-switch-small"
 expect("and its thumb slides 16px when on") do
@@ -127,7 +127,7 @@ end
 # Invalid keeps the ink border.
 expect("an invalid switch keeps its ink border and its shadowless look") do
   now = look.call("neobrutalism-switch-invalid")
-  now["border"] == ["2px", "solid", ink] && now["shadow"] == "none"
+  now["border"] == [ "2px", "solid", ink ] && now["shadow"] == "none"
 end
 
 # Dark: the border follows the page's text; the thumb stays white.

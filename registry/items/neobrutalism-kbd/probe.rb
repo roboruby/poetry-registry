@@ -49,8 +49,8 @@ card = token.call("background-color", "var(--card)")
 
 expect("a key is 20px high with a 2px ink border and a 5px corner on the card, bold 12px, no shadow") do
   now = look.call(key)
-  now["height"] == 20 && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["5px"] && now["background"] == card && now["color"] == ink &&
+  now["height"] == 20 && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "5px" ] && now["background"] == card && now["color"] == ink &&
     now["font"] == %w[12px 700] && now["shadow"] == "none" && now["padding"] == "0px 4px" && now["select"] == "none"
 end
 expect("an icon key is at least 20px wide and a group keeps its keys 4px apart") do
@@ -72,7 +72,7 @@ expect("inside the tooltip the key is the main fill with black words and a 30% b
   poll.call do
     now = look.call(tip)
     now["background"] == main && now["color"] == token.call("color", "oklch(0% 0 0)") &&
-      now["height"] == 20 && now["widths"] == %w[2px 2px 2px 2px] && now["corners"].uniq == ["5px"] &&
+      now["height"] == 20 && now["widths"] == %w[2px 2px 2px 2px] && now["corners"].uniq == [ "5px" ] &&
       now["colors"].uniq.size == 1 && now["colors"][0] != ink
   end
 end
@@ -86,7 +86,7 @@ expect("in dark the ink and the surface follow the theme, and the key keeps its 
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
     now = look.call(key)
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["background"] == token.call("background-color", "var(--card)")
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["background"] == token.call("background-color", "var(--card)")
   end
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

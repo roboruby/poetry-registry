@@ -129,7 +129,7 @@ closed = state.call
 note "closed", closed
 expect("Escape closes the list and focus returns to the trigger") { !closed["open"] && closed["on_trigger"] }
 expect("the native control holds exactly the chosen values, and the form posts them after its blank") do
-  closed["native"].sort == %w[aardvark cat dog] && closed["posted"].sort == ["", "aardvark", "cat", "dog"]
+  closed["native"].sort == %w[aardvark cat dog] && closed["posted"].sort == [ "", "aardvark", "cat", "dog" ]
 end
 # The pointer still rests where the unpicked row was: a row that appears under it would take
 # focus, as any row under the pointer does. It moves to the trigger before the keyboard opens.

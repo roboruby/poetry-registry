@@ -69,18 +69,18 @@ scroll.call(list)
 
 expect("the list is the page tint in a 2px ink frame, 5px corners, 4px of padding, 48px high, spanning its set") do
   now = look.call(list)
-  now["background"] == tint && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] &&
+  now["background"] == tint && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] &&
     now["corners"] == %w[5px 5px 5px 5px] && now["padding"] == "4px" && now["height"] == 48 && now["width"] == 400
 end
 expect("the active trigger is main with black words, a 2px ink border and 5px corners, 32px high in 14px bold") do
   now = look.call(account)
   now["background"] == main && now["color"] == black && now["widths"] == %w[2px 2px 2px 2px] &&
-    now["colors"].uniq == [ink] && now["corners"] == %w[5px 5px 5px 5px] && now["height"] == 32 &&
-    now["padding"] == "4px 8px" && now["font"] == ["14px", "20px", "700"]
+    now["colors"].uniq == [ ink ] && now["corners"] == %w[5px 5px 5px 5px] && now["height"] == 32 &&
+    now["padding"] == "4px 8px" && now["font"] == [ "14px", "20px", "700" ]
 end
 expect("an inactive trigger has no fill and a transparent 2px border, its words in the page's text") do
   now = look.call(password)
-  now["background"] == "rgba(0, 0, 0, 0)" && now["colors"].uniq == ["rgba(0, 0, 0, 0)"] &&
+  now["background"] == "rgba(0, 0, 0, 0)" && now["colors"].uniq == [ "rgba(0, 0, 0, 0)" ] &&
     now["widths"] == %w[2px 2px 2px 2px] && now["color"] == ink
 end
 expect("the triggers share the list's width equally") do
@@ -95,7 +95,7 @@ expect("Password takes the active look and Account gives it up") do
   poll.call do
     now = look.call(password)
     before = look.call(account)
-    now["background"] == main && now["colors"].uniq == [ink] && before["background"] == "rgba(0, 0, 0, 0)"
+    now["background"] == main && now["colors"].uniq == [ ink ] && before["background"] == "rgba(0, 0, 0, 0)"
   end
 end
 
@@ -154,7 +154,7 @@ end
 expect("the active line tab has no fill or border and a 4px main bar; the others show none") do
   active = look.call(overview)
   other = look.call(analytics)
-  active["background"] == "rgba(0, 0, 0, 0)" && active["colors"].uniq == ["rgba(0, 0, 0, 0)"] &&
+  active["background"] == "rgba(0, 0, 0, 0)" && active["colors"].uniq == [ "rgba(0, 0, 0, 0)" ] &&
     active["bar"]["height"] == "4px" && active["bar"]["background"] == main && active["bar"]["opacity"] == "1" &&
     other["bar"]["opacity"] == "0"
 end

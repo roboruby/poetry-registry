@@ -103,10 +103,10 @@ expect("the twelve sections sit in the original's order") do
 end
 expect("main holds the ten middle sections, four of them with the ids the navbar links to") do
   js("Array.from(document.querySelectorAll(#{"#{root} > main > *".to_json})).map((element) => element.tagName.toLowerCase() + (element.id ? '#' + element.id : ''))") ==
-    ["section", "section", "section#features", "section#product", "section", "section", "section#pricing", "section", "section#faq", "section"]
+    [ "section", "section", "section#features", "section#product", "section", "section", "section#pricing", "section", "section#faq", "section" ]
 end
 expect("each id the navbar links to is on the page exactly once") do
-  anchors.all? { count(_1) == 1 } && js("Array.from(document.querySelectorAll(#{"#{header} a[href^='#']".to_json})).map((link) => link.getAttribute('href'))").uniq.sort == ["#", *anchors].sort
+  anchors.all? { count(_1) == 1 } && js("Array.from(document.querySelectorAll(#{"#{header} a[href^='#']".to_json})).map((link) => link.getAttribute('href'))").uniq.sort == [ "#", *anchors ].sort
 end
 expect("no id is written twice on the page") do
   ids = js("Array.from(document.querySelectorAll(#{"#{root} [id]".to_json})).map((element) => element.id)")
@@ -150,8 +150,8 @@ plans = lambda do
   js("Array.from(document.querySelectorAll(#{"#{pricing} [data-slot=\"card\"]".to_json})).map((card) => " \
      "Array.from(card.querySelectorAll('[data-community--neobrutalism-saas-pricing-target=\"text\"]')).map((element) => element.textContent.trim()))")
 end
-at_rest = [["$0", "Free forever"], ["$10", "$120 billed yearly"], ["$19", "$228 billed yearly"]]
-by_month = [["$0", "Free forever"], ["$12", "Billed monthly"], ["$24", "Billed monthly"]]
+at_rest = [ [ "$0", "Free forever" ], [ "$10", "$120 billed yearly" ], [ "$19", "$228 billed yearly" ] ]
+by_month = [ [ "$0", "Free forever" ], [ "$12", "Billed monthly" ], [ "$24", "Billed monthly" ] ]
 monthly = -> { attr(switch, "aria-checked") == "false" && plans.call == by_month }
 yearly = -> { attr(switch, "aria-checked") == "true" && plans.call == at_rest }
 expect("at rest the switch is on and the plans read their yearly prices") { yearly.call }

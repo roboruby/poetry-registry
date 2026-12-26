@@ -108,7 +108,7 @@ host = Pilot.boot(threads: jobs * 4)
 browser = Pilot.browser
 # The demos in the browser at one time each have a context of their own,
 # so nothing one stores is there for another to find.
-contexts = Array.new([jobs, names.size].min) { browser.contexts.create }
+contexts = Array.new([ jobs, names.size ].min) { browser.contexts.create }
 
 # What the load check finds wrong with each demo, when it was asked for.
 unclean = {}
@@ -141,7 +141,7 @@ audit = lambda do |name, context|
     raise Pilot::Unloaded, "axe gave no answer in a minute" unless found
     raise Pilot::Unloaded, "axe did not run: #{found["error"]}" if found["error"]
 
-    [scheme, found.fetch("violations")]
+    [ scheme, found.fetch("violations") ]
   end
   if loads && unclean[name].nil?
     page.execute(MOVE)
@@ -177,9 +177,9 @@ found.each do |name, schemes|
     schemes.fetch(scheme).each do |rule|
       rule["nodes"].each do |node|
         if LOOK.include?(rule["id"])
-          readings << [name, "#{name} (#{scheme}): #{node["contrast"] || rule["id"]}  #{node["html"].gsub(/\s+/, " ")[0, 100]}"]
+          readings << [ name, "#{name} (#{scheme}): #{node["contrast"] || rule["id"]}  #{node["html"].gsub(/\s+/, " ")[0, 100]}" ]
         elsif KNOWN.dig(name, rule["id"])
-          known << [name, rule["id"]]
+          known << [ name, rule["id"] ]
         else
           failures << "#{name} (#{scheme}): #{rule["id"]}, #{rule["help"]}  #{node["html"].gsub(/\s+/, " ")[0, 140]}"
         end
@@ -187,7 +187,7 @@ found.each do |name, schemes|
     end
   end
   KNOWN.fetch(name, {}).each_key do |rule|
-    failures << "#{name}: #{rule} is no longer found; take it out of KNOWN" unless known.include?([name, rule])
+    failures << "#{name}: #{rule} is no longer found; take it out of KNOWN" unless known.include?([ name, rule ])
   end
 end
 known.uniq.each { |name, rule| puts "known: #{name}, #{rule}: #{KNOWN.dig(name, rule)}" }

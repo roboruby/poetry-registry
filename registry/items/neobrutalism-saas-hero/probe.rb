@@ -77,7 +77,7 @@ end
 counts = -> { %w[todo progress done].map { text(%(#{column.(_1)} [data-slot="neobrutalism-saas-hero-count"])) } }
 line = -> { text(activity) }
 arrows = lambda do |id|
-  [visible?("#{card.(id)} .neobrutalism-saas-hero-icon-forward"), visible?("#{card.(id)} .neobrutalism-saas-hero-icon-back")]
+  [ visible?("#{card.(id)} .neobrutalism-saas-hero-icon-forward"), visible?("#{card.(id)} .neobrutalism-saas-hero-icon-back") ]
 end
 # Dispatches a drag event with the one DataTransfer this drag carries.
 drag = lambda do |type, selector, related: nil|
@@ -102,16 +102,16 @@ chart = %w[#5294ff #ff4d50 #facc00 #05e17a #7a83ff].map { token.call("background
 wide = js("window.innerWidth >= 640")
 large = js("window.innerWidth >= 1024")
 boxed = lambda do |now, fill, shadow|
-  now["background"] == fill && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["5px"] && now["shadow"].include?(shadow)
+  now["background"] == fill && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "5px" ] && now["shadow"].include?(shadow)
 end
 
 # At rest. The grid's size is one value for both layers: Chrome 159 gives it
 # once, where Chrome 158 gave it once per layer.
 expect("the section is the card's surface in the page's text, under a 56px grid, over a 4px ink rule") do
   now = look.call(section)
-  now["background"] == card_fill && now["color"] == ink && now["widths"] == ["0px", "0px", "4px", "0px"] &&
-    now["colors"][2] == ink && now["image"].scan("linear-gradient").size == 2 && now["size"].split(", ").uniq == ["56px 56px"]
+  now["background"] == card_fill && now["color"] == ink && now["widths"] == [ "0px", "0px", "4px", "0px" ] &&
+    now["colors"][2] == ink && now["image"].scan("linear-gradient").size == 2 && now["size"].split(", ").uniq == [ "56px 56px" ]
 end
 expect("the headline reads Plan less. Ship more., bold, #{large ? 60 : wide ? 48 : 36}px") do
   now = look.call("#{section} h1")
@@ -137,8 +137,8 @@ expect("the two stars sit behind the content, yellow and green, with a 2px ink o
       return [svg.dataset.slot, getComputedStyle(svg).zIndex, path.fill, path.stroke, path.strokeWidth, path.vectorEffect];
     })
   JS
-  stars == [["neobrutalism-s14", "-10", chart[2], ink, "2px", "non-scaling-stroke"],
-            ["neobrutalism-s26", "-10", chart[3], ink, "2px", "non-scaling-stroke"]]
+  stars == [ [ "neobrutalism-s14", "-10", chart[2], ink, "2px", "non-scaling-stroke" ],
+            [ "neobrutalism-s26", "-10", chart[3], ink, "2px", "non-scaling-stroke" ] ]
 end
 expect("the board's frame is the page tint with a 2px ink border, a 5px corner and a hard 4px shadow") do
   boxed.call(look.call('[data-slot="neobrutalism-saas-hero-board"] > div:nth-child(2)'), tint, "4px 4px 0px 0px")
@@ -155,7 +155,7 @@ expect("the bar reads Sprint 24 · Planly, #{medium ? 'with' : 'without'} the dr
   visible?(text: "Sprint 24 · Planly") && text(hint) == "Drag cards to move them" && shown == medium
 end
 expect("three columns, Todo, In progress and Done, each counting 2") do
-  js("Array.from(document.querySelectorAll(#{frame.to_json})).map((column) => column.dataset.title)") == ["Todo", "In progress", "Done"] &&
+  js("Array.from(document.querySelectorAll(#{frame.to_json})).map((column) => column.dataset.title)") == [ "Todo", "In progress", "Done" ] &&
     counts.call == %w[2 2 2]
 end
 expect("the six cards sit in their columns as the original has them") do
@@ -185,7 +185,7 @@ expect("a move button is a 24px main-fill square named for its move: to the next
     attr(move.("PLN-128"), "aria-label") == "Move PLN-128 to Done" && attr(move.("PLN-117"), "aria-label") == "Move PLN-117 to Todo"
 end
 expect("an open card's button draws the forward arrow, a Done card's the back arrow") do
-  arrows.call("PLN-142") == [true, false] && arrows.call("PLN-120") == [false, true]
+  arrows.call("PLN-142") == [ true, false ] && arrows.call("PLN-120") == [ false, true ]
 end
 expect("PLN-131 carries the bot icon, named Agent") do
   icon = %(#{card.("PLN-131")} svg[role="img"])
@@ -235,7 +235,7 @@ expect("a Done card's button sends it back to the end of Todo") do
   poll.call { ids.call("todo") == %w[PLN-139 PLN-120] && counts.call == %w[2 3 1] }
 end
 expect("back in Todo it is not struck, draws the forward arrow and is named Move PLN-120 to In progress") do
-  look.call(title.("PLN-120"))["decoration"] == "none" && arrows.call("PLN-120") == [true, false] &&
+  look.call(title.("PLN-120"))["decoration"] == "none" && arrows.call("PLN-120") == [ true, false ] &&
     attr(move.("PLN-120"), "aria-label") == "Move PLN-120 to In progress" && line.call == "You moved PLN-120 to Todo"
 end
 
@@ -248,7 +248,7 @@ expect("PLN-143 is a card like the others: its title, the Security tag in chart-
   now = look.call(card.("PLN-143"))
   text(title.("PLN-143")) == "Add SSO to admin panel" && text(tag.("PLN-143")) == "Security" &&
     look.call(tag.("PLN-143"))["background"] == chart[4] && text(%(#{card.("PLN-143")} [data-slot="neobrutalism-saas-hero-card-id"])) == "PLN-143" &&
-    boxed.call(now, card_fill, "2px 2px 0px 0px") && arrows.call("PLN-143") == [true, false] &&
+    boxed.call(now, card_fill, "2px 2px 0px 0px") && arrows.call("PLN-143") == [ true, false ] &&
     attr(move.("PLN-143"), "aria-label") == "Move PLN-143 to In progress" && attr(card.("PLN-143"), "draggable") == "true"
 end
 click new_issue
@@ -269,18 +269,18 @@ drag.call("dragstart", card.("PLN-139"))
 expect("the dragged card goes dashed and flat") do
   poll.call do
     now = look.call(card.("PLN-139"))
-    now["styles"].uniq == ["dashed"] && now["shadow"] == "none"
+    now["styles"].uniq == [ "dashed" ] && now["shadow"] == "none"
   end
 end
 drag.call("dragover", column.("done"))
 expect("dragging over Done draws a dashed ink frame on the card's surface round it") do
   poll.call do
     now = look.call(column.("done"))
-    now["styles"].uniq == ["dashed"] && now["colors"].uniq == [ink] && now["widths"].uniq == ["2px"] && now["background"] == card_fill
+    now["styles"].uniq == [ "dashed" ] && now["colors"].uniq == [ ink ] && now["widths"].uniq == [ "2px" ] && now["background"] == card_fill
   end
 end
 expect("the other columns stay unframed") do
-  %w[todo progress].all? { look.call(column.(_1))["colors"].uniq == ["rgba(0, 0, 0, 0)"] }
+  %w[todo progress].all? { look.call(column.(_1))["colors"].uniq == [ "rgba(0, 0, 0, 0)" ] }
 end
 drag.call("dragover", column.("todo"))
 expect("the frame follows the pointer to Todo") do
@@ -288,7 +288,7 @@ expect("the frame follows the pointer to Todo") do
 end
 drag.call("dragleave", column.("todo"), related: "body")
 expect("leaving the column takes its frame away") do
-  poll.call { attr(column.("todo"), "data-over").nil? && look.call(column.("todo"))["styles"].uniq == ["solid"] }
+  poll.call { attr(column.("todo"), "data-over").nil? && look.call(column.("todo"))["styles"].uniq == [ "solid" ] }
 end
 drag.call("dragover", column.("done"))
 drag.call("drop", column.("done"))
@@ -299,8 +299,8 @@ end
 expect("after the drop the card is struck, solid and shadowed again, named Move PLN-139 to Todo, and no column is framed") do
   poll.call do
     now = look.call(card.("PLN-139"))
-    now["styles"].uniq == ["solid"] && now["shadow"].include?("2px 2px 0px 0px") &&
-      look.call(title.("PLN-139"))["decoration"] == "line-through" && arrows.call("PLN-139") == [false, true] &&
+    now["styles"].uniq == [ "solid" ] && now["shadow"].include?("2px 2px 0px 0px") &&
+      look.call(title.("PLN-139"))["decoration"] == "line-through" && arrows.call("PLN-139") == [ false, true ] &&
       attr(move.("PLN-139"), "aria-label") == "Move PLN-139 to Todo" &&
       js("document.querySelectorAll('[data-slot=\"neobrutalism-saas-hero-column\"][data-over]').length") == 0
   end
@@ -326,6 +326,6 @@ hover new_issue
 expect("New issue takes the main fill under the pointer, with black words") do
   poll.call do
     now = look.call(new_issue)
-    now["background"] == main && now["color"] == black && now["styles"].uniq == ["dashed"]
+    now["background"] == main && now["color"] == black && now["styles"].uniq == [ "dashed" ]
   end
 end

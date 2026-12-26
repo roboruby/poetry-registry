@@ -54,18 +54,18 @@ red = token.call("color", "oklch(63.7% 0.237 25.331)")
 
 plain = look.call("neobrutalism-checkbox-plain")
 expect("an unchecked box is 16px square, square cornered, with no fill and no border") do
-  plain.values_at("width", "height") == [16, 16] && plain["radius"] == "0px" && plain["border"] == "0px" &&
+  plain.values_at("width", "height") == [ 16, 16 ] && plain["radius"] == "0px" && plain["border"] == "0px" &&
     plain["background"] == "rgba(0, 0, 0, 0)" && plain["shadow"] == "none"
 end
 expect("its outline is 2px solid in the ink, on the box's edge") do
-  plain["outline"] == ["solid", "2px", "0px", ink]
+  plain["outline"] == [ "solid", "2px", "0px", ink ]
 end
 
 # Keyboard focus: Tab from the top of the page reaches the first box.
 press "Tab"
 expect("Tab reaches the first box") { poll.call { attr(":focus", "id") == "neobrutalism-checkbox-plain" } }
 expect("its focus ring is 2px solid in the ink, 2px off the box") do
-  poll.call { look.call("neobrutalism-checkbox-plain")["outline"] == ["solid", "2px", "2px", ink] && look.call("neobrutalism-checkbox-plain")["shadow"] == "none" }
+  poll.call { look.call("neobrutalism-checkbox-plain")["outline"] == [ "solid", "2px", "2px", ink ] && look.call("neobrutalism-checkbox-plain")["shadow"] == "none" }
 end
 js(%((document.activeElement.blur(), true)))
 
@@ -105,13 +105,13 @@ end
 
 # Invalid.
 expect("the invalid box's outline is the original's red") do
-  poll.call { look.call("neobrutalism-checkbox-invalid")["outline"] == ["solid", "2px", "0px", red] }
+  poll.call { look.call("neobrutalism-checkbox-invalid")["outline"] == [ "solid", "2px", "0px", red ] }
 end
 
 # Checked at load.
 checked = look.call("neobrutalism-checkbox-description")
 expect("a box checked on load has the blue fill, the black check and the ink outline") do
-  checked["background"] == blue && checked["check"][1] == black && checked["outline"] == ["solid", "2px", "0px", ink]
+  checked["background"] == blue && checked["check"][1] == black && checked["outline"] == [ "solid", "2px", "0px", ink ]
 end
 
 # Dark: the ink follows the page's text; the fill and its black check stay.
@@ -119,7 +119,7 @@ js(%((document.documentElement.classList.add("dark"), true)))
 expect("in dark the unchecked outline is the page's light text colour") do
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
-    dark_ink != ink && look.call("neobrutalism-checkbox-plain")["outline"] == ["solid", "2px", "0px", dark_ink]
+    dark_ink != ink && look.call("neobrutalism-checkbox-plain")["outline"] == [ "solid", "2px", "0px", dark_ink ]
   end
 end
 expect("and the checked fill and its black check are unchanged") do

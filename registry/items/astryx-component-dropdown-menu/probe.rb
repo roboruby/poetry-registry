@@ -67,7 +67,7 @@ primary = token.call("--primary")
 expect("Run settings arrives open, its panel moved out to the end of the page") do
   soon.call { open.call(settings) && js(%(!document.getElementById(#{settings.to_json}).contains(#{panel.call(settings)}))) }
 end
-expect("the other menus start closed") { [actions, team, submenu].all? { |menu| closed.call(menu) } }
+expect("the other menus start closed") { [ actions, team, submenu ].all? { |menu| closed.call(menu) } }
 expect("the panel is the popover surface: 4px padding, no border, the container corner, the low shadow") do
   css.call(panel.call(settings), "padding-top") == "4px" && css.call(panel.call(settings), "border-top-width") == "0px" &&
     css.call(panel.call(settings), "border-top-left-radius").to_f >= 12 && css.call(panel.call(settings), "box-shadow").include?("8px")
@@ -97,7 +97,7 @@ expect("the trigger's chevron is 16px at the 1.5 stroke") do
   chevron = %(#{trigger.call(actions)}.querySelector("svg"))
   height.call(chevron) == 16 && css.call(chevron, "stroke-width") == "1.5px"
 end
-note "the panel's corner and a row's corner", [css.call(panel.call(settings), "border-top-left-radius"), css.call(row.call(settings, "Fast"), "border-top-left-radius")]
+note "the panel's corner and a row's corner", [ css.call(panel.call(settings), "border-top-left-radius"), css.call(row.call(settings, "Fast"), "border-top-left-radius") ]
 
 js(%(#{row.call(settings, "Fast")}.focus()))
 press "ArrowDown"

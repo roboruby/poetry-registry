@@ -25,7 +25,7 @@ watch = lambda do
 end
 # Whether the recorded heights pass between two, not only jump.
 eased = lambda do |from, to|
-  js("window.heights").count { _1 > [from, to].min + 1 && _1 < [from, to].max - 1 } >= 2
+  js("window.heights").count { _1 > [ from, to ].min + 1 && _1 < [ from, to ].max - 1 } >= 2
 end
 
 motion = lambda do |preference|
@@ -38,7 +38,7 @@ watch.call
 click text: "Next"
 wait 0.8
 product = height.call
-note("the card's panels' heights, Brand then Product", [brand, product])
+note("the card's panels' heights, Brand then Product", [ brand, product ])
 expect("Product is taller than Brand") { product > brand + 10 }
 expect("Next eases the card from Brand's height to Product's") { eased.(brand, product) }
 expect("Product's panel shows") { text(box).start_with?("Product") }

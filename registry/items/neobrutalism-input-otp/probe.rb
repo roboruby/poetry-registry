@@ -63,10 +63,10 @@ first = look.call(nth.call(default, 0))
 second = look.call(nth.call(default, 1))
 last = look.call(nth.call(default, 5))
 expect("a slot is a 40px square on the card's surface in 14px on 20px at weight 500") do
-  first.values_at("width", "height") == [40, 40] && first["background"] == card && first["font"] == ["14px", "20px", "500"] && first["shadow"] == "none"
+  first.values_at("width", "height") == [ 40, 40 ] && first["background"] == card && first["font"] == [ "14px", "20px", "500" ] && first["shadow"] == "none"
 end
 expect("the first slot of a group has a 2px border on all four sides in the ink and a 5px left corner") do
-  first["widths"] == %w[2px 2px 2px 2px] && first["colors"].uniq == [ink] && first["corners"] == %w[5px 0px 0px 5px]
+  first["widths"] == %w[2px 2px 2px 2px] && first["colors"].uniq == [ ink ] && first["corners"] == %w[5px 0px 0px 5px]
 end
 expect("a slot inside a group has no left border and square corners") do
   second["widths"] == %w[2px 2px 2px 0px] && second["corners"] == %w[0px 0px 0px 0px]
@@ -90,7 +90,7 @@ click "##{default}"
 expect("a click makes the first slot active with a 1px ink ring") do
   poll.call do
     now = look.call(nth.call(default, 0))
-    now["active"] == "true" && now["shadow"].to_s.include?("0px 0px 0px 1px") && now["shadow"].to_s.include?(ink) && now["colors"].uniq == [ink] && now["z"] == "10"
+    now["active"] == "true" && now["shadow"].to_s.include?("0px 0px 0px 1px") && now["shadow"].to_s.include?(ink) && now["colors"].uniq == [ ink ] && now["z"] == "10"
   end
 end
 type "123"
@@ -125,7 +125,7 @@ invalid = "neobrutalism-input-otp-invalid"
 js(%(document.getElementById("#{invalid}").scrollIntoView({block: "center"}), true))
 wait 0.2
 bad = look.call(nth.call(invalid, 0))
-expect("an invalid slot's border is the original's red") { poll.call { look.call(nth.call(invalid, 0))["colors"].uniq == [red] } }
+expect("an invalid slot's border is the original's red") { poll.call { look.call(nth.call(invalid, 0))["colors"].uniq == [ red ] } }
 expect("the invalid slots keep the 40px size and the joined borders") { bad["widths"] == %w[2px 2px 2px 2px] && bad["width"] == 40 }
 
 js(%((document.documentElement.classList.add("dark"), true)))
@@ -134,7 +134,7 @@ expect("in dark the ink and the slot's surface follow the page") do
     dark_ink = token.call("color", "var(--foreground)")
     dark_card = token.call("background-color", "var(--card)")
     now = look.call(nth.call(default, 0))
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["background"] == dark_card
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["background"] == dark_card
   end
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

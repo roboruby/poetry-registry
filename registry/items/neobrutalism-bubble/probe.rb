@@ -64,10 +64,10 @@ tint = "light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86))"
 ink = token.call("color", "var(--foreground)")
 card = token.call("background-color", "var(--card)")
 fills = {
-  "default" => [token.call("background-color", main), token.call("color", "oklch(0% 0 0)")],
-  "secondary" => [card, ink],
-  "muted" => [token.call("background-color", tint), ink],
-  "destructive" => [token.call("background-color", "oklch(0% 0 0)"), token.call("color", "oklch(100% 0 0)")]
+  "default" => [ token.call("background-color", main), token.call("color", "oklch(0% 0 0)") ],
+  "secondary" => [ card, ink ],
+  "muted" => [ token.call("background-color", tint), ink ],
+  "destructive" => [ token.call("background-color", "oklch(0% 0 0)"), token.call("color", "oklch(100% 0 0)") ]
 }
 
 fills.each do |variant, (fill, words)|
@@ -79,11 +79,11 @@ fills.each do |variant, (fill, words)|
   end
   expect("the #{variant} bubble has a 2px solid ink border, a 5px corner and no shadow") do
     now = look.call("neobrutalism-bubble-#{variant}")
-    now["border"] == ["solid", "2px", ink] && now["radius"] == "5px" && now["shadow"] == "none"
+    now["border"] == [ "solid", "2px", ink ] && now["radius"] == "5px" && now["shadow"] == "none"
   end
   expect("the #{variant} bubble is padded 10px by 12px, its words 14px on 20px at weight 500") do
     now = look.call("neobrutalism-bubble-#{variant}")
-    now["padding"] == "10px 12px" && now["font"] == ["14px", "20px", "500"]
+    now["padding"] == "10px 12px" && now["font"] == [ "14px", "20px", "500" ]
   end
 end
 expect("the main blue is the original's") { fills["default"][0] == "rgb(82, 148, 255)" }
@@ -102,13 +102,13 @@ expect("align end hugs the far side of the row") { sent["bubble"]["right"] > rec
 hearts = look.call("neobrutalism-bubble-hearts", "bubble-reactions")
 thumbs = look.call("neobrutalism-bubble-thumbs", "bubble-reactions")
 expect("a reactions pill is round, on the card, with the page's text and a 2px ink border") do
-  [hearts, thumbs].all? do |pill|
+  [ hearts, thumbs ].all? do |pill|
     pill["radius"] == "9999px" && pill["background"] == card && pill["color"] == ink &&
-      pill["border"] == ["solid", "2px", ink] && pill["shadow"] == "none"
+      pill["border"] == [ "solid", "2px", ink ] && pill["shadow"] == "none"
   end
 end
 expect("it is 24px high, padded 2px by 6px") do
-  [hearts, thumbs].all? { |pill| pill["height"] == 24 && pill["padding"] == "2px 6px" }
+  [ hearts, thumbs ].all? { |pill| pill["height"] == 24 && pill["padding"] == "2px 6px" }
 end
 expect("the hearts hang three quarters below their bubble, 12px in from its start") do
   near.call(hearts["bottom"] - hearts["bubble"]["bottom"], 18) && hearts["top"] < hearts["bubble"]["bottom"] &&
@@ -128,7 +128,7 @@ expect("the quick replies are a button and a link") do
 end
 expect("a quick reply's fill and words move over 150ms on the original's curve, at once with motion reduced") do
   reduced = js(%(matchMedia("(prefers-reduced-motion: reduce)").matches))
-  look.call(button)["transition"] == ["color, background-color, border-color", reduced ? "0s" : "0.15s", "cubic-bezier(0.4, 0, 0.2, 1)"]
+  look.call(button)["transition"] == [ "color, background-color, border-color", reduced ? "0s" : "0.15s", "cubic-bezier(0.4, 0, 0.2, 1)" ]
 end
 js(%(document.getElementById(#{button.to_json}).scrollIntoView({ block: "center" }), true))
 wait 0.1
@@ -149,12 +149,12 @@ expect("Tab reaches the button quick reply") { poll.call { js(%(document.activeE
 expect("its focus outline is 2px solid in the ink, 2px off, with no ring and the border kept") do
   poll.call do
     now = look.call(button)
-    now["outline"] == ["solid", "2px", "2px", ink] && now["shadow"] == "none" && now["border"] == ["solid", "2px", ink]
+    now["outline"] == [ "solid", "2px", "2px", ink ] && now["shadow"] == "none" && now["border"] == [ "solid", "2px", ink ]
   end
 end
 press "Tab"
 expect("Tab moves on to the link, which draws the same outline") do
-  poll.call { js(%(document.activeElement.parentElement.id)) == link && look.call(link)["outline"] == ["solid", "2px", "2px", ink] }
+  poll.call { js(%(document.activeElement.parentElement.id)) == link && look.call(link)["outline"] == [ "solid", "2px", "2px", ink ] }
 end
 js(%((document.activeElement.blur(), true)))
 click %(##{button} > [data-slot="bubble-content"])
@@ -167,7 +167,7 @@ js(%((document.documentElement.classList.add("dark"), true)))
 expect("in dark the destructive border is the page's foreground") do
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
-    dark_ink != ink && look.call("neobrutalism-bubble-destructive")["border"] == ["solid", "2px", dark_ink]
+    dark_ink != ink && look.call("neobrutalism-bubble-destructive")["border"] == [ "solid", "2px", dark_ink ]
   end
 end
 expect("and the black fill keeps its white words, the blue its black ones") do

@@ -80,12 +80,12 @@ black = token.call("color", "oklch(0% 0 0)")
 expect("the bar is the page tint with the page's text, a 2px ink frame, 5px corners, 4px of padding and no shadow") do
   now = look.call(bar)
   now["background"] == tint && now["color"] == ink && now["widths"] == %w[2px 2px 2px 2px] &&
-    now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] && now["padding"] == "4px" && now["shadow"] == "none"
+    now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] && now["padding"] == "4px" && now["shadow"] == "none"
 end
 expect("a trigger is 40px high, 14px on 20px at weight 700, 8px by 16px, a transparent 2px border and the tint") do
   now = look.call(components)
   now["height"] == 40 && now["font"] == %w[14px 20px 700] && now["padding"] == "8px 16px" &&
-    now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == ["rgba(0, 0, 0, 0)"] && now["corners"].uniq == ["5px"] &&
+    now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ "rgba(0, 0, 0, 0)" ] && now["corners"].uniq == [ "5px" ] &&
     now["background"] == tint && now["color"] == ink && now["shadow"] == "none"
 end
 expect("the top-level link is drawn as a trigger") do
@@ -99,7 +99,7 @@ expect("the entries are 4px apart") do
 end
 expect("the chevron is 16px and the popup is closed") do
   size = js(%(((el) => [el.getBoundingClientRect().width, el.getBoundingClientRect().height])(document.querySelector(#{components.to_json} + " svg"))))
-  size == [16, 16] && !expanded.call(components)
+  size == [ 16, 16 ] && !expanded.call(components)
 end
 
 # Keyboard, before the pointer has moved onto the bar.
@@ -107,14 +107,14 @@ focus components
 expect("a focused trigger takes the main fill and an ink border") do
   poll.call do
     now = look.call(components)
-    now["background"] == main && now["colors"].uniq == [ink]
+    now["background"] == main && now["colors"].uniq == [ ink ]
   end
 end
 press "ArrowRight"
 expect("ArrowRight moves focus to the Documentation link") { poll.call { focused.call(docs) } }
 expect("a focused link takes the main fill, black words and an ink border") do
   now = look.call(docs)
-  now["background"] == main && now["color"] == black && now["colors"].uniq == [ink]
+  now["background"] == main && now["color"] == black && now["colors"].uniq == [ ink ]
 end
 press "ArrowLeft"
 expect("ArrowLeft moves focus back to Components") { poll.call { focused.call(components) } }
@@ -151,8 +151,8 @@ end
 wait(0.8)
 expect("the popup is the page tint with a 2px ink frame, 5px corners, no shadow, clipping its content") do
   now = look.call(popup)
-  now["background"] == tint && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["5px"] && now["shadow"] == "none" && now["overflow"] == "hidden"
+  now["background"] == tint && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "5px" ] && now["shadow"] == "none" && now["overflow"] == "hidden"
 end
 expect("the popup starts at its trigger and sits right under the bar") do
   popup_box = look.call(popup)
@@ -163,7 +163,7 @@ end
 expect("the open trigger has the main fill with black words and an ink border, its chevron turned") do
   now = look.call(components)
   turned = js(%(getComputedStyle(document.querySelector(#{components.to_json} + " svg")).rotate))
-  now["background"] == main && now["color"] == black && now["colors"].uniq == [ink] && now["widths"] == %w[2px 2px 2px 2px] &&
+  now["background"] == main && now["color"] == black && now["colors"].uniq == [ ink ] && now["widths"] == %w[2px 2px 2px 2px] &&
     turned.to_s.include?("180")
 end
 expect("the panel's content has 8px of padding, 10px at the right") do
@@ -172,7 +172,7 @@ end
 expect("a panel link at rest is a 12px block with a transparent 2px border and 5px corners in the page's text") do
   now = look.call(first_link)
   now["display"] == "block" && now["padding"] == "12px" && now["widths"] == %w[2px 2px 2px 2px] &&
-    now["colors"].uniq == ["rgba(0, 0, 0, 0)"] && now["corners"].uniq == ["5px"] && now["color"] == ink &&
+    now["colors"].uniq == [ "rgba(0, 0, 0, 0)" ] && now["corners"].uniq == [ "5px" ] && now["color"] == ink &&
     now["font"][2] == "500"
 end
 expect("its title is 16px at weight 700 and its description 14px, clamped to two lines") do
@@ -190,7 +190,7 @@ hover first_link
 expect("a hovered panel link takes the main fill with black words and an ink border") do
   poll.call do
     now = look.call(first_link)
-    now["background"] == main && now["color"] == black && now["colors"].uniq == [ink]
+    now["background"] == main && now["color"] == black && now["colors"].uniq == [ ink ]
   end
 end
 
@@ -207,7 +207,7 @@ hover card
 expect("the feature card shows only an ink border under the pointer, with 24px of padding") do
   poll.call do
     now = look.call(card)
-    now["background"] == "rgba(0, 0, 0, 0)" && now["colors"].uniq == [ink] && now["padding"] == "24px" && now["color"] == ink
+    now["background"] == "rgba(0, 0, 0, 0)" && now["colors"].uniq == [ ink ] && now["padding"] == "24px" && now["color"] == ink
   end
 end
 
@@ -220,7 +220,7 @@ expect("in dark the frames are the light text colour, the tint is navy and the o
     dark_ink = token.call("color", "var(--foreground)")
     dark_tint = token.call("background-color", "var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)))")
     expanded.call(components) && dark_ink != ink && dark_tint != tint &&
-      look.call(bar)["colors"].uniq == [dark_ink] && look.call(popup)["colors"].uniq == [dark_ink] &&
+      look.call(bar)["colors"].uniq == [ dark_ink ] && look.call(popup)["colors"].uniq == [ dark_ink ] &&
       look.call(popup)["background"] == dark_tint && look.call(components)["background"] == main
   end
 end

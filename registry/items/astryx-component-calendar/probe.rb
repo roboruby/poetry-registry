@@ -32,11 +32,11 @@ transparent = "rgba(0, 0, 0, 0)"
 primary = token.call("background-color", "var(--primary)")
 
 expect("a day is a 28px circle in a 32px cell") do
-  box.call(day.call(0, "2026-04-08")) == [28, 28] && box.call(%(#{day.call(0, "2026-04-08")}.parentElement)) == [32, 32] &&
+  box.call(day.call(0, "2026-04-08")) == [ 28, 28 ] && box.call(%(#{day.call(0, "2026-04-08")}.parentElement)) == [ 32, 32 ] &&
     style.call(day.call(0, "2026-04-08"), "borderTopLeftRadius") == "9999px"
 end
 expect("the calendar is the original's 248 by 292, its padding 12px") do
-  box.call(calendar.call(0)) == [248, 292] && style.call(calendar.call(0), "paddingTop") == "12px"
+  box.call(calendar.call(0)) == [ 248, 292 ] && style.call(calendar.call(0), "paddingTop") == "12px"
 end
 expect("the month is 14px semibold and the weekdays 12px on a 36px row") do
   caption = %(#{calendar.call(0)}.querySelector('[data-slot="calendar-caption"]'))
@@ -111,8 +111,8 @@ expect("the previous arrow has nowhere to go and is dimmed to half") do
   js(%(#{previous}.getAttribute("aria-disabled"))) == "true" && style.call(previous, "opacity") == "0.5"
 end
 expect("the arrows are 32px squares with 8px corners and a 16px chevron at stroke 1.5") do
-  box.call(following) == [32, 32] && style.call(following, "borderTopLeftRadius") == "8px" &&
-    box.call(%(#{following}.querySelector("svg"))) == [16, 16] && style.call(%(#{following}.querySelector("svg")), "strokeWidth") == "1.5px"
+  box.call(following) == [ 32, 32 ] && style.call(following, "borderTopLeftRadius") == "8px" &&
+    box.call(%(#{following}.querySelector("svg"))) == [ 16, 16 ] && style.call(%(#{following}.querySelector("svg")), "strokeWidth") == "1.5px"
 end
 click '[aria-label="Next month"]', nth: 2
 expect("the next arrow turns the month to February") do

@@ -64,8 +64,8 @@ expect("the pressed default toggle is the main blue with black text") do
   pressed["background"] == blue && pressed["color"] == black && pressed["pressed"] == "true"
 end
 expect("it has a 2px ink border, 5px corners, no shadow, 40px high, bold 14px type") do
-  pressed["widths"] == ["2px"] * 4 && pressed["colors"] == [ink] * 4 && pressed["corners"] == ["5px"] * 4 &&
-    pressed["shadow"] == "none" && pressed["height"] == 40 && pressed["font"] == ["14px", "700"]
+  pressed["widths"] == [ "2px" ] * 4 && pressed["colors"] == [ ink ] * 4 && pressed["corners"] == [ "5px" ] * 4 &&
+    pressed["shadow"] == "none" && pressed["height"] == 40 && pressed["font"] == [ "14px", "700" ]
 end
 
 click main
@@ -89,7 +89,7 @@ expect("and Space releases it") { poll.call { look.call(text)["pressed"] == "fal
 expect("its focus outline is 2px solid ink, 2px off") do
   poll.call do
     now = look.call(text)
-    js("document.activeElement === document.querySelector(#{text.to_json})") && now["outline"] == ["solid", "2px", "2px", ink] && now["shadow"] == "none"
+    js("document.activeElement === document.querySelector(#{text.to_json})") && now["outline"] == [ "solid", "2px", "2px", ink ] && now["shadow"] == "none"
   end
 end
 js(%((document.activeElement.blur(), true)))
@@ -110,14 +110,14 @@ small = look.call("#neobrutalism-toggle-sm")
 medium = look.call("#neobrutalism-toggle-md")
 large = look.call("#neobrutalism-toggle-lg")
 expect("the sizes are 36, 40 and 44px high") do
-  [small["height"], medium["height"], large["height"]] == [36, 40, 44]
+  [ small["height"], medium["height"], large["height"] ] == [ 36, 40, 44 ]
 end
 expect("the default size is 12px across and bold, the small 10px and the large 16px") do
-  medium["padding"] == ["12px", "12px"] && small["padding"] == ["10px", "10px"] && large["padding"] == ["16px", "16px"] &&
-    small["font"][0] == "12.8px" && medium["widths"] == ["2px"] * 4
+  medium["padding"] == [ "12px", "12px" ] && small["padding"] == [ "10px", "10px" ] && large["padding"] == [ "16px", "16px" ] &&
+    small["font"][0] == "12.8px" && medium["widths"] == [ "2px" ] * 4
 end
 icon = look.call("#neobrutalism-toggle-bold")
-expect("an icon first leaves the padding at 12px") { icon["padding"] == ["12px", "12px"] }
+expect("an icon first leaves the padding at 12px") { icon["padding"] == [ "12px", "12px" ] }
 
 # Disabled.
 disabled = look.call("#neobrutalism-toggle-disabled")
@@ -133,7 +133,7 @@ expect("in dark the unpressed fill is the dark card and the border the light ink
     dark_ink = token.call("color", "var(--foreground)")
     dark_card = token.call("color", "var(--card)")
     now = look.call(text)
-    dark_ink != ink && now["background"] == dark_card && now["colors"] == [dark_ink] * 4
+    dark_ink != ink && now["background"] == dark_card && now["colors"] == [ dark_ink ] * 4
   end
 end
 expect("and the pressed fill is still the main blue with black text") do

@@ -50,7 +50,7 @@ tint = token.call("background-color", "light-dark(hsl(214 95% 93%), oklch(29.12%
 
 expect("the group is framed by a 2px ink border, a 5px corner and the 4px ink shadow") do
   now = look.call(frame)
-  now["border"] == ["2px", ink] && now["radius"] == "5px" && now["shadow"].include?("4px 4px 0px 0px") &&
+  now["border"] == [ "2px", ink ] && now["radius"] == "5px" && now["shadow"].include?("4px 4px 0px 0px") &&
     now["shadow"].start_with?(ink)
 end
 expect("the outer handle is a 2px wide ink line") do

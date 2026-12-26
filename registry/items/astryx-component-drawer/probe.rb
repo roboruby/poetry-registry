@@ -61,7 +61,7 @@ expect("a section with no padding of its own inside the open panel, inside a pad
 end
 expect("it is the demo's 360px wide, flush with the end edge and as tall as the window") do
   width, height = window.call
-  rect.call == [width - 360, 0, 360, height]
+  rect.call == [ width - 360, 0, 360, height ]
 end
 expect("its corners are square") do
   %w[borderTopLeftRadius borderTopRightRadius borderBottomLeftRadius borderBottomRightRadius].all? { |corner| style.call(corner) == "0px" }
@@ -75,18 +75,18 @@ expect("it wears the original's high shadow over its scrim, with no blur") do
     style.call("backgroundColor", "::backdrop") == "rgba(1, 18, 40, 0.4)" && style.call("backdropFilter", "::backdrop") == "none"
 end
 expect("its title sits 10px down and 16px in, 20px semibold on a 28px line, and stops short of the close button") do
-  box.call('[data-slot="drawer-title"]')[0, 4] == [17, 10, 291, 28] &&
+  box.call('[data-slot="drawer-title"]')[0, 4] == [ 17, 10, 291, 28 ] &&
     js(%(((title) => [title.fontSize, title.lineHeight, title.fontWeight])(getComputedStyle(#{panel}.querySelector('[data-slot="drawer-title"]'))))) == %w[20px 28px 600]
 end
 expect("the close button is 32px square, 8px from the top and the end, with no fill") do
-  box.call(close_button) == [320, 8, 32, 32] && part_style.call(close_button, "backgroundColor") == "rgba(0, 0, 0, 0)"
+  box.call(close_button) == [ 320, 8, 32, 32 ] && part_style.call(close_button, "backgroundColor") == "rgba(0, 0, 0, 0)"
 end
 expect("its glyph is 16px at stroke 1.5 and it is named") do
   js(%(((svg) => [getComputedStyle(svg).width, getComputedStyle(svg).strokeWidth].join(" "))(#{panel}.querySelector("#{close_button} svg")))) == "16px 1.5px" &&
     attr("#{open_panel} #{close_button}", "aria-label") == "Close"
 end
 expect("the content starts one padding below the header, at the inline padding") do
-  box.call("p")[0, 2] == [17, 48]
+  box.call("p")[0, 2] == [ 17, 48 ]
 end
 expect("with motion reduced the panel arrives at once") { style.call("transitionDuration").split(",").all? { |duration| duration.strip == "0s" } }
 # The insets the panel publishes, read in its body: the layout's outer and
@@ -134,7 +134,7 @@ closes.call
 
 click text: "Open start drawer"
 expect("the start drawer sits on the left edge at the default 400px, its hairline on the right") do
-  opens.call("Navigation") && rect.call == [0, 0, 400, window.call[1]] &&
+  opens.call("Navigation") && rect.call == [ 0, 0, 400, window.call[1] ] &&
     style.call("borderRightWidth") == "1px" && style.call("borderLeftWidth") == "0px" && style.call("borderRightColor") == border
 end
 press "Escape"
@@ -203,7 +203,7 @@ expect("the start button sits before the title, its top 6px under the title's, a
     js(%(((back, title, close) => back.right <= title.left && Math.abs(back.top - title.top - 6) <= 1 && back.width === 32 && back.height === 32 && title.right <= close.left)(#{panel}.querySelector(".astryx-component-drawer-start [data-slot=button]").getBoundingClientRect(), #{panel}.querySelector('[data-slot="drawer-title"]').getBoundingClientRect(), #{panel}.querySelector("#{close_button}").getBoundingClientRect())))
 end
 expect("the start button sits 16px in and 16px down, on the padding line, wears the ghost look and is named") do
-  box.call(".astryx-component-drawer-start [data-slot=button]")[0, 2] == [17, 16] &&
+  box.call(".astryx-component-drawer-start [data-slot=button]")[0, 2] == [ 17, 16 ] &&
     part_style.call(".astryx-component-drawer-start [data-slot=button]", "backgroundColor") == "rgba(0, 0, 0, 0)" &&
     attr("#{open_panel} .astryx-component-drawer-start [data-slot=button]", "aria-label") == "Back"
 end
@@ -220,20 +220,20 @@ end
 js(%(document.querySelectorAll('[data-slot="drawer"]')[2].classList.add("astryx-component-drawer-padding-8")))
 click text: "Edit host"
 expect("a padding step pads the panel on every side, and the title clears the top by it less 6px") do
-  opens.call("Edit host") && box.call('[data-slot="drawer-title"]')[0, 2] == [33, 26] && box.call("input")[0] == 33
+  opens.call("Edit host") && box.call('[data-slot="drawer-title"]')[0, 2] == [ 33, 26 ] && box.call("input")[0] == 33
 end
 press "Escape"
 closes.call
 js(%(document.querySelectorAll('[data-slot="drawer"]')[2].classList.remove("astryx-component-drawer-padding-8")))
 
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "no-preference" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
 click text: "Open drawer"
 expect("with motion on the panel slides in over 410ms on the original's standard ease") do
   opens.call("Details") && style.call("transitionDuration").include?("0.41s") && style.call("transitionTimingFunction").include?("cubic-bezier(0.24, 1, 0.4, 1)")
 end
 press "Escape"
 closes.call
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "reduce" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
 
 js(%(document.documentElement.classList.add("dark")))
 click text: "Open drawer"

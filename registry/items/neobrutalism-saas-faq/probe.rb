@@ -93,7 +93,7 @@ expect("and closes it") { poll.call { !expanded.call(2) } }
 now = look.call(card)
 expect("the contact card is the page tint") { now["background"] == tint && now["color"] == ink }
 expect("the card's border is 2px of ink on every side, 5px corners, overflow clipped") do
-  now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] && now["corners"] == %w[5px 5px 5px 5px] && now["overflow"] == "hidden"
+  now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] && now["corners"] == %w[5px 5px 5px 5px] && now["overflow"] == "hidden"
 end
 expect("the card's shadow is the ink 4px down and to the right, with no blur") do
   now["shadow"].end_with?("4px 4px 0px 0px") && now["shadow"].start_with?(ink)

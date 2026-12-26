@@ -53,7 +53,7 @@ poll = lambda do |&check|
   held
 end
 bordered = lambda do |now, width, color|
-  now["widths"].uniq == [width] && now["colors"].uniq == [color]
+  now["widths"].uniq == [ width ] && now["colors"].uniq == [ color ]
 end
 
 # The demo has no server: every submit is held back.
@@ -74,13 +74,13 @@ part = ->(root, value, slot) { %(#{choice.call(root, value)} [data-slot="questio
 # At rest: a row on the card's surface with a 2px ink border and a 5px corner.
 rest = look.call(choice.call(default, "next"))
 expect("a row rests on the card's surface with a 2px ink border, a 5px corner and no shadow") do
-  rest["background"] == card && bordered.call(rest, "2px", ink) && rest["corners"].uniq == ["5px"] && rest["shadow"] == "none"
+  rest["background"] == card && bordered.call(rest, "2px", ink) && rest["corners"].uniq == [ "5px" ] && rest["shadow"] == "none"
 end
 expect("its indicator is a 16px ink-ringed circle on the card's surface, its key a 20px ink-ringed circle") do
   indicator = look.call(part.call(default, "next", "indicator"))
   chip = look.call(part.call(default, "next", "shortcut"))
-  indicator.values_at("width", "height").map(&:round) == [16, 16] && bordered.call(indicator, "2px", ink) &&
-    indicator["background"] == card && chip.values_at("width", "height").map(&:round) == [20, 20] &&
+  indicator.values_at("width", "height").map(&:round) == [ 16, 16 ] && bordered.call(indicator, "2px", ink) &&
+    indicator["background"] == card && chip.values_at("width", "height").map(&:round) == [ 20, 20 ] &&
     bordered.call(chip, "2px", ink) && chip["font"][0] == "12px"
 end
 
@@ -89,7 +89,7 @@ end
 press "Tab"
 expect("Tab reaches the first answer and rings its row in 2px of ink, 2px off") do
   poll.call do
-    attr(":focus", "value") == "next" && look.call(choice.call(default, "next"))["outline"] == ["solid", "2px", "2px", ink] &&
+    attr(":focus", "value") == "next" && look.call(choice.call(default, "next"))["outline"] == [ "solid", "2px", "2px", ink ] &&
       look.call(choice.call(default, "next"))["shadow"] == "none"
   end
 end
@@ -100,7 +100,7 @@ end
 next_button = %(#{default} [data-slot="questionnaire-next"])
 expect("Next is the main blue with black words, a 2px ink border, a 5px corner and the hard 4px shadow, 36px high") do
   now = look.call(next_button)
-  now["background"] == blue && now["color"] == black && bordered.call(now, "2px", ink) && now["corners"].uniq == ["5px"] &&
+  now["background"] == blue && now["color"] == black && bordered.call(now, "2px", ink) && now["corners"].uniq == [ "5px" ] &&
     now["shadow"] == shadow && now["height"] == 36
 end
 
@@ -131,7 +131,7 @@ expect("B chooses the second row and clears the first") do
 end
 expect("the key's choice takes focus, and its row the 2px ink ring 2px off it") do
   poll.call do
-    attr(":focus", "value") == "vite" && look.call(choice.call(default, "vite"))["outline"] == ["solid", "2px", "2px", ink] &&
+    attr(":focus", "value") == "vite" && look.call(choice.call(default, "vite"))["outline"] == [ "solid", "2px", "2px", ink ] &&
       look.call(choice.call(default, "next"))["outline"][1] == "0px"
   end
 end
@@ -163,7 +163,7 @@ expect("a chosen multiple answer fills its 5px-cornered square with the main blu
   poll.call do
     indicator = look.call(part.call(default, "docs", "indicator"))
     check = look.call(part.call(default, "docs", "indicator-check"))
-    indicator["background"] == blue && indicator["corners"].uniq == ["5px"] && bordered.call(indicator, "2px", ink) &&
+    indicator["background"] == blue && indicator["corners"].uniq == [ "5px" ] && bordered.call(indicator, "2px", ink) &&
       check["display"] != "none" && check["height"].round == 14 && check["color"] == black &&
       look.call(choice.call(default, "docs"))["background"] == tint
   end
@@ -175,7 +175,7 @@ click %(#{validation} [data-slot="questionnaire-next"])
 expect("Next with the name empty shows the error in the original's red, 8px under the field, and stays on step 1") do
   poll.call do
     error = look.call(%(#{validation} [data-slot="questionnaire-item"][data-name="name"] [data-slot="questionnaire-error"]))
-    error && !error["hidden"] && error["color"] == red && error["font"] == ["14px", "20px", "500"] &&
+    error && !error["hidden"] && error["color"] == red && error["font"] == [ "14px", "20px", "500" ] &&
       js(%(getComputedStyle(document.querySelector('#{validation} [data-name="name"] [data-slot="questionnaire-error"]')).marginTop)) == "8px" &&
       attr(%(#{validation} [data-slot="questionnaire-item"][data-name="name"]), "data-active") &&
       text(%(#{validation} [data-slot="questionnaire-progress"])) == "Question 1 of 2"
@@ -185,7 +185,7 @@ expect("the invalid field keeps its 2px ink border on the card's surface and tak
   poll.call do
     field = look.call(%(#{validation} [data-slot="questionnaire-input"]))
     bordered.call(field, "2px", ink) && field["background"] == card && field["height"] == 40 &&
-      field["outline"] == ["solid", "2px", "2px", ink] && field["shadow"] == "none"
+      field["outline"] == [ "solid", "2px", "2px", ink ] && field["shadow"] == "none"
   end
 end
 type "Ada"

@@ -51,7 +51,7 @@ sixteen = { "inline-start" => "16px", "inline-end" => "16px", "block-start" => "
 
 card = look.call("astryx-component-card-default")
 expect("the default card's content sits 16px in, the border inside the padding") do
-  card["inset"] == [16, 16] && card["padding"] == "15px" && card["border"] == "1px"
+  card["inset"] == [ 16, 16 ] && card["padding"] == "15px" && card["border"] == "1px"
 end
 expect("it publishes its 16px padding on all four sides") { card["published"] == sixteen }
 expect("it wears the card fill, the container corner and no shadow, and clips") do
@@ -62,7 +62,7 @@ end
 
 muted = look.call("astryx-component-card-muted-variant")
 expect("a muted card draws no border and keeps the 16px inset") do
-  muted["border"] == "0px" && muted["padding"] == "16px" && muted["inset"] == [16, 16] && muted["published"] == sixteen
+  muted["border"] == "0px" && muted["padding"] == "16px" && muted["inset"] == [ 16, 16 ] && muted["published"] == sixteen
 end
 expect("its fill is the theme's muted") { muted["background"] == token.call("background-color", "var(--muted)") }
 expect("a transparent card has no fill and no border") do
@@ -87,13 +87,13 @@ expect("a theme's card padding moves the inset and what the card publishes") do
       return answer;
     })()
   JS
-  moved == [24, 20]
+  moved == [ 24, 20 ]
 end
 expect("padding 6 puts the content 24px in and publishes 24px") do
   roomy = look.call("astryx-component-card-padding-6")
-  roomy["inset"] == [24, 24] && roomy["published"]["inline-start"] == "24px" && roomy["published"]["block-end"] == "24px"
+  roomy["inset"] == [ 24, 24 ] && roomy["published"]["inline-start"] == "24px" && roomy["published"]["block-end"] == "24px"
 end
-expect("padding 2 puts the content 8px in") { look.call("astryx-component-card-padding-2")["inset"] == [8, 8] }
+expect("padding 2 puts the content 8px in") { look.call("astryx-component-card-padding-2")["inset"] == [ 8, 8 ] }
 
 expect("the elevations are the original's shadows, low, med and high") do
   shadows = %w[none low med high].to_h { [ _1, look.call("astryx-component-card-elevation-#{_1}")["shadow"] ] }
@@ -117,10 +117,10 @@ parts = js(<<~JS)
   })()
 JS
 expect("Poetry's header and content sit at the padding, one padding apart") do
-  parts["header"] == [16, 16] && parts["content"] == [16, 16]
+  parts["header"] == [ 16, 16 ] && parts["content"] == [ 16, 16 ]
 end
 expect("a ruled footer spans the card and pads itself back in") do
-  parts["footer"] == [0, 0, 16] && parts["footerPadding"] == %w[16px 16px] && parts["rule"] == "1px"
+  parts["footer"] == [ 0, 0, 16 ] && parts["footerPadding"] == %w[16px 16px] && parts["rule"] == "1px"
 end
 
 # The layout insets: a layout's parts inside the card pad with the card's
@@ -142,12 +142,12 @@ edges = lambda do |id|
 end
 expect("a layout's header in a default card pads 16px all round and reaches the card's edges") do
   layout = edges.call("astryx-component-card-layout")
-  layout["header"] == %w[16px 16px 16px 16px] && layout["reach"] == [0, 0, 0] &&
+  layout["header"] == %w[16px 16px 16px 16px] && layout["reach"] == [ 0, 0, 0 ] &&
     layout["content"] == %w[16px 16px 16px 16px] && layout["footer"] == %w[16px 16px 16px 16px]
 end
 expect("in a padding-6 card the header, content and footer pad 24px, not 16px") do
   layout = edges.call("astryx-component-card-layout-padding-6")
-  layout["header"] == %w[24px 24px 24px 24px] && layout["reach"] == [0, 0, 0] &&
+  layout["header"] == %w[24px 24px 24px 24px] && layout["reach"] == [ 0, 0, 0 ] &&
     layout["content"] == %w[24px 24px 24px 24px] && layout["footer"] == %w[24px 24px 24px 24px]
 end
 expect("a theme's card padding moves the layout's insets too") do

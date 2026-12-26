@@ -52,12 +52,12 @@ ink = token.call("color", "var(--foreground)")
 
 expect("the table is a 2px ink frame with square corners and no shadow, 14px on 20px at weight 500") do
   now = look.call(table)
-  now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] && now["corners"].uniq == ["0px"] &&
+  now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "0px" ] &&
     now["shadow"] == "none" && now["font"] == %w[14px 20px 500]
 end
 expect("the scroll container paints no frame or corner") do
   now = look.call("#neobrutalism-table-default [data-slot='table-container']")
-  now["widths"].uniq == ["0px"] && now["corners"].uniq == ["0px"] && now["shadow"] == "none"
+  now["widths"].uniq == [ "0px" ] && now["corners"].uniq == [ "0px" ] && now["shadow"] == "none"
 end
 expect("a body row is the page tint with the page's text and a 2px ink rule below") do
   now = look.call("#neobrutalism-table-default [data-slot='table-body'] [data-slot='table-row']")
@@ -105,7 +105,7 @@ js(%((document.querySelector(#{trigger.to_json}).scrollIntoView({ block: "center
 wait 0.2
 expect("the action button is a 32px square flat white button with a 2px ink border and 5px corners") do
   now = look.call(trigger)
-  now["width"] == 32 && now["height"] == 32 && now["shadow"] == "none" && now["widths"].uniq == ["2px"] && now["corners"].uniq == ["5px"]
+  now["width"] == 32 && now["height"] == 32 && now["shadow"] == "none" && now["widths"].uniq == [ "2px" ] && now["corners"].uniq == [ "5px" ]
 end
 expect("a product name is bold") do
   look.call("#neobrutalism-table-actions [data-slot='table-body'] [data-slot='table-cell']")["font"][2] == "700"
@@ -115,7 +115,7 @@ expect("a click opens the menu with the neobrutalism look: the tint and a 2px in
   poll.call do
     attr(trigger, "aria-expanded") == "true" && visible?(text: "Duplicate") && begin
       panel = look.call("[data-slot='dropdown-menu-content']")
-      panel["background"] == tint && panel["widths"].uniq == ["2px"] && panel["colors"].uniq == [ink]
+      panel["background"] == tint && panel["widths"].uniq == [ "2px" ] && panel["colors"].uniq == [ ink ]
     end
   end
 end
@@ -147,7 +147,7 @@ expect("in dark the ink is the light text colour and the tint turns navy") do
     dark_tint = token.call("background-color", "oklch(29.12% 0.0633 270.86)")
     now = look.call(table)
     row = look.call("#neobrutalism-table-default [data-slot='table-body'] [data-slot='table-row']:nth-child(2)")
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && row["background"] == dark_tint && row["color"] == dark_ink
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && row["background"] == dark_tint && row["color"] == dark_ink
   end
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

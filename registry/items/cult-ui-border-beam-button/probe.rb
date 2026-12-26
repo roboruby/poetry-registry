@@ -42,7 +42,7 @@ expect("the toggle reads Play beam, pressed, and the hint says reduced motion is
   name.call == "Play beam" && attr(toggle, "aria-pressed") == "true" && hint.call.start_with?("Reduced motion is on")
 end
 
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "no-preference" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
 expect("with motion on the md beam turns on the item's keyframes") do
   js(%{getComputedStyle(#{md}).animationName}).include?("community-cult-ui-border-beam-button-spin") &&
     js(%{getComputedStyle(#{frame.call(md)}, "::after").animationName}) == "community-cult-ui-border-beam-button-hue" &&
@@ -55,7 +55,7 @@ expect("Get started's beam is on") { within.call(2) { opacity.call > 0.99 } }
 
 click toggle
 expect("Pause fades Get started's beam out") do
-  js(%{#{start}.dataset.active}) == "false" && within.call(3) { opacity.call < 0.01 }
+  js(%(#{start}.dataset.active)) == "false" && within.call(3) { opacity.call < 0.01 }
 end
 expect("and the fade ends: no longer fading, deactivate dispatched") { within.call(3) { !js(%{#{start}.hasAttribute("data-fading")}) } }
 expect("the toggle is no longer pressed and reads Play beam") do
@@ -67,4 +67,4 @@ click toggle
 expect("Play brings the beam back, pressed, reading Pause beam") do
   within.call(3) { opacity.call > 0.99 } && attr(toggle, "aria-pressed") == "true" && name.call == "Pause beam"
 end
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "reduce" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])

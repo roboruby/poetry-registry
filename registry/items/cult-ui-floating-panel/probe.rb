@@ -41,7 +41,7 @@ click trigger.("note")
 expect("a click on Add Note opens its panel as a modal dialog") do
   settled.call { open.("note") && js(%{document.querySelector('#{dialog.("note")}').matches(":modal")}) }
 end
-expect("the panel sits at the trigger's left edge, 8 px under it") { placement.("note") == [0, 8] }
+expect("the panel sits at the trigger's left edge, 8 px under it") { placement.("note") == [ 0, 8 ] }
 expect("the dialog is named by its title, Add Note") do
   js(%{(() => { const d = document.querySelector('#{dialog.("note")}'); return document.getElementById(d.getAttribute("aria-labelledby")).textContent.trim(); })()}) == "Add Note"
 end
@@ -53,7 +53,7 @@ type "Bring the lamp"
 expect("the label hides once the note has text") { js(%{getComputedStyle(document.querySelector('#{label}')).opacity}) == "0" }
 
 click text: "Submit Note"
-expect("a submit hands the note to the page") { settled.call { js("window.notes") == ["Bring the lamp"] } }
+expect("a submit hands the note to the page") { settled.call { js("window.notes") == [ "Bring the lamp" ] } }
 expect("and closes the panel") { settled.call { !open.("note") } }
 expect("and clears the note") { settled.call { value("#cult-ui-floating-panel-note-note") == "" } }
 expect("the trigger says it is collapsed") { attr(trigger.("note"), "aria-expanded") == "false" }
@@ -134,7 +134,7 @@ record.call
 click trigger.("note")
 wait 1.4
 opening = frames.call
-note("frames opening (panel, title, blur, footer, words)", opening.first(6).map { |f| [f["panel"].round(2), f["title"], f["blur"], f["footer"].round(2), f["words"].round(2)] })
+note("frames opening (panel, title, blur, footer, words)", opening.first(6).map { |f| [ f["panel"].round(2), f["title"], f["blur"], f["footer"].round(2), f["words"].round(2) ] })
 expect("the panel fades in through the frames") { opening.any? { |f| f["panel"] > 0.05 && f["panel"] < 0.95 } && opening.last["panel"] > 0.99 }
 expect("the title comes down from the trigger's words to its place") do
   y = ->(f) { f["title"].split.last.to_f }

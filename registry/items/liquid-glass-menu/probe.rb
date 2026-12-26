@@ -48,9 +48,9 @@ drawn = lambda do |element|
   JS
 end
 open = ->(element) { js(%{(() => { const pane = #{element}; return pane.hasAttribute("data-open") && !pane.hidden })()}) }
-hidden = ->(element) { js(%{#{element}.hidden}) }
+hidden = ->(element) { js(%(#{element}.hidden)) }
 focused = -> { js(%{(document.activeElement?.innerText || "").trim()}) }
-on_button = ->(id) { js(%{document.activeElement === #{trigger.call(id)}}) }
+on_button = ->(id) { js(%(document.activeElement === #{trigger.call(id)})) }
 box = ->(element) { js(%{(({ left, top, right, bottom }) => ({ left, top, right, bottom }))(#{element}.getBoundingClientRect())}) }
 
 menus.each do |id|
@@ -59,7 +59,7 @@ menus.each do |id|
       within.call(8) { js(%{#{trigger.call(id)}.hasAttribute("data-liquid-glass-anchor") && #{trigger.call(id)}.hasAttribute("data-liquid-glass-ready")}) }
   end
   expect("#{id}'s canvas is the button's first child and holds the glass's pixels") do
-    js(%{#{trigger.call(id)}.firstElementChild.tagName === "CANVAS"}) && within.call(3) { drawn.call(trigger.call(id)) > 1000 }
+    js(%(#{trigger.call(id)}.firstElementChild.tagName === "CANVAS")) && within.call(3) { drawn.call(trigger.call(id)) > 1000 }
   end
   expect("#{id}'s menu is hidden at rest and marked as the popup's surface") do
     hidden.call(content.call(id)) && js(%{#{content.call(id)}.hasAttribute("data-liquid-glass-popup")})
@@ -99,7 +99,7 @@ expect("the menu lies below its button, 8 px clear, its rows 40 px tall") do
     (pane["top"] - button["bottom"] - 8).abs < 1
   end && js(%{[...#{content.call("menu-more")}.querySelectorAll('[role="menuitem"]')].filter((row) => !row.closest("[hidden]")).every((row) => row.offsetHeight === 40)})
 end
-expect("opened by a pointer, focus is on the menu itself") { js(%{document.activeElement === #{content.call("menu-more")}}) }
+expect("opened by a pointer, focus is on the menu itself") { js(%(document.activeElement === #{content.call("menu-more")})) }
 press "ArrowDown"
 expect("the first ArrowDown moves to the first row, Save to library") { within.call(1) { focused.call == "Save to library" } }
 press "ArrowDown"
@@ -204,7 +204,7 @@ end
   click "##{id} [aria-haspopup]"
   expect("the menu that opens #{side == "top" ? "above" : "to the #{side}"} lies on that side of its button") do
     within.call(2) { open.call(content.call(id)) } &&
-      within.call(2) { js(%{#{content.call(id)}.dataset.side}) == side && lies.call(box.call(content.call(id)), box.call(trigger.call(id))) }
+      within.call(2) { js(%(#{content.call(id)}.dataset.side)) == side && lies.call(box.call(content.call(id)), box.call(trigger.call(id))) }
   end
   expect("its surface canvas draws") { within.call(4) { drawn.call(content.call(id)) > 1000 } }
   shot "#{side}-open" if side == "left"

@@ -86,29 +86,29 @@ main = token.call("background-color", "hsl(217 100% 66%)")
 black = token.call("color", "oklch(0% 0 0)")
 clear = "rgba(0, 0, 0, 0)"
 frame = lambda do |now|
-  now["background"] == tint && now["color"] == ink && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["5px"] && now["shadow"] == "none" && now["padding"] == "4px"
+  now["background"] == tint && now["color"] == ink && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "5px" ] && now["shadow"] == "none" && now["padding"] == "4px"
 end
 lit = lambda do |now|
-  now["background"] == main && now["color"] == black && now["colors"].uniq == [ink] && now["widths"].uniq == ["2px"]
+  now["background"] == main && now["color"] == black && now["colors"].uniq == [ ink ] && now["widths"].uniq == [ "2px" ]
 end
 at_rest = lambda do |now|
-  now["background"] == clear && now["colors"].uniq == [clear] && now["widths"].uniq == ["2px"] && now["corners"].uniq == ["5px"]
+  now["background"] == clear && now["colors"].uniq == [ clear ] && now["widths"].uniq == [ "2px" ] && now["corners"].uniq == [ "5px" ]
 end
 
 # The bar and its triggers at rest.
 expect("every menu starts closed") do
-  [%w[default file], %w[default edit], %w[checkbox view], %w[submenu file]].all? { |bar, menu| closed.call(bar, menu) }
+  [ %w[default file], %w[default edit], %w[checkbox view], %w[submenu file] ].all? { |bar, menu| closed.call(bar, menu) }
 end
 expect("the bar is 44px high, the page tint in the page's text, a 2px ink frame, 5px corners, 4px of padding and of space, no shadow") do
   now = look.call(%(document.querySelector(#{bar_of.call("default").to_json})))
-  now["height"] == 44 && now["background"] == tint && now["color"] == ink && now["widths"].uniq == ["2px"] &&
-    now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] && now["shadow"] == "none" && now["padding"] == "4px" &&
+  now["height"] == 44 && now["background"] == tint && now["color"] == ink && now["widths"].uniq == [ "2px" ] &&
+    now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] && now["shadow"] == "none" && now["padding"] == "4px" &&
     now["gap"] == "4px"
 end
 expect("a trigger is 36px high, bold 14px on 20px, 6px by 12px inside a transparent 2px border with 5px corners") do
   now = look.call(trigger_node.call("default", "file"))
-  at_rest.call(now) && now["height"] == 36 && now["font"] == ["14px", "20px", "700"] && now["padding"] == "6px 12px" &&
+  at_rest.call(now) && now["height"] == 36 && now["font"] == [ "14px", "20px", "700" ] && now["padding"] == "6px 12px" &&
     now["color"] == ink
 end
 
@@ -136,12 +136,12 @@ expect("no row is lit after a click opens the menu") do
 end
 expect("a row at rest is 36px high, 14px on 20px at weight 500, 6px by 8px inside a transparent 2px border with 5px corners") do
   now = look.call(row.call("default", "file", "New Tab"))
-  at_rest.call(now) && now["height"] == 36 && now["font"] == ["14px", "20px", "500"] && now["padding"] == "6px 8px" &&
+  at_rest.call(now) && now["height"] == 36 && now["font"] == [ "14px", "20px", "500" ] && now["padding"] == "6px 8px" &&
     now["tracking"] == "normal" && now["transform"] == "none"
 end
 expect("a shortcut is 12px with wide tracking in the row's colour") do
   hint = look.call(part.call(row.call("default", "file", "New Tab"), "menubar-shortcut"))
-  hint["color"] == ink && hint["font"] == ["12px", "16px", "500"] && hint["tracking"] == "1.2px"
+  hint["color"] == ink && hint["font"] == [ "12px", "16px", "500" ] && hint["tracking"] == "1.2px"
 end
 expect("a separator is a 2px rule of ink running to the frame") do
   now = look.call(part.call(panel.call("default", "file"), "menubar-separator"))
@@ -334,14 +334,14 @@ expect("in dark the bar and the panel are the navy tint in the light text with a
     now = look.call(panel.call("default", "file"))
     bar = look.call(%(document.querySelector(#{bar_of.call("default").to_json})))
     open.call("default", "file") && dark_ink != ink && navy != tint && now["background"] == navy && now["color"] == dark_ink &&
-      now["colors"].uniq == [dark_ink] && bar["background"] == navy && bar["colors"].uniq == [dark_ink]
+      now["colors"].uniq == [ dark_ink ] && bar["background"] == navy && bar["colors"].uniq == [ dark_ink ]
   end
 end
 hover tag.call(row.call("default", "file", "New Window"), "probe-row-dark")
 expect("and a lit row keeps the main fill and black words inside a light border") do
   poll.call do
     now = look.call(row.call("default", "file", "New Window"))
-    now["background"] == main && now["color"] == black && now["colors"].uniq == [token.call("color", "var(--foreground)")]
+    now["background"] == main && now["color"] == black && now["colors"].uniq == [ token.call("color", "var(--foreground)") ]
   end
 end
 press "Escape"

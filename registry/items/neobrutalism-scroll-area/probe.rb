@@ -50,7 +50,7 @@ second = %(#{frame}:nth-of-type(2) [data-slot="scroll-area-viewport"])
 ink = token.call("color", "var(--foreground)")
 
 expect("each viewport is a focusable, named region") do
-  [first, second].all? do |viewport|
+  [ first, second ].all? do |viewport|
     now = look.call(viewport)
     now["role"] == "region" && now["tabindex"] == "0" && !now["label"].to_s.empty?
   end
@@ -58,13 +58,13 @@ end
 expect("the first frame is the page tint with a 2px ink border, a 5px corner and the 4px ink shadow") do
   now = look.call(%(#{frame}:nth-of-type(1)))
   tint = token.call("background-color", "light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86))")
-  now["background"] == tint && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] &&
+  now["background"] == tint && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] &&
     now["corners"] == %w[5px 5px 5px 5px] && now["shadow"].include?("4px 4px 0px 0px") && now["color"] == ink &&
     now["overflow"] == "hidden"
 end
 expect("the second frame wears the same look") do
   now = look.call(%(#{frame}:nth-of-type(2)))
-  now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] && now["corners"] == %w[5px 5px 5px 5px] &&
+  now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] && now["corners"] == %w[5px 5px 5px 5px] &&
     now["shadow"].include?("4px 4px 0px 0px")
 end
 expect("the viewport text is weight 500") { look.call(first)["weight"] == "500" }
@@ -84,7 +84,7 @@ expect("the first frame carries 16px of padding inside the viewport and the seco
 end
 expect("a photo is wrapped in a 2px ink border with a 5px corner") do
   now = look.call(".neobrutalism-scroll-area-photo")
-  now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] && now["corners"] == %w[5px 5px 5px 5px]
+  now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] && now["corners"] == %w[5px 5px 5px 5px]
 end
 
 # Scrolling.
@@ -104,7 +104,7 @@ press "Tab"
 expect("Tab reaches the first viewport and it draws a 2px ink outline") do
   poll.call do
     js("document.activeElement === document.querySelector(#{first.to_json})") &&
-      look.call(first)["outline"] == ["solid", "2px", ink]
+      look.call(first)["outline"] == [ "solid", "2px", ink ]
   end
 end
 js(%((document.activeElement.blur(), true)))
@@ -115,7 +115,7 @@ expect("in dark the border follows the page's light text and the page tint turns
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
     now = look.call(%(#{frame}:nth-of-type(1)))
-    dark_ink != ink && now["colors"].uniq == [dark_ink] &&
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] &&
       now["background"] == token.call("background-color", "oklch(29.12% 0.0633 270.86)")
   end
 end

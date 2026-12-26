@@ -99,7 +99,7 @@ note("hovered, in 0.8 s", fast)
 expect("hovered, the word travels more than twice as far in the same time") { fast > rest * 2 }
 expect("another badge's card is not hovered: Notes flows at its own pace") { flow.call("badge-notes")["rate"] < 1.05 }
 away.call
-expect("when the pointer leaves, the flow eases back to its pace") { within.call(8) {!flow.call["hovered"] && flow.call["rate"] < 1.2 } }
+expect("when the pointer leaves, the flow eases back to its pace") { within.call(8) { !flow.call["hovered"] && flow.call["rate"] < 1.2 } }
 
 js(%(document.documentElement.dataset.motion = "reduce"))
 expect("Poetry's data-motion=\"reduce\" stills the word, motion setting or not") do

@@ -100,30 +100,30 @@ expect("the section is the card's surface under a 56px grid, with a 4px ink rule
                    "return [style.backgroundSize, style.backgroundImage]; })()")
   note("the section's background size", size)
   now["background"] == card && now["widths"][2] == "4px" && now["colors"][2] == ink &&
-    size.split(",").map(&:strip).uniq == ["56px 56px"] && image.scan("linear-gradient").size == 2
+    size.split(",").map(&:strip).uniq == [ "56px 56px" ] && image.scan("linear-gradient").size == 2
 end
 expect("at rest the Roadmap tab is open and the other two panels are hidden") do
   active.call == "roadmap" && shown.call("roadmap") && !visible?(panel.("analytics")) && !visible?(panel.("automations"))
 end
 expect("the open trigger is the main fill with black words, a 2px ink frame, a 5px corner and a hard 4px shadow") do
   now = look.call(trigger.("roadmap"))
-  now["background"] == main && now["color"] == black && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["5px"] && now["shadow"].include?("4px 4px 0px 0px")
+  now["background"] == main && now["color"] == black && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "5px" ] && now["shadow"].include?("4px 4px 0px 0px")
 end
 expect("a closed trigger is the page tint with the page's words, in the same frame and shadow") do
   now = look.call(trigger.("analytics"))
-  now["background"] == tint && now["color"] == ink && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
+  now["background"] == tint && now["color"] == ink && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
     now["shadow"].include?("4px 4px 0px 0px")
 end
 expect("each trigger's icon sits in a well of its chart fill: chart-3, chart-4, chart-2") do
   wells = js("Array.from(document.querySelectorAll(#{"#{root} [data-slot=\"tabs-trigger\"] > span:first-child > span:first-child".to_json}))" \
              ".map((well) => getComputedStyle(well).backgroundColor)")
-  wells == [chart[2], chart[3], chart[1]]
+  wells == [ chart[2], chart[3], chart[1] ]
 end
 expect("the window is the card's surface in a 2px ink frame on a hard shadow, its title bar the page tint") do
   frame = look.call("#{panel.("roadmap")} > div")
   bar = look.call("#{panel.("roadmap")} > div > div:first-child")
-  frame["background"] == card && frame["widths"].uniq == ["2px"] && frame["colors"].uniq == [ink] &&
+  frame["background"] == card && frame["widths"].uniq == [ "2px" ] && frame["colors"].uniq == [ ink ] &&
     frame["shadow"].include?("4px 4px 0px 0px") && bar["background"] == tint && bar["widths"][2] == "2px" &&
     text("#{panel.("roadmap")} [data-slot=\"neobrutalism-saas-product-tabs-title\"]") == "Roadmap · H1 2026"
 end
@@ -218,8 +218,8 @@ end
 expect("the selected week is framed in dashed ink on the page tint; the others have a clear frame") do
   now = look.call(week.(8))
   other = look.call(week.(2))
-  now["styles"].uniq == ["dashed"] && now["colors"].uniq == [ink] && now["background"] == tint &&
-    other["colors"].uniq == ["rgba(0, 0, 0, 0)"] && other["background"] == "rgba(0, 0, 0, 0)"
+  now["styles"].uniq == [ "dashed" ] && now["colors"].uniq == [ ink ] && now["background"] == tint &&
+    other["colors"].uniq == [ "rgba(0, 0, 0, 0)" ] && other["background"] == "rgba(0, 0, 0, 0)"
 end
 expect("a week's bars: opened in chart-3 over closed in chart-1, sized by their share") do
   opened, closed = js("Array.from(document.querySelector(#{week.(3).to_json}).children).map((bar) => [getComputedStyle(bar).backgroundColor, " \
@@ -244,20 +244,20 @@ rule = ->(number) { "#{target.("rule")}:nth-child(#{number})" }
 toggle = ->(number) { "#{rule.(number)} [data-slot=\"switch\"]" }
 expect("at rest two of three rules are on") { text(title) == "Automations · 2 of 3 active" }
 expect("each switch is named for its rule") do
-  [1, 2, 3].map { attr(toggle.(_1), "aria-label") } == ["Toggle rule: Issue created", "Toggle rule: PR merged", "Toggle rule: Issue stale"]
+  [ 1, 2, 3 ].map { attr(toggle.(_1), "aria-label") } == [ "Toggle rule: Issue created", "Toggle rule: PR merged", "Toggle rule: Issue stale" ]
 end
 expect("a rule on is a solid ink frame on the page tint with a 2px shadow, its chips in chart-1, -3 and -4 with black words") do
   now = look.call(rule.(1))
   chips = js("Array.from(document.querySelectorAll(#{"#{rule.(1)} .neobrutalism-saas-product-tabs-chip".to_json}))" \
              ".map((chip) => [getComputedStyle(chip).backgroundColor, getComputedStyle(chip).color])")
-  now["styles"].uniq == ["solid"] && now["background"] == tint && now["shadow"].include?("2px 2px 0px 0px") &&
-    chips == [[chart[0], black], [chart[2], black], [chart[3], black]] && text("#{rule.(1)} [data-community--neobrutalism-saas-product-tabs-target=\"ruleWord\"]") == "On"
+  now["styles"].uniq == [ "solid" ] && now["background"] == tint && now["shadow"].include?("2px 2px 0px 0px") &&
+    chips == [ [ chart[0], black ], [ chart[2], black ], [ chart[3], black ] ] && text("#{rule.(1)} [data-community--neobrutalism-saas-product-tabs-target=\"ruleWord\"]") == "On"
 end
 expect("the rule off is a dashed frame on the card's surface, its chips on the page tint, its word Off") do
   now = look.call(rule.(3))
   chips = js("Array.from(document.querySelectorAll(#{"#{rule.(3)} .neobrutalism-saas-product-tabs-chip".to_json}))" \
              ".map((chip) => getComputedStyle(chip).backgroundColor)")
-  now["styles"].uniq == ["dashed"] && now["background"] == card && now["shadow"] == "none" && chips.uniq == [tint] &&
+  now["styles"].uniq == [ "dashed" ] && now["background"] == card && now["shadow"] == "none" && chips.uniq == [ tint ] &&
     text("#{rule.(3)} [data-community--neobrutalism-saas-product-tabs-target=\"ruleWord\"]") == "Off" &&
     attr(toggle.(3), "aria-checked") == "false"
 end
@@ -269,7 +269,7 @@ expect("the third rule's word reads On, and its frame turns solid on the page ti
   poll.call do
     now = look.call(rule.(3))
     text("#{rule.(3)} [data-community--neobrutalism-saas-product-tabs-target=\"ruleWord\"]") == "On" &&
-      now["styles"].uniq == ["solid"] && now["background"] == tint
+      now["styles"].uniq == [ "solid" ] && now["background"] == tint
   end
 end
 js(%(void document.querySelector(#{toggle.(1).to_json}).scrollIntoView({block: "center"})))
@@ -297,7 +297,7 @@ expect("at rest Usage billing is selected: lifted onto a 4px shadow, and the det
 end
 expect("the detail row is the page tint in an ink frame, its status chip the card's surface") do
   row = look.call(detail)
-  row["background"] == tint && row["widths"].uniq == ["2px"] && look.call(target.("detailStatus"))["background"] == card &&
+  row["background"] == tint && row["widths"].uniq == [ "2px" ] && look.call(target.("detailStatus"))["background"] == card &&
     attr(detail, "aria-live") == "polite"
 end
 expect("a bar at rest sits on a 2px shadow, hatched over its progress") do
@@ -334,7 +334,7 @@ expect("ArrowRight on the Roadmap tab opens Analytics and moves focus there") do
 end
 expect("a focused trigger keeps its ink frame and draws a 2px ink ring 2px off") do
   now = look.call(trigger.("analytics"))
-  now["colors"].uniq == [ink] && now["shadow"].include?("0px 0px 0px 4px")
+  now["colors"].uniq == [ ink ] && now["shadow"].include?("0px 0px 0px 4px")
 end
 if js("matchMedia('(hover: hover)').matches")
   hover trigger.("automations")

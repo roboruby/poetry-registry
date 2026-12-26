@@ -26,7 +26,7 @@ track = "#{section} [data-slot=\"marquee-track\"]"
 first_star_path = "#{section} [data-slot=\"marquee-track\"]:first-child svg path"
 pause = "#{section} [data-slot=\"marquee-pause\"]"
 root = "#{section} [data-slot=\"marquee\"]"
-names = %w[Acme Globex Initech Umbrella Hooli Soylent Cyberdyne] + ["Pied Piper"]
+names = %w[Acme Globex Initech Umbrella Hooli Soylent Cyberdyne] + [ "Pied Piper" ]
 
 expect("the readable copy holds the eight names once, in order") do
   texts = js(%(Array.from(document.querySelectorAll('#{track}:first-child [data-slot="neobrutalism-saas-logos-item"]')).map((item) => item.textContent.trim())))
@@ -39,7 +39,7 @@ expect("a name is 30px bold with 32px beside it, and its star 36px") do
   item = '[data-slot="neobrutalism-saas-logos-item"]'
   font = computed.call("#{track}:first-child #{item}", "font-size", "font-weight", "margin-left", "margin-right", "column-gap")
   size = js(%(JSON.stringify((() => { const box = document.querySelector('#{track}:first-child #{item} svg').getBoundingClientRect(); return [box.width, box.height]; })())))
-  font == %w[30px 700 32px 32px 24px] && JSON.parse(size) == [36, 36]
+  font == %w[30px 700 32px 32px 24px] && JSON.parse(size) == [ 36, 36 ]
 end
 expect("the band is the card's surface with a 4px ink rule at its foot and 32px above and below") do
   band = computed.call(section, "background-color", "border-bottom-width", "border-bottom-color", "padding-top", "padding-bottom", "color")

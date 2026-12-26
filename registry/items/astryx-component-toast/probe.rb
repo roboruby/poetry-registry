@@ -52,10 +52,10 @@ geometry = js(%((() => { const t = #{newest}; const b = t.getBoundingClientRect(
   return { width: b.width, height: b.height, right: innerWidth - b.right, bottom: innerHeight - b.bottom, radius: s.borderTopLeftRadius, close: [close.width, close.height, b.right - close.right, close.top - b.top] }; })()))
 note "the card (width, height, gap to the window's right and bottom, corner, close square)", geometry
 expect("the card is 400px wide (less at a phone's width), 52px tall, 16px from the corner") do
-  geometry["width"].round == [400, js("innerWidth") - 32].min && geometry["height"].round == 52 &&
+  geometry["width"].round == [ 400, js("innerWidth") - 32 ].min && geometry["height"].round == 52 &&
     geometry["right"].round == 16 && geometry["bottom"].round == 16
 end
-expect("the close square is 28px, centred on the first line, 12px from the card's end") { geometry["close"].map(&:round) == [28, 28, 12, 12] }
+expect("the close square is 28px, centred on the first line, 12px from the card's end") { geometry["close"].map(&:round) == [ 28, 28, 12, 12 ] }
 
 click %([data-slot="toaster"] [data-slot="toast"] [data-slot="toast-close"])
 expect("the close square dismisses it") { soon.call { count(stamped).zero? } }

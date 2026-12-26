@@ -110,7 +110,7 @@ expect("Safari in the Browser select rings the lit lights, 8 px apart") do
   settle.call { red.call && light.call["ring"] == "1px" && gap.call == "8px" }
 end
 expect("and squares the address bar's corners") { settle.call { radius.call != pill } }
-note "address bar corners, chrome then safari", [pill, radius.call]
+note "address bar corners, chrome then safari", [ pill, radius.call ]
 hover part.("close")
 expect("the pointer on a ringed lit light shows its dash") { settle.call { visible?(mark) } }
 

@@ -13,7 +13,7 @@ removes = '#demo a[data-turbo-method="delete"]'
 expect("each row has a remove link that sends delete") { count(removes) == 2 }
 expect("and names the product it removes") do
   js(%{[...document.querySelectorAll('#{removes}')].map((link) => link.getAttribute("aria-label"))}) ==
-    ["Remove Wool Suit", "Remove Premium Suit"]
+    [ "Remove Wool Suit", "Remove Premium Suit" ]
 end
 
 click '#demo [name="promo_code"]'

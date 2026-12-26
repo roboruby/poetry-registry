@@ -65,11 +65,11 @@ red = token.call("color", "oklch(63.7% 0.237 25.331)")
 expect("a field is 80px high on the card's surface with a 2px ink border and a 5px corner") do
   now = look.call(field)
   now["height"] == 80 && now["background"] == card && now["widths"] == %w[2px 2px 2px 2px] &&
-    now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] && now["shadow"] == "none"
+    now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] && now["shadow"] == "none"
 end
 expect("it pads 8px 12px and sets 14px on 20px at weight 500 in the page's text colour") do
   now = look.call(field)
-  now["padding"] == "8px 12px" && now["font"] == ["14px", "20px", "500"] && now["color"] == ink
+  now["padding"] == "8px 12px" && now["font"] == [ "14px", "20px", "500" ] && now["color"] == ink
 end
 expect("its placeholder is the text colour at half strength and the reader can resize it") do
   now = look.call(field)
@@ -80,7 +80,7 @@ expect("the described and the joined fields are 80px high too") do
 end
 expect("the invalid field's border is red where the plain one's is the ink") do
   now = look.call(invalid)
-  now["colors"].uniq == [red] && now["colors"].uniq != look.call(field)["colors"].uniq &&
+  now["colors"].uniq == [ red ] && now["colors"].uniq != look.call(field)["colors"].uniq &&
     now["widths"] == %w[2px 2px 2px 2px] && now["shadow"] == "none"
 end
 
@@ -97,7 +97,7 @@ expect("Tab reaches a field and draws a 2px ink ring 2px off, with no shadow") d
     target = js("document.activeElement.matches('textarea[data-slot=textarea]') ? '#' + document.activeElement.id : ''")
     next false if target.to_s.empty?
     now = look.call(target)
-    now["outline"] == ["solid", "2px", "2px", ink] && now["shadow"] == "none"
+    now["outline"] == [ "solid", "2px", "2px", ink ] && now["shadow"] == "none"
   end
 end
 js(%(document.activeElement.blur(), true))
@@ -113,7 +113,7 @@ js(%(document.activeElement.blur(), true))
 
 expect("the disabled field is at half strength with a not-allowed cursor") do
   now = look.call(disabled)
-  now["opacity"] == "0.5" && now["cursor"] == "not-allowed" && now["height"] == 80 && now["colors"].uniq == [ink]
+  now["opacity"] == "0.5" && now["cursor"] == "not-allowed" && now["height"] == 80 && now["colors"].uniq == [ ink ]
 end
 expect("the label of the disabled field's wrapper is at half strength too") do
   js(%(getComputedStyle(document.querySelector("label[for='neobrutalism-textarea-disabled']")).opacity)) == "0.5"
@@ -130,7 +130,7 @@ expect("in dark the border and text are the page's light colour on the dark card
     dark_ink = token.call("color", "var(--foreground)")
     dark_card = token.call("background-color", "var(--card)")
     now = look.call(field)
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["color"] == dark_ink && now["background"] == dark_card
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["color"] == dark_ink && now["background"] == dark_card
   end
 end
 js(%(document.documentElement.classList.remove("dark"), true))

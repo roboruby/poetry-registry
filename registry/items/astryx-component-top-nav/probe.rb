@@ -145,7 +145,7 @@ box = ->(script) { js(%((() => { const r = (#{script}).getBoundingClientRect(); 
 menu_parts = lambda do |bar|
   chevron = "#{bar} .astryx-component-top-nav-heading-chevron"
   panel = %(document.getElementById(document.querySelector(#{chevron.to_json}).getAttribute("aria-controls")))
-  [chevron, panel, -> { js(%(((p) => !!p && !p.hidden && p.hasAttribute("data-open"))(#{panel}))) }]
+  [ chevron, panel, -> { js(%(((p) => !!p && !p.hidden && p.hasAttribute("data-open"))(#{panel}))) } ]
 end
 focused = -> { js("document.activeElement && document.activeElement.textContent.trim()") }
 menu_bar = "#astryx-component-top-nav-menu"

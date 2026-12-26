@@ -90,7 +90,7 @@ expect("Unfold all shows every line again") { soon.call { shown.call(sync).split
 invoice = "reui-code-block-invoice"
 actions = ->(id, number) { "#{line.call(id, number)} [data-slot='reui-code-block-line-actions']" }
 fix = "#{actions.call(invoice, 3)} button"
-expect("one line carries an action: the failing line 3") { js(%(document.querySelectorAll("##{invoice} [data-slot='reui-code-block-line-actions']").length)) == 1 && js(%(!!document.querySelector(#{fix.to_json})))}
+expect("one line carries an action: the failing line 3") { js(%(document.querySelectorAll("##{invoice} [data-slot='reui-code-block-line-actions']").length)) == 1 && js(%(!!document.querySelector(#{fix.to_json}))) }
 away.call
 expect("the action is hidden while line 3 is not active") { soon.call { opacity.call(actions.call(invoice, 3)) == "0" } }
 hover line.call(invoice, 3)

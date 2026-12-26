@@ -43,7 +43,7 @@ expect("it overshoots past rest on the spring's bounce") { first.any? { |transfo
 moved = ->(look) { (y = look[0].to_s[/translateY\((-?\d+\.?\d*)px\)/, 1]) && y.to_f > -59 }
 first_start = frames.index { moved.(_1[0]) }
 second_start = frames.index { moved.(_1[1]) }
-note("frames until the first and second items move", [first_start, second_start])
+note("frames until the first and second items move", [ first_start, second_start ])
 expect("the second item starts after the first") { first_start && second_start && second_start > first_start }
 expect("and both rest at their own style") { js(%{[...document.querySelectorAll('#{groups}')[#{custom}].children].every((item) => !item.style.transform && !item.style.filter)}) }
 

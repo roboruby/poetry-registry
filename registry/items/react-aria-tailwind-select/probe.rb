@@ -118,7 +118,7 @@ end
 
 press "Escape"
 wait 0.4
-expect("Escape closes one of the two lists rendered open") { [expanded.call(open_form), expanded.call(several_form)].count(true) == 1 }
+expect("Escape closes one of the two lists rendered open") { [ expanded.call(open_form), expanded.call(several_form) ].count(true) == 1 }
 press "Escape"
 wait 0.4
 expect("Escape closes the open select") { !expanded.call(open_form) && !expanded.call(several_form) }
@@ -178,7 +178,7 @@ expect("Escape closes the list, it returns home inside the select and focus retu
   !closed["open"] && !closed["in_form"] && closed["on_trigger"]
 end
 expect("the native control holds exactly the chosen values, and the form posts them after its blank") do
-  closed["native"].sort == %w[aardvark cat dog kangaroo panda] && closed["posted"].sort == ["", "aardvark", "cat", "dog", "kangaroo", "panda"]
+  closed["native"].sort == %w[aardvark cat dog kangaroo panda] && closed["posted"].sort == [ "", "aardvark", "cat", "dog", "kangaroo", "panda" ]
 end
 # The pointer still rests where the unpicked row was: a row that appears under it would take
 # focus, as any row under the pointer does. It moves to the trigger before the keyboard opens.

@@ -44,10 +44,10 @@ drawn = lambda do |element|
   JS
 end
 ready = ->(element) { js(%{#{element}.hasAttribute("data-liquid-glass-ready")}) }
-width = ->(id) { js(%{#{host.call(id)}.offsetWidth}) }
-on = ->(id) { js(%{document.activeElement === #{host.call(id)}}) }
+width = ->(id) { js(%(#{host.call(id)}.offsetWidth)) }
+on = ->(id) { js(%(document.activeElement === #{host.call(id)})) }
 revealed = ->(id) { js(%{#{host.call(id)}.hasAttribute("data-revealed")}) }
-scale = ->(id) { js(%{#{host.call(id)}.style.scale}).to_s.split.first.to_f.then { _1.zero? ? 1.0 : _1 } }
+scale = ->(id) { js(%(#{host.call(id)}.style.scale)).to_s.split.first.to_f.then { _1.zero? ? 1.0 : _1 } }
 away = -> { @page.mouse.move(x: 2, y: 2) }
 
 expect("the message toolbar is one toolbar named Message, its groups groups of it, and it draws no glass itself") do
@@ -62,7 +62,7 @@ end
 bodies.each do |id|
   expect("#{id} draws its glass: marked ready, its canvas first and holding pixels") do
     within.call(8) { ready.call(host.call(id)) } &&
-      js(%{#{host.call(id)}.firstElementChild.tagName === "CANVAS"}) && within.call(3) { drawn.call(host.call(id)) > 500 }
+      js(%(#{host.call(id)}.firstElementChild.tagName === "CANVAS")) && within.call(3) { drawn.call(host.call(id)) > 500 }
   end
 end
 expect("the dots' body is the menu's anchor, painted in its own colour, and its glass draws") do
@@ -119,11 +119,11 @@ expect("ArrowRight moves to Archive, and Back closes again") do
   within.call(1) { on.call("message-archive") } && within.call(2) { !revealed.call("message-back-item") && width.call("message-back") == 40 }
 end
 press "End"
-expect("End reaches the last item, the three dots") { within.call(1) { js(%{document.activeElement === #{dots}}) } }
+expect("End reaches the last item, the three dots") { within.call(1) { js(%(document.activeElement === #{dots})) } }
 press "Home"
 expect("Home reaches the first, Back") { within.call(1) { on.call("message-back-item") } }
 press "ArrowLeft"
-expect("the arrows wrap: ArrowLeft from Back reaches the dots") { within.call(1) { js(%{document.activeElement === #{dots}}) } }
+expect("the arrows wrap: ArrowLeft from Back reaches the dots") { within.call(1) { js(%(document.activeElement === #{dots})) } }
 press "ArrowLeft"
 expect("ArrowLeft again reaches Snooze, which shows its word, its clear body growing") do
   within.call(1) { on.call("message-snooze") } && within.call(2) { revealed.call("message-snooze") && width.call("message-later") > 80 }
@@ -166,8 +166,8 @@ expect("the menu lies below the group, its end at the dots' end") do
         return pane.top >= button.bottom && Math.abs(pane.right - button.right) < 1; })()})
 end
 press "Escape"
-expect("Escape closes the menu") { within.call(3) { js(%{#{menu}.hidden}) } }
-expect("and gives focus back to the three dots") { within.call(1) { js(%{document.activeElement === #{dots}}) } }
+expect("Escape closes the menu") { within.call(3) { js(%(#{menu}.hidden)) } }
+expect("and gives focus back to the three dots") { within.call(1) { js(%(document.activeElement === #{dots})) } }
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
 
 # Counts the clicks that reach the zoom buttons themselves.
@@ -182,7 +182,7 @@ JS
 js(%{void #{host.call("map-zoom")}.scrollIntoView({ block: "center" })})
 sleep 0.2
 expect("Zoom in is disabled: aria-disabled, not the native attribute, and faded") do
-  attr("#map-zoom-in", "aria-disabled") == "true" && !js(%{#{host.call("map-zoom-in")}.disabled}) &&
+  attr("#map-zoom-in", "aria-disabled") == "true" && !js(%(#{host.call("map-zoom-in")}.disabled)) &&
     js(%{getComputedStyle(#{host.call("map-zoom-in")}).opacity}) == "0.4"
 end
 focus "#map-zoom-out"

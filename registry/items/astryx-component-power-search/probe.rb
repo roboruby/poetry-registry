@@ -97,8 +97,8 @@ expect("the input is a combobox for a list, shut") do
     attr(search, "aria-controls") == "#{field.call("showcase")}-listbox"
 end
 expect("the showcase shows Status: is Open and Title: contains dashboard, named so") do
-  tokens.call("showcase") == ["Status: is Open", "Title: contains dashboard"] &&
-    seen.call("showcase") == ["Status: is Open", "Title: contains dashboard"]
+  tokens.call("showcase") == [ "Status: is Open", "Title: contains dashboard" ] &&
+    seen.call("showcase") == [ "Status: is Open", "Title: contains dashboard" ]
 end
 expect("the value is bold and the label is not") do
   weight = ->(part) { js("getComputedStyle(document.querySelector(#{"#{token.call("showcase")} [data-slot='#{part}']".to_json})).fontWeight") }
@@ -109,8 +109,8 @@ expect("a token is a button that opens a dialog, its X named Remove Status: is O
     attr("#{token.call("showcase")} [data-slot='astryx-component-token-remove']", "aria-label") == "Remove Status: is Open"
 end
 expect("the field posts its filters as JSON") do
-  posted.call("showcase") == [{ "field" => "status", "operator" => "is", "value" => { "type" => "enum", "value" => "open" } },
-                              { "field" => "title", "operator" => "contains", "value" => { "type" => "string", "value" => "dashboard" } }]
+  posted.call("showcase") == [ { "field" => "status", "operator" => "is", "value" => { "type" => "enum", "value" => "open" } },
+                              { "field" => "title", "operator" => "contains", "value" => { "type" => "string", "value" => "dashboard" } } ]
 end
 expect("the field is 32px tall with 24px tokens") do
   js(%(document.querySelector(#{"#{root.call("showcase")} .astryx-component-power-search-box".to_json}).getBoundingClientRect().height)).round == 32 &&
@@ -131,7 +131,7 @@ expect("and says it") { soon.call { said.call == "No results found" } }
 # Typing filters the fields; Enter on Title opens the editor.
 type("tit")
 expect("the query tit shows Title and Title contains, the first highlighted") do
-  soon.call { shown.call("showcase") == ["Title", "Title contains"] && highlighted.call("showcase") == "Title" }
+  soon.call { shown.call("showcase") == [ "Title", "Title contains" ] && highlighted.call("showcase") == "Title" }
 end
 expect("the count is said") { soon.call { said.call == "2 results" } }
 expect("the list sits 4px under the field, at its start") do
@@ -208,14 +208,14 @@ end
 # The X and Backspace.
 click("#{token.call("showcase")} [data-slot='astryx-component-token-remove']", nth: 1)
 expect("the X removes Title: contains dashboard and gives the input focus") do
-  soon.call { tokens.call("showcase") == ["Status: is Closed", "Title: contains abc"] && in_input.call("showcase") }
+  soon.call { tokens.call("showcase") == [ "Status: is Closed", "Title: contains abc" ] && in_input.call("showcase") }
 end
 expect("a remove event at index 1, said") do
   changes.call.last == { "changeType" => "remove", "index" => 1, "count" => 2 } && soon.call { said.call == "Removed Title: contains dashboard" }
 end
 press("Escape")
 press("Backspace")
-expect("Backspace in the empty input removes the last token") { soon.call { tokens.call("showcase") == ["Status: is Closed"] } }
+expect("Backspace in the empty input removes the last token") { soon.call { tokens.call("showcase") == [ "Status: is Closed" ] } }
 
 # A new operator keeps the value; Delete removes.
 preset = input.call("preset")
@@ -235,7 +235,7 @@ click(token.call("preset"), nth: 1)
 expect("Priority: is P1 - High opens") { soon.call { editing.call("preset") } }
 click(command.call("preset", "delete"))
 expect("Delete removes it, focus back in the input") do
-  soon.call { tokens.call("preset") == ["Status: is not Open"] && !editing.call("preset") && js(%(document.activeElement?.id)) == preset.delete_prefix("#") }
+  soon.call { tokens.call("preset") == [ "Status: is not Open" ] && !editing.call("preset") && js(%(document.activeElement?.id)) == preset.delete_prefix("#") }
 end
 
 # Clear all keeps the read-only filter.
@@ -244,7 +244,7 @@ expect("the read-only token has no X") do
   js(%(document.querySelector(#{token.call("locked").to_json}).querySelector("[data-slot='astryx-component-token-remove']") === null))
 end
 click("#{root.call("locked")} button[data-slot='astryx-component-power-search-clear']")
-expect("Clear all keeps Status: is not Closed") { soon.call { tokens.call("locked") == ["Status: is not Closed"] } }
+expect("Clear all keeps Status: is not Closed") { soon.call { tokens.call("locked") == [ "Status: is not Closed" ] } }
 expect("and says Editable filters removed") { soon.call { said.call == "Editable filters removed" } }
 expect("the read-only filter posts isReadOnly") { posted.call("locked").first["isReadOnly"] == true }
 
@@ -260,12 +260,12 @@ expect("the date range reads Jan 5 – 12, 2026 and the empty filter its field a
   seen.call("full").include?("Created: is between Jan 5 – 12, 2026") && seen.call("full").include?("Unread only")
 end
 {
-  "line count" => ["Line count", "input:not([type='hidden'])", "Value"],
-  "cost" => ["Cost", "input:not([type='hidden'])", "Value"],
-  "created" => ["Created", "input:not([type='hidden'])", "Date"],
-  "start time" => ["Start time", "input:not([type='hidden'])", "Time"],
-  "id" => ["ID", "input[role='combobox']", "Values"],
-  "assignee" => ["Assignee", "input[role='combobox']", "Entities"]
+  "line count" => [ "Line count", "input:not([type='hidden'])", "Value" ],
+  "cost" => [ "Cost", "input:not([type='hidden'])", "Value" ],
+  "created" => [ "Created", "input:not([type='hidden'])", "Date" ],
+  "start time" => [ "Start time", "input:not([type='hidden'])", "Time" ],
+  "id" => [ "ID", "input[role='combobox']", "Values" ],
+  "assignee" => [ "Assignee", "input[role='combobox']", "Entities" ]
 }.each do |query, (label, control, name)|
   focus(full)
   js(%(void (document.getElementById(#{field.call("full").to_json}).value = "")))
@@ -321,7 +321,7 @@ expect("the value attribute is written on connect, empty") { value_of.call == "[
 focus(matches)
 type("progress")
 expect(%(progress alone offers Status is In Progress, Status is any of In Progress and Title contains "progress")) do
-  soon.call { shown.call("matches") == ["Status is In Progress", "Status is any of In Progress", %(Title contains "progress")] }
+  soon.call { shown.call("matches") == [ "Status is In Progress", "Status is any of In Progress", %(Title contains "progress") ] }
 end
 expect("the first is highlighted, and the three are said") do
   soon.call { highlighted.call("matches") == "Status is In Progress" } && soon.call { said.call == "3 results" }
@@ -329,9 +329,9 @@ end
 shot("value-only")
 press("Enter")
 expect("Enter adds Status: is In Progress at once, an add posted with its value") do
-  soon.call { tokens.call("matches") == ["Status: is In Progress"] } &&
+  soon.call { tokens.call("matches") == [ "Status: is In Progress" ] } &&
     changes.call.last == { "changeType" => "add", "index" => 0, "count" => 1 } &&
-    posted.call("matches") == [{ "field" => "status", "operator" => "is", "value" => { "type" => "enum", "value" => "in_progress" } }]
+    posted.call("matches") == [ { "field" => "status", "operator" => "is", "value" => { "type" => "enum", "value" => "in_progress" } } ]
 end
 expect("and the value attribute follows the person's add") do
   soon.call { JSON.parse(value_of.call.to_s) == posted.call("matches") }
@@ -342,22 +342,22 @@ expect("one letter finds no value match") do
 end
 type("u")
 expect(%(bu offers Title contains "bu", then Tags has any of Bug)) do
-  soon.call { shown.call("matches") == [%(Title contains "bu"), "Tags has any of Bug"] }
+  soon.call { shown.call("matches") == [ %(Title contains "bu"), "Tags has any of Bug" ] }
 end
 clear_query.call
 type("alice")
 expect("an entity comes after the other fields: Assignee is any of Alice Johnson") do
-  soon.call { shown.call("matches") == [%(Title contains "alice"), "Assignee is any of Alice Johnson"] }
+  soon.call { shown.call("matches") == [ %(Title contains "alice"), "Assignee is any of Alice Johnson" ] }
 end
 clear_query.call
 type("high")
 expect("an operator that does not opt in offers nothing: Priority stays out") do
-  soon.call { shown.call("matches") == [%(Title contains "high")] }
+  soon.call { shown.call("matches") == [ %(Title contains "high") ] }
 end
 clear_query.call
 type("status open")
 expect("a query that starts with a field's label is no value-only query") do
-  soon.call { shown.call("matches") == ["Status is Open", "Status is any of Open"] }
+  soon.call { shown.call("matches") == [ "Status is Open", "Status is any of Open" ] }
 end
 clear_query.call
 type("in")
@@ -365,7 +365,7 @@ expect("in gives Status three rows, then More Status matching 'in'") do
   soon.call do
     rows = shown.call("matches")
     at = rows.index("Status is In Progress")
-    at && rows[at, 4] == ["Status is In Progress", "Status is In Review", "Status is any of In Progress", "More Status matching 'in'"]
+    at && rows[at, 4] == [ "Status is In Progress", "Status is In Review", "Status is any of In Progress", "More Status matching 'in'" ]
   end
 end
 expect("the entity row comes last: Assignee is any of Diana Prince") { shown.call("matches").last == "Assignee is any of Diana Prince" }
@@ -406,12 +406,12 @@ end
 quiet = changes.call.size
 click(text: "Show open bugs")
 expect("the --value command shows Status: is Open, Tags: has any of Bug and Points: is greater than 3") do
-  soon.call { tokens.call("matches") == ["Status: is Open", "Tags: has any of Bug", "Points: is greater than 3"] }
+  soon.call { tokens.call("matches") == [ "Status: is Open", "Tags: has any of Bug", "Points: is greater than 3" ] }
 end
 expect("the hidden field and the attribute hold them, and nothing is dispatched") do
-  posted.call("matches") == [{ "field" => "status", "operator" => "is", "value" => { "type" => "enum", "value" => "open" } },
-                             { "field" => "tags", "operator" => "any_of", "value" => { "type" => "enum_list", "value" => ["bug"] } },
-                             { "field" => "points", "operator" => "gt", "value" => { "type" => "integer", "value" => 3 } }] &&
+  posted.call("matches") == [ { "field" => "status", "operator" => "is", "value" => { "type" => "enum", "value" => "open" } },
+                             { "field" => "tags", "operator" => "any_of", "value" => { "type" => "enum_list", "value" => [ "bug" ] } },
+                             { "field" => "points", "operator" => "gt", "value" => { "type" => "integer", "value" => 3 } } ] &&
     JSON.parse(value_of.call.to_s) == posted.call("matches") && changes.call.size == quiet
 end
 click(token.call("matches"), nth: 2)
@@ -421,26 +421,26 @@ end
 press("Escape")
 expect("Escape shuts it, changing nothing") { soon.call { !editing.call("matches") } && changes.call.size == quiet }
 js(%(void (document.querySelectorAll(#{token.call("matches").to_json})[1].dataset.probeKept = "yes")))
-write.call("value", [{ field: "tags", operator: "any_of", value: { type: "enum_list", value: ["bug"] } },
+write.call("value", [ { field: "tags", operator: "any_of", value: { type: "enum_list", value: [ "bug" ] } },
                      { field: "status", operator: "is", value: { type: "enum", value: "closed" }, isReadOnly: true },
                      { field: "nope", operator: "is", value: { type: "string", value: "x" } },
-                     { field: "title", operator: "contains", value: { type: "string", value: "login" } }].to_json)
+                     { field: "title", operator: "contains", value: { type: "string", value: "login" } } ].to_json)
 expect("a written list replaces the tokens; the unknown field is dropped") do
-  soon.call { tokens.call("matches") == ["Tags: has any of Bug", "Status: is Closed", "Title: contains login"] }
+  soon.call { tokens.call("matches") == [ "Tags: has any of Bug", "Status: is Closed", "Title: contains login" ] }
 end
 expect("Bug kept its own token, now first") { attr(token.call("matches"), "data-probe-kept") == "yes" }
 expect("the read-only filter has no X, the others do") do
   js("Array.from(document.querySelectorAll(#{token.call("matches").to_json})).map((each) => " \
-     "!!each.querySelector(\"[data-slot='astryx-component-token-remove']\"))") == [true, false, true]
+     "!!each.querySelector(\"[data-slot='astryx-component-token-remove']\"))") == [ true, false, true ]
 end
 expect("still nothing dispatched") { changes.call.size == quiet }
 write.call("value", "{")
 expect("a value that is not a list changes nothing") do
-  stays.call { tokens.call("matches") == ["Tags: has any of Bug", "Status: is Closed", "Title: contains login"] }
+  stays.call { tokens.call("matches") == [ "Tags: has any of Bug", "Status: is Closed", "Title: contains login" ] }
 end
 click("#{token.call("matches")} [data-slot='astryx-component-token-remove']", nth: 1)
 expect("the person's X on Title is a remove event, and the attribute follows") do
-  soon.call { tokens.call("matches") == ["Tags: has any of Bug", "Status: is Closed"] } &&
+  soon.call { tokens.call("matches") == [ "Tags: has any of Bug", "Status: is Closed" ] } &&
     changes.call.last == { "changeType" => "remove", "index" => 2, "count" => 2 } &&
     soon.call { JSON.parse(value_of.call.to_s).size == 2 }
 end
@@ -456,7 +456,7 @@ js(<<~JS)
   })()
 JS
 expect("a value written while the control is out of the page shows when it is back") do
-  soon.call { tokens.call("matches") == ["Priority: is P0 - Critical"] } && changes.call.size == quiet + 1
+  soon.call { tokens.call("matches") == [ "Priority: is P0 - Critical" ] } && changes.call.size == quiet + 1
 end
 click(text: "Clear filters")
 expect("Clear filters empties the field; the placeholder is back") do

@@ -58,12 +58,12 @@ blue = "rgb(82, 148, 255)"
 
 rest = look.call(single)
 expect("the track is 12px high with a 2px ink border, a 5px corner and the card's surface") do
-  rest["track"][1] == 12 && rest["trackBorder"] == ["2px", "solid", ink] && rest["trackRadius"] == "5px" &&
+  rest["track"][1] == 12 && rest["trackBorder"] == [ "2px", "solid", ink ] && rest["trackRadius"] == "5px" &&
     rest["trackBackground"] == card && rest["trackShadow"] == "none"
 end
 expect("the range is the main blue and a thumb is a white 20px circle with a 2px ink border and no shadow") do
-  rest["rangeBackground"] == blue && rest["thumbSize"] == [20, 20] && rest["thumbBackground"] == white &&
-    rest["thumbBorder"] == ["2px", ink] && rest["thumbRadius"].to_f >= 10 && rest["thumbShadow"] == "none"
+  rest["rangeBackground"] == blue && rest["thumbSize"] == [ 20, 20 ] && rest["thumbBackground"] == white &&
+    rest["thumbBorder"] == [ "2px", ink ] && rest["thumbRadius"].to_f >= 10 && rest["thumbShadow"] == "none"
 end
 expect("the vertical track is 12px wide and at least 176px tall") do
   tall = look.call(vertical)
@@ -83,7 +83,7 @@ expect("ArrowRight raises the value and widens the range") do
   end
 end
 expect("the focused thumb draws a 2px ink ring, 2px off") do
-  poll.call { look.call(single)["outline"] == ["solid", "2px", "2px", ink] }
+  poll.call { look.call(single)["outline"] == [ "solid", "2px", "2px", ink ] }
 end
 
 press "End"

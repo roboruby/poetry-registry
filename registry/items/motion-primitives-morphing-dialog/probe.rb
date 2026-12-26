@@ -60,7 +60,7 @@ press "Escape"
 wait 1
 closing = js("window.closing")
 fading = closing["backdrop"].map(&:last).select { _1 > 0.05 && _1 < 0.95 }
-note("the backdrop's opacity by the millisecond while the dialog closes", closing["backdrop"].map { |at, opacity| [at, opacity.round(2)] })
+note("the backdrop's opacity by the millisecond while the dialog closes", closing["backdrop"].map { |at, opacity| [ at, opacity.round(2) ] })
 expect("the backdrop fades out while the dialog closes") { fading.size >= 2 }
 expect("the description leaves on its own exit") { closing["exits"].size == 1 }
 expect("then the dialog is closed") { !js(%(document.querySelector('[data-slot="motion-primitives-morphing-dialog-content"]').open)) }

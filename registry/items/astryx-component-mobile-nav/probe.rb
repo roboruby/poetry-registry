@@ -23,7 +23,7 @@ window_width = js("window.innerWidth")
 click "#astryx-mobile-nav-basic-toggle"
 expect("the toggle opens the basic drawer, named Navigation") { soon.call { title.call == "Navigation" } }
 expect("it rests at the start edge, 320px wide and the window's full height") do
-  soon.call { r = rect.call; r[0] == 0 && r[4] == [320, (window_width * 0.85).floor].min && r[2] == 0 && r[3] == js("window.innerHeight") }
+  soon.call { r = rect.call; r[0] == 0 && r[4] == [ 320, (window_width * 0.85).floor ].min && r[2] == 0 && r[3] == js("window.innerHeight") }
 end
 expect("its hairline is on the inner edge only and its surface is the theme's background") do
   style.call("borderRightWidth") == "1px" && style.call("borderLeftWidth") == "0px" && style.call("borderTopWidth") == "0px" &&
@@ -39,7 +39,7 @@ expect("the header row is 48px high with 8px padding, a rule under it, and the t
     js(%(getComputedStyle(#{panel}.querySelector('[data-slot="sheet-header"]')).paddingLeft)) == "8px" &&
     js(%(((t) => [t.fontSize, t.fontWeight])(getComputedStyle(#{panel}.querySelector('[data-slot="sheet-title"]'))))) == %w[20px 600]
 end
-expect("the close button is the 32px ghost button at the header's end, 8px in from the rule") { part.call("sheet-close") == [279, 8, 32, 32] }
+expect("the close button is the 32px ghost button at the header's end, 8px in from the rule") { part.call("sheet-close") == [ 279, 8, 32, 32 ] }
 expect("the navigation rows are 32px high and 34px apart, the selected one filled") do
   rows = js(%(Array.from(#{panel}.querySelectorAll("a")).map((a) => Math.round(a.getBoundingClientRect().top * 10) / 10)))
   js(%(Math.round(#{panel}.querySelector("a").getBoundingClientRect().height))) == 32 && (rows[1] - rows[0]).round(1) == 34 &&
@@ -69,7 +69,7 @@ expect("focus returns to the toggle after the close button") { soon.call { toggl
 
 click "#astryx-mobile-nav-end-toggle"
 expect("the end drawer is titled Settings and rests at the right edge") do
-  soon.call { title.call == "Settings" && rect.call[1] == window_width && rect.call[4] == [320, (window_width * 0.85).floor].min }
+  soon.call { title.call == "Settings" && rect.call[1] == window_width && rect.call[4] == [ 320, (window_width * 0.85).floor ].min }
 end
 expect("its hairline is on the start side") { style.call("borderLeftWidth") == "1px" && style.call("borderRightWidth") == "0px" }
 shot "end-open"

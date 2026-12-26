@@ -61,7 +61,7 @@ gap = ->(entries, from, to) { entries.assoc(to)[1] - entries.assoc(from)[1] }
 expect("the face shows the time at first") { visible?(time) && text(slot.("clock")) == "10:09" }
 expect("and no reading") { !visible?(detail) }
 expect("the four complications are buttons named for their readings") do
-  ["UV Index", "Temperature", "Heading", "Altitude"].all? { |name| count(%(button[aria-label="#{name}"])) == 1 }
+  [ "UV Index", "Temperature", "Heading", "Altitude" ].all? { |name| count(%(button[aria-label="#{name}"])) == 1 }
 end
 
 click complication.("uv")
@@ -101,7 +101,7 @@ log.call
 
 turned = -> { js(%(getComputedStyle(document.querySelector('#{ring}')).rotate)) }
 upright = -> { js(%(getComputedStyle(document.querySelector('#{slot.("numeral-text")}')).rotate)) }
-expect("the compass ring starts unturned") { ["none", "0deg"].include?(turned.call) }
+expect("the compass ring starts unturned") { [ "none", "0deg" ].include?(turned.call) }
 click '[title="Click to rotate compass"]'
 hold.("a press on the crown turns the ring 15 degrees") { turned.call == "15deg" }
 expect("and turns its numerals back by as much, so they stay upright") { upright.call == "-15deg" }

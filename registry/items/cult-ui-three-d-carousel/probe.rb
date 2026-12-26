@@ -132,7 +132,7 @@ expect("and comes to rest") do
     turn.call == before
   end
 end
-note("turn released, 150 ms on, at rest", [released, coasting, turn.call])
+note("turn released, 150 ms on, at rest", [ released, coasting, turn.call ])
 
 record = lambda do
   js(<<~JS)
@@ -158,7 +158,7 @@ x, y = middle.call
 @page.mouse.click(x: x, y: y)
 wait 1.4
 opening = frames.call
-note("frames opening (opacity, scale, picture scale)", opening.first(8).map { |f| [f["opacity"].round(2), f["scale"], f["picture"]] })
+note("frames opening (opacity, scale, picture scale)", opening.first(8).map { |f| [ f["opacity"].round(2), f["scale"], f["picture"] ] })
 expect("the panel grows in through the frames") do
   opening.any? { |f| f["open"] && f["opacity"] > 0.05 && f["opacity"] < 0.95 } && opening.last["opacity"] == 1
 end

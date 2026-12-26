@@ -53,9 +53,9 @@ expect("the root is the page tint with a 2px dashed ink border and a 5px corner"
     box = look.call(root)
     ink = token.call("color", "var(--foreground)")
     tint = token.call("background-color", "light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86))")
-    box["widths"].uniq == ["2px"] && box["styles"].uniq == ["dashed"] &&
-      box["corners"].uniq == ["5px"] && box["shadow"] == "none" &&
-      box["background"] == tint && box["colors"].uniq == [ink] && box["width"] <= 448.5
+    box["widths"].uniq == [ "2px" ] && box["styles"].uniq == [ "dashed" ] &&
+      box["corners"].uniq == [ "5px" ] && box["shadow"] == "none" &&
+      box["background"] == tint && box["colors"].uniq == [ ink ] && box["width"] <= 448.5
   end
 end
 expect("the root's padding is 48px from 768px up") { look.call(root)["padding"] == "48px" }
@@ -66,17 +66,17 @@ expect("the icon tile is a 40px white square with a 2px solid ink border") do
     box = look.call(icon)
     card = token.call("background-color", "var(--card)")
     ink = token.call("color", "var(--foreground)")
-    box["width"] == 40 && box["height"] == 40 && box["widths"].uniq == ["2px"] &&
-      box["styles"].uniq == ["solid"] && box["colors"].uniq == [ink] &&
-      box["corners"].uniq == ["5px"] && box["background"] == card
+    box["width"] == 40 && box["height"] == 40 && box["widths"].uniq == [ "2px" ] &&
+      box["styles"].uniq == [ "solid" ] && box["colors"].uniq == [ ink ] &&
+      box["corners"].uniq == [ "5px" ] && box["background"] == card
   end
 end
 expect("the icon is 20px") { look.call("#{icon} svg")["width"] == 20 }
 
-expect("the title is 14px and bold") { look.call("#{root} [data-slot='empty-title']")["font"] == ["14px", "700"] }
+expect("the title is 14px and bold") { look.call("#{root} [data-slot='empty-title']")["font"] == [ "14px", "700" ] }
 expect("the description is 14px medium in the text colour") do
   box = look.call("#{root} [data-slot='empty-description']")
-  box["font"] == ["14px", "500"] && box["color"] == token.call("color", "var(--foreground)")
+  box["font"] == [ "14px", "500" ] && box["color"] == token.call("color", "var(--foreground)")
 end
 expect("the content block is 10px apart") do
   js(%(getComputedStyle(document.querySelector("#{root} [data-slot='empty-content']")).rowGap)) == "10px"

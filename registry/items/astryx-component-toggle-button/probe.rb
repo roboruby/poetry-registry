@@ -86,11 +86,11 @@ expect("the toggle keeps its width and height when pressed") { after["width"] ==
 expect("the pressed fill is not transparent, and rest is") do
   before["background"] == "rgba(0, 0, 0, 0)" && after["background"] != "rgba(0, 0, 0, 0)"
 end
-note "labelled toggle width unpressed and pressed", [before["width"], after["width"]]
+note "labelled toggle width unpressed and pressed", [ before["width"], after["width"] ]
 
 # The three heights, and square icon-only toggles.
 expect("sm, md and lg are 28, 32 and 36px tall") do
-  %w[sm default lg].map { look.call("astryx-component-toggle-button-size-#{_1}")["height"] } == [28, 32, 36]
+  %w[sm default lg].map { look.call("astryx-component-toggle-button-size-#{_1}")["height"] } == [ 28, 32, 36 ]
 end
 expect("an icon-only toggle is square at its height") do
   %w[sm default lg].all? do |size|

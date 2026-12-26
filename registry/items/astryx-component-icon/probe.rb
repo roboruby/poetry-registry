@@ -61,7 +61,7 @@ expect("a button's leading icon stays 16px, at the 1.5 stroke") do
       return [rect.width, rect.height, getComputedStyle(icon).strokeWidth];
     })()
   JS
-  look == [16, 16, "1.5px"]
+  look == [ 16, 16, "1.5px" ]
 end
 expect("an icon-only button's icon stays 16px") do
   js(%(document.querySelector("#astryx-component-icon-demo-icon-button svg").getBoundingClientRect().width)) == 16

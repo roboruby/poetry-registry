@@ -69,7 +69,7 @@ expect("the native attributes reach the input, and the Poetry field's label name
 end
 [ [ email, "the email field" ], [ website, "the website field" ] ].each do |input, what|
   expect("#{what} draws its glass: marked ready, its canvas first in the field and holding pixels") do
-    within.call(8) { ready.call(input) } && js(%{#{host.call(input)}.firstElementChild.dataset.slot === "liquid-glass-liquid-glass-canvas"}) &&
+    within.call(8) { ready.call(input) } && js(%(#{host.call(input)}.firstElementChild.dataset.slot === "liquid-glass-liquid-glass-canvas")) &&
       within.call(3) { shown.call(input) > 1000 }
   end
 end
@@ -78,7 +78,7 @@ expect("once ready, the clear look gives way: the field's background is transpar
   js(%{getComputedStyle(#{host.call(email)}).backgroundColor}).match?(/\Argba\(0, 0, 0, 0\)\z|\Atransparent\z/)
 end
 expect("clear glass on the light stage is light-toned, its text in the foreground colour") do
-  js(%{#{host.call(email)}.dataset.liquidGlassTone}) == "light" &&
+  js(%(#{host.call(email)}.dataset.liquidGlassTone)) == "light" &&
     js(%{getComputedStyle(#{host.call(email)}).color === getComputedStyle(document.body).color})
 end
 expect("the field is the original's lg size: 48 px tall, 18 px of padding, text at 16 px") do
@@ -96,7 +96,7 @@ focus website
 press "Tab"
 expect("Tab from the website input reaches the clear button") { active.start_with?("button liquid-glass-input-clear") }
 js(%{document.activeElement.blur()})
-click %{[data-slot="input-group-addon"][data-align="inline-start"]}, nth: 1
+click %([data-slot="input-group-addon"][data-align="inline-start"]), nth: 1
 expect("a press on the https:// addon puts the caret in the input") { focused.call(website) }
 
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
@@ -135,7 +135,7 @@ expect("the input is marked and described by the message, which screen readers g
     js(%{#{error.call("valueMissing")}.querySelector("p").hidden}) == false && focused.call(email)
 end
 expect("the Poetry field is marked invalid, and the message carries data-shown while its pill is in") do
-  js(%{#{field}.dataset.invalid}) == "true" && js(%{#{error.call("valueMissing")}.hasAttribute("data-shown")})
+  js(%(#{field}.dataset.invalid)) == "true" && js(%{#{error.call("valueMissing")}.hasAttribute("data-shown")})
 end
 sleep 0.6
 gap = js(%{(() => { const pill = #{error.call("valueMissing")}.querySelector('[data-slot="liquid-glass-input-pill"]'); return Math.round(pill.getBoundingClientRect().top - #{host.call(email)}.getBoundingClientRect().bottom); })()})
@@ -169,7 +169,7 @@ expect("that pill goes again about two seconds later") do
 end
 type "@example.com"
 expect("a right address takes the marks away: the input, its description and the field") do
-  attr(email, "aria-invalid").nil? && !attr(email, "aria-describedby").to_s.include?("error") && js(%{#{field}.dataset.invalid}) == "false"
+  attr(email, "aria-invalid").nil? && !attr(email, "aria-describedby").to_s.include?("error") && js(%(#{field}.dataset.invalid)) == "false"
 end
 
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])

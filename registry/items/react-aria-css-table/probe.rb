@@ -229,7 +229,7 @@ ring = token.call("--ring")
 rest = sized.call("file")
 expect("a handle draws a hairline 1px by 32px in a grey of its own, under an ew-resize cursor") do
   rest["line"] == "1px" && rest["tall"] == "32px" && rest["cursor"] == "ew-resize" &&
-    ![ring, primary, token.call("--border")].include?(rest["colour"])
+    ![ ring, primary, token.call("--border") ].include?(rest["colour"])
 end
 expect("Date Modified, kept out of the sizing, has no handle") { count('[data-slot="table-resizer"]') == 2 }
 x, y = spot.call("file")

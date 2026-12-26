@@ -83,14 +83,14 @@ tint = token.call("background-color", "light-dark(hsl(214 95% 93%), oklch(29.12%
 main = token.call("background-color", "hsl(217 100% 66%)")
 black = token.call("color", "oklch(0% 0 0)")
 clear = "rgba(0, 0, 0, 0)"
-lit = ->(now) { now["background"] == main && now["color"] == black && now["outline"].first(3) == ["solid", "2px", ink] }
-resting = ->(now) { now["background"] == clear && now["color"] == ink && now["outline"] == ["solid", "2px", clear, "0px"] }
+lit = ->(now) { now["background"] == main && now["color"] == black && now["outline"].first(3) == [ "solid", "2px", ink ] }
+resting = ->(now) { now["background"] == clear && now["color"] == ink && now["outline"] == [ "solid", "2px", clear, "0px" ] }
 
 if js("innerWidth") >= 768
   # At rest.
   expect("the column is the card surface in the page's text, square and flat") do
     now = look.call(inner)
-    now["background"] == surface && now["color"] == ink && now["corners"].uniq == ["0px"] && now["shadow"] == "none"
+    now["background"] == surface && now["color"] == ink && now["corners"].uniq == [ "0px" ] && now["shadow"] == "none"
   end
   expect("its inner edge is a 2px rule of ink, its other edges bare, 256px wide in all") do
     now = look.call(container)
@@ -107,19 +107,19 @@ if js("innerWidth") >= 768
   end
   expect("a group label is 32px high, 8px in, bold 14px on 20px in the page's text") do
     now = look.call(part.call("sidebar-group-label"))
-    now["height"] == 32 && now["padding"] == "0px 8px" && now["font"] == ["14px", "20px", "700"] && now["color"] == ink
+    now["height"] == 32 && now["padding"] == "0px 8px" && now["font"] == [ "14px", "20px", "700" ] && now["color"] == ink
   end
   expect("Playground, open, is lit: the main fill, black words, a 2px ink outline, 32px, 8px in, 5px corners") do
     now = look.call(row.call("playground"))
-    lit.call(now) && now["height"] == 32 && now["padding"] == "8px" && now["corners"].uniq == ["5px"] &&
-      now["font"] == ["14px", "20px", "500"]
+    lit.call(now) && now["height"] == 32 && now["padding"] == "8px" && now["corners"].uniq == [ "5px" ] &&
+      now["font"] == [ "14px", "20px", "500" ]
   end
   expect("Models, closed, rests: no fill, the page's text, a transparent 2px outline on its edge") do
     resting.call(look.call(row.call("models")))
   end
   expect("the team switcher is a 48px row, flat and unframed though it is a composed button under neobrutalism-button") do
     now = look.call(switcher_js)
-    resting.call(now) && now["height"] == 48 && now["widths"].uniq == ["0px"] && now["shadow"] == "none"
+    resting.call(now) && now["height"] == 48 && now["widths"].uniq == [ "0px" ] && now["shadow"] == "none"
   end
   expect("Playground's links hang from a 2px rule in the page's text at half; each is 28px, 8px across") do
     sub = look.call(part.call("sidebar-menu-sub"))
@@ -136,7 +136,7 @@ if js("innerWidth") >= 768
   expect("the trigger is a 28px square of the main fill with a black icon, a 2px ink frame, 5px corners, no shadow") do
     now = look.call(%(document.querySelector(#{trigger.to_json})))
     now["width"] == 28 && now["height"] == 28 && now["background"] == main && now["color"] == black &&
-      now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] && now["shadow"] == "none"
+      now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] && now["shadow"] == "none"
   end
   expect("the inset is the card surface") { look.call(part.call("sidebar-inset"))["background"] == surface }
 
@@ -148,7 +148,7 @@ if js("innerWidth") >= 768
   end
   hover switcher
   expect("hovering the team switcher lights it where it stands, never sliding onto a shadow") do
-    poll.call { now = look.call(switcher_js); lit.call(now) && ["none", "0px", "0px 0px"].include?(now["translate"]) }
+    poll.call { now = look.call(switcher_js); lit.call(now) && [ "none", "0px", "0px 0px" ].include?(now["translate"]) }
   end
   hover %([data-slot="sidebar-menu-item"]:has(> a[href]) [data-sidebar="menu-action"])
   expect("hovering a project's action lights the 20px square, its icon black") do
@@ -176,9 +176,9 @@ if js("innerWidth") >= 768
       js(%(!!#{panel} && !#{panel}.hidden)) && begin
         now = look.call(panel)
         button = look.call(row.call("models"))
-        now["display"] != "none" && now["background"] == surface && now["color"] == ink && now["widths"].uniq == ["2px"] &&
-          now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] && now["shadow"] == "none" &&
-          now["font"] == ["14px", "20px", "500"] && now["padding"] == "6px 12px" && (now["x"] - button["right"] - 4).abs < 1 &&
+        now["display"] != "none" && now["background"] == surface && now["color"] == ink && now["widths"].uniq == [ "2px" ] &&
+          now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] && now["shadow"] == "none" &&
+          now["font"] == [ "14px", "20px", "500" ] && now["padding"] == "6px 12px" && (now["x"] - button["right"] - 4).abs < 1 &&
           js(%(#{panel}.textContent.trim())) == "Models"
       end
     end
@@ -218,7 +218,7 @@ if js("innerWidth") >= 768
   expect("the panel has the neobrutalism menu look: the page tint, a 2px ink frame, 5px corners, no shadow, at least 224px") do
     poll.call do
       now = look.call(teams_panel)
-      now["background"] == tint && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] &&
+      now["background"] == tint && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] &&
         now["shadow"] == "none" && now["width"] >= 224
     end
   end
@@ -254,13 +254,13 @@ if js("innerWidth") >= 768
     bar = look.call(part.call("sidebar-menu-skeleton-icon"))
     text_bar = look.call(part.call("sidebar-menu-skeleton-text"))
     skeleton = look.call(part.call("sidebar-menu-skeleton"))
-    bar["width"] == 16 && bar["background"] == surface && bar["widths"].uniq == ["2px"] && bar["colors"].uniq == [ink] &&
-      bar["corners"].uniq == ["5px"] && text_bar["height"] == 16 && text_bar["widths"].uniq == ["2px"] && skeleton["height"] == 32
+    bar["width"] == 16 && bar["background"] == surface && bar["widths"].uniq == [ "2px" ] && bar["colors"].uniq == [ ink ] &&
+      bar["corners"].uniq == [ "5px" ] && text_bar["height"] == 16 && text_bar["widths"].uniq == [ "2px" ] && skeleton["height"] == 32
   end
   expect("the input is 32px, the card surface in a 2px ink frame with 5px corners, 14px at weight 500") do
     now = look.call(part.call("sidebar-input"))
-    now["height"] == 32 && now["background"] == surface && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-      now["corners"].uniq == ["5px"] && now["font"] == ["14px", "20px", "500"]
+    now["height"] == 32 && now["background"] == surface && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+      now["corners"].uniq == [ "5px" ] && now["font"] == [ "14px", "20px", "500" ]
   end
   js(%((document.querySelector("[data-probe-sample]").remove(), true)))
 
@@ -290,8 +290,8 @@ else
   expect("the sheet is the card surface in a 2px ink frame, 1px on its inner edge, square and flat") do
     poll.call do
       now = look.call(sheet)
-      now["background"] == surface && now["widths"] == %w[2px 1px 2px 2px] && now["colors"].uniq == [ink] &&
-        now["corners"].uniq == ["0px"] && now["shadow"] == "none" && now["x"].abs < 1
+      now["background"] == surface && now["widths"] == %w[2px 1px 2px 2px] && now["colors"].uniq == [ ink ] &&
+        now["corners"].uniq == [ "0px" ] && now["shadow"] == "none" && now["x"].abs < 1
     end
   end
   expect("its backdrop is black at 80% with no blur") do

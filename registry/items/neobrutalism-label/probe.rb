@@ -41,7 +41,7 @@ end
 ink = token.call("color", "var(--foreground)")
 enabled = look.call("neobrutalism-label-terms")
 expect("a label is 14px on a 14px line at weight 700, no case change and no spacing") do
-  enabled["font"] == ["14px", "14px", "700"] && enabled["transform"] == "none" && enabled["spacing"] == "normal"
+  enabled["font"] == [ "14px", "14px", "700" ] && enabled["transform"] == "none" && enabled["spacing"] == "normal"
 end
 expect("it is in the page's text colour at full strength") do
   enabled["color"] == ink && enabled["opacity"] == "1"

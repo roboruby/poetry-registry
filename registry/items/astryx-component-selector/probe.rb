@@ -203,7 +203,7 @@ reach.call("office")
 click(trigger.call("office"))
 expect("the offices open in three named groups under their headings") do
   soon.call do
-    open.call("office") && js(%(Array.from(document.querySelectorAll("##{id.call("office")}-listbox [role='group']")).map((group) => group.getAttribute("aria-label")))) == ["North America", "Europe", "Asia Pacific"]
+    open.call("office") && js(%(Array.from(document.querySelectorAll("##{id.call("office")}-listbox [role='group']")).map((group) => group.getAttribute("aria-label")))) == [ "North America", "Europe", "Asia Pacific" ]
   end && visible?("##{id.call("office")}-listbox [data-slot='astryx-component-selector-heading']")
 end
 shot("sections")

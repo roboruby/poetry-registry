@@ -64,17 +64,17 @@ expect("the default's fill is the original's blue, its words black") do
   main["background"] == "rgb(82, 148, 255)" && main["color"] == token.call("color", "oklch(0% 0 0)")
 end
 expect("it has a 2px solid border in the ink and a 5px corner") do
-  main["border"] == ["solid", "2px", ink] && main["radius"] == "5px"
+  main["border"] == [ "solid", "2px", ink ] && main["radius"] == "5px"
 end
 expect("its shadow is a hard 4px by 4px in the ink") do
   main["shadow"] == token.call("box-shadow", "4px 4px 0 0 var(--foreground)")
 end
 expect("it is 40px high, padded 8px by 16px, its words 14px on 20px at weight 500") do
-  main["height"] == 40 && main["padding"] == "8px 16px" && main["font"] == ["14px", "20px", "500"]
+  main["height"] == 40 && main["padding"] == "8px 16px" && main["font"] == [ "14px", "20px", "500" ]
 end
 expect("every property moves over 150ms on the original's curve, at once with motion reduced") do
   reduced = js(%(matchMedia("(prefers-reduced-motion: reduce)").matches))
-  main["transition"] == ["all", reduced ? "0s" : "0.15s", "cubic-bezier(0.4, 0, 0.2, 1)"]
+  main["transition"] == [ "all", reduced ? "0s" : "0.15s", "cubic-bezier(0.4, 0, 0.2, 1)" ]
 end
 
 neutral = look.call("neobrutalism-button-neutral")
@@ -91,22 +91,22 @@ end
 
 # The size ladder: 32, 36, 40 and 44px, each icon button a square of its row's height.
 expect("the text sizes are 32, 36, 40 and 44px high") do
-  %w[xs sm md lg].map { look.call("neobrutalism-button-#{_1}")["height"] } == [32, 36, 40, 44]
+  %w[xs sm md lg].map { look.call("neobrutalism-button-#{_1}")["height"] } == [ 32, 36, 40, 44 ]
 end
 expect("the icon buttons are 32, 36, 40 and 44px squares") do
   %w[icon-xs icon-sm icon icon-lg].map { look.call("neobrutalism-button-#{_1}").values_at("width", "height") } ==
-    [[32, 32], [36, 36], [40, 40], [44, 44]]
+    [ [ 32, 32 ], [ 36, 36 ], [ 40, 40 ], [ 44, 44 ] ]
 end
 expect("extra small is padded 10px across with 12px words") do
   xs = look.call("neobrutalism-button-xs")
-  xs["padding"] == "0px 10px" && xs["font"] == ["12px", "16px", "500"] && xs["gap"] == "6px"
+  xs["padding"] == "0px 10px" && xs["font"] == [ "12px", "16px", "500" ] && xs["gap"] == "6px"
 end
 expect("small is padded 12px across and large 32px") do
   look.call("neobrutalism-button-sm")["padding"] == "0px 12px" && look.call("neobrutalism-button-lg")["padding"] == "0px 32px"
 end
 expect("icons are 14px at the extra small sizes and 16px elsewhere") do
-  icon_size.call("neobrutalism-button-icon-xs") == [14, 14] && icon_size.call("neobrutalism-button-icon") == [16, 16] &&
-    icon_size.call("neobrutalism-button-send") == [16, 16]
+  icon_size.call("neobrutalism-button-icon-xs") == [ 14, 14 ] && icon_size.call("neobrutalism-button-icon") == [ 16, 16 ] &&
+    icon_size.call("neobrutalism-button-send") == [ 16, 16 ]
 end
 expect("an icon beside the words keeps the default's padding and an 8px gap") do
   send = look.call("neobrutalism-button-send")
@@ -117,7 +117,7 @@ end
 press "Tab"
 expect("Tab reaches the first button") { poll.call { attr(":focus", "id") == "neobrutalism-button-default" } }
 expect("its outline is 2px solid in the ink, 2px off the button") do
-  poll.call { look.call("neobrutalism-button-default")["outline"] == ["solid", "2px", "2px", ink] }
+  poll.call { look.call("neobrutalism-button-default")["outline"] == [ "solid", "2px", "2px", ink ] }
 end
 js(%((document.activeElement.blur(), true)))
 
@@ -189,7 +189,7 @@ expect("in dark the border and shadow take the page's light text colour") do
   poll.call do
     dark = look.call("neobrutalism-button-default")
     dark_ink = token.call("color", "var(--foreground)")
-    dark_ink != ink && dark["border"] == ["solid", "2px", dark_ink] &&
+    dark_ink != ink && dark["border"] == [ "solid", "2px", dark_ink ] &&
       dark["shadow"] == token.call("box-shadow", "4px 4px 0 0 var(--foreground)")
   end
 end

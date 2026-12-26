@@ -63,11 +63,11 @@ card = token.call("background-color", "var(--card)")
 expect("a field is 200px by 40px on the card's surface with a 2px ink border and a 5px corner") do
   now = look.call(field)
   now["width"] == 200 && now["height"] == 40 && now["background"] == card && now["widths"] == %w[2px 2px 2px 2px] &&
-    now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] && now["shadow"] == "none"
+    now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] && now["shadow"] == "none"
 end
 expect("it pads 8px 12px and sets 14px on 20px at weight 500 in the page's text colour") do
   now = look.call(field)
-  now["padding"] == "8px 12px" && now["font"] == ["14px", "20px", "500"] && now["color"] == ink
+  now["padding"] == "8px 12px" && now["font"] == [ "14px", "20px", "500" ] && now["color"] == ink
 end
 expect("its placeholder is the text colour at half strength") do
   look.call(field)["placeholder"].end_with?("/ 0.5)")
@@ -80,8 +80,8 @@ press "Tab"
 expect("Tab reaches the field and draws a 2px ink ring 2px off, with no shadow") do
   poll.call do
     now = look.call(field)
-    focused.call(field) && now["outline"] == ["solid", "2px", "2px", ink] && now["shadow"] == "none" &&
-      now["colors"].uniq == [ink]
+    focused.call(field) && now["outline"] == [ "solid", "2px", "2px", ink ] && now["shadow"] == "none" &&
+      now["colors"].uniq == [ ink ]
   end
 end
 type "hello@example.com"
@@ -93,13 +93,13 @@ expect("typing shows the text in the page's colour") do
 end
 press "Tab"
 expect("Tab moves on to the file input, whose ring shows too") do
-  poll.call { focused.call(file) && look.call(file)["outline"] == ["solid", "2px", "2px", ink] }
+  poll.call { focused.call(file) && look.call(file)["outline"] == [ "solid", "2px", "2px", ink ] }
 end
 js(%((document.activeElement.blur(), true)))
 
 expect("the disabled field is at half strength with a not-allowed cursor") do
   now = look.call(disabled)
-  now["opacity"] == "0.5" && now["cursor"] == "not-allowed" && now["height"] == 40 && now["colors"].uniq == [ink]
+  now["opacity"] == "0.5" && now["cursor"] == "not-allowed" && now["height"] == 40 && now["colors"].uniq == [ ink ]
 end
 click disabled
 type "nope"
@@ -115,7 +115,7 @@ expect("the file input is 40px with the same border and its button has no border
       return [style.borderTopWidth, style.backgroundColor, style.fontSize, style.fontWeight];
     })()
   JS
-  now["height"] == 40 && now["widths"] == %w[2px 2px 2px 2px] && button == ["0px", "rgba(0, 0, 0, 0)", "14px", "700"]
+  now["height"] == 40 && now["widths"] == %w[2px 2px 2px 2px] && button == [ "0px", "rgba(0, 0, 0, 0)", "14px", "700" ]
 end
 
 js(%((document.documentElement.classList.add("dark"), true)))
@@ -124,7 +124,7 @@ expect("in dark the border and text are the page's light colour on the dark card
     dark_ink = token.call("color", "var(--foreground)")
     dark_card = token.call("background-color", "var(--card)")
     now = look.call(field)
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["color"] == dark_ink && now["background"] == dark_card
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["color"] == dark_ink && now["background"] == dark_card
   end
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

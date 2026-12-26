@@ -49,7 +49,7 @@ background = ->(id) { js(%{getComputedStyle(#{host.call(id)}).backgroundColor}) 
 [ [ weather, "weather" ], [ still, "frosted" ], [ clear, "clearer" ], [ tinted, "tinted" ] ].each do |id, name|
   expect("the #{name} card's glass draws: marked ready, its canvas the first child and holding pixels") do
     within.call(8) { ready.call(id) && pixels.call(id)["shown"] > 1000 } &&
-      js(%{#{host.call(id)}.firstElementChild === #{canvas.call(id)}})
+      js(%(#{host.call(id)}.firstElementChild === #{canvas.call(id)}))
   end
 end
 expect("a ready card's CSS look gives way: a transparent background and no backdrop blur") do
@@ -79,7 +79,7 @@ expect("a tint: and a blur: ride on the card as the custom properties of its CSS
 end
 
 # A card holds content: it does not swell under the pointer.
-scale = -> { js(%{#{host.call(still)}.style.scale}).to_s }
+scale = -> { js(%(#{host.call(still)}.style.scale)).to_s }
 hover still
 sleep 0.6
 expect("with motion on, a hover does not swell the card: its scale stays at 1") do

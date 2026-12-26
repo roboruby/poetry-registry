@@ -85,11 +85,11 @@ expect("the panel publishes its 16px padding as the layout insets, as the origin
   soon.call { insets.call == %w[16px 16px 16px 16px 999px 999px] }
 end
 expect("the title is a level-2 heading, 20px semibold on a 28px line, at the panel's padding") do
-  js(%(#{panel}.querySelector('[data-slot="alert-dialog-title"]').tagName)) == "H2" && box.call("alert-dialog-title")[0, 2] == [16, 16] &&
+  js(%(#{panel}.querySelector('[data-slot="alert-dialog-title"]').tagName)) == "H2" && box.call("alert-dialog-title")[0, 2] == [ 16, 16 ] &&
     %w[fontSize lineHeight fontWeight textAlign].map { part_style.call("alert-dialog-title", _1) } == %w[20px 28px 600 start]
 end
 expect("the description sits straight under it, 14px on a 20px line in the secondary colour") do
-  box.call("alert-dialog-description")[0, 2] == [16, 44] &&
+  box.call("alert-dialog-description")[0, 2] == [ 16, 44 ] &&
     %w[fontSize lineHeight fontWeight].map { part_style.call("alert-dialog-description", _1) } == %w[14px 20px 400] &&
     part_style.call("alert-dialog-description", "color") == token.call("--muted-foreground")
 end
@@ -165,12 +165,12 @@ click text: "Transfer ownership"
 expect("a requested width still keeps inside the window") { width.call == 358 }
 press "Escape"
 @page.command("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 5)
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "pointer", value: "coarse" }, { name: "prefers-reduced-motion", value: "reduce" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "pointer", value: "coarse" }, { name: "prefers-reduced-motion", value: "reduce" } ])
 expect("the window now has a coarse pointer, as a phone's") { js(%(matchMedia("(pointer: coarse)").matches)) }
 click text: "Delete item"
 expect("a phone gets the 320px of an iOS alert") { width.call == 320 }
 press "Escape"
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "pointer", value: "coarse" }, { name: "prefers-reduced-motion", value: "no-preference" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "pointer", value: "coarse" }, { name: "prefers-reduced-motion", value: "no-preference" } ])
 click text: "Delete item"
 expect("with motion on, a phone's alert scales down into place as it and the overlay fade in") do
   style.call("animationName") == "community-astryx-component-alert-dialog-present" &&
@@ -178,14 +178,14 @@ expect("with motion on, a phone's alert scales down into place as it and the ove
 end
 press "Escape"
 @page.command("Emulation.setTouchEmulationEnabled", enabled: false)
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "no-preference" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
 window.call(1280, 900)
 click text: "Delete item"
 expect("with a mouse it rises and scales in on the item's keyframes, over 550ms") do
   style.call("animationName") == "community-astryx-component-alert-dialog-enter" && style.call("animationDuration") == "0.55s"
 end
 press "Escape"
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "reduce" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
 click text: "Delete item"
 expect("with motion reduced it appears at once") { style.call("animationName") == "none" }
 press "Escape"

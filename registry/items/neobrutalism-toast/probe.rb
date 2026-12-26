@@ -99,13 +99,13 @@ main = token.call("background-color", "var(--neobrutalism-main, hsl(217 100% 66%
 expect("Show Toast is the main blue with black words, 40px high, 16px across, a 2px ink border, a 5px corner and a hard 4px ink shadow") do
   now = look.call(show)
   now["background"] == main && now["color"] == black && now["height"] == 40 && now["padding"] == "8px 16px" &&
-    now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] &&
-    now["shadow"] == "#{ink} 4px 4px 0px 0px" && now["font"] == ["14px", "20px", "500"]
+    now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] &&
+    now["shadow"] == "#{ink} 4px 4px 0px 0px" && now["font"] == [ "14px", "20px", "500" ]
 end
 expect("the type and action triggers are the neutral on the card's surface in the text colour, with the same border and shadow") do
   %w[default success info warning error action].all? do |kind|
     now = look.call("#neobrutalism-toast-show-#{kind}")
-    now["background"] == card && now["color"] == ink && now["height"] == 40 && now["colors"].uniq == [ink] &&
+    now["background"] == card && now["color"] == ink && now["height"] == 40 && now["colors"].uniq == [ ink ] &&
       now["shadow"] == "#{ink} 4px 4px 0px 0px"
   end
 end
@@ -128,32 +128,32 @@ expect("it sits 16px from the bottom and the side, #{wide}px wide and 72px high 
 end
 expect("it is the page tint in the page's text, with a 2px ink border, a 5px corner and no shadow") do
   now = look.call(newest)
-  now["background"] == tint && now["color"] == ink && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["5px"] && now["shadow"] == "none" && now["padding"] == "12px 16px"
+  now["background"] == tint && now["color"] == ink && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "5px" ] && now["shadow"] == "none" && now["padding"] == "12px 16px"
 end
 expect("its title is 14px bold and its description 14px at weight 500 in the text colour, not muted") do
   title = look.call("#{newest} [data-slot=\"toast-title\"]")
   description = look.call("#{newest} [data-slot=\"toast-description\"]")
-  title["font"] == ["14px", "20px", "700"] && description["font"] == ["14px", "20px", "500"] && description["color"] == ink
+  title["font"] == [ "14px", "20px", "700" ] && description["font"] == [ "14px", "20px", "500" ] && description["color"] == ink
 end
 action = "#{newest} [data-slot=\"toast-action\"]"
 close = "#{newest} [data-slot=\"toast-close\"]"
 expect("Undo is the flat button on the card's surface: 36px high, 12px across, a 2px ink border, a 5px corner, no shadow") do
   now = look.call(action)
   now["background"] == card && now["color"] == ink && now["height"] == 36 && now["padding"] == "0px 12px" &&
-    now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] && now["shadow"] == "none" &&
-    now["font"] == ["14px", "20px", "500"]
+    now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] && now["shadow"] == "none" &&
+    now["font"] == [ "14px", "20px", "500" ]
 end
 expect("the close is a bare 28px square in the text colour with a 16px x") do
   now = look.call(close)
   svg = look.call("#{close} svg")
-  now["width"] == 28 && now["height"] == 28 && now["widths"].uniq == ["0px"] && now["shadow"] == "none" &&
+  now["width"] == 28 && now["height"] == 28 && now["widths"].uniq == [ "0px" ] && now["shadow"] == "none" &&
     now["background"] == "rgba(0, 0, 0, 0)" && now["color"] == ink && svg["width"] == 16 && svg["height"] == 16
 end
 expect("Undo and the close sit on the toast's middle line") do
   toast = look.call(newest)
   middle = toast["y"] + toast["height"] / 2
-  [action, close].all? { (now = look.call(_1)) && near.(now["y"] + now["height"] / 2, middle) }
+  [ action, close ].all? { (now = look.call(_1)) && near.(now["y"] + now["height"] / 2, middle) }
 end
 before = look.call(action)
 hover action
@@ -189,7 +189,7 @@ press "F8"
 expect("F8 moves focus to the toast, which draws a 2px ink outline 2px off it") do
   poll.call do
     now = look.call(newest)
-    focused.call(newest) && now["outline"] == ["solid", "2px", ink] && js(%(getComputedStyle(document.querySelector(#{newest.to_json})).outlineOffset)) == "2px"
+    focused.call(newest) && now["outline"] == [ "solid", "2px", ink ] && js(%(getComputedStyle(document.querySelector(#{newest.to_json})).outlineOffset)) == "2px"
   end
 end
 press "Escape"
@@ -217,13 +217,13 @@ expect("three toasts stack: the newest in front at the corner, each older one pe
       end
   end
 end
-note "the stack (top, width, index, content opacity)", stack.call.map { [_1["top"].round(1), _1["width"].round(1), _1["index"], _1["content"]] }
+note "the stack (top, width, index, content opacity)", stack.call.map { [ _1["top"].round(1), _1["width"].round(1), _1["index"], _1["content"] ] }
 expect("the toasts behind the front one hide their content; the front one shows it") do
   toasts = stack.call
   toasts.last["content"] == "1" && toasts[0..1].all? { _1["content"] == "0" }
 end
 expect("with motion reduced the stack and the buttons move at once") do
-  ["#{stamped}:first-child", "#{newest} [data-slot=\"toast-action\"]", "#{newest} [data-slot=\"toast-close\"]", show].all? do
+  [ "#{stamped}:first-child", "#{newest} [data-slot=\"toast-action\"]", "#{newest} [data-slot=\"toast-close\"]", show ].all? do
     js(%(getComputedStyle(document.querySelector(#{_1.to_json})).transitionDuration)) == "0s"
   end
 end
@@ -236,7 +236,7 @@ expect("hovering the stack lays the toasts out in a column 12px apart, full size
       toasts.each_cons(2).all? { |upper, lower| near.(lower["top"] - upper["bottom"], 12) }
   end
 end
-note "the column (top, bottom)", stack.call.map { [_1["top"].round(1), _1["bottom"].round(1)] }
+note "the column (top, bottom)", stack.call.map { [ _1["top"].round(1), _1["bottom"].round(1) ] }
 away.call
 expect("leaving it lets the toasts settle back into the stack") do
   poll.call do
@@ -267,10 +267,10 @@ icon = "#{error} [data-slot=\"toast-icon\"]"
 expect("it is the same tinted box in the text colour, with a 16px icon, no red") do
   now = look.call(error)
   glyph = look.call("#{icon} svg")
-  now["background"] == tint && now["color"] == ink && now["colors"].uniq == [ink] && glyph["width"] == 16 && glyph["height"] == 16
+  now["background"] == tint && now["color"] == ink && now["colors"].uniq == [ ink ] && glyph["width"] == 16 && glyph["height"] == 16
 end
 expect("its one line is the plain weight 500, as the original's description-only toast") do
-  look.call("#{error} [data-slot=\"toast-title\"]")["font"] == ["14px", "20px", "500"]
+  look.call("#{error} [data-slot=\"toast-title\"]")["font"] == [ "14px", "20px", "500" ]
 end
 expect("its icon is the original's black in light, not the toast's fill") do
   now = look.call(icon)
@@ -282,7 +282,7 @@ expect("in dark the toast turns navy, its border and text light, and the icon ta
     dark_ink = token.call("color", "var(--foreground)")
     dark_tint = token.call("background-color", "var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)))")
     now = look.call(error)
-    dark_ink != ink && dark_tint != tint && now["background"] == dark_tint && now["colors"].uniq == [dark_ink] &&
+    dark_ink != ink && dark_tint != tint && now["background"] == dark_tint && now["colors"].uniq == [ dark_ink ] &&
       look.call(icon)["color"] == dark_ink && look.call(icon)["color"] != now["background"]
   end
 end
@@ -316,6 +316,6 @@ expect("with motion on, a toast pushed back slides into the stack over 500ms on 
   end
 end
 expect("and Undo, the close and the triggers change over 150ms") do
-  [action, close, show].all? { js(%(getComputedStyle(document.querySelector(#{_1.to_json})).transitionDuration)) == "0.15s" }
+  [ action, close, show ].all? { js(%(getComputedStyle(document.querySelector(#{_1.to_json})).transitionDuration)) == "0.15s" }
 end
 clear.call

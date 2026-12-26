@@ -53,8 +53,8 @@ end
 expect("its canvas is the host's first child, sized past the pill and holding the glass's pixels") do
   drawn = pixels.call(clear)
   note("clear canvas", drawn)
-  js(%{#{host.call(clear)}.firstElementChild === #{canvas.call(clear)}}) &&
-    drawn["width"] > js(%{#{host.call(clear)}.offsetWidth}) && drawn["shown"] > 1000
+  js(%(#{host.call(clear)}.firstElementChild === #{canvas.call(clear)})) &&
+    drawn["width"] > js(%(#{host.call(clear)}.offsetWidth)) && drawn["shown"] > 1000
 end
 expect("once ready, the host's CSS look gives way: its background is transparent") do
   note("clear background", background.call(clear))
@@ -140,7 +140,7 @@ expect("after a morph the glass is mounted again: ready, toned and drawn") do
 end
 
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
-scale = -> { js(%{#{host.call(clear)}.style.scale}).to_s }
+scale = -> { js(%(#{host.call(clear)}.style.scale)).to_s }
 swollen = -> { scale.call.split.first.to_f > 1.01 }
 settled = -> { scale.call.empty? || scale.call.split.first.to_f < 1.005 }
 hover clear

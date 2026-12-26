@@ -19,12 +19,12 @@ flat = ->(at) { css.(at, "boxShadow") == "none" || css.(at, "boxShadow").split(/
 click text: "Open Drawer"
 wait 0.8
 expect("the drawer opens from the right") { open.(right) }
-note "its backdrop", [css.(right, "backgroundColor", "::backdrop"), css.(right, "backdropFilter", "::backdrop")]
+note "its backdrop", [ css.(right, "backgroundColor", "::backdrop"), css.(right, "backdropFilter", "::backdrop") ]
 expect("over a 50 percent black backdrop with no blur") do
   css.(right, "backgroundColor", "::backdrop") == "oklab(0 0 0 / 0.5)" && css.(right, "backdropFilter", "::backdrop") == "blur(0px)"
 end
 expect("on the page's background, with no shadow and square corners") do
-  css.(right, "backgroundColor") == token.("background") && flat.(right) && corners.(right).uniq == ["0px"]
+  css.(right, "backgroundColor") == token.("background") && flat.(right) && corners.(right).uniq == [ "0px" ]
 end
 expect("its text at the page's size, its title semibold") do
   css.(right, "fontSize") == "16px" && css.("#{right} [data-slot=\"drawer-title\"]", "fontWeight") == "600"

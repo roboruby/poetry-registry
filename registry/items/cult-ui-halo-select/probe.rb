@@ -47,7 +47,7 @@ rest_glow = js(%{parseFloat(getComputedStyle(document.querySelector('#{root} [da
 note("the rim with the trigger focused", rest_glow)
 expect("focus lights the rim (0.92 of 0.72 while translucent)") { within.call(1) { (js(%{parseFloat(getComputedStyle(document.querySelector('#{root} [data-slot="cult-ui-halo-select-glow"]')).opacity)}) - 0.6624).abs < 0.02 } }
 
-js(%{document.documentElement.dataset.motion = "full"})
+js(%(document.documentElement.dataset.motion = "full"))
 click trigger
 expect("a click opens the list") { within.call(2) { open.call } }
 expect("five options, Preview disabled") do

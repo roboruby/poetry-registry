@@ -71,7 +71,7 @@ end
 expect("it is as wide as the window up to 640px, centred on the bottom edge") do
   width, height = window.call
   left, top, panel_width, panel_height = rect.call
-  panel_width == [width, 640].min && left == ((width - panel_width) / 2.0).round && top + panel_height == height
+  panel_width == [ width, 640 ].min && left == ((width - panel_width) / 2.0).round && top + panel_height == height
 end
 expect("capped, the default, is 62% of the window") { (rect.call[3] - (window.call[1] * 0.62)).abs <= 1 }
 expect("its top corners take the container radius and its bottom ones none") do
@@ -150,7 +150,7 @@ expect("Escape closes it and focus returns to its trigger") { open_title.call.ni
 js(%(document.querySelectorAll('[data-slot="drawer"]')[1].classList.add("astryx-component-bottom-sheet-padding-8")))
 click text: "Open hug"
 expect("a padding step pads the sheet on every side, and the heading clears the band by it") do
-  box.call("drawer-title")[0..1] == [33, 33] && part_style.call("drawer-body", "paddingLeft") == "32px" && part_style.call("drawer-body", "paddingBottom") == "32px"
+  box.call("drawer-title")[0..1] == [ 33, 33 ] && part_style.call("drawer-body", "paddingLeft") == "32px" && part_style.call("drawer-body", "paddingBottom") == "32px"
 end
 press "Escape"
 js(%(document.querySelectorAll('[data-slot="drawer"]')[1].classList.remove("astryx-component-bottom-sheet-padding-8")))
@@ -175,14 +175,14 @@ end
 click text: "Close details"
 expect("its Close details closes it") { open_title.call.nil? }
 
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "no-preference" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
 click text: "Open sheet"
 expect("with motion on the panel rises over 410ms on the original's standard ease") do
   style.call("transitionDuration").include?("0.41s") && style.call("transitionTimingFunction").include?("cubic-bezier(0.24, 1, 0.4, 1)")
 end
 press "Escape"
 sleep 0.6
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "reduce" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
 
 js(%(document.documentElement.classList.add("dark")))
 click text: "Open sheet"

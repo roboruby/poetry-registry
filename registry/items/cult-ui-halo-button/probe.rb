@@ -41,10 +41,10 @@ end
 
 busy = %{#{buttons}.filter((button) => button.getAttribute("aria-busy") === "true")}
 expect("two buttons are busy, each disabled") do
-  js(%{#{busy}.length}) == 2 && js(%{#{busy}.every((button) => button.disabled)})
+  js(%(#{busy}.length)) == 2 && js(%{#{busy}.every((button) => button.disabled)})
 end
 expect("the busy button reads its loading text, not its label") do
-  text = js(%{#{busy}[0].textContent}).to_s
+  text = js(%(#{busy}[0].textContent)).to_s
   text.include?("Working on it…") && !text.include?("Continue")
 end
 expect("it shows the round spinner after the text") { count('[data-slot="cult-ui-halo-button-spinner"]') == 2 }

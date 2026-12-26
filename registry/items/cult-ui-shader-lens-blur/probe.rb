@@ -65,7 +65,7 @@ box = -> { js(%(((rect) => [rect.left, rect.top, rect.width, rect.height])(docum
 pointer = lambda do |type, x, y|
   js(%(document.querySelector("#{lens}").dispatchEvent(new PointerEvent("#{type}", { bubbles: true, clientX: #{x}, clientY: #{y} }))))
 end
-points = { middle: [0, 0.45], beside: [0.25, 0.5], corner: "corner" }
+points = { middle: [ 0, 0.45 ], beside: [ 0.25, 0.5 ], corner: "corner" }
 
 expect("the canvas holds the shader's program") { settle.call { read.call["program"] } }
 drawn = read.call(points)
@@ -88,7 +88,7 @@ end
 icons = lambda do
   js(%([...document.querySelectorAll('#lens-blur-variation svg[data-slot="icon"]')].slice(0, 4).map((icon) => icon.checkVisibility())))
 end
-expect("the trigger shows the triangle's icon") { icons.call == [false, false, false, true] }
+expect("the trigger shows the triangle's icon") { icons.call == [ false, false, false, true ] }
 click "#lens-blur-variation"
 click text: "- Solid Circle"
 expect("Solid Circle reaches the shader as variation 1") do
@@ -98,10 +98,10 @@ expect("and draws a disc, opaque beside the middle where the triangle was not") 
   settle.call { read.call(points).then { _1["beside"][3] == 255 && _1["middle"][3] == 255 && _1["corner"][3].zero? } }
 end
 expect("the trigger shows the circle's words and icon") do
-  settle.call { text("#lens-blur-variation").include?("- Solid Circle") && icons.call == [false, true, false, false] }
+  settle.call { text("#lens-blur-variation").include?("- Solid Circle") && icons.call == [ false, true, false, false ] }
 end
 
-expect("the lens starts at the frame's bottom left") { uniform.call("u_mouse") == [0, 0] }
+expect("the lens starts at the frame's bottom left") { uniform.call("u_mouse") == [ 0, 0 ] }
 hover lens
 expect("the pointer over the frame moves the lens to it, from the left and the bottom") do
   settle.call do

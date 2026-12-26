@@ -81,7 +81,7 @@ expect("the panel is on the page tint, 512px wide, in the page's text colour, 16
   panel["background"] == tint && panel["width"] == 512 && panel["color"] == ink && panel["gap"] == "16px"
 end
 expect("the panel's frame is 2px of ink with 5px corners, a 4px hard shadow and 24px of padding") do
-  panel["widths"] == %w[2px 2px 2px 2px] && panel["colors"].uniq == [ink] &&
+  panel["widths"] == %w[2px 2px 2px 2px] && panel["colors"].uniq == [ ink ] &&
     panel["corners"] == %w[5px 5px 5px 5px] && panel["padding"] == "24px" &&
     panel["shadow"].include?("4px 4px 0px 0px") && panel["shadow"].include?(ink)
 end
@@ -92,7 +92,7 @@ end
 media = look.call("#{media_panel} [data-slot=\"alert-dialog-media\"]")
 expect("the media is a 40px square in the main fill with a 2px ink frame and 5px corners, at the start") do
   media["width"] == 40 && media["height"] == 40 && media["background"] == main &&
-    media["widths"] == %w[2px 2px 2px 2px] && media["colors"].uniq == [ink] &&
+    media["widths"] == %w[2px 2px 2px 2px] && media["colors"].uniq == [ ink ] &&
     media["corners"] == %w[5px 5px 5px 5px] && (media["x"] - (panel["x"] + 2 + 24)).abs < 1
 end
 header = look.call("#{media_panel} [data-slot=\"alert-dialog-header\"]")
@@ -163,7 +163,7 @@ expect("in dark the frame is the page's light text colour and the tint is the na
     dark_ink = token.call("color", "var(--foreground)")
     dark_tint = token.call("background-color", "var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)))")
     now = look.call(media_panel)
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["background"] == dark_tint && dark_tint != tint
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["background"] == dark_tint && dark_tint != tint
   end
 end
 press "Escape"

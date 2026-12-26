@@ -89,29 +89,29 @@ expect("with no name the silhouette shows, 60% of the avatar") do
 end
 
 sizes = (0..3).map { |n| box.("#astryx-component-avatar-photos .astryx-component-avatar", n)[2] }
-expect("xsm, md, lg and xl are 20, 36, 48 and 128px") { sizes == [20, 36, 48, 128] }
-expect("a pixel size is that many pixels") { box.('#astryx-component-avatar-status [data-size="64"]')[2..] == [64, 64] }
+expect("xsm, md, lg and xl are 20, 36, 48 and 128px") { sizes == [ 20, 36, 48, 128 ] }
+expect("a pixel size is that many pixels") { box.('#astryx-component-avatar-status [data-size="64"]')[2..] == [ 64, 64 ] }
 
 faces = "#astryx-component-avatar-shapes .astryx-component-avatar-face"
 radius = js(%(getComputedStyle(document.documentElement).getPropertyValue("--radius-md")))
 note("the theme's --radius-md", radius)
 expect("circle, rounded and square clip the photo to their shape") do
-  [style.(faces, "borderTopLeftRadius", 0) == "9999px", style.(faces, "borderTopLeftRadius", 1) == "8px",
+  [ style.(faces, "borderTopLeftRadius", 0) == "9999px", style.(faces, "borderTopLeftRadius", 1) == "8px",
    style.(faces, "borderTopLeftRadius", 2) == "0px",
-   style.("#astryx-component-avatar-shapes [data-slot='avatar-image']", "borderTopLeftRadius", 1) == "8px"].all?
+   style.("#astryx-component-avatar-shapes [data-slot='avatar-image']", "borderTopLeftRadius", 1) == "8px" ].all?
 end
 
 dot = lambda do |avatar|
   a = box.(avatar)
   d = box.("#{avatar} .astryx-component-avatar-status")
-  [d[2], (a[0] + a[2]) - (d[0] + (d[2] / 2)), (a[1] + a[3]) - (d[1] + (d[3] / 2))].map { _1.round(1) }
+  [ d[2], (a[0] + a[2]) - (d[0] + (d[2] / 2)), (a[1] + a[3]) - (d[1] + (d[3] / 2)) ].map { _1.round(1) }
 end
 circle = dot.("#astryx-component-avatar-showcase .astryx-component-avatar")
 note("an xl circle's dot: its size, and its middle in from the right and the bottom", circle)
-expect("on an xl circle the 32px dot's middle sits on the edge at four o'clock") { circle == [32, 18.7, 18.7] }
+expect("on an xl circle the 32px dot's middle sits on the edge at four o'clock") { circle == [ 32, 18.7, 18.7 ] }
 corner = dot.('#astryx-component-avatar-shapes .astryx-component-avatar[data-shape="square"]')
 note("a lg square's dot", corner)
-expect("on a square the 20px dot overhangs the corner by a quarter") { corner == [20, 5, 5] }
+expect("on a square the 20px dot overhangs the corner by a quarter") { corner == [ 20, 5, 5 ] }
 tiers = js(%(Array.from(document.querySelectorAll("#astryx-component-avatar-status .astryx-component-avatar-status")).map((e) => e.getBoundingClientRect().width).join(" ")))
 expect("the dot is 10px up to a 36px avatar, 20px to 72px and 32px above") { tiers == "32 32 32 10 10 20 32" }
 expect("each status pairs its colour with a shape") do
@@ -132,16 +132,16 @@ end
 expect("an avatar with a photo is wired to hide one that fails") do
   attr(chain, "data-controller").to_s.split.include?("community--astryx-component-avatar")
 end
-expect("both photos show while they load") { painted.() == [true, true] }
+expect("both photos show while they load") { painted.() == [ true, true ] }
 js(%(void (document.querySelector('#{chain} [data-slot="avatar-image"]').src = "data:image/png;base64,AAAA")))
 wait 0.5
-expect("a first photo that fails is hidden, and the second shows") { painted.() == [false, true] }
+expect("a first photo that fails is hidden, and the second shows") { painted.() == [ false, true ] }
 js(%(void document.querySelector('#{chain}').scrollIntoView({ block: "center" })))
 shot "fallback-second-photo"
 js(%(void (document.querySelector("#{chain} .astryx-component-avatar-fallback-image").src = "data:image/png;base64,AAAA")))
 wait 0.5
 expect("when the second fails too, the initials show") do
-  painted.() == [false, false] && visible?("#{chain} .astryx-component-avatar-initials")
+  painted.() == [ false, false ] && visible?("#{chain} .astryx-component-avatar-initials")
 end
 shot "fallback-initials"
 

@@ -23,7 +23,7 @@ sm, default, lg = %w[sm default lg].map { |size| %([data-slot="avatar"][data-siz
 expect("small, default and large avatars are 32, 40 and 48px circles") do
   # the sizes row is the last three avatars
   count = js(%(document.querySelectorAll('[data-slot="avatar"]').length)).to_i
-  [count - 3, count - 2, count - 1].map { |i| read.call('[data-slot="avatar"]', i).values_at("w", "h") } == [[32, 32], [40, 40], [48, 48]]
+  [ count - 3, count - 2, count - 1 ].map { |i| read.call('[data-slot="avatar"]', i).values_at("w", "h") } == [ [ 32, 32 ], [ 40, 40 ], [ 48, 48 ] ]
 end
 expect("the ring is a 2px solid outline, not a border, and no ::after") do
   avatar = read.call('[data-slot="avatar"]')

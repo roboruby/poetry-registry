@@ -6,7 +6,7 @@
 # pointer events, so the text under them is what a click reaches.
 root = '[data-slot="cult-ui-border-beam-card"]'
 cards = %{Array.from(document.querySelectorAll('#{root}'))}
-card = ->(index) { %{#{cards}[#{index}]} }
+card = ->(index) { %(#{cards}[#{index}]) }
 first = %{document.getElementById("border-beam-card-first")}
 frame = ->(el) { %{#{el}.querySelector('[data-slot="cult-ui-border-beam-card-beam"]')} }
 palette = ->(index) { js(%{getComputedStyle(#{card.call(index)}).getPropertyValue("--bbcard-m1").trim()}) }
@@ -36,7 +36,7 @@ expect("under reduced motion the first beam holds still and shows") do
 end
 expect("the colour cards carry their own palettes and the mono card is static") do
   [ 1, 3, 4 ].map { |index| palette.call(index) }.uniq.size == 3 &&
-    attr(%{#{root}[data-color="mono"]}, "data-static") == "true"
+    attr(%(#{root}[data-color="mono"]), "data-static") == "true"
 end
 expect("the beam layers take no pointer events and the text is what a click reaches") do
   js(%{getComputedStyle(#{frame.call(first)}).pointerEvents}) == "none" &&

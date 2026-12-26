@@ -59,8 +59,8 @@ tint = token.call("background-color", "var(--neobrutalism-background, light-dark
 wide = js("innerWidth") >= 640
 reduced = js(%(matchMedia("(prefers-reduced-motion: reduce)").matches))
 motion = lambda do |value|
-  @page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-color-scheme", value: "light" },
-                                                        { name: "prefers-reduced-motion", value: value }])
+  @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
+                                                        { name: "prefers-reduced-motion", value: value } ])
 end
 
 # Index: the profile sheet from the right.
@@ -87,7 +87,7 @@ expect("the panel is the page tint in the page's text colour, with no shadow, at
   sheet["background"] == tint && sheet["color"] == ink && sheet["shadow"] == "none" && sheet["font"] == %w[16px 24px 500] && sheet["gap"] == "16px"
 end
 expect("a 2px ink rule on every side and square corners") do
-  sheet["widths"].uniq == ["2px"] && sheet["colors"].uniq == [ink] && sheet["corners"].uniq == ["0px"]
+  sheet["widths"].uniq == [ "2px" ] && sheet["colors"].uniq == [ ink ] && sheet["corners"].uniq == [ "0px" ]
 end
 expected = wide ? 384 : js("innerWidth") * 0.75
 expect("it is #{expected.round}px wide, the window's full height, on its right edge") do
@@ -117,12 +117,12 @@ end
 close = look.call("#{panel} [data-slot=\"sheet-close\"]")
 expect("the close button is a bare 16px box with no fill or border, 16px from the top and right") do
   close["width"] == 16 && close["height"] == 16 && close["background"].match?(/rgba\(0, 0, 0, 0\)|transparent/) &&
-    close["widths"].uniq == ["0px"] && (close["y"] - (sheet["y"] + 2 + 16)).abs < 1.5 &&
+    close["widths"].uniq == [ "0px" ] && (close["y"] - (sheet["y"] + 2 + 16)).abs < 1.5 &&
     (sheet["x"] + sheet["width"] - 2 - 16 - (close["x"] + close["width"])).abs < 1.5 && close["opacity"] == "1"
 end
 input = look.call("#neobrutalism-sheet-index-name")
 expect("the labelled fields are the landed input look, 40px high with a 2px ink border") do
-  input["height"] == 40 && input["widths"].uniq == ["2px"] && input["colors"].uniq == [ink] &&
+  input["height"] == 40 && input["widths"].uniq == [ "2px" ] && input["colors"].uniq == [ ink ] &&
     look.call("#{panel} label")["font"][2] == "700"
 end
 press "Escape"
@@ -156,7 +156,7 @@ expect("a click on Left opens the sheet from the left") { poll.call { open_state
 wait 0.6
 side = look.call(panel)
 expect("it sits on the window's left edge, the full height, with a 2px rule on every side") do
-  side["x"].abs < 0.5 && (side["height"] - js("innerHeight")).abs < 0.5 && side["widths"].uniq == ["2px"] && side["corners"].uniq == ["0px"]
+  side["x"].abs < 0.5 && (side["height"] - js("innerHeight")).abs < 0.5 && side["widths"].uniq == [ "2px" ] && side["corners"].uniq == [ "0px" ]
 end
 expect("its lorem body is a keyboard reachable region that scrolls") do
   js(<<~JS)
@@ -178,7 +178,7 @@ expect("a click on Top opens the sheet from the top") { poll.call { open_state.c
 wait 0.6
 side = look.call(panel)
 expect("it runs the window's full width from its top edge") do
-  side["y"].abs < 0.5 && (side["width"] - js("innerWidth")).abs < 0.5 && side["widths"].uniq == ["2px"]
+  side["y"].abs < 0.5 && (side["width"] - js("innerWidth")).abs < 0.5 && side["widths"].uniq == [ "2px" ]
 end
 press "Escape"
 expect("Escape closes it") { poll.call { !open_state.call(panel) && focused.call(trigger) } }

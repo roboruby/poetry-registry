@@ -52,11 +52,11 @@ card = token.call("background-color", "var(--card)")
 expect("the select is 40px high on the card's surface with a 2px ink border and a 5px corner, no native arrow") do
   now = look.call(default)
   now["height"] == 40 && now["background"] == card && now["color"] == ink && now["widths"] == %w[2px 2px 2px 2px] &&
-    now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"] && now["appearance"] == "none" && now["shadow"] == "none"
+    now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ] && now["appearance"] == "none" && now["shadow"] == "none"
 end
 expect("its type is 14px on 20px at weight 500 with 8px 36px 8px 12px of padding") do
   now = look.call(default)
-  now["font"] == ["14px", "20px", "500"] && now["padding"] == "8px 36px 8px 12px"
+  now["font"] == [ "14px", "20px", "500" ] && now["padding"] == "8px 36px 8px 12px"
 end
 expect("the chevron is 16px, 12px from the right edge and centred") do
   js(<<~JS)
@@ -76,7 +76,7 @@ expect("Tab focuses the first select and draws a 2px ink ring 2px off it") do
   poll.call do
     now = look.call(default)
     js("document.activeElement === document.querySelector(#{default.to_json})") &&
-      now["outline"] == ["solid", "2px", ink, "2px"]
+      now["outline"] == [ "solid", "2px", ink, "2px" ]
   end
 end
 js(%((document.activeElement.blur(), true)))
@@ -99,7 +99,7 @@ expect("in dark the border and the chevron are the page's light text colour on t
     dark_card = token.call("background-color", "var(--card)")
     now = look.call(default)
     icon = js(%(getComputedStyle(document.querySelector(#{default.to_json}).parentElement.querySelector('[data-slot="native-select-icon"]')).color))
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["background"] == dark_card && icon == dark_ink
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["background"] == dark_card && icon == dark_ink
   end
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

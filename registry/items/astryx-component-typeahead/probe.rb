@@ -151,7 +151,7 @@ assignee_token = "#{root.call("assignee")} [data-slot='astryx-component-typeahea
 click(assignee_token)
 expect("editing Carol Williams shows her row, chosen, with her avatar") do
   soon.call do
-    open.call("assignee") && shown.call("assignee") == ["Carol Williams"] &&
+    open.call("assignee") && shown.call("assignee") == [ "Carol Williams" ] &&
       visible?("#{menu.call("assignee")} [data-value='carol'] [data-slot='astryx-component-typeahead-check']") &&
       js(%(!!document.querySelector("#{menu.call("assignee")} [data-value='carol'] [data-slot$='item-start'] [data-slot*='avatar']")))
   end

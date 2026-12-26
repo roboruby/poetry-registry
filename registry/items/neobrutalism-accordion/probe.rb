@@ -75,7 +75,7 @@ opened = look.call(trigger.call("basic", "item-1"))
 shut = look.call(trigger.call("basic", "item-2"))
 expect("a trigger is the main fill with black words") { opened["background"] == main && opened["color"] == black }
 expect("its words are 16px on a 24px line in bold, padded 16px all round") do
-  opened.values_at("size", "line", "weight", "padding") == ["16px", "24px", "700", "16px"]
+  opened.values_at("size", "line", "weight", "padding") == [ "16px", "24px", "700", "16px" ]
 end
 expect("a closed trigger is 56px tall with no border, square, not underlined") do
   shut["height"] == 56 && shut["top"] == "0px" && shut["bottom"] == "0px" && shut["radius"] == "0px" && shut["decoration"] == "none"

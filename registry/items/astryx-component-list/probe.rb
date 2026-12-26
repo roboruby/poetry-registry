@@ -101,7 +101,7 @@ edge = lambda do |name|
   row = box.("#astryx-component-list-#{name}-first")
   media = box.("#astryx-component-list-#{name}-first > [data-slot='item-media']")
   card = box.("#astryx-component-list-card-#{name}")
-  [header[0], row[0], media[0], card[0]]
+  [ header[0], row[0], media[0], card[0] ]
 end
 near = ->(a, b) { (a - b).abs <= 1 }
 padded = edge.(:padded)

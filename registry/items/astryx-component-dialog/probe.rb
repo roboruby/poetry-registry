@@ -65,7 +65,7 @@ expect("the overlay is the original's, with no blur") do
   style.call("backgroundColor", "::backdrop") == "rgba(1, 18, 40, 0.4)" && style.call("backdropFilter", "::backdrop") == "none"
 end
 expect("the subtitle sits under the title, 12px in the secondary colour") do
-  box.call("dialog-description")[0, 2] == [16, 38] && js(%(getComputedStyle(#{panel}.querySelector('[data-slot="dialog-description"]')).fontSize)) == "12px"
+  box.call("dialog-description")[0, 2] == [ 16, 38 ] && js(%(getComputedStyle(#{panel}.querySelector('[data-slot="dialog-description"]')).fontSize)) == "12px"
 end
 expect("the content starts one padding below the subtitle") { js(%(#{panel}.querySelector(":scope > .gap-4").getBoundingClientRect().top - #{panel}.getBoundingClientRect().top)).round(1) == 65.1 }
 expect("the footer is a row at the end, one padding above the bottom edge") do
@@ -78,13 +78,13 @@ expect("Escape closes it") { open_title.call.nil? }
 
 click text: "Open dialog"
 expect("the trigger opens the showcase") { open_title.call == "Modal Title" }
-expect("the showcase is the original's 400 by 84") { size.call == [400, 84] }
+expect("the showcase is the original's 400 by 84") { size.call == [ 400, 84 ] }
 expect("its title sits 10px down and 16px in, 20px semibold on a 28px line, and stops 36px short of the end") do
-  box.call("dialog-title") == [16, 10, 332, 28] &&
+  box.call("dialog-title") == [ 16, 10, 332, 28 ] &&
     js(%(((title) => [title.fontSize, title.lineHeight, title.fontWeight])(getComputedStyle(#{panel}.querySelector('[data-slot="dialog-title"]'))))) == %w[20px 28px 600]
 end
 expect("the close button is 32px square, 8px from the top and the end, with no fill") do
-  box.call("dialog-close") == [360, 8, 32, 32] &&
+  box.call("dialog-close") == [ 360, 8, 32, 32 ] &&
     js(%(getComputedStyle(#{panel}.querySelector('[data-slot="dialog-close"]')).backgroundColor)) == "rgba(0, 0, 0, 0)"
 end
 expect("the content starts one padding below the header") { js(%(#{panel}.querySelector("p").getBoundingClientRect().top - #{panel}.getBoundingClientRect().top)) == 48 }
@@ -151,13 +151,13 @@ expect("and its footer rests one padding above the bottom edge") { below.call("d
 click text: "Close"
 expect("the footer's Close closes it") { open_title.call.nil? }
 
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "no-preference" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
 click text: "Open dialog"
 expect("with motion on the panel rises and scales in on the item's keyframes, over 550ms") do
   style.call("animationName") == "community-astryx-component-dialog-enter" && style.call("animationDuration") == "0.55s"
 end
 press "Escape"
-@page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-reduced-motion", value: "reduce" }])
+@page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
 
 js(%(document.documentElement.classList.add("dark")))
 click text: "Open dialog"

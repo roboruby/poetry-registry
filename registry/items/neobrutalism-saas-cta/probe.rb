@@ -83,20 +83,20 @@ expect("the section is the original's height at this window's breakpoint, with t
 end
 
 expect("four wave shapes are defined once each, as the landed stars s15, s22, s26 and s30") do
-  js(<<~JS) == [["neobrutalism-saas-cta-star-0", "neobrutalism-s15"], ["neobrutalism-saas-cta-star-1", "neobrutalism-s22"], ["neobrutalism-saas-cta-star-2", "neobrutalism-s26"], ["neobrutalism-saas-cta-star-3", "neobrutalism-s30"]]
+  js(<<~JS) == [ [ "neobrutalism-saas-cta-star-0", "neobrutalism-s15" ], [ "neobrutalism-saas-cta-star-1", "neobrutalism-s22" ], [ "neobrutalism-saas-cta-star-2", "neobrutalism-s26" ], [ "neobrutalism-saas-cta-star-3", "neobrutalism-s30" ] ]
     [...document.querySelectorAll(".neobrutalism-saas-cta symbol")].map((symbol) => [symbol.id, symbol.querySelector("svg").dataset.slot])
   JS
 end
 expect("600 wave stars are drawn from them") { count("#{section} use") == 600 }
 expect("the first wave stars are the original's outermost, where its generator puts them") do
-  use.call(0) == ["#neobrutalism-saas-cta-star-1", "-202.82", "5.91", "7.68", "7.68", "rotate(78 -198.99 9.75)", "neobrutalism-saas-cta-wave-chart-2"] &&
-    use.call(1) == ["#neobrutalism-saas-cta-star-0", "-203.77", "12.31", "7.68", "7.68", "rotate(41 -199.94 16.14)", "neobrutalism-saas-cta-wave-chart-3"] &&
-    use.call(2) == ["#neobrutalism-saas-cta-star-2", "-204.56", "18.73", "7.68", "7.68", "rotate(4 -200.72 22.56)", "neobrutalism-saas-cta-wave-chart-4"]
+  use.call(0) == [ "#neobrutalism-saas-cta-star-1", "-202.82", "5.91", "7.68", "7.68", "rotate(78 -198.99 9.75)", "neobrutalism-saas-cta-wave-chart-2" ] &&
+    use.call(1) == [ "#neobrutalism-saas-cta-star-0", "-203.77", "12.31", "7.68", "7.68", "rotate(41 -199.94 16.14)", "neobrutalism-saas-cta-wave-chart-3" ] &&
+    use.call(2) == [ "#neobrutalism-saas-cta-star-2", "-204.56", "18.73", "7.68", "7.68", "rotate(4 -200.72 22.56)", "neobrutalism-saas-cta-wave-chart-4" ]
 end
 expect("the last wave stars are the original's innermost, the very last on top at the centre's head") do
-  use.call(-3) == ["#neobrutalism-saas-cta-star-1", "70.53", "5.47", "24", "24", "rotate(74 82.53 17.47)", "neobrutalism-saas-cta-wave-chart-3"] &&
-    use.call(-2) == ["#neobrutalism-saas-cta-star-3", "55.6", "-4.5", "24", "24", "rotate(37 67.6 7.5)", "neobrutalism-saas-cta-wave-chart-5"] &&
-    use.call(-1) == ["#neobrutalism-saas-cta-star-1", "38", "-8", "24", "24", "rotate(0 50 4)", "neobrutalism-saas-cta-wave-chart-3"]
+  use.call(-3) == [ "#neobrutalism-saas-cta-star-1", "70.53", "5.47", "24", "24", "rotate(74 82.53 17.47)", "neobrutalism-saas-cta-wave-chart-3" ] &&
+    use.call(-2) == [ "#neobrutalism-saas-cta-star-3", "55.6", "-4.5", "24", "24", "rotate(37 67.6 7.5)", "neobrutalism-saas-cta-wave-chart-5" ] &&
+    use.call(-1) == [ "#neobrutalism-saas-cta-star-1", "38", "-8", "24", "24", "rotate(0 50 4)", "neobrutalism-saas-cta-wave-chart-3" ]
 end
 expect("every wave star wears one of the four chart colours, never the main blue") do
   painted = js(<<~JS)
@@ -140,7 +140,7 @@ expect("the email capture is the neutral one in a row, saying Get started") do
 end
 expect("the three perks follow it, each with a 14px check, black") do
   perks = js(%([...document.querySelectorAll(".neobrutalism-saas-cta li")].map((item) => [item.textContent.trim(), item.querySelector("svg").getBoundingClientRect().width, getComputedStyle(item).color])))
-  perks == [["14-day free trial", 14, black], ["No credit card required", 14, black], ["Cancel anytime", 14, black]]
+  perks == [ [ "14-day free trial", 14, black ], [ "No credit card required", 14, black ], [ "Cancel anytime", 14, black ] ]
 end
 
 # In dark the ink and the tint follow the page; the fills and the black do not.

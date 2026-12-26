@@ -40,9 +40,9 @@ drawn = lambda do |element|
   JS
 end
 open = ->(id) { js(%{(() => { const pane = #{content.call(id)}; return pane.hasAttribute("data-open") && !pane.hidden })()}) }
-hidden = ->(id) { js(%{#{content.call(id)}.hidden}) }
+hidden = ->(id) { js(%(#{content.call(id)}.hidden)) }
 focused = -> { js(%{(document.activeElement?.innerText || "").trim()}) }
-on_button = ->(id) { js(%{document.activeElement === #{host.call(id)}}) }
+on_button = ->(id) { js(%(document.activeElement === #{host.call(id)})) }
 
 %w[menu-over menu-stretch].each do |id|
   expect("#{id}'s button is Poetry's dropdown trigger, marked as the popup's anchor and ready") do
@@ -50,7 +50,7 @@ on_button = ->(id) { js(%{document.activeElement === #{host.call(id)}}) }
       within.call(8) { js(%{#{host.call(id)}.hasAttribute("data-liquid-glass-anchor") && #{host.call(id)}.hasAttribute("data-liquid-glass-ready")}) }
   end
   expect("#{id}'s canvas is the button's first child and holds the glass's pixels") do
-    js(%{#{host.call(id)}.firstElementChild.tagName === "CANVAS"}) && within.call(3) { drawn.call(host.call(id)) > 1000 }
+    js(%(#{host.call(id)}.firstElementChild.tagName === "CANVAS")) && within.call(3) { drawn.call(host.call(id)) > 1000 }
   end
   expect("#{id}'s list is hidden at rest and marked as the popup's surface") do
     hidden.call(id) && js(%{#{content.call(id)}.hasAttribute("data-liquid-glass-popup")})
@@ -84,7 +84,7 @@ expect("the rows arrive: the last one is fully shown") do
 end
 shot "stretch-open"
 expect("opened by a pointer, focus is on the list itself") do
-  js(%{document.activeElement === #{content.call("menu-stretch")}})
+  js(%(document.activeElement === #{content.call("menu-stretch")}))
 end
 press "ArrowDown"
 expect("the first ArrowDown moves to the first row, Rename") { within.call(1) { focused.call == "Rename" } }

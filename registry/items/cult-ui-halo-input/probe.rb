@@ -47,7 +47,7 @@ expect("the textarea takes text") { value("#halo-input-notes") == "First line" }
 
 expect("an invalid field carries aria-invalid and a destructive border") do
   attr("#halo-input-email", "aria-invalid") == "true" &&
-    js(%{#{frame.call("halo-input-email")}.dataset.invalid}) == "true" &&
+    js(%(#{frame.call("halo-input-email")}.dataset.invalid)) == "true" &&
     style.call("halo-input-email", "borderTopColor") != style.call("halo-input-name", "borderTopColor")
 end
 

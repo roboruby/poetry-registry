@@ -77,7 +77,7 @@ wait 0.4
 panel = look.call(scroll_panel)
 expect("the panel is 425px wide from 640px up") { panel["width"] == 425 }
 expect("the panel's frame is 2px of ink with 5px corners, and 24px of padding") do
-  panel["widths"] == %w[2px 2px 2px 2px] && panel["colors"].uniq == [ink] &&
+  panel["widths"] == %w[2px 2px 2px 2px] && panel["colors"].uniq == [ ink ] &&
     panel["corners"] == %w[5px 5px 5px 5px] && panel["padding"] == "24px"
 end
 expect("the panel's shadow is 4px 4px 0 0 of ink") do
@@ -101,7 +101,7 @@ expect("the panel is on the page tint, 512px wide, in the page's text colour, 16
     panel["font"][2] == "500"
 end
 expect("the panel's frame is 2px of ink with 5px corners, a 4px hard shadow and 24px of padding") do
-  panel["widths"] == %w[2px 2px 2px 2px] && panel["colors"].uniq == [ink] &&
+  panel["widths"] == %w[2px 2px 2px 2px] && panel["colors"].uniq == [ ink ] &&
     panel["corners"] == %w[5px 5px 5px 5px] && panel["padding"] == "24px" &&
     panel["shadow"].include?("4px 4px 0px 0px") && panel["shadow"].include?(ink)
 end
@@ -176,7 +176,7 @@ expect("in dark the frame is the page's light text colour and the tint is the na
     dark_ink = token.call("color", "var(--foreground)")
     dark_tint = token.call("background-color", "var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)))")
     now = look.call(sticky_panel)
-    dark_ink != ink && now["colors"].uniq == [dark_ink] && now["background"] == dark_tint && dark_tint != tint
+    dark_ink != ink && now["colors"].uniq == [ dark_ink ] && now["background"] == dark_tint && dark_tint != tint
   end
 end
 press "Escape"

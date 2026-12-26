@@ -41,9 +41,9 @@ drawn = lambda do |element|
   JS
 end
 open = -> { js(%{(() => { const pane = #{panel}; return pane.hasAttribute("data-open") && !pane.hidden })()}) }
-hidden = -> { js(%{#{panel}.hidden}) }
+hidden = -> { js(%(#{panel}.hidden)) }
 focused = -> { js(%{(document.activeElement?.innerText || "").trim()}) }
-on_button = -> { js(%{document.activeElement === #{trigger}}) }
+on_button = -> { js(%(document.activeElement === #{trigger})) }
 middle = ->(element) { %{((box) => box.top + box.height / 2)(#{element}.getBoundingClientRect())} }
 came_in = -> { js(%{getComputedStyle(#{panel}.querySelector("[data-liquid-glass-list]")).opacity}) == "1" }
 
@@ -52,7 +52,7 @@ expect("the button is Poetry's popover trigger, marked as the popup's anchor and
     within.call(8) { js(%{#{trigger}.hasAttribute("data-liquid-glass-anchor") && #{trigger}.hasAttribute("data-liquid-glass-ready")}) }
 end
 expect("its canvas is the button's first child and holds the glass's pixels") do
-  js(%{#{trigger}.firstElementChild.tagName === "CANVAS"}) && within.call(3) { drawn.call(trigger) > 1000 }
+  js(%(#{trigger}.firstElementChild.tagName === "CANVAS")) && within.call(3) { drawn.call(trigger) > 1000 }
 end
 expect("the panel is hidden at rest and marked as the popup's surface") do
   hidden.call && js(%{#{panel}.hasAttribute("data-liquid-glass-popup") && #{panel}.hasAttribute("data-liquid-glass-skip")})
@@ -165,6 +165,6 @@ js(<<~JS)
   })()
 JS
 expect("focus leaving the open panel for another control closes it, and stays where it went") do
-  within.call(6) { hidden.call } && js(%{document.activeElement?.id}) == "remind-me-outside"
+  within.call(6) { hidden.call } && js(%(document.activeElement?.id)) == "remind-me-outside"
 end
 js(%{(() => { document.getElementById("remind-me-outside").remove(); return true })()})

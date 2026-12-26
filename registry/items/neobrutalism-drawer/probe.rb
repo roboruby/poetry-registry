@@ -100,7 +100,7 @@ end
 bar = look.call(panel, "::before")
 expect("the grab bar is a 100 by 8px fully rounded pill of ink, 8px under the rule") do
   bar["cssWidth"] == "100px" && bar["cssHeight"] == "8px" && bar["background"] == ink &&
-    bar["corners"].uniq == ["9999px"] && bar["margin"] == "8px"
+    bar["corners"].uniq == [ "9999px" ] && bar["margin"] == "8px"
 end
 header = look.call("#{panel} [data-slot=\"drawer-header\"]")
 expect("the header pads 16px, keeps 6px between its rows, and sits in the 300px column") do
@@ -123,7 +123,7 @@ submit = look.call("#neobrutalism-drawer-default-submit")
 cancel = look.call("#neobrutalism-drawer-default-cancel")
 expect("Submit is the main fill and Cancel the card's surface, both flat with a 2px ink border") do
   submit["background"] != cancel["background"] && cancel["background"] == token.call("background-color", "var(--card)") &&
-    submit["shadow"] == "none" && cancel["shadow"] == "none" && submit["widths"].uniq == ["2px"] && cancel["colors"].uniq == [ink]
+    submit["shadow"] == "none" && cancel["shadow"] == "none" && submit["widths"].uniq == [ "2px" ] && cancel["colors"].uniq == [ ink ]
 end
 press "Escape"
 expect("Escape closes it and gives focus back to the trigger") do
@@ -198,7 +198,7 @@ strip = look.call("#{panel} [data-slot=\"drawer-swipe-handle\"]")
 pill = look.call("#{panel} [data-slot=\"drawer-swipe-handle\"]", "::after")
 expect("the handle is a 16px strip holding a 100 by 8px ink pill at its foot, and the panel draws no second bar") do
   strip["height"] == 16 && pill["cssWidth"] == "100px" && pill["cssHeight"] == "8px" && pill["background"] == ink &&
-    pill["corners"].uniq == ["9999px"] && js(%(getComputedStyle(document.querySelector(#{panel.to_json}), "::before").content)) == "none"
+    pill["corners"].uniq == [ "9999px" ] && js(%(getComputedStyle(document.querySelector(#{panel.to_json}), "::before").content)) == "none"
 end
 press "Escape"
 expect("Escape closes it") { poll.call { !open_state.call(panel) && focused.call(trigger) } }
@@ -224,7 +224,7 @@ expect("keyboard focus on the handle rings its pill in ink, not the strip") do
   poll.call do
     strip = look.call("#{panel} [data-slot=\"drawer-swipe-handle\"]")
     ring = js(%((() => { const s = getComputedStyle(document.querySelector(#{"#{panel} [data-slot=\"drawer-swipe-handle\"]".to_json}), "::after"); return [s.outlineStyle, s.outlineWidth, s.outlineOffset, s.outlineColor] })()))
-    strip["shadow"] == "none" && ring == ["solid", "2px", "2px", ink]
+    strip["shadow"] == "none" && ring == [ "solid", "2px", "2px", ink ]
   end
 end
 press "Escape"
@@ -235,8 +235,8 @@ expect("Escape closes it") { poll.call { !open_state.call(panel) && focused.call
 # its backdrop is. The backdrop is at half strength from the first of
 # them; it never shows at full strength and fades down.
 motion = lambda do |value|
-  @page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-color-scheme", value: "light" },
-                                                        { name: "prefers-reduced-motion", value: value }])
+  @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
+                                                        { name: "prefers-reduced-motion", value: value } ])
 end
 motion.call("no-preference")
 js(<<~JS)
@@ -334,8 +334,8 @@ wait 0.3
 label = look.call("#{dialog} label")
 field = look.call("#{dialog} [data-slot=\"input\"]")
 expect("its labels are 14px bold and its fields 40px high with a 2px ink border") do
-  label["font"][0] == "14px" && label["font"][2] == "700" && field["height"] == 40 && field["widths"].uniq == ["2px"] &&
-    field["colors"].uniq == [ink]
+  label["font"][0] == "14px" && label["font"][2] == "700" && field["height"] == 40 && field["widths"].uniq == [ "2px" ] &&
+    field["colors"].uniq == [ ink ]
 end
 press "Escape"
 expect("Escape closes it and gives focus back to Edit Profile") do

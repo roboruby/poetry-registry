@@ -86,7 +86,7 @@ line_svg = %(#{line} [data-slot="chart-svg"])
 tooltip = %(#{area} [data-slot="chart-tooltip-content"])
 blue = "rgb(82, 148, 255)"
 red = "rgb(255, 77, 80)"
-palette = [blue, red, "rgb(250, 204, 0)", "rgb(5, 225, 122)", "rgb(122, 131, 255)"]
+palette = [ blue, red, "rgb(250, 204, 0)", "rgb(5, 225, 122)", "rgb(122, 131, 255)" ]
 grey = "rgba(128, 128, 128, 0.5)"
 
 ink = token.call("color", "var(--foreground)")
@@ -99,7 +99,7 @@ end
 expect("the stacked area's two fills are solid in the palette, each outlined 2px in the ink") do
   mobile = paint.call(%(#{area} [data-slot="chart-area"][data-key="mobile"]))
   desktop = paint.call(%(#{area} [data-slot="chart-area"][data-key="desktop"]))
-  mobile["fill"] == red && desktop["fill"] == blue && [mobile, desktop].all? { _1["opacity"] == "1" && outlined.call(_1) }
+  mobile["fill"] == red && desktop["fill"] == blue && [ mobile, desktop ].all? { _1["opacity"] == "1" && outlined.call(_1) }
 end
 expect("and their top curves are drawn in the ink too") do
   %w[mobile desktop].all? { outlined.call(paint.call(%(#{area} [data-slot="chart-area-stroke"][data-key="#{_1}"]))) }
@@ -107,7 +107,7 @@ end
 expect("the bars are the original's blue and red, not Poetry's blues, each outlined 2px in the ink") do
   desktop = paint.call(%(#{bar} [data-slot="chart-bar"][data-key="desktop"]))
   mobile = paint.call(%(#{bar} [data-slot="chart-bar"][data-key="mobile"]))
-  desktop["fill"] == blue && mobile["fill"] == red && [desktop, mobile].all? { _1["opacity"] == "1" && outlined.call(_1) }
+  desktop["fill"] == blue && mobile["fill"] == red && [ desktop, mobile ].all? { _1["opacity"] == "1" && outlined.call(_1) }
 end
 expect("the line is drawn 2px in the ink and its dots keep the series blue") do
   outlined.call(paint.call(%(#{line} [data-slot="chart-line"]))) && paint.call(%(#{line} [data-slot="chart-dot"]))["fill"] == blue
@@ -128,7 +128,7 @@ expect("the legend's swatches are 12px in the palette with a 2px ink frame and a
   swatches == 5 && (1..5).all? do |nth|
     now = look.call(%(#{pie} [data-slot="chart-legend-item"]:nth-child(#{nth}) [data-slot="chart-legend-swatch"]))
     now["width"] == 12 && now["height"] == 12 && now["background"] == palette[nth - 1] &&
-      now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] && now["corners"].uniq == ["2px"]
+      now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "2px" ]
   end
 end
 expect("no tooltip shows at rest") { !shown.call(area) && !shown.call(line) }
@@ -139,15 +139,15 @@ hover area_svg
 expect("hovering the stacked area opens its tooltip") { poll.call { shown.call(area) } }
 expect("the tooltip is the card's surface in the page's text, with a 2px ink border and an 8px corner") do
   now = look.call(tooltip)
-  now["background"] == card && now["color"] == ink && now["widths"].uniq == ["2px"] && now["colors"].uniq == [ink] &&
-    now["corners"].uniq == ["8px"] && now["padding"] == "6px 10px" && now["font"] == %w[12px 16px 500] &&
+  now["background"] == card && now["color"] == ink && now["widths"].uniq == [ "2px" ] && now["colors"].uniq == [ ink ] &&
+    now["corners"].uniq == [ "8px" ] && now["padding"] == "6px 10px" && now["font"] == %w[12px 16px 500] &&
     now["shadow"].include?("0px 20px 25px -5px")
 end
 expect("its dots are 14px squares in the series colours, framed 1px in the ink with a 2px corner") do
   { "mobile" => red, "desktop" => blue }.all? do |key, color|
     now = look.call(%(#{tooltip} [data-slot="chart-tooltip-item"][data-key="#{key}"] [data-slot="chart-tooltip-indicator"]))
-    now["width"] == 14 && now["height"] == 14 && now["background"] == color && now["widths"].uniq == ["1px"] &&
-      now["colors"].uniq == [ink] && now["corners"].uniq == ["2px"]
+    now["width"] == 14 && now["height"] == 14 && now["background"] == color && now["widths"].uniq == [ "1px" ] &&
+      now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "2px" ]
   end
 end
 expect("the series names are in the page's text, not muted") do
@@ -156,7 +156,7 @@ end
 expect("the hovered month's dots on the areas are black") do
   poll.call do
     dots = js(%([...document.querySelectorAll(#{"#{area} [data-slot=\"chart-active-dot\"][data-active]".to_json})].map((dot) => getComputedStyle(dot).fill)))
-    dots.size == 2 && dots.uniq == ["rgb(0, 0, 0)"]
+    dots.size == 2 && dots.uniq == [ "rgb(0, 0, 0)" ]
   end
 end
 hover "#neobrutalism-chart-area-card [data-slot='card-title']"
@@ -180,7 +180,7 @@ expect("hovering the line chart opens a tooltip with no label and a 14px framed 
   poll.call do
     shown.call(line) && js(%(document.querySelectorAll(#{"#{line} [data-slot=\"chart-tooltip-label\"]".to_json}).length)).zero? &&
       (dot = look.call(%(#{line} [data-slot="chart-tooltip-indicator"]))) && dot["width"] == 14 && dot["background"] == blue &&
-      dot["colors"].uniq == [ink]
+      dot["colors"].uniq == [ ink ]
   end
 end
 hover "#neobrutalism-chart-line-card [data-slot='card-title']"
@@ -203,8 +203,8 @@ expect("and the tooltip's border is the light ink on the dark card, its hover do
     dark_ink = token.call("color", "var(--foreground)")
     now = look.call(tooltip)
     dots = js(%([...document.querySelectorAll(#{"#{area} [data-slot=\"chart-active-dot\"][data-active]".to_json})].map((dot) => getComputedStyle(dot).fill)))
-    shown.call(area) && now["colors"].uniq == [dark_ink] && now["background"] == token.call("background-color", "var(--card)") &&
-      now["color"] == dark_ink && dots.uniq == ["rgb(255, 255, 255)"]
+    shown.call(area) && now["colors"].uniq == [ dark_ink ] && now["background"] == token.call("background-color", "var(--card)") &&
+      now["color"] == dark_ink && dots.uniq == [ "rgb(255, 255, 255)" ]
   end
 end
 press "Escape"

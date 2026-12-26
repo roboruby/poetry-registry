@@ -65,11 +65,11 @@ expect("hovering Default opens its card") { poll.call { only_open.call == "The R
 wait 0.4
 card = look.call(open_panels + "[0]")
 expect("the card is the page tint") { card["background"] == tint }
-expect("its border is 2px ink on every side") { card["widths"] == ["2px"] * 4 && card["colors"].uniq == [ink] }
-expect("its corners are 5px") { card["corners"] == ["5px"] * 4 }
+expect("its border is 2px ink on every side") { card["widths"] == [ "2px" ] * 4 && card["colors"].uniq == [ ink ] }
+expect("its corners are 5px") { card["corners"] == [ "5px" ] * 4 }
 expect("it has no shadow") { card["shadow"] == "none" }
 expect("it pads 16px and is 256px wide") { card["padding"] == "16px" && card["width"] == 256 }
-expect("its words are 16px on 24px at weight 500 in the page's text") { card["font"] == ["16px", "24px", "500"] && card["color"] == ink }
+expect("its words are 16px on 24px at weight 500 in the page's text") { card["font"] == [ "16px", "24px", "500" ] && card["color"] == ink }
 trigger_box = js(%(document.querySelector('a[href="#neobrutalism-hover-card-default"]').getBoundingClientRect().toJSON()))
 expect("it opens below the trigger, 4px off") { (card["y"] - (trigger_box["y"] + trigger_box["height"]) - 4).abs < 1 }
 @page.mouse.move(x: 2, y: 2)
@@ -81,7 +81,7 @@ focus 'a[href="#neobrutalism-hover-card-basic"]'
 expect("focusing Hover Here opens its card") { poll.call { only_open.call.to_s.start_with?("@nextjs") } }
 wait 0.4
 basic = look.call(open_panels + "[0]")
-expect("the Basic card is the same panel") { basic["widths"] == ["2px"] * 4 && basic["width"] == 256 && basic["background"] == tint }
+expect("the Basic card is the same panel") { basic["widths"] == [ "2px" ] * 4 && basic["width"] == 256 && basic["background"] == tint }
 expect("its date line is 12px") { js(%(getComputedStyle(#{open_panels}[0].querySelector(".text-xs")).fontSize)) == "12px" }
 press "Escape"
 expect("Escape closes it") { poll.call { open_count.call.zero? } }

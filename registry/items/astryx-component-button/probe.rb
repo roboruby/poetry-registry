@@ -54,7 +54,7 @@ end
 expect("the square icon buttons are 28 and 36px on a side") do
   small = look.call("astryx-component-button-icon-small")
   large = look.call("astryx-component-button-icon-large")
-  [small["width"], small["height"], large["width"], large["height"]] == [28, 28, 36, 36]
+  [ small["width"], small["height"], large["width"], large["height"] ] == [ 28, 28, 36, 36 ]
 end
 expect("a large button's icon is 20px") do
   js(%(document.querySelector("#astryx-component-button-icon-large svg").getBoundingClientRect().width)) == 20
@@ -90,7 +90,7 @@ press "Tab"
 expect("Tab moves to the secondary button") { attr(":focus", "id") == "astryx-component-button-secondary" }
 ring = look.call("astryx-component-button-secondary")["outline"]
 expect("keyboard focus draws a 2px solid outline 3px off, in the ring colour") do
-  ring == ["solid", "2px", "3px", token.call("color", "var(--ring)")]
+  ring == [ "solid", "2px", "3px", token.call("color", "var(--ring)") ]
 end
 press "Tab"
 press "Tab"
@@ -153,7 +153,7 @@ end
 js(%(document.getElementById("astryx-component-button-tip-text").focus(), true))
 expect("keyboard focus on a tooltip's button draws the plain button's outline") do
   attr(":focus", "id") == "astryx-component-button-tip-text" &&
-    tipped_look.call("astryx-component-button-tip-text")["outline"] == ["solid", "2px", "3px", token.call("color", "var(--ring)")]
+    tipped_look.call("astryx-component-button-tip-text")["outline"] == [ "solid", "2px", "3px", token.call("color", "var(--ring)") ]
 end
 hover "#astryx-component-button-tip-icon"
 expect("hovering a tooltip's button still opens its tooltip") do

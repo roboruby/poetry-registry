@@ -29,7 +29,7 @@ end
 # Whether some recorded place lies strictly between two places, on both axes.
 between = lambda do |places, from, to|
   places.any? do |left, top|
-    [[left, from[0], to[0]], [top, from[1], to[1]]].all? { |at, a, b| at > [a, b].min + 2 && at < [a, b].max - 2 }
+    [ [ left, from[0], to[0] ], [ top, from[1], to[1] ] ].all? { |at, a, b| at > [ a, b ].min + 2 && at < [ a, b ].max - 2 }
   end
 end
 copies = -> { js(%{Array.from(document.body.children).filter((element) => element.style.position === "fixed").length}) }
@@ -41,7 +41,7 @@ click 'button[aria-controls$="-content"]'
 wait 0.8
 to = box.(panel_label)
 flight = js("window.flight")
-note("the words' place while the panel opens, from the trigger to the placeholder", [from, flight.first(3), to])
+note("the words' place while the panel opens, from the trigger to the placeholder", [ from, flight.first(3), to ])
 expect("the trigger's words fly to the placeholder as the panel opens") { between.(flight, from, to) }
 expect("and the copy is gone once it lands, the placeholder showing") do
   copies.call.zero? && js(%{getComputedStyle(document.querySelector('#{panel_label}')).visibility}) == "visible"

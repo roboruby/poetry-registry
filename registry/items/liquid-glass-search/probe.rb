@@ -64,7 +64,7 @@ expect("the input is a combobox named Search that controls the list, a listbox")
 end
 expect("the field draws its glass: marked ready, its canvas first and holding pixels") do
   within.call(8) { js("#{field}.hasAttribute('data-liquid-glass-ready')") } &&
-    js(%{#{field}.firstElementChild.dataset.slot === "liquid-glass-liquid-glass-canvas"}) &&
+    js(%(#{field}.firstElementChild.dataset.slot === "liquid-glass-liquid-glass-canvas")) &&
     within.call(3) do
       js(%{(() => { const canvas = #{field}.firstElementChild; const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data; let count = 0; for (let index = 3; index < data.length; index += 4) if (data[index] > 0) count++; return count > 2000; })()})
     end

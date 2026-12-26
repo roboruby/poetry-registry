@@ -113,11 +113,11 @@ end
 
 click circle
 expect("a click on Circle checks it: aria-checked, the hidden checkbox and the drawing") do
-  within.call(2) { checked.call(circle) && js(%{#{input_of.call("circle-box")}.checked}) && filled.call(circle) }
+  within.call(2) { checked.call(circle) && js(%(#{input_of.call("circle-box")}.checked)) && filled.call(circle) }
 end
 click circle
 expect("a second click unchecks it, drawing included") do
-  within.call(2) { !checked.call(circle) && !js(%{#{input_of.call("circle-box")}.checked}) && !filled.call(circle) }
+  within.call(2) { !checked.call(circle) && !js(%(#{input_of.call("circle-box")}.checked)) && !filled.call(circle) }
 end
 
 js(%{void document.getElementById("remember-device").scrollIntoView({ block: "center" })})
@@ -145,7 +145,7 @@ end
 
 click text: "Remember this device"
 expect("a click on the label checks it again") do
-  within.call(2) { checked.call(remember) && js(%{#{input_of.call("remember-device")}.checked}) && filled.call(remember) }
+  within.call(2) { checked.call(remember) && js(%(#{input_of.call("remember-device")}.checked)) && filled.call(remember) }
 end
 
 click text: "Email me about updates"
@@ -170,7 +170,7 @@ click circle
 expect("Circle is checked before the reset") { within.call(2) { checked.call(circle) && filled.call(circle) } }
 js(%{void document.getElementById("liquid-glass-checkbox-form").reset()})
 expect("form.reset() brings back the rendered state: Circle unchecked, drawing included") do
-  within.call(3) { !checked.call(circle) && !js(%{#{input_of.call("circle-box")}.checked}) && !filled.call(circle) }
+  within.call(3) { !checked.call(circle) && !js(%(#{input_of.call("circle-box")}.checked)) && !filled.call(circle) }
 end
 expect("and Remember this device checked") { within.call(2) { checked.call(remember) && filled.call(remember) } }
 

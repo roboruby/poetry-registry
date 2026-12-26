@@ -50,7 +50,7 @@ expect("at rest the picture sits in the middle at 150 px and the panel peeks in 
 # after the tap, which no phone does.
 @page.command("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 5)
 tap_at = lambda do |x, y|
-  @page.command("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [{ x: x, y: y }])
+  @page.command("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ { x: x, y: y } ])
   @page.command("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
   sleep 0.3
 end
@@ -140,4 +140,4 @@ expect("leaving sends the middle picture back over 0.45 s from the corner pictur
   end
 end
 expect("and it lands in the middle") { soon.call(&at_rest) }
-js(%{delete document.documentElement.dataset.motion})
+js(%(delete document.documentElement.dataset.motion))

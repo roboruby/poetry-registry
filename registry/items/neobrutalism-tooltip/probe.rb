@@ -75,11 +75,11 @@ expect("hovering Default opens its panel") { poll.call { only_open.call == "Add 
 wait 0.4
 panel = look.call(open_panels + "[0]")
 expect("the panel is the card surface") { panel["background"] == card }
-expect("its border is 2px ink on every side") { panel["widths"] == ["2px"] * 4 && panel["colors"].uniq == [ink] }
-expect("its corners are 5px") { panel["corners"] == ["5px"] * 4 }
+expect("its border is 2px ink on every side") { panel["widths"] == [ "2px" ] * 4 && panel["colors"].uniq == [ ink ] }
+expect("its corners are 5px") { panel["corners"] == [ "5px" ] * 4 }
 expect("it has no shadow") { panel["shadow"] == "none" }
 expect("it pads 6px by 12px") { panel["padding"] == "6px 12px" }
-expect("its words are 14px on 20px at weight 500 in the page's text") { panel["font"] == ["14px", "20px", "500"] && panel["color"] == ink }
+expect("its words are 14px on 20px at weight 500 in the page's text") { panel["font"] == [ "14px", "20px", "500" ] && panel["color"] == ink }
 expect("it has no arrow") { panel["arrow"] == "none" }
 box = trigger_box.call("Hover")
 expect("it sits 4px above the trigger") { (box["y"] - (panel["y"] + panel["height"]) - 4).abs < 1 }
@@ -150,6 +150,6 @@ dark_card = token.call("background-color", "var(--card)")
 dark_ink = token.call("color", "var(--foreground)")
 dark = look.call(open_panels + "[0]")
 expect("the dark panel is the dark card with light ink") do
-  dark["background"] == dark_card && dark["colors"].uniq == [dark_ink] && dark_card != card && dark_ink != ink
+  dark["background"] == dark_card && dark["colors"].uniq == [ dark_ink ] && dark_card != card && dark_ink != ink
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

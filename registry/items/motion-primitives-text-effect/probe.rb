@@ -43,7 +43,7 @@ frames = js("window.frames")
 tipped = first_at.(frames, 1) { _1[0].to_s.include?("rotateX(90deg)") }
 first_moves = first_at.(frames, 1) { (angle = _1[0].to_s[/rotateX\((\d+\.?\d*)deg\)/, 1]) && angle.to_f < 89 }
 last_moves = first_at.(frames, 2) { (angle = _1[0].to_s[/rotateX\((\d+\.?\d*)deg\)/, 1]) && angle.to_f < 89 }
-note("ms until the first character waits tipped back, moves, and the last moves", [tipped, first_moves, last_moves])
+note("ms until the first character waits tipped back, moves, and the last moves", [ tipped, first_moves, last_moves ])
 expect("the first character waits tipped back 90 degrees and 10px down") do
   frames.any? { _1[1][0].to_s.include?("translateY(10px)") && _1[1][0].to_s.include?("rotateX(90deg)") }
 end
@@ -56,7 +56,7 @@ wait 2.2
 frames = js("window.frames")
 first_leaves = first_at.(frames, 1) { _1[0].to_s.include?("translateY(-") }
 last_leaves = first_at.(frames, 2) { _1[0].to_s.include?("translateY(-") }
-note("ms until the first and the last character leave", [first_leaves, last_leaves])
+note("ms until the first and the last character leave", [ first_leaves, last_leaves ])
 expect("Toggle sends the characters 30px up, the last first") { last_leaves && first_leaves && last_leaves < first_leaves }
 expect("into a dark blur") { frames.last[1][1].to_s.include?("blur(10px)") && frames.last[1][1].to_s.include?("brightness(0)") }
 expect("and the text hides once they have gone") { js(%{document.querySelector('#{exit_demo}').hidden}) }

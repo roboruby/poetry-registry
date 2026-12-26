@@ -65,26 +65,26 @@ update = "#neobrutalism-button-group-update"
 trigger = '#neobrutalism-button-group-dropdown [data-slot="dropdown-menu-trigger"]'
 zoom_in = "#neobrutalism-button-group-zoom-in"
 zoom_out = "#neobrutalism-button-group-zoom-out"
-members = [archive, report, snooze, text_member, another, update, trigger, zoom_in, zoom_out]
+members = [ archive, report, snooze, text_member, another, update, trigger, zoom_in, zoom_out ]
 
 ink = token.call("color", "var(--foreground)")
 card = token.call("background-color", "var(--card)")
-line = ["2px", ink]
+line = [ "2px", ink ]
 
 # At rest.
 expect("every member rests flat: no shadow on any of them, the dropdown's trigger included") do
   members.all? { look.call(_1)["shadow"] == "none" }
 end
 expect("the neutral members are 40px high on the card's surface in the page's text, 14px on 20px at weight 500") do
-  [archive, report, snooze, another, update].all? do |member|
+  [ archive, report, snooze, another, update ].all? do |member|
     now = look.call(member)
-    now["height"] == 40 && now["background"] == card && now["color"] == ink && now["font"] == ["14px", "20px", "500"] &&
+    now["height"] == 40 && now["background"] == card && now["color"] == ink && now["font"] == [ "14px", "20px", "500" ] &&
       now["padding"] == "8px 16px"
   end
 end
 expect("the first keeps its left corners and squares its right, with all four borders") do
   first = look.call(archive)
-  first["corners"] == %w[5px 0px 0px 5px] && first["widths"] == %w[2px 2px 2px 2px] && first["colors"].uniq == [ink]
+  first["corners"] == %w[5px 0px 0px 5px] && first["widths"] == %w[2px 2px 2px 2px] && first["colors"].uniq == [ ink ]
 end
 expect("the middle is square and has no left border, so its join is the first's line alone") do
   middle = look.call(report)
@@ -103,9 +103,9 @@ end
 
 expect("the text member is bold 14px on the card in the page's text, 10px across, 40px high, with a 2px ink border") do
   text = look.call(text_member)
-  text["background"] == card && text["color"] == ink && text["font"] == ["14px", "20px", "700"] &&
+  text["background"] == card && text["color"] == ink && text["font"] == [ "14px", "20px", "700" ] &&
     text["padding"] == "0px 10px" && text["height"] == 40 && text["widths"] == %w[2px 2px 2px 2px] &&
-    text["colors"].uniq == [ink] && text["corners"] == %w[5px 0px 0px 5px]
+    text["colors"].uniq == [ ink ] && text["corners"] == %w[5px 0px 0px 5px]
 end
 expect("the button after it squares its left corners and drops its left border") do
   after = look.call(another)
@@ -115,7 +115,7 @@ end
 expect("the dropdown's trigger is a 40px neutral square joined to Update: no left border, square left corners, 5px right") do
   button = look.call(trigger)
   button["width"] == 40 && button["height"] == 40 && button["background"] == card &&
-    button["widths"] == %w[2px 2px 2px 0px] && button["colors"][0..2].uniq == [ink] &&
+    button["widths"] == %w[2px 2px 2px 0px] && button["colors"][0..2].uniq == [ ink ] &&
     button["corners"] == %w[0px 5px 5px 0px]
 end
 expect("and Update squares its right corners against it") do
@@ -124,7 +124,7 @@ end
 
 expect("the vertical group keeps the first's top corners and squares its bottom") do
   top = look.call(zoom_in)
-  top["corners"] == %w[5px 5px 0px 0px] && top["widths"] == %w[2px 2px 2px 2px] && [top["width"], top["height"]] == [40, 40]
+  top["corners"] == %w[5px 5px 0px 0px] && top["widths"] == %w[2px 2px 2px 2px] && [ top["width"], top["height"] ] == [ 40, 40 ]
 end
 expect("the second has no top border and keeps its bottom corners") do
   bottom = look.call(zoom_out)
@@ -138,14 +138,14 @@ press "Tab"
 expect("the next Tab reaches the middle, which rises over its neighbours with its outline drawn") do
   poll.call do
     now = look.call(report)
-    focused.call(report) && now["position"] == "relative" && now["z"] == "10" && now["outline"] == ["solid", *line]
+    focused.call(report) && now["position"] == "relative" && now["z"] == "10" && now["outline"] == [ "solid", *line ]
   end
 end
 4.times { press "Tab" }
 expect("Tab reaches the dropdown's trigger inside its wrapper, and it rises too") do
   poll.call do
     now = look.call(trigger)
-    focused.call(trigger) && now["position"] == "relative" && now["z"] == "10" && now["outline"] == ["solid", *line]
+    focused.call(trigger) && now["position"] == "relative" && now["z"] == "10" && now["outline"] == [ "solid", *line ]
   end
 end
 js(%((document.activeElement.blur(), true)))
@@ -188,13 +188,13 @@ js(%((document.documentElement.classList.add("dark"), true)))
 expect("in dark a member's border, the text member's and the trigger's are the page's light text colour") do
   poll.call do
     dark_ink = token.call("color", "var(--foreground)")
-    dark_ink != ink && [archive, text_member].all? { look.call(_1)["colors"].uniq == [dark_ink] } &&
-      look.call(trigger)["colors"][0..2].uniq == [dark_ink]
+    dark_ink != ink && [ archive, text_member ].all? { look.call(_1)["colors"].uniq == [ dark_ink ] } &&
+      look.call(trigger)["colors"][0..2].uniq == [ dark_ink ]
   end
 end
 expect("and the neutral and text surfaces are the dark card with the light text") do
   dark_card = token.call("background-color", "var(--card)")
   dark_ink = token.call("color", "var(--foreground)")
-  [archive, text_member].all? { (now = look.call(_1)) && now["background"] == dark_card && now["color"] == dark_ink }
+  [ archive, text_member ].all? { (now = look.call(_1)) && now["background"] == dark_card && now["color"] == dark_ink }
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

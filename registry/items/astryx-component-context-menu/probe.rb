@@ -51,7 +51,7 @@ heading = "astryx-component-context-menu-heading"
 settings = "astryx-component-context-menu-settings"
 primary = token.call("--primary")
 
-expect("every menu starts closed") { [basic, rows, heading, settings].all? { |menu| closed.call(menu) } }
+expect("every menu starts closed") { [ basic, rows, heading, settings ].all? { |menu| closed.call(menu) } }
 right_click.call(basic)
 expect("a right-click opens the menu, its panel moved out to the end of the page") do
   soon.call { open.call(basic) && js(%(!document.getElementById(#{basic.to_json}).contains(#{panel.call(basic)}))) }

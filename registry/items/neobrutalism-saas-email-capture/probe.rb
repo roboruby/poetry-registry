@@ -73,12 +73,12 @@ expect("the default form and its button are 44px high") do
 end
 expect("the field is on the card with a 2px ink border and a 5px corner") do
   now = look.call(field)
-  now["background"] == card && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] && now["corners"].uniq == ["5px"]
+  now["background"] == card && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] && now["corners"].uniq == [ "5px" ]
 end
 expect("the default button is the main blue in black with a 2px ink border and a 4px shadow") do
   now = look.call(button)
-  now["background"] == blue && now["color"] == black && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ink] &&
-    now["shadow"] == "#{ink} 4px 4px 0px 0px" && now["corners"].uniq == ["5px"] && now["font"] == ["14px", "20px", "500"]
+  now["background"] == blue && now["color"] == black && now["widths"] == %w[2px 2px 2px 2px] && now["colors"].uniq == [ ink ] &&
+    now["shadow"] == "#{ink} 4px 4px 0px 0px" && now["corners"].uniq == [ "5px" ] && now["font"] == [ "14px", "20px", "500" ]
 end
 expect("the neutral button is the white surface in the page's text") do
   now = look.call(neutral_button)
@@ -90,8 +90,8 @@ end
 expect("the thank-you line is a status, green with black text, a 2px ink border, a 4px shadow, 44px high") do
   now = look.call(line)
   attr(line, "role") == "status" && now["background"] == green && now["color"] == black && now["widths"] == %w[2px 2px 2px 2px] &&
-    now["colors"].uniq == [ink] && now["shadow"] == "#{ink} 4px 4px 0px 0px" && now["height"] == 44 &&
-    now["corners"].uniq == ["5px"] && now["font"] == ["14px", "20px", "700"] && now["padding"] == "0px 16px" && now["gap"] == "8px"
+    now["colors"].uniq == [ ink ] && now["shadow"] == "#{ink} 4px 4px 0px 0px" && now["height"] == 44 &&
+    now["corners"].uniq == [ "5px" ] && now["font"] == [ "14px", "20px", "700" ] && now["padding"] == "0px 16px" && now["gap"] == "8px"
 end
 expect("the line says it") { text(line).strip == "You're on the list. Check your inbox." }
 expect("the line hugs its words, not the frame") { look.call(line)["width"] < 340 }
@@ -117,7 +117,7 @@ expect("in dark the field and the neutral button turn to the dark card with ligh
     dark_card = token.call("background-color", "var(--card)")
     field_now = look.call(field)
     neutral_now = look.call(neutral_button)
-    dark_ink != ink && field_now["background"] == dark_card && field_now["colors"].uniq == [dark_ink] &&
+    dark_ink != ink && field_now["background"] == dark_card && field_now["colors"].uniq == [ dark_ink ] &&
       neutral_now["background"] == dark_card && neutral_now["color"] == dark_ink
   end
 end
@@ -126,7 +126,7 @@ expect("and the default button and the line keep their fills with black text") d
     now = look.call(button)
     seen = look.call(line)
     now["background"] == blue && now["color"] == black && seen["background"] == green && seen["color"] == black &&
-      seen["colors"].uniq == [token.call("color", "var(--foreground)")]
+      seen["colors"].uniq == [ token.call("color", "var(--foreground)") ]
   end
 end
 js(%((document.documentElement.classList.remove("dark"), true)))

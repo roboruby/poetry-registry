@@ -79,7 +79,7 @@ js(<<~JS)
     return true;
   })()
 JS
-confirms = ->(id) { js(%{window.slideConfirms["#{id.delete("#")}"] ?? 0}) }
+confirms = ->(id) { js(%(window.slideConfirms["#{id.delete("#")}"] ?? 0)) }
 
 expect("both slides are sliders named by their instruction, at 0 and in the tab order") do
   attr(alarm, "role") == "slider" && attr(alarm, "aria-label") == "Slide to stop" &&

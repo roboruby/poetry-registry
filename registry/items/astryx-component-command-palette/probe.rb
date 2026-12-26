@@ -51,7 +51,7 @@ end
 erase.call
 type "se"
 expect("a query keeps the rows that match it and the groups that hold them") do
-  soon.call { rows.call == ["Open Settings", "Search Files"] && groups.call == %w[Navigation Actions] }
+  soon.call { rows.call == [ "Open Settings", "Search Files" ] && groups.call == %w[Navigation Actions] }
 end
 expect("the empty message hides again") { soon.call { !visible?("##{base}-empty") } }
 erase.call
@@ -79,7 +79,7 @@ expect("the trigger opens it again") { soon.call { open.call } }
 press "ArrowUp"
 chosen = js(%((() => { const id = document.querySelector(#{input.to_json}).getAttribute("aria-activedescendant"); return id ? document.getElementById(id).dataset.value : null; })()))
 press "Enter"
-expect("Enter picks the highlighted command") { soon.call { !chosen.nil? && js("window.astryxPalettePicks") == [chosen] } }
+expect("Enter picks the highlighted command") { soon.call { !chosen.nil? && js("window.astryxPalettePicks") == [ chosen ] } }
 expect("and the pick closes the palette") { soon.call { open.call == false } }
 expect("it stays closed") { stays.call { open.call == false } }
 click text: "Open command palette"

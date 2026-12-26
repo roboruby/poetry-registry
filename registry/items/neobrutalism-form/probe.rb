@@ -46,11 +46,11 @@ expect("the invalid field is marked invalid and shows its message") do
 end
 expect("its label stays in the ink, 14px on a 14px line at weight 700") do
   now = look.call(label)
-  now["color"] == ink && now["font"] == ["14px", "14px", "700"]
+  now["color"] == ink && now["font"] == [ "14px", "14px", "700" ]
 end
 expect("its hint is in the ink too, 14px on 20px at weight 500") do
   now = look.call(hint)
-  now["color"] == ink && now["font"] == ["14px", "20px", "500"]
+  now["color"] == ink && now["font"] == [ "14px", "20px", "500" ]
 end
 expect("its error line is red-500, 14px at weight 500") do
   now = look.call(error)
