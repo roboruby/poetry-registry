@@ -280,27 +280,41 @@ script/prove --all                 # every item
   build the same stylesheet from the files as they are. So a word
   a skill file gains that the build makes no new rule for (the name of a
   package, of an event) reaches no item, and a class no reading of words
-  would cut out of a sentence is seen. What a class brings beside its
-  rule (keyframes, a variable of the theme, an `@property`) reaches the
-  pages that name the class and no other, asked or not. The last 64
-  answers are kept (`tmp/registry/made.json`), each for as long as the
-  stylesheets, the files and the build's program stay as they were when
-  it was given.
+  would cut out of a sentence is seen. What the build writes with those
+  classes beside their rules, or for a word that is no class (keyframes,
+  an `@property`, a custom property of the theme), reaches the pages
+  that name it, whatever classes they name: the two stylesheets are read
+  entry by entry, and what they differ by must be the rule of a class
+  gained or lost or one of those, by name. The last 64 answers are kept
+  (`tmp/registry/made.json`), each for as long as the stylesheets, the
+  files and the build's program stay as they were when it was given.
   Where the build cannot be asked (no bundle is set up; a file among the
   stylesheets, of any kind, loads a script, names other files for the
   build to read, takes one in by its whole path, by a path that holds
   `..` or on anything but a plain line of its own (a `.css` file by a
   path that starts with `./`), or holds a word a backslash or a comment
-  may hide; one of them is a link or a `package.json`; or what the
-  build answered cannot be believed or told class by class), every
-  class-shaped word gained counts as a class, as every one lost always
-  does. A page
+  may hide; one of them is a link or a `package.json`; the host's ignore
+  rules, a `.gitignore`, the repository's exclude file or an `.ignore`
+  file, may hide one of the files asked about from the build; one of
+  those files, or a folder on the way to it, is a link; the host is a
+  worktree spelled otherwise than git writes one; the system's
+  temporary folder stands under such rules or in a repository;
+  or what the build answered cannot be believed or told class by class
+  and name by name), what the change makes is not known, and it reaches
+  every item. A page
   names what its markup holds and what its own files, the controllers it
   attaches and the scripts every page runs hold; the specifier of an
   import names the file a script loads, and nothing on the page. What
   cannot be read so reaches every item: a rule on `:root`, `html`,
   `body` or `*`, the theme's tokens, a custom variant, an `@import`, the
-  order of the layers, the entry's own lines, a file of a kind not known.
+  order of the layers, the entry's own lines, a file of a kind not known,
+  a stylesheet written so that the build and a browser may read its
+  rules apart (a `/*` inside parentheses or brackets, with nothing to
+  close it or with a backslash in it; a brace inside parentheses or
+  brackets; a parenthesis or a bracket that closes what was not opened;
+  a `url()` with no quotes that holds a quote, a parenthesis, a bracket
+  or a brace; a custom property with a brace in its value; a quote not
+  closed on its line; a form feed or a carriage return alone).
   An item with no saved page is reached. `--status` names the reason for
   each item it reaches.
 - A record written before it kept the ground has none for its items, and

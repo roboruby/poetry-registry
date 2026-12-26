@@ -34,7 +34,7 @@ class GroundReachTest < Minitest::Test
   def needs(before, after)
     needs = []
     told = []
-    GroundReach.source_needs((before.keys | after.keys).reject { before[_1] == after[_1] }.sort, before, after, needs, told)
+    GroundReach.source_needs((before.keys | after.keys).reject { before[_1] == after[_1] }.sort, before, after, [], needs, told)
     [ needs.to_h, told ]
   end
 
@@ -175,5 +175,123 @@ class GroundReachTest < Minitest::Test
     assert held.include?(word.(own.(name)))
     assert held.include?(word.(own.(Catalog.needs(name).find { own.(_1) })))
     refute held.include?("a-word-no-file-of-#{name}-holds")
+  end
+  def test_a_selector_is_read_with_what_a_backslash_escapes_or_a_quote_holds_as_characters_of_a_name
+    needs_nothing = ->(choices) { choices.any? { |statics, attributes| statics.empty? && attributes.empty? } }
+    assert needs_nothing.(GroundReach.choices("body:not(.a\\).gap-12:is(.b\\())")), "the whole of :not() needs nothing, its escaped parentheses in it"
+    refute needs_nothing.(GroundReach.choices("body:not(.a\\)).gap-12")), "and what follows it is needed"
+    assert_equal [ ".a\\,b", ".c\\(d" ], GroundReach.parts(".a\\,b, .c\\(d")
+    assert_equal [ Set[], Set[[ :class, "rows" ]] ], GroundReach.choices(':is([data-open=")"], .rows)').map(&:first)
+  end
+
+  def test_a_nested_selectors_ampersand_stands_for_the_selectors_above_it
+    statics = ->(levels) { GroundReach.nested(levels).map { |names, _| names.map(&:last).sort } }
+    assert_equal [ [ "dark" ] ], statics.([ ".dark", "&:hover" ])
+    assert_equal [ [ "dark" ] ], statics.([ ".dark", "p" ]), "one that holds none stands below them"
+    assert_equal [ [ "a&b", "dark" ] ], statics.([ ".dark", ".a\\&b" ]), "an escaped one is a character of a name"
+    assert_equal [ [ "dark" ], [ "dim" ], [ "dark", "rows" ], [ "dim", "rows" ] ], statics.([ ".dark, .dim", "& > p, .rows &" ])
+    assert_equal [ [] ], statics.([ ".dark", "body:not(&)" ]), "inside :not() it needs nothing of the page"
+    assert_equal [ [ "dark" ] ], statics.([ ".dark", "&:hover", "&::after" ])
+  end
+
+  # What a change to one stylesheet of the ground needs of a page, by reason, and why it reaches every item.
+  def sheet(before, after)
+    every = []
+    needs = []
+    path = "#{GroundReach::STYLES}loader.css"
+    GroundReach.sheet_needs([ path ], { path => before }, { path => after }, every, needs, [])
+    [ needs.to_h, every ]
+  end
+
+  def test_a_rule_nested_under_a_class_that_a_page_meets_without_the_class_reaches_every_item
+    needs, every = sheet("", ".dark { body:not(&) { color: red } }")
+    assert_empty needs
+    assert_equal [ "loader.css body:not(&): a rule on what every page has" ], every
+    needs, every = sheet("", ".dark { &:hover { color: red } }")
+    assert_empty every
+    assert needs.values.first.(GroundReach::Index.new(Set["dark"], Set[], nil))
+  end
+
+  def test_keyframes_reach_the_rule_that_names_them_by_an_escape
+    loader = ".loader { animation-name: s\\70in }\n"
+    needs, = sheet("@keyframes spin { to { rotate: 1turn } }\n#{loader}", "@keyframes spin { to { rotate: 2turn } }\n#{loader}")
+    assert(needs.values.any? { _1.(GroundReach::Index.new(Set["loader"], Set[], nil)) }, "s\\70in spells spin")
+    loader = ".loader { animation-name: \"sp\\\nin\" }\n"
+    needs, = sheet("@keyframes spin { to { rotate: 1turn } }\n#{loader}", "@keyframes spin { to { rotate: 2turn } }\n#{loader}")
+    assert(needs.values.any? { _1.(GroundReach::Index.new(Set["loader"], Set[], nil)) }, "a quoted name broken by a backslash and a line end is the name whole")
+  end
+
+  def test_a_comment_is_left_out_as_css_reads_one
+    rules = ->(css) { GroundReach.entries(css).first.select { _1.kind == "rule" }.map { _1.selectors.join(" ") } }
+    assert_equal %w[.a .b], rules.(".a { color: red } /* .loader { color: red } */ .b { color: blue }")
+    assert_equal %w[.a .loader .b], rules.(%(.a { content: "/*" }\n.loader { animation-name: spin }\n.b { content: "*/" })),
+                 "a /* in a quoted string opens no comment"
+    assert_equal %w[.a .loader .b], rules.(".a { content: '/*' }\n.loader { animation-name: spin }\n.b { content: '*/' }")
+    assert_equal %w[.a .loader .b], rules.(%(.a { content: "\\"/*" }\n.loader { color: red }\n.b { content: "*/" })), "an escaped quote does not end the string"
+    assert_equal %w[.mark .swatch], rules.(".mark { --open: \\/*; }\n.swatch { color: red }"), "nor does a slash that a backslash escapes"
+    assert_equal %w[.a .b], rules.(".a { color: red } /* \" ( */ .b { color: blue } /* ' */"), "a quote or a parenthesis in a comment opens nothing"
+    assert_equal %w[.a .b], rules.(".a { width: calc(1px + 2px) } /* ) */ .b { color: blue }"), "a comment after parentheses that closed"
+    { "in a url() with no quotes, where the build takes a comment out and a browser reads an address" =>
+        ".card { background: url(/*) }\n.swatch { --y: url(*/x.png); color: red }",
+      "in a url() spelled with an escape" => ".card { background: u\\72l(/*) }\n.swatch { --y: url(*/x.png); color: red }",
+      "in any other parentheses" => ".a { width: calc(1px /* one */ + 2px) }",
+      "with nothing to close it, where the build drops the slash and a browser reads a comment to the end" => ".mark { color: black }\n/*.swatch { color: red }",
+      "after a quote that nothing closes on its line" => %(.a { content: "one\ntwo" } /* note */ .b { color: blue }),
+      "with a backslash before its end, where the build reads on to the next" => ".card { color: black; /* a \\*/ }\n.swatch { /* b */ color: red }",
+      "with a backslash anywhere in it" => ".card { color: black } /* md\\:gap-2 */ .swatch { color: red }" }.each do |where, css|
+      assert_nil GroundReach.entries(css), "a /* #{where} is not read"
+    end
+    { "a form feed, which ends a quoted string for a browser and not for the build" => ".card { content: \"\f/*\"; }\n.swatch { --x: */; color: red }",
+      "a carriage return with no line feed after it" => ".card { content: \"\r/*\"; }\n.swatch { --x: */; color: red }",
+      "a character no stylesheet holds" => ".card { color: red }\u0000",
+      "a brace inside parentheses, a block's to the build and the parentheses' to a browser" => ".card { background: f(} .swatch {); color: blue }",
+      "a quote nothing closes inside parentheses" => ".card { background: url(x\"y) }\n.swatch { color: red }",
+      "a quote in a url() with no quotes, where a browser reads an address up to the first parenthesis that closes" =>
+        ".card { background: url(x\"y) } .swatch { color: red } .q { --k: \") }",
+      "one in a url() spelled with an escape" => ".card { background: \\75 r\\l(x\"y) } .swatch { color: red } .q { --k: \") }",
+      "one in a url() with a comment before its parenthesis, which the build takes out" =>
+        ".card { background: url/* */(x\"y) } .swatch { color: red } .q { --k: \") }",
+      "one in a url() with white space before its parenthesis" => ".card { background: url\n (x'y) } .swatch { color: red } .q { --k: ') }",
+      "a parenthesis in a url() with no quotes" => ".card { background: url(a(b) ; color: red ) }",
+      "a parenthesis in one with nothing after it to close" => ".card { background: url(a(b) }\n.swatch { color: red }",
+      "a bracket in one" => ".card { background: url(a[b) }",
+      "a brace in one" => ".card { background: url(a}b) }\n.swatch { color: red }",
+      "a brace inside brackets" => ".card[x { ] .swatch { color: red }",
+      "a parenthesis that closes what was not opened" => ".card { width: 1px) }",
+      "a bracket that closes a parenthesis" => ".card { --x: (] ) }",
+      "a custom property with a brace in its value, which a browser reads as the value up to the next semicolon, rules and all" =>
+        ".card { --k: { color: red; }\n.swatch { color: red }\n}",
+      "one under an at-rule" => "@media (width >= 40rem) { .card { color: red; --k: x { } .swatch { color: red } } }",
+      "one with its name spelled in escapes" => ".card { \\-\\2d k: { color: red; }\n.swatch { color: red }\n}" }.each do |what, css|
+      assert_nil GroundReach.entries(css), "a stylesheet with #{what} is not read"
+    end
+    { "a url() with no quotes that holds none of those" => ".a { background: url( data:image/png;base64,iVBOR/x+y= ) }\n.b { color: red }",
+      "a url() in quotes with parentheses and braces in its string" => ".a { background: URL( \"a)b({\" ) }\n.b { color: red }",
+      "a quote that is not the first thing in other parentheses" => ".a { --f: var(--x, \"a)\") }\n.b { color: red }",
+      "a selector in brackets inside parentheses" => ".a:is([data-x=\"y)\"], [data-z]) { color: red }\n.b { color: red }",
+      "brackets and parentheses a backslash escapes" => ".a\\[x\\)\\] { color: red }\n.b { color: red }" }.each do |what, css|
+      assert_equal 2, GroundReach.entries(css)&.first&.size, "a stylesheet with #{what} is read"
+    end
+    assert_equal %w[.a .b], rules.(".a { color: red }\r\n/* note */\r\n.b { width: calc(1px + (2px * 2)) }\r\n"), "lines ended as another system ends them are read"
+    assert_equal [ "@media (width >= 40rem) > .a" ], GroundReach.entries("@media (width >= 40rem) { .a { color: red } }").first.map { [ *_1.context, *_1.selectors ].join(" > ") }
+    swatch = ->(colour) { %(.a { content: "/*" }\n.swatch { color: #{colour} }\n.b { content: "*/" }\n) }
+    needs, = sheet(swatch.("red"), swatch.("blue"))
+    assert(needs.values.any? { _1.(GroundReach::Index.new(Set["swatch"], Set[], nil)) }, "a rule between two such strings that changes reaches the pages that meet it")
+    unclosed = ->(colour) { ".mark { color: black }\n/*.swatch { color: #{colour} }\n" }
+    needs, every = sheet(unclosed.("red"), unclosed.("blue"))
+    assert_empty needs
+    assert_equal [ "loader.css: written so that the build and a browser may read its rules apart" ], every
+    needs, every = sheet(".card { background: url(/*) }\n.swatch { --y: url(*/x.png); color: red }", ".swatch { color: red }")
+    assert_empty needs
+    assert_equal [ "loader.css: written so that the build and a browser may read its rules apart" ], every, "as it was is enough"
+  end
+
+  def test_an_escape_is_read_as_css_reads_one
+    { "s\\70in" => "spin", "s\\70 in" => "spin", "s\\70\tin" => "spin", "s\\70\nin" => "spin", "s\\70\r\nin" => "spin", "s\\000070in" => "spin",
+      "s\\70  in" => "sp in", "\"sp\\\nin\"" => "\"spin\"", "\"sp\\\r\nin\"" => "\"spin\"", "\"sp\\\fin\"" => "\"spin\"", "md\\:gap-2" => "md:gap-2",
+      "a\\\\b" => "a\\b", "\\0 x" => "\uFFFDx", "\\110000 x" => "\uFFFDx", "\\d800 x" => "\uFFFDx", "caf\\e9" => "caf\u00e9", "plain" => "plain",
+      "ends\\" => "ends\\" }.each do |written, read|
+      assert_equal read, GroundReach.unescape(written), "#{written.inspect} as CSS reads it"
+    end
   end
 end

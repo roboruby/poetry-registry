@@ -34,8 +34,9 @@ class GroundWordsTest < Minitest::Test
   # each brace and full stop as a space and without a word's last colon
   # or comma; any other, word by word. It writes the stylesheet it is
   # given and, after it, a rule for each word of "classes", a custom
-  # property with no rule for each word of "kept", and a rule for a
-  # property in brackets. It fails on a word of "fails", ends with
+  # property with no rule for each word of "kept", a rule for a
+  # property in brackets, and for a word of "brings" what that names
+  # (keyframes, an @property, a rule of the theme). It fails on a word of "fails", ends with
   # "status", ends what it wrote with bytes that are no text when
   # "garbled", fails when "picky" and given classes on lines of their
   # own (classes.txt, in the folder it runs in), waits "waits" seconds
@@ -70,6 +71,7 @@ class GroundWordsTest < Minitest::Test
       elsif settings["kept"].include?(word) then "--kept-#{word}: 1;"
       end
     end
+    made.concat(words.filter_map { settings["brings"][_1] })
     more = File.join(File.dirname(input), "../../../config/more.css")
     made << File.read(more) if File.file?(more)
     File.write(ARGV[ARGV.index("-o") + 1], [ File.read(input), *made ].join("\n"))
@@ -78,14 +80,14 @@ class GroundWordsTest < Minitest::Test
   RUBY
 
   # Writes the build made for tests under +dir+ with its settings, and answers its path.
-  def build(dir, classes: [], kept: [], fails: [], reads: [ "**/*" ], status: 0, garbled: false, picky: false, waits: nil)
+  def build(dir, classes: [], kept: [], fails: [], reads: [ "**/*" ], status: 0, garbled: false, picky: false, waits: nil, brings: {})
     FileUtils.mkdir_p(dir)
     program = File.join(dir, "build")
     File.write(program, "#!#{RbConfig.ruby}\n#{BUILD}")
     File.chmod(0o755, program)
     File.write(File.join(dir, "build.json"),
                JSON.generate("classes" => classes, "kept" => kept, "fails" => fails, "reads" => reads, "status" => status, "garbled" => garbled,
-                             "picky" => picky, "waits" => waits))
+                             "picky" => picky, "waits" => waits, "brings" => brings))
     program
   end
 
@@ -104,16 +106,24 @@ class GroundWordsTest < Minitest::Test
   # Runs the block on a host made of HOST and +files+, with a build of
   # +settings+ as the program that builds its stylesheet, and with no
   # stylesheet built or saved at hand, so that a bare word of a sentence
-  # is no class-shaped word whatever this checkout holds. Yields the
-  # folder the build stands in and the host's.
-  def asking(files = {}, **settings)
+  # is no class-shaped word whatever this checkout holds. The host is a
+  # repository, as the pilot host is: git is asked what its ignore rules
+  # hide. Yields the folder the build stands in and the host's.
+  def asking(files = {}, repository: true, **settings)
     Dir.mktmpdir do |dir|
       root = File.join(dir, "host")
       host(root, files: HOST.merge(files))
+      repository(root) if repository
       program = build(dir, **settings)
       standing(root) { with(:builder, program) { with(:built, Set.new) { yield dir, root } } }
     end
   end
+
+  # Makes the folder a repository.
+  def repository(root) = system("git", "init", "-q", root, out: File::NULL, err: File::NULL) || raise("git could not make a repository")
+
+  # A page that names +names+ and no class.
+  def naming(*names) = GroundReach::Index.new(Set.new, names.to_set, nil)
 
   # The files of a ground the build reads for words.
   def words(ground) = ground.select { |path, _| path == SAFELIST || path.end_with?(".md") }
@@ -125,12 +135,13 @@ class GroundWordsTest < Minitest::Test
   # What the build's answers are kept as under +root+.
   def kept(root) = JSON.parse(File.read(File.join(root, GroundReach::MADE))).fetch("answers")
 
-  # What the change from +before+ to +after+ needs of a page, by reason, and what is told of it.
+  # What the change from +before+ to +after+ needs of a page, by reason, what is told of it, and why it reaches every item.
   def needs(before, after)
+    every = []
     needs = []
     told = []
-    GroundReach.source_needs((before.keys | after.keys).reject { before[_1] == after[_1] }.sort, before, after, needs, told)
-    [ needs.to_h, told ]
+    GroundReach.source_needs((before.keys | after.keys).reject { before[_1] == after[_1] }.sort, before, after, every, needs, told)
+    [ needs.to_h, told, every ]
   end
 
   # A page that names +classes+, whose own files hold +held+ as the build reads them.
@@ -214,12 +225,34 @@ class GroundWordsTest < Minitest::Test
     end
   end
 
-  def test_a_word_is_taken_as_a_class_where_the_build_cannot_be_asked
-    asking({ "AGENTS.md" => "Import canvas-confetti\n" }) do
-      now = GroundReach.now
-      reasons, told = with(:builder, nil) { needs(now.merge("AGENTS.md" => "Give it an id\n"), now) }
-      assert_equal [ "AGENTS.md gains canvas-confetti" ], reasons.keys
-      assert_equal [ "AGENTS.md: 1 class gained or lost", "the stylesheet build could not be asked what the change makes" ], told
+  def test_a_change_reaches_every_item_where_the_build_cannot_be_asked
+    [ [ "Import canvas-confetti\n", "Give it an id\n" ], [ "Give it an id\n", "Import canvas-confetti\n" ],
+      [ "Give it an id\n", "Give it an id, or {brand-red-500}\n" ], [ "Rows are w-[13px] wide\n", "Rows are wide\n" ],
+      [ "Give it a name\n", "Give it an id\n" ] ].each do |is, was|
+      asking({ "AGENTS.md" => is }) do |dir|
+        now = GroundReach.now
+        reasons, told, every = with(:builder, nil) { needs(now.merge("AGENTS.md" => was), now) }
+        assert_empty reasons
+        assert_equal [ "AGENTS.md: the stylesheet build could not be asked what the change makes" ], every,
+                     "what the build makes of #{was.strip.inspect} and of #{is.strip.inspect} is not known: no reading of words here says"
+        assert_equal [ "the stylesheet build could not be asked what the change to 1 file it reads for words makes: every item is reached" ], told
+        assert_equal 0, runs(dir)
+      end
+    end
+  end
+
+  def test_what_the_build_cannot_be_asked_about_reaches_every_item_of_the_catalog
+    Dir.mktmpdir do |dir|
+      host(dir, files: HOST.merge(SKILL => "Rows stand in rows\n"), items: { "rows" => %(<div class="gap-12"></div>), "cells" => "<p></p>" })
+      standing(dir) do
+        with(:builder, nil) do
+          now = GroundReach.now
+          change = GroundReach.reach(now.merge("AGENTS.md" => "Give it a name\n", SKILL => "Rows stand apart\n"), now)
+          assert_equal %w[cells rows], change[:why].keys.sort
+          assert_equal [ "rows.md and 1 more: the stylesheet build could not be asked what the change makes" ], change[:why].values.uniq
+          assert_equal [ "the stylesheet build could not be asked what the change to 2 files it reads for words makes: every item is reached" ], change[:told]
+        end
+      end
     end
   end
 
@@ -232,21 +265,316 @@ class GroundWordsTest < Minitest::Test
     end
   end
 
-  def test_nothing_is_told_of_the_build_when_no_word_is_gained
-    asking do
+  SPIN = "@keyframes spin { to { rotate: 360deg } }"
+
+  def test_what_the_build_writes_beside_the_rule_of_a_class_reaches_the_pages_that_name_it
+    brings = { "animate-spin" => %(#{SPIN}\n@property --tw-turn { syntax: "*"; inherits: false }\n:root, :host { --animate-spin: spin 1s linear infinite }) }
+    asking({ "AGENTS.md" => "Turn it with animate-spin\n" }, classes: %w[animate-spin], brings: brings) do |dir|
+      assert_equal({ "gained" => %w[animate-spin], "lost" => [], "names" => %w[--animate-spin --tw-turn spin] }, made("AGENTS.md" => "Give it an id\n"))
+      assert_equal 5, runs(dir), "the class put back brings what it brought: no more is asked"
       now = GroundReach.now
-      reasons, told = with(:builder, nil) { needs(now.merge("AGENTS.md" => "Import canvas-confetti\n"), now) }
-      assert_equal [ "AGENTS.md loses canvas-confetti" ], reasons.keys
-      assert_equal [ "AGENTS.md: 1 class gained or lost" ], told, "it was not asked, and there was nothing to ask it"
+      reasons, told = needs(now.merge("AGENTS.md" => "Give it an id\n"), now)
+      named = reasons.reject { |reason, _| reason == "AGENTS.md gains animate-spin" }
+      assert_equal [ "--animate-spin: the build writes or drops it with what these files gain or lose",
+                     "--tw-turn: the build writes or drops it with what these files gain or lose",
+                     "spin: the build writes or drops it with what these files gain or lose" ], named.keys
+      assert named.values.last.(naming("spin")), "a page that turns by the keyframes in a style of its own names no class"
+      refute named.values.any? { _1.(naming("loader", "animation")) }
+      refute reasons["AGENTS.md gains animate-spin"].(naming("spin"))
+      assert_equal "3 names the build writes or drops with them (--animate-spin, --tw-turn, spin)", told.last
+    end
+    asking({ "AGENTS.md" => "Give it an id\n" }, classes: %w[animate-spin], brings: brings) do
+      assert_equal({ "gained" => [], "lost" => %w[animate-spin], "names" => %w[--animate-spin --tw-turn spin] }, made("AGENTS.md" => "Turn it with animate-spin\n"),
+                   "and so with what the build writes no more")
+    end
+  end
+
+  def test_a_custom_property_the_build_writes_for_a_word_that_is_no_class_is_put_back_to_it_by_name
+    asking({ "AGENTS.md" => "Paint it with --color-brand\n" }, brings: { "--color-brand" => ":root, :host { --color-brand: red }" }) do |dir|
+      assert_equal({ "gained" => [], "lost" => [], "names" => %w[--color-brand] }, made("AGENTS.md" => "Give it an id\n"))
+      assert_equal 7, runs(dir), "no class brings it: the name goes back as a word, in one more pair of builds"
+      now = GroundReach.now
+      reasons, told = needs(now.merge("AGENTS.md" => "Give it an id\n"), now)
+      assert_equal [ "--color-brand: the build writes or drops it with what these files gain or lose" ], reasons.keys
+      assert reasons.values.first.(naming("--color-brand"))
+      assert_equal [ "AGENTS.md: read by no page", "1 name the build writes or drops with them (--color-brand)" ], told
+    end
+  end
+
+  def test_a_name_that_put_back_as_a_word_does_not_have_the_build_write_the_same_is_not_answered_about
+    brings = { "brand-paint" => ":root, :host { --color-brand: red }", "old-paint" => ":root, :host { --color-old: red }" }
+    asking({ "AGENTS.md" => "Give it the brand-paint\n" }, brings: brings) do |dir, root|
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "the build writes the property for another word than its name, and not for the name"
+      assert_equal 7, runs(dir)
+      refute File.exist?(File.join(root, GroundReach::MADE))
+    end
+    asking({ "AGENTS.md" => "Give it the brand-paint\n" }, brings: brings, fails: %w[--color-brand --color-old]) do |dir|
+      assert_nil made("AGENTS.md" => "Give it the old-paint\n"), "two builds that both failed are not two that agree"
+      assert_equal 7, runs(dir)
+    end
+  end
+
+  def test_stylesheets_that_differ_by_what_no_class_and_no_name_tells_are_not_answered_about
+    rows = { ENTRY => "#{HOST[ENTRY]}.rows { gap: 1px }\n" }
+    { "a font" => "@font-face { font-family: Brand; src: url(brand.woff2) }",
+      "a rule a page meets without naming the class" => ".rows:not(.gap-12) { margin: 0 }",
+      "a rule on every page that sets more than custom properties" => ":root { --rows: 1; color: red }" }.each do |what, css|
+      asking({ "AGENTS.md" => "Space the rows with gap-12\n" }.merge(rows), classes: %w[gap-12], brings: { "gap-12" => css }) do |dir, root|
+        assert_nil made("AGENTS.md" => "Give it an id\n"), what
+        assert_equal 3, runs(dir), "read out of the first two stylesheets: nothing more is asked"
+        refute File.exist?(File.join(root, GroundReach::MADE))
+      end
+    end
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n" }.merge(rows), classes: %w[gap-12], brings: { "gap-12" => ".rows .gap-12 { margin: 0 }" }) do
+      assert_equal %w[gap-12], made("AGENTS.md" => "Give it an id\n")["gained"], "a rule only a page that names the class meets is the class's own"
+    end
+  end
+
+  def test_a_rule_that_differs_by_the_order_of_its_lines_alone_is_not_answered_about
+    brings = { "first" => ":root { --rows: 1; --cells: 2 }", "second" => ":root { --cells: 2; --rows: 1 }" }
+    asking({ "AGENTS.md" => "It comes second\n" }, brings: brings) do |dir|
+      assert_nil made("AGENTS.md" => "It comes first\n"), "the two differ, and by no name"
+      assert_equal 3, runs(dir)
+    end
+  end
+
+  def test_a_name_written_anew_that_a_rule_both_stylesheets_hold_uses_is_not_answered_about
+    files = { "AGENTS.md" => "Turn it with animate-spin\n", ENTRY => "#{HOST[ENTRY]}.loader { animation: spin 1s linear infinite }\n" }
+    asking(files, classes: %w[animate-spin], brings: { "animate-spin" => SPIN }) do |dir|
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "the loader turns now and did not: no line of its rule changed, and its pages name neither the class nor the keyframes"
+      assert_equal 3, runs(dir)
+    end
+    asking(files.merge(ENTRY => "#{HOST[ENTRY]}.loader { animation: respin 1s linear infinite }\n"), classes: %w[animate-spin], brings: { "animate-spin" => SPIN }) do
+      assert_equal %w[spin], made("AGENTS.md" => "Give it an id\n")["names"], "a longer name that holds it is another name"
+    end
+  end
+
+  def test_a_file_the_ignore_rules_of_the_host_may_hide_from_the_build_is_not_asked_about
+    { "a .gitignore of the host" => { ".gitignore" => "/AGENTS.md\n" }, "one of a folder below" => { ".claude/skills/poetry/.gitignore" => "rows.md\n" },
+      "a folder named" => { ".gitignore" => ".claude/\n" }, "an .ignore file, which git does not read" => { ".ignore" => "AGENTS.md\n" },
+      "one beside a skill file, whatever it names" => { ".claude/skills/poetry/references/.ignore" => "notes.md\n" } }.each do |what, files|
+      asking({ "AGENTS.md" => "Space the rows with gap-12\n" }.merge(files), classes: %w[gap-12]) do |dir|
+        assert_nil made("AGENTS.md" => "Give it an id\n"), what
+        assert_equal 0, runs(dir)
+      end
+    end
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12]) do |dir, root|
+      File.write(File.join(dir, ".ignore"), "AGENTS.md\n")
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "an .ignore file above the host"
+      File.delete(File.join(dir, ".ignore"))
+      File.write(File.join(root, ".git/info/exclude"), "AGENTS.md\n")
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "the repository's own exclude file"
+      assert_equal 0, runs(dir)
+    end
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n", ".gitignore" => "/AGENTS.md\n" }, classes: %w[gap-12]) do |dir, root|
+      system("git", "-C", root, "add", "--force", "AGENTS.md", out: File::NULL, err: File::NULL) or flunk "git could not take the file in"
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "a file git holds all the same: the build goes by the pattern"
+      assert_equal 0, runs(dir)
+    end
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, repository: false, classes: %w[gap-12]) do |dir|
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "a host that is no repository: git cannot say"
+      assert_equal 0, runs(dir)
+    end
+  end
+
+  def test_ignore_rules_that_hide_none_of_the_files_asked_about_stand_in_no_way
+    lines = "# What the installer of a host writes.\n/.bundle\n/.env*\n/log/*\n/tmp/*\n!/tmp/.keep\n/public/assets\n/config/*.key\n/app/assets/builds/*\n.poetry/audit/\n"
+    [ lines, lines.gsub("\n", "\r\n") ].each do |ignored|
+      asking({ "AGENTS.md" => "Space the rows with gap-12\n", ".gitignore" => ignored }, classes: %w[gap-12]) do |_, root|
+        File.write(File.join(root, ".git/info/exclude"), "# AGENTS.md\n*.orig\n")
+        assert_equal %w[gap-12], made("AGENTS.md" => "Give it an id\n")["gained"]
+      end
+    end
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n", ".claude/skills/.gitignore" => "AGENTS.md\n.claude\nskills\n" }, classes: %w[gap-12]) do
+      assert_equal %w[gap-12], made("AGENTS.md" => "Give it an id\n")["gained"], "an ignore file names what stands under its own folder, not beside or above it"
+    end
+  end
+
+  def test_a_line_of_an_ignore_file_hides_a_file_when_each_name_in_it_stands_on_the_way_to_the_file
+    paths = [ "AGENTS.md", SAFELIST, SKILL ]
+    [ "AGENTS.md", "agents.MD", "AGENTS.*", "*.md", "/*", "**", "*/**/*", ".claude/skills", "skills/.claude/", "/poetry/*/rows.md", "references/",
+      "AGENTS.md  ", "AGENTS.md\r" ].each do |line|
+      assert GroundReach.hides?("/tmp/\n#{line}\n", paths), "#{line.inspect} may hide one of the files"
+    end
+    [ "/log/*", "*.key", "/app/assets/builds/*", "/public/assets", ".poetry/audit/", "/.env*", "!/AGENTS.md", "!*", "# AGENTS.md", "#*", "AGENTS.md.orig",
+      "skills/tmp/", "" ].each do |line|
+      refute GroundReach.hides?("/tmp/\n#{line}\n", paths), "#{line.inspect} hides none of the files"
+    end
+    refute GroundReach.hides?("/tmp/\r\n*.log\r\n", paths), "lines that end as another system ends them"
+  end
+
+  def test_a_line_of_an_ignore_file_that_git_and_the_build_may_read_apart_hides_any_file
+    [ "{scratch,draft}.md", "\\AGENTS.md", "[A]GENTS.md", "AGENTS.m?", " tmp", "caf\u00e9", "tmp x", "\uFEFF# first", "a\rb", "tmp~" ].each do |line|
+      assert GroundReach.hides?("#{line}\n", [ "rows.md" ]), "#{line.inspect} is no plain line: what the build makes of it is not read here"
+    end
+    scratch = ".claude/skills/poetry/references/scratch.md"
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n", scratch => "Rows are gap-12 apart\n",
+             ".gitignore" => ".claude/skills/poetry/references/{scratch,draft}.md\n" }, classes: %w[gap-12]) do |dir|
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "braces are a choice to the build, which passes scratch.md by, and themselves to git"
+      assert_equal 0, runs(dir)
+    end
+  end
+
+  def test_a_folder_on_the_way_to_a_file_that_is_a_repository_of_its_own_is_not_asked_about
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12]) do |dir, root|
+      FileUtils.mkdir_p(File.join(root, ".claude/skills/poetry/.git/info"))
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "it may hold an exclude file of its own, which the build honours"
+      assert_equal 0, runs(dir)
+    end
+  end
+
+  def test_a_host_that_is_a_worktree_is_read_by_the_exclude_files_of_both_repositories
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, repository: false, classes: %w[gap-12]) do |dir, root|
+      own = File.join(dir, "elsewhere/.git/worktrees/host")
+      write(dir, "elsewhere/.git/worktrees/host/commondir" => "../..\n", "elsewhere/.git/info/exclude" => "*.orig\n")
+      File.write(File.join(root, ".git"), "gitdir: #{own}\n")
+      assert_equal %w[gap-12], made("AGENTS.md" => "Give it an id\n")["gained"]
+      ran = runs(dir)
+      File.write(File.join(dir, "elsewhere/.git/info/exclude"), "AGENTS.md\n")
+      assert_nil made("AGENTS.md" => "Give it a name\n"), "the exclude file of the repository the worktree is of"
+      File.write(File.join(dir, "elsewhere/.git/info/exclude"), "*.orig\n")
+      write(own, "info/exclude" => "AGENTS.md\n")
+      assert_nil made("AGENTS.md" => "Give it a name\n"), "and the worktree's own"
+      FileUtils.rm_rf(File.join(own, "info"))
+      assert_equal %w[gap-12], made("AGENTS.md" => "Give it a name\n")["gained"], "neither names the file now"
+      ran = runs(dir)
+      write(dir, "elsewhere/.git/worktrees/host /commondir" => "../..\n", "elsewhere/.git/worktrees/.. /info/exclude" => "*.orig\n")
+      { "a .git file ended as another system ends a line" => "gitdir: #{own}\r\n", "one with no line end" => "gitdir: #{own}",
+        "one with a space before the line end" => "gitdir: #{own} \n", "one of two lines" => "gitdir: #{own}\nmore\n",
+        "one that names the folder from where the host stands" => "gitdir: ../elsewhere/.git/worktrees/host\n",
+        "one that names no folder there" => "gitdir: #{own}-gone\n", "one that says nothing read here" => "somewhere else\n" }.each do |what, text|
+        File.write(File.join(root, ".git"), text)
+        assert_nil made("AGENTS.md" => "Give it a word\n"), "#{what}: git and the build may read it apart from this"
+      end
+      File.write(File.join(root, ".git"), "gitdir: #{own}\n")
+      { "a commondir of two lines" => "../..\n../..\n", "one ended as another system ends a line" => "../..\r\n", "one with no line end" => "../..",
+        "one with a space before the line end" => "../.. \n", "one that names no folder there" => "../../nowhere\n", "an empty one" => "\n",
+        "one that starts at a person's own folder, which is no path from the worktree's" => "~\n",
+        "one that begins with a name, which git takes from the worktree's folder and the build from the one it runs in" => "common\n" }.each do |what, text|
+        File.symlink(File.join(dir, "elsewhere/.git"), File.join(own, "common")) unless File.symlink?(File.join(own, "common"))
+        File.write(File.join(own, "commondir"), text)
+        assert_nil made("AGENTS.md" => "Give it a word\n"), what
+      end
+      File.write(File.join(own, "commondir"), "../..\n")
+      File.symlink(own, File.join(dir, "alias"))
+      File.write(File.join(root, ".git"), "gitdir: #{File.join(dir, "alias")}\n")
+      File.write(File.join(dir, "elsewhere/.git/info/exclude"), "AGENTS.md\n")
+      assert_nil made("AGENTS.md" => "Give it a word\n"), "the worktree's folder named through a link: the repository is where the system finds it from there"
+      File.write(File.join(dir, "elsewhere/.git/info/exclude"), "*.orig\n")
+      File.write(File.join(root, ".git"), "gitdir: #{own}\n")
+      File.delete(File.join(own, "commondir"))
+      assert_nil made("AGENTS.md" => "Give it a word\n"), "a folder with no commondir is no worktree as git makes one"
+      assert_equal ran, runs(dir), "none of these has the build run"
+    end
+  end
+
+  def test_a_file_or_a_folder_on_the_way_to_it_that_is_a_link_is_not_asked_about
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12]) do |dir, root|
+      skills = File.join(root, ".claude/skills/poetry")
+      FileUtils.mv(skills, File.join(dir, "elsewhere"))
+      File.symlink(File.join(dir, "elsewhere"), skills)
+      assert_includes GroundReach.now.keys, SKILL, "the ground holds the file through the link"
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "a folder on the way to a skill file: the build follows it to where it stands"
+      File.delete(skills)
+      FileUtils.mv(File.join(dir, "elsewhere"), skills)
+      FileUtils.mv(File.join(root, "AGENTS.md"), File.join(dir, "AGENTS.md"))
+      File.symlink(File.join(dir, "AGENTS.md"), File.join(root, "AGENTS.md"))
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "a file asked about"
+      assert_equal 0, runs(dir)
+    end
+  end
+
+  def test_an_ignore_file_that_cannot_be_read_hides_any_file
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12]) do |dir, root|
+      FileUtils.mkdir_p(File.join(root, ".gitignore"))
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "a folder where the file should be"
+      FileUtils.rm_rf(File.join(root, ".gitignore"))
+      File.binwrite(File.join(root, ".gitignore"), "/tmp/\n\xFF\xFE\n")
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "bytes that are no text"
+      assert_equal 0, runs(dir)
+    end
+  end
+
+  def test_a_folder_for_the_asking_that_stands_under_ignore_rules_is_not_asked_in
+    %w[.gitignore .ignore .git].product([ false, true ]).each do |name, linked|
+      asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12]) do |dir|
+        inner = File.join(dir, "ruled/inner")
+        FileUtils.mkdir_p(inner)
+        name == ".git" ? FileUtils.mkdir_p(File.join(dir, "ruled", name)) : File.write(File.join(dir, "ruled", name), "AGENTS.md\n")
+        FileUtils.mkdir_p(File.join(dir, "clean"))
+        File.symlink(inner, File.join(dir, "clean/link"))
+        told = ENV.fetch("TMPDIR", nil)
+        ENV["TMPDIR"] = linked ? File.join(dir, "clean/link") : inner
+        assert_nil made("AGENTS.md" => "Give it an id\n"),
+                   "#{name} two folders above the one the build would run in#{", which is reached through a link" if linked}: it may hide a file there that the host shows"
+        assert_equal 0, runs(dir)
+        assert_empty Dir.children(inner), "and the folder made for the asking is gone"
+      ensure
+        ENV["TMPDIR"] = told
+      end
+    end
+  end
+
+  def test_the_ignore_files_are_read_with_no_git_at_hand
+    asking({ "AGENTS.md" => "Space the rows with gap-12\n", ".gitignore" => "/AGENTS.md\n" }, classes: %w[gap-12]) do |dir, root|
+      path = ENV.fetch("PATH")
+      ENV["PATH"] = dir
+      assert_nil made("AGENTS.md" => "Give it an id\n")
+      File.write(File.join(root, ".gitignore"), "/tmp/\n")
+      assert_equal %w[gap-12], made("AGENTS.md" => "Give it an id\n")["gained"], "what a line hides is read here, of git and of the build no more than both do"
+    ensure
+      ENV["PATH"] = path
+    end
+  end
+
+  def test_what_two_stylesheets_differ_by_is_read_entry_by_entry
+    spin = "@keyframes spin { to { rotate: 1turn } }"
+    { [ ":root { color: red }", ":root { color: red; --rows: 1 }" ] => [ %w[--rows], [] ],
+      [ ":root { --rows: 1; --cells: 2 }", ":root { --rows: 3 }" ] => [ %w[--rows], %w[--cells --rows] ],
+      [ "", ".gap-12 { gap: 3rem }\n@media (width >= 40rem) { .rows .gap-12 { gap: 4rem } }" ] => [ [], [] ],
+      [ spin, %(@property --tw-turn { syntax: "*"; inherits: false }) ] => [ %w[--tw-turn], %w[spin] ],
+      [ ".loader { animation: respin 1s }", ".loader { animation: respin 1s }\n#{spin}" ] => [ %w[spin], [] ],
+      [ ".loader { animation: spin 1s }", ".loader { animation: spin 1s }\n#{spin}" ] => nil,
+      [ ":root { color: red; margin: 0 }", ":root { margin: 0; color: red }" ] => nil,
+      [ ":root { --rows: 1 }", ":root { --rows: 1; color: red }" ] => nil,
+      [ "", "@font-face { font-family: Brand }" ] => nil,
+      [ "", ".rows, .gap-12 { margin: 0 }" ] => nil,
+      [ "", "#gap-12 { margin: 0 }" ] => nil,
+      [ ".rows { gap: 1px }", ".rows { gap: 1px }\n.rows:not(.gap-12) { margin: 0 }" ] => nil,
+      [ "", ", { margin: 0 }" ] => nil,
+      [ ":root { --rows: var(--cells) }", ":root { --rows: var(--cells); --cells: 2 }" ] => nil,
+      [ "@container style(--rows: 1) { .card { margin: 0 } }", "@container style(--rows: 1) { .card { margin: 0 } }\n:root { --rows: 1 }" ] => nil,
+      [ ".spin { margin: 0 }", ".spin { margin: 0 }\n#{spin}" ] => nil,
+      [ "", "@keyframes fade_in { to { opacity: 1 } }" ] => nil,
+      [ "", ":root { --_rows: 1 }" ] => nil,
+      [ "", ".gap-12 { &:hover { margin: 0 } }" ] => [ [], [] ],
+      [ "", ".gap-12 { body:not(&) { display: none } }" ] => nil,
+      [ "", "body:not(.a\\).gap-12:is(.b\\()) { display: none }" ] => nil,
+      [ ".loader { animation-name: s\\70in }", ".loader { animation-name: s\\70in }\n#{spin}" ] => nil,
+      [ ".loader { animation-name: \"sp\\\nin\" }", ".loader { animation-name: \"sp\\\nin\" }\n#{spin}" ] => nil,
+      [ ".loader { animation-name: s\\70\tin }", ".loader { animation-name: s\\70\tin }\n#{spin}" ] => nil,
+      [ %(.a { content: "/*" }\n.loader { animation-name: spin }\n.b { content: "*/" }),
+        %(.a { content: "/*" }\n.loader { animation-name: spin }\n.b { content: "*/" }\n#{spin}) ] => nil,
+      [ %(.a { content: "/*" }\n.b { content: "*/" }), %(.a { content: "/*" }\nbody:not(.gap-12) { display: none }\n.b { content: "*/" }) ] => nil,
+      [ ".mark { --open: \\/*; }", ".mark { --open: \\/*; }\nbody:not(.gap-12) { display: none }" ] => nil,
+      [ ".mark { --open: \\/*; }", ".mark { --open: \\/*; }\n.gap-12 { gap: 3rem }" ] => [ [], [] ],
+      [ ".card { background: url(/*) }", ".card { background: url(/*) }\n.gap-12 { gap: 3rem }" ] => nil,
+      [ ".mark { color: black }\n/*.rows { margin: 0 }", ".mark { color: black }\n/*.rows { margin: 0 }\n.gap-12 { gap: 3rem }" ] => nil,
+      [ ".rows { margin: 0 }\n.cells { margin: 0 }", ".cells { margin: 0 }\n.rows { margin: 0 }" ] => nil,
+      [ ".rows { margin: 0 }\n.cells { margin: 0 }", ".rows { margin: 0 }\n.gap-12 { gap: 3rem }\n.cells { margin: 0 }" ] => [ [], [] ] }.each do |(before, after), names|
+      read = GroundReach.brought(before, after, Set["gap-12"])&.map { _1.to_a.sort }
+      if names then assert_equal names, read, "what only #{after.inspect} writes, then what only #{before.inspect} does"
+      else assert_nil read, "#{before.inspect} and #{after.inspect} differ by what no class gained or lost and no name tells"
+      end
     end
   end
 
   def test_a_change_and_its_reverse_are_two_askings
     asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12 gap-4]) do |_, root|
-      assert_equal({ "gained" => %w[gap-12], "lost" => %w[gap-4] }, made("AGENTS.md" => "Space the rows with gap-4\n"))
+      assert_equal({ "gained" => %w[gap-12], "lost" => %w[gap-4], "names" => [] }, made("AGENTS.md" => "Space the rows with gap-4\n"))
       File.write(File.join(root, "AGENTS.md"), "Space the rows with gap-4\n")
       GroundReach.forget
-      assert_equal({ "gained" => %w[gap-4], "lost" => %w[gap-12] }, made("AGENTS.md" => "Space the rows with gap-12\n"),
+      assert_equal({ "gained" => %w[gap-4], "lost" => %w[gap-12], "names" => [] }, made("AGENTS.md" => "Space the rows with gap-12\n"),
                    "the files as they were and as they are changed places, and so did what was gained and lost")
     end
   end
@@ -254,32 +582,32 @@ class GroundWordsTest < Minitest::Test
   def test_a_file_of_words_under_any_name_is_read_as_it_stands
     named = ".claude/skills/poetry/references/ground-read-2.md"
     asking({ named => "Rows stand gap-12 apart\n" }, classes: %w[gap-12]) do
-      assert_equal({ "gained" => %w[gap-12], "lost" => [] }, made(named => "Rows stand apart\n"), "no mark is laid under a name a file of words bears")
+      assert_equal({ "gained" => %w[gap-12], "lost" => [], "names" => [] }, made(named => "Rows stand apart\n"), "no mark is laid under a name a file of words bears")
     end
   end
 
   def test_the_build_says_what_the_files_gained_and_lost
     asking({ "AGENTS.md" => "Import canvas-confetti and use md:gap-12\n", SKILL => "Rows are w-[13px] wide\n" },
            classes: %w[gap-12 md:gap-12 w-[13px] gap-2 flex]) do |dir, root|
-      assert_equal({ "gained" => %w[md:gap-12 w-[13px]], "lost" => %w[flex gap-12] },
+      assert_equal({ "gained" => %w[md:gap-12 w-[13px]], "lost" => %w[flex gap-12], "names" => [] },
                    made("AGENTS.md" => "Use flex and gap-12 on turbo:render\n", SKILL => "Rows stand gap-2 apart\n"))
       assert_equal 5, runs(dir)
       assert_equal 1, kept(root).size
-      assert_equal({ "gained" => [], "lost" => [] }, made({}))
+      assert_equal({ "gained" => [], "lost" => [], "names" => [] }, made({}))
       assert_equal 5, runs(dir), "the same files: nothing to ask"
     end
   end
 
   def test_the_safelist_is_read_as_it_was_and_as_it_is
     asking({ SAFELIST => "gap-2\ngap-12\nw-0.5\n" }, classes: %w[gap-2 gap-12 gap-4 w-0.5]) do
-      assert_equal({ "gained" => %w[gap-12 w-0.5], "lost" => %w[gap-4] }, made(SAFELIST => "gap-2\ngap-4\n"),
+      assert_equal({ "gained" => %w[gap-12 w-0.5], "lost" => %w[gap-4], "names" => [] }, made(SAFELIST => "gap-2\ngap-4\n"),
                    "the safelist the host has stands in neither folder's way: read with both, its class would be in both stylesheets")
     end
   end
 
   def test_the_classes_read_out_of_the_stylesheets_are_put_to_the_build_as_plain_lines
     asking({ SAFELIST => "gap-2\nw-0.5\n" }, classes: %w[gap-2 w-0.5 w-0 5]) do
-      assert_equal({ "gained" => %w[w-0.5], "lost" => [] }, made(SAFELIST => "gap-2\n"),
+      assert_equal({ "gained" => %w[w-0.5], "lost" => [], "names" => [] }, made(SAFELIST => "gap-2\n"),
                    "one to a line of a text file, as the safelist holds its own: a markdown file would have the build read w-0 and 5")
     end
   end
@@ -323,15 +651,16 @@ class GroundWordsTest < Minitest::Test
     end
   end
 
-  def test_a_word_that_keeps_a_custom_property_and_has_no_rule_cannot_be_told_class_by_class
+  def test_a_line_outside_any_rule_that_only_one_stylesheet_holds_is_not_answered_about
     asking({ "AGENTS.md" => "Paint it with color-brand\n" }, kept: %w[color-brand]) do |dir, root|
-      assert_nil made("AGENTS.md" => "Give it an id\n"), "the two stylesheets differ and no class says why"
-      assert_equal 5, runs(dir)
+      assert_nil made("AGENTS.md" => "Give it an id\n"), "the two stylesheets differ, and no class and no name says what by"
+      assert_equal 3, runs(dir)
       refute File.exist?(File.join(root, GroundReach::MADE))
       now = GroundReach.now
-      reasons, told = needs(now.merge("AGENTS.md" => "Give it an id\n"), now)
-      assert_equal [ "AGENTS.md gains color-brand" ], reasons.keys, "so the word is a class, as every word gained was"
-      assert_equal "the stylesheet build could not be asked what the change makes", told.last
+      reasons, told, every = needs(now.merge("AGENTS.md" => "Give it an id\n"), now)
+      assert_empty reasons
+      assert_equal [ "AGENTS.md: the stylesheet build could not be asked what the change makes" ], every, "so the change reaches every item"
+      assert_equal [ "the stylesheet build could not be asked what the change to 1 file it reads for words makes: every item is reached" ], told
     end
   end
 
@@ -378,7 +707,7 @@ class GroundWordsTest < Minitest::Test
       assert_nil made(gone => "Rows stand gap-12 apart\n"), "the build passed by the folder of a file gone since: what was lost with it it cannot say"
     end
     asking(classes: %w[gap-12]) do
-      assert_equal({ "gained" => [], "lost" => %w[gap-12] }, made(gone => "Rows stand gap-12 apart\n"))
+      assert_equal({ "gained" => [], "lost" => %w[gap-12], "names" => [] }, made(gone => "Rows stand gap-12 apart\n"))
     end
   end
 
@@ -473,14 +802,14 @@ class GroundWordsTest < Minitest::Test
 
   def test_what_the_build_answered_is_kept_with_all_it_stands_on
     asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12 gap-4]) do |dir, root|
-      answer = { "gained" => %w[gap-12], "lost" => [] }
+      answer = { "gained" => %w[gap-12], "lost" => [], "names" => [] }
       assert_equal answer, made("AGENTS.md" => "Give it an id\n")
       first = runs(dir)
       assert_equal answer, made("AGENTS.md" => "Give it an id\n")
       assert_equal first, runs(dir), "asked once"
       assert File.file?(File.join(root, "tmp/registry/made.json")), "kept under tmp, which the build passes by"
 
-      assert_equal({ "gained" => %w[gap-12], "lost" => %w[gap-4] }, made("AGENTS.md" => "Space the rows with gap-4\n"))
+      assert_equal({ "gained" => %w[gap-12], "lost" => %w[gap-4], "names" => [] }, made("AGENTS.md" => "Space the rows with gap-4\n"))
       assert_operator runs(dir), :>, first, "other files as they were: asked again"
 
       asked = runs(dir)
@@ -505,7 +834,7 @@ class GroundWordsTest < Minitest::Test
       asked = runs(dir)
       File.write(File.join(root, "AGENTS.md"), "Space the rows with gap-4\n")
       GroundReach.forget
-      assert_equal({ "gained" => %w[gap-4], "lost" => [] }, made("AGENTS.md" => "Give it an id\n"))
+      assert_equal({ "gained" => %w[gap-4], "lost" => [], "names" => [] }, made("AGENTS.md" => "Give it an id\n"))
       assert_operator runs(dir), :>, asked, "other files as they are: asked again"
       assert_equal 7, kept(root).size
     end
@@ -550,7 +879,7 @@ class GroundWordsTest < Minitest::Test
     asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12]) do |dir, root|
       answer = made("AGENTS.md" => "Give it an id\n")
       key = kept(root).keys.first
-      [ "not json", "[]", JSON.generate("form" => "0", "answers" => { key => { "gained" => [], "lost" => [] } }),
+      [ "not json", "[]", JSON.generate("form" => "0", "answers" => { key => { "gained" => [], "lost" => [], "names" => [] } }),
         JSON.generate("form" => GroundReach::MADE_FORM, "answers" => { key => { "gained" => "none" } }),
         JSON.generate("form" => GroundReach::MADE_FORM, "answers" => [ key ]) ].each do |text|
         File.write(File.join(root, GroundReach::MADE), text)
@@ -565,11 +894,11 @@ class GroundWordsTest < Minitest::Test
     asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12]) do |_, root|
       FileUtils.mkdir_p(File.join(root, "tmp"))
       File.write(File.join(root, "tmp/registry"), "a file where the folder would be\n")
-      assert_equal({ "gained" => %w[gap-12], "lost" => [] }, made("AGENTS.md" => "Give it an id\n"))
+      assert_equal({ "gained" => %w[gap-12], "lost" => [], "names" => [] }, made("AGENTS.md" => "Give it an id\n"))
     end
     asking({ "AGENTS.md" => "Space the rows with gap-12\n" }, classes: %w[gap-12]) do |_, root|
       FileUtils.mkdir_p(File.join(root, GroundReach::MADE))
-      assert_equal({ "gained" => %w[gap-12], "lost" => [] }, made("AGENTS.md" => "Give it an id\n"))
+      assert_equal({ "gained" => %w[gap-12], "lost" => [], "names" => [] }, made("AGENTS.md" => "Give it an id\n"))
       assert_equal [ File.join(root, GroundReach::MADE) ], Dir[File.join(root, "tmp/registry/*")], "and nothing is left beside what stands in its place"
     end
   end
@@ -734,21 +1063,74 @@ class GroundWordsTest < Minitest::Test
       Rows are w-[13px] wide, and 2xl:pl-0 on a wide screen. Space them with gap-2.
     TEXT
     Dir.mktmpdir do |dir|
-      host(dir, files: HOST.merge(ENTRY => %(@import "tailwindcss";\n#{HOST[ENTRY]}), SAFELIST => "gap-2\ngap-12\nw-0.5\n", "AGENTS.md" => text,
+      host(dir, files: HOST.merge(ENTRY => %(@import "tailwindcss";\n#{HOST[ENTRY]}), SAFELIST => "gap-2\nshadow-sm\ngap-12\nw-0.5\n", "AGENTS.md" => text,
                                   SKILL => "Rows are size-7 and stand apart\n"))
+      repository(dir)
       standing(dir) do
         real do
           now = GroundReach.now
-          was = { "AGENTS.md" => "Give it an id and make it flex\n", SAFELIST => "gap-2\n", SKILL => "Rows stand apart\n" }
-          assert_equal({ "gained" => %w[2xl:pl-0 gap-12 ordinal scale-103 size-7 w-0.5 w-[13px]], "lost" => %w[flex] }, made(was),
-                       "a skill file is read where it stands, in a folder whose name begins with a full stop")
+          was = { "AGENTS.md" => "Give it an id and make it flex\n", SAFELIST => "gap-2\nshadow-sm\n", SKILL => "Rows stand apart\n" }
+          names = %w[--tw-numeric-figure --tw-numeric-fraction --tw-numeric-spacing --tw-ordinal --tw-scale-x --tw-scale-y --tw-scale-z --tw-slashed-zero]
+          assert_equal({ "gained" => %w[2xl:pl-0 gap-12 ordinal scale-103 size-7 w-0.5 w-[13px]], "lost" => %w[flex], "names" => names }, made(was),
+                       "a skill file is read where it stands, in a folder whose name begins with a full stop; " \
+                       "and the properties the build keeps for ordinal and scale-103 are told by name")
           reasons, told = needs(now.merge(was), now)
+          classes, named = reasons.keys.partition { _1.match?(/ (?:gains|loses) /) }
           assert_equal [ "AGENTS.md gains 2xl:pl-0", "AGENTS.md loses flex", "safelist.txt gains gap-12", "AGENTS.md gains ordinal",
-                         "AGENTS.md gains scale-103", "rows.md gains size-7", "safelist.txt gains w-0.5", "AGENTS.md gains w-[13px]" ], reasons.keys
+                         "AGENTS.md gains scale-103", "rows.md gains size-7", "safelist.txt gains w-0.5", "AGENTS.md gains w-[13px]" ], classes
+          assert_equal names, named.map { _1[/\A[\w-]+/] }
+          assert reasons[named.first].(naming("--tw-numeric-figure")), "a page that sets the property in a style of its own"
           assert_equal [ "rows.md: 1 class gained or lost", "AGENTS.md: 5 classes gained or lost", "safelist.txt: 2 classes gained or lost",
-                         "4 words gained that hold no class the stylesheet build gained" ], told,
+                         "4 words gained that hold no class the stylesheet build gained",
+                         "8 names the build writes or drops with them (--tw-numeric-figure, --tw-numeric-fraction, --tw-numeric-spacing)" ], told,
                        "the names of the package, the event, the import and the property; not the words the build read ordinal and scale-103 out of"
         end
+      end
+    end
+  end
+
+  def test_the_build_itself_writes_keyframes_and_a_property_of_the_theme_with_a_class_that_turns
+    skip "the program that builds the stylesheet is not installed here" unless program
+    Dir.mktmpdir do |dir|
+      host(dir, files: HOST.merge(ENTRY => %(@import "tailwindcss";\n#{HOST[ENTRY]}), "AGENTS.md" => "Turn it with animate-spin\n"))
+      repository(dir)
+      standing(dir) do
+        real do
+          assert_equal({ "gained" => %w[animate-spin], "lost" => [], "names" => %w[--animate-spin spin] }, made("AGENTS.md" => "Give it an id\n"),
+                       "a page that turns by these keyframes in a style of its own turns now and did not, and names no class")
+        end
+      end
+    end
+  end
+
+  def test_the_build_itself_reads_no_ignore_file_above_a_repository_and_none_a_person_keeps_for_all_theirs
+    skip "the program that builds the stylesheet is not installed here" unless program
+    Dir.mktmpdir do |dir|
+      write(dir, "sheet.css" => %(@import "tailwindcss";\n), ".gitignore" => "rows.md\n", "everywhere" => "cells.md\n",
+                 "gitconfig" => "[core]\n\texcludesFile = #{File.join(dir, "everywhere")}\n", "host/rows.md" => "Rows stand gap-11 apart\n",
+                 "host/cells.md" => "Cells stand gap-12 apart\n", "host/{rows,cells}.txt" => "", "host/.gitignore" => "{rows,cells}.txt\n",
+                 "host/rows.txt" => "Rows stand gap-13 apart\n")
+      FileUtils.mkdir_p(File.join(dir, "host/.git"))
+      told = ENV.fetch("GIT_CONFIG_GLOBAL", nil)
+      ENV["GIT_CONFIG_GLOBAL"] = File.join(dir, "gitconfig")
+      css = GroundReach.run(program, "-i", File.join(dir, "sheet.css"), "-o", File.join(dir, "out.css"), chdir: File.join(dir, "host"))
+      assert_includes css, ".gap-11", "a .gitignore above the top of a repository"
+      assert_includes css, ".gap-12", "the rules a person keeps for every repository"
+      refute_includes css, ".gap-13", "braces in a line are a choice to the build: it passes rows.txt by, which git would read"
+    ensure
+      ENV["GIT_CONFIG_GLOBAL"] = told
+    end
+  end
+
+  def test_the_build_itself_passes_by_what_an_ignore_file_names_in_its_folder_or_above
+    skip "the program that builds the stylesheet is not installed here" unless program
+    [ %w[.gitignore run], %w[.ignore run], %w[.gitignore .], %w[.ignore .] ].each do |name, where|
+      Dir.mktmpdir do |dir|
+        write(dir, "sheet.css" => %(@import "tailwindcss";\n), "run/rows.md" => "Rows stand gap-11 apart\n", "run/cells.md" => "Cells stand gap-12 apart\n",
+                   File.join(where, name) => "rows.md\n")
+        css = GroundReach.run(program, "-i", File.join(dir, "sheet.css"), "-o", File.join(dir, "out.css"), chdir: File.join(dir, "run"))
+        assert_includes css, ".gap-12", "#{name} in #{where}"
+        refute_includes css, ".gap-11", "#{name} in #{where == "." ? "the folder above the one the build runs in" : "the folder it runs in"} hides the file it names"
       end
     end
   end
@@ -757,8 +1139,12 @@ class GroundWordsTest < Minitest::Test
     skip "the program that builds the stylesheet is not installed here" unless program
     Dir.mktmpdir do |dir|
       host(dir, files: HOST.merge(ENTRY => %(@import "tailwindcss";\n#{HOST[ENTRY]}), "AGENTS.md" => "Paint it with --color-red-500\n"))
+      repository(dir)
       standing(dir) do
-        real { assert_nil made("AGENTS.md" => "Give it an id\n"), "another stylesheet, and no class to say why" }
+        real do
+          assert_equal({ "gained" => [], "lost" => [], "names" => %w[--color-red-500] }, made("AGENTS.md" => "Give it an id\n"),
+                       "another stylesheet, with no class to say why: the name says it, and put back as a word it has the build write the same")
+        end
       end
     end
   end

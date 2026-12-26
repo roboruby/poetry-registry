@@ -23,27 +23,30 @@
 #   build reads every file of the host for class names. For the same
 #   reason it reaches no item whose own files hold the word: the build
 #   made its rule from those when the item was proven, and makes it now;
-# - which classes those are is the build's to say, where it can be asked
-#   (made). It is run in a folder of its own on the files themselves, as
-#   they were and as they are, each under its own name, so a skill file
-#   is read as the markdown it is, with the host's stylesheets as they
-#   are. What the files gain is then the classes it makes a rule for
-#   from the files as they are and made none for from the files as they
-#   were: a word gained that it makes no new rule for (the name of a
-#   package, of an event) reaches no item, and a class the reading here
-#   does not see (w-[13px], a class set in braces) is seen. What they
-#   lose is every class-shaped word they lose, as ever, and each class
-#   the build made a rule for and makes none for now. Where the build
-#   cannot be asked, every class-shaped word gained is a class too.
-#   What a class brings beside its rule (keyframes, a variable of the
-#   theme, an @property) is taken to reach the pages that name the class
-#   and no other, asked or not: a page that uses those and does not name
-#   the class is not reached;
+# - which classes those are is the build's to say (made). It is run in a
+#   folder of its own on the files themselves, as they were and as they
+#   are, each under its own name, so a skill file is read as the
+#   markdown it is, with the host's stylesheets as they are. What the
+#   files gain is then the classes it makes a rule for from the files as
+#   they are and made none for from the files as they were: a word
+#   gained that it makes no new rule for (the name of a package, of an
+#   event) reaches no item, and a class the reading here does not see
+#   (w-[13px], a class set in braces) is seen. What they lose is every
+#   class-shaped word they lose, as ever, and each class the build made
+#   a rule for and makes none for now;
+# - what the build writes with those classes beside their rules, or for
+#   a word that is no class (keyframes, an @property, a custom property
+#   of the theme), reaches the items whose page names it, whatever
+#   classes the page names (brought);
+# - where the build cannot be asked about the ground as it stands, what
+#   a change to these files makes is not known, and it reaches every
+#   item;
 # - what cannot be read so reaches every item: a rule on what every page
 #   has (:root, html, body, *), the theme's tokens, a custom variant, an
 #   @import, the order of the layers, the entry's own lines, a file of a
 #   kind not known here;
-# - a skill file or AGENTS.md that gains or loses no class reaches none;
+# - a skill file or AGENTS.md that has the build gain or lose nothing
+#   reaches none;
 # - an item with no saved page is reached, when anything reaches pages.
 #
 # An item's page is its demo as script/export_demos saved it
@@ -106,10 +109,32 @@ module GroundReach
   SPLIT = %r{[\w@-]/\*}
   # How long one run of the build may take, in seconds.
   PATIENCE = 120
+  # A line of an ignore file that is read here: letters, digits, full
+  # stops, underscores, hyphens, stars and slashes. Any other may be
+  # read by the build as git does not read it (braces are a choice to
+  # the one and themselves to the other), and is taken to hide any file.
+  PLAIN = %r{\A[A-Za-z0-9._*/-]+\z}
+  # An & that stands for the selectors above a nested one: not one a
+  # backslash escapes or a quote holds.
+  AMPERSAND = /\\.|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|&/m
+  # What a stylesheet holds that is kept whole while its comments are
+  # taken out: a quoted string that ends on its line, where a /* opens
+  # no comment, and a character a backslash escapes.
+  WHOLE = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\\./m
+  # A character the build and a browser do not read alike: a form feed
+  # or a carriage return with no line feed after it ends a quoted string
+  # for a browser and not for the build, and no stylesheet of the host
+  # holds any of the others.
+  ODD = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]|\r(?!\n)/
+  # What stands before a parenthesis that a browser reads an address
+  # after: url, in letters or in escapes.
+  URL = /(?:\\?u|\\0{0,4}[57]5(?:\r\n|[ \t\n])?)(?:\\?r|\\0{0,4}[57]2(?:\r\n|[ \t\n])?)(?:\\?l|\\0{0,4}[46]c(?:\r\n|[ \t\n])?)\z/i
+  # What closes a parenthesis or a bracket.
+  CLOSER = { "(" => ")", "[" => "]" }.freeze
   # Where what the build answered is kept, in which form, and how many
   # answers at most.
   MADE = "tmp/registry/made.json"
-  MADE_FORM = "2"
+  MADE_FORM = "3"
   MADE_KEPT = 64
   # A class as a stylesheet names one, in a selector or wherever a word
   # follows a full stop: it begins with no digit, and a mark or a
@@ -124,6 +149,8 @@ module GroundReach
   # How many choices a selector is read into before any one name of it is
   # taken as enough.
   CHOICES = 64
+  # The marks a block is read by (split), each as its byte.
+  BACKSLASH, DOUBLE, SINGLE, OPENS, CLOSES, BLOCK, BLOCK_END, ENDS = "\\\"'(){};".bytes
   # How large a stretch of two stylesheets is held against each other
   # rule by rule; past it, every rule of the stretch counts as changed.
   STRETCH = 4_000_000
@@ -290,7 +317,7 @@ module GroundReach
     end
     told << "#{File.basename(ENTRY)}: its own lines" if paths.include?(ENTRY)
     sheet_needs(sheets, before, after, every, needs, told) if sheets.any?
-    source_needs(sources, before, after, needs, told) if sources.any?
+    source_needs(sources, before, after, every, needs, told) if sources.any?
     told.concat((paths - [ ENTRY ] - sheets - sources).map { "#{_1}: not read here" })
 
     why = {}
@@ -312,6 +339,12 @@ module GroundReach
     read = ->(ground) { css.(ground).to_h { |path, text| [ path, entries(text) ] } }
     old = read.(before)
     new = read.(after)
+    unread = [ old, new ].flat_map { |read| read.select { |_, list| list.nil? }.keys }.min
+    if unread
+      every << "#{File.basename(unread)}: written so that the build and a browser may read its rules apart"
+      told << "#{File.basename(unread)}: not read here"
+      return
+    end
     queue = []
     sheets.each do |path|
       base = File.basename(path)
@@ -335,7 +368,7 @@ module GroundReach
 
       pattern = /(?<![\w-])#{Regexp.escape(name)}(?![\w-])/
       all.each do |where, entry|
-        react(entry, where, every, needs, queue, via: name) if entry.name != name && entry.text.match?(pattern)
+        react(entry, where, every, needs, queue, via: name) if entry.name != name && spelled(entry.text).match?(pattern)
       end
       needs << [ "#{base} #{name}", ->(page) { page.name?(name) } ]
     end
@@ -348,7 +381,7 @@ module GroundReach
     using = via ? " (uses #{via})" : ""
     case entry.kind
     when "rule"
-      choices = entry.selectors.map { choices(_1) }.reduce { |all, more| product(all, more) }
+      choices = nested(entry.selectors)
       selector = entry.selectors.last.gsub(/\s+/, " ")[0, 80]
       if choices.any? { |statics, attributes| statics.empty? && attributes.empty? }
         every << "#{base} #{selector}#{using}: a rule on what every page has"
@@ -369,14 +402,22 @@ module GroundReach
   # when the page was proven and reads them now, so the rule for a word
   # they hold was made then and is made now, whatever these files say.
   #
-  # Which classes they are is the build's to say, where it can be asked
-  # (made), and it is asked with the host's stylesheets as they stand,
-  # so only when +after+ is the ground as it is now. What the files gain
-  # is then what the build gained, and no word it makes no new rule for;
-  # what they lose is every class-shaped word they lose (candidates), as
-  # ever, with what the build lost. Where it cannot be asked, every
-  # class-shaped word they gain is a class as well.
-  def source_needs(sources, before, after, needs, told)
+  # Which classes they are is the build's to say (made), and it is asked
+  # with the host's stylesheets as they stand, so only when +after+ is
+  # the ground as it is now. What the files gain is then what the build
+  # gained, and no word it makes no new rule for; what they lose is
+  # every class-shaped word they lose (candidates), as ever, with what
+  # the build lost; and what the build writes with them beside their
+  # rules (made's names: keyframes, an @property, a custom property)
+  # reaches the pages that name it, whatever classes they name.
+  #
+  # Where the build cannot be asked about the ground as it stands, what
+  # the change makes is not known: which words of these files it reads
+  # as classes, and what it writes with them. The change then reaches
+  # every item (+every+). Between two grounds of the past, which prove
+  # never asks about, the files are read by their class-shaped words
+  # alone.
+  def source_needs(sources, before, after, every, needs, told)
     variants = host_variants | [ before, after ].flat_map { |ground| ground.select { |path, _| path.end_with?(".css") }.values }
                                                 .flat_map { variants_of(_1) }
     read = lambda do |ground|
@@ -388,6 +429,15 @@ module GroundReach
     is = new.values.reduce(Set.new, :|)
     files = ->(ground) { ground.select { |path, _| path == SAFELIST || path.end_with?(".md") } }
     change = made(files.(before), files.(after)) if after == now
+    if after == now && change.nil?
+      every << "#{File.basename(sources.first)}#{" and #{sources.size - 1} more" if sources.size > 1}: " \
+               "the stylesheet build could not be asked what the change makes"
+      told << "the stylesheet build could not be asked what the change to #{sources.size} file#{"s" unless sources.size == 1} " \
+              "it reads for words makes: every item is reached"
+      return
+    end
+    names = change ? change.fetch("names", []) : []
+    names.each { |name| needs << [ "#{name}: the build writes or drops it with what these files gain or lose", ->(page) { page.name?(name) } ] }
     gained = change ? change["gained"].to_set : is - was
     lost = change ? (was - is) | change["lost"] : was - is
     counts = Hash.new(0)
@@ -411,7 +461,7 @@ module GroundReach
     end
     idle = change ? (is - was).count { |word| gained.none? { holds?(word, _1) } } : 0
     told << "#{idle} word#{idle == 1 ? " gained that holds" : "s gained that hold"} no class the stylesheet build gained" if idle.positive?
-    told << "the stylesheet build could not be asked what the change makes" if after == now && change.nil? && (is - was).any?
+    told << "#{names.size} name#{"s" unless names.size == 1} the build writes or drops with them (#{names.first(3).join(", ")})" if names.any?
   end
 
   # The variants a stylesheet makes. One that loads a plugin or a config
@@ -492,8 +542,13 @@ module GroundReach
   # its text: "gained", the classes it makes a rule for from the files as
   # they are (+is+) and made none for from the files as they were
   # (+was+), and "lost", the other way round. Both hold every class the
-  # stylesheets name (named), so more than the classes with a rule. nil
-  # when the build cannot be asked: its program is not known; a file
+  # stylesheets name (named), so more than the classes with a rule. And
+  # "names": what the two stylesheets differ by past the rules of those
+  # classes, each by its name (brought). nil
+  # when the build cannot be asked: its program is not known; the host's
+  # ignore files may hide one of the files asked about from the build,
+  # which a folder made of the files alone has it read (passed_by?); a
+  # file
   # among the stylesheets, whatever its name, for a name says little of
   # what the build takes in (where the system folds capitals, the path
   # ./tokens.css finds Tokens.CSS), names a file for the build to read past the
@@ -513,9 +568,11 @@ module GroundReach
   # are. It is kept under tmp, which the build passes by: a file of
   # words anywhere else in the host is one the build reads.
   def made(was, is)
-    return { "gained" => [], "lost" => [] } if was == is
+    return { "gained" => [], "lost" => [], "names" => [] } if was == is
 
     program = builder or return
+    return if passed_by?(was.keys | is.keys)
+
     folder = File.join(Catalog::ROOT, SHEETS)
     among = Dir.glob("**/*", File::FNM_DOTMATCH, base: folder).reject { %w[. ..].include?(File.basename(_1)) }
     return if among.any? { File.symlink?(File.join(folder, _1)) || File.basename(_1).casecmp?("package.json") }
@@ -537,6 +594,118 @@ module GroundReach
     answer
   rescue SystemCallError
     nil
+  end
+
+  # Whether the host's build may pass one of the files at +paths+ by,
+  # where a folder made of the files alone has every one read. The
+  # build honours the host's ignore files as it reads them itself,
+  # which is not in every line as git does, so no line is read here as
+  # either would read it: one hides none of the files only when it is
+  # plain and names no file or folder on the way to any of them
+  # (hides?). The files read are the .gitignore of every folder from
+  # the host's down to each file's, and the exclude files of the
+  # repository (excludes); not the rules a person keeps for every
+  # repository of theirs, which the build does not read.
+  #
+  # True too where more may hold than is read here: a file named
+  # .ignore in one of those folders or in any folder above the host,
+  # which the build honours wherever it stands; a folder on the way
+  # that is a repository of its own, with an exclude file of its own; a
+  # host that is not the top of a repository, where the build goes on
+  # to the .gitignore of the folders above; an ignore file that cannot
+  # be read; a file asked about, or a folder on the way to it, that is
+  # a link, which the build follows to where it stands, under whatever
+  # rules hold there.
+  def passed_by?(paths)
+    root = Catalog::ROOT
+    files = excludes(root) or return true
+    return true if paths.any? { |path| within(path).any? { File.symlink?(File.join(root, _1)) } }
+
+    folders = paths.flat_map { within(File.dirname(_1)) }.uniq
+    return true if (folders.map { File.join(root, _1) } | above(root)).any? { File.exist?(File.join(_1, ".ignore")) }
+    return true if (folders - [ "." ]).any? { File.exist?(File.join(root, _1, ".git")) }
+
+    lists = folders.map { [ _1, File.join(root, _1, ".gitignore") ] } + files.map { [ ".", _1 ] }
+    lists.any? do |folder, list|
+      next false unless File.exist?(list) || File.symlink?(list)
+
+      hides?(File.read(list), folder == "." ? paths : paths.filter_map { _1.delete_prefix("#{folder}/") if _1.start_with?("#{folder}/") })
+    end
+  rescue SystemCallError, ArgumentError
+    true
+  end
+
+  # Whether a line of an ignore file's +text+ may hide one of +paths+,
+  # each given from the folder the file stands in. A line that begins
+  # with ! hides nothing: it shows again what another line hid. One
+  # that is not plain (PLAIN) may hide anything. A plain one hides a
+  # path only when each name in it, a star standing for any run of
+  # characters and capitals not told from small letters, is the name of
+  # the file or of a folder on the way to it; a line of stars and
+  # slashes alone hides all. That is more than git or the build hides
+  # by the line: where a name stands in it, and in what order, is not
+  # looked at.
+  def hides?(text, paths)
+    names = paths.flat_map { _1.split("/") }.uniq
+    text.split("\n").any? do |line|
+      line = line.sub(/[ \t\r]+\z/, "")
+      next false if line.empty? || line.start_with?("#", "!")
+      next true unless line.match?(PLAIN)
+
+      line.split("/").reject { _1.match?(/\A\**\z/) }.all? do |part|
+        glob = /\A#{part.split(/\*+/, -1).map { Regexp.escape(_1) }.join(".*")}\z/i
+        names.any? { _1.match?(glob) }
+      end
+    end
+  end
+
+  # The exclude files of the repository whose top +root+ is: its own
+  # and, for a worktree of another repository, that one's as well,
+  # for which of the two the build reads is not known here. nil when
+  # the folder is not the top of a repository, or is one in a way not
+  # read here. A worktree is read only as git writes one: its .git file
+  # one line that names a folder by its whole path; that folder's
+  # commondir one line that begins with a full stop or a slash; each
+  # ended by a line feed alone with no space before it; and both
+  # folders there. Git and the build may each read
+  # any other spelling apart from what is read here: another line end,
+  # a second line, and a commondir that begins with a name, which git
+  # takes from the worktree's folder and the build from the one it runs
+  # in. The repository's folder is found as the system finds it, links
+  # followed, which is how both find it.
+  def excludes(root)
+    git = File.join(root, ".git")
+    return [ File.join(git, "info/exclude") ] if File.directory?(git)
+    return unless File.file?(git)
+
+    own = File.read(git)[%r{\Agitdir: (/[^\r\n]*)\n\z}, 1] or return
+    shared = File.join(own, "commondir")
+    named = File.read(shared)[%r{\A([./][^\r\n]*)\n\z}, 1] if File.file?(shared)
+    return unless named && [ own, named ].none? { _1.match?(/\s\z/) }
+
+    [ own, named.start_with?("/") ? named : File.join(own, named) ].map { File.realpath(_1) }.uniq.map { File.join(_1, "info/exclude") }
+  end
+
+  # A folder of the host by its path from the host's, and every folder
+  # on the way to it, the host's own (".") first.
+  def within(folder)
+    names = folder == "." ? [] : folder.split("/")
+    [ ".", *names.each_index.map { names[0.._1].join("/") } ]
+  end
+
+  # A folder and every folder above it.
+  def above(folder)
+    all = [ folder ]
+    all << File.dirname(all.last) until File.dirname(all.last) == all.last
+    all
+  end
+
+  # Whether a folder above +dir+ holds rules on what the build passes
+  # by, or is a repository, which may hold some: the build honours an
+  # ignore file of every folder above the one it runs in, as far as a
+  # repository's own.
+  def ruled?(dir)
+    above(File.dirname(File.realpath(dir))).any? { |folder| %w[.gitignore .ignore .git].any? { File.exist?(File.join(folder, _1)) } }
   end
 
   # Whether every line of +text+ that holds the word that takes a
@@ -626,10 +795,17 @@ module GroundReach
   # that the files as they are build with the classes lost. Then what
   # those classes bring, their rules and whatever the build writes with
   # them (keyframes, variables of the theme, @property rules), is all
-  # the two differ by; if not (a variable of the theme kept for a word
-  # that has no rule, a class this could not read, a class whose
-  # selector names another that has a rule of its own), nothing is
-  # answered.
+  # the two differ by, and what it writes with them is read out by name
+  # (brought). Where the two do not come out the same, a custom property
+  # the build writes for a word that names it and is no class may be
+  # why: the names read out go back as words as well, once. If that
+  # fails too (a class this could not read, a class whose selector names
+  # another that has a rule of its own), nothing is answered.
+  #
+  # The folder the builds run in must stand under no rules on what the
+  # build passes by (ruled?): the build honours an ignore file of any
+  # folder above, and one that named a skill file would hide it here
+  # and not in the host.
   #
   # The folder is made and removed here, and the asking done in it
   # (asked): whatever ends the asking, a signal to this run or a second
@@ -641,7 +817,7 @@ module GroundReach
   def ask(program, texts, was, is)
     Thread.handle_interrupt(Object => :never) do
       dir = Dir.mktmpdir("ground-reach")
-      Thread.handle_interrupt(Object => :immediate) { asked(dir, program, texts, was, is) }
+      Thread.handle_interrupt(Object => :immediate) { asked(dir, program, texts, was, is) unless ruled?(dir) }
     ensure
       FileUtils.rm_rf(dir) if dir
     end
@@ -691,9 +867,78 @@ module GroundReach
 
     had = named(before)
     has = named(after)
-    answer = { "gained" => (has - had).to_a.sort, "lost" => (had - has).to_a.sort }
+    names = brought(before, after, (has - had) | (had - has)) or return
+    come, gone = names
+    answer = { "gained" => (has - had).to_a.sort, "lost" => (had - has).to_a.sort, "names" => (come | gone).to_a.sort }
     first, second = together.([ "was-and-gained", was, answer["gained"] ], [ "is-and-lost", is, answer["lost"] ])
+    return answer if first && first == second
+
+    more, less = [ come - gone, gone - come ].map { |names| names.select { _1.start_with?("--") }.sort }
+    return if more.empty? && less.empty?
+
+    first, second = together.([ "was-gained-and-named", was, answer["gained"] + more ], [ "is-lost-and-named", is, answer["lost"] + less ])
     answer if first && first == second
+  end
+
+  # What two stylesheets the build wrote differ by, past the rules of
+  # the classes one names and the other does not (+moved+): the names
+  # only +after+ writes and the names only +before+ does, each a set.
+  # A name is that of keyframes, of an @property, or of a custom
+  # property set by a rule that a page may meet without naming one of
+  # those classes (the theme's, on :root; the first values the build
+  # gives its own, on every element). A page that names one is changed
+  # by it, whatever classes it names.
+  #
+  # nil when the two differ by anything that no such name tells: an
+  # entry of another kind (a font, a statement); a rule that a page may
+  # meet without naming one of the classes, as its selector is read for
+  # a stylesheet's own change (choices: what stands inside :not() needs
+  # nothing), and that differs by more than custom properties, or by
+  # the order of its lines alone; a name written by one of the two
+  # alone that what both hold uses (an entry both hold, in its lines,
+  # its selector or the conditions it stands under; a line both keep in
+  # a rule that changed), under any spelling of it (spelled), which is
+  # changed by it with no line of its own changing; a name the names of
+  # a page cannot hold whole (NAME); or the entries both hold standing
+  # in another order in the one than in the other.
+  def brought(before, after, moved)
+    lists = [ before, after ].map { entries(_1)&.first }
+    return unless lists.all?
+
+    counts = lists.map { |list| list.map(&:key).tally }
+    only, kept = lists.each_with_index.map { |list, side| list.partition { counts[side][_1.key] != counts[1 - side][_1.key] } }.transpose
+    return unless kept.first.map(&:key) == kept.last.map(&:key)
+
+    place = ->(entry) { [ entry.context, entry.selectors ] }
+    lines = ->(entry) { split(entry.text).map(&:first) }
+    uses = kept.last.map { spelled([ *_1.context, *_1.selectors, _1.text ].join(" ")) }
+    names = only.each_with_index.map do |differing, side|
+      there = only[1 - side].select { _1.kind == "rule" }.group_by(&place)
+      differing.each_with_object(Set.new) do |entry, found|
+        case entry.kind
+        when "keyframes", "property" then found << entry.name
+        when "rule"
+          choices = nested(entry.selectors)
+          next if choices.any? && choices.all? { |statics, _| statics.any? { |kind, word| kind == :class && moved.include?(word) } }
+
+          mine = lines.(entry)
+          theirs = there.fetch(place.(entry), []).flat_map(&lines)
+          custom = (mine - theirs).map { _1[/\A(--[\w-]+)\s*:/, 1] }
+          return unless custom.all? && (custom.any? || (theirs - mine).any?)
+
+          found.merge(custom)
+          uses.concat((mine & theirs).map { spelled(_1) })
+        else return
+        end
+      end
+    end
+    (names.first | names.last).each do |name|
+      return unless name.match?(/\A#{NAME.source}\z/)
+
+      pattern = /(?<![\w-])#{Regexp.escape(name)}(?![\w-])/
+      return if uses.any? { _1.match?(pattern) }
+    end
+    names.reverse
   end
 
   # Runs the build and reads the stylesheet it wrote (the file after
@@ -727,12 +972,76 @@ module GroundReach
     end
   end
 
-  # A stylesheet's entries in order, and the order its layers come in.
+  # A stylesheet's entries in order, and the order its layers come in;
+  # nil when the build and a browser may read its rules apart
+  # (uncommented), or a browser and this (walk).
   def entries(css)
+    text = uncommented(css) or return
     out = []
     layers = []
-    walk(css.gsub(%r{/\*.*?\*/}m, " "), [], [], out, layers)
-    [ out, layers.uniq ]
+    catch(:unread) do
+      walk(text, [], [], out, layers)
+      [ out, layers.uniq ]
+    end
+  end
+
+  # A stylesheet's text with its comments out; nil where the build and
+  # a browser read its blocks apart, or where it cannot be told here
+  # that they read them alike. A /* in a quoted string or after a
+  # backslash opens no comment for either. nil for:
+  #
+  # - a /* inside parentheses or brackets, one nothing closes (the
+  #   build drops its slash and reads on, a browser reads a comment to
+  #   the end), one with a backslash in it (the build reads on past a
+  #   */ that one escapes);
+  # - a quote that nothing closes on its line;
+  # - a brace inside parentheses or brackets, which a browser reads as
+  #   part of what they hold and the build as a block's own;
+  # - a parenthesis or a bracket that closes what was not opened, or
+  #   another than the last one opened;
+  # - a url() with no quotes that holds a quote, a parenthesis, a
+  #   bracket, a brace or a /*: a browser reads an address up to the
+  #   first parenthesis that closes, the build reads what any other
+  #   parentheses hold;
+  # - a character the two do not read alike (ODD).
+  def uncommented(css)
+    return if css.match?(ODD)
+
+    out = +""
+    scan = StringScanner.new(css)
+    open = []
+    until scan.eos?
+      if (kept = scan.scan(open.empty? ? %r{[^"'\\/()\[\]]+} : %r{[^"'\\/()\[\]{}]+}) || scan.scan(WHOLE)) then out << kept
+      elsif scan.match?(/["'{}]/) then return
+      elsif scan.skip(%r{/\*})
+        comment = scan.scan_until(%r{\*/}) if open.empty?
+        return if comment.nil? || comment.include?("\\")
+
+        out << " "
+      elsif scan.match?(/\((?!\s*["'])/) && address?(css, scan.pos)
+        address = scan.scan(/\((?:[^)\\]|\\.)*\)/m)
+        return if address.nil? || address[1..-2].match?(%r{["'()\[\]{}]|/\*})
+
+        out << address
+      else
+        char = scan.getch
+        if CLOSER.key?(char) then open << char
+        elsif CLOSER.value?(char)
+          return unless CLOSER[open.pop] == char
+        end
+        out << char
+      end
+    end
+    out
+  end
+
+  # Whether the parenthesis at a place of a stylesheet may open an
+  # address: url stands before it, or a comment, which may hide one.
+  # White space before the parenthesis is passed over.
+  def address?(css, at)
+    at -= 1 while at.positive? && [ 32, 9, 10, 13 ].include?(css.getbyte(at - 1))
+    before = css.byteslice([ at - 27, 0 ].max, [ at, 27 ].min).b
+    before.end_with?("*/") || before.match?(URL)
   end
 
   def walk(text, context, selectors, out, layers)
@@ -750,7 +1059,12 @@ module GroundReach
 
         layers.concat(prelude.delete_prefix("@layer").split(",").map(&:strip)) if at == "layer"
         out << Entry.new("other", prelude, context, [], "")
-      elsif at.nil? then walk(body, context, selectors + [ prelude ], out, layers)
+      elsif at.nil?
+        # A custom property with a brace in its value: a browser reads
+        # all up to the next semicolon as the value, rules and all.
+        throw :unread if unescape(prelude.lstrip).start_with?("--")
+
+        walk(body, context, selectors + [ prelude ], out, layers)
       elsif GROUPING.include?(at)
         layers << prelude.delete_prefix("@layer").strip if at == "layer"
         walk(body, context + [ prelude ], selectors, out, layers)
@@ -765,7 +1079,9 @@ module GroundReach
   def squeeze(text) = text.gsub(/\s+/, " ").strip
 
   # A block's contents as [prelude, body] pairs: a statement or a
-  # declaration has no body.
+  # declaration has no body. Read byte by byte, so that a stylesheet the
+  # build wrote, megabytes of it, is read in seconds: each mark looked
+  # for is one byte, and no byte of a longer character is one of them.
   def split(text)
     items = []
     depth = 0
@@ -774,32 +1090,33 @@ module GroundReach
     start = 0
     opened = nil
     index = 0
-    while index < text.size
-      char = text[index]
+    size = text.bytesize
+    while index < size
+      byte = text.getbyte(index)
       if quote
-        if char == "\\" then index += 1
-        elsif char == quote then quote = nil
+        if byte == BACKSLASH then index += 1
+        elsif byte == quote then quote = nil
         end
-      elsif char == '"' || char == "'" then quote = char
-      elsif char == "\\" then index += 1
-      elsif char == "(" then parens += 1
-      elsif char == ")" then parens -= 1 if parens.positive?
-      elsif char == "{"
+      elsif byte == DOUBLE || byte == SINGLE then quote = byte
+      elsif byte == BACKSLASH then index += 1
+      elsif byte == OPENS then parens += 1
+      elsif byte == CLOSES then parens -= 1 if parens.positive?
+      elsif byte == BLOCK
         opened = index if depth.zero?
         depth += 1
-      elsif char == "}" && depth.positive?
+      elsif byte == BLOCK_END && depth.positive?
         depth -= 1
         if depth.zero?
-          items << [ squeeze(text[start...opened]), text[(opened + 1)...index] ]
+          items << [ squeeze(text.byteslice(start...opened)), text.byteslice((opened + 1)...index) ]
           start = index + 1
         end
-      elsif char == ";" && depth.zero? && parens.zero?
-        items << [ squeeze(text[start...index]), nil ]
+      elsif byte == ENDS && depth.zero? && parens.zero?
+        items << [ squeeze(text.byteslice(start...index)), nil ]
         start = index + 1
       end
       index += 1
     end
-    items << [ squeeze(text[start..]), nil ]
+    items << [ squeeze(text.byteslice(start..).to_s), nil ]
     items.reject { |prelude, body| prelude.empty? && body.nil? }
   end
 
@@ -847,14 +1164,42 @@ module GroundReach
     parts(list).flat_map { read(_1) }
   end
 
-  # A selector list's selectors.
+  # What a rule needs of a page (choices), its selectors given from the
+  # outermost in: a nested one's & stands for the ones above it, and a
+  # nested one that holds none stands below them. So what stands inside
+  # :not() with an & needs nothing of the page, as nothing inside
+  # :not() does: body:not(&) under .dark is met by every page that is
+  # not dark.
+  def nested(levels)
+    choices(levels.reduce { |outer, inner| parts(inner).map { under(outer, _1) }.join(", ") })
+  end
+
+  # One nested selector with the selectors above it written into it.
+  def under(outer, inner)
+    stands = false
+    put = inner.gsub(AMPERSAND) { $& == "&" ? (stands = true) && ":is(#{outer})" : $& }
+    stands ? put : ":is(#{outer}) #{inner}"
+  end
+
+  # A text with what its escapes spell after it: s\70in names spin. A
+  # backslash before white space is read both ways, as that character
+  # and as nothing: a quoted name may be broken by a backslash and a
+  # line end, and an entry's text is kept with each run of white space
+  # as one space.
+  def spelled(text) = text.include?("\\") ? "#{text} #{unescape(text)} #{unescape(text.gsub(/\\\s+/, ""))}" : text
+
+  # A selector list's selectors. A comma, a bracket or a quote that a
+  # backslash escapes is a character of a name.
   def parts(list)
     out = []
     depth = 0
     quote = nil
     start = 0
+    escaped = false
     list.each_char.with_index do |char, index|
-      if quote then quote = nil if char == quote
+      if escaped then escaped = false
+      elsif char == "\\" then escaped = true
+      elsif quote then quote = nil if char == quote
       elsif char == '"' || char == "'" then quote = char
       elsif "([".include?(char) then depth += 1
       elsif ")]".include?(char) then depth -= 1
@@ -907,12 +1252,16 @@ module GroundReach
     [ :attribute, name.downcase ]
   end
 
-  # The text of a pseudo-class's argument, its parentheses read.
+  # The text of a pseudo-class's argument, its parentheses read: one
+  # that a backslash escapes or a quote holds is a character of a name.
   def balanced(scan)
     depth = 0
     start = scan.pos + 1
     until scan.eos?
       char = scan.getch
+      if char == "\\" then scan.getch
+      elsif char == '"' || char == "'" then scan.skip(/(?:\\.|[^\\#{char}])*#{char}?/m)
+      end
       depth += 1 if char == "("
       depth -= 1 if char == ")"
       return scan.string[start...(scan.pos - 1)] if depth.zero?
@@ -920,8 +1269,18 @@ module GroundReach
     scan.string[start..]
   end
 
+  # A text with each escape in it read as CSS reads one: a backslash
+  # and one to six hex digits, with one white space after them, is that
+  # character; a backslash and a line end, which a quoted name may be
+  # broken by, is nothing; a backslash and any other character is that
+  # character.
   def unescape(text)
-    text.gsub(/\\([0-9a-fA-F]{1,6})\s?|\\(.)/m) { $1 ? [ $1.hex ].pack("U") : $2 }
+    text.gsub(/\\(?:(\h{1,6})(?:\r\n|[ \t\n\f\r])?|(?:\r\n|[\n\f\r])|(.))/m) do
+      next $2.to_s unless $1
+
+      point = $1.hex
+      [ point.zero? || point > 0x10FFFF || (0xD800..0xDFFF).cover?(point) ? 0xFFFD : point ].pack("U")
+    end
   end
 
   # Every choice of +a+ with every choice of +b+; past CHOICES, one choice
