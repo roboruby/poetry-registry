@@ -16,4 +16,7 @@ Rails.application.routes.draw do
   get "items/:name" => "pilot#show", as: :item, constraints: { name: /[a-z0-9]+(-[a-z0-9]+)*/ }
   # An item's collaborative page, for its probe: the item on one shared document.
   get "items/:name/together" => "pilot#together", constraints: { name: /[a-z0-9]+(-[a-z0-9]+)*/ }
+  # A demo's own form, answered: the demo is rendered again with the request in reach. A path of
+  # its own, so that no other item's page is one a write reaches.
+  patch "items/:name/move" => "pilot#move", constraints: { name: /[a-z0-9]+(-[a-z0-9]+)*/ }
 end
