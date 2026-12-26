@@ -1,7 +1,7 @@
 name: react-aria-tailwind-select
 type: registry:style
 title: React Aria Tailwind Select
-description: A restyle of Poetry's select after React Aria's Tailwind Select, a 36px rounded-lg trigger with a quiet chevron over a large rounded popup of check-marked dropdown rows.
+description: A restyle of Poetry's select after React Aria's Tailwind Select, a 36px rounded-lg trigger with a quiet chevron over a large rounded popup of check-marked dropdown rows, for one value or several.
 restyles: select
 registryDependencies:
   - react-aria-tailwind-field
@@ -21,7 +21,22 @@ docs: >-
   options become dropdown rows with the check on the right and a solid fill on
   the highlighted row. A group of options (with_group, or a Hash of choices to
   f.poetry_select) is a section under a sticky, blurred header that stays at
-  the top while its rows scroll under it. Markup and options stay Poetry's.
+  the top while its rows scroll under it. With multiple: true
+  (f.poetry_select :animal_ids, animals, multiple: true) the select takes
+  several values, as the original does with selectionMode="multiple": the
+  list stays open while a person picks with a press, Space or Enter, each
+  chosen row is bold with the check on the right in the row's colour, the
+  trigger reads the chosen labels in the order picked, an emptied select
+  shows its placeholder again, Escape or a press outside closes the list, and
+  the form posts animal_ids[] once for each value. In a wrapper that fits its
+  content the trigger grows with the labels from its 180px, as the original's
+  does. Still unlike the original there: the trigger joins the labels with a
+  comma ("Cat, Dog") where the original writes its language's list ("Cat and
+  Dog", "Cat, Dog, and Snake"); held to a width, labels longer than the
+  trigger are cut on one line with an ellipsis, where the original wraps them
+  past its 36px button; and Shift with Up or Down only moves, where the
+  original also picks each row it moves onto. Markup and options stay
+  Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind Select (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_select through
@@ -35,9 +50,13 @@ css: |
     --community-react-aria-tailwind-select-fill: color-mix(in oklab, var(--ring) 55%, var(--foreground));
     --community-react-aria-tailwind-select-on-fill: var(--background);
   }
+  /* min-width: 0, since Field lays its control out in a grid: without it a value
+     longer than the field (the joined labels of a select that takes several)
+     widens the trigger past its form, where it should be cut. */
   .react-aria-tailwind-select [data-slot="select"] {
     position: relative;
     width: 100%;
+    min-width: 0;
     color: var(--foreground);
   }
   .react-aria-tailwind-select [data-slot="select-trigger"] {
@@ -198,10 +217,14 @@ css: |
   .react-aria-tailwind-select [data-slot="select-item"]:not([data-selected]) > [data-slot="select-item-indicator"] {
     visibility: hidden;
   }
+  /* The check takes its row's colour, as the original's does: the text colour on
+     a chosen row at rest (every chosen row of a select that takes several shows
+     one while the list stays open), the fill's text colour on the highlighted one. */
   .react-aria-tailwind-select [data-slot="select-item-indicator"] svg {
     width: 1rem;
     height: 1rem;
     stroke-width: 2;
+    color: inherit;
   }
 
   /* Sections (DropdownSection): a 5px gap after each but the last, and a

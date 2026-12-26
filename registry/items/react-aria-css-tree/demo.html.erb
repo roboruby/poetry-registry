@@ -1,5 +1,48 @@
+<%# The fourth tree is one a person rearranges, the original's drag and drop
+    example. The pilot host keeps nothing, so the tree lives in the
+    addresses: every row's url: carries the whole tree as it stands and the
+    row's own key, and the demo, rendered again with a move in params,
+    shows the tree after it. In an app url: is the record's own update
+    route, the tree is in the database, and the controller answers a move
+    it cannot make with 422; here such a move is answered like any other,
+    with the tree as it was. Each tree has a key:, so its ids are the same
+    in every render and the morph that answers a move leaves the other
+    trees as a person has them. %>
+<%
+  names = { "documents" => "Documents", "project" => "Project", "report" => "Weekly Report", "budget" => "Budget",
+            "photos" => "Photos", "image1" => "Image 1", "image2" => "Image 2" }
+  start = { "" => %w[documents photos], "documents" => %w[project], "project" => %w[report budget],
+            "photos" => %w[image1 image2] }
+  # The rows under a row, top to bottom.
+  below = ->(tree, key) { tree.fetch(key, []).flat_map { |each| [ each, *below.(tree, each) ] } }
+  # The tree an address carries: the top rows joined by dots, then each
+  # parent, a dash and its rows, the lists joined by underscores. Anything
+  # but these seven rows, each once and each reached from the top, is the
+  # starting tree.
+  carried = params[:tree].to_s.split("_").to_h do |list|
+    parent, keys = list.include?("-") ? list.split("-", 2) : [ "", list ]
+    [ parent, keys.split(".") ]
+  end
+  whole = carried.values.flatten.sort == names.keys.sort && below.(carried, "").size == names.size
+  arranged = whole ? carried : start
+  # The move a request names: the row leaves its parent and goes under the
+  # one named (the top for none), first, last, or before or after the
+  # sibling named there. One that cannot be made leaves the tree as it
+  # was: a row or a parent the tree does not hold, a row under itself or
+  # under a row of its own, a sibling that is not one.
+  key, to, position = params[:row].to_s, params[:parent_id].to_s, params[:position].to_s
+  from = arranged.keys.find { |parent| arranged[parent].include?(key) }
+  if from && (to.empty? || names.key?(to)) && [ key, *below.(arranged, key) ].exclude?(to)
+    rest = arranged.merge(from => arranged[from] - [ key ])
+    among = rest.fetch(to, [])
+    side, other = (JSON.parse(position).first rescue position)
+    at = { "first" => 0, "last" => among.size, "before" => among.index(other), "after" => among.index(other)&.succ }[side]
+    arranged = rest.merge(to => among.dup.insert(at, key)).reject { |_parent, keys| keys.empty? } if at
+  end
+  address = arranged.map { |parent, keys| [ parent.presence, keys.join(".") ].compact.join("-") }.join("_")
+%>
 <div class="react-aria-css-tree flex w-full min-w-0 flex-wrap items-start gap-8">
-  <%= poetry_tree(label: "Files", selection_mode: :multiple, selected: %w[weekly-report budget photos]) do |tree| %>
+  <%= poetry_tree(label: "Files", key: "react-aria-css-tree-files", selection_mode: :multiple, selected: %w[weekly-report budget photos]) do |tree| %>
     <% tree.with_item(text: "Documents", value: "documents", expanded: true) do |documents| %>
       <% documents.with_item(text: "Project", value: "project", expanded: true) do |project| %>
         <% project.with_item(text: "Weekly Report", value: "weekly-report") %>
@@ -16,7 +59,7 @@
     <% tree.with_item(text: "Shared", value: "shared", disabled: true) %>
     <% tree.with_item(text: "Notes.txt", value: "notes") %>
   <% end %>
-  <%= poetry_tree(label: "Folders") do |tree| %>
+  <%= poetry_tree(label: "Folders", key: "react-aria-css-tree-folders") do |tree| %>
     <% tree.with_item(text: "Documents", value: "documents", expanded: true) do |documents| %>
       <% documents.with_item(text: "Project", value: "project") do |project| %>
         <% project.with_item(text: "Weekly Report", value: "weekly-report") %>
@@ -27,7 +70,7 @@
       <% photos.with_item(text: "Image 2", value: "image-2") %>
     <% end %>
   <% end %>
-  <%= poetry_tree(label: "Library", selection_mode: :multiple, selected: %w[shared-photos my-documents]) do |tree| %>
+  <%= poetry_tree(label: "Library", key: "react-aria-css-tree-library", selection_mode: :multiple, selected: %w[shared-photos my-documents]) do |tree| %>
     <% tree.with_group(heading: "Photos") do |group| %>
       <% group.with_item(text: "My Photos", value: "my-photos") do |photos| %>
         <% photos.with_item(text: "Photo 1", value: "photo-1") %>
@@ -49,5 +92,16 @@
       <% end %>
     <% end %>
   <% end %>
-  <%= poetry_tree(label: "Empty folder") %>
+  <%= poetry_tree(label: "Files to arrange", key: "react-aria-css-tree-arranged", reorderable: true, selection_mode: :multiple) do |tree| %>
+    <% under = lambda do |builder, parent| %>
+      <% arranged.fetch(parent, []).each do |row| %>
+        <% builder.with_item(text: names.fetch(row), value: row, expanded: true,
+                             url: "/items/react-aria-css-tree/move?tree=#{address}&row=#{row}") do |node| %>
+          <% under.(node, row) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% under.(tree, "") %>
+  <% end %>
+  <%= poetry_tree(label: "Empty folder", key: "react-aria-css-tree-empty") %>
 </div>

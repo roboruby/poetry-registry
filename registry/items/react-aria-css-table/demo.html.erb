@@ -13,6 +13,26 @@
     pokemon_row.new(id: 4, name: "Squirtle", kind: "Water", level: 12)
   ].sort_by(&:name)
   state = Poetry::Ui::DataTable::State.new(sort: "name", dir: "asc", sortable: %w[name kind level])
+  entry = Struct.new(:id, :name, :kind, :date, :children, keyword_init: true)
+  folders = [
+    entry.new(id: "documents", name: "Documents", kind: "Directory", date: "10/20/2025", children: [
+      entry.new(id: "project", name: "Project", kind: "Directory", date: "8/2/2025", children: [
+        entry.new(id: "weekly-report", name: "Weekly Report", kind: "File", date: "7/10/2025", children: []),
+        entry.new(id: "budget", name: "Budget", kind: "File", date: "8/20/2025", children: [])
+      ])
+    ]),
+    entry.new(id: "photos", name: "Photos", kind: "Directory", date: "2/3/2026", children: [
+      entry.new(id: "image-1", name: "Image 1", kind: "File", date: "1/23/2026", children: []),
+      entry.new(id: "image-2", name: "Image 2", kind: "File", date: "2/3/2026", children: [])
+    ])
+  ]
+  documents = [
+    { name: "2022 Roadmap Proposal Revision 012822 Copy (2)", size: "214 KB", date: "November 27, 2022 at 4:56PM" },
+    { name: "Budget", size: "14 MB", date: "January 27, 2021 at 1:56AM" },
+    { name: "Welcome Email Template", size: "20 KB", date: "July 24, 2022 at 2:48 PM" },
+    { name: "Job Posting_8301", size: "139 KB", date: "May 30, 2025" }
+  ]
+  path = ->(p) { "?#{p.to_query}" }
 %>
 <div class="flex w-full min-w-0 flex-col items-start gap-8" data-controller="community--react-aria-css-table">
   <%= poetry_checkbox_group(class: "react-aria-css-table react-aria-css-checkbox w-full min-w-0", "aria-label": "Files") do %>
@@ -50,6 +70,26 @@
       <% table.with_column("Name", key: :name, sortable: true) { |row| row.name } %>
       <% table.with_column("Type", key: :kind, sortable: true) { |row| row.kind } %>
       <% table.with_column("Level", key: :level, sortable: true) { |row| row.level.to_s } %>
+    <% end %>
+  </div>
+
+  <div class="react-aria-css-table w-full min-w-0 [&_[data-slot=table-caption]]:sr-only">
+    <%= poetry_data_table(rows: folders, state: Poetry::Ui::DataTable::State.new, path: path, filter: false,
+                          id: "react-aria-css-table-folders", caption: "Folders that open",
+                          children: ->(row) { row.children }, expanded: ->(row) { row.id == "documents" },
+                          selectable: ->(row) { row.id }, select_on_row_click: true) do |table| %>
+      <% table.with_column("Name") { |row| row.name } %>
+      <% table.with_column("Type") { |row| row.kind } %>
+      <% table.with_column("Date Modified") { |row| row.date } %>
+    <% end %>
+  </div>
+
+  <div class="react-aria-css-table w-full max-w-2xl min-w-0 [&_[data-slot=table-caption]]:sr-only">
+    <%= poetry_data_table(rows: documents, state: Poetry::Ui::DataTable::State.new, path: path, filter: false,
+                          caption: "Documents, with columns to size", resizable: true) do |table| %>
+      <% table.with_column("File Name", key: :file, max_size: 500) { |row| row[:name] } %>
+      <% table.with_column("Size", key: :size, classes: "w-20") { |row| row[:size] } %>
+      <% table.with_column("Date Modified", key: :date, resizable: false) { |row| row[:date] } %>
     <% end %>
   </div>
 

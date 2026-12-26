@@ -14,17 +14,31 @@
     pokemon_row.new(id: 4, name: "Squirtle", kind: "Water", level: 12)
   ].sort_by(&:name)
   state = Poetry::Ui::DataTable::State.new(sort: "name", dir: "asc", sortable: %w[name kind level])
+  entry = Struct.new(:id, :name, :kind, :date, :children, keyword_init: true)
+  folders = [
+    entry.new(id: "documents", name: "Documents", kind: "Directory", date: "10/20/2025", children: [
+      entry.new(id: "project", name: "Project", kind: "Directory", date: "8/2/2025", children: [
+        entry.new(id: "weekly-report", name: "Weekly Report", kind: "File", date: "7/10/2025", children: []),
+        entry.new(id: "budget", name: "Budget", kind: "File", date: "8/20/2025", children: [])
+      ])
+    ]),
+    entry.new(id: "photos", name: "Photos", kind: "Directory", date: "2/3/2026", children: [
+      entry.new(id: "image-1", name: "Image 1", kind: "File", date: "1/23/2026", children: []),
+      entry.new(id: "image-2", name: "Image 2", kind: "File", date: "2/3/2026", children: [])
+    ])
+  ]
+  path = ->(p) { "?#{p.to_query}" }
 %>
 <div class="flex w-full min-w-0 flex-col items-start gap-8" data-controller="community--react-aria-tailwind-table">
   <%= poetry_checkbox_group(class: "react-aria-tailwind-table react-aria-tailwind-checkbox w-full min-w-0", "aria-label": "Files") do %>
-    <%= poetry_table(sticky_header: true, scroll_label: "Files", container_class: "max-h-80") do %>
+    <%= poetry_table(sticky_header: true, scroll_label: "Files", container_class: "max-h-80", resizable: true) do %>
       <%= poetry_table_caption(class: "sr-only") { "Files with their type and the date they were modified." } %>
       <%= poetry_table_header do %>
         <%= poetry_table_row do %>
           <%= poetry_table_head { poetry_checkbox_group_all(checked: :indeterminate, label: "Select all files") } %>
-          <%= poetry_table_head { "Name" } %>
-          <%= poetry_table_head { "Type" } %>
-          <%= poetry_table_head { "Date Modified" } %>
+          <%= poetry_table_head { safe_join(["Name", poetry_table_resizer(label: "Name", column: "name")]) } %>
+          <%= poetry_table_head { safe_join(["Type", poetry_table_resizer(label: "Type", column: "type")]) } %>
+          <%= poetry_table_head { safe_join(["Date Modified", poetry_table_resizer(label: "Date Modified", column: "date")]) } %>
         <% end %>
       <% end %>
       <%= poetry_table_body do %>
@@ -41,11 +55,22 @@
   <% end %>
 
   <div class="react-aria-tailwind-table w-full min-w-0 [&_[data-slot=table-caption]]:sr-only">
-    <%= poetry_data_table(rows: pokemon, state: state, path: ->(p) { "?#{p.to_query}" }, filter: false,
+    <%= poetry_data_table(rows: pokemon, state: state, path: path, filter: false, resizable: true,
                           caption: "Pokémon sorted by name", selectable: ->(row) { row.id }, select_on_row_click: true) do |table| %>
       <% table.with_column("Name", key: :name, sortable: true) { |row| row.name } %>
       <% table.with_column("Type", key: :kind, sortable: true) { |row| row.kind } %>
       <% table.with_column("Level", key: :level, sortable: true) { |row| row.level.to_s } %>
+    <% end %>
+  </div>
+
+  <div class="react-aria-tailwind-table w-full min-w-0 [&_[data-slot=table-caption]]:sr-only">
+    <%= poetry_data_table(rows: folders, state: Poetry::Ui::DataTable::State.new, path: path, filter: false, resizable: true,
+                          id: "react-aria-tailwind-table-folders", caption: "Folders that open",
+                          children: ->(row) { row.children }, expanded: ->(row) { row.id == "documents" },
+                          selectable: ->(row) { row.id }, select_on_row_click: true) do |table| %>
+      <% table.with_column("Name", key: :name) { |row| row.name } %>
+      <% table.with_column("Type", key: :kind) { |row| row.kind } %>
+      <% table.with_column("Date Modified", key: :date) { |row| row.date } %>
     <% end %>
   </div>
 </div>

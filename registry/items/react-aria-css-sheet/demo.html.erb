@@ -9,16 +9,30 @@
       <%= element_tag(:p, "Bottom sheets suit pickers and short tasks: the page stays in view behind them, dimmed.", class: "text-sm") %>
     <% end %>
 
-    <%# Snap points: it opens halfway, the handle or a drag raises it, and the backdrop shows only at the full height. %>
+    <%# Snap points: it opens halfway, the handle or a drag raises it, and the backdrop shows only at the full height. A sheet opened from inside it stacks over it at whichever point it rests. %>
     <%= poetry_drawer(snap_points: [0.5, 1], overscroll: true, class: "react-aria-css-sheet") do |drawer| %>
       <% drawer.with_trigger(variant: :outline) { "Open with snap points" } %>
       <% drawer.with_title { "Directions" } %>
       <% drawer.with_description { "Drag the sheet up, or press its handle, to see every step." } %>
-      <ol class="flex list-decimal flex-col gap-3 ps-5 text-sm">
-        <% ["Head north on Market Street.", "Turn left onto 4th Street.", "Continue past the park for two blocks.", "Turn right onto Mission Street.", "The museum is on your left."].each do |step| %>
-          <li><%= step %></li>
+      <div class="flex flex-col items-start gap-4">
+        <%= poetry_drawer(overscroll: true, show_swipe_handle: true, class: "react-aria-css-sheet") do |route| %>
+          <% route.with_trigger(variant: :secondary) do %>Route options<%= poetry_icon(name: :"chevron-right") %><% end %>
+          <% route.with_title { "Route options" } %>
+          <% route.with_description { "Swipe this sheet away to return to Directions." } %>
+          <%= poetry_field(id: "react-aria-css-sheet-route", label_text: "Route", group: true) do |field| %>
+            <%= poetry_radio_group(name: "route", value: "fastest", **field.control_attributes) do |group| %>
+              <% group.with_item(value: "fastest", label: "Fastest") %>
+              <% group.with_item(value: "shortest", label: "Shortest") %>
+              <% group.with_item(value: "quiet", label: "Quiet streets") %>
+            <% end %>
+          <% end %>
         <% end %>
-      </ol>
+        <ol class="flex list-decimal flex-col gap-3 ps-5 text-sm">
+          <% ["Head north on Market Street.", "Turn left onto 4th Street.", "Continue past the park for two blocks.", "Turn right onto Mission Street.", "The museum is on your left."].each do |step| %>
+            <li><%= step %></li>
+          <% end %>
+        </ol>
+      </div>
     <% end %>
 
     <%# Stacked sheets: each opens from inside the one before, which steps back behind it and comes forward again when it leaves. %>

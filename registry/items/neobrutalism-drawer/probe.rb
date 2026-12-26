@@ -9,7 +9,8 @@
 # it. A panel from the right is 24rem wide with the rule on its left edge
 # and its text scrolls; a panel from the left has the rule on its right
 # edge. Poetry's own handle draws the same bar, a sheet with snap points
-# rests its backdrop at half strength until it is raised, nested drawers
+# rests its backdrop at half strength until it is raised (with motion on,
+# from the first frame of its way in), nested drawers
 # close one at a time, the non-modal drawer leaves the page live, and the
 # profile form is a dialog from 768px up. Every state that follows an
 # event is polled to a deadline.
@@ -228,6 +229,49 @@ expect("keyboard focus on the handle rings its pill in ink, not the strip") do
 end
 press "Escape"
 expect("Escape closes it") { poll.call { !open_state.call(panel) && focused.call(trigger) } }
+
+# With motion on the sheet rises to its first point, and every frame that
+# draws it is read from the click: where its top edge is and how strong
+# its backdrop is. The backdrop is at half strength from the first of
+# them; it never shows at full strength and fades down.
+motion = lambda do |value|
+  @page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-color-scheme", value: "light" },
+                                                        { name: "prefers-reduced-motion", value: value }])
+end
+motion.call("no-preference")
+js(<<~JS)
+  (() => {
+    const dialog = document.querySelector(#{panel.to_json});
+    window.neobrutalismDrawerFrames = [];
+    document.addEventListener("click", () => {
+      const started = performance.now();
+      const tick = () => {
+        if (dialog.open) {
+          window.neobrutalismDrawerFrames.push([dialog.getBoundingClientRect().top, Number(getComputedStyle(dialog, "::backdrop").opacity)]);
+        }
+        if (performance.now() - started < 700) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { capture: true, once: true });
+    return true;
+  })()
+JS
+click trigger
+expect("with motion on it opens at its first point too") do
+  poll.call { open_state.call(panel) && (js("innerHeight") - look.call(panel)["y"] - 496).abs < 1 }
+end
+wait 0.6
+frames = js("window.neobrutalismDrawerFrames")
+note("frames read as the snap sheet rose", frames.size)
+expect("with motion on the sheet starts under the window and rises to its first point") do
+  frames.size > 5 && frames.first[0] >= js("innerHeight") && (js("innerHeight") - frames.last[0] - 496).abs < 1
+end
+expect("its backdrop is at half strength on every frame of the way in, the first included") do
+  frames.size > 5 && frames.all? { |_, strength| (strength - 0.5).abs < 0.001 }
+end
+press "Escape"
+expect("Escape closes it with motion on") { poll.call { !open_state.call(panel) && focused.call(trigger) } }
+motion.call(reduced ? "reduce" : "no-preference")
 
 # Nested: a drawer opened from another drawer's footer.
 trigger = "#neobrutalism-drawer-nested-0-trigger"

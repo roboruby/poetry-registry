@@ -5,7 +5,8 @@
 # from its handle dismisses it, and a drag up gives a few pixels and
 # springs back, except for a person who asked for reduced motion. With
 # snap points it opens at its first point and shows its backdrop only at
-# its last. Sheets nested inside one another stack: each one below steps
+# its last, and a sheet opened from it there stands on the bottom edge
+# over it. Sheets nested inside one another stack: each one below steps
 # back and loses its handle, only the bottom-most dims the page, and
 # Escape or a swipe closes the one in front alone. Poetry's sheet wears
 # the look with no gesture.
@@ -130,6 +131,32 @@ click snap_handle
 wait 0.8
 expect("a second press takes it back to the first point, and the backdrop away") do
   read.("Directions", "sheet.getAttribute('data-snap-index')") == "0" && style.("Directions", "opacity", "::backdrop") == "0"
+end
+
+# A sheet with snap points as the one below, resting at its first point.
+# The plain sheet opened from it stands where it would stand alone (Poetry
+# once lowered it by the offset of the sheet it sits in, out of the
+# window), and the one below steps back about the place it rests at.
+click text: "Route options"
+wait 0.8
+route = box.("Route options")
+lowered = box.("Directions")
+note "Route options over Directions at its first point", [ route, lowered ]
+expect("a plain sheet opened from the one at its first point stands on the bottom edge, all of it in view") do
+  open.("Route options") && route["bottom"].zero? && route["top"] >= 32 && style.("Route options", "transform") == "matrix(1, 0, 0, 1, 0, 0)"
+end
+expect("the one below keeps its point and steps back from there: 1000/1120 of its size, 16px up") do
+  read.("Directions", "sheet.getAttribute('data-snap-index')") == "0" && style.("Directions", "scale") == "0.8929" &&
+    (first["top"] - lowered["top"] - 16).abs <= 1 && (lowered["width"] - first["width"] * 0.8929).abs <= 1
+end
+expect("neither dims the page there: the one below shows its backdrop at its last point only") do
+  style.("Directions", "opacity", "::backdrop") == "0" && style.("Route options", "backgroundColor", "::backdrop") == "rgba(0, 0, 0, 0)"
+end
+press "Escape"
+wait 0.8
+expect("Escape closes the sheet in front alone, and the one below stands at its first point as it did") do
+  !open.("Route options") && open.("Directions") && style.("Directions", "scale") == "none" && box.("Directions") == first &&
+    active.to_s.include?("Route options")
 end
 press "Escape"
 wait 0.8

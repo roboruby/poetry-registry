@@ -20,7 +20,8 @@ docs: >-
   by 8px pill in the text colour on a 16px strip, whether or not
   show_swipe_handle: is set; a sheet with snap_points: keeps Poetry's handle
   button, which draws the same bar and a 2px ink ring round it on keyboard
-  focus, and its backdrop rests at half strength at the first point. The
+  focus, and its backdrop rests at half strength at the first point, from
+  the first frame the sheet opens on. The
   header and footer pad 16px; the header is centred below 640px and left
   from there, with 6px between a bold 18px title and a 14px description in
   the page's text colour, and the footer stacks its actions 12px apart.
@@ -33,7 +34,10 @@ docs: >-
   The trigger is a plain poetry_button, so neobrutalism-button already
   dresses it. Directions, the slide and its timing, the swipe, snap points,
   modal: false, focus and Escape stay Poetry's; with motion reduced the
-  panel and its backdrop arrive and leave at once. A host repaints every
+  panel and its backdrop arrive and leave at once. The backdrop shows at
+  its strength on the first frame and goes as the panel's slide out ends,
+  as Poetry's drawer has it, where the original's fades in and out with
+  the slide. A host repaints every
   neobrutalism item at once by setting --neobrutalism-background,
   --neobrutalism-border, --neobrutalism-border-width and
   --neobrutalism-border-radius on :root. Unset, the panel is the original's
@@ -185,8 +189,12 @@ css: |
     text-wrap: wrap;
   }
   /* At the first of its snap points a sheet's backdrop rests at half
-     strength, and still fades as the sheet is swiped away. */
-  .neobrutalism-drawer [data-slot="drawer-content"][data-snap-points][data-snap-index="0"]::backdrop {
+     strength, and still fades as the sheet is swiped away. A sheet opens
+     at that point, but the drawer names the point only after the browser
+     has styled the open dialog once: the starting style holds the half
+     strength from that first style on, or the backdrop would show at full
+     strength and fade down to half while the sheet rises. */
+  .neobrutalism-drawer [data-slot="drawer-content"][data-snap-points]:is([data-snap-index="0"], [data-starting-style])::backdrop {
     opacity: calc(0.5 * (1 - var(--drawer-swipe-progress, 0)));
   }
   /* With motion reduced the panel and its backdrop arrive and leave at

@@ -1,7 +1,7 @@
 name: react-aria-css-table
 type: registry:style
 title: React Aria Table
-description: A restyle of Poetry's table and data table after React Aria's CSS Table, a rounded hairline-bordered card with tinted column headers, divided columns, striped rows, solid accent selected rows, a sort chevron only on the sorted column, a ring on the row that holds keyboard focus and a centred italic empty state.
+description: A restyle of Poetry's table and data table after React Aria's CSS Table, a rounded hairline-bordered card with tinted column headers, divided columns, striped rows, solid accent selected rows, a sort chevron only on the sorted column, a ring on the row that holds keyboard focus, a centred italic empty state, rows that open under a heavy chevron and a hairline column resizer.
 restyles: table
 registryDependencies:
   - react-aria-css-checkbox
@@ -26,16 +26,45 @@ docs: >-
   config/controllers_manifest.json); without it only the checkbox selects. A
   body row shows the original's focus ring (2px, drawn inside the row; on a
   selected row in the row's own text colour, 4px in) while a control in it,
-  its checkbox, a link or a button, holds keyboard focus. Rows and cells are
-  not focus stops in Poetry: Tab moves through the controls, and arrow keys
-  do not move from cell to cell as the original's do. An empty
+  its checkbox, a chevron, a link or a button, holds keyboard focus. Rows
+  open with poetry_data_table's children: (a lambda from a row to the rows
+  under it; expanded: says which render open, and an id: on the table keeps
+  them through a morph). The first column is the original's tree column: a
+  16px chevron with a heavy stroke, in the row's own colour, that turns a
+  quarter when its row opens, 16px of indent a level, and the room of a
+  chevron on a row that has none. The stripes and the last row's missing
+  rule count the rows that show. The table stays a table: the chevron is a
+  button and a Tab stop that says expanded or collapsed, where the
+  original's is a tree grid whose rows open with the Right and Left arrow
+  keys and say their depth. Columns are sized with resizable: true on
+  poetry_data_table (resizable: false on with_column keeps one out,
+  min_size: and max_size: hold one between two widths), or with
+  poetry_table(resizable: true) and poetry_table_resizer(label: "Name")
+  after the words of a head. The handle draws the original's hairline on
+  the column's edge, 1px by 32px in a grey one step past the border, the
+  ring colour with a 2px ring on keyboard focus and 2px of the primary
+  while held, under an ew-resize cursor. A table with a handle is the
+  original's resizable container: its cells keep to one line and cut what
+  no longer fits with an ellipsis. A drag, the arrow keys (10px a step),
+  Home and End size a column, and Enter or a double click puts back the
+  width the page gave it, where the original starts a keyboard resize with
+  Enter and ends it with Escape. A sized column takes its width from the
+  table, which scrolls sideways, where the original first shrinks the
+  columns after it. The handle is an 8px strip inside the end of its
+  header, so its focus ring is drawn there, where the original's reaches
+  8px into the next column, and the cursor stays the same at a column's
+  narrowest and widest. Two differences from the original are kept on
+  purpose. Rows are not dragged: there is no grip column, no reordering
+  and no drop onto a row or the table, so the original's drop-target
+  outline and drop indicator are not styled. And rows and cells are not
+  focus stops: Tab moves through the controls, and arrow keys do not move
+  from row to row or cell to cell as the original's do. An empty
   poetry_data_table shows its empty_text: as the original's centred italic
   line, in a table at least 100px tall. On poetry_table, say data-empty on
   the body and give it one row whose cell spans the columns:
   poetry_table_body(data: { empty: true }) { poetry_table_row {
-  poetry_table_cell(colspan: 3) { "No results found." } } }. The original's
-  drop-target outline is not styled: nothing in a Poetry table is a drop
-  target. A loading row can hold
+  poetry_table_cell(colspan: 3) { "No results found." } } }. A loading row
+  can hold
   react_aria_css_progresscircle(indeterminate: true). Loading more rows as a
   person scrolls is the host's to answer, as it is with the original, and
   takes no JavaScript of the host's. On poetry_table, the loading row is the
@@ -135,10 +164,13 @@ css: |
     white-space: normal;
     border-bottom: 0.5px solid var(--community-react-aria-css-table-cell-border, var(--border));
   }
-  .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:last-child [data-slot="table-cell"] {
+  /* The last row and the stripes are counted among the rows that show: a
+     table whose rows open keeps the rows under a closed parent in the
+     page, hidden, where the original takes them out. */
+  .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:nth-last-child(1 of :not([hidden])) [data-slot="table-cell"] {
     border-bottom: 0;
   }
-  .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:nth-child(2n) {
+  .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:nth-child(2n of :where(:not([hidden]))) {
     background: var(--community-react-aria-css-table-stripe);
   }
   .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:active {
@@ -292,8 +324,86 @@ css: |
     outline-color: var(--primary-foreground);
     outline-offset: -4px;
   }
-  .react-aria-css-table [data-slot="table-body"]:last-child > [data-slot="table-row"]:last-child {
+  .react-aria-css-table [data-slot="table-body"]:last-child > [data-slot="table-row"]:nth-last-child(1 of :not([hidden])) {
     border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+  /* Rows that open (poetry_data_table's children:). The original indents
+     the tree column 16px a level and gives a row with no chevron the 20px
+     one would take. Its chevron is 16px with a 3px stroke, in the row's
+     own colour, a quarter turn in 200ms when the row opens. In Poetry the
+     chevron is a Tab stop, so it takes the port's control ring and its row
+     the row ring. */
+  .react-aria-css-table [data-slot="data-table-tree-cell"] {
+    gap: 0;
+    padding-inline-start: calc((var(--poetry-table-level) - 1) * var(--spacing) * 4);
+  }
+  .react-aria-css-table [data-slot="data-table-toggle"] {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    margin-inline-end: var(--spacing);
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+    color: inherit;
+    cursor: default;
+  }
+  .react-aria-css-table [data-slot="data-table-toggle"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 3px;
+    transition: rotate 200ms;
+  }
+  .react-aria-css-table [data-slot="data-table-toggle-spacer"] {
+    width: calc(var(--spacing) * 5);
+  }
+  /* The column resizer (resizable:). Poetry's handle is an 8px strip
+     inside the end of its header cell. It draws the original's hairline on
+     the column's edge, 1px by 32px in the grey one step past the border
+     (gray-500), which keeps its colour under the pointer as the original's
+     does; on keyboard focus the hairline takes the ring colour and the
+     strip a 2px ring drawn inside it, and while held the hairline is 2px
+     of the primary. */
+  .react-aria-css-table [data-slot="table-resizer"] {
+    border-radius: var(--radius-sm);
+    cursor: ew-resize;
+  }
+  .react-aria-css-table [data-slot="table-resizer"]::after {
+    inset-block: 0;
+    height: calc(var(--spacing) * 8);
+    margin-block: auto;
+    background: color-mix(in oklab, var(--foreground) 23%, var(--card));
+  }
+  .dark .react-aria-css-table [data-slot="table-resizer"]::after {
+    background: color-mix(in oklab, var(--foreground) 35%, var(--card));
+  }
+  .react-aria-css-table [data-slot="table-resizer"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .react-aria-css-table [data-slot="table-resizer"]:focus-visible::after {
+    background: var(--ring);
+  }
+  .react-aria-css-table [data-slot="table-resizer"][data-resizing]::after {
+    width: 2px;
+    background: var(--primary);
+  }
+  /* A table with a resizer is the original's resizable container: the
+     scrolling box wears the corners and the surface, and a cell keeps to
+     one line and cuts what does not fit with an ellipsis, the tree
+     column's words too. */
+  .react-aria-css-table [data-slot="table-container"]:has([data-slot="table-resizer"]) {
+    border-radius: var(--radius-md);
+    background: var(--card);
+  }
+  .react-aria-css-table [data-slot="table"]:has([data-slot="table-resizer"]) {
+    border-radius: 0;
+  }
+  .react-aria-css-table [data-slot="table"]:has([data-slot="table-resizer"]) [data-slot="table-cell"] {
+    white-space: nowrap;
+  }
+  .react-aria-css-table [data-slot="table"]:has([data-slot="table-resizer"]) [data-slot="data-table-tree-label"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   /* The empty state: one row whose only cell spans the columns, the
      original's centred italic line in a table at least 100px tall.
@@ -318,6 +428,7 @@ css: |
   }
   @media (prefers-reduced-motion: reduce) {
     .react-aria-css-table [data-slot="table-row"],
+    .react-aria-css-table [data-slot="data-table-toggle"] svg,
     .react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]),
     .react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]) svg {
       transition: none;

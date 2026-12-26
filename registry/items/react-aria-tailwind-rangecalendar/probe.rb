@@ -15,7 +15,8 @@
 # months stack.
 #
 # The fourth is invalid through Poetry's Field: the error text beside the
-# month, the band a destructive tint and the caps the destructive colour.
+# month, describing the month's grid after the chosen range, the band a
+# destructive tint and the caps the destructive colour.
 within = ->(nth, code) { js(%(((root) => #{code})(document.querySelectorAll('[data-slot="calendar"]')[#{nth}]))) }
 caption = ->(nth) { within.call(nth, %(root.querySelector('[data-slot="calendar-caption"]').textContent.trim())) }
 weeks = lambda do |nth|
@@ -114,6 +115,12 @@ expect("the invalid calendar shows its error text, small, regular and in the des
   text(error) == "Maximum stay duration is 1 week" &&
     js(%((({ color, fontSize, fontWeight }) => [color, fontSize, fontWeight])(getComputedStyle(document.querySelector('#{error}'))))) ==
       [ computed.call("color", "var(--destructive)"), "14px", "400" ]
+end
+expect("its grid is described by the chosen range and then by the error, and the calendar's root, which has no role, carries no description") do
+  range_id, error_id = within.call(3, %(root.querySelector('[data-slot="calendar-grid"]').getAttribute("aria-describedby"))).to_s.split
+  error_id == "react-aria-tailwind-rangecalendar-invalid-error" && attr(error, "id") == error_id &&
+    js(%(document.getElementById(#{range_id.to_json}).textContent.trim())) == "Selected range: Tuesday, November 10, 2026 to Wednesday, November 18, 2026" &&
+    within.call(3, %(root.getAttribute("aria-describedby"))).nil?
 end
 beside = lambda do
   js(%(((month, words) => [Math.round(words.left - month.right), Math.round(words.top - month.top)])(document.querySelectorAll('[data-slot="calendar"]')[3].getBoundingClientRect(), document.querySelector('#{error}').getBoundingClientRect())))

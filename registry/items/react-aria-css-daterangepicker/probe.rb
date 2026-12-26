@@ -209,6 +209,31 @@ wait 0.5
 expect("Space on the button opens it") { read.("stay")["open"] }
 press "Escape"
 wait 0.4
+# Alt with ArrowDown or ArrowUp in the field's row, on a segment of either
+# date or on the button, opens the calendar, as the original's group does,
+# and changes no segment: Poetry's date field leaves a chord alone, and
+# the picker's controller opens on it. The keys are pressed with Alt held.
+year = ->(edge) { %(#{stay} [data-slot="date-field"]:has(input[name="stay[#{edge}]"]) [data-slot="date-field-segment"][data-type="year"]) }
+kept = -> { text(year.("start")) == "2026" && text(year.("end")) == "2026" && read.("stay")["held"] == %w[2026-11-12 2026-11-19] }
+chord = lambda do |key|
+  @page.keyboard.hold(:alt) { @page.keyboard.type(key) }
+  wait 0.5
+end
+focus year.("start")
+chord.(:down)
+expect("Alt with ArrowDown on the start date's year opens the calendar, and both dates are as they were") { read.("stay")["open"] && kept.() }
+press "Escape"
+wait 0.4
+focus year.("end")
+chord.(:up)
+expect("Alt with ArrowUp on the end date's year opens it too, and changes nothing") { read.("stay")["open"] && kept.() }
+press "Escape"
+wait 0.4
+focus %(#{stay} [data-slot="popover-trigger"])
+chord.(:down)
+expect("and so does Alt with ArrowDown on the button") { read.("stay")["open"] && kept.() }
+press "Escape"
+wait 0.4
 click %(#{picker.("archived")} [data-slot="popover-trigger"])
 expect("the disabled picker's button opens nothing") { !read.("archived")["open"] }
 

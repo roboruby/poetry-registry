@@ -159,12 +159,19 @@ end
 
 # Invalid, through Poetry's Field: the error line under the month and the
 # chosen day's destructive fill. Nothing else in the calendar turns red.
+# The error describes the month's grid, which a screen reader lands on.
 error = %(#{column.call("invalid")} [data-slot="field-error"])
 expect("the field around the calendar is invalid and shows its error under the month in the original's small destructive type") do
   attr(%(#{column.call("invalid")} [data-slot="field"]), "data-invalid") == "true" && text(error) == "We are closed on weekends" &&
     style.call(error, "font-size") == "12px" && style.call(error, "color") == token.call("destructive") &&
     js(%(Math.round(document.querySelector(#{error.to_json}).getBoundingClientRect().top - document.querySelector('#{column.call("invalid")} [data-slot="calendar"]').getBoundingClientRect().bottom))) == 8
 end
+expect("the error describes the month's grid, and the calendar's root, which has no role, carries no description") do
+  attr(error, "id") == "react-aria-css-calendar-invalid-error" &&
+    attr(%(#{column.call("invalid")} [data-slot="calendar-grid"]), "aria-describedby") == "react-aria-css-calendar-invalid-error" &&
+    attr(%(#{column.call("invalid")} [data-slot="calendar"]), "aria-describedby").nil?
+end
+expect("a calendar in no field describes its grid by nothing") { attr(%(#{column.call("single")} [data-slot="calendar-grid"]), "aria-describedby").nil? }
 expect("the chosen day's fill is the destructive colour, where a valid calendar's is the primary") do
   style.call(day.call("invalid", "2026-11-14"), "background-color") == token.call("destructive") &&
     style.call(day.call("invalid", "2026-11-14"), "color") == token.call("background")

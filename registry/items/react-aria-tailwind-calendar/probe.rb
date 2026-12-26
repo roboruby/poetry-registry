@@ -16,7 +16,8 @@
 # each title sits over its own grid.
 #
 # The fifth is invalid through Poetry's Field: the error text beside the
-# month, and the selected day in the destructive colour wherever it is put.
+# month, describing the month's grid, and the selected day in the
+# destructive colour wherever it is put.
 within = ->(nth, code) { js(%(((root) => #{code})(document.querySelectorAll('[data-slot="calendar"]')[#{nth}]))) }
 caption = ->(nth) { within.call(nth, %(root.querySelector('[data-slot="calendar-caption"]').textContent.trim())) }
 captions = ->(nth) { within.call(nth, %(Array.from(root.querySelectorAll('[data-slot="calendar-caption"]')).map((title) => title.textContent.trim()))) }
@@ -125,6 +126,12 @@ expect("the invalid calendar shows its error text, small, regular and in the des
     js(%((({ color, fontSize, fontWeight }) => [color, fontSize, fontWeight])(getComputedStyle(document.querySelector('#{error}'))))) ==
       [ token.call("--destructive"), "14px", "400" ]
 end
+expect("the error describes the month's grid, which a screen reader lands on, and the calendar's root, which has no role, carries no description") do
+  attr(error, "id") == "react-aria-tailwind-calendar-invalid-error" &&
+    within.call(4, %([root.querySelector('[data-slot="calendar-grid"]').getAttribute("aria-describedby"), root.getAttribute("aria-describedby")])) ==
+      [ "react-aria-tailwind-calendar-invalid-error", nil ]
+end
+expect("a calendar in no field describes its grid by nothing") { within.call(0, %(root.querySelector('[data-slot="calendar-grid"]').getAttribute("aria-describedby"))).nil? }
 beside = lambda do
   js(%(((month, words) => [Math.round(words.left - month.right), Math.round(words.top - month.top)])(document.querySelectorAll('[data-slot="calendar"]')[4].getBoundingClientRect(), document.querySelector('#{error}').getBoundingClientRect())))
 end

@@ -1,7 +1,7 @@
 name: react-aria-css-tree
 type: registry:style
 title: React Aria Tree
-description: A restyle of Poetry's tree after React Aria's CSS Tree, a bordered 250px panel of 32px rows with hairline separators, a bold chevron that turns as a parent opens, 16px level indents, sections under 16px medium headings, an italic centred empty state, and in a selecting tree a column of 18px boxes before rows that fill with the primary colour and join their corners in a run.
+description: A restyle of Poetry's tree after React Aria's CSS Tree, a bordered 250px panel of 32px rows with hairline separators, a bold chevron that turns as a parent opens, 16px level indents, sections under 16px medium headings, an italic centred empty state, in a selecting tree a column of 18px boxes before rows that fill with the primary colour and join their corners in a run, and in a tree whose rows a person moves a column of 16px grips, the original's drop line and drop-target look, and Poetry's move buttons at the end of the row the pointer or the keyboard is on.
 restyles: tree
 docs: >-
   Add the react-aria-css-tree class to an element around poetry_tree (or to
@@ -33,7 +33,47 @@ docs: >-
   the hairlines start after the box. A press on a row, Space or Enter selects
   it or lets it go, Shift with a press or an arrow selects a run, Ctrl or Cmd
   with A every row, and only the chevron and the arrow keys open and close.
-  Still unlike the original: a folder does not fetch more rows as it scrolls
+  With reorderable: true on the tree a person moves a row, the rows under it
+  going with it, among its siblings and to another parent, as in the
+  original's drag and drop example. Every item then takes a value: (the
+  record's id, which a move names) and a url: (the record's own update route,
+  url: folder_path(folder)). A move is a PATCH to that address carrying
+  position (first, last, or JSON naming the sibling under the new parent the
+  row goes before or after) and parent_id (the new parent's value, empty at
+  the top level); the controller saves it and answers 204, a Turbo Stream or,
+  for a form sent with no JavaScript, a 303 back, and 422 for a move it
+  refuses. Give the tree a key: or an id:, so the morph that brings the order
+  back keeps the folders a person closed, and never put it inside a form.
+  Each row starts with the original's grip, a 16px glyph in the row's text
+  colour, the grips in one column before the boxes, and the rows start 4px
+  in. The held row dims to 60 percent and nothing moves until the server
+  answers. The line a drag draws is the original's drop indicator, 2px in the
+  primary colour on the edge between two rows, from where a label of the
+  depth it would land at starts to the row's end; where a folder ends the
+  pointer's sideways travel chooses that depth, 16px a level. The row a held
+  row would go under takes the original's drop-target look, a 2px primary
+  outline and a 15 percent tint of the primary colour. The four move buttons
+  Poetry gives a row (Up, Down, Outdent, Indent), which the original does not
+  have, stay out of the row's line, there for assistive technology and for
+  the keys that press them (Alt with Up or Down, Alt and Shift with Right or
+  Left), until the pointer is over the row or the keyboard is on it; then
+  they stand at the row's end as bare glyphs 16px wide in its text colour,
+  and a label too long for what is left is cut. Where nothing hovers (a touch
+  screen) the row that has focus shows them and the grip takes a finger
+  across the row's whole height, and with scripting off, where the buttons
+  are the only way to move a row, every row shows them. A move the server
+  refuses is said on Poetry's status row, under the last row in the
+  destructive colour.
+  Still unlike the original: a drag moves one row with the rows under it,
+  where the original moves every selected row; no row moves and no preview
+  follows the pointer until the server answers; a closed folder does not open
+  while a drag rests on it; the keyboard moves a row with the keys above,
+  where the original starts a drag from the grip with Enter and steps through
+  the drop targets, so the grip takes no focus; nothing is dragged out of the
+  tree or into it from outside, and the tree as a whole is no drop target; in
+  a tree with groups a row stays in its group; a selected row that is the
+  drop target takes the text colour back, where the original leaves the
+  highlight's foreground on the tint; a folder does not fetch more rows as it scrolls
   and no loading row with a spinner ends it (the original's
   TreeLoadMoreItem), since Poetry renders a tree whole on the server and a
   row holds only its text, so such a row would be hollow; a group needs a
@@ -50,13 +90,16 @@ docs: >-
   variables map to Poetry tokens (text to foreground, border to border,
   overlay background to popover, focus ring to ring, disabled text to
   muted-foreground, pressed highlight to foreground at 7 percent, highlight
-  background to primary, highlight foreground to primary-foreground).
+  background to primary, highlight foreground to primary-foreground, highlight
+  overlay to primary at 15 percent).
 css: |
   /* Adapted from React Aria's CSS Tree (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
      its data-slot seam, scoped to .react-aria-css-tree. */
   .react-aria-css-tree [data-slot="tree"] {
     --community-react-aria-css-tree-checkbox: 0px;
+    --community-react-aria-css-tree-grip: 0px;
+    --community-react-aria-css-tree-start: calc(var(--spacing) * 2);
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -78,6 +121,20 @@ css: |
      under it. */
   .react-aria-css-tree [data-slot="tree"][data-selection-mode="multiple"] {
     --community-react-aria-css-tree-checkbox: calc(var(--spacing) * 6.5);
+  }
+  /* A tree whose rows a person moves (reorderable: true) keeps a column for
+     the grips before everything else, 16px and the row's gap, and its rows
+     start 4px in, as the original's do. With scripting off Poetry shows no
+     grip, and the column goes with them. */
+  .react-aria-css-tree [data-slot="tree"][data-reorderable] {
+    --community-react-aria-css-tree-grip: calc(var(--spacing) * 6);
+    --community-react-aria-css-tree-start: var(--spacing);
+  }
+  @media (scripting: none) {
+    .react-aria-css-tree [data-slot="tree"][data-reorderable] {
+      --community-react-aria-css-tree-grip: 0px;
+      --community-react-aria-css-tree-start: calc(var(--spacing) * 2);
+    }
   }
   /* Sections are Poetry's groups (tree.with_group): a rowgroup whose first
      child is its heading row and whose rows follow as its own children. As
@@ -126,7 +183,10 @@ css: |
     box-sizing: border-box;
     min-height: calc(var(--spacing) * 8);
     padding: var(--spacing) var(--spacing) var(--spacing)
-      calc(var(--spacing) * 2 + (var(--poetry-tree-level, 1) - 1) * var(--spacing) * 4);
+      calc(
+        var(--community-react-aria-css-tree-start) + var(--community-react-aria-css-tree-grip) +
+          (var(--poetry-tree-level, 1) - 1) * var(--spacing) * 4
+      );
     border-radius: var(--radius);
     outline: none;
     box-shadow: none;
@@ -156,7 +216,7 @@ css: |
     bottom: 0;
     inset-inline-start: calc(
       var(--spacing) * 2 + var(--community-react-aria-css-tree-checkbox) +
-        var(--community-react-aria-css-tree-chevron) +
+        var(--community-react-aria-css-tree-grip) + var(--community-react-aria-css-tree-chevron) +
         (var(--poetry-tree-level, 1) - 1) * var(--spacing) * 4
     );
     inset-inline-end: calc(var(--spacing) * 2);
@@ -167,7 +227,9 @@ css: |
     outline-offset: -2px;
     box-shadow: none;
   }
-  .react-aria-css-tree [data-slot="tree-item"]:active {
+  /* A press on a row's grip or on one of its move buttons is not one on the
+     row, as a press on the original's drag button is not. */
+  .react-aria-css-tree [data-slot="tree-item"]:active:where(:not(:has([data-slot="tree-item-grip"]:active, [data-move]:active))) {
     background: color-mix(in oklab, var(--foreground) 7%, transparent);
   }
   /* Selected (a selecting tree: Poetry mirrors each row's box onto
@@ -275,8 +337,8 @@ css: |
     stroke-dashoffset: 0;
   }
   /* The box shrinks while its row is pressed, as the original's does; a
-     press on the chevron is not one on the row. */
-  .react-aria-css-tree [data-slot="tree-item"]:active:not(:has([data-slot="tree-item-toggle"]:active)) [data-slot="tree-item-checkbox"]:not(:disabled) {
+     press on the chevron, the grip or a move button is not one on the row. */
+  .react-aria-css-tree [data-slot="tree-item"]:active:not(:has([data-slot="tree-item-toggle"]:active, [data-slot="tree-item-grip"]:active, [data-move]:active)) [data-slot="tree-item-checkbox"]:not(:disabled) {
     scale: 0.9;
   }
   .react-aria-css-tree [data-slot="tree-item-checkbox"]:disabled {
@@ -287,6 +349,126 @@ css: |
   .react-aria-css-tree [data-slot="tree-item-checkbox"]:disabled[data-checked] {
     border-color: var(--muted);
     background: var(--muted);
+  }
+  /* Rows a person moves (reorderable: true). The grip is the original's: a
+     16px glyph in the row's text colour, first in the row, the grips of
+     every level in one column. Poetry's controller reads the width of a
+     level from where two grips stand, so the grip's own box stays where its
+     row's indent ends and takes no room there, and its glyph is placed in
+     the column from the row's edge. */
+  .react-aria-css-tree [data-slot="tree-item-grip"] {
+    width: 0;
+    height: 0;
+    margin: 0;
+    margin-inline-end: calc(var(--spacing) * -2);
+    border-radius: 0;
+    color: inherit;
+  }
+  .react-aria-css-tree [data-slot="tree-item-grip"] svg {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--community-react-aria-css-tree-start);
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    margin-block: auto;
+  }
+  /* Where a finger does the dragging the grip is taken across the row's
+     whole height and into its gap, as the original's is. */
+  @media not ((hover: hover) and (pointer: fine)) {
+    .react-aria-css-tree [data-slot="tree-item-grip"]::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: calc(var(--spacing) * 7);
+    }
+  }
+  /* The held row dims, and nothing moves until the server answers. The
+     line a drag draws is the original's drop indicator: 2px in the
+     highlight colour on the edge between two rows, over the hairline there,
+     from where a label of the depth it would land at starts to the row's
+     end. The row a held row would go under takes the original's drop-target
+     look, a 2px outline and a tint of the highlight colour, and its text
+     colour back where it is selected, since the highlight's foreground
+     cannot be read on the tint. */
+  .react-aria-css-tree [data-slot="tree-item"][data-dragging] {
+    opacity: 0.6;
+  }
+  .react-aria-css-tree [data-slot="tree-item"][data-drop-position] {
+    z-index: 1;
+  }
+  .react-aria-css-tree [data-slot="tree-item"][data-drop-position]::before {
+    inset-inline: calc(
+        var(--spacing) * 2 + var(--community-react-aria-css-tree-checkbox) + var(--community-react-aria-css-tree-grip) +
+          var(--spacing) * 5 + (var(--poetry-tree-drop-level, 1) - 1) * var(--spacing) * 4
+      )
+      0;
+    z-index: 1;
+    height: 2px;
+    border-radius: 0;
+    background: var(--primary);
+  }
+  .react-aria-css-tree [data-slot="tree-item"][data-drop-position="on"] {
+    outline: 2px solid var(--primary);
+    outline-offset: 0;
+    box-shadow: none;
+    background: color-mix(in oklab, var(--primary) 15%, transparent);
+    color: var(--foreground);
+  }
+  /* A row's four move buttons are Poetry's, and the original has none: they
+     stay out of the row's line, there for assistive technology and for the
+     keys that press them, until the pointer is over the row or the keyboard
+     is on it. Then they stand at the row's end as bare glyphs in its text
+     colour, and a label too long for what is left is cut. Where nothing
+     hovers a row shows them once it has focus, and with scripting off,
+     where they are the only way to move a row, every row shows them. */
+  .react-aria-css-tree [data-slot="tree-item-moves"] {
+    position: absolute;
+    inset-inline-end: var(--spacing);
+    gap: 0;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .react-aria-css-tree [data-slot="tree"]:not([data-dragging]) [data-slot="tree-item"]:is(:hover, :focus-visible) [data-slot="tree-item-moves"] {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @media (hover: none) {
+    .react-aria-css-tree [data-slot="tree"]:not([data-dragging]) [data-slot="tree-item"]:focus [data-slot="tree-item-moves"] {
+      position: static;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  @media (scripting: none) {
+    .react-aria-css-tree [data-slot="tree-item-moves"] {
+      position: static;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  .react-aria-css-tree [data-slot="tree-item-moves"] [data-move] {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+    background: transparent;
+    color: inherit;
+    cursor: default;
+  }
+  .react-aria-css-tree [data-slot="tree-item-moves"] [data-move]:hover {
+    background: color-mix(in oklab, currentColor 7%, transparent);
+  }
+  .react-aria-css-tree [data-slot="tree-item-moves"] [data-move]:active {
+    background: color-mix(in oklab, currentColor 15%, transparent);
+  }
+  .react-aria-css-tree [data-slot="tree-item-moves"] [data-move] svg {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
   }
   @media (prefers-reduced-motion: reduce) {
     .react-aria-css-tree [data-slot="tree-item"],
@@ -318,6 +500,12 @@ css: |
     .react-aria-css-tree [data-slot="tree-item"][data-disabled],
     .react-aria-css-tree [data-slot="tree-item-checkbox"]:disabled {
       color: GrayText;
+    }
+    .react-aria-css-tree [data-slot="tree-item"][data-drop-position]::before {
+      background: Highlight;
+    }
+    .react-aria-css-tree [data-slot="tree-item"][data-drop-position="on"] {
+      outline-color: Highlight;
     }
   }
 source:

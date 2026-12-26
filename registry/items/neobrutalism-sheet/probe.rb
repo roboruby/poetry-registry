@@ -6,7 +6,9 @@
 # black 80% backdrop with no blur; the close button is a bare 16px X with no
 # fill or border. Escape closes it and gives focus back to the trigger, the
 # footer's Close closes it, and the left panel sits on the window's left
-# edge. Every state that follows an event is polled to a deadline.
+# edge. With motion reduced the panel is in its place at once, with no
+# slide running; with motion on it keeps Poetry's slide. Every state that
+# follows an event is polled to a deadline.
 look = lambda do |selector, pseudo = nil|
   js(<<~JS)
     (() => {
@@ -55,6 +57,11 @@ panel_of = ->(name) { %(#neobrutalism-sheet-#{name} > [data-slot="sheet-content"
 ink = token.call("color", "var(--foreground)")
 tint = token.call("background-color", "var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)))")
 wide = js("innerWidth") >= 640
+reduced = js(%(matchMedia("(prefers-reduced-motion: reduce)").matches))
+motion = lambda do |value|
+  @page.command("Emulation.setEmulatedMedia", features: [{ name: "prefers-color-scheme", value: "light" },
+                                                        { name: "prefers-reduced-motion", value: value }])
+end
 
 # Index: the profile sheet from the right.
 trigger = "#neobrutalism-sheet-index-trigger"
@@ -62,6 +69,18 @@ panel = panel_of.call("index")
 bring.call(trigger)
 click trigger
 expect("a click on Open opens the sheet") { poll.call { open_state.call(panel) } }
+# Read at once, before any slide could have ended: with motion reduced the
+# panel runs no animation and is already on the window's right edge.
+arrival = js(<<~JS)
+  (() => {
+    const dialog = document.querySelector(#{panel.to_json});
+    return { animation: getComputedStyle(dialog).animationName, running: dialog.getAnimations().length,
+             right: dialog.getBoundingClientRect().right, window: innerWidth };
+  })()
+JS
+expect("with motion reduced the panel is in its place at once, with no slide running") do
+  !reduced || (arrival["animation"] == "none" && arrival["running"].zero? && (arrival["right"] - arrival["window"]).abs < 0.5)
+end
 wait 0.6
 sheet = look.call(panel)
 expect("the panel is the page tint in the page's text colour, with no shadow, at 16px weight 500, 16px between its parts") do
@@ -116,6 +135,17 @@ click "#neobrutalism-sheet-index-close"
 expect("the footer's Close closes it and gives focus back to the trigger") do
   poll.call { !open_state.call(panel) && focused.call(trigger) }
 end
+
+# With motion on the slide is Poetry's and still runs: only a person who
+# asked for less motion gets the panel at once.
+motion.call("no-preference")
+click trigger
+expect("with motion on the panel keeps Poetry's slide in") do
+  poll.call { open_state.call(panel) } && js(%(getComputedStyle(document.querySelector(#{panel.to_json})).animationName)) != "none"
+end
+press "Escape"
+expect("Escape closes it with motion on, after its slide out") { poll.call { !open_state.call(panel) && focused.call(trigger) } }
+motion.call(reduced ? "reduce" : "no-preference")
 
 # Side: the left panel, then the top panel.
 trigger = "#neobrutalism-sheet-left-trigger"

@@ -21,8 +21,10 @@ cell = ->(selector, property) { js(%(getComputedStyle(document.querySelector(#{s
 token = lambda do |name|
   js(%((() => { const swatch = document.createElement("span"); swatch.style.color = "var(--#{name})"; document.body.append(swatch); const colour = getComputedStyle(swatch).color; swatch.remove(); return colour; })()))
 end
+# The grid's description of its range: the first id it is described by (the
+# field's error, where there is one, comes after it).
 range = lambda do |key|
-  js(%(((calendar) => document.getElementById(calendar.querySelector('[data-slot="calendar-grid"]').getAttribute("aria-describedby")).textContent.trim())(document.querySelector('#{column.call(key)} [data-slot="calendar"]'))))
+  js(%(((calendar) => document.getElementById(calendar.querySelector('[data-slot="calendar-grid"]').getAttribute("aria-describedby").split(" ")[0]).textContent.trim())(document.querySelector('#{column.call(key)} [data-slot="calendar"]'))))
 end
 titles = ->(key) { js(%(Array.from(document.querySelectorAll('#{column.call(key)} [data-slot="calendar-caption"]')).map((title) => title.textContent.trim()))) }
 months = lambda do
@@ -108,6 +110,12 @@ expect("the field around the calendar is invalid and shows its error under the m
   attr(%(#{column.call("stay")} [data-slot="field"]), "data-invalid") == "true" && text(error) == "Maximum stay duration is 1 week" &&
     style.call(error, "font-size") == "12px" && style.call(error, "color") == token.call("destructive") &&
     js(%(Math.round(document.querySelector(#{error.to_json}).getBoundingClientRect().top - document.querySelector('#{column.call("stay")} [data-slot="calendar"]').getBoundingClientRect().bottom))) == 8
+end
+expect("the grid is described by its range and then by the error, and the calendar's root, which has no role, carries no description") do
+  described_by = attr(%(#{column.call("stay")} [data-slot="calendar-grid"]), "aria-describedby").to_s.split
+  described_by.size == 2 && described_by.last == "react-aria-css-rangecalendar-invalid-error" && attr(error, "id") == described_by.last &&
+    range.call("stay") == "Selected range: Monday, November 9, 2026 to Tuesday, November 17, 2026" &&
+    attr(%(#{column.call("stay")} [data-slot="calendar"]), "aria-describedby").nil?
 end
 expect("nothing on the range turns red: its ends keep the primary fill and the band its colour") do
   %w[2026-11-09 2026-11-17].all? { style.call(day.call("stay", _1), "background-color") == token.call("primary") } &&

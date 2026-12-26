@@ -1,7 +1,7 @@
 name: react-aria-css-select
 type: registry:style
 title: React Aria select
-description: A restyle of Poetry's select after React Aria's CSS Select, a 200px gray button trigger with a chevron and a hairline popup whose options are check-marked dropdown rows.
+description: A restyle of Poetry's select after React Aria's CSS Select, a 200px gray button trigger with a chevron and a hairline popup whose options are check-marked dropdown rows, for one value or several.
 restyles: select
 registryDependencies:
   - react-aria-css-button
@@ -20,8 +20,19 @@ docs: >-
   body, out of the form, so pass content_class: "react-aria-css-select" to
   each select as well (f.poetry_select takes it): the popup wears the class
   itself, and only the selects given it take the popup's look. With the
-  class on body for the whole app, content_class: is not needed. Markup and
-  options stay Poetry's.
+  class on body for the whole app, content_class: is not needed. With
+  multiple: true (f.poetry_select :animal_ids, animals, multiple: true) the
+  select takes several values, as the original does with
+  selectionMode="multiple": the list stays open while a person picks with a
+  press, Space or Enter, each chosen row wears the check in the row's colour,
+  the trigger reads the chosen labels in the order picked and cuts them with
+  an ellipsis at its 200px, an emptied select shows its placeholder again,
+  Escape or a press outside closes the list, and the form posts animal_ids[]
+  once for each value. Still unlike the original there: the trigger joins the
+  labels with a comma ("Cat, Dog") where the original writes its language's
+  list ("Cat and Dog", "Cat, Dog, and Snake"), and Shift with Up or Down
+  only moves, where the original also picks each row it moves onto. Markup
+  and options stay Poetry's.
 css: |
   /* Adapted from React Aria's css-select (Apache-2.0, Copyright Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_select
@@ -80,7 +91,11 @@ css: |
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .react-aria-css-select [data-slot="select-trigger"] [data-slot="select-value"][data-placeholder] {
+  /* The placeholder's look keys on the trigger: it wears data-placeholder only
+     while the placeholder shows. The value span carries the attribute always,
+     holding the placeholder's words, so a rule on the span would also grey a
+     value, the joined labels of a select that takes several among them. */
+  .react-aria-css-select [data-slot="select-trigger"][data-placeholder] [data-slot="select-value"] {
     color: var(--muted-foreground);
     font-weight: 400;
   }
@@ -154,10 +169,14 @@ css: |
     right: auto;
     translate: 0 -50%;
   }
+  /* The check takes its row's colour, as the original's does: the text colour on
+     a chosen row at rest (every chosen row of a select that takes several shows
+     one while the list stays open), the primary foreground on the highlighted one. */
   .react-aria-css-select [data-slot="select-item-indicator"] svg {
     width: 1rem;
     height: 1rem;
     stroke-width: 3;
+    color: inherit;
   }
   .react-aria-css-select [data-slot="select-label"] {
     padding: 0.25rem 1rem 0.25rem 1.75rem;

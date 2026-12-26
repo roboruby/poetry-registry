@@ -1,7 +1,7 @@
 name: react-aria-tailwind-table
 type: registry:style
 title: React Aria Tailwind Table
-description: A restyle of Poetry's table and data table after React Aria's Tailwind Table, a bordered rounded scroll container with a sticky blurred header, a sort arrow on the sorted column, and blue-tinted selected rows.
+description: A restyle of Poetry's table and data table after React Aria's Tailwind Table, a bordered rounded scroll container with a sticky blurred header, a sort arrow on the sorted column, blue-tinted selected rows, rows that open under a chevron and a resizer bar at each column's end.
 restyles: table
 registryDependencies:
   - react-aria-tailwind-checkbox
@@ -23,10 +23,38 @@ docs: >-
   clicks the row's checkbox; poetry:add adds it to
   config/controllers_manifest.json); without it only the checkbox selects.
   The columns share the width equally beside a 36px selection column, each
-  header ending in the original's resizer bar (drawn only: the columns do
-  not resize). poetry_data_table's sort links are styled too: the arrow shows
-  on the sorted column, down when descending. Markup and options stay
-  Poetry's.
+  header ending in the original's resizer bar. The bar is a real handle
+  where the columns are sized: resizable: true on poetry_data_table
+  (resizable: false on with_column keeps a column out, and it then has no
+  bar, as an original column of a set width has none; min_size: and
+  max_size: hold one between two widths), or poetry_table(resizable: true)
+  with poetry_table_resizer(label: "Name") after the words of each head. A
+  drag of the bar, the arrow keys on it (10px a step), Home and End size
+  the column, and Enter or a double click puts back the width the page gave
+  it, where the original starts a keyboard resize with Enter and ends it
+  with Escape. The bar keeps the original's look, 1px by 20px, 2px of the
+  primary while held, a 2px ring on keyboard focus, under a col-resize
+  cursor. A sized column takes its width from the table, which scrolls
+  sideways in its container, where the original first shrinks the columns
+  after it, and the handle is an 8px strip inside the end of its header,
+  where the original's reaches 8px into the next column. In a table that is
+  not resizable the bar is drawn only. Rows open with poetry_data_table's
+  children: (a lambda from a row to the rows under it; expanded: says which
+  render open, and an id: on the table keeps them through a morph). The
+  first column is the original's tree column: it starts 4px in, an 18px
+  chevron in the muted text colour turns a quarter when its row opens, a
+  level indents 16px, and a row with no chevron keeps 20px for one. The
+  table stays a table: the chevron is a button and a Tab stop that says
+  expanded or collapsed, where the original's is a tree grid whose rows
+  open with the Right and Left arrow keys and say their depth. A parent row
+  is as tall as the others, 37px, where the original's is 39px.
+  poetry_data_table's sort links are styled too: the arrow shows on the
+  sorted column, down when descending. Two differences from the original
+  are kept on purpose. Rows are not dragged: there is no drag column, no
+  reordering and no drop onto a row or the table. And rows and cells are
+  not focus stops: Tab moves through the controls, and arrow keys do not
+  move from row to row or cell to cell as the original's do. Markup and
+  options stay Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind Table (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_table and
@@ -105,9 +133,16 @@ css: |
     padding-block: var(--spacing);
   }
   /* The column resizer's bar at each column's end: 1px by 20px, centred in
-     the header (neutral-400, neutral-500 in dark: the ring token). Drawn
-     only; the columns do not resize. */
-  .react-aria-tailwind-table [data-slot="table-head"]:not(:has([role="checkbox"]))::after {
+     the header (neutral-400, neutral-500 in dark: the ring token). In a
+     table whose columns a person sizes (resizable:) the bar is the hairline
+     of Poetry's handle, an 8px strip inside the end of its header cell, as
+     tall as the original's (28px): it keeps its colour under the pointer as
+     the original's does, the strip takes the port's 2px ring drawn inside
+     it on keyboard focus, and while held the bar is 2px of the primary
+     (blue-600). A column kept out of the sizing has no bar, as in the
+     original. In a table that is not sized the bar is drawn only, on every
+     column. */
+  .react-aria-tailwind-table [data-slot="table"]:not(:has([data-slot="table-resizer"])) [data-slot="table-head"]:not(:has([role="checkbox"]))::after {
     content: "";
     position: absolute;
     top: 0;
@@ -118,6 +153,24 @@ css: |
     margin-block: auto;
     background: var(--ring);
     pointer-events: none;
+  }
+  .react-aria-tailwind-table [data-slot="table-resizer"] {
+    height: calc(var(--spacing) * 7);
+    margin-block: auto;
+    border-radius: 2px;
+  }
+  .react-aria-tailwind-table [data-slot="table-resizer"]:focus-visible {
+    box-shadow: none;
+  }
+  .react-aria-tailwind-table [data-slot="table-resizer"]::after {
+    inset-block: 0;
+    height: calc(var(--spacing) * 5);
+    margin-block: auto;
+    background: var(--ring);
+  }
+  .react-aria-tailwind-table [data-slot="table-resizer"][data-resizing]::after {
+    width: 2px;
+    background: var(--primary);
   }
   .react-aria-tailwind-table [data-slot="table-head"]:first-child {
     border-top-left-radius: var(--radius-lg);
@@ -194,14 +247,53 @@ css: |
     border-bottom: 1px solid var(--border);
     -webkit-tap-highlight-color: transparent;
   }
-  .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:last-child [data-slot="table-cell"] {
+  /* The last row is the last one that shows: a table whose rows open keeps
+     the rows under a closed parent in the page, hidden, where the original
+     takes them out. */
+  .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:nth-last-child(1 of :not([hidden])) [data-slot="table-cell"] {
     border-bottom: 0;
   }
-  .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:last-child [data-slot="table-cell"]:first-child {
+  .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:nth-last-child(1 of :not([hidden])) [data-slot="table-cell"]:first-child {
     border-bottom-left-radius: var(--radius-lg);
   }
-  .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:last-child [data-slot="table-cell"]:last-child {
+  .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:nth-last-child(1 of :not([hidden])) [data-slot="table-cell"]:last-child {
     border-bottom-right-radius: var(--radius-lg);
+  }
+  /* Rows that open (poetry_data_table's children:). The original starts
+     the tree column 4px in and indents it 16px a level; its chevron is
+     18px in the muted text colour beside 4px of room, a quarter turn in
+     200ms when the row opens, and a row with no chevron keeps 20px for
+     one. The words are cut with an ellipsis, as every cell's are. In
+     Poetry the chevron is a Tab stop: its ring is drawn round it. */
+  .react-aria-tailwind-table [data-slot="table-cell"]:has(> [data-slot="data-table-tree-cell"]) {
+    padding-inline-start: var(--spacing);
+  }
+  .react-aria-tailwind-table [data-slot="data-table-tree-cell"] {
+    gap: 0;
+    padding-inline-start: calc((var(--poetry-table-level) - 1) * var(--spacing) * 4);
+  }
+  .react-aria-tailwind-table [data-slot="data-table-toggle"] {
+    box-sizing: content-box;
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
+    padding-inline-end: var(--spacing);
+    box-shadow: none;
+    cursor: default;
+  }
+  .react-aria-tailwind-table [data-slot="table-row"] [data-slot="data-table-toggle"]:focus-visible {
+    outline-offset: 2px;
+  }
+  .react-aria-tailwind-table [data-slot="data-table-toggle"] svg {
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
+    transition: rotate 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .react-aria-tailwind-table [data-slot="data-table-toggle-spacer"] {
+    width: calc(var(--spacing) * 5);
+  }
+  .react-aria-tailwind-table [data-slot="data-table-tree-label"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   /* selected: a row with a checked box, or one the server marks data-selected */
   .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])) {
@@ -213,7 +305,7 @@ css: |
   .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])) [data-slot="table-cell"] {
     border-color: var(--community-react-aria-tailwind-table-selected-border);
   }
-  .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:has(+ :is([data-selected], :has([data-slot="checkbox"][data-checked]))) [data-slot="table-cell"] {
+  .react-aria-tailwind-table [data-slot="table-body"] [data-slot="table-row"]:has(+ :not([hidden]):is([data-selected], :has([data-slot="checkbox"][data-checked]))) [data-slot="table-cell"] {
     border-color: var(--community-react-aria-tailwind-table-selected-border);
   }
   /* disabled: the row's own flag, never any disabled child; no hover */
@@ -278,6 +370,7 @@ css: |
   @media (prefers-reduced-motion: reduce) {
     .react-aria-tailwind-table [data-slot="table-row"],
     .react-aria-tailwind-table [data-slot="data-table-sort"] svg,
+    .react-aria-tailwind-table [data-slot="data-table-toggle"] svg,
     .react-aria-tailwind-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]) {
       transition: none;
     }

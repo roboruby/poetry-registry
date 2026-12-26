@@ -9,7 +9,9 @@
 // keeps the times the fields hold (midnight where one holds none, as the
 // original's does), and the detail carries the date-times. The calendar's
 // change event reaches this root even while the popover is portaled to
-// body (Poetry's portal bridges it home).
+// body (Poetry's portal bridges it home). Alt with ArrowDown or ArrowUp
+// in the field's row, on a segment of either date or on the button, opens
+// the calendar, as the original's group does.
 //
 // Adapted from React Aria's css-daterangepicker (Apache-2.0, Copyright
 // Adobe), https://github.com/adobe/react-spectrum.
@@ -26,6 +28,15 @@ const INPUT = ':is([data-slot="date-field-input"], [data-slot="date-time-field-i
 
 export default class extends Controller {
   static events = ["change"]
+
+  connect() {
+    this.onKeydown = (event) => this.#openOnChord(event)
+    this.element.addEventListener("keydown", this.onKeydown)
+  }
+
+  disconnect() {
+    this.element.removeEventListener("keydown", this.onKeydown)
+  }
 
   // The calendar's change: a complete range fills both fields and closes.
   picked(event) {
@@ -81,6 +92,21 @@ export default class extends Controller {
     copy.querySelector(GROUP)?.replaceChildren()
     root.replaceWith(copy)
     return iso
+  }
+
+  // Alt with ArrowDown or ArrowUp opens the calendar. Poetry's date field
+  // leaves a chord alone, so the key arrives here from a segment as it
+  // does from the button; a key from inside the open panel is the
+  // calendar's own.
+  #openOnChord(event) {
+    if (!event.altKey || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return
+
+    const trigger = this.element.querySelector('[data-slot="popover-trigger"]')
+    const panel = trigger && document.getElementById(trigger.getAttribute("aria-controls"))
+    if (!trigger || trigger.disabled || panel?.contains(event.target)) return
+
+    event.preventDefault()
+    this.#popover()?.open()
   }
 
   #input(edge) {

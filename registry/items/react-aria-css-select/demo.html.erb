@@ -1,20 +1,25 @@
 <%
   prefs_class = Class.new do
     include ActiveModel::Model
-    attr_accessor :animal, :pet, :shelter, :open
+    attr_accessor :animal, :pet, :shelter, :open, :animals
     def self.name = "Prefs"
   end
-  prefs = prefs_class.new(pet: "cat")
+  prefs = prefs_class.new(pet: "cat", animals: %w[cat dog])
   prefs.errors.add(:shelter, "needs an animal")
   animals = [["Aardvark", "aardvark"], ["Cat", "cat"], ["Dog", "dog"], ["Kangaroo", "kangaroo"], ["Panda", "panda"], ["Snake", "snake"]]
 %>
-<div class="flex w-full min-w-0 flex-wrap items-start gap-8 pb-64">
+<div class="flex w-full min-w-0 flex-wrap items-start gap-8">
   <%= form_with(model: prefs, as: :prefs, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-select w-full max-w-xs") do |f| %>
     <%= f.poetry_select :animal, animals, content_class: "react-aria-css-select", label: "Favorite animal", include_blank: "Select an animal" %>
     <%= f.poetry_select :pet, animals, content_class: "react-aria-css-select", label: "Pet", hint: "Pick the one you would adopt." %>
     <%= f.poetry_select :shelter, animals, content_class: "react-aria-css-select", label: "Shelter", include_blank: "Select an animal" %>
   <% end %>
-  <%= form_with(model: prefs, as: :open, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-select w-full max-w-xs") do |f| %>
+  <%= form_with(model: prefs, as: :open, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-select w-full max-w-xs pb-64") do |f| %>
     <%= f.poetry_select :open, animals, content_class: "react-aria-css-select", label: "Open", include_blank: "Select an animal", open: true %>
+  <% end %>
+  <%# multiple: true takes several values: the list stays open while a person picks, each chosen
+      row wears the check, and the trigger reads the chosen labels in the order picked. %>
+  <%= form_with(model: prefs, as: :several, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-select w-full max-w-xs pb-64") do |f| %>
+    <%= f.poetry_select :animals, animals, multiple: true, content_class: "react-aria-css-select", label: "Favorite animals", include_blank: "Select animals", open: true %>
   <% end %>
 </div>

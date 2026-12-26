@@ -7,8 +7,9 @@
 # words, the icon in its column, the key cap at the row's end and centred
 # on both lines, a check on the label's line; the arrow keys, typeahead and
 # Enter go over them as over any row. More is an empty menu: its one
-# disabled row is drawn as the original's italic line, and no key selects
-# it and no press chooses it.
+# disabled row is drawn as the original's italic line, no key selects it
+# and no press chooses it, and opened by a press or by a key the menu
+# itself takes focus.
 trigger = ->(name) { "#react-aria-css-menu-demo-#{name}-trigger" }
 panel = ->(name) { "#react-aria-css-menu-demo-#{name}-content" }
 open = -> { %w[actions edit empty].select { attr(trigger.(_1), "aria-expanded") == "true" } }
@@ -202,10 +203,9 @@ wait 0.5
 expect("Escape closes it and returns focus to the trigger") { open.().empty? && focused.() == trigger.("empty").delete_prefix("#") }
 press "ArrowDown"
 wait 0.5
-note "opened from the keyboard, focus is on", focused.()
-expect("ArrowDown on the trigger opens the empty menu, and its row still takes no focus") do
-  open.() == %w[empty] && focused.() != "No actions available."
+expect("ArrowDown on the trigger opens the empty menu, and focus goes to the menu as it does on a press, as the original's") do
+  open.() == %w[empty] && focused.() == panel.("empty").delete_prefix("#")
 end
 press "Escape"
 wait 0.5
-expect("and Escape closes it again") { open.().empty? }
+expect("and Escape closes it again and returns focus to the trigger") { open.().empty? && focused.() == trigger.("empty").delete_prefix("#") }

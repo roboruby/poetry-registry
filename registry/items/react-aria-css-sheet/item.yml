@@ -44,17 +44,17 @@ docs: >-
   sheet steps back about a point 150px outside its free edge, which then
   shows 16px behind the sheet in front; a top or a left sheet draws back
   behind the one in front, as the original's does. Escape, a click outside
-  and a swipe close the sheet in front alone. The
+  and a swipe close the sheet in front alone. A sheet with snap points can
+  be the one below, at whichever point it rests: the sheet opened from it
+  stands where it would stand alone, and it steps back about the place it
+  rests at. The
   stack is the stylesheet's own, read from the markup with :has(), and it
   differs from the original's where a stylesheet cannot see: the sheet
   below does not follow the drag of the one in front, and comes forward
-  only as that one is let go to close; a sheet opened over another from
-  elsewhere on the page does not stack; and the sheet below has to be one
-  without snap points, since its step back is measured from its full
-  height and Poetry hands a drawer nested in one with snap points its
-  parent's offset. dismissible: false stops a click on the backdrop only,
-  where the original's preventDismissal also stops the swipe out and
-  Escape.
+  only as that one is let go to close; and a sheet opened over another
+  from elsewhere on the page does not stack. dismissible: false stops a
+  click on the backdrop only, where the original's preventDismissal also
+  stops the swipe out and Escape.
 css: |
   /* Adapted from React Aria's CSS Sheet (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_sheet
@@ -320,6 +320,12 @@ css: |
        back behind the one in front. */
     &[data-swipe-direction="down"] {
       transform-origin: center -150px;
+    }
+    /* A sheet resting at a snap point is lowered by the offset the drawer
+       writes, and the point it steps back about goes down with it: it
+       rises the same 16px from any of its points. */
+    &[data-snap-points][data-swipe-direction="down"] {
+      transform-origin: center calc(var(--drawer-snap-point-offset, 0px) - 150px);
     }
     &[data-swipe-direction="up"] {
       transform-origin: center 150px;

@@ -25,3 +25,38 @@ press "ArrowDown"
 expect("ArrowDown from November 26 turns to December and lands on the 3rd") do
   shown.call(%(#{title}.textContent.trim())) == "December 2026" && active == "button calendar-day Thursday, December 3, 2026"
 end
+press "Escape"
+wait 0.4
+
+# Alt with ArrowDown or ArrowUp in the field's row, on a segment or on the
+# calendar button, opens the calendar with focus on its day, as the
+# original's does, and changes no segment: Poetry's date field leaves a
+# chord alone, and the merged controller opens on it. The keys are pressed
+# with Alt held, as a person holds it.
+departure = %([data-slot="react-aria-tailwind-datepicker"]:has(input[name="trip[starts_on]"]))
+year = %(#{departure} [data-slot="date-field-segment"][data-type="year"])
+kept = -> { text(year) == "2026" && value(%(#{departure} input[name="trip[starts_on]"])) == "2026-12-18" }
+chord = lambda do |key|
+  @page.keyboard.hold(:alt) { @page.keyboard.type(key) }
+  wait 0.5
+end
+focus year
+chord.call(:down)
+expect("Alt with ArrowDown on Departure's year opens December 2026 with focus on the field's day, and the year is as it was") do
+  shown.call(%(#{title}.textContent.trim())) == "December 2026" && active == "button calendar-day Friday, December 18, 2026" && kept.call
+end
+press "Escape"
+wait 0.4
+expect("Escape closes it and gives the year its focus back, as the original's does") do
+  count('[data-slot="calendar"]') == 0 && js(%(document.activeElement === document.querySelector(#{year.to_json})))
+end
+focus year
+chord.call(:up)
+expect("Alt with ArrowUp on the year opens it too, and changes nothing") { count('[data-slot="calendar"]') == 1 && kept.call }
+press "Escape"
+wait 0.4
+focus %(#{departure} [data-slot="popover-trigger"])
+chord.call(:down)
+expect("and so does Alt with ArrowDown on the calendar button") { count('[data-slot="calendar"]') == 1 && kept.call }
+press "Escape"
+wait 0.4

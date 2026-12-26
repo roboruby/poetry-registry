@@ -76,10 +76,13 @@
   white-space: normal;
   border-bottom: 0.5px solid var(--community-react-aria-css-table-cell-border, var(--border));
 }
-.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:last-child [data-slot="table-cell"] {
+/* The last row and the stripes are counted among the rows that show: a
+   table whose rows open keeps the rows under a closed parent in the
+   page, hidden, where the original takes them out. */
+.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:nth-last-child(1 of :not([hidden])) [data-slot="table-cell"] {
   border-bottom: 0;
 }
-.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:nth-child(2n) {
+.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:nth-child(2n of :where(:not([hidden]))) {
   background: var(--community-react-aria-css-table-stripe);
 }
 .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:active {
@@ -233,8 +236,86 @@
   outline-color: var(--primary-foreground);
   outline-offset: -4px;
 }
-.react-aria-css-table [data-slot="table-body"]:last-child > [data-slot="table-row"]:last-child {
+.react-aria-css-table [data-slot="table-body"]:last-child > [data-slot="table-row"]:nth-last-child(1 of :not([hidden])) {
   border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+/* Rows that open (poetry_data_table's children:). The original indents
+   the tree column 16px a level and gives a row with no chevron the 20px
+   one would take. Its chevron is 16px with a 3px stroke, in the row's
+   own colour, a quarter turn in 200ms when the row opens. In Poetry the
+   chevron is a Tab stop, so it takes the port's control ring and its row
+   the row ring. */
+.react-aria-css-table [data-slot="data-table-tree-cell"] {
+  gap: 0;
+  padding-inline-start: calc((var(--poetry-table-level) - 1) * var(--spacing) * 4);
+}
+.react-aria-css-table [data-slot="data-table-toggle"] {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  margin-inline-end: var(--spacing);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  color: inherit;
+  cursor: default;
+}
+.react-aria-css-table [data-slot="data-table-toggle"] svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 3px;
+  transition: rotate 200ms;
+}
+.react-aria-css-table [data-slot="data-table-toggle-spacer"] {
+  width: calc(var(--spacing) * 5);
+}
+/* The column resizer (resizable:). Poetry's handle is an 8px strip
+   inside the end of its header cell. It draws the original's hairline on
+   the column's edge, 1px by 32px in the grey one step past the border
+   (gray-500), which keeps its colour under the pointer as the original's
+   does; on keyboard focus the hairline takes the ring colour and the
+   strip a 2px ring drawn inside it, and while held the hairline is 2px
+   of the primary. */
+.react-aria-css-table [data-slot="table-resizer"] {
+  border-radius: var(--radius-sm);
+  cursor: ew-resize;
+}
+.react-aria-css-table [data-slot="table-resizer"]::after {
+  inset-block: 0;
+  height: calc(var(--spacing) * 8);
+  margin-block: auto;
+  background: color-mix(in oklab, var(--foreground) 23%, var(--card));
+}
+.dark .react-aria-css-table [data-slot="table-resizer"]::after {
+  background: color-mix(in oklab, var(--foreground) 35%, var(--card));
+}
+.react-aria-css-table [data-slot="table-resizer"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.react-aria-css-table [data-slot="table-resizer"]:focus-visible::after {
+  background: var(--ring);
+}
+.react-aria-css-table [data-slot="table-resizer"][data-resizing]::after {
+  width: 2px;
+  background: var(--primary);
+}
+/* A table with a resizer is the original's resizable container: the
+   scrolling box wears the corners and the surface, and a cell keeps to
+   one line and cuts what does not fit with an ellipsis, the tree
+   column's words too. */
+.react-aria-css-table [data-slot="table-container"]:has([data-slot="table-resizer"]) {
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.react-aria-css-table [data-slot="table"]:has([data-slot="table-resizer"]) {
+  border-radius: 0;
+}
+.react-aria-css-table [data-slot="table"]:has([data-slot="table-resizer"]) [data-slot="table-cell"] {
+  white-space: nowrap;
+}
+.react-aria-css-table [data-slot="table"]:has([data-slot="table-resizer"]) [data-slot="data-table-tree-label"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* The empty state: one row whose only cell spans the columns, the
    original's centred italic line in a table at least 100px tall.
@@ -259,6 +340,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .react-aria-css-table [data-slot="table-row"],
+  .react-aria-css-table [data-slot="data-table-toggle"] svg,
   .react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]),
   .react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]) svg {
     transition: none;

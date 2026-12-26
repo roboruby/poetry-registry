@@ -142,6 +142,32 @@ expect("Tab from the end date lands on the button; the field keeps its focused b
     keyed["border"] == focused && keyed["ring"] == "2px" && keyed["buttonRing"] == "2px"
 end
 
+# Alt with ArrowDown or ArrowUp in the field's row, on a segment of either
+# date or on the button, opens the calendar, as the original's group does,
+# and changes no segment: Poetry's date field leaves a chord alone, and
+# the merged controller opens on it. The keys are pressed with Alt held.
+years = %(#{picker.(1)}.querySelectorAll('[data-slot="date-field-segment"][data-type="year"]'))
+kept = -> { js(%(Array.from(#{years}).map((segment) => segment.textContent.trim()))) == %w[2026 2026] }
+chord = lambda do |key|
+  @page.keyboard.hold(:alt) { @page.keyboard.type(key) }
+  wait 0.4
+end
+js(%(void #{years}[0].focus()))
+chord.(:down)
+expect("Alt with ArrowDown on the start date's year opens the calendar, and both dates are as they were") { read.(1)["open"] && kept.() }
+press "Escape"
+wait 0.4
+js(%(void #{years}[1].focus()))
+chord.(:up)
+expect("Alt with ArrowUp on the end date's year opens it too, and changes nothing") { read.(1)["open"] && kept.() }
+press "Escape"
+wait 0.4
+js(%(void #{picker.(1)}.querySelector('[data-slot="popover-trigger"]').focus()))
+chord.(:down)
+expect("and so does Alt with ArrowDown on the button") { read.(1)["open"] && kept.() }
+press "Escape"
+wait 0.4
+
 # A parent narrower than the dates: they scroll inside their row, which
 # still ends at the button. The field keeps its 208px floor.
 js(%(#{picker.(1)}.style.maxWidth = "208px"))

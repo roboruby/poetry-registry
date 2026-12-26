@@ -4,7 +4,9 @@
 // (the form value), rebuilds the segments from it and closes the popover.
 // When the calendar opens, focus goes to its day (the selected one, else
 // today, else the month's first open day), as the original's does, not to
-// the first button in the panel. With a time granularity the field is a
+// the first button in the panel. Alt with ArrowDown or ArrowUp in the
+// field's row, on a segment or on the button, opens the calendar, as the
+// original's group does. With a time granularity the field is a
 // date-and-time field: the calendar follows its day, and a picked day
 // keeps the time the field holds (midnight when it holds none, as the
 // original's does).
@@ -27,10 +29,13 @@ export default class extends Controller {
   connect() {
     this.onMountFocus = (event) => this.#focusDay(event)
     document.addEventListener(MOUNT_FOCUS, this.onMountFocus)
+    this.onKeydown = (event) => this.#openOnChord(event)
+    this.element.addEventListener("keydown", this.onKeydown)
   }
 
   disconnect() {
     document.removeEventListener(MOUNT_FOCUS, this.onMountFocus)
+    this.element.removeEventListener("keydown", this.onKeydown)
   }
 
   // The field's change action: a complete date moves the calendar to its day.
@@ -77,6 +82,20 @@ export default class extends Controller {
     const next = field.nextSibling
     field.remove()
     parent.insertBefore(field, next)
+  }
+
+  // Alt with ArrowDown or ArrowUp opens the calendar. Poetry's date field
+  // leaves a chord alone, so the key arrives here from a segment as it
+  // does from the button; a key from inside the open panel is the
+  // calendar's own.
+  #openOnChord(event) {
+    if (!event.altKey || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return
+
+    const trigger = this.element.querySelector("[aria-haspopup][aria-controls]")
+    if (!trigger || trigger.disabled || this.#panel()?.contains(event.target)) return
+
+    event.preventDefault()
+    this.#controllerIn(this.element, POPOVER)?.open()
   }
 
   // The calendar keeps one day as its tab stop (the selected day, else

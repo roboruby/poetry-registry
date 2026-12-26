@@ -7,9 +7,10 @@
 # in the list in error with its reason, counted in the line under the list;
 # the card is destructive and the Upload files row is gone while any is
 # listed, and no refused file is in what the form would post. A refused row
-# leaves by its remove button, by the pointer or the keyboard, and removing
-# a chosen file admits the one that waited only for room. The second
-# dropzone takes one file and does the same with a second one dropped on it.
+# leaves by its remove button, by the pointer or the keyboard, which hands
+# focus on to the row left beside it, and removing a chosen file admits the
+# one that waited only for room. The second dropzone takes one file and
+# does the same with a second one dropped on it.
 zone = '[data-slot="supabase-dropzone-nextjs"]:nth-of-type(1)'
 single = '[data-slot="supabase-dropzone-nextjs"]:nth-of-type(2)'
 rows = %(#{zone} [data-slot="file-input-items"] > [data-slot="attachment"])
@@ -114,6 +115,7 @@ expect("and the row takes no ring of its own around the button's") { style.call(
 expect("and on to the last row's") { focused_row.call == "scan.png" }
 press "Enter"
 expect("Enter on it takes the large image's row away") { list.call(zone).map(&:first) == %w[receipt.png invoice.png statement.png] }
+expect("and hands focus to the remove button of the row before it, now the last") { focused_row.call == "statement.png" }
 expect("one refused file is left and counted") { count(refused) == 1 && text(line) == "1 file was not added" }
 
 click %(#{rows}:nth-child(1) [data-upload-action="remove"])
@@ -142,7 +144,7 @@ expect("Upload files posts the two files listed") { js("window.supabaseDropzoneP
 
 offer.call(single, [ "avatar.png", "image/png", 3072 ], [ "second.png", "image/png", 1024 ], by: :drop)
 expect("two images dropped on the dropzone for one file: the first listed, the second kept in error") do
-  list.call(single) == [ [ "avatar.png", "3.0 KB", "listed" ], [ "second.png", "Not added: at most 1 files", "refused" ] ]
+  list.call(single) == [ [ "avatar.png", "3.0 KB", "listed" ], [ "second.png", "Not added: at most 1 file", "refused" ] ]
 end
 click %(#{single} [data-slot="attachment"]:nth-child(1) [data-upload-action="remove"])
 expect("and takes the second once the first is removed") { list.call(single) == [ [ "second.png", "1.0 KB", "listed" ] ] }

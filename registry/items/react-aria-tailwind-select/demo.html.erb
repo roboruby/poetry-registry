@@ -1,10 +1,10 @@
 <%
   prefs_class = Class.new do
     include ActiveModel::Model
-    attr_accessor :animal, :pet, :shelter, :open
+    attr_accessor :animal, :pet, :shelter, :open, :animals
     def self.name = "Prefs"
   end
-  prefs = prefs_class.new(animal: "cat", pet: "kangaroo", shelter: "dog", open: "dog")
+  prefs = prefs_class.new(animal: "cat", pet: "kangaroo", shelter: "dog", open: "dog", animals: %w[cat dog])
   animals = [["Aardvark", "aardvark"], ["Cat", "cat"], ["Dog", "dog"], ["Kangaroo", "kangaroo"], ["Panda", "panda"], ["Snake", "snake"]]
   sections = {
     "Mammals" => [["Aardvark", "aardvark"], ["Cat", "cat"], ["Dog", "dog"], ["Kangaroo", "kangaroo"]],
@@ -14,7 +14,7 @@
   # popup stays inside the restyle's class.
   inside = ->(form_id) { { poetry_portal_container: form_id } }
 %>
-<div class="flex w-full min-w-0 flex-wrap items-start gap-8 pb-80">
+<div class="flex w-full min-w-0 flex-wrap items-start gap-8">
   <%= form_with(model: prefs, as: :prefs, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, id: "react-aria-tailwind-select-prefs",
                 class: "react-aria-tailwind-field react-aria-tailwind-select flex w-full min-w-0 max-w-xs flex-col gap-6") do |f| %>
     <%= f.poetry_select :animal, animals, label: "Favorite animal", include_blank: "Select an animal", data: inside.call("react-aria-tailwind-select-prefs") %>
@@ -22,7 +22,13 @@
     <%= f.poetry_select :shelter, animals, label: "Shelter", hint: "Closed for renovation.", disabled: true, data: inside.call("react-aria-tailwind-select-prefs") %>
   <% end %>
   <%= form_with(model: prefs, as: :open, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, id: "react-aria-tailwind-select-open",
-                class: "react-aria-tailwind-field react-aria-tailwind-select w-full min-w-0 max-w-xs") do |f| %>
+                class: "react-aria-tailwind-field react-aria-tailwind-select w-full min-w-0 max-w-xs pb-96") do |f| %>
     <%= f.poetry_select :open, sections, label: "Open, in sections", include_blank: "Select an animal", open: true, data: inside.call("react-aria-tailwind-select-open") %>
+  <% end %>
+  <%# multiple: true takes several values: the list stays open while a person picks, each chosen
+      row is bold with the check, and the trigger reads the chosen labels in the order picked. %>
+  <%= form_with(model: prefs, as: :several, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, id: "react-aria-tailwind-select-several",
+                class: "react-aria-tailwind-field react-aria-tailwind-select w-full min-w-0 max-w-xs pb-72") do |f| %>
+    <%= f.poetry_select :animals, animals, multiple: true, label: "Favorite animals", include_blank: "Select animals", open: true, data: inside.call("react-aria-tailwind-select-several") %>
   <% end %>
 </div>
