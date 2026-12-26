@@ -29,7 +29,12 @@
 #   script/axe_registry video-card   # the named ones
 #   script/axe_registry --contrast   # and every contrast reading
 #   script/axe_registry --jobs 4     # how many demos are in the browser at once
+#   script/axe_registry --loads FILE # and hold each demo, on the same visit, to what
+#                                    # script/screenshot_registry --check holds it to (script/loads.rb);
+#                                    # FILE is written with that check's own verdict, as JSON: whether it
+#                                    # passed, and what it says. It is no part of this script's own
 require_relative "pilot"
+require_relative "loads"
 require "axe/configuration"
 require "json"
 
@@ -68,6 +73,7 @@ JS
 DARK = <<~JS
   (() => {
     const still = document.createElement("style");
+    still.id = "axe-still";
     still.textContent = "*, *::before, *::after { transition: none !important; }";
     document.head.appendChild(still);
     document.documentElement.classList.add("dark");
@@ -75,13 +81,20 @@ DARK = <<~JS
   })()
 JS
 SCHEMES = %w[light dark].freeze
+# Gives the page its own transitions back, for the load check to read.
+MOVE = %(document.getElementById("axe-still").remove())
 
 $stdout.sync = true
 arguments = ARGV.dup
-jobs = Pilot::JOBS
+jobs = Pilot.hands("axe")
 if (at = arguments.index("--jobs"))
   jobs = arguments[at + 1].to_i
   abort "--jobs takes a number, 1 or more" unless jobs.positive?
+  arguments.slice!(at, 2)
+end
+if (at = arguments.index("--loads"))
+  loads = arguments[at + 1]
+  abort "--loads takes a file" if loads.nil? || loads.start_with?("--")
   arguments.slice!(at, 2)
 end
 contrast = !arguments.delete("--contrast").nil?
@@ -97,16 +110,22 @@ browser = Pilot.browser
 # so nothing one stores is there for another to find.
 contexts = Array.new([jobs, names.size].min) { browser.contexts.create }
 
+# What the load check finds wrong with each demo, when it was asked for.
+unclean = {}
 # One demo in both schemes. Answers its violations by scheme. A page the
-# browser gives up on is the demo's failure, not the run's.
+# browser gives up on is the demo's failure, not the run's. The load
+# check reads the page before the audit touches it, and the panels, which
+# it opens, once the audit is done.
 audit = lambda do |name, context|
-  page, = Pilot.page(context)
+  unclean.delete(name)
+  page, problems = Pilot.page(context)
   Pilot.visit(page, "#{host}/items/#{name}")
-  Pilot.settle(page, [])
+  Pilot.settle(page, problems)
+  unclean[name] = Loads.wrong(page, name, problems.dup) if loads
   raise Pilot::Unloaded, "the page loaded in the dark scheme" if page.evaluate("document.documentElement.classList.contains('dark')")
 
   page.execute(axe)
-  SCHEMES.to_h do |scheme|
+  read = SCHEMES.to_h do |scheme|
     if scheme == "dark"
       page.execute(DARK)
       sleep 0.5
@@ -124,7 +143,13 @@ audit = lambda do |name, context|
 
     [scheme, found.fetch("violations")]
   end
+  if loads && unclean[name].nil?
+    page.execute(MOVE)
+    unclean[name] = Loads.travels(page, name)
+  end
+  read
 rescue Ferrum::Error => error
+  unclean[name] ||= "#{name}: #{Loads.gave_up(error)}" if loads
   { "error" => "#{error.class.name.split("::").last}: #{error.message.lines.first.to_s.strip[0, 160]}" }
 ensure
   page&.close
@@ -134,8 +159,13 @@ end
 # so the first demos do not all wait on it together.
 Net::HTTP.get_response(URI("#{host}/items/#{names.first}"))
 found = names.zip(Pilot.map(names, jobs: jobs) { |name, hand| audit.(name, contexts[hand]) }).to_h
-# A demo the browser gave up on beside the others is asked once more alone.
-found.select { |_, schemes| schemes["error"] }.each_key { |name| found[name] = audit.(name, contexts.first) } if jobs > 1
+# A demo the browser gave up on beside the others, or that did not load
+# clean, may only have been slow: it is asked once more alone.
+found.select { |name, schemes| schemes["error"] || unclean[name] }.each_key { |name| found[name] = audit.(name, contexts.first) } if jobs > 1
+if loads
+  passed, said = Loads.verdict(names.size, names.filter_map { unclean[_1] })
+  File.write(loads, JSON.generate("passed" => passed, "said" => said))
+end
 
 failures = []
 readings = []

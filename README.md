@@ -514,7 +514,9 @@ script/prove --all --slice 3/8     # the third of eight equal parts of the catal
 
 ```sh
 script/prove <names>                  # every check below for the named items and what builds on
-                                      # them, on one pilot host; --changed, --stale, --all, --status
+                                      # them, on one pilot host; --changed, --stale, --all, --status;
+                                      # --jobs N when the run may keep only that many of the
+                                      # machine's processors busy
 script/item_name @registry item       # a port's names, before a file is written: fails on a key that
                                       # begins a helper of Rails or Poetry, and on a name that is taken
 script/screenshot_registry            # each demo in headless Chrome: fails on a console error, a
@@ -525,7 +527,8 @@ script/screenshot_registry            # each demo in headless Chrome: fails on a
                                       # (--check writes none)
 script/probe                          # every item that keeps a probe.rb: its demo driven the way a
                                       # person would, held to what the steps expect (a name does
-                                      # that item's alone)
+                                      # that item's alone; --jobs N drives that many at once, each
+                                      # in a browser of its own)
 script/axe_registry                   # each demo audited with axe (WCAG 2 A and AA) in light and dark:
                                       # fails on a defect of structure (a missing name, a role without
                                       # its children, a scrolling region the keyboard cannot reach);
@@ -551,9 +554,34 @@ script/check_registry --install       # the rules and the names, then install al
 script/check_plan --since REVISION    # what a run of the Check workflow proves of a change: nothing,
                                       # the items it reaches in one job, or every item in parts
                                       # (--all plans that last)
-ruby test/script/proof_needs_test.rb  # the scripts' own tests (test/script): plain Ruby, with no
-                                      # bundle and no host to start
+script/test                           # the scripts' own tests (test/script), several at once: plain
+                                      # Ruby, with no bundle and no host to start (a file does its
+                                      # tests alone, --name WORD the ones whose name has it)
+bin/rails test test/controllers       # the pilot host's own tests
+bin/rubocop                           # the style of every Ruby file here
 ```
+
+### What a proof costs
+
+Most of a proof is a browser waiting: for a page to come to rest, for a
+transition to end. Four things keep the rest small, and a change to the
+scripts should leave them so.
+
+- The pilot host is told that nothing changes while a script asks it for
+  pages (`PILOT_STILL`, which `script/pilot.rb` sets and
+  `config/environments/development.rb` reads). Rails otherwise lists
+  every file it watches again on each request, and here it watches the
+  folder of every item: a page took 1.6 s to answer, and 0.17 s without
+  it. A host started by hand (`bin/dev`) still sees every change.
+- A demo in hand keeps only part of a processor busy, and each step has
+  its own share, so a step has more demos in hand than the run has
+  processors: `Pilot::HANDS` says how many. `--jobs` counts processors.
+- One visit serves the audit and the load check, which both read a demo
+  at rest. `script/screenshot_registry --check` makes the load check
+  alone.
+- Over a few items the probes, the audit and the saved demos go beside
+  each other. A probe that fails among others is run again alone, and
+  that is its verdict.
 
 ## The Check workflow
 
@@ -593,8 +621,11 @@ branch, and nothing else does.
 - `Proven` is the job to require of a pull request. The other jobs change
   with what a run proves; it is always there, and passes when every job
   the run started passed.
-- The plan's job runs the scripts' own tests first (`test/script`), so a
+- The plan's job runs the scripts' own tests first (`script/test`), so a
   run whose scripts are wrong fails before it proves anything with them.
+- The pilot host's own tests and the linter run once in each run that
+  proves anything: in the job for what changed, or in the full proof's
+  job for the whole catalog.
 - `PROOF_LACKS`, beside the runner's name in the workflow, says what that
   machine lacks that a few demos cannot be drawn without: a graphics
   processor on Linux, and on either machine another site's answer. An
@@ -619,8 +650,8 @@ branch, and nothing else does.
   nothing while a migration is pending.
 - The jobs run on Linux, in the Chrome the runner's image carries, and
   need no Node. No step holds one picture against another, so none can
-  differ there: `script/screenshot_registry --check` loads each demo and
-  writes nothing, and the screenshots stay the ones a laptop takes
+  differ there: a proof loads each demo and writes no screenshot, and
+  the screenshots stay the ones a laptop takes
   (`script/prove --refresh`) and commits. A runner is unlike the laptop
   an item was proven on in three ways, and each job prints the Chrome
   and the font it ran with:

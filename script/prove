@@ -9,11 +9,12 @@
 # For those items it runs what the whole-catalog scripts run for every
 # item: the build, the rules (script/check_registry), poetry:check on the
 # files the items write, and then, on one pilot host started once, each
-# demo loaded clean (script/screenshot_registry --check), driven by its
-# probe where the item keeps one (script/probe), audited
-# (script/axe_registry) and saved, framed and proven
-# (script/export_demos). Every step runs, so one run says all that is
-# wrong; the run fails when any step did.
+# demo driven by its probe where the item keeps one (script/probe),
+# audited (script/axe_registry) and on the same visit held to loading
+# clean (script/loads.rb, as script/screenshot_registry --check holds
+# it), and saved, framed and proven (script/export_demos). Every step
+# runs, so one run says all that is wrong; the run fails when any step
+# did.
 #
 # What passed is written down (tmp/proof/items.json): for each item, what
 # it was proven against, on which Poetry, on which copies of Poetry's
@@ -100,13 +101,16 @@
 #               named or changed items (poetry:add --force) and take their
 #               screenshots again
 #   --tidy      with --refresh: rubocop -a over the items' Ruby, the item's
-#               files and the pilot host's copies alike
+#               files, the pilot host's copies and its probe alike
 #   --install   install the items from nothing into a scratch host too
 #               (script/check_registry --install): the run to make when
 #               Poetry's generators change, which draw no page, so
 #               --stale proves nothing for them alone
-#   --jobs N    how many demos are in the browser at once, or with --draw
-#               how many pages are drawn at once
+#   --jobs N    how many of the machine's processors the run may keep busy,
+#               all of them unless it is told: each browser step has as
+#               many demos in hand as that takes (Pilot::HANDS), since a
+#               demo in hand mostly waits. With --draw, how many pages are
+#               drawn at once
 #   --on-work   prove on the work Poetry's checkout holds that no commit
 #               has. Without it no proof is made while there is any: the
 #               record names the Poetry an item was proven on, and a name
@@ -131,6 +135,7 @@ require_relative "poetry_reach"
 require_relative "ground_reach"
 require_relative "proof_needs"
 require "time"
+require "tmpdir"
 
 ROOT = Catalog::ROOT
 RECORD = File.join(ROOT, "tmp/proof/items.json")
@@ -149,7 +154,7 @@ value = lambda do |name, what|
   arguments.slice!(at, 2)
   given
 end
-jobs = (value.("--jobs", "a number") || Pilot::JOBS).to_i
+jobs = (value.("--jobs", "a number") || Etc.nprocessors).to_i
 abort "--jobs takes a number, 1 or more" unless jobs.positive?
 since = value.("--since", "a revision")
 summary = value.("--summary", "a file")
@@ -283,6 +288,16 @@ results = {}
 began = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 outside = Bundler.unbundled_env
 saying = Mutex.new
+# Writes down how a step went and says so: its last line, or when it
+# failed the end of what it printed. +took+ is its time, or whose it shares.
+tell = lambda do |gate, passed, output, took, waits: false|
+  saying.synchronize do
+    results[gate] = [ passed, output ]
+    said = waits ? "the pilot host is behind the item; poetry:add brings it up to date" : output.lines.last.to_s.strip[0, 120]
+    puts "#{passed ? "pass" : waits ? "wait" : "FAIL"}  #{gate.ljust(8)}#{took.rjust(7)}  #{said}"
+    puts output.lines.last(30).map { "        #{_1}" } unless passed || waits
+  end
+end
 step = lambda do |gate, *command, env: {}, behind: false|
   started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
   output, result = Open3.capture2e(outside.merge(env), *command, chdir: ROOT, stdin_data: "", unsetenv_others: true)
@@ -290,12 +305,7 @@ step = lambda do |gate, *command, env: {}, behind: false|
   # A build that stops because the pilot host is behind the item is the
   # cue to bring it up to date, when that is what was asked for.
   waits = !result.success? && behind && output.match?(/differs from the item/)
-  saying.synchronize do
-    results[gate] = [ result.success?, output ]
-    said = waits ? "the pilot host is behind the item; poetry:add brings it up to date" : output.lines.last.to_s.strip[0, 120]
-    puts "#{result.success? ? "pass" : waits ? "wait" : "FAIL"}  #{gate.ljust(8)}#{seconds.to_s.rjust(5)} s  #{said}"
-    puts output.lines.last(30).map { "        #{_1}" } unless result.success? || waits
-  end
+  tell.(gate, result.success?, output, "#{seconds} s", waits:)
   result.success?
 end
 
@@ -381,8 +391,10 @@ unless all || stale
     if tidy
       ruby = named.flat_map { |name| Catalog.files(name).select { _1.end_with?(".rb") }.flat_map { [ File.join("registry/items", name, "files", _1), _1 ] } }
       ruby = ruby.select { File.file?(File.join(ROOT, _1)) }
+      # No host receives a probe, so correcting one has nothing follow it.
+      probes = named.map { File.join("registry/items", _1, "probe.rb") }.select { File.file?(File.join(ROOT, _1)) }
+      step.("tidy", "bin/rubocop", "-a", "--format", "quiet", *ruby, *probes) or exit 1 if (ruby + probes).any?
       if ruby.any?
-        step.("tidy", "bin/rubocop", "-a", "--format", "quiet", *ruby) or exit 1
         # The install record follows what rubocop corrected.
         step.("build", "script/build_registry", *named)
         step.("add", "bin/rails", "g", "poetry:add", *named.map { "./public/r/#{_1}.json" }, "--force") or exit 1
@@ -402,7 +414,8 @@ sources = proving.to_h { [ _1, source.(_1) ] }
 drawn_on = GroundReach.now
 some = whole ? [] : proving
 held = whole ? [] : proving + ruling
-hands = [ jobs, [ proving.size, 1 ].max ].min
+# How many demos a browser step has in hand: no more than it has to do.
+hands = ->(gate, names = proving) { [ Pilot.hands(gate, jobs), [ names.size, 1 ].max ].min }
 # What needs no browser runs beside what does: the rules, and
 # poetry:check on the files the items write.
 aside = lambda do
@@ -422,29 +435,41 @@ if proving.empty?
 else
   # With no screenshot to take, the build is final and the rules can start.
   beside = aside.call unless refresh
-  pilot = { "PILOT_HOST" => Pilot.boot(threads: [ hands * 4, 8 ].max) }
+  pilot = { "PILOT_HOST" => Pilot.boot(threads: [ Pilot::HANDS.keys.map { hands.(_1) }.max * 4, 8 ].max) }
   if refresh
     step.("shots", "script/screenshot_registry", *named, env: pilot)
     # What a site shows of an item states its screenshot's size.
     step.("build", "script/build_registry", *named)
     beside = aside.call
     puts "        #{plural.(above.size, "item")} above keep their screenshots; name one to take it again" if above.any?
-    step.("loads", "script/screenshot_registry", "--check", "--jobs", hands.to_s, *above, env: pilot) if above.any?
-  else
-    step.("loads", "script/screenshot_registry", "--check", "--jobs", hands.to_s, *some, env: pilot)
   end
   # The items that keep a probe are driven the way a person would drive them.
   probed = proving.select { File.file?(File.join(Catalog::ITEMS, _1, "probe.rb")) }
-  step.("probe", "script/probe", *probed, env: pilot) if probed.any?
-  step.("axe", "script/axe_registry", "--jobs", hands.to_s, *some, env: pilot)
-  step.("saved", "script/export_demos", "--jobs", hands.to_s, *(whole ? [ "--all" ] : [ "--only", *some ]), env: pilot)
+  drive = -> { step.("probe", "script/probe", "--jobs", hands.("probe", probed).to_s, *probed, env: pilot) if probed.any? }
+  # The audit and the load check both read a demo at rest, so one visit
+  # serves the two. Each keeps a line and a verdict of its own.
+  audit = lambda do
+    Dir.mktmpdir do |dir|
+      clean = File.join(dir, "loads.json")
+      step.("axe", "script/axe_registry", "--jobs", hands.("axe").to_s, "--loads", clean, *some, env: pilot)
+      passed, said = File.file?(clean) ? JSON.parse(File.read(clean)).values_at("passed", "said") : [ false, "the audit stopped before it said how the demos loaded\n" ]
+      tell.("loads", passed, said, "with axe")
+    end
+  end
+  save = -> { step.("saved", "script/export_demos", "--jobs", hands.("saved").to_s, *(whole ? [ "--all" ] : [ "--only", *some ]), env: pilot) }
+  # Over many items each step keeps the machine busy by itself, and they
+  # go one after another. Over a few there is room for all three at once.
+  together = proving.size * 3 <= jobs
+  if together then [ drive, audit, save ].map { Thread.new(&_1) }.each(&:join)
+  else [ drive, audit, save ].each(&:call)
+  end
   beside.join
   # A probe that failed among the others is run again alone, now that
   # nothing else runs: a demo slowed by the load of a long run can miss
   # what it holds alone. Passing alone passes it, and the run says so on
   # a line of its own; failing again fails it as before.
   passed, output = results["probe"]
-  if passed == false && proving.size > 1
+  if passed == false && (proving.size > 1 || together)
     failures = output.lines.select { |line| probed.any? { line.start_with?("  #{_1}: ") } }
     alone = probed.select { |name| failures.any? { _1.start_with?("  #{name}: ") } }.select do |name|
       again, result = Open3.capture2e(outside.merge(pilot), "script/probe", name, chdir: ROOT, stdin_data: "", unsetenv_others: true)

@@ -34,6 +34,12 @@
 #   script/probe --steps FILE video-card      # another steps file, for the one item
 #   script/probe --width 390 video-card       # at a phone's width
 #   script/probe --motion video-card          # with motion on (it is reduced otherwise)
+#   script/probe --jobs 4                     # that many probes at once, each in a browser of its own
+#
+# A probe moves the pointer, the focus and the clipboard, and a browser
+# has one of each. So probes that run at once never share one: each hand
+# drives a Chrome of its own, one probe after another. What a probe says
+# is then printed whole when it is done, and not line by line.
 require_relative "pilot"
 require "fileutils"
 
@@ -62,9 +68,11 @@ class Probe
 
   attr_reader :failures
 
-  def initialize(page, name)
+  # +say+ is given each line the probe has to tell.
+  def initialize(page, name, say)
     @page = page
     @name = name
+    @say = say
     @failures = []
     @held = 0
   end
@@ -137,20 +145,20 @@ class Probe
   def expect(what)
     if yield
       @held += 1
-      puts "  holds  #{what}"
+      @say.call("  holds  #{what}")
     else
       @failures << what
-      puts "  FAILS  #{what}"
+      @say.call("  FAILS  #{what}")
     end
   end
 
-  def note(what, value) = puts("  note   #{what}: #{value.inspect[0, 300]}")
+  def note(what, value) = @say.call("  note   #{what}: #{value.inspect[0, 300]}")
 
   def shot(label)
     path = File.join(Pilot::ROOT, "tmp/probes", @name, "#{label}.png")
     FileUtils.mkdir_p(File.dirname(path))
     @page.screenshot(path: path)
-    puts "  shot   #{path.delete_prefix("#{Pilot::ROOT}/")}"
+    @say.call("  shot   #{path.delete_prefix("#{Pilot::ROOT}/")}")
   end
 
   # Runs an item's steps on this probe. Inside a method, the steps see only
@@ -191,8 +199,10 @@ end
 steps = value.("--steps")
 width = (value.("--width") || Pilot::WINDOW[0]).to_i
 motion = !arguments.delete("--motion").nil?
+jobs = (value.("--jobs") || 1).to_i
+abort "--jobs takes a number, 1 or more" unless jobs.positive?
 names = arguments
-abort "usage: script/probe [--steps FILE] [--width N] [--motion] [name...]" if names.any? { _1.start_with?("-") }
+abort "usage: script/probe [--steps FILE] [--width N] [--motion] [--jobs N] [name...]" if names.any? { _1.start_with?("-") }
 abort "--steps is one item's steps" if steps && names.size != 1
 # No name: every item that keeps a probe.
 names = Pilot.names.select { File.file?(File.join(Pilot::ITEMS, _1, "probe.rb")) } if names.empty?
@@ -203,17 +213,23 @@ files = names.to_h { [ _1, steps || File.join(Pilot::ITEMS, _1, "probe.rb") ] }
 missing = files.reject { |_, file| File.file?(file) }
 abort "no probe for #{missing.keys.join(", ")} (registry/items/<name>/probe.rb, or --steps FILE)" if missing.any?
 
-host = Pilot.boot
-browser = Pilot.browser
-failures = files.filter_map do |name, file|
-  puts "#{name}:"
+hands = [ jobs, files.size ].min
+host = Pilot.boot(threads: (hands * 4 if hands > 1))
+browsers = Array.new(hands) { Pilot.browser }
+told = Mutex.new
+# One item's probe, in the browser given. Answers what went wrong,
+# nothing when all it expects holds.
+drive = lambda do |name, file, browser|
+  lines = []
+  say = hands > 1 ? lines.method(:<<) : method(:puts)
+  say.call("#{name}:")
   page, problems = Pilot.page(browser)
   page.command("Emulation.setDeviceMetricsOverride", width: width, height: Pilot::WINDOW[1], deviceScaleFactor: 1, mobile: width < 600)
   if motion
     page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
                                                           { name: "prefers-reduced-motion", value: "no-preference" } ])
   end
-  probe = Probe.new(page, name)
+  probe = Probe.new(page, name, say)
   begin
     Pilot.visit(page, "#{host}/items/#{name}")
     Pilot.settle(page, problems)
@@ -224,9 +240,11 @@ failures = files.filter_map do |name, file|
     page.close
   end
   wrong = probe.failures.map { "it does not hold that #{_1}" } + problems.uniq
-  puts "  #{probe.held} expectation#{"s" unless probe.held == 1} hold#{"s" if probe.held == 1}" if wrong.empty?
+  say.call("  #{probe.held} expectation#{"s" unless probe.held == 1} hold#{"s" if probe.held == 1}") if wrong.empty?
+  told.synchronize { puts lines } if lines.any?
   "#{name}: #{wrong.join("; ")}" if wrong.any?
 end
+failures = Pilot.map(files.to_a, jobs: hands) { |(name, file), hand| drive.(name, file, browsers[hand]) }.compact
 
 if failures.any?
   puts failures.map { "  #{_1}" }

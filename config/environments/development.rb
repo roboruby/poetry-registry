@@ -6,6 +6,15 @@ Rails.application.configure do
   # Make code changes take effect immediately without server restart.
   config.enable_reloading = true
 
+  # On each request Rails lists every file it watches again, to see whether
+  # one changed. Here that is the folder of every item, and nearly all of
+  # the time a page takes. The scripts that open the demos ask for
+  # thousands of pages, and change none of those files between two of
+  # them: the host they start (script/pilot.rb) is told nothing changes.
+  if ENV["PILOT_STILL"]
+    config.file_watcher = Class.new(ActiveSupport::FileUpdateChecker) { def updated? = false }
+  end
+
   # Do not eager load code on boot.
   config.eager_load = false
 

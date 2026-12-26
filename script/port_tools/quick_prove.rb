@@ -58,9 +58,10 @@ step.("rules", "script/check_registry", *names)
 swept = names.flat_map { Catalog.files(_1) }.select { _1.match?(%r{\Aapp/(views|components)/.+\.html\.erb\z|\Aapp/.+\.rb\z}) && File.file?(File.join(root, _1)) }
 step.("check", "bin/rails", "poetry:check[#{swept.join(",")}]") if swept.any?
 probed = names.select { File.file?(File.join(Catalog::ITEMS, _1, "probe.rb")) }
-step.("probe", "script/probe", *probed, env: pilot) if probed.any?
-step.("axe", "script/axe_registry", "--jobs", "2", *names, env: pilot)
-step.("saved", "script/export_demos", "--jobs", "2", "--only", *names, env: pilot)
+# The three that only look at a page go beside each other.
+[ (-> { step.("probe", "script/probe", *probed, env: pilot) } if probed.any?),
+  -> { step.("axe", "script/axe_registry", "--jobs", "2", *names, env: pilot) },
+  -> { step.("saved", "script/export_demos", "--jobs", "2", "--only", *names, env: pilot) } ].compact.map { Thread.new(&_1) }.each(&:join)
 
 puts(failed.empty? ? "quick proof passed: #{names.join(", ")} (alone, no dependents)" : "quick proof FAILED (#{failed.uniq.join(", ")}): #{names.join(", ")}")
 exit(failed.empty? ? 0 : 1)

@@ -20,14 +20,17 @@ class ProveTest < Minitest::Test
   # What stands in for the steps: the host and the browser are never
   # loaded, and a step is written down in place of being run. The file
   # LEAVE names is written as the step LEAVE_AT names would start, as an
-  # editor leaves one while a run goes on.
+  # editor leaves one while a run goes on. The audit writes what the load
+  # check found, as it does: LOADS when it is given, nothing at all when
+  # LOADS is empty, and otherwise that every demo loaded clean.
   FAKED = <<~'RUBY'
     root = ARGV.shift
     $LOADED_FEATURES << File.join(root, "script/pilot.rb")
     require "etc"
     require "open3"
     module Pilot
-      JOBS = 1
+      HANDS = { "axe" => 2, "probe" => 1.5, "saved" => 3 }.freeze
+      def self.hands(step, processors) = (HANDS.fetch(step) * processors).ceil
       def self.boot(**) = "127.0.0.1:1"
     end
     module Bundler
@@ -37,9 +40,14 @@ class ProveTest < Minitest::Test
     Catalog.instance_variable_set(:@host_facts, { "helpers" => {}, "classes" => {} })
     passed = Struct.new(:success?)
     Open3.define_singleton_method(:capture2e) do |*command, **|
-      step = command.grep(String).first
-      File.write(ENV.fetch("STEPS"), "#{step}\n", mode: "a")
+      words = command.grep(String)
+      step = words.first
+      File.write(ENV.fetch("STEPS"), "#{words.join(" ")}\n", mode: "a")
       File.write(ENV.fetch("LEAVE"), "left") if ENV["LEAVE_AT"] == step
+      if (at = words.index("--loads"))
+        loads = ENV.fetch("LOADS", JSON.generate("passed" => true, "said" => "1 demo loads clean\n"))
+        File.write(words[at + 1], loads) unless loads.empty?
+      end
       [ "passed\n", passed.new(true) ]
     end
     load File.join(root, "script/prove")
@@ -49,7 +57,8 @@ class ProveTest < Minitest::Test
   # A host with one item, built, beside a checkout of Poetry with one
   # commit. Yields the checkout, a way to run script/prove there, which
   # answers [what it printed, its exit status, the steps it would have
-  # started], and a way to read what the record holds of the item.
+  # started, each with all it was given], and a way to read what the
+  # record holds of the item.
   def proving
     Dir.mktmpdir do |dir|
       dir = File.realpath(dir)
@@ -66,7 +75,8 @@ class ProveTest < Minitest::Test
         FileUtils.rm_f(steps)
         given = { "POETRY_ROOT" => poetry, "PORTS_DRAWN_ROOT" => File.join(dir, "drawn"), "STEPS" => steps, "RUBYOPT" => nil, "BUNDLE_GEMFILE" => nil }.merge(given)
         said, status = Open3.capture2e(given, RbConfig.ruby, "-e", FAKED, root, *flags)
-        [ said, status.exitstatus, File.file?(steps) ? File.read(steps).split("\n") : [] ]
+        given = File.file?(steps) ? File.read(steps).split("\n") : []
+        [ said, status.exitstatus, given.map { _1.split.first }, given ]
       end
       record = File.join(root, "tmp/proof/items.json")
       yield poetry, run, -> { File.file?(record) ? JSON.parse(File.read(record)).dig("items", "plain", "poetry") : nil }
@@ -105,6 +115,36 @@ class ProveTest < Minitest::Test
         said, exit, = run.(alone, "--on-work")
         assert_equal [ 1, "--on-work goes with a run that proves\n" ], [ exit, said ]
       end
+    end
+  end
+
+  # The load check is made on the audit's visit, and its verdict is its own: an audit that passed says nothing for it.
+  def test_a_demo_that_does_not_load_clean_fails_the_run_though_its_audit_passes
+    proving do |_poetry, run, recorded|
+      said, exit, steps, = run.("--all")
+      assert_equal 0, exit, said
+      assert_equal 1, steps.count("script/axe_registry")
+      refute_includes steps, "script/screenshot_registry", "no visit is made for the load check alone"
+      assert_match(/^pass  loads .* 1 demo loads clean$/, said)
+      assert recorded.call
+
+      wrong = JSON.generate("passed" => false, "said" => "  plain: console error: gone\n1 demo did not load clean\n")
+      said, exit, = run.("--all", "LOADS" => wrong)
+      assert_equal 1, exit
+      assert_match(/^pass  axe /, said)
+      assert_match(/^FAIL  loads .* 1 demo did not load clean$/, said)
+      assert_includes said, "  plain: loads\n1 item of 1 did not pass"
+      assert_nil recorded.call, "an item that did not load clean is not proven"
+    end
+  end
+
+  def test_an_audit_that_stops_before_it_says_how_the_demos_loaded_proves_none_of_them
+    proving do |_poetry, run, recorded|
+      said, exit, = run.("--all", "LOADS" => "")
+      assert_equal 1, exit
+      assert_match(/^FAIL  loads .* the audit stopped before it said how the demos loaded$/, said)
+      assert_includes said, "  plain: loads\n"
+      assert_nil recorded.call
     end
   end
 

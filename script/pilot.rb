@@ -21,10 +21,13 @@ module Pilot
   # device, as a runner is, Chrome says nothing hovers, and no hover: style
   # applies: Tailwind writes each inside a media query that asks for one.
   POINTER = "primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
-  # How many demos a script has in the browser at once, unless it is told
-  # otherwise: half as many again as the machine has processors, since a
-  # demo in hand mostly waits. Past that a run is no faster.
-  JOBS = (Etc.nprocessors * 1.5).round
+  # How many demos a step has in the browser at once for each processor it
+  # may keep busy. A demo in hand mostly waits, for a page to come to rest
+  # or a transition to end, and how much differs by step: audited it keeps
+  # about half a processor busy, framed at its two widths a quarter. A
+  # probe waits as much, but some hold a demo to its timing, which a
+  # crowded machine stretches, so fewer of them run at once.
+  HANDS = { "axe" => 2, "probe" => 1.5, "saved" => 3 }.freeze
   # A page that had not loaded when the browser stopped waiting for it.
   Unloaded = Class.new(Ferrum::Error)
   # Images decoded and videos holding a frame: what "loaded" means here.
@@ -47,6 +50,12 @@ module Pilot
     Dir[File.join(ITEMS, "*/demo.html.erb")].map { File.basename(File.dirname(_1)) }.sort
   end
 
+  # How many demos +step+ has in the browser at once to keep that many
+  # processors busy: every one the machine has, unless told otherwise.
+  def hands(step, processors = Etc.nprocessors)
+    (HANDS.fetch(step) * processors).ceil
+  end
+
   def free_port
     TCPServer.open("127.0.0.1", 0) { _1.addr[1] }
   end
@@ -59,6 +68,11 @@ module Pilot
   # the host once and names its address in PILOT_HOST: each step then
   # works on that host, which the script that started it built the
   # stylesheet for and stops.
+  #
+  # The host is told that no file of its own changes while it runs
+  # (PILOT_STILL, config/environments/development.rb), so it draws a page
+  # from the files as they were when it first read them. An address given
+  # in PILOT_HOST by hand may be a host that does look for changes.
   def boot(threads: nil)
     return ENV["PILOT_HOST"] if ENV["PILOT_HOST"].to_s.match?(%r{\Ahttp://127\.0\.0\.1:\d+\z})
 
@@ -66,7 +80,7 @@ module Pilot
     # when a page asks for it, and no page is asked for until both are done.
     build = spawn("bin/rails", "tailwindcss:build", chdir: ROOT, out: File::NULL, err: File::NULL)
     port = free_port
-    env = { "RAILS_ENV" => "development" }
+    env = { "RAILS_ENV" => "development", "PILOT_STILL" => "1" }
     env["RAILS_MAX_THREADS"] = threads.to_s if threads
     server = spawn(env, "bin/rails", "server", "-p", port.to_s, "-b", "127.0.0.1",
                    "-P", "tmp/pids/pilot-#{port}.pid", chdir: ROOT, out: File::NULL, err: File::NULL)

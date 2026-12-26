@@ -8,15 +8,16 @@
 # copies into the build output. A console error, an uncaught exception,
 # a request that fails, or an image or video that never loads fails the
 # run and names the item. So does a panel Poetry places (a hover card, a
-# popover, a menu) whose own transition would carry it to its place: see
-# MOVING below, and a demo that names an id which is not on the page: see
-# ADRIFT. Transitions are ended while the screenshot is taken: see STILL.
+# popover, a menu) whose own transition would carry it to its place, and a
+# demo that names an id which is not on the page: see script/loads.rb.
+# Transitions are ended while the screenshot is taken: see STILL.
 #
 #   script/screenshot_registry              # every item
 #   script/screenshot_registry video-card   # the named ones
 #   script/screenshot_registry --check      # open every demo, write nothing
 #   script/screenshot_registry --jobs 12    # that many demos in the browser at once
 require_relative "pilot"
+require_relative "loads"
 require "base64"
 
 # The demo's frame in page coordinates: left, top, width, height.
@@ -65,75 +66,6 @@ MOVE = <<~JS.tr("\n", " ")
   })()
 JS
 
-# What the demo names by id that is not on the page: a mask, a clip, a
-# gradient or a filter in an attribute or an inline style (url(#id)), a
-# <use>, a label's control, the elements that label or describe another.
-# Nothing else says so: the page loads clean, a masked picture is simply
-# not drawn, and a description that is not there is not read. The usual
-# cause is an id made afresh each time it is asked for
-# (poetry_instance_id returns a new one on every call), so the element
-# and its reference never agree; or markup pasted with its ids and
-# without the definitions they name.
-ADRIFT = <<~JS.tr("\n", " ")
-  (() => {
-    const here = (id) => document.getElementById(id) !== null;
-    const adrift = new Set();
-    document.getElementById("demo").querySelectorAll("*").forEach((element) => {
-      for (const attribute of element.attributes) {
-        for (const named of attribute.value.matchAll(/url\\(\\s*["']?#([^"')\\s]+)/g)) {
-          if (!here(named[1])) adrift.add(`${attribute.name}="url(#${named[1]})"`);
-        }
-      }
-      for (const attribute of ["aria-labelledby", "aria-describedby"]) {
-        (element.getAttribute(attribute) || "").split(/\\s+/).filter(Boolean).forEach((id) => {
-          if (!here(id)) adrift.add(`${attribute}="${id}"`);
-        });
-      }
-      if (element.localName === "label" && element.htmlFor && !here(element.htmlFor)) adrift.add(`for="${element.htmlFor}"`);
-      const used = element.localName === "use" ? element.getAttribute("href") || element.getAttribute("xlink:href") || "" : "";
-      if (used.startsWith("#") && !here(used.slice(1))) adrift.add(`use href="${used}"`);
-    });
-    return [...adrift];
-  })()
-JS
-
-# The panels Poetry's popper places whose own transition covers left, top
-# or every property, with a duration above nothing. Poetry writes a
-# panel's left and top when it opens, so such a panel opens over its
-# trigger and travels to its place. The usual cause is a duration-* class
-# with no transition-* class beside it: transition-property starts as
-# all. Each panel is read as it stands and again as if open, since a
-# class may only apply to an open panel, and is left as it was found.
-#
-# A panel opened is the whole page styled again, and a page can hold more
-# than a hundred of them: read in one question, a large page took longer
-# to answer than the browser waits. So the panels are read PANELS at a
-# time, +from+ the one named, and those of a question are read as they
-# stand before any of them is opened, which styles the page once for them
-# all.
-PLACED = %(document.querySelectorAll('[data-poetry--core--popper-target~="content"]').length)
-PANELS = 16
-MOVING = <<~JS.tr("\n", " ")
-  ((from, count) => {
-    const read = (panel) => {
-      const style = getComputedStyle(panel);
-      const longest = Math.max(...style.transitionDuration.split(",").map((one) => parseFloat(one) * (one.trim().endsWith("ms") ? 1 : 1000)));
-      return { slot: panel.getAttribute("data-slot") || panel.tagName.toLowerCase(), property: style.transitionProperty, ms: Math.round(longest) };
-    };
-    const panels = [...document.querySelectorAll('[data-poetry--core--popper-target~="content"]')].slice(from, from + count);
-    const found = panels.map(read);
-    return panels.map((panel, index) => {
-      const closed = panel.hasAttribute("data-closed"), hidden = panel.hidden, open = panel.hasAttribute("data-open");
-      panel.removeAttribute("data-closed"); panel.hidden = false; panel.setAttribute("data-open", "");
-      const opened = read(panel);
-      if (closed) panel.setAttribute("data-closed", "");
-      if (!open) panel.removeAttribute("data-open");
-      panel.hidden = hidden;
-      return found[index].ms >= opened.ms ? found[index] : opened;
-    }).filter((panel) => panel.ms > 0 && /(^|, )(all|left|top|inset[a-z-]*)(,|$)/.test(panel.property));
-  })
-JS
-
 $stdout.sync = true
 arguments = ARGV.dup
 jobs = 1
@@ -162,14 +94,8 @@ shoot = lambda do |name, context|
   page, problems = Pilot.page(context)
   Pilot.visit(page, "#{host}/items/#{name}")
   Pilot.settle(page, problems)
-  next "#{name}: #{problems.uniq.join("; ")}" if problems.any?
-
-  adrift = page.evaluate(ADRIFT)
-  if adrift.any?
-    next "#{name}: names an id that is not on the page: #{adrift.first(3).join(", ")}" \
-         "#{" and #{adrift.size - 3} more" if adrift.size > 3}. Give the element and its reference one id " \
-         "(memoize poetry_instance_id), or bring the definition the reference names"
-  end
+  wrong = Loads.wrong(page, name, problems)
+  next wrong if wrong
 
   unless check
     path = File.join(Pilot::ITEMS, name, "screenshot.webp")
@@ -182,13 +108,9 @@ shoot = lambda do |name, context|
     said.synchronize { puts "#{name.ljust(26)} #{(File.size(path) / 1024.0).round.to_s.rjust(4)} KB  #{width.round} x #{height.round}" }
   end
   # Read after the capture, so the reading touches nothing the screenshot shows.
-  moving = (0...page.evaluate(PLACED)).step(PANELS).flat_map { page.evaluate("#{MOVING}(#{_1}, #{PANELS})") }
-  moving = moving.map { "#{_1["slot"]} (transition #{_1["property"]}, #{_1["ms"]} ms)" }.uniq
-  next if moving.empty?
-
-  "#{name}: a placed panel would travel to its place: #{moving.join(", ")}. Give it transition-none, or a transition that names its properties"
+  Loads.travels(page, name)
 rescue Ferrum::Error => error
-  "#{name}: the browser gave up (#{error.class.name.split("::").last}: #{error.message.lines.first.to_s.strip[0, 160]})"
+  "#{name}: #{Loads.gave_up(error)}"
 ensure
   page&.close
 end
@@ -198,8 +120,6 @@ failures = names.zip(Pilot.map(names, jobs: jobs) { |name, hand| shoot.(name, co
 # tried once more alone, and that is its verdict.
 failures = failures.keys.to_h { [_1, shoot.(_1, contexts.first)] }.compact if jobs > 1 && failures.any?
 
-if failures.any?
-  puts failures.values.map { "  #{_1}" }
-  abort "#{failures.size} demo#{"s" unless failures.size == 1} did not load clean"
-end
-puts check ? "#{names.size} demos load clean" : "#{names.size} screenshot#{"s" unless names.size == 1} written"
+passed, said = Loads.verdict(names.size, failures.values)
+abort said unless passed
+puts check ? said : "#{names.size} screenshot#{"s" unless names.size == 1} written"
