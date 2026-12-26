@@ -218,22 +218,56 @@ js(%(void (() => { const list = document.querySelector(#{list.("menu").to_json})
   list.dispatchEvent(new Event("turbo:morph-element", { bubbles: true })); })()))
 expect("after a morph the count draws +3 again and names its trigger") { soon.call { indicator.("menu") == "+3" && named.("menu") == "+3" } }
 
-# Two rows, then the indicator.
-expect("ten tags wrap onto two rows, then +5") do
-  soon.call { shown.("rows") == "React,TypeScript,StyleX,Storybook,Vitest" && indicator.("rows") == "+5" }
+# Two rows, then the indicator. How many tags two rows hold is the font's
+# to say (five in one, six in another), so no number of them is named.
+# What holds in any font is held: the tags that show are the first of the
+# ten, in order; the badge counts the rest to the tag; they make two rows;
+# and they are as many as fit.
+tags = js(%([...document.querySelectorAll(#{"#{list.("rows")} > [data-slot='astryx-component-overflow-list-item']".to_json})]
+  .map((e) => e.textContent.trim()).join(","))).split(",")
+kept = -> { shown.("rows").split(",") }
+folded = lambda do
+  showing = kept.call
+  showing.size.between?(1, tags.size - 1) && showing == tags.first(showing.size) && indicator.("rows") == "+#{tags.size - showing.size}"
 end
-expect("the rows are two badge heights and a 4px gap tall, the indicator on the second") do
+# How many rows the boxes that show make, and how tall the list is.
+lines = lambda do
   js(%((() => { const list = document.querySelector(#{list.("rows").to_json});
     const tops = new Set([...list.children].filter((e) => !e.hidden).map((e) => Math.round(e.getBoundingClientRect().top)));
-    return tops.size === 2 && Math.round(list.getBoundingClientRect().height) === 44; })()))
+    return [tops.size, Math.round(list.getBoundingClientRect().height)]; })()))
 end
+# Whether one tag more would spill: the first hidden tag is shown and the
+# badge given the count it is measured with, every tag's, and the boxes
+# are read for a third row; then both are put back. All within one task,
+# so nothing of it is painted and the list is told of no change.
+one_more_spills = lambda do
+  js(%((() => { const list = document.querySelector(#{list.("rows").to_json});
+    const items = [...list.querySelectorAll(":scope > [data-slot='astryx-component-overflow-list-item']")];
+    const next = items.find((e) => e.hidden);
+    const count = list.querySelector("[data-slot='astryx-component-overflow-list-count']");
+    const text = "data-astryx-component-overflow-list-text";
+    const drawn = count.getAttribute(text);
+    next.hidden = false;
+    count.setAttribute(text, drawn.replace(/\\d+/, String(items.length)));
+    const tops = new Set([...list.children].filter((e) => !e.hidden).map((e) => Math.round(e.getBoundingClientRect().top)));
+    next.hidden = true;
+    count.setAttribute(text, drawn);
+    return tops.size > 2; })()))
+end
+expect("ten tags wrap onto two rows: the first of them show, in order, and the badge counts the rest") do
+  tags.size == 10 && soon.call { folded.call && lines.call.first == 2 }
+end
+wide = kept.call
+note "tags two rows of the 260px card hold", wide
+expect("the rows are two badge heights and a 4px gap tall, the indicator on the second") { lines.call == [ 2, 44 ] }
+expect("they are as many as fit: one tag more would push the badge onto a third row") { one_more_spills.call }
 resize.("#astryx-component-overflow-list-rows-card", 140)
-expect("a 140px card keeps fewer tags, still within two rows") do
-  soon.call do
-    js(%((() => { const list = document.querySelector(#{list.("rows").to_json});
-      const tops = new Set([...list.children].filter((e) => !e.hidden).map((e) => Math.round(e.getBoundingClientRect().top)));
-      return tops.size === 2 && list.querySelectorAll("[data-slot='astryx-component-overflow-list-item']:not([hidden])").length < 5; })()))
-  end
+expect("a 140px card keeps fewer of them, still the first in order and counted, within two rows") do
+  soon.call { folded.call && lines.call.first == 2 && kept.call.size < wide.size }
 end
+note "tags two rows of the 140px card hold", kept.call
+expect("and again as many as fit") { one_more_spills.call }
 resize.("#astryx-component-overflow-list-rows-card", 260)
-expect("back at 260px it shows five tags and +5") { soon.call { shown.("rows") == "React,TypeScript,StyleX,Storybook,Vitest" && indicator.("rows") == "+5" } }
+expect("back at 260px it shows the tags it showed, and the same count") do
+  soon.call { kept.call == wide && indicator.("rows") == "+#{tags.size - wide.size}" }
+end

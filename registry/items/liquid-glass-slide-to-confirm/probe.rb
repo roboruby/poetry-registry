@@ -38,7 +38,9 @@ controller = ->(id) { %{window.Stimulus.getControllerForElementAndIdentifier(#{h
 # The slide's springs: where the thumb is (px), its travel, the glass and the lens.
 reading = ->(id) { js(%{#{controller.call(id)}?.reading() ?? null}) }
 state = ->(id) { attr(id, "data-state") }
-way = ->(id) { reading.call(id).then { _1["x"] / _1["travel"] } }
+# How far along its travel the thumb is. (fdiv: a thumb at rest sits on a
+# whole pixel, the page answers two whole numbers, and those divide to 0.)
+way = ->(id) { reading.call(id).then { _1["x"].fdiv(_1["travel"]) } }
 opacity = ->(id, name) { js(%{Number(getComputedStyle(#{part.call(id, name)}).opacity)}) }
 motion = lambda do |value|
   @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
@@ -249,11 +251,19 @@ expect("the slide that pulls the page is bound, and sits in the box the page lea
   within.call(8) { reading.call(open)&.dig("glass") } &&
     js(%{!!#{host.call(open)}.closest("[data-liquid-glass-sweep-keep]")}) && attr(open, "aria-valuenow") == "0"
 end
-drag.call(send, 0.6)
-sleep 0.8
-expect("a slide without pull_page: leaves the page as it is") { !leaning.call && way.call(send) > 0.4 }
+# A slide without pull_page: the alarm's, which is bound with its glass.
+# (The send slide was last bound where there was no WebGL2, and no slide
+# bound there pulls a page, whatever it was given.) The thumb trails the
+# finger on a spring, a frame at a time, and a frame is as long as the
+# machine makes it: the wait is for the thumb, four tenths along, and not
+# for a stretch of time. A slide that pulls the page makes its lean on the
+# first frame its thumb has moved, so by then a lean would be there to see.
+drag.call(alarm, 0.6)
+expect("a slide without pull_page: leaves the page as it is") do
+  within.call(8) { way.call(alarm) > 0.4 } && !leaning.call
+end
 @page.mouse.up
-within.call(3) { way.call(send).abs < 0.01 }
+within.call(3) { way.call(alarm).abs < 0.01 }
 drag.call(open, 0.6)
 expect("pulled part of the way, the page leans in around the slide") { within.call(4) { leaning.call } }
 note("the finger at 60 % (the thumb trails it)", { "valuenow" => attr(open, "aria-valuenow"), "leaning" => leaning.call })
