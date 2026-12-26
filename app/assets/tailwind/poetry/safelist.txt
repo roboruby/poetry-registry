@@ -23,9 +23,9 @@
 *:data-[slot=code-block-header]:border-b
 *:data-[slot=code-block-header]:pb-3
 *:data-[slot=select-item-indicator]:hidden
-*:data-[slot=select-value]:flex
-*:data-[slot=select-value]:items-center
-*:data-[slot=select-value]:line-clamp-1
+*:data-[slot=select-value]:block
+*:data-[slot=select-value]:text-start
+*:data-[slot=select-value]:truncate
 *:first:mt-auto
 *:focus-visible:relative
 *:focus-visible:z-10
@@ -97,6 +97,7 @@
 -mr-[0.01em]
 -mr-px
 -ms-0.5
+-ms-1
 -ms-2
 -ms-2.5
 -ms-7
@@ -590,6 +591,7 @@ ProseMirror
 [:hover+&]:[padding-inline:var(--hover-padding)]
 [:hover+&]:font-[600]
 [:hover+span+&]:font-[400]
+[:not([data-indeterminate])>&]:hidden
 [:not([data-selected])>&]:hidden
 [@media(hover:hover)]:[&:has(+_:hover)]:opacity-0
 [@media(hover:hover)]:[.peer:hover+&]:opacity-0
@@ -629,6 +631,7 @@ ProseMirror
 [[data-gutter-channel]_&]:[--reui-code-block-gutter-width:calc(var(--reui-code-block-digits)+var(--reui-code-block-fold-width)+var(--reui-code-block-gutter-gap)+var(--reui-code-block-padding))]
 [[data-hidden]>&]:animate-none
 [[data-hidden]>&]:opacity-0
+[[data-indeterminate]>&]:hidden
 [[data-island-mounted]>&]:hidden
 [[data-island-mounted]>&]:invisible
 [[data-liquid-glass-moving]_&]:opacity-0
@@ -1259,6 +1262,8 @@ backdrop-blur-sm
 backdrop-blur-xl
 backdrop-blur-xs
 backdrop-saturate-150
+backdrop:[animation-duration:inherit]!
+backdrop:[animation-timing-function:inherit]!
 backdrop:animate-[community-motion-primitives-morphing-dialog-fade_0.2s_ease-out]
 backdrop:backdrop-blur-[2px]
 backdrop:backdrop-blur-xs
@@ -1267,6 +1272,7 @@ backdrop:bg-black/80
 backdrop:bg-black/95
 backdrop:bg-transparent
 backdrop:duration-450
+backdrop:ease-[cubic-bezier(0.22,1,0.36,1)]
 backdrop:hidden
 backdrop:opacity-[calc(1-var(--drawer-swipe-progress,0))]
 backdrop:transition-opacity
@@ -1304,12 +1310,11 @@ before:inset-0
 before:inset-x-0
 before:inset-y-0
 before:left-1/2
-before:left-[calc(0.5rem+(var(--poetry-tree-drop-level,1)-1)*1.25rem)]
 before:pointer-events-none
-before:right-2
 before:rounded-[10px]
 before:rounded-full
 before:shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]
+before:start-[calc(0.5rem+(var(--poetry-tree-drop-level,1)-1)*1.25rem)]
 before:transition-[background-position]
 before:w-3/5
 before:w-px
@@ -3029,6 +3034,8 @@ data-checked:text-(--liquid-glass-checkbox-mark)
 data-clickable:[&_[data-slot=chart-active-dot]]:cursor-pointer
 data-clickable:[&_[data-slot=chart-bar]]:cursor-pointer
 data-closed:animate-out
+data-closed:backdrop:animate-out
+data-closed:backdrop:fade-out-0
 data-closed:duration-200
 data-closed:fade-out-0
 data-closed:overflow-hidden
@@ -3091,6 +3098,8 @@ data-empty:text-muted-foreground
 data-empty:text-sm
 data-ending-style:-translate-y-1
 data-ending-style:absolute
+data-ending-style:backdrop:duration-[calc(var(--drawer-swipe-strength,1)*400ms)]
+data-ending-style:backdrop:opacity-0
 data-ending-style:duration-100
 data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*400ms)]
 data-ending-style:h-0
@@ -3170,6 +3179,8 @@ data-on:opacity-100
 data-open:animate-in
 data-open:backdrop-blur-[2px]
 data-open:backdrop-blur-xs
+data-open:backdrop:animate-in
+data-open:backdrop:fade-in-0
 data-open:bg-primary/5
 data-open:delay-0
 data-open:duration-300
@@ -3214,6 +3225,7 @@ data-selected:text-primary-foreground
 data-snap-points:h-dvh
 data-snap-points:max-h-none
 data-starting-style:-translate-y-1
+data-starting-style:backdrop:opacity-0
 data-starting-style:h-0
 data-starting-style:opacity-0
 data-starting-style:scale-[0.97]
@@ -4726,6 +4738,8 @@ in-data-[liquid-glass-date-reel-intro]:opacity-0
 in-data-[liquid-glass-moving]:opacity-0
 in-data-[liquid-glass-moving]:transition-none
 in-data-[material=tinted]:right-0
+in-data-[motion=reduce]:animate-pulse
+in-data-[motion=reduce]:start-[30%]
 in-data-[selected]:bg-primary
 in-data-[selected]:border-primary
 in-data-[selected]:flex
@@ -5381,7 +5395,6 @@ motion-reduce:backdrop:animate-none
 motion-reduce:before:transition-none
 motion-reduce:data-[play-once]:hover:before:transition-none
 motion-reduce:duration-0
-motion-reduce:duration-0!
 motion-reduce:enabled:active:scale-100
 motion-reduce:grayscale-0
 motion-reduce:group-data-[state=leaving]/motion-primitives-text-effect:animate-none
@@ -5673,7 +5686,6 @@ pl-6
 pl-7
 pl-8
 pl-[1%]
-pl-[calc(0.5rem+(var(--poetry-tree-level)-1)*1.25rem)]
 place-content-center
 place-items-center
 place-self-center
@@ -5710,6 +5722,7 @@ ps-5.5
 ps-6
 ps-8
 ps-[calc((var(--poetry-table-level)-1)*1.25rem)]
+ps-[calc(0.5rem+(var(--poetry-tree-level)-1)*1.25rem)]
 ps-[calc(0.5rem+var(--reui-cascader-indent,0px))]
 ps-[calc(var(--cell-size)+--spacing(1))]
 ps-[var(--liquid-glass-gap,0.5em)]
@@ -5976,6 +5989,7 @@ row-start-1
 row-start-2
 rtl:-scale-x-100
 rtl:[&>svg:last-child]:-scale-x-100
+rtl:[&_svg]:-scale-x-100
 rtl:[&_svg]:rotate-180
 rtl:[--reui-data-grid-dir:-1]
 rtl:cursor-nesw-resize
@@ -6704,8 +6718,8 @@ transition-[transform,opacity]
 transition-[translate,scale,opacity]
 transition-[translate]
 transition-[width,height,background-color]
+transition-[width,height,opacity,scale]
 transition-[width,height,padding]
-transition-[width,height]
 transition-[width]
 transition-all
 transition-colors
