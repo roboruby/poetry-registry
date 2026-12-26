@@ -20,9 +20,11 @@ Class: Community::ReactAriaCssDatepicker::Component - BEM block `community-react
 - `month:` (any) - The month the calendar opens on when no value is set.
 - `name:` (string) - required - The form field name; the date posts as ISO yyyy-mm-dd.
 - `required:` (boolean) - default false - Marks the date required.
+- `unavailable:` (any) - The days the calendar refuses, as Poetry's Calendar takes them: a list of days (a Date or ISO string), Ranges of days and weekday names (:saturday). They keep focus and the arrow keys, are struck through and cannot be picked; a typed date is not checked against the list.
 - `value:` (any) - The chosen date, a Date or ISO string (a Time or ISO date-time with a time granularity); nil renders empty.
 - PART `react-aria-css-datepicker` - The root: the label, the field row, the description and the error
 - WIRING root: `community--react-aria-css-datepicker` registers; actions typed on poetry:date-field:change, picked on poetry:calendar:change
 - RULE: name: is required; the date posts as ISO yyyy-mm-dd through the date field's native input.
 - RULE: granularity: :minute (or :second) adds time segments; the value then posts as yyyy-mm-ddThh:mm(:ss).
 - RULE: error_message: shows the error line and marks the field invalid; invalid: marks it without a line.
+- RULE: unavailable: lists the days the calendar refuses (days, Ranges of days, weekday names); a typed date is not checked against it, so the model validates.

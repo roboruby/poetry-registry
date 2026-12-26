@@ -477,8 +477,14 @@ ProseMirror
 [&_svg]:stroke-3
 [&_svg]:stroke-[2.5px]
 [&_svg]:text-current
+[&_svg]:transition-transform
 [&_td:first-child]:rounded-s-lg
 [&_td:last-child]:rounded-e-lg
+[&_td]:overflow-hidden
+[&_td]:text-ellipsis
+[&_th]:overflow-hidden
+[&_th]:relative
+[&_th]:text-ellipsis
 [&_thead]:bg-background
 [&_thead]:sticky
 [&_thead]:top-0
@@ -568,8 +574,10 @@ ProseMirror
 [--reui-color-picker-swatch-size:calc(var(--spacing)*6)]
 [--reui-color-picker-thumb-size:calc(var(--spacing)*4)]
 [--tool-ui-x-post-like:color-mix(in_oklch,color-mix(in_oklch,var(--destructive)_76%,var(--info))_84%,var(--background))]
+[--translate-x:0px]
 [--translate-x:calc(-1*var(--drawer-swipe-movement-x,0px))]
 [--translate-x:var(--drawer-swipe-movement-x,0px)]
+[--translate-y:0px]
 [--translate-y:calc(-1*var(--drawer-swipe-movement-y,0px))]
 [--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))]
 [--tsw-base:var(--color-muted-foreground)]
@@ -578,7 +586,7 @@ ProseMirror
 [-webkit-text-fill-color:transparent]
 [-webkit-text-stroke-color:transparent]
 [-webkit-text-stroke-width:var(--text-stroke-width)]
-[:focus:not([data-variant=destructive])>&]:text-inherit
+[:focus>&]:text-inherit
 [:hover+&]:[padding-inline:var(--hover-padding)]
 [:hover+&]:font-[600]
 [:hover+span+&]:font-[400]
@@ -642,6 +650,8 @@ ProseMirror
 [[data-slot=reui-emoji-picker-list]~&]:border-t
 [[data-slot=reui-emoji-picker-list]~&]:pt-1
 [[data-slot=tag-group-grid]:has([data-slot=tag-group-tag])_&]:hidden
+[[data-slot=tree][data-busy]_&]:cursor-progress
+[[data-slot=tree][data-dragging]_&]:cursor-grabbing
 [[data-state=folded]>&]:block
 [[data-state=folded]>&]:hidden
 [[data-state=masked]:not([data-disabled])_&]:cursor-pointer
@@ -734,6 +744,7 @@ active:translate-y-px
 after:-inset-1
 after:-inset-1.5
 after:-inset-2
+after:-inset-x-1.5
 after:-inset-x-3
 after:-inset-y-2
 after:-translate-x-1/2
@@ -741,6 +752,7 @@ after:-z-10
 after:absolute
 after:animate-[community-magicui-line-shadow-text-drift_15s_linear_infinite]
 after:bg-[linear-gradient(45deg,transparent_45%,var(--shadow-color)_45%,var(--shadow-color)_55%,transparent_0)]
+after:bg-border
 after:bg-clip-text
 after:bg-foreground
 after:bg-inherit
@@ -753,6 +765,7 @@ after:border-t-foreground
 after:border-transparent
 after:bottom-full
 after:content-[attr(data-text)]
+after:end-0
 after:h-(--drawer-bleed,0px)
 after:hidden
 after:inset-0
@@ -760,6 +773,7 @@ after:inset-ring
 after:inset-ring-foreground/10
 after:inset-x-0
 after:inset-y-0
+after:inset-y-2
 after:left-1/2
 after:left-[0.04em]
 after:left-full
@@ -784,6 +798,7 @@ after:transition-opacity
 after:w-(--drawer-bleed,0px)
 after:w-1
 after:w-[2px]
+after:w-px
 after:z-10
 align-[inherit]
 align-baseline
@@ -875,11 +890,13 @@ aria-disabled:opacity-40
 aria-disabled:opacity-50
 aria-disabled:pointer-events-none
 aria-disabled:shadow-none
+aria-expanded:[&_svg]:rotate-90
 aria-expanded:bg-accent
 aria-expanded:bg-transparent
 aria-expanded:inset-ring
 aria-expanded:inset-ring-border
 aria-expanded:opacity-100
+aria-expanded:scale-90
 aria-expanded:text-accent-foreground
 aria-invalid:border-0
 aria-invalid:border-destructive
@@ -1272,6 +1289,7 @@ before:animate-[community-magicui-rainbow-button-rainbow_var(--speed,2s)_infinit
 before:bg-(image:--community-magicui-rainbow-button-colors)
 before:bg-border
 before:bg-no-repeat
+before:bg-primary
 before:bg-size-[200%]
 before:blur-[0.75rem]
 before:bottom-[-20%]
@@ -1279,14 +1297,18 @@ before:content-['']
 before:duration-[var(--gh-duration)]
 before:ease-in-out
 before:end-2
+before:h-0.5
 before:h-1/5
 before:hidden
 before:inset-0
 before:inset-x-0
 before:inset-y-0
 before:left-1/2
+before:left-[calc(0.5rem+(var(--poetry-tree-drop-level,1)-1)*1.25rem)]
 before:pointer-events-none
+before:right-2
 before:rounded-[10px]
+before:rounded-full
 before:shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]
 before:transition-[background-position]
 before:w-3/5
@@ -2517,6 +2539,7 @@ data-[display=true]:gap-5
 data-[drag-active]:bg-chart-2/[0.04]
 data-[dragging=true]:cursor-grabbing
 data-[dragging]:cursor-grabbing
+data-[dragging]:opacity-60
 data-[dragging]:relative
 data-[dragging]:select-none
 data-[dragging]:shadow-lg
@@ -2525,6 +2548,14 @@ data-[drop-edge=after]:after:mt-[5px]
 data-[drop-edge=after]:after:top-full
 data-[drop-edge=before]:after:bottom-full
 data-[drop-edge=before]:after:mb-[5px]
+data-[drop-position=after]:before:-bottom-px
+data-[drop-position=after]:before:block
+data-[drop-position=before]:before:-top-px
+data-[drop-position=before]:before:block
+data-[drop-position=on]:bg-accent
+data-[drop-position=on]:ring-2
+data-[drop-position=on]:ring-inset
+data-[drop-position=on]:ring-ring
 data-[edge=end]:right-0
 data-[edge=middle]:left-1/2
 data-[edge=start]:left-0
@@ -2726,6 +2757,7 @@ data-[reacted]:bg-primary/15
 data-[reacted]:border-primary/50
 data-[ready=true]:w-[calc(100%-36px)]
 data-[ready]:opacity-100
+data-[resizing]:after:bg-ring
 data-[responsive=false]:auto-cols-fr
 data-[responsive=false]:grid-flow-col
 data-[responsive=true]:grid-cols-[repeat(auto-fit,minmax(var(--community-cult-ui-stripe-bg-guides-min-width,4rem),1fr))]
@@ -3275,7 +3307,6 @@ enabled:active:scale-[0.96]
 enabled:hover:border-primary/70
 end-0
 end-1
-end-1.25
 end-1.5
 end-2
 end-2.5
@@ -3349,6 +3380,7 @@ float-end
 focus-visible:-outline-offset-1
 focus-visible:-outline-offset-2
 focus-visible:-rotate-y-180
+focus-visible:after:bg-ring
 focus-visible:after:ring-[3px]
 focus-visible:after:ring-ring/50
 focus-visible:before:bg-primary
@@ -4467,6 +4499,7 @@ h-screen
 h-svh
 has-[+[data-open]]:rounded-b-[18px]
 has-[+[data-slot=reui-autocomplete-clear]:not([hidden])]:hidden
+has-[+[data-slot=tree-item]]:mb-3
 has-[+[role=row]]:mb-3
 has-[+span+span:hover]:font-[400]
 has-[+span:hover]:[padding-inline:var(--hover-padding)]
@@ -4474,6 +4507,7 @@ has-[+span:hover]:font-[600]
 has-[:checked]:bg-foreground
 has-[:checked]:hover:text-background
 has-[:checked]:text-background
+has-[:empty]:hidden
 has-[:focus-visible]:outline-2
 has-[:focus-visible]:outline-offset-4
 has-[:focus-visible]:outline-ring
@@ -4536,6 +4570,7 @@ hover:[-webkit-text-stroke-color:currentcolor]
 hover:[-webkit-text-stroke-width:calc(var(--text-stroke-width)*2)]
 hover:[padding-inline:var(--hover-padding)]
 hover:after:bg-foreground/10
+hover:after:bg-ring
 hover:before:[background-position:100%_100%,0_0]
 hover:bg-(--tool-ui-x-post-like)/10
 hover:bg-(image:--cult-ui-texture-button-rim-hover)
@@ -5346,6 +5381,7 @@ motion-reduce:backdrop:animate-none
 motion-reduce:before:transition-none
 motion-reduce:data-[play-once]:hover:before:transition-none
 motion-reduce:duration-0
+motion-reduce:duration-0!
 motion-reduce:enabled:active:scale-100
 motion-reduce:grayscale-0
 motion-reduce:group-data-[state=leaving]/motion-primitives-text-effect:animate-none
@@ -5479,6 +5515,7 @@ not-data-disabled:active:scale-[0.98]
 not-data-expanded:font-medium
 not-data-open:opacity-0
 not-data-open:translate-y-2
+not-data-snap-points:[--drawer-snap-point-offset:0px]
 not-first:-ml-1
 not-first:border-t
 not-first:mt-3
@@ -5597,15 +5634,14 @@ pb-[16px]
 pb-[2%]
 pb-[9px]
 pe-0
+pe-0.75
 pe-1
 pe-1.5
-pe-14
 pe-2
 pe-2.5
 pe-3
 pe-3.5
 pe-6
-pe-7
 pe-8
 pe-9
 pe-[calc(var(--cell-size)+--spacing(1))]
@@ -5673,6 +5709,7 @@ ps-5
 ps-5.5
 ps-6
 ps-8
+ps-[calc((var(--poetry-table-level)-1)*1.25rem)]
 ps-[calc(0.5rem+var(--reui-cascader-indent,0px))]
 ps-[calc(var(--cell-size)+--spacing(1))]
 ps-[var(--liquid-glass-gap,0.5em)]
@@ -5939,6 +5976,7 @@ row-start-1
 row-start-2
 rtl:-scale-x-100
 rtl:[&>svg:last-child]:-scale-x-100
+rtl:[&_svg]:rotate-180
 rtl:[--reui-data-grid-dir:-1]
 rtl:cursor-nesw-resize
 rtl:data-[orientation=horizontal]:translate-x-(--slider-end)
