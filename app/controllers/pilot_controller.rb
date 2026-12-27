@@ -24,6 +24,7 @@ class PilotController < ApplicationController
 
     type = YAML.safe_load_file(ITEMS.join(@name, "item.yml")).fetch("type", "registry:component")
     @width = WIDTHS.fetch(type, "max-w-2xl")
+    @scripts = ItemScripts.new(@name)
   end
 
   # GET /items/:name/together?document=KEY
@@ -36,6 +37,7 @@ class PilotController < ApplicationController
     raise ActionController::RoutingError, "no together page for #{@name}" unless page.file? && defined?(Y::Document)
 
     @record = Y::Document.find_or_create_by!(key: "pilot/#{@name}/#{params.require(:document)}")
+    @scripts = ItemScripts.new(@name)
   end
 
   # PATCH /items/:name/move

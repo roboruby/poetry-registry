@@ -55,9 +55,9 @@ poetryui.com serves them from this repository's build output.
   the other origin is what keeps them from the docs page. Nothing of it
   is committed.
 - A saved demo loads a community controller when an element first names
-  it, so a visitor fetches that demo's controllers and not every item's.
-  The pilot host loads them all, as a host does by default; the saved
-  page says what it is in a `poetry-demo` meta tag, and
+  it, so a visitor fetches what the demo shows and no more. The pilot
+  host loads every controller its page names, as a host does by default;
+  the saved page says what it is in a `poetry-demo` meta tag, and
   `app/javascript/controllers/index.js` reads it.
 - A run of `script/export_demos` saves and proves only what changed. The
   export's `demos.json` records what each demo was proven against (the
@@ -557,14 +557,15 @@ script/check_plan --since REVISION    # what a run of the Check workflow proves 
 script/test                           # the scripts' own tests (test/script), several at once: plain
                                       # Ruby, with no bundle and no host to start (a file does its
                                       # tests alone, --name WORD the ones whose name has it)
-bin/rails test test/controllers       # the pilot host's own tests
+bin/rails test test/controllers test/models
+                                      # the pilot host's own tests
 bin/rubocop                           # the style of every Ruby file here
 ```
 
 ### What a proof costs
 
 Most of a proof is a browser waiting: for a page to come to rest, for a
-transition to end. Four things keep the rest small, and a change to the
+transition to end. Five things keep the rest small, and a change to the
 scripts should leave them so.
 
 - The pilot host is told that nothing changes while a script asks it for
@@ -573,6 +574,13 @@ scripts should leave them so.
   every file it watches again on each request, and here it watches the
   folder of every item: a page took 1.6 s to answer, and 0.17 s without
   it. A host started by hand (`bin/dev`) still sees every change.
+- An item's page names the controllers of that item, of the items it
+  builds on and of those its demo shows, and no others
+  (`app/models/item_scripts.rb`), as an app that installed it would. With
+  the whole catalog's named, each page loaded 638 files, not 168, and a
+  page being opened keeps half the machine busy. A demo that names a
+  controller its page does not have fails the load check, and an item
+  that names one it does not declare fails the registry's rules.
 - A demo in hand keeps only part of a processor busy, and each step has
   its own share, so a step has more demos in hand than the run has
   processors: `Pilot::HANDS` says how many. `--jobs` counts processors.

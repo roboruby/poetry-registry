@@ -262,7 +262,8 @@ end
 names = File.read(given[0]).split("\n")
 slice, of = given[2].to_i, given[3].to_i
 started_by = Process.ppid
-# The script maps written so far: nearly every page of a host holds the same one.
+# The script maps written so far: most pages hold the same one, and an item with
+# controllers of its own, or built on one that has them, holds another (ItemScripts).
 told = Set.new
 File.open(out, "w") do |lines|
   lines.sync = true

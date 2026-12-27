@@ -2,8 +2,9 @@
 
 # What a demo must hold once it has loaded, read from its page at rest: that
 # nothing went wrong as it loaded, that every id it names is on the page
-# (ADRIFT), and that no panel Poetry places would travel to its place
-# (MOVING). script/screenshot_registry holds a demo to it as it takes the
+# (ADRIFT), that the page has every controller it names (STRAY), and that
+# no panel Poetry places would travel to its place (MOVING).
+# script/screenshot_registry holds a demo to it as it takes the
 # screenshot, or with --check alone; script/axe_registry holds it to the
 # same on the visit it audits, when script/prove asks for both.
 module Loads
@@ -36,6 +37,24 @@ module Loads
         if (used.startsWith("#") && !here(used.slice(1))) adrift.add(`use href="${used}"`);
       });
       return [...adrift];
+    })()
+  JS
+
+  # The controllers the demo names that Stimulus does not have. An element
+  # waits for such a controller without a word, and the demo looks right and
+  # does nothing. An item's page has the controllers of that item and of the
+  # items it builds on or shows (ItemScripts), as an app that installed it
+  # would, so the usual cause is an item used and not declared.
+  STRAY = <<~JS.tr("\n", " ")
+    (() => {
+      const had = window.Stimulus && window.Stimulus.router.modulesByIdentifier;
+      const stray = new Set();
+      document.getElementById("demo").querySelectorAll("[data-controller]").forEach((element) => {
+        element.getAttribute("data-controller").split(/\\s+/).filter(Boolean).forEach((name) => {
+          if (!had || !had.has(name)) stray.add(name);
+        });
+      });
+      return [...stray];
     })()
   JS
 
@@ -79,11 +98,18 @@ module Loads
 
   module_function
 
-  # What went wrong as the page +name+ loaded, or an id it names that is not
-  # there; nothing when it loaded clean. +problems+ is what Pilot.page
-  # gathered by the time the page had settled.
+  # What went wrong as the page +name+ loaded, or an id or a controller it
+  # names that is not there; nothing when it loaded clean. +problems+ is
+  # what Pilot.page gathered by the time the page had settled.
   def wrong(page, name, problems)
     return "#{name}: #{problems.uniq.join("; ")}" if problems.any?
+
+    stray = page.evaluate(STRAY)
+    if stray.any?
+      return "#{name}: names a controller its page does not have: #{stray.first(3).join(", ")}" \
+             "#{" and #{stray.size - 3} more" if stray.size > 3}. Declare the item that ships it: registryDependencies " \
+             "when the item's files use it, demoDependencies when only the demo does"
+    end
 
     adrift = page.evaluate(ADRIFT)
     return if adrift.empty?

@@ -76,6 +76,12 @@ demo_calls = /\b(#{helpers.keys.sort_by { -_1.size }.map { Regexp.escape(_1) }.j
 demo_renders = /render\(?\s*["'](#{partials.keys.map { Regexp.escape(_1) }.join("|")})["']/
 file_calls = /(?<![\w:.])(#{helpers.keys.sort_by { -_1.size }.map { Regexp.escape(_1) }.join("|")})(?=[\s(])/
 component_classes = abouts.select { |_, about| about.dig("meta", "component") }.keys.to_h { [ "Community::#{Naming.constant(_1)}::", _1 ] }
+# The controllers items ship, by the name an element gives them. An item
+# can be used by its controller alone, with none of its helpers called.
+controllers = Catalog.owners.filter_map do |target, name|
+  (file = target[%r{\Aapp/javascript/controllers/(community/.+)_controller\.js\z}, 1]) && [ file.gsub("/", "--").tr("_", "-"), name ]
+end.to_h
+controller_names = /(?<![\w-])(#{controllers.keys.sort_by { -_1.size }.map { Regexp.escape(_1) }.join("|")})(?![\w-])/
 builds_on = lambda do |name, seen = []|
   Array(abouts.dig(name, "registryDependencies")).select { abouts.key?(_1) }.each do |one|
     next if seen.include?(one)
@@ -195,11 +201,12 @@ items.each do |item|
   declared = File.join(Catalog::ITEMS, name, "item.yml")
   ProofNeeds.problems(Catalog.declared(name)).each { fail.(name, _1) } if File.file?(declared)
 
-  # An item's files call another community item's helper, name its class
-  # or render its block only when the item builds on it, so that
-  # poetry:add brings it along.
+  # An item's files call another community item's helper, name its class or
+  # its controller, or render its block only when the item builds on it, so
+  # that poetry:add brings it along.
   borrowed = item["files"].select { _1["target"].end_with?(".rb", ".erb") }.flat_map do |file|
     file["content"].scan(file_calls).flatten.map { helpers[_1] } + file["content"].scan(demo_renders).flatten.map { partials[_1] } +
+      file["content"].scan(controller_names).flatten.map { controllers[_1] } +
       component_classes.select { |prefix, _| file["content"].include?(prefix) }.values
   end.uniq - [ name ]
   unnamed = borrowed - builds_on.(name)
@@ -217,7 +224,8 @@ items.each do |item|
   demo = File.join(ROOT, "registry/items", name, "demo.html.erb")
   if File.file?(demo)
     source = File.read(demo)
-    used = (source.scan(demo_calls).flatten.map { helpers[_1] } + source.scan(demo_renders).flatten.map { partials[_1] }).uniq - [ name ]
+    used = (source.scan(demo_calls).flatten.map { helpers[_1] } + source.scan(demo_renders).flatten.map { partials[_1] } +
+            source.scan(controller_names).flatten.map { controllers[_1] }).uniq - [ name ]
     outside = used - below - uses
     fail.(name, "its demo uses #{outside.join(", ")}, which the item does not build on; name it under demoDependencies in item.yml") if outside.any?
     idle = (uses & abouts.keys) - used
