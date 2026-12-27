@@ -103,7 +103,15 @@ unknown = arguments - known
 abort "no demo for #{unknown.join(", ")} (registry/items/<name>/demo.html.erb)" if unknown.any?
 names = arguments.empty? ? known : arguments
 
+# axe goes to the page by the browser's own command. Page#execute would read
+# its 600 KB word by word in Ruby first, half a second of a processor for
+# each demo, and Ruby runs one thread at a time: the hands would wait on that
+# reading, and more of them would audit no faster.
 axe = Axe::Configuration.instance.jslib
+give_axe = lambda do |page|
+  wrong = page.command("Runtime.evaluate", expression: axe)["exceptionDetails"]
+  raise Pilot::Unloaded, "axe did not load: #{wrong.dig("exception", "description").to_s.lines.first.to_s.strip}" if wrong
+end
 host = Pilot.boot(threads: jobs * 4)
 browser = Pilot.browser
 # The demos in the browser at one time each have a context of their own,
@@ -124,7 +132,7 @@ audit = lambda do |name, context|
   unclean[name] = Loads.wrong(page, name, problems.dup) if loads
   raise Pilot::Unloaded, "the page loaded in the dark scheme" if page.evaluate("document.documentElement.classList.contains('dark')")
 
-  page.execute(axe)
+  give_axe.(page)
   read = SCHEMES.to_h do |scheme|
     if scheme == "dark"
       page.execute(DARK)
