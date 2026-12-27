@@ -13,8 +13,10 @@ import { whenMap } from "controllers/community/mapcn_map_controller"
 
 const FLY_ZOOM = 14
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
 function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
 }
 
 export default class extends Controller {

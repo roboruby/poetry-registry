@@ -338,6 +338,15 @@ css: |
   /* Into the stack over the original's 500ms; out of it at once. With
      motion reduced nothing slides, and the stack still forms. */
   @media (prefers-reduced-motion: no-preference) {
+    :where(:root:not([data-motion="reduce"])) {
+      :is(.neobrutalism-toast [data-slot="toaster"], [data-slot="toaster"].neobrutalism-toast)[data-position^="bottom"]:not(:hover, :focus-within) > [data-slot="toast"] {
+        transition-property: translate, scale;
+        transition-duration: 500ms;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+  }
+  :where(:root[data-motion="full"]) {
     :is(.neobrutalism-toast [data-slot="toaster"], [data-slot="toaster"].neobrutalism-toast)[data-position^="bottom"]:not(:hover, :focus-within) > [data-slot="toast"] {
       transition-property: translate, scale;
       transition-duration: 500ms;
@@ -347,6 +356,14 @@ css: |
 
   /* With motion reduced the buttons change at once. */
   @media (prefers-reduced-motion: reduce) {
+    :where(:root:not([data-motion="full"])) {
+      :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) :is([data-slot="toast-action"], [data-slot="toast-close"]),
+      :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
+        transition-duration: 0s;
+      }
+    }
+  }
+  :where(:root[data-motion="reduce"]) {
     :is(.neobrutalism-toast [data-slot="toast"], [data-slot="toast"].neobrutalism-toast) :is([data-slot="toast-action"], [data-slot="toast-close"]),
     :is(.neobrutalism-toast [data-slot="toast-trigger"], [data-slot="toast-trigger"].neobrutalism-toast):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
       transition-duration: 0s;

@@ -8,7 +8,7 @@ module Community
     class Style < Poetry::Core::Style
       base "group/aui-mermaid relative w-full min-w-0"
 
-      element :skeleton, "flex h-32 animate-pulse items-center justify-center gap-3 rounded-b-lg bg-muted p-4 motion-reduce:animate-none"
+      element :skeleton, "flex h-32 animate-pulse items-center justify-center gap-3 rounded-b-lg bg-muted p-4 motion-off:animate-none"
       element :skeleton_box, "h-8 w-20 rounded-md bg-muted-foreground/20"
       element :skeleton_line, "h-px w-10 bg-muted-foreground/20"
       element :fallback, "rounded-b-lg bg-muted/75"

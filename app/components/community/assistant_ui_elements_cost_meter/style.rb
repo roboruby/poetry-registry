@@ -13,7 +13,7 @@ module Community
       element :label, "#{SURFACES::MONO} text-muted-foreground"
       element :session, "#{SURFACES::MONO} text-muted-foreground ms-auto tabular-nums"
       element :bar, "bg-foreground/[0.06] inset-ring-border flex h-1.5 w-full overflow-hidden rounded-full inset-ring forced-colors:border"
-      element :segment, "h-full transition-[width] duration-500 forced-color-adjust-none motion-reduce:transition-none"
+      element :segment, "h-full transition-[width] duration-500 forced-color-adjust-none motion-off:transition-none"
       element :segment_first, "bg-chart-2"
       element :segment_second, "bg-chart-2/55"
       element :segment_rest, "bg-foreground/25"

@@ -20,11 +20,16 @@ import { teardown } from "@poetry/controllers/helpers/scope"
 import { loadEngine } from "@poetry/motion/load_engine"
 import { track, release } from "@poetry/motion/policy"
 
-const REDUCE_QUERY = "(prefers-reduced-motion: reduce)"
 // A transition's keys that order children rather than time this element.
 const ORCHESTRATION = ["staggerChildren", "delayChildren", "staggerDirection", "when"]
 // The engine's transform shorthands, which it writes into transform.
 const TRANSFORMS = /^(x|y|z|scale[XYZ]?|rotate[XYZ]?|skew[XY]?|translate[XYZ]?|transformPerspective)$/
+
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
 
 export default class extends Controller {
   static values = {
@@ -40,7 +45,7 @@ export default class extends Controller {
   #shown = null
 
   connect() {
-    if (window.matchMedia?.(REDUCE_QUERY).matches) return
+    if (reducedMotion()) return
 
     const variants = this.hasVariantsValue
     useInView(this, this.element, (inView) => (variants ? this.#play(inView) : this.#hold(!inView)), {

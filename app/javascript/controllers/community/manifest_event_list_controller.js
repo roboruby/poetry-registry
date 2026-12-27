@@ -13,10 +13,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { whenMap } from "controllers/community/mapcn_map_controller"
 
-function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-}
-
 function copyFilters(filters) {
   const copy = {}
   Object.entries(filters).forEach(([id, values]) => { copy[id] = new Set(values) })
@@ -25,6 +21,12 @@ function copyFilters(filters) {
 
 function countFilters(filters) {
   return Object.values(filters).reduce((sum, values) => sum + values.size, 0)
+}
+
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
 }
 
 export default class extends Controller {

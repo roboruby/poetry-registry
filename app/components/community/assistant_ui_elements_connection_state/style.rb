@@ -9,7 +9,7 @@ module Community
 
       element :icon, "size-3.5 shrink-0"
       element :warn, "text-warning"
-      element :spin, "animate-spin text-muted-foreground motion-reduce:animate-none"
+      element :spin, "animate-spin text-muted-foreground motion-off:animate-none"
       element :ok, "text-success"
       element :label, "min-w-0 flex-1 text-[13px]"
       element :meta, "shrink-0 tabular-nums text-muted-foreground"

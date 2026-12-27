@@ -15,7 +15,7 @@ module Community
 
       element :behind, "pointer-events-none absolute -z-10 overflow-visible group-data-hidden/magicui-highlighter:invisible"
       element :over, "pointer-events-none absolute overflow-visible group-data-hidden/magicui-highlighter:invisible"
-      element :stroke, "stroke-(--magicui-highlighter-color) #{DRAW} motion-reduce:animate-none " \
+      element :stroke, "stroke-(--magicui-highlighter-color) #{DRAW} motion-off:animate-none " \
                        "group-data-hidden/magicui-highlighter:animate-none"
     end
   end

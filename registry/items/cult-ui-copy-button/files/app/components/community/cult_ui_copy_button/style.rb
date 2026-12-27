@@ -12,10 +12,10 @@ module Community
       # into linear().
       SWAP = "absolute inset-0 flex items-center justify-center transition-[opacity,scale,filter] duration-300 " \
              "ease-[linear(0,0.079_5%,0.236_10%,0.403_15%,0.551_20%,0.764_30%,0.883_40%,0.945_50%,0.974_60%,0.995_80%,1)] " \
-             "motion-reduce:transition-none"
+             "motion-off:transition-none"
 
       base "group/cult-ui-copy-button touch-manipulation before:absolute before:-inset-2 before:z-[-1] before:content-[''] " \
-           "motion-safe:active:scale-[0.96]"
+           "motion-on:active:scale-[0.96]"
 
       variant :layout, {
         inline: "relative shrink-0 overflow-hidden rounded-xl",

@@ -26,7 +26,7 @@ module Community
                                 "text-xs font-semibold text-foreground"
       element :item, "group/item relative mx-1 box-border flex min-h-8 cursor-default flex-col justify-center rounded-lg px-3 py-1 " \
                      "text-popover-foreground outline-none transition-[background-color,color,border-radius] duration-200 " \
-                     "[-webkit-tap-highlight-color:transparent] motion-reduce:transition-none " \
+                     "[-webkit-tap-highlight-color:transparent] motion-off:transition-none " \
                      "not-data-disabled:active:bg-accent focus-visible:z-2 focus-visible:outline-solid focus-visible:outline-2 " \
                      "focus-visible:-outline-offset-2 focus-visible:outline-ring " \
                      "data-selected:bg-primary data-selected:text-primary-foreground " \

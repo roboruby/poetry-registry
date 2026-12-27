@@ -10,10 +10,10 @@ module Community
     # own leaving time and stays where it ends.
     # Each class stays one literal, so Tailwind's scan finds it whole.
     class Style < Poetry::Core::Style
-      LEAVE = "group-data-[state=leaving]/motion-primitives-text-effect:animate-[community-motion-primitives-text-effect-exit_var(--motion-primitives-text-effect-duration)_ease-in-out_var(--motion-primitives-text-effect-out)_forwards] motion-reduce:group-data-[state=leaving]/motion-primitives-text-effect:animate-none" # rubocop:disable Layout/LineLength
-      ENTER = "animate-[community-motion-primitives-text-effect-enter_var(--motion-primitives-text-effect-duration)_ease-in-out_var(--motion-primitives-text-effect-at)_backwards] motion-reduce:animate-none" # rubocop:disable Layout/LineLength
+      LEAVE = "group-data-[state=leaving]/motion-primitives-text-effect:animate-[community-motion-primitives-text-effect-exit_var(--motion-primitives-text-effect-duration)_ease-in-out_var(--motion-primitives-text-effect-out)_forwards] motion-off:group-data-[state=leaving]/motion-primitives-text-effect:animate-none" # rubocop:disable Layout/LineLength
+      ENTER = "animate-[community-motion-primitives-text-effect-enter_var(--motion-primitives-text-effect-duration)_ease-in-out_var(--motion-primitives-text-effect-at)_backwards] motion-off:animate-none" # rubocop:disable Layout/LineLength
 
-      base "group/motion-primitives-text-effect animate-[community-motion-primitives-text-effect-fade_0.3s_cubic-bezier(0.25,0.1,0.35,1)] motion-reduce:animate-none"
+      base "group/motion-primitives-text-effect animate-[community-motion-primitives-text-effect-fade_0.3s_cubic-bezier(0.25,0.1,0.35,1)] motion-off:animate-none"
 
       element :segment, "inline-block whitespace-pre #{ENTER} #{LEAVE}"
       element :line, "block #{ENTER} #{LEAVE}"

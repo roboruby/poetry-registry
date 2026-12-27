@@ -8,7 +8,7 @@ module Community
 
       element :running, "flex items-center gap-2.5 rounded-2xl p-3"
       element :live, "relative flex size-2 shrink-0"
-      element :ping, "absolute inline-flex size-full animate-ping rounded-full bg-chart-2/60 motion-reduce:hidden"
+      element :ping, "absolute inline-flex size-full animate-ping rounded-full bg-chart-2/60 motion-off:hidden"
       element :dot, "relative inline-flex size-2 rounded-full bg-chart-2"
       element :running_text, "text-foreground/90 min-w-0 flex-1 truncate text-[13.5px]"
       element :running_label, "text-muted-foreground shrink-0"

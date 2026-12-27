@@ -74,7 +74,7 @@ module Community
                             "border border-border/90 dark:border-border font-medium text-foreground text-sm tracking-tight antialiased " \
                             "shadow-(--cult-ui-halo-card-button-shadow) outline-none duration-200 ease-out " \
                             "focus-visible:border-ring/70 focus-visible:ring-2 focus-visible:ring-ring/30 dark:focus-visible:border-ring/45 " \
-                            "enabled:active:scale-[0.96] motion-reduce:enabled:active:scale-100 " \
+                            "enabled:active:scale-[0.96] motion-off:enabled:active:scale-100 " \
                             "disabled:pointer-events-none disabled:opacity-50"
       element :button_face_primary, "transition-[transform,background-color,backdrop-filter,border-color,box-shadow] " \
                                     "hover:border-ring/50 hover:shadow-(--cult-ui-halo-card-button-shadow-lit) dark:hover:border-ring/60 " \

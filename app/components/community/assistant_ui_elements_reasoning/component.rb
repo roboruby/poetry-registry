@@ -79,7 +79,7 @@ module Community
       part "assistant-ui-elements-reasoning-part", "One reasoning part's text"
 
       PANEL = "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] " \
-              "data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none"
+              "data-starting-style:h-0 data-ending-style:h-0 motion-off:transition-none"
 
       def root_attributes
         attrs = { "data-variant" => variant }

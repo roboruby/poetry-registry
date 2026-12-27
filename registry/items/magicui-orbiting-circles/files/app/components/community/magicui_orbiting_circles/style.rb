@@ -15,7 +15,7 @@ module Community
                      "rounded-full " \
                      "[transform:rotate(var(--orbit-angle))_translateY(var(--orbit-radius))_rotate(calc(var(--orbit-angle)*-1))] " \
                      "animate-[community-magicui-orbiting-circles-orbit_var(--orbit-duration)_linear_infinite] " \
-                     "motion-reduce:animate-none"
+                     "motion-off:animate-none"
       element :item_reverse, "animate-[community-magicui-orbiting-circles-orbit_var(--orbit-duration)_linear_infinite_reverse]"
     end
   end

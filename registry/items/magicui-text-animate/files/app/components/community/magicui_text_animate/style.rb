@@ -8,7 +8,7 @@ module Community
     # hidden without animation while the root waits to come into view.
     # Each class stays one literal, so Tailwind's scan finds it whole.
     class Style < Poetry::Core::Style
-      ANIMATION = "animate-[community-magicui-text-animate-fade_var(--magicui-text-animate-fade)_ease-in-out_var(--magicui-text-animate-at)_backwards,community-magicui-text-animate-move_var(--magicui-text-animate-move)_var(--magicui-text-animate-ease)_var(--magicui-text-animate-at)_backwards] motion-reduce:animate-none [[data-hidden]>&]:animate-none [[data-hidden]>&]:opacity-0" # rubocop:disable Layout/LineLength
+      ANIMATION = "animate-[community-magicui-text-animate-fade_var(--magicui-text-animate-fade)_ease-in-out_var(--magicui-text-animate-at)_backwards,community-magicui-text-animate-move_var(--magicui-text-animate-move)_var(--magicui-text-animate-ease)_var(--magicui-text-animate-at)_backwards] motion-off:animate-none [[data-hidden]>&]:animate-none [[data-hidden]>&]:opacity-0" # rubocop:disable Layout/LineLength
 
       base "whitespace-pre-wrap"
 

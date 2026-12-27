@@ -19,7 +19,7 @@ module Community
       element :image_tag, "block size-full object-cover"
       element :tooltip, "pointer-events-none absolute bottom-[calc(var(--tool-ui-geo-map-half)+8px)] left-0 -translate-x-1/2 " \
                         "w-max max-w-48 rounded-[calc(var(--radius)-2px)] bg-foreground px-2.5 py-1.5 text-xs leading-tight font-medium " \
-                        "text-background shadow-lg transition-opacity duration-150 motion-reduce:transition-none " \
+                        "text-background shadow-lg transition-opacity duration-150 motion-off:transition-none " \
                         "after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-4 after:border-transparent " \
                         "after:border-t-foreground group-data-[open]:hidden"
       element :tooltip_hover, "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"

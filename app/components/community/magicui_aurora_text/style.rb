@@ -6,7 +6,7 @@ module Community
     class Style < Poetry::Core::Style
       base "relative inline-block"
 
-      element :fill, "relative bg-size-[200%_auto] bg-clip-text text-transparent [-webkit-text-fill-color:transparent] animate-[community-magicui-aurora-text-aurora_8s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
+      element :fill, "relative bg-size-[200%_auto] bg-clip-text text-transparent [-webkit-text-fill-color:transparent] animate-[community-magicui-aurora-text-aurora_8s_ease-in-out_infinite_alternate] motion-off:animate-none"
     end
   end
 end

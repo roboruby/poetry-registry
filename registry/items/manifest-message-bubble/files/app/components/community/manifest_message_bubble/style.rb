@@ -35,7 +35,7 @@ module Community
       element :pause_icon, "hidden size-4 fill-current group-data-[playing]/play:block"
       element :track_row, "flex flex-1 items-center gap-2"
       element :track, "h-1 min-w-16 flex-1 overflow-hidden rounded-full bg-current/20"
-      element :progress, "h-full rounded-full bg-current transition-all duration-100 motion-reduce:transition-none"
+      element :progress, "h-full rounded-full bg-current transition-all duration-100 motion-off:transition-none"
       element :clock, "text-xs font-medium tabular-nums"
 
       element :meta, "mt-1 flex items-center gap-1"

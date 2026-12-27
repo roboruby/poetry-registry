@@ -16,7 +16,7 @@ module Community
       element :icon, "size-4 shrink-0"
       element :label, "inline-block leading-none tabular-nums"
       element :chevron, "mt-0.5 size-4 shrink-0 -rotate-90 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] " \
-                        "motion-reduce:transition-none group-aria-expanded/trigger:rotate-0"
+                        "motion-off:transition-none group-aria-expanded/trigger:rotate-0"
       element :content, "relative text-sm text-muted-foreground outline-none"
       element :fade_top, "community-assistant-ui-elements-reasoning-fade-top pointer-events-none absolute inset-x-0 top-0 z-10 h-8"
       element :fade_bottom, "community-assistant-ui-elements-reasoning-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8"

@@ -11,7 +11,7 @@ module Community
 
       element :panel, "w-0 min-w-full overflow-hidden opacity-100 " \
                       "transition-[height,opacity] duration-[250ms] ease-[cubic-bezier(0.3,0,0,1)] " \
-                      "data-ending-style:opacity-0 motion-reduce:transition-none"
+                      "data-ending-style:opacity-0 motion-off:transition-none"
       element :inner, "p-2"
       element :content, "px-2 pt-2 text-sm"
       element :menu, "flex gap-2 p-2"

@@ -7,7 +7,7 @@ module Community
     class Style < Poetry::Core::Style
       base "absolute inset-0 h-full w-full border border-border"
 
-      element :square, "fill-transparent stroke-border transition-all duration-1000 ease-in-out hover:fill-muted-foreground/20 hover:duration-100 motion-reduce:transition-none"
+      element :square, "fill-transparent stroke-border transition-all duration-1000 ease-in-out hover:fill-muted-foreground/20 hover:duration-100 motion-off:transition-none"
     end
   end
 end

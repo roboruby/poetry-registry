@@ -89,7 +89,19 @@ css: |
       --astryx-component-chat-composer-padding: calc(var(--spacing) * 2);
       --astryx-component-chat-composer-gap: var(--spacing);
     }
-    @media (prefers-reduced-motion: reduce), (pointer: coarse) {
+    @media (pointer: coarse) {
+      [data-slot="astryx-component-chat-composer-body"] {
+        transition-duration: 0s;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :where(:root:not([data-motion="full"])) {
+        [data-slot="astryx-component-chat-composer-body"] {
+          transition-duration: 0s;
+        }
+      }
+    }
+    :where(:root[data-motion="reduce"]) {
       [data-slot="astryx-component-chat-composer-body"] {
         transition-duration: 0s;
       }
@@ -253,6 +265,14 @@ css: |
     translate: none;
   }
   @media (prefers-reduced-motion: no-preference) {
+    :where(:root:not([data-motion="reduce"])) {
+      [data-slot="astryx-component-chat-composer-body"] [data-slot="composer"]:not([data-empty]) [data-slot="composer-action"] > [data-slot="composer-send"]:active:not(:disabled),
+      [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > [data-slot="composer-stop"]:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+    }
+  }
+  :where(:root[data-motion="full"]) {
     [data-slot="astryx-component-chat-composer-body"] [data-slot="composer"]:not([data-empty]) [data-slot="composer-action"] > [data-slot="composer-send"]:active:not(:disabled),
     [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > [data-slot="composer-stop"]:active:not(:disabled) {
       transform: scale(0.98);
@@ -274,6 +294,13 @@ css: |
     fill: currentColor;
   }
   @media (prefers-reduced-motion: reduce) {
+    :where(:root:not([data-motion="full"])) {
+      [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > :is([data-slot="composer-send"], [data-slot="composer-stop"]) {
+        transition-duration: 0s;
+      }
+    }
+  }
+  :where(:root[data-motion="reduce"]) {
     [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > :is([data-slot="composer-send"], [data-slot="composer-stop"]) {
       transition-duration: 0s;
     }

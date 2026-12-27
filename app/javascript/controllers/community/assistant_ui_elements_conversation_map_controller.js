@@ -26,6 +26,12 @@ const OPEN_DELAY_VALUE = "data-poetry--core--hover-card-open-delay-value"
 const POPPER = "poetry--core--popper"
 const KEYS = { ArrowUp: -1, ArrowDown: 1 }
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static events = ["select"]
 
@@ -111,7 +117,7 @@ export default class extends Controller {
     if (!tick) return
 
     const id = tick.dataset.entryId
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduce = reducedMotion()
     document.getElementById(`message_${id}`)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
     this.dispatch("select", { detail: { id } })
   }

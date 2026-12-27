@@ -15,7 +15,7 @@ module Community
       element :button, "#{S::GHOST_BUTTON} size-7 shrink-0"
       element :expand, "#{S::GHOST_BUTTON} size-7 shrink-0 disabled:pointer-events-none disabled:opacity-30"
       element :viewport, "border-foreground/[0.07] flex min-h-[10rem] items-center justify-center overflow-hidden border-t p-4"
-      element :canvas, "origin-center transition-transform duration-200 ease-out motion-reduce:transition-none"
+      element :canvas, "origin-center transition-transform duration-200 ease-out motion-off:transition-none"
     end
   end
 end

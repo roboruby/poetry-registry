@@ -45,7 +45,11 @@ const ANCHORS = {
   right: ["-100%", "-50%", -OFFSET, 0]
 }
 
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
 
 export default class extends Controller {
   static targets = ["tooltip", "name", "value"]

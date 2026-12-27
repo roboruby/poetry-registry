@@ -27,7 +27,7 @@ module Community
       element :indicator_children, "absolute"
       element :indicator_view, "absolute"
       element :indicator_icon, "size-3.5"
-      element :indicator_spinner, "size-3.5 animate-spin motion-reduce:animate-none"
+      element :indicator_spinner, "size-3.5 animate-spin motion-off:animate-none"
       element :separator, "m-0.5 rounded-sm bg-muted group-data-[orientation=horizontal]/stepper-nav:h-0.5 " \
                           "group-data-[orientation=horizontal]/stepper-nav:flex-1 " \
                           "group-data-[orientation=vertical]/stepper-nav:h-12 " \

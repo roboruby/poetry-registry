@@ -13,7 +13,7 @@ module Community
       element :covered_card, "relative overflow-hidden rounded-lg border"
 
       element :hero, "aspect-video overflow-hidden"
-      element :hero_img, "h-full w-full object-cover transition-transform hover:scale-105 motion-reduce:transition-none"
+      element :hero_img, "h-full w-full object-cover transition-transform hover:scale-105 motion-off:transition-none"
       element :thumb, "aspect-video shrink-0 overflow-hidden rounded-md sm:aspect-square sm:h-24 sm:w-24"
       element :thumb_img, "h-full w-full object-cover"
 

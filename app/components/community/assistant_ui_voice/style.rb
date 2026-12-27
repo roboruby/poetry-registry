@@ -11,7 +11,7 @@ module Community
       element :dot, "size-2.5 shrink-0 rounded-full transition-all duration-300 " \
                     "group-data-[state=idle]/voice:bg-muted-foreground " \
                     "group-data-[state=connecting]/voice:animate-pulse group-data-[state=connecting]/voice:bg-warning " \
-                    "group-data-[state=connecting]/voice:motion-reduce:animate-none " \
+                    "group-data-[state=connecting]/voice:motion-off:animate-none " \
                     "group-data-[state=listening]/voice:bg-success group-data-[state=speaking]/voice:bg-success " \
                     "group-data-[state=muted]/voice:bg-destructive"
       element :connect, "hidden group-data-[status=ended]/voice:contents"

@@ -12,7 +12,7 @@ module Community
 
       base "-translate-y-0.5 align-bottom leading-[100%] text-transparent bg-clip-text bg-size-[100%_100%] " \
            "[--magicui-dia-text-reveal-pos:117%] bg-(image:--magicui-dia-text-reveal-gradient) " \
-           "#{ANIMATION} motion-reduce:animate-none data-hidden:animate-none data-hidden:bg-none " \
+           "#{ANIMATION} motion-off:animate-none data-hidden:animate-none data-hidden:bg-none " \
            "data-multi:inline-block data-multi:overflow-hidden data-multi:whitespace-nowrap " \
            "data-multi:transition-[width] data-multi:duration-400 data-multi:ease-[cubic-bezier(0.4,0,0.2,1)]"
     end

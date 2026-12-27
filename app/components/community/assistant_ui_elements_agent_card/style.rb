@@ -27,7 +27,7 @@ module Community
 element :button, "flex h-8 w-full items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-medium disabled:pointer-events-none " \
                  "data-[connected=false]:bg-foreground data-[connected=false]:text-background data-[connected=false]:transition-[opacity,scale] " \
                  "data-[connected=false]:duration-150 data-[connected=false]:ease-[cubic-bezier(0.23,1,0.32,1)] data-[connected=false]:hover:opacity-90 " \
-                 "data-[connected=false]:active:scale-[0.96] data-[connected=false]:motion-reduce:transition-none data-[connected=false]:forced-colors:border " \
+                 "data-[connected=false]:active:scale-[0.96] data-[connected=false]:motion-off:transition-none data-[connected=false]:forced-colors:border " \
                  "data-[connected=true]:bg-foreground/[0.04] data-[connected=true]:forced-colors:border data-[connected=true]:dark:bg-foreground/[0.06] " \
                  "data-[connected=true]:text-muted-foreground"
     end

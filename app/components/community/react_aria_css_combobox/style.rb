@@ -13,7 +13,7 @@ module Community
       element :field, "flex h-8 w-full items-center"
       element :input, "h-8 min-h-8 rounded-lg bg-background ps-3 pe-9 text-sm"
       element :button, "-ms-7 size-6 shrink-0 rounded-md p-0 transition-[scale,background-color] duration-200 " \
-                       "active:scale-90 motion-reduce:transition-none"
+                       "active:scale-90 motion-off:transition-none"
       element :button_icon, "size-4"
       element :value, "mt-1 text-xs text-foreground"
       element :popover, "max-h-75 overflow-hidden"

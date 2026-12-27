@@ -11,9 +11,9 @@ module Community
     class Style < Poetry::Core::Style
       base "relative h-72 w-72 select-none md:h-96 md:w-96"
 
-      element :tile, "absolute inset-0 animate-[community-magicui-pixel-image-in_1000ms_ease-out_both] motion-reduce:animate-none"
+      element :tile, "absolute inset-0 animate-[community-magicui-pixel-image-in_1000ms_ease-out_both] motion-off:animate-none"
       element :img, "h-auto max-w-full rounded-[2.5rem] object-cover"
-      element :gray, "grayscale animate-[community-magicui-pixel-image-color_1000ms_cubic-bezier(0.4,0,0.2,1)_both] motion-reduce:animate-none motion-reduce:grayscale-0"
+      element :gray, "grayscale animate-[community-magicui-pixel-image-color_1000ms_cubic-bezier(0.4,0,0.2,1)_both] motion-off:animate-none motion-off:grayscale-0"
     end
   end
 end

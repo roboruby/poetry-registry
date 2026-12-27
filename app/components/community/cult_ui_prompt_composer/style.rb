@@ -73,14 +73,14 @@ module Community
                        "transition-[background-color,color,transform] duration-150 ease-out " \
                        "hover:bg-accent hover:text-accent-foreground " \
                        "focus-visible:ring-2 focus-visible:ring-ring/35 " \
-                       "enabled:active:scale-[0.96] motion-reduce:enabled:active:scale-100 disabled:opacity-40"
+                       "enabled:active:scale-[0.96] motion-off:enabled:active:scale-100 disabled:opacity-40"
 
       # Send: Poetry's default button filling the slot, muted while disabled.
       element :send_slot, "absolute inset-0"
       element :send, "size-full min-h-10 min-w-10 rounded-full shadow-sm shadow-foreground/10 ring-1 ring-foreground/10 " \
                      "transition-[background-color,color,transform] duration-150 ease-out " \
                      "focus-visible:ring-2 focus-visible:ring-ring/35 " \
-                     "enabled:active:scale-[0.96] motion-reduce:enabled:active:scale-100 " \
+                     "enabled:active:scale-[0.96] motion-off:enabled:active:scale-100 " \
                      "disabled:bg-muted/80 disabled:text-muted-foreground"
       element :icon, "size-4 shrink-0"
 

@@ -18,6 +18,12 @@ const APPEND_MS = 1300
 const JUMP_AFTER_MS = 2400
 const SLOT = "assistant-ui-elements-scroll-anchor"
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static values = { paused: Boolean }
 
@@ -31,7 +37,7 @@ export default class extends Controller {
   }
 
   connect() {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduced = reducedMotion()
     this.#count = reduced && !this.pausedValue ? Math.max(INITIAL_COUNT, this.#rows().length) : INITIAL_COUNT
     this.#pinned = true
     this.#seen = this.#count

@@ -126,11 +126,11 @@ module Community
                      "group-hover/reui-code-block:data-[blurred]:blur-none " \
                      "[[data-streaming]_&]:animate-in [[data-streaming]_&]:fade-in-0 " \
                      "[[data-streaming]_&]:slide-in-from-bottom-1 [[data-streaming]_&]:duration-150 " \
-                     "[[data-streaming]_&]:ease-out motion-reduce:animate-none"
+                     "[[data-streaming]_&]:ease-out motion-off:animate-none"
       element :line_text, ""
       element :word, "rounded-sm bg-primary/10 px-0.5 py-px ring-1 ring-primary/20 ring-inset"
       element :caret, "ml-0.5 hidden h-[0.12em] w-[0.55em] translate-y-[0.02em] animate-pulse rounded-[1px] " \
-                      "bg-(--reui-code-block-caret-color) motion-reduce:animate-none " \
+                      "bg-(--reui-code-block-caret-color) motion-off:animate-none " \
                       "[[data-streaming]_&]:inline-block"
 
       element :fold_toggle, "sticky left-[calc(var(--reui-code-block-gutter-width)-var(--reui-code-block-fold-width)-0.25rem)] " \

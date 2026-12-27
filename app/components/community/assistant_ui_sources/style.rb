@@ -7,7 +7,7 @@ module Community
     # the static span and the colour variants on the theme's status tokens.
     class Style < Poetry::Core::Style
       base "inline-flex items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors " \
-           "motion-reduce:transition-none [&_svg]:size-3 [&_svg]:shrink-0"
+           "motion-off:transition-none [&_svg]:size-3 [&_svg]:shrink-0"
 
       variant :variant,
               outline: "border border-input bg-transparent text-muted-foreground",

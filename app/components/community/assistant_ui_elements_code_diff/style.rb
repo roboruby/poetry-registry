@@ -13,7 +13,7 @@ module Community
       element :counts, "#{SURFACES::MONO} shrink-0 tabular-nums"
       element :scroll, SURFACES::CODE_SCROLL
       element :surface, SURFACES::CODE_SURFACE
-      element :row, "flex px-4 py-0.5 leading-relaxed whitespace-pre fill-mode-both animate-[community-assistant-ui-elements-code-diff-fade-in_300ms_both] motion-reduce:animate-none"
+      element :row, "flex px-4 py-0.5 leading-relaxed whitespace-pre fill-mode-both animate-[community-assistant-ui-elements-code-diff-fade-in_300ms_both] motion-off:animate-none"
       element :row_context, "text-muted-foreground"
       element :row_added, "bg-success/10 text-success"
       element :row_removed, "bg-destructive/10 text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive"

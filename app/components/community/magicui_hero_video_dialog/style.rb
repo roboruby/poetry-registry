@@ -17,16 +17,16 @@ module Community
       element :trigger, "group relative inline-block w-full cursor-pointer rounded-md border-0 bg-transparent p-0 " \
                         "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       element :thumbnail, "block h-auto w-full rounded-md border shadow-lg transition-all duration-200 ease-out " \
-                          "group-hover:brightness-[0.8] group-focus-visible:brightness-[0.8] motion-reduce:transition-none"
+                          "group-hover:brightness-[0.8] group-focus-visible:brightness-[0.8] motion-off:transition-none"
       element :play, "absolute inset-0 flex scale-[0.9] items-center justify-center rounded-2xl transition-all " \
-                     "duration-200 ease-out group-hover:scale-100 group-focus-visible:scale-100 motion-reduce:transition-none"
+                     "duration-200 ease-out group-hover:scale-100 group-focus-visible:scale-100 motion-off:transition-none"
       element :halo, "flex size-28 items-center justify-center rounded-full bg-primary/10 backdrop-blur-md"
       element :disc, "relative flex size-20 scale-100 items-center justify-center rounded-full bg-linear-to-b " \
                      "from-primary/30 to-primary shadow-md transition-all duration-200 ease-out group-hover:scale-[1.2] " \
-                     "group-focus-visible:scale-[1.2] motion-reduce:transition-none"
+                     "group-focus-visible:scale-[1.2] motion-off:transition-none"
       element :play_icon, "size-8 scale-100 fill-primary-foreground text-primary-foreground transition-transform " \
                           "duration-200 ease-out group-hover:scale-105 group-focus-visible:scale-105 " \
-                          "drop-shadow-[0_4px_3px_rgb(0_0_0/0.07)] motion-reduce:transition-none"
+                          "drop-shadow-[0_4px_3px_rgb(0_0_0/0.07)] motion-off:transition-none"
       # open:flex, never a bare display class: that would beat the UA's
       # dialog:not([open]) { display: none } and show the closed dialog.
       # The backdrop is the dialog itself, so it fades with the dialog.

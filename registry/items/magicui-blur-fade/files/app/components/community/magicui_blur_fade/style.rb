@@ -10,7 +10,7 @@ module Community
     class Style < Poetry::Core::Style
       ANIMATION = "animate-[community-magicui-blur-fade-in_var(--magicui-blur-fade-duration)_ease-out_var(--magicui-blur-fade-delay)_backwards,community-magicui-blur-fade-unblur_var(--magicui-blur-fade-duration)_ease-out]" # rubocop:disable Layout/LineLength
 
-      base "#{ANIMATION} motion-reduce:animate-none " \
+      base "#{ANIMATION} motion-off:animate-none " \
            "data-hidden:animate-none data-hidden:opacity-0 data-hidden:translate-x-(--magicui-blur-fade-x) " \
            "data-hidden:translate-y-(--magicui-blur-fade-y) data-hidden:blur-(--magicui-blur-fade-blur)"
     end

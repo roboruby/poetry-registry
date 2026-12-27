@@ -12,6 +12,12 @@ import { Controller } from "@hotwired/stimulus"
 
 const TRANSITION_NAME = "community-tool-ui-image-gallery-active"
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static targets = ["thumb", "image", "fallback", "dialog", "slide", "slideImage"]
   static events = ["open", "close"]
@@ -89,7 +95,7 @@ export default class extends Controller {
   }
 
   #transition(from, to, update) {
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    const reduced = reducedMotion()
     if (!document.startViewTransition || reduced || !from || !to) {
       update()
       return

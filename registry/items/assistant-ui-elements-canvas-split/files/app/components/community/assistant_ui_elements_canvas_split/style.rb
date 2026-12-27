@@ -28,7 +28,7 @@ module Community
       element :body, "flex min-h-[9rem] flex-1 flex-col gap-1.5 overflow-y-auto p-4"
       element :line_heading, "text-[13px] leading-relaxed text-foreground/95 font-medium"
       element :line_text, "text-[13px] leading-relaxed text-foreground/65"
-      element :caret, "bg-foreground/70 h-[1.05em] w-[2px] animate-pulse rounded-full motion-reduce:animate-none"
+      element :caret, "bg-foreground/70 h-[1.05em] w-[2px] animate-pulse rounded-full motion-off:animate-none"
     end
   end
 end

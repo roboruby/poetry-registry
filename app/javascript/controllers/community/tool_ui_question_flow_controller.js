@@ -12,6 +12,12 @@ import { Controller } from "@hotwired/stimulus"
 
 const SLIDE_MS = 250
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static targets = ["label", "progress", "segment", "step", "option", "back", "next", "nextLabel"]
   static values = { total: Number }
@@ -106,7 +112,7 @@ export default class extends Controller {
     const from = this.#current()
     this.#index = index
     const to = this.#current()
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    const reduced = reducedMotion()
     if (!reduced) {
       this.#leaving = from
       from.dataset.exit = direction

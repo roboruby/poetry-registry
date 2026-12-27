@@ -22,7 +22,7 @@ module Community
       element :actions, "flex items-center justify-end gap-2"
       element :cancel, "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground/90 h-8 rounded-full px-3.5 " \
                        "text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96] " \
-                       "motion-reduce:transition-none"
+                       "motion-off:transition-none"
       element :send, "#{S::INK_BUTTON} flex h-8 items-center rounded-full px-3.5 text-xs font-medium " \
                      "disabled:pointer-events-none disabled:opacity-40"
     end

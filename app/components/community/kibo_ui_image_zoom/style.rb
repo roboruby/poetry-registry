@@ -19,9 +19,9 @@ module Community
       element :dialog, "fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none overflow-hidden border-0 bg-transparent p-0 " \
                        "backdrop:hidden"
       element :overlay, "absolute inset-0 bg-background/80 backdrop-blur-md transition-all data-[state=hidden]:bg-transparent " \
-                        "data-[state=hidden]:backdrop-blur-none motion-reduce:transition-none"
+                        "data-[state=hidden]:backdrop-blur-none motion-off:transition-none"
       element :stage, "relative size-full"
-      element :image, "absolute max-w-none origin-top-left cursor-zoom-out transition-transform motion-reduce:transition-none"
+      element :image, "absolute max-w-none origin-top-left cursor-zoom-out transition-transform motion-off:transition-none"
       element :close, "absolute top-5 right-5 z-[1] m-0 size-10 cursor-zoom-out touch-manipulation appearance-none rounded-full " \
                       "border-none bg-foreground/70 p-2 text-background outline-offset-2"
     end

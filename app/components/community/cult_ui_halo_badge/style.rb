@@ -34,7 +34,7 @@ module Community
                         "[&>svg]:pointer-events-none [&>svg]:size-2.5"
       element :surface_interactive, "touch-manipulation hover:border-ring/50 hover:shadow-(--cult-ui-halo-badge-shadow-lit) " \
                                     "dark:hover:border-ring/60"
-      element :surface_press, "active:scale-[0.96] motion-reduce:active:scale-100"
+      element :surface_press, "active:scale-[0.96] motion-off:active:scale-100"
       element :surface_translucent, "backdrop-blur-xl backdrop-saturate-150"
 
       # shape: (a single digit is a circle, more digits keep a minimum width)

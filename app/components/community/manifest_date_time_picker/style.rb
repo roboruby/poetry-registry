@@ -18,7 +18,7 @@ module Community
       element :weekdays, "mb-2 grid grid-cols-7"
       element :weekday, "py-2 text-center text-xs font-medium text-muted-foreground"
       element :grid, "grid grid-cols-7 gap-y-1"
-      element :day, "relative mx-auto flex size-10 items-center justify-center rounded-full text-sm outline-none transition-all duration-200 motion-reduce:transition-none " \
+      element :day, "relative mx-auto flex size-10 items-center justify-center rounded-full text-sm outline-none transition-all duration-200 motion-off:transition-none " \
                     "focus-visible:ring-2 focus-visible:ring-ring/50 " \
                     "data-[kind=outside]:text-muted-foreground/30 " \
                     "data-[kind=unavailable]:cursor-default data-[kind=unavailable]:text-muted-foreground " \
@@ -32,7 +32,7 @@ module Community
       element :zone_panel, "w-80 max-w-[calc(100vw-2rem)] bg-popover p-0"
       element :zone_command, "[&_[data-slot=command-list]]:max-h-70"
       element :zone_item, "justify-between data-current:bg-muted"
-      element :slots, "hidden w-full overflow-hidden transition-all duration-300 ease-out motion-reduce:transition-none group-data-[view=time]/picker:block " \
+      element :slots, "hidden w-full overflow-hidden transition-all duration-300 ease-out motion-off:transition-none group-data-[view=time]/picker:block " \
                       "md:block md:group-data-[has-date=false]/picker:w-0 md:group-data-[has-date=false]/picker:opacity-0 " \
                       "md:group-data-[has-date=true]/picker:ml-8 md:group-data-[has-date=true]/picker:w-50"
       element :slots_inner, "w-full md:w-50"
@@ -43,7 +43,7 @@ module Community
       element :slot, "col-span-2 h-13 rounded-lg border border-primary text-sm font-semibold text-primary outline-none transition-all duration-200 " \
                      "hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring/50 " \
                      "aria-pressed:col-span-1 aria-pressed:border-muted-foreground aria-pressed:bg-muted-foreground aria-pressed:text-background"
-      element :proceed, "h-13 motion-safe:animate-[community-manifest-date-time-picker-in_200ms_ease-out_both]"
+      element :proceed, "h-13 motion-on:animate-[community-manifest-date-time-picker-in_200ms_ease-out_both]"
     end
   end
 end

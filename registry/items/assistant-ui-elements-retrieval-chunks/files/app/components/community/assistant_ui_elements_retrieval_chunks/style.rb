@@ -18,7 +18,7 @@ module Community
       element :locator, "text-muted-foreground shrink-0"
       element :text, "text-muted-foreground line-clamp-2 text-xs leading-relaxed"
       element :meter, "bg-foreground/[0.06] inset-ring-border h-[2px] w-full overflow-hidden rounded-full inset-ring forced-colors:outline"
-      element :fill, "block h-full rounded-full bg-chart-2/70 transition-[width] duration-500 forced-color-adjust-none motion-reduce:transition-none"
+      element :fill, "block h-full rounded-full bg-chart-2/70 transition-[width] duration-500 forced-color-adjust-none motion-off:transition-none"
     end
   end
 end

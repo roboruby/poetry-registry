@@ -9,7 +9,7 @@ module Community
 
       base "#{SURFACES::PAPER} relative flex w-full max-w-sm overflow-hidden rounded-2xl outline-none " \
            "transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-px " \
-           "focus-within:ring-1 focus-within:ring-foreground/20 motion-reduce:transition-none " \
+           "focus-within:ring-1 focus-within:ring-foreground/20 motion-off:transition-none " \
            "data-[layout=card]:flex-col data-[layout=compact]:items-stretch"
 
       element :frame_card, "#{SURFACES::FIELD} relative aspect-video w-full shrink-0 overflow-hidden"

@@ -12,7 +12,12 @@ import { teardown } from "@poetry/controllers/helpers/scope"
 import { useInterval } from "@poetry/controllers/behaviors/interval"
 
 const TICK = 100
-const REDUCED = "(prefers-reduced-motion: reduce)"
+
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
 
 export default class extends Controller {
   static targets = ["star"]
@@ -34,7 +39,7 @@ export default class extends Controller {
   // The original's clock: every tenth of a second each star's life runs
   // down, and a star whose life is over is drawn anew.
   #tick() {
-    if (window.matchMedia?.(REDUCED).matches) return
+    if (reducedMotion()) return
     for (const star of this.starTargets) {
       if (!this.lives.has(star)) this.lives.set(star, lifespan())
       const left = this.lives.get(star) - TICK / 1000

@@ -21,6 +21,12 @@ import { Controller } from "@hotwired/stimulus"
 // How far past an edge the row must be before that edge counts (px).
 const TOLERANCE = 1
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static targets = ["start", "end"]
   static values = { looping: Boolean, snap: Boolean }
@@ -142,7 +148,7 @@ export default class extends Controller {
     if (!viewport) return
 
     this.#measure()
-    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+    const behavior = reducedMotion() ? "auto" : "smooth"
     const sign = isRtl(viewport) ? -1 : 1
     if (this.loopingValue && this.#overflow && (direction === 1 ? !this.#edges.end : !this.#edges.start)) {
       // Past the edge: overshoot by the whole row and let the browser stop

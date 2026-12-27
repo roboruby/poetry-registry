@@ -13,7 +13,7 @@ module Community
       element :row, "mx-auto flex min-h-8 w-max items-center gap-2 px-0.5"
       element :chip, "rounded-md border border-foreground/10 px-2.5 py-1 text-sm whitespace-nowrap outline-none transition-colors ease-in " \
                      "hover:border-foreground/25 hover:bg-foreground/[0.03] focus-visible:border-ring focus-visible:ring-[3px] " \
-                     "focus-visible:ring-ring/50 motion-reduce:transition-none"
+                     "focus-visible:ring-ring/50 motion-off:transition-none"
       element :label, "ms-1 text-muted-foreground"
     end
   end

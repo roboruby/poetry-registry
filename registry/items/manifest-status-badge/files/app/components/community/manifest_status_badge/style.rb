@@ -23,7 +23,7 @@ module Community
       element :icon_sm, "size-3"
       element :icon_md, "size-3.5"
       element :icon_lg, "size-4"
-      element :spin, "animate-spin motion-reduce:animate-none"
+      element :spin, "animate-spin motion-off:animate-none"
     end
   end
 end

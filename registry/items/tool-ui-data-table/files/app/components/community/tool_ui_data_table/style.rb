@@ -44,11 +44,11 @@ module Community
       element :card_toggle, "shrink-0 outline-none after:absolute after:inset-0 after:rounded-md " \
                             "focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50 [&[aria-expanded=true]>svg]:rotate-180"
       element :card_panel, "h-(--collapsible-panel-height) overflow-hidden text-sm transition-[height] duration-200 ease-out " \
-                           "data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none"
+                           "data-starting-style:h-0 data-ending-style:h-0 motion-off:transition-none"
       element :card_primary, "truncate"
       element :card_secondary, "flex w-full flex-wrap gap-x-4 gap-y-0.5 text-muted-foreground"
       element :card_pair, "flex min-w-0 gap-1 font-normal"
-      element :card_details, "flex flex-col gap-2 pt-4 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 duration-150"
+      element :card_details, "flex flex-col gap-2 pt-4 motion-on:animate-in motion-on:fade-in-0 motion-on:slide-in-from-top-1 duration-150"
       element :card_detail, "flex items-start justify-between gap-4"
       element :card_term, "shrink-0 text-muted-foreground"
       element :card_value, "min-w-0 text-pretty wrap-break-word text-foreground"

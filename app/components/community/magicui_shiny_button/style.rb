@@ -12,7 +12,7 @@ module Community
       base "relative cursor-pointer rounded-lg border px-6 py-2 font-medium backdrop-blur-xl " \
            "transition-[box-shadow,scale] duration-300 ease-in-out hover:shadow active:scale-95 " \
            "animate-[community-magicui-shiny-button-sweep_4.3s_linear_infinite,community-magicui-shiny-button-pop_0.7s_ease-out_backwards] " \
-           "motion-reduce:animate-none " \
+           "motion-off:animate-none " \
            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
       element :label, "relative block size-full text-sm tracking-wide text-foreground/65 uppercase dark:font-light dark:text-foreground/90"

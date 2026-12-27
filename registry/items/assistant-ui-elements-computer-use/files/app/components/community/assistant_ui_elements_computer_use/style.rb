@@ -15,7 +15,7 @@ module Community
       element :url, "#{SURFACES::FIELD} #{SURFACES::MONO} text-muted-foreground min-w-0 flex-1 truncate rounded-full px-2.5 py-1"
       element :screen, "border-foreground/[0.07] relative min-h-[8.5rem] overflow-hidden border-t"
       element :trail, "pointer-events-none absolute size-2 rounded-full bg-chart-2 transition-opacity duration-300"
-      element :cursor, "pointer-events-none absolute size-4 transition-[left,top] duration-500 ease-out motion-reduce:transition-none"
+      element :cursor, "pointer-events-none absolute size-4 transition-[left,top] duration-500 ease-out motion-off:transition-none"
       element :cursor_icon, "size-4 fill-chart-2 text-chart-2"
       element :footer, "border-foreground/[0.07] flex items-center gap-2 border-t px-3.5 py-2"
       element :action, "#{SURFACES::MONO} text-muted-foreground shrink-0"

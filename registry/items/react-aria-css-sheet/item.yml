@@ -169,6 +169,13 @@ css: |
     to { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
+    :where(:root:not([data-motion="full"])) {
+      :is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])::backdrop {
+        animation: none !important;
+      }
+    }
+  }
+  :where(:root[data-motion="reduce"]) {
     :is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])::backdrop {
       animation: none !important;
     }
@@ -362,6 +369,15 @@ css: |
        over the original's 300ms; under reduced motion both take their
        place at once. */
     @media (prefers-reduced-motion: no-preference) {
+      :where(:root:not([data-motion="reduce"])) & {
+        transition-property: transform, opacity, scale;
+
+        > [data-slot="drawer-swipe-handle"] {
+          transition: opacity 300ms;
+        }
+      }
+    }
+    :where(:root[data-motion="full"]) & {
       transition-property: transform, opacity, scale;
 
       > [data-slot="drawer-swipe-handle"] {
@@ -370,6 +386,13 @@ css: |
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    :where(:root:not([data-motion="full"])) {
+      [data-slot="drawer"].react-aria-css-sheet > [data-slot="drawer-content"][data-snap-points]::backdrop {
+        transition: none;
+      }
+    }
+  }
+  :where(:root[data-motion="reduce"]) {
     [data-slot="drawer"].react-aria-css-sheet > [data-slot="drawer-content"][data-snap-points]::backdrop {
       transition: none;
     }

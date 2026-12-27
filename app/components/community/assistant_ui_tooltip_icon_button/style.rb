@@ -7,7 +7,7 @@ module Community
     # the tooltip's wrapper out of the layout so the button sits in its
     # parent's row like a lone button.
     class Style < Poetry::Core::Style
-      base "size-6 p-1 motion-safe:active:scale-90"
+      base "size-6 p-1 motion-on:active:scale-90"
 
       element :tooltip, "contents"
     end

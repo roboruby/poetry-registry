@@ -10,7 +10,7 @@ module Community
         "after:absolute after:top-[0.04em] after:left-[0.04em] after:content-[attr(data-text)]",
         "after:bg-[linear-gradient(45deg,transparent_45%,var(--shadow-color)_45%,var(--shadow-color)_55%,transparent_0)]",
         "after:-z-10 after:bg-size-[0.06em_0.06em] after:bg-clip-text after:text-transparent",
-        "after:animate-[community-magicui-line-shadow-text-drift_15s_linear_infinite] motion-reduce:after:animate-none"
+        "after:animate-[community-magicui-line-shadow-text-drift_15s_linear_infinite] motion-off:after:animate-none"
       ].join(" ")
     end
   end

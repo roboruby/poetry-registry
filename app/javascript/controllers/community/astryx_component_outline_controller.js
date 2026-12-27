@@ -54,6 +54,12 @@ function modified(event) {
   return event.metaKey || event.altKey || event.ctrlKey || event.shiftKey
 }
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static targets = ["list", "template"]
   static values = {
@@ -361,7 +367,7 @@ export default class extends Controller {
    * @param {HTMLElement | Window} scroller
    */
   #scrollTo(target, root, scroller) {
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+    const behavior = reducedMotion() ? "instant" : "smooth"
     if (this.offsetValue === 0) {
       target.scrollIntoView({ behavior, block: "start" })
       return

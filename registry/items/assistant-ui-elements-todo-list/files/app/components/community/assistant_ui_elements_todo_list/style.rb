@@ -21,7 +21,7 @@ module Community
       element :icon_done, "text-muted-foreground size-2.5 shrink-0"
       element :icon_failed, "size-2.5 shrink-0 text-destructive"
       element :icon_cancelled, "size-2.5 shrink-0"
-      element :icon_active, "size-3.5 shrink-0 animate-spin text-chart-2 motion-reduce:animate-none"
+      element :icon_active, "size-3.5 shrink-0 animate-spin text-chart-2 motion-off:animate-none"
       element :body, "min-w-0 flex-1 leading-5 break-words"
       element :text_muted_struck, "text-muted-foreground line-through decoration-[1.5px]"
       element :text_active, "text-foreground/90"

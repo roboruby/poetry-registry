@@ -10,9 +10,9 @@ module Community
       base "relative size-40 text-2xl font-semibold"
 
       element :svg, "size-full"
-      element :track, "stroke-foreground/10 transition-[stroke-dasharray] duration-1000 ease-[ease] motion-reduce:transition-none"
-      element :indicator, "stroke-primary transition-[stroke-dasharray] duration-1000 ease-[ease] motion-reduce:transition-none"
-      element :value, "absolute inset-0 m-auto size-fit animate-in fade-in duration-1000 ease-linear motion-reduce:animate-none"
+      element :track, "stroke-foreground/10 transition-[stroke-dasharray] duration-1000 ease-[ease] motion-off:transition-none"
+      element :indicator, "stroke-primary transition-[stroke-dasharray] duration-1000 ease-[ease] motion-off:transition-none"
+      element :value, "absolute inset-0 m-auto size-fit animate-in fade-in duration-1000 ease-linear motion-off:animate-none"
     end
   end
 end

@@ -7,7 +7,7 @@ module Community
     class Style < Poetry::Core::Style
       base "flex items-center font-mono text-sm text-foreground"
 
-      element :cursor, "ml-1.5 inline-block h-4 w-2 bg-current animate-[community-amicro-mac-terminal-blink_1s_linear_infinite] motion-reduce:animate-none"
+      element :cursor, "ml-1.5 inline-block h-4 w-2 bg-current animate-[community-amicro-mac-terminal-blink_1s_linear_infinite] motion-off:animate-none"
     end
   end
 end

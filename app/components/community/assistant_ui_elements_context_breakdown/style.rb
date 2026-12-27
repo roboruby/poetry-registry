@@ -13,7 +13,7 @@ module Community
       element :title, "text-[13.5px] font-medium"
       element :total, "#{Community::AssistantUiElementsSurfacesHelper::MONO} tabular-nums text-muted-foreground data-[pressure=high]:text-warning"
       element :bar, "bg-foreground/[0.06] inset-ring-border flex h-2 w-full overflow-hidden rounded-full inset-ring forced-colors:border"
-      element :segment, "h-full transition-[width] duration-500 ease-out forced-color-adjust-none motion-reduce:transition-none"
+      element :segment, "h-full transition-[width] duration-500 ease-out forced-color-adjust-none motion-off:transition-none"
       element :rows, "flex flex-col gap-1.5"
       element :row, "flex items-center gap-2"
       element :dot, "size-2 shrink-0 rounded-full forced-color-adjust-none"

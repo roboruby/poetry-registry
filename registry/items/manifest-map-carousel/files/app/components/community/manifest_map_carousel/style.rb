@@ -36,12 +36,12 @@ module Community
       element :row_image, "h-20 w-20 shrink-0 overflow-hidden rounded-md bg-muted"
       element :empty, "flex h-full flex-col items-center justify-center p-8 text-center"
       element :backdrop, "absolute inset-0 z-10 bg-background/60 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 pointer-events-none " \
-                         "data-[open=true]:pointer-events-auto data-[open=true]:opacity-100 motion-reduce:transition-none"
+                         "data-[open=true]:pointer-events-auto data-[open=true]:opacity-100 motion-off:transition-none"
       element :panel, "absolute inset-0 z-20 flex -translate-x-4 flex-col bg-background opacity-0 transition-all duration-300 ease-out pointer-events-none " \
-                      "data-[open=true]:pointer-events-auto data-[open=true]:translate-x-0 data-[open=true]:opacity-100 motion-reduce:transition-none"
+                      "data-[open=true]:pointer-events-auto data-[open=true]:translate-x-0 data-[open=true]:opacity-100 motion-off:transition-none"
       element :section_toggle, "flex w-full items-center justify-between py-4 text-sm font-medium transition-colors hover:text-foreground/80"
-      element :chevron, "size-4 text-muted-foreground transition-transform duration-200 group-aria-expanded/toggle:rotate-180 motion-reduce:transition-none"
-      element :section_body, "grid grid-rows-[0fr] opacity-0 transition-all duration-200 ease-out data-[open=true]:grid-rows-[1fr] data-[open=true]:opacity-100 motion-reduce:transition-none"
+      element :chevron, "size-4 text-muted-foreground transition-transform duration-200 group-aria-expanded/toggle:rotate-180 motion-off:transition-none"
+      element :section_body, "grid grid-rows-[0fr] opacity-0 transition-all duration-200 ease-out data-[open=true]:grid-rows-[1fr] data-[open=true]:opacity-100 motion-off:transition-none"
     end
   end
 end

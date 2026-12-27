@@ -11,7 +11,7 @@ module Community
            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
 
       element :label, "relative z-10"
-      element :ring, "pointer-events-none absolute inset-0 rounded-[inherit] bg-inherit motion-reduce:animate-none"
+      element :ring, "pointer-events-none absolute inset-0 rounded-[inherit] bg-inherit motion-off:animate-none"
       element :ring_pulse, "animate-[community-magicui-pulsating-button-pulse_var(--duration)_ease-out_infinite]"
       element :ring_ripple, "animate-[community-magicui-pulsating-button-ripple_var(--duration)_cubic-bezier(0.16,1,0.3,1)_infinite]"
     end

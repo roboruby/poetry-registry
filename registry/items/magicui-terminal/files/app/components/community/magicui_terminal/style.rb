@@ -24,7 +24,7 @@ module Community
       element :typing_display, ""
       element :reader, "sr-only"
       element :span, "grid text-sm font-normal tracking-tight transition-[opacity,translate] duration-300 ease-out " \
-                     "data-waiting:-translate-y-[5px] data-waiting:opacity-0 motion-reduce:transition-none"
+                     "data-waiting:-translate-y-[5px] data-waiting:opacity-0 motion-off:transition-none"
     end
   end
 end

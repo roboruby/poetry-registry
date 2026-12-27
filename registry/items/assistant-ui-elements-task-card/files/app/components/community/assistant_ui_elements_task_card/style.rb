@@ -15,7 +15,7 @@ module Community
       element :meta, "#{SURFACES::MONO} max-w-24 shrink-0 truncate text-muted-foreground"
       element :elapsed, "#{SURFACES::MONO} shrink-0 tabular-nums text-muted-foreground"
       element :chevron, "size-3 shrink-0 text-muted-foreground transition-transform duration-200 " \
-                        "motion-reduce:transition-none group-aria-expanded/trigger:rotate-90"
+                        "motion-off:transition-none group-aria-expanded/trigger:rotate-90"
       element :actions, "border-t border-border/60 px-3.5 py-2.5"
       element :transcript, "flex flex-col gap-2 border-t border-border/60 px-3.5 py-2.5"
       element :result, "border-t border-border/60 px-3.5 py-2 text-xs leading-relaxed text-foreground/70"

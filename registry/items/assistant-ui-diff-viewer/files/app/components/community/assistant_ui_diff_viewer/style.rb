@@ -31,7 +31,7 @@ module Community
       element :added, "text-success"
       element :removed, "text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive"
       element :copy, "grid size-6 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors " \
-                     "hover:text-foreground motion-reduce:transition-none"
+                     "hover:text-foreground motion-off:transition-none"
       element :icon_copy, "size-3.5 group-data-copied/aui-diff-copy:hidden"
       element :icon_check, "hidden size-3.5 group-data-copied/aui-diff-copy:block"
       element :content, "overflow-x-auto py-2"
@@ -45,7 +45,7 @@ module Community
       element :text, "flex-1 pe-3.5 break-all whitespace-pre-wrap"
       element :footer, "flex border-t border-foreground/10 px-3.5 py-1.5"
       element :toggle, "text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground " \
-                       "motion-reduce:transition-none"
+                       "motion-off:transition-none"
       element :when_collapsed, "hidden group-data-collapsed/aui-diff-file:inline"
       element :when_expanded, "group-data-collapsed/aui-diff-file:hidden"
     end

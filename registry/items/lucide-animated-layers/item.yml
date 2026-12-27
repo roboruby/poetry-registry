@@ -81,14 +81,34 @@ css: |
     100% { translate: 0 0; }
   }
   @media (prefers-reduced-motion: no-preference) {
+    :where(:root:not([data-motion="reduce"])) {
+      :is(
+        [data-slot="lucide-animated-layers"][data-trigger="self"]:hover,
+        :is(a, button, [role="button"], [tabindex]):focus-visible [data-slot="lucide-animated-layers"][data-trigger="self"],
+        [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot="lucide-animated-layers"][data-trigger="host"],
+        [data-slot="lucide-animated-layers"][data-animate="true"]
+      ) [data-slot="lucide-animated-layers-low"] {
+        /* two awaited spring steps (100/14/1) in one linear run of 900ms: each step lasts 450ms, the first multiple of
+           50ms at which motion finds the spring at rest, and a part snaps to its target once it rests. */
+        animation: community-lucide-animated-layers-lift-low 900ms linear;
+      }
+      :is(
+        [data-slot="lucide-animated-layers"][data-trigger="self"]:hover,
+        :is(a, button, [role="button"], [tabindex]):focus-visible [data-slot="lucide-animated-layers"][data-trigger="self"],
+        [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot="lucide-animated-layers"][data-trigger="host"],
+        [data-slot="lucide-animated-layers"][data-animate="true"]
+      ) [data-slot="lucide-animated-layers-mid"] {
+        animation: community-lucide-animated-layers-lift-mid 900ms linear;
+      }
+    }
+  }
+  :where(:root[data-motion="full"]) {
     :is(
       [data-slot="lucide-animated-layers"][data-trigger="self"]:hover,
       :is(a, button, [role="button"], [tabindex]):focus-visible [data-slot="lucide-animated-layers"][data-trigger="self"],
       [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot="lucide-animated-layers"][data-trigger="host"],
       [data-slot="lucide-animated-layers"][data-animate="true"]
     ) [data-slot="lucide-animated-layers-low"] {
-      /* two awaited spring steps (100/14/1) in one linear run of 900ms: each step lasts 450ms, the first multiple of
-         50ms at which motion finds the spring at rest, and a part snaps to its target once it rests. */
       animation: community-lucide-animated-layers-lift-low 900ms linear;
     }
     :is(

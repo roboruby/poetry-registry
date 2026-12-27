@@ -24,7 +24,7 @@ module Community
       element :weight, "text-muted-foreground shrink-0"
       element :score, "text-muted-foreground shrink-0 tabular-nums"
       element :meter, "bg-foreground/[0.06] inset-ring-border h-[3px] w-full overflow-hidden rounded-full inset-ring forced-colors:outline"
-      element :fill, "bg-chart-2 block h-full rounded-full transition-[width] duration-500 forced-color-adjust-none motion-reduce:transition-none"
+      element :fill, "bg-chart-2 block h-full rounded-full transition-[width] duration-500 forced-color-adjust-none motion-off:transition-none"
       element :note, "text-muted-foreground text-xs leading-relaxed break-words"
     end
   end

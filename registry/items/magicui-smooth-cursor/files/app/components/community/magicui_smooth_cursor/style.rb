@@ -10,7 +10,7 @@ module Community
     # background-coloured outline.
     class Style < Poetry::Core::Style
       base "pointer-events-none fixed top-0 left-0 z-[100] text-foreground will-change-transform " \
-           "opacity-0 transition-opacity duration-150 data-active:opacity-100 motion-reduce:transition-none " \
+           "opacity-0 transition-opacity duration-150 data-active:opacity-100 motion-off:transition-none " \
            "community-magicui-smooth-cursor"
 
       element :arrow, "block"

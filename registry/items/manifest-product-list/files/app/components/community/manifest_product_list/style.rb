@@ -48,21 +48,21 @@ module Community
 
       element :phone, "px-0.5 sm:hidden"
       element :tablet, "hidden px-0.5 sm:block lg:hidden"
-      element :motion, "w-full animate-[community-manifest-product-list-in_300ms_ease-out] motion-reduce:animate-none"
-      element :pair_grid, "grid grid-cols-2 gap-2 animate-[community-manifest-product-list-in_300ms_ease-out] motion-reduce:animate-none"
+      element :motion, "w-full animate-[community-manifest-product-list-in_300ms_ease-out] motion-off:animate-none"
+      element :pair_grid, "grid grid-cols-2 gap-2 animate-[community-manifest-product-list-in_300ms_ease-out] motion-off:animate-none"
       element :slide_card, "hidden w-full cursor-pointer items-center gap-3 rounded-[12px] border border-border bg-card p-2 text-left hover:border-foreground/50 data-[active=true]:flex " \
                            "data-[selected=true]:border-foreground data-[selected=true]:ring-1 data-[selected=true]:ring-foreground " \
                            "disabled:cursor-not-allowed! disabled:opacity-50"
       element :dots, "mt-3 flex justify-center gap-1.5"
       element :dot, "h-1.5 w-1.5 cursor-pointer rounded-full bg-foreground/30 transition-all duration-300 hover:bg-foreground/50 " \
-                    "data-[active=true]:w-4 data-[active=true]:bg-foreground motion-reduce:transition-none"
+                    "data-[active=true]:w-4 data-[active=true]:bg-foreground motion-off:transition-none"
       element :desktop, "relative hidden lg:block"
       element :arrow, "absolute top-1/2 z-10 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border bg-background/80 shadow-sm backdrop-blur-sm hover:bg-background " \
                       "disabled:pointer-events-none disabled:opacity-0"
       element :arrow_left, "left-2"
       element :arrow_right, "right-2"
       element :viewport, "-mx-1 overflow-hidden py-1"
-      element :track, "flex gap-3 px-1 transition-transform duration-300 ease-out motion-reduce:transition-none"
+      element :track, "flex gap-3 px-1 transition-transform duration-300 ease-out motion-off:transition-none"
       element :column_card, "w-40 shrink-0 cursor-pointer rounded-[12px] border border-border bg-card text-left hover:border-foreground/50 " \
                             "data-[selected=true]:border-foreground data-[selected=true]:ring-1 data-[selected=true]:ring-foreground " \
                             "disabled:cursor-not-allowed! disabled:opacity-50"

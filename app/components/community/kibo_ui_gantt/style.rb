@@ -61,11 +61,11 @@ module Community
       element :grip_start, "absolute top-1/2 left-2.5 h-[80%] w-1 -translate-y-1/2 rounded-sm bg-muted-foreground opacity-0 " \
                            "transition-all group-hover/handle:left-0 group-hover/handle:opacity-100 " \
                            "group-data-[dragging]/handle:left-0 group-data-[dragging]/handle:opacity-100 " \
-                           "motion-reduce:transition-none"
+                           "motion-off:transition-none"
       element :grip_end, "absolute top-1/2 right-2.5 h-[80%] w-1 -translate-y-1/2 rounded-sm bg-muted-foreground opacity-0 " \
                          "transition-all group-hover/handle:right-0 group-hover/handle:opacity-100 " \
                          "group-data-[dragging]/handle:right-0 group-data-[dragging]/handle:opacity-100 " \
-                         "motion-reduce:transition-none"
+                         "motion-off:transition-none"
       element :handle_date, "absolute top-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-border/50 " \
                             "bg-background/90 px-2 py-1 text-xs text-foreground backdrop-blur-lg " \
                             "group-hover/handle:block group-data-[dragging]/handle:block"
@@ -88,7 +88,7 @@ module Community
                              "focus-visible:ring-ring/50"
       element :marker_tint, "bg-card text-foreground"
       element :marker_date, "max-h-0 overflow-hidden opacity-80 transition-all group-hover/marker:max-h-8 " \
-                            "group-focus-visible/marker:max-h-8 motion-reduce:transition-none"
+                            "group-focus-visible/marker:max-h-8 motion-off:transition-none"
       element :marker_line, "h-full w-px"
 
       element :creator, "pointer-events-none absolute top-0 left-0 z-20 h-full w-full select-none overflow-visible"

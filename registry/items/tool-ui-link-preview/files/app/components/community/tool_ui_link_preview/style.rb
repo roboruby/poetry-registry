@@ -10,7 +10,7 @@ module Community
       element :card, "group relative isolate flex w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-sm shadow-xs"
       element :link, "cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       element :frame, "relative w-full overflow-hidden bg-muted"
-      element :image, "absolute inset-0 size-full object-center transition-transform duration-200 group-hover:scale-[1.01] motion-reduce:transition-none"
+      element :image, "absolute inset-0 size-full object-center transition-transform duration-200 group-hover:scale-[1.01] motion-off:transition-none"
       element :body, "flex flex-col gap-2 px-5 py-4"
       element :site, "flex items-center gap-2 text-xs text-muted-foreground"
       element :favicon, "size-4 rounded-full object-cover"

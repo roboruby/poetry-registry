@@ -91,7 +91,7 @@ module Community
       element :upload_name, "truncate font-medium text-foreground text-sm leading-tight tracking-tight"
       element :upload_size, "mt-0.5 text-muted-foreground text-xs tabular-nums leading-none"
       element :upload_remove, "shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground " \
-                              "active:scale-[0.96] motion-reduce:active:scale-100"
+                              "active:scale-[0.96] motion-off:active:scale-100"
       element :upload_remove_icon, "size-4"
       element :upload_progress, "mt-3 flex-nowrap items-center"
     end

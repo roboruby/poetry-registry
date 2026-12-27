@@ -29,6 +29,12 @@ const TABS = '[data-slot="tabs"]'
 const TRIGGER = '[data-slot="tabs-trigger"]'
 const SWITCH = '[data-slot="switch"]'
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static targets = [
     "progress", "bar", "detailSquare", "detailName", "detailStatus", "detailOwner", "detailMeter", "detailPercent",
@@ -44,7 +50,7 @@ export default class extends Controller {
     this.morphQueued = false
     this.inView = false
     this.advancing = false
-    this.playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches && Boolean(this.tabSet)
+    this.playing = !reducedMotion() && Boolean(this.tabSet)
 
     this.#applyBar()
     this.#applyWeek()

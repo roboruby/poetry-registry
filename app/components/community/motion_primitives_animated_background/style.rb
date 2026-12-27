@@ -10,8 +10,8 @@ module Community
 
       element :item, "relative inline-flex"
       element :background, "absolute inset-0 " \
-                           "motion-safe:data-[entering]:animate-[community-motion-primitives-animated-background-in_var(--community-motion-primitives-animated-background-fade)_ease-out_both] " \
-                           "motion-safe:data-[leaving]:animate-[community-motion-primitives-animated-background-out_var(--community-motion-primitives-animated-background-fade)_ease-out_both]"
+                           "motion-on:data-[entering]:animate-[community-motion-primitives-animated-background-in_var(--community-motion-primitives-animated-background-fade)_ease-out_both] " \
+                           "motion-on:data-[leaving]:animate-[community-motion-primitives-animated-background-out_var(--community-motion-primitives-animated-background-fade)_ease-out_both]"
       element :content, "z-10"
     end
   end

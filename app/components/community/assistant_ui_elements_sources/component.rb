@@ -59,12 +59,12 @@ module Community
       BADGE = "bg-foreground/[0.08] text-muted-foreground ring-background dark:ring-popover flex size-4 items-center " \
               "justify-center rounded-full text-[8px] font-medium ring-1"
       CHEVRON = "size-3 shrink-0 opacity-60 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] " \
-                "group-data-panel-open/trigger:rotate-180 motion-reduce:transition-none"
+                "group-data-panel-open/trigger:rotate-180 motion-off:transition-none"
       PANEL = "#{SURFACES::COLLAPSE_PANEL} outline-none"
       LIST_CARD = "focus-visible:ring-foreground/20 hover:bg-foreground/[0.03] flex flex-col gap-1 rounded-xl px-2.5 py-1.5 " \
-                  "transition-colors duration-300 outline-none focus-visible:ring-1 focus-visible:ring-inset motion-reduce:transition-none"
+                  "transition-colors duration-300 outline-none focus-visible:ring-1 focus-visible:ring-inset motion-off:transition-none"
       GRID_CARD = "#{SURFACES::PAPER} focus-visible:ring-foreground/20 flex flex-col gap-1.5 rounded-2xl p-3 " \
-                  "transition-transform duration-150 outline-none hover:-translate-y-px focus-visible:ring-1 focus-visible:ring-inset motion-reduce:transition-none"
+                  "transition-transform duration-150 outline-none hover:-translate-y-px focus-visible:ring-1 focus-visible:ring-inset motion-off:transition-none"
       GLYPH = "bg-foreground/[0.06] text-muted-foreground flex size-4 shrink-0 items-center justify-center rounded text-[9px] font-medium"
 
       def root_attributes

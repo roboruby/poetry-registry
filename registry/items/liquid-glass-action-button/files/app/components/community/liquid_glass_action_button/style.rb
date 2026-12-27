@@ -13,7 +13,7 @@ module Community
     # glass wears the core's look until the glass draws; tinted glass wears
     # only the caller's bg-* class, which is its tint.
     class Style < Poetry::Core::Style
-      EASE = "duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+      EASE = "duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-off:transition-none"
 
       base "cursor-pointer gap-0 rounded-full py-0 font-semibold whitespace-nowrap select-none normal-case tracking-normal " \
            "transition-none active:translate-y-0 [&_svg]:shrink-0 " \

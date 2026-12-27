@@ -17,7 +17,7 @@ module Community
       element :default_submit, "sr-only"
 
       element :menu, "#{S::FLOATING} absolute bottom-full z-10 mb-2 flex w-72 flex-col gap-0.5 rounded-2xl p-1.5 " \
-                     "transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none " \
+                     "transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-off:transition-none " \
                      "pointer-events-none scale-[0.97] opacity-0 " \
                      "data-[open]:pointer-events-auto data-[open]:scale-100 data-[open]:opacity-100"
       element :menu_start, "start-0 origin-bottom-left"
@@ -47,7 +47,7 @@ module Community
       element :attachment_meta, "text-muted-foreground text-[11px]"
       element :attachment_meta_error, "text-destructive/80 text-[11px]"
       element :attachment_end, "ms-1 flex w-5 items-center justify-end"
-      element :spinner, "text-muted-foreground size-3.5 animate-spin motion-reduce:animate-none"
+      element :spinner, "text-muted-foreground size-3.5 animate-spin motion-off:animate-none"
       element :remove, "#{S::GHOST_BUTTON} size-5 [&_svg]:size-3"
       element :done, "text-success size-3.5"
       element :progress, "bg-chart-2/70 absolute inset-x-0 bottom-0 h-0.5 transition-[width] duration-300"
@@ -55,9 +55,9 @@ module Community
       element :input, "placeholder:text-muted-foreground caret-chart-2 min-h-11 w-full bg-transparent px-3 text-[15px] outline-none"
 
       element :voice, "flex min-h-11 items-center gap-3 ps-3"
-      element :voice_dot, "bg-chart-2 size-1.5 animate-pulse rounded-full motion-reduce:animate-none"
+      element :voice_dot, "bg-chart-2 size-1.5 animate-pulse rounded-full motion-off:animate-none"
       element :voice_bars, "flex h-6 items-center gap-[3px]"
-      element :voice_bar, "w-0.5 rounded-full transition-[height,background-color] duration-150 motion-reduce:transition-none"
+      element :voice_bar, "w-0.5 rounded-full transition-[height,background-color] duration-150 motion-off:transition-none"
       element :voice_bar_live, "bg-foreground/50"
       element :voice_bar_flat, "bg-foreground/25"
       element :voice_label, "text-muted-foreground relative text-[13px]"
@@ -74,7 +74,7 @@ module Community
       element :context, "group/ctx relative"
       element :context_panel, "#{S::FLOATING} absolute end-0 bottom-full z-10 mb-2 flex w-60 origin-bottom-right flex-col " \
                               "gap-3.5 rounded-2xl p-4 transition-[opacity,scale] duration-200 " \
-                              "ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none " \
+                              "ease-[cubic-bezier(0.23,1,0.32,1)] motion-off:transition-none " \
                               "pointer-events-none scale-[0.97] opacity-0 " \
                               "group-hover/ctx:pointer-events-auto group-hover/ctx:scale-100 group-hover/ctx:opacity-100 " \
                               "group-focus-within/ctx:pointer-events-auto group-focus-within/ctx:scale-100 " \
@@ -85,7 +85,7 @@ module Community
       element :context_percent_warn, "#{S::MONO} text-destructive tabular-nums"
       element :context_track, "bg-foreground/[0.06] inset-ring-border flex h-[5px] w-full gap-px overflow-hidden rounded-full " \
                               "inset-ring forced-colors:border"
-      element :context_segment, "h-full transition-[width] duration-700 forced-color-adjust-none motion-reduce:transition-none"
+      element :context_segment, "h-full transition-[width] duration-700 forced-color-adjust-none motion-off:transition-none"
       element :context_rows, "flex flex-col gap-2"
       element :context_row, "text-muted-foreground flex items-center gap-2.5 text-[13px]"
       element :context_dot, "size-1.5 rounded-full forced-color-adjust-none"
@@ -96,7 +96,7 @@ module Community
       element :context_button_warn, "#{S::GHOST_BUTTON} text-destructive size-8"
       element :ring, "size-4 -rotate-90"
       element :ring_track, "stroke-border"
-      element :ring_fill, "stroke-current transition-[stroke-dashoffset] duration-700 motion-reduce:transition-none"
+      element :ring_fill, "stroke-current transition-[stroke-dashoffset] duration-700 motion-off:transition-none"
       element :segment_system, "bg-foreground/25"
       element :segment_tools, "bg-foreground/45"
       element :segment_messages, "bg-foreground/80"

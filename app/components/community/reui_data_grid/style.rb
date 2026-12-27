@@ -64,7 +64,7 @@ module Community
       element :empty, "sticky start-0"
       element :spinner_cell, "p-8"
       element :spinner_box, "flex items-center justify-center gap-3 text-muted-foreground"
-      element :spinner, "size-5 motion-reduce:animate-none"
+      element :spinner, "size-5 motion-off:animate-none"
       element :skeleton_row, "hover:bg-muted/40"
       element :expanded_row, ""
 
@@ -113,7 +113,7 @@ module Community
                                   "transition-colors outline-none hover:text-foreground " \
                                   "focus-visible:ring-[3px] focus-visible:ring-ring/50"
       element :row_expand_button_dense, "size-6"
-      element :row_expand_icon, "size-4 transition-transform duration-200 motion-reduce:transition-none " \
+      element :row_expand_icon, "size-4 transition-transform duration-200 motion-off:transition-none " \
                                 "in-aria-[expanded=false]:-rotate-90 rtl:in-aria-[expanded=false]:rotate-90"
       element :row_expand_leaf, "w-2 shrink-0"
 

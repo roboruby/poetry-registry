@@ -31,10 +31,10 @@ module Community
       element :allow_button, "#{S::INK_BUTTON} flex items-center rounded-full #{BUTTON}"
       element :allow_destructive, "flex items-center rounded-full bg-destructive text-background " \
                                   "transition-[background-color,scale] duration-150 hover:bg-destructive/90 active:scale-[0.96] " \
-                                  "motion-reduce:transition-none #{BUTTON}"
+                                  "motion-off:transition-none #{BUTTON}"
       element :receipt, "community-assistant-ui-elements-approval-card-receipt flex items-center gap-2 text-xs text-muted-foreground outline-hidden"
       element :receipt_icon, "size-3.5 text-muted-foreground"
-      element :receipt_spinner, "size-3.5 animate-spin text-muted-foreground motion-reduce:animate-none"
+      element :receipt_spinner, "size-3.5 animate-spin text-muted-foreground motion-off:animate-none"
       element :receipt_check, "size-3.5 text-success"
     end
   end

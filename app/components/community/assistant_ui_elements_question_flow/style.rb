@@ -25,7 +25,7 @@ module Community
       element :progress, "bg-foreground/[0.08] inset-ring-border mx-2 h-[3px] overflow-hidden rounded-full inset-ring " \
                          "forced-colors:outline"
       element :progress_fill, "bg-foreground/80 h-full transition-[width] duration-200 forced-color-adjust-none " \
-                              "motion-reduce:transition-none"
+                              "motion-off:transition-none"
       # The original's override on each composed option list.
       element :list, "max-w-none border-0 bg-transparent p-0 dark:bg-transparent"
     end

@@ -14,7 +14,7 @@ module Community
       element :muted, "text-muted-foreground"
       element :form, "contents"
       element :switch, "bg-foreground/15 aria-checked:bg-foreground/80 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200"
-      element :thumb, "bg-background size-4 rounded-full transition-transform duration-200 motion-reduce:transition-none group-data-[enabled=true]:translate-x-4"
+      element :thumb, "bg-background size-4 rounded-full transition-transform duration-200 motion-off:transition-none group-data-[enabled=true]:translate-x-4"
       element :next, "flex items-baseline gap-2 rounded-xl px-3 py-2 group-data-[enabled=false]:opacity-45"
       element :next_value, "text-foreground/80 text-[13px] group-data-[enabled=false]:hidden"
       element :paused, "text-foreground/80 hidden text-[13px] group-data-[enabled=false]:inline"

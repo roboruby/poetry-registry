@@ -11,7 +11,7 @@ module Community
       element :line, "stroke-foreground/[0.06]"
       element :route, "stroke-chart-2/60"
       element :pin, "group focus-visible:ring-foreground/30 absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full outline-none focus-visible:ring-1"
-      element :dot, "border-background bg-foreground/45 block size-2.5 rounded-full border-2 transition-all duration-200 motion-reduce:transition-none " \
+      element :dot, "border-background bg-foreground/45 block size-2.5 rounded-full border-2 transition-all duration-200 motion-off:transition-none " \
                     "group-data-[active=true]:bg-chart-2 group-data-[active=true]:size-3.5"
       element :list, "flex flex-col"
       element :row, "border-foreground/[0.06] flex items-baseline gap-2 border-t px-3.5 py-2 text-start transition-colors data-[active=true]:bg-foreground/[0.03]"

@@ -41,11 +41,11 @@ module Community
                         "max-w-(--available-width) origin-(--transform-origin) scroll-pt-2 scroll-pb-2 flex-col " \
                         "overscroll-contain rounded-md bg-popover py-0.5 text-popover-foreground shadow-md ring-1 " \
                         "ring-foreground/10 outline-none transition-[scale,opacity] starting:scale-98 " \
-                        "starting:opacity-0 motion-reduce:transition-none"
+                        "starting:opacity-0 motion-off:transition-none"
       element :status, "px-2 py-1.5 text-sm text-muted-foreground empty:m-0 empty:p-0"
       element :loading, ""
       element :status_loading, "flex items-center gap-2"
-      element :spinner, "size-4 animate-spin motion-reduce:animate-none"
+      element :spinner, "size-4 animate-spin motion-off:animate-none"
       element :empty, "px-2 py-1.5 text-center text-sm text-muted-foreground empty:m-0 empty:p-0"
       element :list, "min-h-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain p-1 in-data-empty:hidden " \
                      "[scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]"

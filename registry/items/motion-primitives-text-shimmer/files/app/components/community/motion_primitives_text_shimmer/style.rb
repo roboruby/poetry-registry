@@ -9,7 +9,7 @@ module Community
         "relative inline-block bg-[length:250%_100%,auto] bg-clip-text text-transparent",
         "[background-repeat:no-repeat,padding-box]",
         "[--base-color:var(--muted-foreground)] [--base-gradient-color:var(--foreground)]",
-        "animate-[community-motion-primitives-text-shimmer-sweep_var(--shimmer-duration)_linear_infinite] motion-reduce:animate-none"
+        "animate-[community-motion-primitives-text-shimmer-sweep_var(--shimmer-duration)_linear_infinite] motion-off:animate-none"
       ].join(" ")
     end
   end

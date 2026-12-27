@@ -17,7 +17,7 @@ module Community
       element :item, "group relative cursor-pointer"
       element :thumb, "absolute inset-0 z-20 size-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       element :frame, "relative size-full overflow-hidden rounded-lg bg-muted transition-transform duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] " \
-                      "group-hover:scale-[1.02] group-active:scale-[0.98] motion-reduce:transition-none"
+                      "group-hover:scale-[1.02] group-active:scale-[0.98] motion-off:transition-none"
       element :image, "size-full object-cover"
       element :fallback, "absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-muted-foreground"
       element :fallback_text, "line-clamp-2 text-center text-xs"

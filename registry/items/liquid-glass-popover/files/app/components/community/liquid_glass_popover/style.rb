@@ -58,7 +58,7 @@ module Community
 
       element :close, "h-10 shrink-0 cursor-pointer gap-2 rounded-full px-5 py-0 text-sm font-semibold whitespace-nowrap " \
                       "select-none normal-case tracking-normal shadow-none transition-[background-color,scale] " \
-                      "duration-150 active:translate-y-0 active:scale-[0.97] motion-reduce:active:scale-100 " \
+                      "duration-150 active:translate-y-0 active:scale-[0.97] motion-off:active:scale-100 " \
                       "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 " \
                       "focus-visible:outline-solid focus-visible:outline-ring disabled:pointer-events-auto " \
                       "disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0"

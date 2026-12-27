@@ -9,7 +9,7 @@ module Community
     class Style < Poetry::Core::Style
       base "relative inline-block text-muted-foreground [perspective:500px] [--tsw-base:var(--color-muted-foreground)] [--tsw-peak:var(--color-foreground)]"
 
-      element :char, "inline-block whitespace-pre [transform-style:preserve-3d] motion-reduce:animate-none"
+      element :char, "inline-block whitespace-pre [transform-style:preserve-3d] motion-off:animate-none"
     end
   end
 end

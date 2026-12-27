@@ -21,10 +21,10 @@ module Community
       element :removed, "text-destructive"
       element :copy, "size-7 text-muted-foreground"
       element :icon_stack, "relative flex size-4 items-center justify-center"
-      element :icon_copy, "absolute inset-0 m-auto transition-all duration-200 motion-reduce:transition-none " \
+      element :icon_copy, "absolute inset-0 m-auto transition-all duration-200 motion-off:transition-none " \
                           "[[data-copied]_&]:scale-0 [[data-copied]_&]:opacity-0"
       element :icon_check, "absolute inset-0 m-auto scale-0 text-success opacity-0 transition-all duration-200 " \
-                           "motion-reduce:transition-none [[data-copied]_&]:scale-100 [[data-copied]_&]:opacity-100"
+                           "motion-off:transition-none [[data-copied]_&]:scale-100 [[data-copied]_&]:opacity-100"
       element :content, "overflow-x-auto overflow-y-clip text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 " \
                         "group-data-collapsed/tool-ui-code-diff:max-h-[200px]"
       element :table, "min-w-full border-collapse font-mono leading-5 " \

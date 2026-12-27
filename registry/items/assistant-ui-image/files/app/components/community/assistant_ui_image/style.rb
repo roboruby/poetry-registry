@@ -21,7 +21,7 @@ module Community
       element :ratio_portrait, "aspect-[9/16]"
       element :loading, "absolute inset-0 flex items-center justify-center bg-muted/50 group-data-[state=loaded]/preview:hidden " \
                         "group-data-[state=error]/preview:hidden"
-      element :loading_icon, "size-8 animate-pulse text-muted-foreground motion-reduce:animate-none"
+      element :loading_icon, "size-8 animate-pulse text-muted-foreground motion-off:animate-none"
       element :image_auto, "relative block h-auto w-full object-contain group-data-[state=error]/preview:hidden"
       element :image_cover, "relative block h-full w-full object-cover group-data-[state=error]/preview:hidden"
       element :image_contain, "relative block h-full w-full object-contain group-data-[state=error]/preview:hidden"
@@ -36,7 +36,7 @@ module Community
       element :close_icon, "size-5"
       element :filename, "block truncate px-2 py-1.5 text-xs text-muted-foreground"
       element :generating, "flex min-h-32 items-center justify-center bg-muted/50 p-4"
-      element :spinner, "size-8 animate-spin text-muted-foreground motion-reduce:animate-none"
+      element :spinner, "size-8 animate-spin text-muted-foreground motion-off:animate-none"
       element :sr_only, "sr-only"
       element :filtered, "flex min-h-32 flex-col items-center justify-center gap-2 bg-muted/50 p-4 text-center"
       element :filtered_title, "text-sm font-medium"
@@ -53,7 +53,7 @@ module Community
                        "focus-visible:ring-[3px] focus-visible:ring-ring/50"
       element :action_icon, "size-4"
       element :regenerate, "group/regenerate contents"
-      element :regenerate_icon, "size-4 group-aria-busy/regenerate:animate-spin motion-reduce:animate-none"
+      element :regenerate_icon, "size-4 group-aria-busy/regenerate:animate-spin motion-off:animate-none"
     end
   end
 end

@@ -9,8 +9,8 @@ module Community
       base "inline-block"
 
       element :letter, "relative inline-block [perspective:10000px] [transform-style:preserve-3d]"
-      element :out, "absolute inline-block [backface-visibility:hidden] [transform-origin:50%_25%] [transform:rotateX(90deg)] animate-[community-motion-primitives-text-roll-out_var(--tr-dur)_ease-in_var(--tr-out)_both] motion-reduce:animate-none"
-      element :incoming, "absolute inline-block [backface-visibility:hidden] [transform-origin:50%_100%] [transform:rotateX(0deg)] animate-[community-motion-primitives-text-roll-in_var(--tr-dur)_ease-in_var(--tr-in)_both] motion-reduce:animate-none"
+      element :out, "absolute inline-block [backface-visibility:hidden] [transform-origin:50%_25%] [transform:rotateX(90deg)] animate-[community-motion-primitives-text-roll-out_var(--tr-dur)_ease-in_var(--tr-out)_both] motion-off:animate-none"
+      element :incoming, "absolute inline-block [backface-visibility:hidden] [transform-origin:50%_100%] [transform:rotateX(0deg)] animate-[community-motion-primitives-text-roll-in_var(--tr-dur)_ease-in_var(--tr-in)_both] motion-off:animate-none"
     end
   end
 end

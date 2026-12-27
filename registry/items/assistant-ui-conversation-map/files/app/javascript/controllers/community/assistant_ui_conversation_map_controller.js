@@ -48,6 +48,12 @@ const scrollable = (node) => {
   return overflow === "auto" || overflow === "scroll" || overflow === "overlay"
 }
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static values = { members: Array, viewport: String, activeBar: String, inViewBar: String, restBar: String }
   static events = ["select"]
@@ -172,7 +178,7 @@ export default class extends Controller {
     const element = document.getElementById(`message_${id}`)
     if (viewport && element) {
       const top = element.getBoundingClientRect().top - frame(viewport).top + viewport.scrollTop
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      const reduce = reducedMotion()
       viewport.scrollTo({ top, behavior: reduce ? "auto" : "smooth" })
     }
     this.dispatch("select", { detail: { id } })

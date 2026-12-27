@@ -22,7 +22,7 @@ module Community
       element :closed_icon, "size-4 shrink-0 group-aria-expanded/folder:hidden"
       element :open_icon, "hidden size-4 shrink-0 group-aria-expanded/folder:block"
       element :panel, "relative h-(--collapsible-panel-height) overflow-hidden text-sm transition-[height] duration-200 ease-out " \
-                      "data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none"
+                      "data-starting-style:h-0 data-ending-style:h-0 motion-off:transition-none"
       element :indicator, "absolute left-1.5 h-full w-px rounded-md bg-muted py-3 duration-300 ease-in-out hover:bg-border " \
                           "rtl:right-1.5 rtl:left-auto"
       element :collapse_button, "absolute right-2 bottom-1 h-8 w-fit p-1"

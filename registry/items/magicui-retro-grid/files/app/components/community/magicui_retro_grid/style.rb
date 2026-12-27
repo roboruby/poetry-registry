@@ -13,7 +13,7 @@ module Community
 
       element :plane, "absolute inset-0"
 
-      element :lines, "absolute inset-[0%_0px] ml-[-200%] h-[300vh] w-[600vw] origin-[100%_0_0] -translate-y-1/2 animate-[community-magicui-retro-grid-scroll_15s_linear_infinite] motion-reduce:animate-none"
+      element :lines, "absolute inset-[0%_0px] ml-[-200%] h-[300vh] w-[600vw] origin-[100%_0_0] -translate-y-1/2 animate-[community-magicui-retro-grid-scroll_15s_linear_infinite] motion-off:animate-none"
 
       element :fade, "absolute inset-0 bg-linear-to-t from-background to-transparent to-90%"
     end

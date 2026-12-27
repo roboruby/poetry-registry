@@ -18,8 +18,13 @@ import { useBeforeCache } from "@poetry/controllers/behaviors/before_cache"
 import { useListen } from "@poetry/controllers/behaviors/listen"
 import { teardown } from "@poetry/controllers/helpers/scope"
 
-const REDUCE_QUERY = "(prefers-reduced-motion: reduce)"
 const SWEEP = "community-magicui-dia-text-reveal-sweep"
+
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
 
 export default class extends Controller {
   static values = {
@@ -37,7 +42,7 @@ export default class extends Controller {
   #timer = null
 
   connect() {
-    if (window.matchMedia?.(REDUCE_QUERY).matches) return
+    if (reducedMotion()) return
 
     this.#measure()
     this.#reflect()

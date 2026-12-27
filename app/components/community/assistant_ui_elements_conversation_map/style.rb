@@ -18,7 +18,7 @@ module Community
       element :stack, "flex min-h-0 flex-col"
       element :tick, "group flex h-3.5 min-h-0 items-center outline-none"
       element :bar, "w-3 rounded-full transition-[width,height,background-color] duration-200 " \
-                    "ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                    "ease-[cubic-bezier(0.23,1,0.32,1)] motion-off:transition-none"
       element :bar_active, "h-[3px] bg-foreground/90 group-focus-within/rail:w-6 group-hover/rail:w-6"
       element :bar_idle, "h-0.5 group-hover:bg-foreground/70 group-focus-visible:bg-foreground/70 " \
                          "group-hover:w-6! group-focus-visible:w-6!"
@@ -30,8 +30,8 @@ module Community
       # never eased: the card hops from tick to tick.
       element :card, "#{Community::AssistantUiElementsSurfacesHelper::FLOATING} z-50 w-60! rounded-2xl! p-3.5! " \
                      "text-foreground shadow-none outline-none animate-none! transition-[opacity,scale] " \
-                     "duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none " \
-                     "motion-reduce:duration-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0 " \
+                     "duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-off:transition-none " \
+                     "motion-off:duration-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0 " \
                      "data-ending-style:scale-[0.97] data-ending-style:opacity-0"
       element :title, "line-clamp-2 text-[13px] leading-snug font-medium"
       element :preview, "mt-1 line-clamp-3 text-[13px] leading-relaxed text-muted-foreground empty:hidden"

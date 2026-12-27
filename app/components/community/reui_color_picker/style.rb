@@ -85,7 +85,7 @@ module Community
       element :swatch_item, "group/reui-color-picker-swatch-item relative flex size-(--reui-color-picker-swatch-size) shrink-0 " \
                             "cursor-default items-center justify-center overflow-hidden outline-offset-2 transition-[scale] " \
                             "duration-150 forced-color-adjust-none #{EDGE} not-aria-disabled:hover:scale-110 " \
-                            "aria-disabled:opacity-40 motion-reduce:transition-none " \
+                            "aria-disabled:opacity-40 motion-off:transition-none " \
                             "group-focus-visible/reui-color-picker-swatches:data-active:outline-2 " \
                             "group-focus-visible/reui-color-picker-swatches:data-active:outline-ring"
       element :swatch_item_square, "rounded-sm"

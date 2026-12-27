@@ -14,7 +14,7 @@ module Community
       base "group/kibo-ui-credit-card @container perspective-distant aspect-[8560/5398] w-full max-w-96 text-background"
 
       element :flipper, "h-full w-full rounded-lg @xs:rounded-2xl transform-3d transition duration-700 ease-in-out " \
-                        "outline-none motion-reduce:transition-none " \
+                        "outline-none motion-off:transition-none " \
                         "group-hover/kibo-ui-credit-card:-rotate-y-180 group-hover/kibo-ui-credit-card:shadow-lg " \
                         "focus-visible:-rotate-y-180 focus-visible:shadow-lg focus-visible:outline-2 " \
                         "focus-visible:outline-offset-2 focus-visible:outline-ring " \

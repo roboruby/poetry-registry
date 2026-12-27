@@ -10,7 +10,7 @@ module Community
       element :left, "text-[13.5px] font-medium"
       element :resets, "text-muted-foreground ms-auto tabular-nums"
       element :meter, "bg-foreground/[0.06] inset-ring-border h-1 w-full overflow-hidden rounded-full inset-ring forced-colors:border"
-      element :fill, "block h-full rounded-full transition-[width] duration-500 forced-color-adjust-none motion-reduce:transition-none"
+      element :fill, "block h-full rounded-full transition-[width] duration-500 forced-color-adjust-none motion-off:transition-none"
       element :bottom, "flex items-center gap-2"
       element :used, "text-muted-foreground tabular-nums"
       element :upgrade, "ms-auto flex h-7 items-center rounded-full px-3 text-xs font-medium"

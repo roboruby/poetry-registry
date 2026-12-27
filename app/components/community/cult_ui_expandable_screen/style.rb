@@ -13,13 +13,13 @@ module Community
       base "relative inline-block"
 
       element :trigger, "relative flex transition-[opacity,scale] delay-200 duration-300 ease-out " \
-                        "data-open:scale-80 data-open:opacity-0 data-open:delay-0 motion-reduce:transition-none"
+                        "data-open:scale-80 data-open:opacity-0 data-open:delay-0 motion-off:transition-none"
       # open:flex, never a bare display class: that would beat the UA's
       # dialog:not([open]) { display: none } and show the closed dialog.
       element :content, "fixed inset-0 z-50 m-0 size-full max-h-none max-w-none items-center justify-center " \
                         "overflow-visible border-0 bg-transparent p-3 text-inherit backdrop:bg-transparent open:flex sm:p-2"
       element :panel, "relative flex size-full overflow-y-auto bg-primary text-primary-foreground outline-none"
-      element :body, "relative z-20 w-full motion-reduce:animate-none " \
+      element :body, "relative z-20 w-full motion-off:animate-none " \
                      "animate-[community-cult-ui-expandable-screen-fade-in_0.4s_ease-out_0.15s_backwards]"
       element :close, "absolute top-6 right-6 z-30 flex size-10 cursor-pointer items-center justify-center rounded-full " \
                       "bg-transparent text-current transition-colors hover:bg-current/10"

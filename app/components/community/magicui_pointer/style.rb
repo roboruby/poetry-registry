@@ -12,7 +12,7 @@ module Community
     class Style < Poetry::Core::Style
       base "pointer-events-none fixed top-0 left-0 z-50 text-foreground " \
            "scale-0 opacity-0 transition-[scale,opacity] duration-200 ease-out " \
-           "data-active:scale-100 data-active:opacity-100 motion-reduce:transition-none"
+           "data-active:scale-100 data-active:opacity-100 motion-off:transition-none"
 
       element :arrow, "block rotate-[-70deg] stroke-background"
     end

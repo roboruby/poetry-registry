@@ -21,7 +21,7 @@ module Community
       element :identity, "flex min-w-0 flex-1 flex-col"
       element :name, "truncate text-sm font-medium"
       element :status_line, "flex items-center gap-1.5 text-xs text-muted-foreground"
-      element :spinner, "size-3 animate-spin motion-reduce:animate-none"
+      element :spinner, "size-3 animate-spin motion-off:animate-none"
       element :card_actions, "flex items-center gap-1"
       element :actions, "flex flex-wrap gap-2"
       element :action, "gap-2"

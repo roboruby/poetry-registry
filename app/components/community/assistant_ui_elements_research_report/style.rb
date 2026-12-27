@@ -15,7 +15,7 @@ module Community
       element :row, "flex items-center gap-2"
       element :marker, "flex size-3.5 shrink-0 items-center justify-center"
       element :check, "text-muted-foreground size-3 shrink-0"
-      element :spinner, "size-3 shrink-0 animate-spin motion-reduce:animate-none"
+      element :spinner, "size-3 shrink-0 animate-spin motion-off:animate-none"
       element :dot, "bg-foreground/15 size-1.5 rounded-full"
       element :heading, "min-w-0 flex-1 truncate text-[13px]"
       element :sources, "text-muted-foreground shrink-0"

@@ -15,6 +15,12 @@ const EVENT = "message"
 const HEARTBEAT_MS = 25000
 const RETRY_MS = [1000, 2000, 5000, 10000]
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static targets = ["messages", "empty", "list", "template", "field", "send", "input"]
   static values = { username: String, room: String, url: String, key: String }
@@ -133,7 +139,7 @@ export default class extends Controller {
   }
 
   scrollToBottom(smooth) {
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    const reduce = reducedMotion()
     const area = this.messagesTarget
     area.scrollTo({ top: area.scrollHeight, behavior: smooth && !reduce ? "smooth" : "auto" })
   }

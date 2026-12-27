@@ -9,7 +9,7 @@ module Community
       base "inline-block shrink-0 align-middle"
 
       element :svg, "block size-full"
-      element :spinning, "animate-[community-react-aria-css-progresscircle-spin_0.75s_linear_infinite] motion-reduce:animate-none"
+      element :spinning, "animate-[community-react-aria-css-progresscircle-spin_0.75s_linear_infinite] motion-off:animate-none"
       element :track, "stroke-primary/20"
       element :arc, "stroke-primary -rotate-90 origin-center"
     end

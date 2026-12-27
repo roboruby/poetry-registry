@@ -24,7 +24,7 @@ module Community
       element :switch, "group flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 bg-foreground/15 aria-checked:bg-foreground/80"
       element :switch_motion, "transition-colors duration-200"
       element :knob, "bg-background size-4 rounded-full group-aria-checked:translate-x-4"
-      element :knob_motion, "transition-transform duration-200 motion-reduce:transition-none"
+      element :knob_motion, "transition-transform duration-200 motion-off:transition-none"
     end
   end
 end

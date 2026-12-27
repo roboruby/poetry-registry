@@ -21,7 +21,7 @@ module Community
       element :bubble, "w-fit rounded-xl bg-muted px-3 py-2 text-sm break-words text-foreground " \
                        "group-data-[own=true]/message:bg-primary group-data-[own=true]/message:text-primary-foreground"
       element :form, "flex w-full gap-2 border-t border-border p-4"
-      element :field, "w-full min-w-0 transition-[width] duration-300 data-[ready=true]:w-[calc(100%-36px)] motion-reduce:transition-none"
+      element :field, "w-full min-w-0 transition-[width] duration-300 data-[ready=true]:w-[calc(100%-36px)] motion-off:transition-none"
       element :input, "rounded-full bg-background text-sm"
       element :send, "flex shrink-0"
       element :send_button, "aspect-square rounded-full"

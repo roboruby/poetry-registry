@@ -35,7 +35,7 @@ module Community
         "done" => [ :check, "size-3.5 shrink-0 text-success" ],
         "failed" => [ :x, "size-3.5 shrink-0 text-destructive" ],
         "cancelled" => [ :ban, "size-3.5 shrink-0 text-muted-foreground" ],
-        "working" => [ :"loader-circle", "size-3.5 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" ]
+        "working" => [ :"loader-circle", "size-3.5 shrink-0 animate-spin text-muted-foreground motion-off:animate-none" ]
       }.freeze
       WAITING_DOT = "m-1 size-1.5 shrink-0 rounded-full border border-foreground/35"
 

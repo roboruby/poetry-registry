@@ -8,7 +8,7 @@ module Community
 
       element :check, "size-3 shrink-0 text-success"
       element :cross, "size-3 shrink-0 text-destructive"
-      element :dot, "size-1.5 shrink-0 rounded-full motion-reduce:animate-none"
+      element :dot, "size-1.5 shrink-0 rounded-full motion-off:animate-none"
       element :dot_working, "animate-pulse bg-chart-2"
       element :dot_waiting, "border border-foreground/35"
       element :label, "community-assistant-ui-elements-agent-status-label max-w-44 truncate text-xs"

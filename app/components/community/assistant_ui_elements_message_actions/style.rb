@@ -25,7 +25,7 @@ module Community
                            "#{Community::AssistantUiElementsSurfacesHelper::ICON_SWAP_OUT} " \
                            "group-data-[copied=true]/message-actions:scale-100 group-data-[copied=true]/message-actions:opacity-100 " \
                            "group-data-[copied=true]/message-actions:blur-none"
-      element :regenerate_icon, "size-3.5 shrink-0 group-data-[regenerating=true]/message-actions:motion-safe:animate-spin"
+      element :regenerate_icon, "size-3.5 shrink-0 group-data-[regenerating=true]/message-actions:motion-on:animate-spin"
     end
   end
 end

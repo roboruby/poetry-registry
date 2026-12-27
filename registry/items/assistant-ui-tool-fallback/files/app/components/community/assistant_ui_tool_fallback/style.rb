@@ -12,23 +12,23 @@ module Community
 
       element :trigger, "flex w-fit max-w-full origin-left items-center gap-2 py-1.5 text-sm text-muted-foreground " \
                         "transition-[color,scale] outline-none hover:text-foreground active:scale-[0.98] " \
-                        "focus-visible:rounded-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none"
+                        "focus-visible:rounded-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-off:transition-none"
       element :icon, "size-4 shrink-0"
-      element :icon_running, "size-4 shrink-0 animate-spin [animation-duration:0.6s] motion-reduce:animate-none"
+      element :icon_running, "size-4 shrink-0 animate-spin [animation-duration:0.6s] motion-off:animate-none"
       element :label, "inline-block min-w-0 text-start leading-none wrap-anywhere"
       element :label_running, "community-assistant-ui-tool-fallback-shimmer inline-block min-w-0 text-start leading-none wrap-anywhere"
       element :label_cancelled, "inline-block min-w-0 text-start leading-none wrap-anywhere text-muted-foreground line-through"
       element :duration, "text-xs text-muted-foreground tabular-nums"
       element :chevron, "size-4 shrink-0 -rotate-90 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] " \
-                        "motion-reduce:transition-none group-data-open/tool-fallback:rotate-0"
+                        "motion-off:transition-none group-data-open/tool-fallback:rotate-0"
       element :content, "group/tool-fallback-content relative h-(--collapsible-panel-height) overflow-hidden text-sm outline-none " \
                         "transition-[height] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] data-starting-style:h-0 " \
-                        "data-ending-style:h-0 data-ending-style:pointer-events-none motion-reduce:transition-none"
+                        "data-ending-style:h-0 data-ending-style:pointer-events-none motion-off:transition-none"
       element :body, "flex flex-col gap-2 ps-6 pt-1 pb-2 transition-[opacity,filter,translate] duration-200 " \
                      "ease-[cubic-bezier(0.32,0.72,0,1)] group-data-starting-style/tool-fallback-content:-translate-y-1 " \
                      "group-data-starting-style/tool-fallback-content:opacity-0 group-data-starting-style/tool-fallback-content:blur-[2px] " \
                      "group-data-ending-style/tool-fallback-content:-translate-y-1 group-data-ending-style/tool-fallback-content:opacity-0 " \
-                     "group-data-ending-style/tool-fallback-content:blur-[2px] motion-reduce:transition-none"
+                     "group-data-ending-style/tool-fallback-content:blur-[2px] motion-off:transition-none"
       element :error, ""
       element :error_header, "font-semibold text-muted-foreground"
       element :error_reason, "break-words whitespace-pre-line text-muted-foreground"

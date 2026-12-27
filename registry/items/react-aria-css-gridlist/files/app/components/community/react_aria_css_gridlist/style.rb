@@ -19,7 +19,7 @@ module Community
                        "bg-muted px-4 py-1 text-base font-medium text-foreground"
       element :item, "group/item relative box-border min-w-0 max-w-62.5 cursor-default overflow-clip rounded-lg bg-card " \
                      "text-sm text-card-foreground outline-none transition-[scale] duration-200 " \
-                     "[-webkit-tap-highlight-color:transparent] motion-reduce:transition-none " \
+                     "[-webkit-tap-highlight-color:transparent] motion-off:transition-none " \
                      "not-data-disabled:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 " \
                      "focus-visible:outline-ring data-disabled:text-muted-foreground"
       element :cell, "flex min-w-0 flex-col gap-2 pb-4"

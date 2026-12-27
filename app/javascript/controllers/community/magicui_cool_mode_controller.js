@@ -13,6 +13,12 @@ const SIZES = [15, 20, 25, 35, 45]
 const LIMIT = 45
 const DELAY = 30
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static values = { particle: { type: String, default: "circle" }, size: Number, speedHorz: Number, speedUp: Number }
 
@@ -51,7 +57,7 @@ export default class extends Controller {
   }
 
   #start() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (reducedMotion()) return
     this.adding = true
     if (!this.frame) this.frame = requestAnimationFrame(() => this.#loop())
   }

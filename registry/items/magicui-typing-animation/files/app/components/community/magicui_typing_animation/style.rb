@@ -8,7 +8,7 @@ module Community
       base "leading-20 tracking-[-0.02em]"
 
       element :cursor, "inline-block"
-      element :blink, "animate-[community-magicui-typing-animation-blink_1.2s_step-end_infinite] motion-reduce:animate-none"
+      element :blink, "animate-[community-magicui-typing-animation-blink_1.2s_step-end_infinite] motion-off:animate-none"
     end
   end
 end

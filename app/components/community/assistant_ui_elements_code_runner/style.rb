@@ -14,7 +14,7 @@ module Community
       element :duration, "#{S::MONO} text-muted-foreground shrink-0 tabular-nums"
       element :run, "#{S::GHOST_BUTTON} size-7 shrink-0 disabled:pointer-events-none"
       element :play, "size-3.5 translate-x-px"
-      element :spinner, "size-3.5 animate-spin motion-reduce:animate-none"
+      element :spinner, "size-3.5 animate-spin motion-off:animate-none"
       element :code, "border-foreground/[0.07] overflow-x-auto border-t px-3.5 py-2.5 font-mono text-xs leading-relaxed"
       element :code_text, "text-foreground/75"
       element :output, "border-foreground/[0.07] community-assistant-ui-elements-code-runner-output flex flex-col border-t px-3.5 py-2.5"
@@ -23,7 +23,7 @@ module Community
       element :surface, "#{S::CODE_SURFACE} flex flex-col"
       element :line, "community-assistant-ui-elements-code-runner-line font-mono text-xs leading-relaxed whitespace-pre text-foreground/70"
       element :line_error, "community-assistant-ui-elements-code-runner-line font-mono text-xs leading-relaxed whitespace-pre text-destructive"
-      element :caret, "bg-foreground/40 h-[1em] w-[2px] animate-pulse rounded-full motion-reduce:animate-none"
+      element :caret, "bg-foreground/40 h-[1em] w-[2px] animate-pulse rounded-full motion-off:animate-none"
     end
   end
 end

@@ -13,13 +13,17 @@ import { useBeforeCache } from "@poetry/controllers/behaviors/before_cache"
 import { useListen } from "@poetry/controllers/behaviors/listen"
 import { teardown } from "@poetry/controllers/helpers/scope"
 
-const REDUCE_QUERY = "(prefers-reduced-motion: reduce)"
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
 
 export default class extends Controller {
   #held = false
 
   connect() {
-    if (window.matchMedia?.(REDUCE_QUERY).matches) return
+    if (reducedMotion()) return
 
     useInView(this, this.element, (inView) => this.#hold(!inView), { once: true, rootMargin: "-10%" })
     useListen(this, this.element, "turbo:morph-element", () => this.#reflect())

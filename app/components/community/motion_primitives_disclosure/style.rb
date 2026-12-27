@@ -10,7 +10,7 @@ module Community
       element :content, "h-(--collapsible-panel-height) overflow-hidden opacity-100 " \
                         "transition-[height,opacity,translate,filter] duration-300 ease-out " \
                         "data-starting-style:h-0 data-starting-style:opacity-0 " \
-                        "data-ending-style:h-0 data-ending-style:opacity-0 motion-reduce:transition-none"
+                        "data-ending-style:h-0 data-ending-style:opacity-0 motion-off:transition-none"
     end
   end
 end

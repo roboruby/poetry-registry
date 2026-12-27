@@ -38,7 +38,7 @@ module Community
       element :compact_description, "mt-0.5 truncate text-xs leading-tight text-muted-foreground"
       element :compact_progress, "mt-1 flex items-center gap-2"
       element :bar_track, "relative h-1 flex-1 overflow-hidden rounded-full bg-foreground/20"
-      element :bar_fill, "absolute inset-y-0 left-0 rounded-full bg-foreground transition-all duration-150 motion-reduce:transition-none"
+      element :bar_fill, "absolute inset-y-0 left-0 rounded-full bg-foreground transition-all duration-150 motion-off:transition-none"
       element :compact_time, "text-xs tabular-nums text-muted-foreground"
 
       element :toggle_full, "-mt-4 size-10 shrink-0 rounded-full"

@@ -12,7 +12,7 @@ module Community
 
       element :glow, "absolute inset-0 opacity-60"
 
-      element :ray, "pointer-events-none absolute -top-[12%] left-[var(--ray-left)] h-[var(--light-rays-length)] w-[var(--ray-width)] origin-top -translate-x-1/2 rounded-full bg-linear-to-b from-[color-mix(in_srgb,var(--light-rays-color)_70%,transparent)] to-transparent opacity-0 mix-blend-screen blur-[var(--light-rays-blur)] animate-[community-magicui-light-rays-sway_14s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:opacity-40"
+      element :ray, "pointer-events-none absolute -top-[12%] left-[var(--ray-left)] h-[var(--light-rays-length)] w-[var(--ray-width)] origin-top -translate-x-1/2 rounded-full bg-linear-to-b from-[color-mix(in_srgb,var(--light-rays-color)_70%,transparent)] to-transparent opacity-0 mix-blend-screen blur-[var(--light-rays-blur)] animate-[community-magicui-light-rays-sway_14s_ease-in-out_infinite] motion-off:animate-none motion-off:opacity-40"
     end
   end
 end

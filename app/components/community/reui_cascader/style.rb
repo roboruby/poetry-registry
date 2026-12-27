@@ -102,7 +102,7 @@ module Community
                               "in-data-[expanded]:rtl:scale-x-100 " \
                               "group-data-[state=loading]/reui-cascader-affordance:hidden " \
                               "group-data-[state=error]/reui-cascader-affordance:hidden"
-      element :spinner_icon, "hidden size-4 animate-spin motion-reduce:animate-none " \
+      element :spinner_icon, "hidden size-4 animate-spin motion-off:animate-none " \
                              "group-data-[state=loading]/reui-cascader-affordance:block"
       element :retry_icon, "hidden size-4 group-data-[state=error]/reui-cascader-affordance:block"
       element :indicator, "pointer-events-none absolute end-2 hidden size-4 items-center justify-center " \
@@ -121,7 +121,7 @@ module Community
                      "pe-2 text-xs text-muted-foreground outline-hidden select-none hover:text-foreground " \
                      "data-highlighted:bg-accent data-highlighted:text-accent-foreground " \
                      "data-[state=loading]:hover:text-muted-foreground"
-      element :more_spinner, "hidden size-3.5 animate-spin motion-reduce:animate-none in-data-[state=loading]:block"
+      element :more_spinner, "hidden size-3.5 animate-spin motion-off:animate-none in-data-[state=loading]:block"
       element :more_text, "in-data-[state=loading]:hidden in-data-[state=error]:hidden"
       element :more_loading, "hidden in-data-[state=loading]:inline"
       element :more_error, "hidden in-data-[state=error]:inline"

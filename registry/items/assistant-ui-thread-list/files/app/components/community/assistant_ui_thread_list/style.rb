@@ -24,11 +24,11 @@ module Community
       element :skeleton, "h-3.5 w-full"
       element :item, "group relative flex h-8 items-center rounded-md transition-colors hover:bg-muted focus-visible:bg-muted " \
                      "focus-visible:outline-none data-active:bg-muted has-focus-visible:bg-muted has-[[data-popup-open]]:bg-muted " \
-                     "motion-reduce:transition-none"
+                     "motion-off:transition-none"
       element :trigger, "flex h-full min-w-0 flex-1 items-center rounded-md px-2.5 text-start text-sm outline-none " \
                         "focus-visible:ring-1 focus-visible:ring-ring/50 group-hover:pe-9 group-has-focus-visible:pe-9 " \
                         "group-has-[[data-popup-open]]:pe-9 group-data-active:pe-9"
-      element :running, "me-1.5 size-3.5 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
+      element :running, "me-1.5 size-3.5 shrink-0 animate-spin text-muted-foreground motion-off:animate-none"
       element :title, "min-w-0 flex-1 truncate"
       element :rename_form, "flex h-full min-w-0 flex-1 items-center"
       element :rename_input, "h-7 min-w-0 flex-1 ps-2.5 pe-9"

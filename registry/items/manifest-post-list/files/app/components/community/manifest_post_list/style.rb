@@ -23,11 +23,11 @@ module Community
       element :fullwidth_4, "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
 
       element :viewport, "overflow-hidden rounded-lg"
-      element :track, "flex transition-transform duration-300 ease-out motion-reduce:transition-none"
+      element :track, "flex transition-transform duration-300 ease-out motion-off:transition-none"
       element :slide, "w-full shrink-0 px-0.5 md:w-1/2 md:px-1.5 lg:w-1/3"
       element :carousel_foot, "mt-3 flex items-center justify-between px-2"
       element :dot, "h-1.5 w-1.5 cursor-pointer rounded-full bg-muted-foreground/30 transition-all outline-none " \
-                    "focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:w-4 data-[active=true]:bg-foreground motion-reduce:transition-none"
+                    "focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:w-4 data-[active=true]:bg-foreground motion-off:transition-none"
     end
   end
 end

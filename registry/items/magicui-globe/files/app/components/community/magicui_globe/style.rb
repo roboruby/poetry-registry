@@ -8,7 +8,7 @@ module Community
       base "absolute inset-0 mx-auto aspect-square w-full max-w-150"
       element :canvas, "size-full cursor-grab touch-pan-y opacity-0 outline-none transition-opacity duration-500 " \
                        "contain-[layout_paint_size] focus-visible:ring-2 focus-visible:ring-ring data-[dragging]:cursor-grabbing " \
-                       "data-[ready]:opacity-100 motion-reduce:transition-none"
+                       "data-[ready]:opacity-100 motion-off:transition-none"
     end
   end
 end

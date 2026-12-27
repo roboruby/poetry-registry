@@ -22,7 +22,7 @@ module Community
       element :match, "rounded bg-warning/35 px-0.5 text-foreground/95"
       element :rail, "relative w-1.5 shrink-0 rounded-full bg-foreground/[0.04] inset-ring inset-ring-border forced-colors:border"
       element :tick, "absolute inset-x-0 h-1 rounded-full bg-warning/35 transition-colors duration-200 " \
-                     "forced-color-adjust-none forced-colors:bg-[CanvasText] motion-reduce:transition-none " \
+                     "forced-color-adjust-none forced-colors:bg-[CanvasText] motion-off:transition-none " \
                      "data-[active=true]:bg-warning data-[active=true]:forced-colors:bg-[Highlight]"
     end
   end

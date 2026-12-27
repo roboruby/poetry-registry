@@ -13,7 +13,7 @@ module Community
       element :level, "flex-1 rounded-full py-1 text-xs font-medium transition-[background-color,color,scale] duration-150"
       element :selectable, "aria-pressed:bg-background aria-pressed:text-foreground/90 aria-[pressed=false]:text-muted-foreground aria-[pressed=false]:hover:text-foreground/70"
       element :meter, "bg-foreground/[0.06] inset-ring-border h-[3px] w-full overflow-hidden rounded-full inset-ring forced-colors:outline"
-      element :fill, "block h-full rounded-full bg-chart-2 transition-[width] duration-500 forced-color-adjust-none motion-reduce:transition-none"
+      element :fill, "block h-full rounded-full bg-chart-2 transition-[width] duration-500 forced-color-adjust-none motion-off:transition-none"
     end
   end
 end

@@ -10,7 +10,7 @@ module Community
 
       element :trigger, "group/trigger max-w-full appearance-none rounded-full border-0 bg-transparent p-0 text-start " \
                         "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-      element :chevron, "size-3 transition-transform duration-200 motion-reduce:transition-none " \
+      element :chevron, "size-3 transition-transform duration-200 motion-off:transition-none " \
                         "group-aria-expanded/trigger:rotate-180"
       element :panel, "w-80 max-w-[calc(100vw-2rem)] bg-popover p-1"
       element :tray, "flex max-h-80 flex-col overflow-y-auto"

@@ -16,7 +16,7 @@ module Community
       element :assistant, "group/message focus-visible:ring-foreground/20 flex flex-col items-start rounded-lg outline-none focus-visible:ring-1"
       element :paragraph, "min-h-[4.25rem] max-w-none text-wrap"
       element :actions, "flex min-h-8 items-center gap-1 pt-1 opacity-0 transition-opacity group-focus-within/message:opacity-100 " \
-                        "group-hover/message:opacity-100 motion-reduce:transition-none"
+                        "group-hover/message:opacity-100 motion-off:transition-none"
       element :copy, "#{SURFACES::GHOST_BUTTON} size-7"
       element :regenerate, "#{SURFACES::GHOST_BUTTON} size-7"
       element :icon, "size-3.5 shrink-0"

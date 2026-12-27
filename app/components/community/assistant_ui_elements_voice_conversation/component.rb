@@ -82,9 +82,9 @@ module Community
 
       def core_class
         tone = case mode_name
-        when "connecting" then "bg-foreground/20 animate-pulse motion-reduce:animate-none"
+        when "connecting" then "bg-foreground/20 animate-pulse motion-off:animate-none"
         when "listening" then "bg-foreground/80"
-        when "thinking" then "bg-foreground/30 animate-pulse motion-reduce:animate-none"
+        when "thinking" then "bg-foreground/30 animate-pulse motion-off:animate-none"
         else "bg-chart-2"
         end
         class_names(css(:core), tone)

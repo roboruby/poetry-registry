@@ -16,6 +16,12 @@ const PAGE_SCROLL_RATIO = 0.8
 const PAGE_SCROLL_BREAKPOINT_PX = 640
 const PENDING_MS = 500
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static targets = ["viewport", "item", "previous", "next"]
 
@@ -94,7 +100,7 @@ export default class extends Controller {
     this.pending = { index: target, until: performance.now() + PENDING_MS }
     if (Math.abs(snaps[target] - viewport.scrollLeft) <= 1) return
 
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    const reduced = reducedMotion()
     viewport.scrollTo({ left: snaps[target], behavior: reduced ? "auto" : "smooth" })
   }
 

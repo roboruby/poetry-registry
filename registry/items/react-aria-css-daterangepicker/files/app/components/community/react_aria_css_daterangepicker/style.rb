@@ -24,7 +24,7 @@ module Community
       # aria-expanded: while its calendar is open the button stays pressed,
       # as the original's does.
       element :button, "size-6 shrink-0 rounded-md p-0 transition-[scale,background-color] duration-200 " \
-                       "active:scale-90 aria-expanded:scale-90 motion-reduce:transition-none"
+                       "active:scale-90 aria-expanded:scale-90 motion-off:transition-none"
       element :button_icon, "size-4"
       element :popover, "w-auto"
     end

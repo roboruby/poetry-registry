@@ -39,7 +39,7 @@ module Community
       # The span round a step or close button: it grows and fades in while a card is open.
       element :control, "inline-flex shrink-0 scale-90 opacity-0 transition-[opacity,scale] duration-150 ease-out " \
                         "data-[shown]:scale-100 data-[shown]:opacity-100 data-[shown]:duration-[250ms,150ms] " \
-                        "motion-reduce:scale-100"
+                        "motion-off:scale-100"
       # The glass button inside it: a 36 px disc, its hit area 4 px wider all round.
       element :button, "size-9! px-0! after:absolute after:-inset-1 [&_svg]:size-5! [&_svg]:[stroke-width:2.5]"
     end

@@ -16,8 +16,10 @@ const PLACE = '[data-slot="assistant-ui-elements-geo-map-place"]'
 const ROUTE = "community-assistant-ui-elements-geo-map-route"
 const ROUTE_COLOUR = "color-mix(in oklab, var(--foreground) 70%, transparent)"
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
 function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
 }
 
 export default class extends Controller {

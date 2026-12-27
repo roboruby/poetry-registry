@@ -10,7 +10,7 @@ module Community
     class Style < Poetry::Core::Style
       SHADOW = "[box-shadow:0_0_0_1px_color-mix(in_oklab,var(--foreground)_3%,transparent),0_2px_4px_color-mix(in_oklab,var(--foreground)_5%,transparent),0_12px_24px_color-mix(in_oklab,var(--foreground)_5%,transparent)]"
       DARK_SHADOW = "dark:[box-shadow:0_-20px_80px_-20px_color-mix(in_oklab,var(--foreground)_12%,transparent)_inset] dark:border dark:border-foreground/10"
-      MOTION = "transition-all duration-300 motion-reduce:transition-none"
+      MOTION = "transition-all duration-300 motion-off:transition-none"
 
       base "grid w-full auto-rows-[22rem] grid-cols-3 gap-4"
 

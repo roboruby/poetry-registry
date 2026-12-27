@@ -12,7 +12,7 @@ module Community
       element :count, "text-[13.5px] font-medium"
       element :totals, "#{SURFACES::MONO} tabular-nums"
       element :list, "flex flex-col"
-      element :row, "flex items-center gap-2 rounded-lg px-1 py-1 text-[13px] transition-colors duration-300 hover:bg-foreground/[0.03] animate-[community-assistant-ui-elements-file-tree-in_300ms_both] motion-reduce:animate-none"
+      element :row, "flex items-center gap-2 rounded-lg px-1 py-1 text-[13px] transition-colors duration-300 hover:bg-foreground/[0.03] animate-[community-assistant-ui-elements-file-tree-in_300ms_both] motion-off:animate-none"
       element :chevron, "size-3 shrink-0 text-muted-foreground"
       element :folder_icon, "size-3.5 shrink-0 text-muted-foreground"
       element :file_icon, "ms-3 size-3.5 shrink-0 text-muted-foreground"

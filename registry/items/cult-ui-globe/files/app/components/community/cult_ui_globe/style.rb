@@ -15,7 +15,7 @@ module Community
       element :orbit_text, "fill-current font-mono text-[8.5px] font-medium uppercase tracking-[0.22em]"
       element :canvas, "relative z-1 block size-full cursor-grab touch-none opacity-0 outline-none transition-opacity duration-500 " \
                        "contain-[layout_paint_size] focus-visible:ring-2 focus-visible:ring-ring data-[dragging]:cursor-grabbing " \
-                       "data-[ready]:opacity-100 motion-reduce:transition-none"
+                       "data-[ready]:opacity-100 motion-off:transition-none"
       element :title, "pointer-events-none absolute inset-0 z-2 flex items-center justify-center"
       element :heading, "relative z-0 text-center font-mono font-extrabold tracking-[-0.07em] text-chart-3 dark:text-chart-2"
       element :scanlines, "pointer-events-none absolute inset-0 z-10 opacity-38 mix-blend-soft-light dark:opacity-25"

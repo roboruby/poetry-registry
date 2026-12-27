@@ -20,7 +20,7 @@ module Community
                         "overflow-visible border-0 bg-transparent p-4 text-inherit open:flex " \
                         "backdrop:bg-background/40 backdrop:backdrop-blur-xs " \
                         "backdrop:animate-[community-motion-primitives-morphing-dialog-fade_0.2s_ease-out] " \
-                        "motion-reduce:backdrop:animate-none"
+                        "motion-off:backdrop:animate-none"
       element :panel, "pointer-events-auto relative flex h-auto max-h-full w-full flex-col overflow-y-auto " \
                       "rounded-3xl border bg-card text-card-foreground sm:w-[500px]"
       element :close, "absolute top-6 right-6 cursor-pointer rounded-full text-current outline-none " \

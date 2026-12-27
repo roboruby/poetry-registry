@@ -13,7 +13,7 @@ module Community
       element :example, "text-foreground/60 rounded-xl px-3 py-2 text-[13px] leading-relaxed"
       element :footer, "flex items-center gap-2"
       element :dots, "flex gap-1.5"
-      element :dot, "h-1 rounded-full transition-all duration-300 motion-reduce:transition-none"
+      element :dot, "h-1 rounded-full transition-all duration-300 motion-off:transition-none"
       element :dot_current, "bg-foreground/60 w-4"
       element :dot_other, "bg-foreground/15 w-1"
       element :skip_form, "ms-auto"

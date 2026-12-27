@@ -239,6 +239,15 @@
     cursor: default;
   }
   @media (prefers-reduced-motion: no-preference) {
+    :where(:root:not([data-motion="reduce"])) {
+      :is(button, a)[data-slot="astryx-component-stepper-target"] {
+        transition-property: background-color;
+        transition-duration: 130ms;
+        transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+      }
+    }
+  }
+  :where(:root[data-motion="full"]) {
     :is(button, a)[data-slot="astryx-component-stepper-target"] {
       transition-property: background-color;
       transition-duration: 130ms;
@@ -522,6 +531,34 @@
    leaving the old bead goes first and the one arriving at the new bead
    follows, at one speed. Every other change is at once. */
 @media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-motion="reduce"])) {
+    [data-slot="astryx-component-stepper-step"][data-fill="arriving"] > [data-slot="astryx-component-stepper-bar"]::before {
+      transition-duration: var(--astryx-component-stepper-fill-time);
+    }
+    [data-slot="astryx-component-stepper-step"][data-layout="track-x"][data-fill="leaving"] > * > [data-slot="astryx-component-stepper-track"] > [data-role="rail"]::before {
+      transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.5);
+    }
+    [data-slot="astryx-component-stepper-step"][data-layout="track-x"][data-fill="arriving"] > * > [data-slot="astryx-component-stepper-track"] > [data-role="lead"]::before {
+      transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.5);
+      transition-delay: calc(var(--astryx-component-stepper-fill-time) * 0.5);
+    }
+    [data-slot="astryx-component-stepper-step"][data-layout="track-y"][data-fill="leaving"] > [data-slot="astryx-component-stepper-target"] > [data-slot="astryx-component-stepper-rail"] > [data-role="rail"]::before {
+      transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.7);
+    }
+    [data-slot="astryx-component-stepper-step"][data-layout="track-y"][data-fill="leaving"]:has(> [data-slot="astryx-component-stepper-content-wrap"]) > [data-slot="astryx-component-stepper-target"] > [data-slot="astryx-component-stepper-rail"] > [data-role="rail"]::before {
+      transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.175);
+    }
+    [data-slot="astryx-component-stepper-step"][data-layout="track-y"][data-fill="leaving"] > [data-slot="astryx-component-stepper-content-wrap"] > [data-role="content"]::before {
+      transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.525);
+      transition-delay: calc(var(--astryx-component-stepper-fill-time) * 0.175);
+    }
+    [data-slot="astryx-component-stepper-step"][data-layout="track-y"][data-fill="arriving"] > [data-slot="astryx-component-stepper-target"] > [data-slot="astryx-component-stepper-rail"] > [data-role="lead"]::before {
+      transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.3);
+      transition-delay: calc(var(--astryx-component-stepper-fill-time) * 0.7);
+    }
+  }
+}
+:where(:root[data-motion="full"]) {
   [data-slot="astryx-component-stepper-step"][data-fill="arriving"] > [data-slot="astryx-component-stepper-bar"]::before {
     transition-duration: var(--astryx-component-stepper-fill-time);
   }

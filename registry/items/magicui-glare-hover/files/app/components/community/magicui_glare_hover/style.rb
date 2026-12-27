@@ -13,7 +13,7 @@ module Community
            "hover:before:[background-position:100%_100%,0_0] focus-within:before:[background-position:100%_100%,0_0] " \
            "before:transition-[background-position] before:duration-[var(--gh-duration)] before:ease-in-out " \
            "data-[play-once]:before:transition-none data-[play-once]:hover:before:transition-[background-position] " \
-           "motion-reduce:before:transition-none motion-reduce:data-[play-once]:hover:before:transition-none"
+           "motion-off:before:transition-none motion-off:data-[play-once]:hover:before:transition-none"
     end
   end
 end

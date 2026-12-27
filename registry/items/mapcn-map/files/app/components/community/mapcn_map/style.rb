@@ -11,7 +11,7 @@ module Community
       element :canvas, "absolute! inset-0"
       element :loader, "absolute inset-0 z-10 flex items-center justify-center bg-background/50"
       element :dots, "flex gap-1"
-      element :dot, "size-1.5 rounded-full bg-muted-foreground/60 animate-pulse motion-reduce:animate-none"
+      element :dot, "size-1.5 rounded-full bg-muted-foreground/60 animate-pulse motion-off:animate-none"
       element :error, "absolute inset-0 z-10 flex items-center justify-center bg-muted p-4 text-center text-sm text-muted-foreground"
     end
   end

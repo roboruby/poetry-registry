@@ -75,7 +75,7 @@ module Community
       end
 
       def dot_class(active)
-        class_names(css(:dot), (active ? "animate-pulse bg-chart-2 motion-reduce:animate-none" : "bg-foreground/20"))
+        class_names(css(:dot), (active ? "animate-pulse bg-chart-2 motion-off:animate-none" : "bg-foreground/20"))
       end
     end
   end

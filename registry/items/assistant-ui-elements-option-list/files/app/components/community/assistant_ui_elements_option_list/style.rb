@@ -25,8 +25,8 @@ module Community
                          "group-data-[selected=true]/option:border-foreground group-data-[selected=true]/option:bg-foreground"
       element :checkbox_check, "community-assistant-ui-elements-option-list-check hidden text-background size-2.5 " \
                                "group-data-[selected=true]/option:block"
-      element :spinner, "text-muted-foreground size-3.5 animate-spin motion-reduce:animate-none"
-      element :confirm_spinner, "size-3.5 animate-spin motion-reduce:animate-none"
+      element :spinner, "text-muted-foreground size-3.5 animate-spin motion-off:animate-none"
+      element :confirm_spinner, "size-3.5 animate-spin motion-off:animate-none"
       element :text, "flex min-w-0 flex-1 flex-col gap-0.5"
       element :label, "text-[13.5px] leading-5 break-words"
       element :description, "text-muted-foreground text-xs leading-4 break-words"

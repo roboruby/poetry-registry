@@ -19,9 +19,9 @@ module Community
       element :chip, "ms-0.5 inline-flex h-4 min-w-4 translate-y-[-2px] items-center justify-center " \
                      "rounded-[5px] bg-foreground/[0.06] px-1 align-middle font-mono text-[10px] font-medium tabular-nums " \
                      "text-muted-foreground transition-colors hover:text-foreground/90 data-[popup-open]:bg-foreground " \
-                     "data-[popup-open]:text-background motion-reduce:transition-none"
+                     "data-[popup-open]:text-background motion-off:transition-none"
       element :popup, "#{Community::AssistantUiElementsSurfacesHelper::FLOATING} z-50 w-64 rounded-2xl p-3.5 shadow-none " \
-                      "outline-none transition-none duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:animate-none " \
+                      "outline-none transition-none duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-off:animate-none " \
                       "community-assistant-ui-elements-inline-citation-popup"
       element :meta, "flex items-center gap-1.5"
       element :initial, "flex size-4 items-center justify-center rounded bg-foreground/[0.06] text-[9px] font-medium " \
@@ -31,7 +31,7 @@ module Community
       element :title, "text-[13px] leading-snug font-medium"
       element :snippet, "mt-1 text-[13px] leading-relaxed text-muted-foreground"
       element :open, "mt-3 inline-flex text-xs text-muted-foreground underline-offset-2 transition-colors " \
-                     "hover:text-foreground hover:underline motion-reduce:transition-none"
+                     "hover:text-foreground hover:underline motion-off:transition-none"
     end
   end
 end

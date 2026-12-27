@@ -33,7 +33,7 @@ module Community
       element :toggle_button, "group flex w-fit items-center gap-2 rounded-lg #{FOCUS}"
       element :track, "flex h-4 w-7 items-center rounded-full bg-foreground/15 p-0.5 transition-colors duration-200 " \
                       "group-data-[checked=true]:bg-foreground/80"
-      element :thumb, "size-3 rounded-full bg-background transition-transform duration-200 motion-reduce:transition-none " \
+      element :thumb, "size-3 rounded-full bg-background transition-transform duration-200 motion-off:transition-none " \
                       "group-data-[checked=true]:translate-x-3"
       element :toggle_on, "hidden text-xs text-muted-foreground group-data-[checked=true]:inline"
       element :toggle_off, "text-xs text-muted-foreground group-data-[checked=true]:hidden"

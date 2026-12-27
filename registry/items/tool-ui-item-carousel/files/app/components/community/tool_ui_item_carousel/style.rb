@@ -21,8 +21,8 @@ module Community
       element :open, "absolute inset-0 z-10 cursor-pointer touch-manipulation rounded-md focus-visible:ring-2 focus-visible:ring-ring " \
                      "focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
       element :media, "relative aspect-square w-full overflow-hidden bg-muted"
-      element :image, "h-full w-full object-cover transition-transform duration-200 motion-reduce:transition-none"
-      element :swatch, "h-full w-full transition-transform duration-200 motion-reduce:transition-none"
+      element :image, "h-full w-full object-cover transition-transform duration-200 motion-off:transition-none"
+      element :swatch, "h-full w-full transition-transform duration-200 motion-off:transition-none"
       element :zoom, "group-hover:scale-105"
       element :text, "flex flex-1 flex-col gap-1 p-3"
       element :copy, "flex flex-col gap-1"
@@ -32,7 +32,7 @@ module Community
       element :action, "min-h-11 w-full px-3 md:min-h-8 @[176px]/card:h-8 @[176px]/card:w-auto @[176px]/card:flex-1"
       element :nav, "pointer-events-none absolute inset-y-0 z-20 my-auto hidden h-[6cqh] min-h-[50px] scale-90 rounded-2xl border-none " \
                     "bg-background/60 opacity-0 backdrop-blur-lg transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] " \
-                    "motion-reduce:transition-none @md:flex data-visible:pointer-events-auto data-visible:scale-100 data-visible:opacity-100"
+                    "motion-off:transition-none @md:flex data-visible:pointer-events-auto data-visible:scale-100 data-visible:opacity-100"
       element :previous, "left-1.5"
       element :next, "right-1.5"
       element :empty, "flex h-48 items-center justify-center"

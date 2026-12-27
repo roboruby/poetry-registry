@@ -13,6 +13,12 @@ import { whenMap } from "controllers/community/mapcn_map_controller"
 const SOURCE = "uptime-monitor-countries"
 const LAYER = "uptime-monitor-countries-fill"
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static targets = ["marker"]
   static values = { geojson: String }
@@ -62,7 +68,7 @@ export default class extends Controller {
   }
 
   #duration() {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300
+    return reducedMotion() ? 0 : 300
   }
 
   #mark(maplibregl, map) {

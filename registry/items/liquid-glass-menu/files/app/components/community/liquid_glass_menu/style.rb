@@ -80,7 +80,7 @@ module Community
                             "outline-none overflow-visible! animate-none shadow-none origin-(--transform-origin) " \
                             "transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] " \
                             "data-ending-style:duration-100 data-ending-style:scale-[0.97] data-ending-style:opacity-0 " \
-                            "data-starting-style:scale-[0.97] data-starting-style:opacity-0 motion-reduce:scale-100! #{TONE} " \
+                            "data-starting-style:scale-[0.97] data-starting-style:opacity-0 motion-off:scale-100! #{TONE} " \
                             "#{DESTRUCTIVE}"
 
       # The template of the card a submenu wears, and the card's corners (the submenu's).

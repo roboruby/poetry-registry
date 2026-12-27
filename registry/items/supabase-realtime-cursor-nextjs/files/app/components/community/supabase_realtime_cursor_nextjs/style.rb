@@ -10,7 +10,7 @@ module Community
       base "block"
 
       element :cursor, "pointer-events-none fixed top-0 left-0 z-50 transition-transform duration-[20ms] ease-in-out " \
-                       "motion-reduce:transition-none"
+                       "motion-off:transition-none"
       element :icon, "block size-[30px] fill-current"
       element :name, "mt-1 rounded-sm px-2 py-1 text-center text-xs font-bold"
     end

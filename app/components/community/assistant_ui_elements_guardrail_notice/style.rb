@@ -21,7 +21,7 @@ module Community
       element :form, "contents"
       element :alternative, ALTERNATIVE
       element :alternative_button, "#{ALTERNATIVE} transition-colors outline-none hover:bg-foreground/[0.04] " \
-                                   "hover:text-foreground/95 focus-visible:ring-1 focus-visible:ring-foreground/20 motion-reduce:transition-none"
+                                   "hover:text-foreground/95 focus-visible:ring-1 focus-visible:ring-foreground/20 motion-off:transition-none"
     end
   end
 end

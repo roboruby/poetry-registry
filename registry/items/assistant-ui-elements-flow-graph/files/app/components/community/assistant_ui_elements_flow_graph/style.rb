@@ -10,7 +10,7 @@ module Community
 
       element :canvas, "relative"
       element :svg, "absolute inset-0 overflow-visible"
-      element :edge, "transition-opacity duration-500 motion-reduce:transition-none"
+      element :edge, "transition-opacity duration-500 motion-off:transition-none"
       element :node, "community-assistant-ui-elements-flow-graph-node absolute flex items-center justify-center rounded-xl border text-center text-[11.5px] leading-tight"
       element :node_done, "border-foreground/10 bg-foreground/[0.04] text-muted-foreground"
       element :node_active, "text-foreground/90 border-chart-2/30 bg-chart-2/10"

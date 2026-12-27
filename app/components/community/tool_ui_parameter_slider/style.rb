@@ -39,10 +39,10 @@ module Community
       element :align_right, "@sm/actions:justify-end"
       element :button, "min-h-11 w-full justify-center rounded-full px-4! text-base @sm/actions:min-h-0 @sm/actions:w-auto @sm/actions:px-3 @sm/actions:py-2 @sm/actions:text-sm " \
                        "data-confirming:ring-2 data-confirming:ring-destructive data-confirming:ring-offset-2 data-confirming:ring-offset-background " \
-                       "motion-safe:data-confirming:animate-pulse"
+                       "motion-on:data-confirming:animate-pulse"
       # The original's spinner, its icon and its shortcut key: the spinner
       # takes the icon's place and hides the key while the action runs.
-      element :spinner, "hidden size-4 motion-safe:animate-spin group-data-loading/button:block"
+      element :spinner, "hidden size-4 motion-on:animate-spin group-data-loading/button:block"
       element :button_icon, "size-4 group-data-loading/button:hidden"
       # Its own text colour, so it reads on a filled button.
       element :kbd, "ml-2.5 hidden rounded-lg border border-border bg-muted px-2 py-0.5 font-mono text-xs font-medium text-foreground sm:inline-block " \

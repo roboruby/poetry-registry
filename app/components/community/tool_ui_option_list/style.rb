@@ -28,15 +28,15 @@ module Community
       element :align_right, "@sm/actions:justify-end"
       element :button, "min-h-11 w-full justify-center rounded-full px-4! text-base @sm/actions:min-h-0 @sm/actions:w-auto @sm/actions:px-3 @sm/actions:py-2 @sm/actions:text-sm " \
                        "data-confirming:ring-2 data-confirming:ring-destructive data-confirming:ring-offset-2 data-confirming:ring-offset-background " \
-                       "motion-safe:data-confirming:animate-pulse"
+                       "motion-on:data-confirming:animate-pulse"
       # The original's spinner, its icon and its shortcut key: the spinner
       # takes the icon's place and hides the key while the action runs.
-      element :spinner, "hidden size-4 motion-safe:animate-spin group-data-loading/button:block"
+      element :spinner, "hidden size-4 motion-on:animate-spin group-data-loading/button:block"
       element :button_icon, "size-4 group-data-loading/button:hidden"
       # Its own text colour, so it reads on a filled button.
       element :kbd, "ml-2.5 hidden rounded-lg border border-border bg-muted px-2 py-0.5 font-mono text-xs font-medium text-foreground sm:inline-block " \
                     "group-data-loading/button:hidden"
-      element :receipt, "@container/option-list flex w-full min-w-0 max-w-md flex-col text-foreground motion-safe:animate-[community-tool-ui-option-list-in_300ms_cubic-bezier(0.16,1,0.3,1)_both]"
+      element :receipt, "@container/option-list flex w-full min-w-0 max-w-md flex-col text-foreground motion-on:animate-[community-tool-ui-option-list-in_300ms_cubic-bezier(0.16,1,0.3,1)_both]"
       element :receipt_panel, "flex w-full flex-col overflow-hidden rounded-2xl border bg-card/60 px-5 py-2.5 shadow-xs"
       element :receipt_row, "flex items-start gap-3 py-1"
       element :receipt_label, "text-base font-medium leading-6 text-pretty @md/option-list:text-sm"
