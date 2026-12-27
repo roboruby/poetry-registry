@@ -8,6 +8,12 @@ require "fileutils"
 require "tmpdir"
 require_relative "../../script/catalog"
 
+# A commit has git look after the repository in the background, and a test
+# that removes its folder then can meet a file git is removing too. Said in
+# the environment, this holds for every git a test starts and for those of
+# the scripts it runs.
+ENV.update("GIT_CONFIG_COUNT" => "1", "GIT_CONFIG_KEY_0" => "maintenance.auto", "GIT_CONFIG_VALUE_0" => "false")
+
 module MadeHost
   PLACES = %i[ROOT ITEMS OUT POETRY_ROOT].freeze
   GEMFILE = %w[poetry-core poetry-ui poetry-motion poetry-charts].map { %(gem "#{_1}"\n) }.join
