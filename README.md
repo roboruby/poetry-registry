@@ -331,9 +331,18 @@ script/prove --all --slice 3/8     # the third of eight equal parts of the catal
   closed on its line; a form feed or a carriage return alone).
   An item with no saved page is reached. `--status` names the reason for
   each item it reaches.
-- A record written before it kept the ground has none for its items, and
-  they are all reached. When the copies are the ones they were proven on,
-  `script/prove --adopt-ground` records them so, and proves nothing.
+- The record keeps the pilot host's own files with them: its layout,
+  controllers, models, configuration, bundle and whatever else git holds
+  here that is no item's, no copy of Poetry's and nothing `poetry:add`
+  writes (`Catalog.own`). Every page is drawn and served by those, so a
+  change to one, committed or not, reaches every item, and `--status`
+  names the file. The scripts under `script/` and the tests are left out:
+  a change to what a step looks for says nothing of the items already
+  proven, and whoever makes one decides whether `--all` is to run.
+- A record written before it kept the ground, or the host's own files, has
+  none for its items, and they are all reached. When those files are the
+  ones they were proven on, `script/prove --adopt-ground` records them so,
+  and proves nothing.
 - A probe that fails in a run over several items is run again alone once
   the rest of the run is done: a demo slowed by the load can miss what it
   holds alone. Passing alone passes it, on a `note` line of its own;

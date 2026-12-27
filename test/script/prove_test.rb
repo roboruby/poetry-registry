@@ -54,8 +54,8 @@ class ProveTest < Minitest::Test
   RUBY
   SWAP = "gems/poetry-ui/test/.badge_test.rb.swp"
 
-  # A host with one item, built, beside a checkout of Poetry with one
-  # commit. Yields the checkout, a way to run script/prove there, which
+  # A host with one item, built, in a repository of its own, beside a
+  # checkout of Poetry with one commit. Yields the checkout, a way to run script/prove there, which
   # answers [what it printed, its exit status, the steps it would have
   # started, each with all it was given], and a way to read what the
   # record holds of the item.
@@ -66,6 +66,7 @@ class ProveTest < Minitest::Test
       about = { "type" => "registry:ui", "meta" => { "version" => "1", "screenshot" => { "width" => 800, "height" => 600 } }, "files" => [] }
       host(root, files: { "public/r/about/plain.json" => JSON.generate(about), "public/r/plain.json" => "{}\n" }, items: { "plain" => "<p>Plain.</p>\n" })
       FileUtils.cp_r(File.expand_path("../../script", __dir__), root)
+      system("git", "-C", root, "init", "--quiet", exception: true)
       write(poetry, "gems/poetry-ui/app/components/poetry/ui/badge/component.rb" => "# A badge.\n", "gems/poetry-ui/test/badge_test.rb" => "# Its test.\n")
       [ %w[init --quiet], %w[add --all], %w[commit --quiet --message Made] ].each do |command|
         system("git", "-C", poetry, "-c", "user.name=A test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", *command, out: File::NULL, exception: true)

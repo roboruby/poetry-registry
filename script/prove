@@ -67,6 +67,13 @@
 # reaches and no other item, and --changed reads such a change since
 # the last commit the same way.
 #
+# The record keeps the pilot host's own files too (Catalog.own: its
+# layout, controllers, models, configuration and bundle), which every
+# page is drawn and served by, and a change to one holds every item
+# again. It does not keep these scripts: a change to what a step looks
+# for says nothing of the items already proven, and whoever makes one
+# decides whether --all is to run.
+#
 # A probe that fails in a run over several items is run again alone once
 # the rest of the run is done, since a demo slowed by the load can miss
 # what it holds alone: passing alone passes it, and a note says so.
@@ -95,7 +102,8 @@
 #                                     # Poetry commits, for --status and --stale to read; proves nothing
 #                                     # (--jobs N: how many are drawn at once)
 #   script/prove --adopt-ground       # for a record written before it kept the host's copies of Poetry's
-#                                     # files: takes them as they are as what its items were proven on
+#                                     # files, or the host's own: takes what it lacks as it is now as what
+#                                     # its items were proven on. Only true where none changed since
 #
 #   --refresh   before proving, bring the pilot host up to date with the
 #               named or changed items (poetry:add --force) and take their
@@ -221,15 +229,20 @@ if draw
 end
 
 # A record written before it kept the ground says nothing of the copies
-# of Poetry's files its items were proven on. When they are the copies
-# as they are now, this says so for those items, and proves nothing.
+# of Poetry's files its items were proven on, and one written before it
+# kept the host's own files says nothing of those. When they are as they
+# are now, this says so for those items, and proves nothing.
 if adopt
   seal = GroundReach.keep
   bare = record.select { |_, entry| entry["ground"].nil? }.keys
+  completed = Hash.new { |known, kept| known[kept] = GroundReach.completed(kept) }
+  half = record.reject { |name, entry| bare.include?(name) || completed[entry["ground"]] == entry["ground"] }.keys
   bare.each { record[_1]["ground"] = seal }
+  half.each { record[_1]["ground"] = completed[record[_1]["ground"]] }
   write.call
   puts "#{plural.(bare.size, "item")} recorded as proven on the host's copies of Poetry's files as they are (ground #{seal[0, 8]}); " \
-       "#{plural.(record.size - bare.size, "item")} already had a ground"
+       "#{plural.(half.size, "item")} on the host's own files as they are; " \
+       "#{plural.(record.size - bare.size - half.size, "item")} already had both"
   exit
 end
 
@@ -243,7 +256,7 @@ if status
   below = proven.count { record.dig(_1, "ground") != GroundReach.stamp }
   puts "#{proven.size} of #{plural.(Catalog.names.size, "item")} stand as proven" \
        "#{", #{older} of them on an older Poetry (it is at #{Catalog.poetry} now)" if older.positive?}" \
-       "#{", #{below} on other copies of Poetry's files than the host has now" if below.positive?}"
+       "#{", #{below} on other files of the pilot host's than it has now" if below.positive?}"
   # A Poetry that is more than its commit is so by what its checkout holds: the first few, for a person to put right.
   unsettled = Catalog.unsettled
   if unsettled
@@ -266,7 +279,7 @@ if status
     reasons.first(30).each { |reason, names| puts "    #{reason}: #{list.(names)}" }
     puts "    and #{plural.(reasons.size - 30, "reason")} more" if reasons.size > 30
     if grounded.any?
-      puts "what changed in the host's copies of Poetry's files reaches #{plural.(grounded.size, "item")}: script/prove --stale proves them"
+      puts "what changed in the pilot host's files reaches #{plural.(grounded.size, "item")}: script/prove --stale proves them"
     end
   end
   open = Catalog.names - proven
@@ -408,10 +421,10 @@ unless all || stale
 end
 
 sources = proving.to_h { [ _1, source.(_1) ] }
-# The host's copies of Poetry's files the run draws with: the stylesheet
-# the pilot host serves is built from them as it starts. A run that ends
-# on other copies records nothing as proven.
-drawn_on = GroundReach.now
+# The host's files the run draws with, its own and its copies of
+# Poetry's: the stylesheet the pilot host serves is built from the copies
+# as it starts. A run that ends on other files records nothing as proven.
+drawn_on = GroundReach.whole
 some = whole ? [] : proving
 held = whole ? [] : proving + ruling
 # How many demos a browser step has in hand: no more than it has to do.
@@ -533,7 +546,7 @@ checking.each { |name| failed.key?(name) ? record.delete(name) : record[name]&.u
 write.call
 
 seconds = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - began).round
-puts "The host's copies of Poetry's files changed while the run went on, so nothing is recorded as proven." if shifted
+puts "The pilot host's files changed while the run went on, so nothing is recorded as proven." if shifted
 if edited.any? && !shifted
   puts "#{plural.(edited.size, "item")} changed while the run went on, so not recorded as proven: #{list.(edited)}"
 end

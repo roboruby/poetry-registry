@@ -44,6 +44,10 @@ module Catalog
   # record keeps it as each item was proven on it (script/ground_reach.rb).
   GROUND = %r{\A(app/assets/tailwind/poetry/[^/]+|app/assets/tailwind/application\.css|AGENTS\.md|
                  \.(claude|agents)/skills/poetry(-design|-component)?/.+)\z}x
+  # What this repository holds that the pilot host neither draws nor
+  # serves a page with: the scripts that prove, the tests, what GitHub
+  # and the linter read, the license, a file that keeps a folder.
+  OFFSTAGE = %r{\A(?:script|test|\.github)/|\A(?:LICENSE\.txt|\.rubocop\.yml|\.gitattributes)\z|(?:\A|/)\.keep\z}
   # The folders of a gem of Poetry's whose files a host is served as
   # files: its scripts and its assets, and what a build leaves of them.
   SERVED = %w[app/javascript app/assets lib/assets vendor/assets vendor/javascript dist].freeze
@@ -137,6 +141,24 @@ module Catalog
       end
     end
     [ items.to_a.sort, shared.sort, ground.sort ]
+  end
+
+  # The pilot host's own files: its layout, controllers, models,
+  # configuration, bundle and the rest that is no item's, no copy of
+  # Poetry's and nothing poetry:add writes. Every page is drawn and
+  # served by them, and no change to one is read for the items it
+  # reaches: it reaches every item. They are told by what they are not
+  # (OFFSTAGE names what is left out), so a file of a new kind counts.
+  def own
+    listed, status = Open3.capture2("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", chdir: ROOT, err: File::NULL)
+    raise "git does not say which files #{ROOT} holds, so what its pages are drawn by is not known" unless status.success?
+
+    listed.split("\0").uniq.sort.select do |file|
+      next if file.match?(OFFSTAGE) || file.match?(GROUND) || file.match?(DERIVED) || file.match?(SHEET) || owners.key?(file)
+      next if (name = file[%r{\Aregistry/items/([^/]+)/}, 1]) && names.include?(name)
+
+      File.file?(File.join(ROOT, file))
+    end
   end
 
   # The files an item writes in a host, as the pilot host holds them.

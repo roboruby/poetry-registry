@@ -6,7 +6,9 @@
 # agent skills and AGENTS.md. Every demo is drawn with them, so the record
 # keeps them as they were when each item was proven, the item's ground,
 # under tmp/proof/ground, and this reads what changed in them since and
-# names the items it can reach:
+# names the items it can reach. The host's own files (Catalog.own: its
+# layout, its controllers, its bundle) are kept with them, and a change
+# to one of those reaches every item. Of the copies:
 #
 # - a stylesheet is read rule by rule, in order, so a rule added, removed,
 #   changed or moved is a change. It reaches the items whose page names
@@ -208,6 +210,16 @@ module GroundReach
                 .sort.to_h { [ _1, text(_1, File.read(File.join(Catalog::ROOT, _1))) ] }
   end
 
+  # The host's own files as they are now, path and text.
+  def own = @own ||= Catalog.own.to_h { [ _1, File.read(File.join(Catalog::ROOT, _1)) ] }
+
+  # All an item is proven on: the copies of Poetry's files, and the
+  # host's own. The two hold no path in common.
+  def whole = now.merge(own)
+
+  # What a kept ground holds of each: [the copies, the host's own].
+  def parted(ground) = ground.partition { |path, _| path.match?(Catalog::GROUND) }.map(&:to_h)
+
   # The ground as it was at +revision+ in this repository: the files of
   # +files+ as committed then, and gone when they were not there; the
   # others as they are now.
@@ -223,14 +235,14 @@ module GroundReach
 
   # Forgets what was read, for a script that changes the ground as it runs.
   def forget
-    @now = @changes = @held = @host_variants = nil
+    @now = @own = @changes = @held = @host_variants = nil
   end
 
   # A ground's stamp: a digest of its files.
-  def stamp(ground = now) = Catalog.digest(ground.sort.map { |path, text| "#{path} #{Catalog.digest(text)}" }.join("\n"))[0, 16]
+  def stamp(ground = whole) = Catalog.digest(ground.sort.map { |path, text| "#{path} #{Catalog.digest(text)}" }.join("\n"))[0, 16]
 
   # Keeps a ground under its stamp, and answers the stamp.
-  def keep(ground = now)
+  def keep(ground = whole)
     seal = stamp(ground)
     list = File.join(STORE, "#{seal}.json")
     return seal if File.file?(list)
@@ -254,6 +266,14 @@ module GroundReach
     JSON.parse(File.read(list)).to_h { |path, digest| [ path, File.read(File.join(STORE, "files", digest)) ] }
   rescue Errno::ENOENT
     nil
+  end
+
+  # The stamp of the ground +seal+ names with the host's own files as
+  # they are now, for one kept before the record held those; +seal+
+  # itself when it holds them, or is not kept.
+  def completed(seal)
+    copies, mine = parted(kept(seal) || (return seal))
+    mine.empty? ? keep(copies.merge(own)) : seal
   end
 
   # Deletes the grounds that no stamp of +stamps+ names, and the files
@@ -287,7 +307,22 @@ module GroundReach
         end
         next
       end
-      change = (@changes ||= {})[seal] ||= reach(before, now)
+      copies, mine = parted(before)
+      moved = (mine.keys | own.keys).sort.reject { mine[_1] == own[_1] }
+      if moved.any?
+        names.concat(held)
+        reason = mine.empty? ? "proven before the record kept the pilot host's own files" : "#{moved.first}: the pilot host's own"
+        held.each { why[_1] ||= reason }
+        said << if mine.empty?
+          "#{held.size} proven before the record kept the pilot host's own files: all of them are reached " \
+            "(script/prove --adopt-ground takes the files as they are as what they were proven on)"
+        else
+          "#{held.size} proven on ground #{seal[0, 8]}: every item stands on the pilot host's own files, and " \
+            "#{moved.first(5).join(", ")}#{" and #{moved.size - 5} more" if moved.size > 5} changed; all of them are reached"
+        end
+        next
+      end
+      change = (@changes ||= {})[seal] ||= reach(copies, now)
       hit = held.select { change[:why].key?(_1) }
       hit.each { why[_1] ||= change[:why][_1] }
       names.concat(hit)

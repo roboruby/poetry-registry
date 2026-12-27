@@ -329,4 +329,96 @@ class GroundReachTest < Minitest::Test
       assert_equal read, GroundReach.unescape(written), "#{written.inspect} as CSS reads it"
     end
   end
+
+    LAYOUT = "app/views/layouts/application.html.erb"
+    # A host with files of its own, a copy of Poetry's, and what no page is drawn or served with.
+    OWN = { LAYOUT => "<html><%= yield %></html>\n", "app/models/note.rb" => "class Note; end\n", "config/routes.rb" => "# none\n" }.freeze
+    BESIDE = { THEME => "[data-slot=\"card\"] { gap: 1rem }\n", "AGENTS.md" => "Read me.\n", "README.md" => "The host.\n", "LICENSE.txt" => "Free.\n",
+               "script/prove" => "# proves\n", "test/a_test.rb" => "# tests\n", ".github/workflows/check.yml" => "on: push\n", "log/.keep" => "",
+               "config/poetry_components.yml" => "--- {}\n", "public/r/plain.json" => "{}\n", ".gitignore" => "/tmp\n/log/*.log\n",
+               "log/development.log" => "a line\n" }.freeze
+
+    # A host of two items in a repository of its own, whose record is kept there: yields its folder.
+    def hosted
+      Dir.mktmpdir do |dir|
+        host(dir, files: OWN.merge(BESIDE), items: { "plain" => "<p>Plain</p>\n", "tilted" => { "demo.html.erb" => "<p>Tilted</p>\n",
+                                                                                         "files/app/components/community/tilted/component.rb" => "# tilted\n" } })
+        system("git", "-C", dir, "init", "--quiet", exception: true)
+        store = GroundReach::STORE
+        standing(dir) do
+          store_at(File.join(dir, "tmp/proof/ground"))
+          yield dir
+        ensure
+          store_at(store)
+        end
+      end
+    end
+
+    def store_at(folder)
+      GroundReach.send(:remove_const, :STORE)
+      GroundReach.const_set(:STORE, folder)
+    end
+
+    # The items reached when both were proven on the ground +seal+ names, read afresh; what is said; and why.
+    def held(seal)
+      GroundReach.forget
+      Catalog.forget
+      GroundReach.reached(%w[plain tilted].to_h { [ _1, { "ground" => seal } ] })
+    end
+
+    def test_the_host_s_own_files_are_those_that_are_no_item_s_and_no_copy
+      hosted { assert_equal [ ".gitignore", "Gemfile", *OWN.keys ].sort, Catalog.own }
+    end
+
+    def test_items_stand_while_the_host_s_own_files_are_as_they_were
+      hosted do |dir|
+        seal = GroundReach.keep
+        write(dir, "script/prove" => "# proves more\n", "test/a_test.rb" => "# tests more\n", "README.md" => "The pilot host.\n",
+                   "log/development.log" => "two lines\n", "registry/items/plain/demo.html.erb" => "<p>Plainer</p>\n")
+        assert_equal [ [], [], {} ], held(seal)
+      end
+    end
+
+    def test_a_change_to_one_of_the_host_s_own_files_reaches_every_item
+      { "one that changed" => [ LAYOUT, ->(file) { File.write(file, "<html lang=\"en\"><%= yield %></html>\n") } ],
+        "one that went" => [ "app/models/note.rb", ->(file) { File.delete(file) } ],
+        "one that came, and is not committed" => [ "config/initializers/new.rb", ->(file) { FileUtils.mkdir_p(File.dirname(file)) && File.write(file, "# new\n") } ],
+        "one of a kind the host did not have" => [ "engines/draws.rs", ->(file) { FileUtils.mkdir_p(File.dirname(file)) && File.write(file, "fn main() {}\n") } ]
+      }.each do |what, (file, change)|
+        hosted do |dir|
+          seal = GroundReach.keep
+          change.(File.join(dir, file))
+          names, said, why = held(seal)
+          assert_equal %w[plain tilted], names, what
+          assert_equal "#{file}: the pilot host's own", why["plain"], what
+          assert_includes said.join, "and #{file} changed; all of them are reached", what
+        end
+      end
+    end
+
+    def test_a_record_that_does_not_hold_the_host_s_own_files_says_so_until_they_are_adopted
+      hosted do |dir|
+        before = GroundReach.keep(GroundReach.now)
+        names, said, why = held(before)
+        assert_equal %w[plain tilted], names
+        assert_equal "proven before the record kept the pilot host's own files", why["tilted"]
+        assert_includes said.join, "script/prove --adopt-ground"
+
+        seal = GroundReach.completed(before)
+        refute_equal before, seal
+        assert_equal [ [], [], {} ], held(seal)
+        assert_equal seal, GroundReach.completed(seal), "one that holds them stays as it is"
+        assert_equal "gone", GroundReach.completed("gone"), "one that is not kept is not made up"
+
+        write(dir, LAYOUT => "<html lang=\"en\"><%= yield %></html>\n")
+        assert_equal %w[plain tilted], held(seal).first
+      end
+    end
+
+    def test_a_host_git_does_not_know_is_not_taken_to_have_no_files_of_its_own
+      Dir.mktmpdir do |dir|
+        host(dir, files: OWN)
+        standing(dir) { assert_raises(RuntimeError) { Catalog.own } }
+      end
+    end
 end
