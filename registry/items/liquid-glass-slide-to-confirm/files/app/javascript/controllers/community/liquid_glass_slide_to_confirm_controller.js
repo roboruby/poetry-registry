@@ -234,6 +234,8 @@ function bindSlide(root, canvas, live, { engine: kit, drawAround, drawDom }) {
   let hold = 0
   let keyValue = 0
   let nudged = false
+  /** The idle nudge has pushed the thumb, and nobody has touched it since. */
+  let nudging = false
   let lensOn = false
   let valueNow = ""
   const x = { x: 0, v: 0 }
@@ -513,7 +515,9 @@ function bindSlide(root, canvas, live, { engine: kit, drawAround, drawDom }) {
         check.style.filter = leave ? `blur(${+(SWAP_BLUR * (1 - v)).toFixed(2)}px)` : ""
       }
     }
-    const now = String(Math.round(p * 100))
+    // Port edit: the original's value follows the nudge too, a few hundredths and back every 4.2 s, though nobody
+    // moved the slide. Here it stays 0 until somebody does.
+    const now = nudging ? "0" : String(Math.round(p * 100))
     if (now !== valueNow) root.setAttribute("aria-valuenow", (valueNow = now))
   }
 
@@ -804,6 +808,7 @@ function bindSlide(root, canvas, live, { engine: kit, drawAround, drawDom }) {
     // Only the thumb starts a slide: a press elsewhere on the track does nothing.
     if (at < left - 10 || at > left + d + 10) return
     nudged = true
+    nudging = false
     input = "drag"
     finger = e.pointerId
     grab = at - x.x
@@ -826,6 +831,7 @@ function bindSlide(root, canvas, live, { engine: kit, drawAround, drawDom }) {
     e.preventDefault()
     if (input === "drag" || (holds && e.repeat)) return
     nudged = true
+    nudging = false
     if (holds) {
       input = "hold"
       hold = clamp(x.x / travel)
@@ -889,6 +895,7 @@ function bindSlide(root, canvas, live, { engine: kit, drawAround, drawDom }) {
   // The idle nudge: a small push the spring returns, until the thumb has been touched.
   const nudge = setInterval(() => {
     if (nudged || !live().hint || !usable() || input !== "none" || !view.visible || reduced.matches || document.hidden) return
+    nudging = true
     x.v = 8 * d
     wake()
   }, HINT_EVERY)

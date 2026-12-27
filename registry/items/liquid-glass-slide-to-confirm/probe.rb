@@ -247,11 +247,30 @@ js(<<~JS)
     return true;
   })()
 JS
-# Nobody has touched this slide yet, so its thumb is nudged every 4.2 s, and its value leaves 0 for a
-# quarter of a second each time: the wait is for the thumb to be home.
+# Nobody has touched this slide yet, so its thumb is nudged every 4.2 s.
+js(<<~JS)
+  (() => {
+    const slide = #{host.call(open)};
+    window.slideNudge = { most: 0, values: [] };
+    new MutationObserver(() => window.slideNudge.values.push(slide.getAttribute("aria-valuenow")))
+      .observe(slide, { attributes: true, attributeFilter: ["aria-valuenow"] });
+    const began = performance.now();
+    const look = () => {
+      window.slideNudge.most = Math.max(window.slideNudge.most, #{controller.call(open)}?.reading()?.x ?? 0);
+      if (performance.now() - began < 20000) requestAnimationFrame(look);
+    };
+    look();
+    return true;
+  })()
+JS
+expect("an idle thumb is nudged a little way, and the slider's value stays 0") do
+  within.call(15) { js("window.slideNudge.most") > 1 } && within.call(3) { way.call(open).abs < 0.001 } &&
+    js("window.slideNudge.values.every((value) => value === '0')") && attr(open, "aria-valuenow") == "0"
+end
+note("the nudge, in pixels, and what the value became", js("window.slideNudge"))
 expect("the slide that pulls the page is bound, and sits in the box the page leans in around") do
   within.call(8) { reading.call(open)&.dig("glass") } &&
-    js(%{!!#{host.call(open)}.closest("[data-liquid-glass-sweep-keep]")}) && within.call(3) { attr(open, "aria-valuenow") == "0" }
+    js(%{!!#{host.call(open)}.closest("[data-liquid-glass-sweep-keep]")}) && attr(open, "aria-valuenow") == "0"
 end
 # A slide without pull_page: the alarm's, which is bound with its glass.
 # (The send slide was last bound where there was no WebGL2, and no slide
