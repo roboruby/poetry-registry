@@ -184,6 +184,7 @@ click text: "Delete item"
 expect("with a mouse it rises and scales in on the item's keyframes, over 550ms") do
   style.call("animationName") == "community-astryx-component-alert-dialog-enter" && style.call("animationDuration") == "0.55s"
 end
+expect("and the overlay is there at once") { style.call("animationName", "::backdrop") == "none" }
 press "Escape"
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
 click text: "Delete item"

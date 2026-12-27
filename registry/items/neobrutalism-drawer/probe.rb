@@ -232,8 +232,8 @@ expect("Escape closes it") { poll.call { !open_state.call(panel) && focused.call
 
 # With motion on the sheet rises to its first point, and every frame that
 # draws it is read from the click: where its top edge is and how strong
-# its backdrop is. The backdrop is at half strength from the first of
-# them; it never shows at full strength and fades down.
+# its backdrop is. The backdrop comes up from clear to half
+# strength with it, and is never stronger than that on the way.
 motion = lambda do |value|
   @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
                                                         { name: "prefers-reduced-motion", value: value } ])
@@ -266,8 +266,8 @@ note("frames read as the snap sheet rose", frames.size)
 expect("with motion on the sheet starts under the window and rises to its first point") do
   frames.size > 5 && frames.first[0] >= js("innerHeight") && (js("innerHeight") - frames.last[0] - 496).abs < 1
 end
-expect("its backdrop is at half strength on every frame of the way in, the first included") do
-  frames.size > 5 && frames.all? { |_, strength| (strength - 0.5).abs < 0.001 }
+expect("its backdrop fades in from clear to half strength, and is never stronger on the way") do
+  frames.size > 5 && frames.first[1] < 0.1 && (frames.last[1] - 0.5).abs < 0.001 && frames.all? { |_, strength| strength < 0.501 }
 end
 press "Escape"
 expect("Escape closes it with motion on") { poll.call { !open_state.call(panel) && focused.call(trigger) } }

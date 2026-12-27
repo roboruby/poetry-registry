@@ -70,8 +70,8 @@ pull.(from, -100)
 expect("under reduced motion a drag up against the open edge moves nothing") { box.("Notice")["top"] == rest["top"] }
 @page.mouse.up
 wait 0.3
-expect("and the sheet is still open, its step back left out of what it eases") do
-  open.("Notice") && style.("Notice", "transitionProperty") == "transform, opacity"
+expect("and the sheet is still open, with nothing left to ease") do
+  open.("Notice") && style.("Notice", "transitionProperty") == "none"
 end
 
 from = grab.("Notice")

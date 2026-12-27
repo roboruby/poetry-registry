@@ -52,9 +52,8 @@ docs: >-
   a required sheet on Escape, which the original's do not. hasScrim={false}
   is modal: false: no scrim, the page behind stays live. The panel rises
   over 410ms on the original's standard ease and leaves on its exit ease,
-  at once with motion reduced. The scrim shows at full strength on the
-  first frame and goes as the panel's way out ends, as Poetry's drawer has
-  it, where the original's fades in and out over the same 410ms. A sheet
+  at once with motion reduced. The scrim fades in and out over the
+  same 410ms. A sheet
   rendered open (open: true) rises as the page arrives, where the
   original's is in its place at once. Put astryx-component-button beside the class
   to give the trigger and the sheet's buttons the original's look. Markup,
@@ -252,10 +251,8 @@ css: |
   }
 
   /* The panel rises over 410ms on the standard ease and leaves on the exit
-     ease (faster after a long swipe). The scrim does not fade with it:
-     Poetry's drawer shows it at full strength on the first frame and takes
-     it away as the panel's way out ends, and its 410ms here is the fade
-     back after a swipe that is let go. A drag keeps the drawer's own
+     ease (faster after a long swipe). The scrim fades with it, in
+     on the same ease and out evenly. A drag keeps the drawer's own
      follow. With motion reduced it changes at once. */
   @media (prefers-reduced-motion: no-preference) {
     .astryx-component-bottom-sheet [data-slot="drawer"] > [data-slot="drawer-content"][data-swipe-direction="down"]:not([data-swiping]) {
@@ -269,6 +266,10 @@ css: |
     .astryx-component-bottom-sheet [data-slot="drawer"] > [data-slot="drawer-content"][data-swipe-direction="down"]:not([data-swiping])::backdrop {
       transition-duration: 410ms;
       transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-bottom-sheet [data-slot="drawer"] > [data-slot="drawer-content"][data-swipe-direction="down"][data-ending-style]:not([data-swiping])::backdrop {
+      transition-duration: calc(var(--drawer-swipe-strength, 1) * 410ms);
+      transition-timing-function: linear;
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -133,13 +133,9 @@ css: |
       .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open] {
         animation-name: community-astryx-component-alert-dialog-present;
       }
-      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open]::backdrop {
-        animation: community-astryx-component-alert-dialog-fade 550ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
-      }
     }
     @media (prefers-reduced-motion: reduce) {
-      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open],
-      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open]::backdrop {
+      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open] {
         animation: none;
       }
     }
@@ -243,6 +239,17 @@ css: |
   @keyframes community-astryx-component-alert-dialog-fade {
     from {
       opacity: 0;
+    }
+  }
+  /* The overlay is there at once and gone at once, but under a coarse
+     pointer, where it fades in with the alert. Outside the layer, since
+     Poetry fades a backdrop by utility classes. */
+  .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"]::backdrop {
+    animation: none;
+  }
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open]::backdrop {
+      animation: community-astryx-component-alert-dialog-fade 550ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
     }
   }
 source:

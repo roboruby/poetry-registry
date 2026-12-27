@@ -73,10 +73,8 @@ docs: >-
   drawer still closes a required drawer on Escape, which the original's
   does not. hasScrim={false} is modal: false: no scrim, the page behind
   stays live. The panel slides in from its edge over 410ms on the
-  original's standard ease, at once with motion reduced. The scrim shows at
-  full strength on the first frame and goes as the slide out ends, as
-  Poetry's drawer has it, where the original's fades in and out over the
-  same 410ms. Put astryx-component-button beside the class to give the trigger
+  original's standard ease, at once with motion reduced. The scrim
+  fades in and out over the same 410ms. Put astryx-component-button beside the class to give the trigger
   and the drawer's buttons the original's look. Markup, slots and options
   stay Poetry's.
 css: |
@@ -369,10 +367,8 @@ css: |
   }
 
   /* The panel slides in from its edge over 410ms on the standard ease and
-     leaves on the same ease (faster after a long swipe). The scrim does not
-     fade with it: Poetry's drawer shows it at full strength on the first
-     frame and takes it away as the slide out ends, and its 410ms here is
-     the fade back after a swipe that is let go. A drag keeps the drawer's
+     leaves on the same ease (faster after a long swipe). The scrim fades
+     with it. A drag keeps the drawer's
      own follow. With motion reduced it changes at once. */
   @media (prefers-reduced-motion: no-preference) {
     .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]):not([data-swiping]) {
@@ -385,6 +381,9 @@ css: |
     .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]):not([data-swiping])::backdrop {
       transition-duration: 410ms;
       transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"])[data-ending-style]:not([data-swiping])::backdrop {
+      transition-duration: calc(var(--drawer-swipe-strength, 1) * 410ms);
     }
   }
   @media (prefers-reduced-motion: reduce) {
