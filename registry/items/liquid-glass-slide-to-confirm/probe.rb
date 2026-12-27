@@ -247,9 +247,11 @@ js(<<~JS)
     return true;
   })()
 JS
+# Nobody has touched this slide yet, so its thumb is nudged every 4.2 s, and its value leaves 0 for a
+# quarter of a second each time: the wait is for the thumb to be home.
 expect("the slide that pulls the page is bound, and sits in the box the page leans in around") do
   within.call(8) { reading.call(open)&.dig("glass") } &&
-    js(%{!!#{host.call(open)}.closest("[data-liquid-glass-sweep-keep]")}) && attr(open, "aria-valuenow") == "0"
+    js(%{!!#{host.call(open)}.closest("[data-liquid-glass-sweep-keep]")}) && within.call(3) { attr(open, "aria-valuenow") == "0" }
 end
 # A slide without pull_page: the alarm's, which is bound with its glass.
 # (The send slide was last bound where there was no WebGL2, and no slide
