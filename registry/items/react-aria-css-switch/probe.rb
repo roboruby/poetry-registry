@@ -37,3 +37,22 @@ expect("held down, the handle clears its fill") { style.call(thumb.call(invalid)
 sleep 0.4
 expect("released, the switch is on") { attr(invalid, "aria-checked") == "true" }
 expect("and its track fills with the destructive colour") { style.call(invalid, "backgroundColor") == destructive }
+# The probe runs with motion reduced: nothing takes time then, unless the page says data-motion="full".
+parts_that_move = [
+  '.react-aria-css-switch [data-slot="switch"]',
+  '.react-aria-css-switch [data-slot="switch-thumb"]'
+]
+lengths = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      const read = #{parts_that_move.to_json}.map((part) => getComputedStyle(document.querySelector(part)).transitionDuration);
+      delete root.dataset.motion;
+      return read;
+    })()
+  JS
+end
+expect("with motion reduced the track fills and the handle crosses at once, and over the original's time under data-motion=\"full\"") do
+  lengths.call(nil) == [ "0s" ] * 2 && lengths.call("full") == [ "0.2s", "0.2s" ]
+end

@@ -179,6 +179,23 @@ click(text: "Cancel")
 expect("Cancel empties the box") { soon.call { value("#{block} textarea") == "" && post_held.() } }
 click(text: "Add comment")
 expect("Add comment takes focus to the box") { soon.call { js("document.activeElement === document.querySelector(#{comment_box.to_json})") } }
+# How Add comment asks for its scroll, under what data-motion on the page says.
+asked = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      const box = document.querySelector(#{comment_box.to_json});
+      let behavior = null;
+      box.scrollIntoView = (options) => { behavior = options.behavior; };
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      Array.from(document.querySelectorAll(#{"#{block} button".to_json})).find((button) => button.innerText.trim() === "Add comment").click();
+      delete root.dataset.motion;
+      delete box.scrollIntoView;
+      return behavior;
+    })()
+  JS
+end
+expect("with motion reduced it is there at once, and it scrolls under data-motion=\"full\"") { asked.call(nil) == "auto" && asked.call("full") == "smooth" }
 
 # --- the demo toasts -----------------------------------------------------------
 

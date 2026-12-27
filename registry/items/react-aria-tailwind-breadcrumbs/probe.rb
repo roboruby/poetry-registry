@@ -132,3 +132,19 @@ stops = [ js(where) ]
 end
 note "tab stops", stops
 expect("Tab stops at the live crumbs alone") { stops == [ "1 Home", "1 React Aria", "2 Home", "2 Navigation" ] }
+# The probe runs with motion reduced: nothing takes time then, unless the page says data-motion="full".
+parts_that_move = [ '.react-aria-tailwind-breadcrumbs [data-slot="breadcrumb-link"]' ]
+lengths = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      const read = #{parts_that_move.to_json}.map((part) => getComputedStyle(document.querySelector(part)).transitionDuration);
+      delete root.dataset.motion;
+      return read;
+    })()
+  JS
+end
+expect("with motion reduced a crumb's underline firms up at once, and over the original's time under data-motion=\"full\"") do
+  lengths.call(nil) == [ "0s" ] && lengths.call("full") == [ "0.15s" ]
+end

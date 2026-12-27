@@ -92,3 +92,19 @@ expect("and the quiet toggles hold there: bare at rest and disabled, the primary
     face.call("Quiet pressed")[0..2] == face.call("Pressed")[0..2]
 end
 js(%(document.documentElement.classList.remove("dark")))
+# The probe runs with motion reduced: nothing takes time then, unless the page says data-motion="full".
+parts_that_move = [ '.react-aria-css-togglebutton [data-slot="toggle"]' ]
+lengths = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      const read = #{parts_that_move.to_json}.map((part) => getComputedStyle(document.querySelector(part)).transitionDuration);
+      delete root.dataset.motion;
+      return read;
+    })()
+  JS
+end
+expect("with motion reduced a toggle's press lands at once, and over the original's time under data-motion=\"full\"") do
+  lengths.call(nil) == [ "0s" ] && lengths.call("full") == [ "0.2s" ]
+end

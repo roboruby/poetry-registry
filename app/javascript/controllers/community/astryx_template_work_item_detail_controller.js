@@ -133,13 +133,19 @@ export default class extends Controller {
     if (event.target === this.#comment()) this.#syncComment()
   }
 
-  /** Add comment: scrolls the box to the middle and takes focus there. */
+  /** Add comment: scrolls the box to the middle, at once where motion is reduced, and takes focus there. */
   focusComment() {
     const field = this.#comment()
     if (!field) return
 
-    field.scrollIntoView({ behavior: "smooth", block: "center" })
+    field.scrollIntoView({ behavior: this.#reduced() ? "auto" : "smooth", block: "center" })
     field.focus({ preventScroll: true })
+  }
+
+  /** The page's motion setting: data-motion on <html> over the visitor's. */
+  #reduced() {
+    const setting = document.documentElement.dataset.motion
+    return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   }
 
   /** Cancel: the box is emptied. */

@@ -195,3 +195,19 @@ expect("the grid and the days are named after December") do
 end
 click following
 expect("January 2027 needs six weeks, and shows them") { caption.call(0) == "January 2027" && weeks.call(0) == 6 }
+# The probe runs with motion reduced: nothing takes time then, unless the page says data-motion="full".
+parts_that_move = [ '.react-aria-css-calendar button[data-slot="calendar-day"]' ]
+lengths = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      const read = #{parts_that_move.to_json}.map((part) => getComputedStyle(document.querySelector(part)).transitionDuration);
+      delete root.dataset.motion;
+      return read;
+    })()
+  JS
+end
+expect("with motion reduced a day's press lands at once, and over the original's time under data-motion=\"full\"") do
+  lengths.call(nil) == [ "0s" ] && lengths.call("full") == [ "0.2s, 0.2s, 0.2s" ]
+end

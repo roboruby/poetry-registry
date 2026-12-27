@@ -136,3 +136,19 @@ wait 0.5
 expect("Enter on the open Friday picks it: the field holds the 13th and the calendar closes") do
   value(held) == "2026-11-13" && count('[data-slot="calendar"]') == 0
 end
+# The probe runs with motion reduced: nothing takes time then, unless the page says data-motion="full".
+parts_that_move = [ '.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]' ]
+lengths = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      const read = #{parts_that_move.to_json}.map((part) => getComputedStyle(document.querySelector(part)).transitionDuration);
+      delete root.dataset.motion;
+      return read;
+    })()
+  JS
+end
+expect("with motion reduced the chevron's press lands at once, and over the original's time under data-motion=\"full\"") do
+  lengths.call(nil) == [ "0s" ] && lengths.call("full") == [ "0.2s" ]
+end

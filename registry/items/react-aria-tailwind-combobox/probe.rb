@@ -33,3 +33,23 @@ type "carr"
 wait 0.2
 expect("typing carr leaves the Vegetables section alone") { js(%(Array.from(#{list}.querySelectorAll('[role="group"]')).filter((g) => !g.hidden).map((g) => g.querySelector("header").textContent))) == [ "Vegetables" ] }
 expect("and it leads the list 5px higher") { lead.(1) == "-5px" }
+# The probe runs with motion reduced: nothing takes time then, unless the page says data-motion="full".
+parts_that_move = [
+  '.react-aria-tailwind-combobox [data-slot="react-aria-css-combobox-field"]',
+  '.react-aria-tailwind-combobox [data-slot="react-aria-css-combobox-button"]',
+  '.react-aria-tailwind-combobox [data-slot="popover-content"].react-aria-css-popover'
+]
+lengths = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      const read = #{parts_that_move.to_json}.map((part) => getComputedStyle(document.querySelector(part)).transitionDuration);
+      delete root.dataset.motion;
+      return read;
+    })()
+  JS
+end
+expect("with motion reduced the list shows and the field and its button change at once, and over the original's time under data-motion=\"full\"") do
+  lengths.call(nil) == [ "0s" ] * 3 && lengths.call("full") == [ "0.15s, 0.15s", "0.15s", "0.15s" ]
+end

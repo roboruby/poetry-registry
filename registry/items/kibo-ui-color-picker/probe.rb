@@ -181,3 +181,19 @@ expect("a cancelled eye dropper changes nothing") do
   value(shown_field.("css")) == "rgba(18, 171, 52, 100%)" && changes.call == dragged + 5
 end
 note("changes dispatched", changes.call)
+# The probe runs with motion reduced: nothing takes time then, unless the page says data-motion="full".
+parts_that_move = [ '.kibo-ui-color-picker [data-slot="slider-thumb"]' ]
+lengths = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      const read = #{parts_that_move.to_json}.map((part) => getComputedStyle(document.querySelector(part)).transitionDuration);
+      delete root.dataset.motion;
+      return read;
+    })()
+  JS
+end
+expect("with motion reduced a slider's thumb changes colour at once, and over the original's time under data-motion=\"full\"") do
+  lengths.call(nil) == [ "0s" ] && lengths.call("full") == [ "0.15s, 0.15s, 0.15s" ]
+end
