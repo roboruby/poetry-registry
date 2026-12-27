@@ -328,3 +328,28 @@ end
 press "ArrowLeft"
 press "Escape"
 expect("Escape closes the menu") { within.call(3) { hidden.call(content.call("menu-more")) } }
+
+# The look without the glass fades the list, before the glass is mounted and where it cannot draw (no WebGL2).
+# Asked of the closed list, its marks changed for the moment.
+fade = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      const pane = document.querySelector(".liquid-glass-menu-content[data-liquid-glass-popup]");
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      const length = () => getComputedStyle(pane.querySelector('[data-liquid-glass-list]')).transitionDuration;
+      const off = pane.hasAttribute("data-liquid-glass-off");
+      pane.setAttribute("data-liquid-glass-off", "");
+      const read = [length()];
+      if (!off) pane.removeAttribute("data-liquid-glass-off");
+      pane.removeAttribute("data-liquid-glass-popup");
+      read.push(length());
+      pane.setAttribute("data-liquid-glass-popup", "");
+      delete root.dataset.motion;
+      return read;
+    })()
+  JS
+end
+expect("without the glass the list fades over 160 ms, and with data-motion=\"reduce\" it is there at once") do
+  fade.call(nil) == [ "0.16s" ] * 2 && fade.call("reduce") == [ "0s" ] * 2
+end

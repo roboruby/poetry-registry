@@ -83,8 +83,7 @@ export default class extends Controller {
     const root = document.documentElement
     if (this.#busy || root.dataset[FLAG] === "active") return
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (typeof document.startViewTransition !== "function" || reduced) {
+    if (typeof document.startViewTransition !== "function" || this.#reduced()) {
       this.#apply()
       return
     }
@@ -120,6 +119,12 @@ export default class extends Controller {
         )
       })
       .catch(() => {})
+  }
+
+  /** The page's motion setting: data-motion on <html> over the visitor's. */
+  #reduced() {
+    const setting = document.documentElement.dataset.motion
+    return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   }
 
   #apply() {

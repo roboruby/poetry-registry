@@ -80,3 +80,22 @@ press "ArrowDown"
 press "ArrowDown"
 press "Enter"
 expect("Enter picks a loaded option") { js(%(#{input.("Favorite animal")}.value)) == "Leia Organa" && field_values.("Favorite animal") == [ "leia" ] }
+# The probe runs with motion reduced: nothing takes time then, unless the page says data-motion="full".
+parts_that_move = [
+  '[data-slot="react-aria-css-combobox-input"]',
+  '[data-slot="react-aria-css-combobox"] [data-slot="popover-content"]'
+]
+lengths = lambda do |setting|
+  js(<<~JS)
+    (() => {
+      const root = document.documentElement;
+      if (#{setting.to_json}) root.dataset.motion = #{setting.to_json};
+      const read = #{parts_that_move.to_json}.map((part) => getComputedStyle(document.querySelector(part)).transitionDuration);
+      delete root.dataset.motion;
+      return read;
+    })()
+  JS
+end
+expect("with motion reduced the field's edge changes and the list shows at once, and over the original's time under data-motion=\"full\"") do
+  lengths.call(nil) == [ "0s" ] * 2 && lengths.call("full") == [ "0.2s", "0.2s, 0.2s" ]
+end
