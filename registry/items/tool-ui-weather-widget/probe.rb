@@ -166,6 +166,23 @@ JS
 expect("without WebGL2, motion on, every island paints the still sky") { within.call(15) { skies.call == "still:0 still:0 still:0" } }
 expect("its clouds drift as the CSS sky's do") { js(%(document.querySelector(#{roots.to_json}).getAnimations({ subtree: true }).some((animation) => animation.playState === "running"))) }
 expect("and nothing is loaded from esm.sh") { js(%(performance.getEntriesByType("resource").filter((entry) => entry.name.includes("esm.sh")).length)).zero? }
+
+# The strip's glow follows the pointer where motion is allowed: data-motion
+# on <html> says so first, then the visitor's setting. Read on this page,
+# where no scene starts with it.
+glow = lambda do |visitor, page|
+  motion.call(visitor)
+  js(%((() => { const html = document.documentElement; html.removeAttribute("data-motion"); if (#{page.to_json}) html.dataset.motion = #{page.to_json}; return true })()))
+  @page.mouse.move(x: 2, y: 2)
+  hover glass
+  within.call(1) { js(%(Number(document.querySelector('[data-community--tool-ui-weather-widget-target~="strip"]').style.getPropertyValue("--community-tool-ui-weather-widget-glow")) > 0)) }
+end
+expect("motion on, the strip glows under the pointer") { glow.call("no-preference", nil) }
+expect("a page that says data-motion=\"reduce\" has no glow, whatever the visitor's setting") { !glow.call("no-preference", "reduce") }
+expect("the visitor's setting alone takes it away") { !glow.call("reduce", nil) }
+expect("and a page that says data-motion=\"full\" keeps it") { glow.call("reduce", "full") }
+motion.call("no-preference")
+js(%((() => { document.documentElement.removeAttribute("data-motion"); return true })()))
 @page.command("Page.removeScriptToEvaluateOnNewDocument", identifier: without)
 
 # JavaScript off: the shell itself.

@@ -210,6 +210,46 @@ expect("and it draws the cap into the probe's canvas") do
 end
 js(%{(() => { window.liquidGlassProbe.glass.dispose(); document.getElementById("liquid-glass-probe-canvas").remove(); return true; })()})
 
+# The popup's stylesheet, which its module puts on the page: a letter of the
+# control's label comes back blurred and lit where motion is allowed and fades
+# in where it is not. data-motion on <html> says so first, then the visitor's
+# setting.
+js(<<~JS)
+  (() => {
+    window.liquidGlassLetter = null;
+    import("controllers/community/liquid_glass_liquid_glass/glass_popup").then(({ createGlassPopup, mountGlassPopupAnchor }) => {
+      const control = document.createElement("button");
+      control.type = "button";
+      control.id = "liquid-glass-probe-control";
+      control.setAttribute("aria-label", "Probe");
+      document.body.append(control);
+      mountGlassPopupAnchor(control, createGlassPopup());
+      const label = document.createElement("span");
+      label.id = "liquid-glass-probe-label";
+      label.dataset.liquidGlassAnchor = "";
+      label.dataset.liquidGlassLabel = "in";
+      label.innerHTML = "<span data-liquid-glass-char>a</span>";
+      document.body.append(label);
+      window.liquidGlassLetter = "ready";
+    }).catch((error) => { window.liquidGlassLetter = String(error); });
+    return true;
+  })()
+JS
+within.call(8) { js("window.liquidGlassLetter") }
+note("the popup's module", js("window.liquidGlassLetter"))
+letter = lambda do |visitor, page|
+  @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: visitor } ])
+  js(%{(() => { const html = document.documentElement; html.removeAttribute("data-motion"); if (#{page.to_json}) html.dataset.motion = #{page.to_json};
+    return getComputedStyle(document.querySelector("#liquid-glass-probe-label [data-liquid-glass-char]")).animationName.replace("community-liquid-glass-liquid-glass-", "") })()})
+end
+expect("a popup's letters come in lit where motion is allowed and fade where it is not") do
+  [ letter.call("no-preference", nil), letter.call("reduce", nil) ] == %w[char char-fade]
+end
+expect("the page's data-motion decides before the visitor's setting") do
+  [ letter.call("no-preference", "reduce"), letter.call("reduce", "full") ] == %w[char-fade char]
+end
+js(%{(() => { document.documentElement.removeAttribute("data-motion"); document.getElementById("liquid-glass-probe-label").remove(); document.getElementById("liquid-glass-probe-control").remove(); return true })()})
+
 # The counter: its reel's columns and the digit each shows, and its read-out copy.
 reel = lambda do
   js(<<~JS)
