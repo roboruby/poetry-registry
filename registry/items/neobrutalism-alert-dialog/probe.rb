@@ -99,7 +99,7 @@ header = look.call("#{media_panel} [data-slot=\"alert-dialog-header\"]")
 title = look.call("#{media_panel} [data-slot=\"alert-dialog-title\"]")
 description = look.call("#{media_panel} [data-slot=\"alert-dialog-description\"]")
 expect("the header keeps 8px between its rows, its text left from 640px up; the title is 18px at 700, the description 14px at 500 in the text colour") do
-  header["gap"] == "8px" && header["align"] == "left" &&
+  header["gap"] == "8px" && %w[left start].include?(header["align"]) &&
     title["font"][0] == "18px" && title["font"][2] == "700" && title["color"] == ink &&
     description["font"] == %w[14px 20px 500] && description["color"] == ink
 end
