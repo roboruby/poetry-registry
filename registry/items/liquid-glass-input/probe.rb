@@ -113,6 +113,47 @@ expect("typing brings the droplet out again, and its cross comes in out of the b
 end
 note("the cross once out", cross.call)
 
+# What each message's pill does, kept in the order it happens: on a busy
+# machine a frame and a timer come late, so nothing is read at a set time. A
+# pill's going is held between two timers set as it comes, which run late with
+# the controller's own and still in their order. Its way in is read at both
+# ends of its spring, held still for the reading and then let go.
+js(<<~JS)
+  (() => {
+    const host = #{host.call(email)};
+    window.liquidGlassPills = {};
+    for (const error of host.querySelectorAll('[data-slot="liquid-glass-input-error"]')) {
+      const seen = (window.liquidGlassPills[error.dataset.match] = { story: [], gaps: null });
+      new MutationObserver(() => {
+        if (!error.hasAttribute("data-shown")) return void seen.story.push("goes");
+        seen.story.push("comes");
+        setTimeout(() => seen.story.push("1.9 s"), 1900);
+        setTimeout(() => seen.story.push("2.1 s"), 2100);
+        const pill = error.querySelector('[data-slot="liquid-glass-input-pill"]');
+        const [coming] = pill.getAnimations();
+        if (!coming) return;
+        const from = coming.currentTime ?? 0;
+        coming.pause();
+        seen.gaps = [0, coming.effect.getComputedTiming().endTime - 1].map((time) => {
+          coming.currentTime = time;
+          return Math.round(pill.getBoundingClientRect().top - host.getBoundingClientRect().bottom);
+        });
+        coming.currentTime = from;
+        coming.play();
+      }).observe(error, { attributes: true, attributeFilter: ["data-shown"] });
+    }
+    return true;
+  })()
+JS
+pill = ->(flag) { js(%(window.liquidGlassPills["#{flag}"])) }
+# Whether a message's pill came, stayed its two seconds and went; what it did is then forgotten, for the next one.
+goes_in_time = lambda do |flag|
+  within.call(15) { pill.call(flag)["story"].size >= 4 && pills.call(flag).empty? }
+  story = pill.call(flag)["story"]
+  js(%(void window.liquidGlassPills["#{flag}"].story.splice(0)))
+  note("what the pill did", story) unless story == [ "comes", "1.9 s", "goes", "2.1 s" ]
+  story == [ "comes", "1.9 s", "goes", "2.1 s" ]
+end
 # A failed submit, clicked from a script so the shake is read while it runs.
 shake = lambda do
   js(<<~JS)
@@ -123,7 +164,6 @@ shake = lambda do
     })()
   JS
 end
-started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 running = shake.call
 note("the field's animations on the empty submit", running)
 expect("submitting empty shakes the whole Poetry field: five steps of 2 px in 200 ms, running") do
@@ -138,14 +178,13 @@ expect("the Poetry field is marked invalid, and the message carries data-shown w
   js(%(#{field}.dataset.invalid)) == "true" && js(%{#{error.call("valueMissing")}.hasAttribute("data-shown")})
 end
 sleep 0.6
-gap = js(%{(() => { const pill = #{error.call("valueMissing")}.querySelector('[data-slot="liquid-glass-input-pill"]'); return Math.round(pill.getBoundingClientRect().top - #{host.call(email)}.getBoundingClientRect().bottom); })()})
-note("pill's gap under the field", gap)
-expect("the pill has come to rest 12 px under the field, as the original's does") { gap == 12 }
+gaps = pill.call("valueMissing")["gaps"]
+note("pill's gap under the field, at both ends of its way in", gaps)
+expect("the pill comes from below to rest 12 px under the field, as the original's does") { gaps && gaps.first > 24 && gaps.last == 12 }
 shot "empty-submit"
 expect("the pill goes up and out about two seconds after it came") do
-  within.call(4) { pills.call("valueMissing").empty? } && (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).between?(1.9, 3.2)
+  goes_in_time.call("valueMissing")
 end
-note("seconds until the pill had gone", (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(2))
 expect("and data-shown goes with it, while the message stays for screen readers") do
   !js(%{#{error.call("valueMissing")}.hasAttribute("data-shown")}) && js(%{#{error.call("valueMissing")}.querySelector("p").hidden}) == false
 end
@@ -155,8 +194,7 @@ type "hollis"
 expect("after the failed submit a change is checked again: the typeMismatch message describes the input now") do
   js(%{#{error.call("typeMismatch")}.querySelector("p").hidden}) == false && js(%{#{error.call("valueMissing")}.querySelector("p").hidden}) == true
 end
-sleep 2.6
-started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+expect("its pill came in with the change, and goes in its time too") { goes_in_time.call("typeMismatch") }
 running = shake.call
 expect("submitting a wrong address shakes the field again and brings the typeMismatch pill") do
   running.any? { |state, duration, _| state == "running" && duration == 200 } &&
@@ -165,7 +203,7 @@ end
 sleep 0.5
 shot "wrong-address"
 expect("that pill goes again about two seconds later") do
-  within.call(4) { pills.call("typeMismatch").empty? } && (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).between?(1.9, 3.2)
+  goes_in_time.call("typeMismatch")
 end
 type "@example.com"
 expect("a right address takes the marks away: the input, its description and the field") do
