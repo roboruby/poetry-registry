@@ -28,11 +28,24 @@ the notes which file answered.
 - The server renders the rest state. An element that rests at opacity 0
   is hidden through its style class.
 - All motion is in the item's `css`: `@keyframes` named
-  `community-<name>-<what>` at the top level, the rules that run them
-  inside `@media (prefers-reduced-motion: no-preference)`, so reduced
-  motion keeps the rest state. The rest-state rule (`transform-box`, an
-  opacity of 0) lists the animated parts by exact slot, outside the
-  media query.
+  `community-<name>-<what>` at the top level, and the rules that run them
+  twice, so reduced motion keeps the rest state and the page's
+  `data-motion` comes before the visitor's setting
+  (`script/check_registry` refuses an item that asks the system alone):
+
+  ```css
+  @media (prefers-reduced-motion: no-preference) {
+    :where(:root:not([data-motion="reduce"])) {
+      /* the rules */
+    }
+  }
+  :where(:root[data-motion="full"]) {
+    /* the same rules */
+  }
+  ```
+
+  The rest-state rule (`transform-box`, an opacity of 0) lists the
+  animated parts by exact slot, outside both.
 - Options: `size:` (the original's default), `stroke_width:`, and
   `trigger:` (`:self`, or `:host` for the original's controlled mode),
   rendered as `data-trigger`. No class option: Poetry merges `class:`

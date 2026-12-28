@@ -23,6 +23,7 @@
 require_relative "naming"
 require_relative "catalog"
 require_relative "proof_needs"
+require_relative "motion_rules"
 require "json"
 require "yaml"
 require "fileutils"
@@ -195,6 +196,13 @@ items.each do |item|
   # its stylesheet restyles.
   stray = Array(listed["traits"]) - TRAITS
   fail.(name, "traits #{stray.join(", ")} are not on the list (#{TRAITS.join(", ")})") if stray.any?
+
+  # Its motion follows the page's data-motion before the system's setting,
+  # in its stylesheet, its classes and its scripts (script/motion_rules.rb).
+  shown = File.join(ROOT, "registry/items", name, "demo.html.erb")
+  written = item.fetch("files", []).to_h { [ _1["target"] || _1["path"], _1["content"] ] }
+  written["its demo"] = File.read(shown) if File.file?(shown)
+  MotionRules.problems(css: item["css"], files: written).each { fail.(name, _1) }
 
   # What the item says its demo cannot be drawn without: a need a machine
   # can lack, with its reason (script/proof_needs.rb).

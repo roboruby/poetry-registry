@@ -184,6 +184,16 @@ poetryui.com serves them from this repository's build output.
   aurora, a heat ramp), the port keeps the original's colours as its
   defaults, says so with the `own-colors` trait, and still takes the
   host's through its options.
+- Motion follows the page before the system: `data-motion` on `<html>`
+  says `reduce` or `full`, and only a page that says neither leaves it to
+  the visitor's setting, as Poetry's own parts have it. So in `css:` a
+  `prefers-reduced-motion` query leaves out the page that says otherwise
+  (`:root:not([data-motion="full"])` in one that asks for `reduce`) and
+  the same rules stand again for the page that says so
+  (`:root[data-motion="reduce"]`); classes are `motion-off:` and
+  `motion-on:`, not `motion-reduce:` and `motion-safe:`; and a script asks
+  `prefersReducedMotion()`. `script/check_registry` refuses an item that
+  asks the system alone (`script/motion_rules.rb`).
 - A restyle (`type: registry:style`) is a library's copy of a component
   Poetry ships with only the styling changed, ported as one stylesheet.
   It names its component (`restyles: card`), and its rules reach it
