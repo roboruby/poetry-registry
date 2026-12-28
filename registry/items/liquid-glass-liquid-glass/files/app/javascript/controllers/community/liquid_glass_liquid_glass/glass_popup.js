@@ -244,6 +244,13 @@ ${[...RIDE, '--liquid-glass-list-lit'].map((name) => `@property ${name}{syntax:'
 @keyframes community-liquid-glass-liquid-glass-hold{to{opacity:0}}
 [data-liquid-glass-popup]:not([data-liquid-glass-off])[data-ending-style]>[data-liquid-glass-hold]{animation:community-liquid-glass-liquid-glass-hold 60s linear forwards}
 @media (prefers-reduced-motion:reduce){
+:where(:root:not([data-motion="full"])){
+[data-liquid-glass-anchor]:not([data-liquid-glass-label=in]) :is([data-liquid-glass-char],svg){opacity:1!important;animation:none!important}
+[data-liquid-glass-anchor][data-liquid-glass-label=in] :is([data-liquid-glass-char],svg){animation:community-liquid-glass-liquid-glass-char-fade .15s ease-out both!important}
+[data-liquid-glass-popup]:not([data-liquid-glass-off])[data-ending-style]>[data-liquid-glass-hold]{animation:none}
+}
+}
+:where(:root[data-motion="reduce"]){
 [data-liquid-glass-anchor]:not([data-liquid-glass-label=in]) :is([data-liquid-glass-char],svg){opacity:1!important;animation:none!important}
 [data-liquid-glass-anchor][data-liquid-glass-label=in] :is([data-liquid-glass-char],svg){animation:community-liquid-glass-liquid-glass-char-fade .15s ease-out both!important}
 [data-liquid-glass-popup]:not([data-liquid-glass-off])[data-ending-style]>[data-liquid-glass-hold]{animation:none}

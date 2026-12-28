@@ -61,6 +61,12 @@ function refraction(width, height) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}#displace`
 }
 
+/** Whether motion is reduced: data-motion on <html> ("reduce" or "full") over the visitor's setting. */
+function reducedMotion() {
+  const setting = document.documentElement.dataset.motion
+  return setting === "reduce" || (setting !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+}
+
 export default class extends Controller {
   static targets = ["strip", "glass"]
 
@@ -89,7 +95,7 @@ export default class extends Controller {
 
   track(event) {
     if (!this.hasStripTarget || event.pointerType === "touch") return
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return this.clear()
+    if (reducedMotion()) return this.clear()
 
     const rect = this.stripTarget.getBoundingClientRect()
     if (rect.width === 0) return
