@@ -146,7 +146,10 @@ export default class extends Controller {
 
   // The content leaves when the glass's hold has finished (the glass is back inside the button),
   // or at once when the hold has no exit to play (reduced motion). Reopened on the way, it stays.
+  // Where the glass cannot draw (WebGL2 refused) there is nothing to wait for or to cut short: the
+  // fade without the glass is its own exit.
   #leave(content) {
+    if (content.hasAttribute("data-liquid-glass-off")) return
     const hold = content.querySelector(":scope > [data-liquid-glass-hold]")
     const done = () => {
       if (!content.hasAttribute("data-ending-style")) return

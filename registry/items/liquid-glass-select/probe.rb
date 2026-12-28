@@ -213,3 +213,28 @@ end
 expect("without the glass the list fades over 160 ms, and with data-motion=\"reduce\" it is there at once") do
   fade.call(nil) == [ "0.16s" ] * 2 && fade.call("reduce") == [ "0s" ] * 2
 end
+# Where WebGL2 is there and refuses to draw, the popup marks the open list; closed, it still fades away.
+js(<<~JS)
+  (() => {
+    const trigger = document.querySelector('[data-slot="select-trigger"]');
+    const pane = document.getElementById(trigger.getAttribute("aria-controls"));
+    document.documentElement.dataset.motion = "full";
+    window.glassFade = { pane, seen: [] };
+    const frame = () => {
+      if (!window.glassFade) return;
+      if (pane.hasAttribute("data-ending-style")) window.glassFade.seen.push(Number(getComputedStyle(pane.querySelector('[data-slot="select-viewport"]')).opacity));
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  })()
+JS
+click '[data-slot="select-trigger"]'
+wait 1.5
+js('window.glassFade.pane.setAttribute("data-liquid-glass-off", "")')
+wait 0.3
+press "Escape"
+wait 1
+expect("where the glass cannot draw the list fades out as it closes") do
+  js("window.glassFade.pane.hidden") && js("window.glassFade.seen").count { |opacity| opacity.between?(0.02, 0.98) } >= 2
+end
+js("window.glassFade = null; delete document.documentElement.dataset.motion")
