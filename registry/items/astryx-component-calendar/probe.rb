@@ -118,3 +118,20 @@ click '[aria-label="Next month"]', nth: 2
 expect("the next arrow turns the month to February") do
   js(%(#{calendar.call(2)}.querySelector('[data-slot="calendar-caption"]').textContent.trim())) == "February 2026"
 end
+
+# Right to left the arrows swap sides. Poetry turns their chevrons, so the
+# item must not turn them again: twice round they would point back in.
+turned = lambda do |label|
+  js(<<~JS)
+    ((svg) => {
+      const { scale, transform, rotate } = getComputedStyle(svg);
+      return [scale, transform, rotate];
+    })(#{calendar.call(0)}.querySelector('[aria-label="#{label}"] svg'))
+  JS
+end
+sides = -> { ["Previous month", "Next month"].map { |label| js(%(#{calendar.call(0)}.querySelector('[aria-label="#{label}"]').getBoundingClientRect().left)) } }
+js(%(document.documentElement.setAttribute("dir", "rtl")))
+expect("right to left the arrows swap sides and each chevron is turned round once") do
+  sides.call.then { |previous_left, next_left| previous_left > next_left } &&
+    ["Previous month", "Next month"].all? { |label| turned.call(label) == [ "-1 1", "none", "none" ] }
+end
