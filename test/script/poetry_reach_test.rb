@@ -694,9 +694,176 @@ class PoetryReachTest < Minitest::Test
     was = LAYERED.merge(index => %(#{LAYERED[index]}export const LAYER = "poetry--core--dismissable"\n))
     script = "#{CORE_SCRIPTS}/dismissable_controller.js"
     change(was, { script => "#{LAYERED[script]}// and more\n" }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, names|
-      assert_equal [ "#{index} (names a controller that changed, past the lines that load it)" ], change[:shared]
+      assert_equal [ "#{index} (names a controller the change reaches, past the lines that load controllers)" ], change[:shared]
       assert_equal LAYERED_ITEMS.keys.sort, names
     end
+  end
+
+  # A guard the index installs on every page, which loads a script that
+  # makes the attributes it looks for from a list of controllers.
+  GUARDED = LAYERED.merge(
+    "#{CORE_SCRIPTS}/index.js" => %(import { guard } from "@poetry/controllers/helpers/guard"\n#{LAYERED["#{CORE_SCRIPTS}/index.js"]}guard()\n),
+    "#{CORE_SCRIPTS}/helpers/guard.js" => %(import { WORDS } from "@poetry/controllers/helpers/panels"\nexport const guard = () => document.querySelector(WORDS[0])\n)
+  ).freeze
+  PANELS = "#{CORE_SCRIPTS}/helpers/panels.js".freeze
+  LISTS_MENU = <<~'JS'.freeze
+    export const WORDS = Object.freeze([
+      ...["menu", "hover-card"]
+        .map((name) => `data-poetry--core--${name}-open-value`),
+      "data-poetry--core--menubar-value-value"
+    ])
+  JS
+
+  def test_a_script_on_every_page_that_lists_controllers_names_those_and_no_other
+    listing = GUARDED.merge(PANELS => LISTS_MENU)
+    changed = ->(name) { { "#{CORE_SCRIPTS}/#{name}_controller.js" => "#{LAYERED["#{CORE_SCRIPTS}/#{name}_controller.js"]}// and more\n" } }
+    change(listing, changed.("tabs"), items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, names|
+      assert_empty change[:shared]
+      assert_equal %w[tabs], names
+    end
+    change(listing, changed.("menu"), items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, names|
+      assert_equal [ "#{CORE_SCRIPTS}/helpers/guard.js (loaded on every page, and reached through panels.js, which names a controller the change reaches)" ], change[:shared]
+      assert_equal LAYERED_ITEMS.keys.sort, names
+    end
+  end
+
+  def test_a_script_on_every_page_that_makes_a_controllers_name_as_it_runs_reaches_every_item_and_is_named
+    changed = { "#{CORE_SCRIPTS}/tabs_controller.js" => "#{LAYERED["#{CORE_SCRIPTS}/tabs_controller.js"]}// and more\n" }
+    making = GUARDED.merge(PANELS => LISTS_MENU.sub('"hover-card"', "last"))
+    change(making, changed, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, names, said|
+      why = "#{CORE_SCRIPTS}/helpers/guard.js (loaded on every page, and reached through panels.js, which makes a controller's name as it runs, which may be any controller's)"
+      assert_equal [ why ], change[:shared]
+      assert_equal LAYERED_ITEMS.keys.sort, names
+      assert_includes said, why
+    end
+    itself = GUARDED.merge("#{CORE_SCRIPTS}/helpers/guard.js" => "export const guard = (name) => document.querySelector(`[data-controller~=\"poetry--core--${name}\"]`)\n")
+    change(itself, changed, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, _|
+      assert_equal [ "#{CORE_SCRIPTS}/helpers/guard.js (loaded on every page, and makes a controller's name as it runs, which may be any controller's)" ], change[:shared]
+    end
+    change(GUARDED.merge(PANELS => LISTS_MENU), { PANELS => "#{LISTS_MENU}// and more\n" }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, _|
+      assert_equal [ "#{CORE_SCRIPTS}/helpers/guard.js (loaded on every page, and reached through panels.js, which changed)" ], change[:shared]
+    end
+  end
+
+  def test_a_script_on_every_page_that_makes_its_list_from_another_scripts_reaches_every_item
+    commented = GUARDED.merge(PANELS => <<~'JS', "#{CORE_SCRIPTS}/helpers/kinds.js" => %(export const KINDS = ["menu", "tabs"]\n))
+      import { KINDS } from "@poetry/controllers/helpers/kinds"
+      export const WORDS = KINDS // today: ["menu"]
+        .map((name) => `data-poetry--core--${name}-open-value`)
+    JS
+    change(commented, { "#{CORE_SCRIPTS}/tabs_controller.js" => "#{LAYERED["#{CORE_SCRIPTS}/tabs_controller.js"]}// and more\n" }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |_, names|
+      assert_equal LAYERED_ITEMS.keys.sort, names
+    end
+  end
+
+  # An outlet's attribute names the controller that has it and the one it
+  # stands for.
+  def test_a_script_on_every_page_that_names_an_outlet_names_both_its_controllers
+    [ '["data-poetry--core--menu-poetry--core--tabs-outlet"]', '["tabs"].map((name) => `data-poetry--core--menu-poetry--core--${name}-outlet`)' ].each do |words|
+      outlet = GUARDED.merge(PANELS => "export const WORDS = #{words}\n")
+      %w[menu tabs].each do |name|
+        changed = { "#{CORE_SCRIPTS}/#{name}_controller.js" => "#{LAYERED["#{CORE_SCRIPTS}/#{name}_controller.js"]}// and more\n" }
+        change(outlet, changed, items: LAYERED_ITEMS, facts: LAYERED_FACTS) { |_, names| assert_equal LAYERED_ITEMS.keys.sort, names, "#{words}, #{name}" }
+      end
+    end
+  end
+
+  # What is said of a script on every page: the script it was first
+  # reached from, however far, and what that one holds of the change.
+  def test_a_script_on_every_page_says_through_which_script_the_change_reaches_it
+    guard, middle, say, zones = %w[guard middle say zones].map { "#{CORE_SCRIPTS}/helpers/#{_1}.js" }
+    menu, tabs, index = %w[menu_controller tabs_controller index].map { "#{CORE_SCRIPTS}/#{_1}.js" }
+    listing = GUARDED.merge(PANELS => LISTS_MENU)
+    said = lambda do |was, *files|
+      found = nil
+      change(was, files.to_h { [ _1, "#{was[_1]}// and more\n" ] }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) { |change, _| found = change[:shared] }
+      found
+    end
+    named = [ "#{guard} (loaded on every page, and reached through panels.js, which names a controller the change reaches)" ]
+
+    far = listing.merge(guard => %(import { X } from "@poetry/controllers/helpers/middle"\nexport const guard = () => X\n),
+                        middle => %(import { WORDS } from "@poetry/controllers/helpers/panels"\nexport const X = WORDS\n))
+    assert_equal named, said.(far, menu), "two scripts away"
+    two = listing.merge(guard => %(import { Z } from "@poetry/controllers/helpers/zones"\n#{listing[guard]}), zones => %(export const Z = "poetry--core--menu"\n))
+    assert_equal named, said.(two, menu), "through two scripts"
+    helped = listing.merge(menu => %(import { say } from "@poetry/controllers/helpers/say"\n#{listing[menu]}), say => "export const say = 1\n")
+    assert_equal named, said.(helped, say), "a helper of the controller's"
+    also = listing.merge(PANELS => "#{LISTS_MENU}export const any = (name) => `poetry--core--${name}`\n")
+    assert_equal named, said.(also, menu), "one that makes a name too"
+    manifest = "#{CORE}/config/controllers_manifest.json"
+    told = listing.merge(manifest => JSON.generate("poetry--core--menu" => { "targets" => [] }))
+    change(told, { manifest => JSON.generate("poetry--core--menu" => { "targets" => %w[panel] }), PANELS => "#{LISTS_MENU}// and more\n" }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, _|
+      assert_equal [ named.first.sub("names a controller the change reaches", "changed") ], change[:shared], "one that changed too"
+    end
+
+    makes = listing.merge(index => "#{listing[index]}export const own = (name) => `poetry--core--${name}`\n")
+    assert_equal [ "#{index} (makes a controller's name as it runs, which may be any controller's, past the lines that load controllers)" ], said.(makes, tabs)
+  end
+
+  def test_a_script_on_every_page_that_takes_a_controller_from_an_index_that_lost_it_says_so
+    index = "#{CORE_SCRIPTS}/index.js"
+    takes = GUARDED.merge(PANELS => %(import { DismissableController } from "@poetry/controllers"\nexport const WORDS = [DismissableController]\n))
+    change(takes, { index => takes[index].sub(%(  "poetry--core--dismissable": DismissableController,\n), "") }, items: LAYERED_ITEMS, facts: LAYERED_FACTS) do |change, _|
+      assert_equal [ "#{CORE_SCRIPTS}/helpers/guard.js (loaded on every page, and reached through panels.js, which names what changed)" ], change[:shared]
+    end
+  end
+
+  def test_a_list_of_plain_words_put_into_a_controllers_attribute_is_read_as_written_out
+    { 'const A = ["menu", "hover-card"].map((name) => `data-poetry--core--${name}-open-value`)' =>
+        %w[data-poetry--core--menu-open-value data-poetry--core--hover-card-open-value],
+      "[...['menu',\n  'tabs',\n].map(id => `data-poetry--core--${id}-panel-target`)]" => %w[data-poetry--core--menu-panel-target data-poetry--core--tabs-panel-target],
+      'const A = ["motion"].map((gem) => `data-poetry--${gem}--dock-${gem}-class`)' => %w[data-poetry--motion--dock-motion-class],
+      '["a", "b-c"].map((name) => `data-poetry--core--menu-${name}-param`)' => %w[data-poetry--core--menu-a-param data-poetry--core--menu-b-c-param],
+      'all(["dock"].map((name) => `data-poetry--motion--${name}-gap-value`))' => %w[data-poetry--motion--dock-gap-value],
+      "// The docks.\nconst A = [\"dock\"].map((name) => `data-poetry--motion--${name}-gap-value`)" => %w[data-poetry--motion--dock-gap-value]
+    }.each do |script, attributes|
+      whole = PoetryReach.written_out(script)
+      refute_match PoetryReach::COMPOSED, whole, script
+      assert_equal attributes, whole.scan(/data-[a-z0-9-]+/), script
+    end
+  end
+
+  def test_a_name_made_in_any_other_way_may_be_any_controllers
+    [ "NAMES.map((name) => `data-poetry--core--${name}-open-value`)",
+      '["menu", other].map((name) => `data-poetry--core--${name}-open-value`)',
+      '["menu", ...others].map((name) => `data-poetry--core--${name}-open-value`)',
+      '["menu", `${other}`].map((name) => `data-poetry--core--${name}-open-value`)',
+      '["menu " + other].map((name) => `data-poetry--core--${name}-open-value`)',
+      'NAMES["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      "const a = NAMES\n[\"menu\"].map((name) => `data-poetry--core--${name}-open-value`)",
+      "const a = NAMES // today: [\"menu\"]\n  .map((name) => `data-poetry--core--${name}-open-value`)",
+      "const a = NAMES // = [\"menu\"]\n  .map((name) => `data-poetry--core--${name}-open-value`)",
+      "const a = NAMES // by kind:\n  [\"menu\"].map((name) => `data-poetry--core--${name}-open-value`)",
+      "first()\nconst a = NAMES // ...[\"menu\"]\n  .map((name) => `data-poetry--core--${name}-open-value`)",
+      'NAMES /* by kind */ ["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      'NAMES.return["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      '"names"["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      "'names'[\"menu\"].map((name) => `data-poetry--core--${name}-open-value`)",
+      '`names`["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      '({ menu })["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      'const a = { menu }["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      '["tag_group"].map((name) => `data-poetry--core--${name}-open-value`)',
+      '["hoverCard"].map((name) => `data-poetry--core--${name}-open-value`)',
+      '["menu", ""].map((name) => `data-poetry--core--${name}-open-value`)',
+      '["menu"].map((name) => `data-poetry--core--${name}-open`)',
+      '["menu"].map((name) => `poetry--core--${name}-open-value`)',
+      '["tabs"].map((name) => `data-poetry--core--menu-poetry--core--${name}-outlet`)',
+      'names()["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      'NAMES?.["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      'NAMES["all"]["menu"].map((name) => `data-poetry--core--${name}-open-value`)',
+      '["menu"].concat(others).map((name) => `data-poetry--core--${name}-open-value`)',
+      '["menu"].map((name, at) => `data-poetry--core--${others[at]}-open-value`)',
+      '["menu"].map((name) => `data-poetry--core--${other}-open-value`)',
+      '["menu"].map((name) => `data-poetry--core--${name}-${other}-value`)',
+      '["menu"].map((name) => `data-poetry--core--${name + other}-open-value`)',
+      '["menu"].map((name) => { return `data-poetry--core--${name}-open-value` })',
+      '["menu"].map((name) => `data-poetry--core--${name}-open-value` + other)',
+      '["menu"].map((name) => `data-poetry--core--${name}`)',
+      '["menu"].map((name) => `poetry--core--${name}`)',
+      '["menu"].map((name) => `[data-poetry--core--${name}-open-value="${other}"]`)',
+      '["menu"].flatMap((name) => `data-poetry--core--${name}-open-value`)',
+      '["menu"].map((name) => `data-poetry--core--${name}-open-value`).concat(more.map((name) => `poetry--core--${name}`))',
+      '["menu"].map((name) => "poetry--core--" + name)' ].each { assert_match PoetryReach::COMPOSED, PoetryReach.written_out(_1), _1 }
   end
 
   # poetry-motion's importmap: a controller's script is pinned by the name

@@ -202,6 +202,22 @@ module PoetryReach
   # (poetry--#{name}, "poetry--core--" + name): it may be any controller's.
   # A prefix kept in a constant and joined elsewhere is not followed.
   COMPOSED = /poetry--[a-z0-9-]*(?:#\{|\$\{)|["'`]poetry--(?:[a-z0-9]+-{1,2})*["'`]\s*\+/
+  # The one way of making them that is read: a list of plain words, each
+  # put into an attribute of a controller's, whole from data- to the word
+  # Stimulus ends it with
+  # (["dialog", "sheet"].map((name) => `data-poetry--core--${name}-open-value`)).
+  # It says what the attributes written out would say, so it is read as
+  # them (written_out). Nothing less plain is: not a list with anything
+  # but words in it, nor what may be an index into another (names["a"],
+  # and a word before it, as return is, may be a name), nor one that
+  # begins in a comment, nor a second thing put into the name, nor an
+  # identifier by itself, which another place may add to, nor an outlet,
+  # which names two controllers. What a script makes later of the
+  # attributes it has is not followed, listed or written out.
+  LISTED = /(?<before>\A|\.\.\.|=>|[=(,:;{\[])\s*
+            \[\s*(?<words>["'][a-z0-9]+(?:-{1,2}[a-z0-9]+)*["'](?:\s*,\s*["'][a-z0-9]+(?:-{1,2}[a-z0-9]+)*["'])*)\s*,?\s*\]
+            \s*\.map\(\s*\(?\s*(?<name>[A-Za-z_]\w*)\s*\)?\s*=>\s*
+            `(?<made>data-poetry--(?:[a-z0-9-]|\$\{\k<name>\})+-(?:value|target|class|param))`\s*\)/x
   # A script's specifier made as the code runs (@poetry/motion/${name}):
   # it may be any script's.
   SPECIFIED = %r{@poetry/[\w/.-]*(?:\$\{|#\{)}
@@ -240,10 +256,10 @@ module PoetryReach
   # the gems' libraries ([gem, name]), the words a helpers file defines
   # (its helpers and constants), the groups of translations, the
   # controllers by identifier, the scripts that changed, those that name
-  # a reached controller and all that are reached with what imports them,
-  # the controllers' classes an index gained or lost ([index, words]),
-  # what else is looked for ([pattern, why]) and the files that reach
-  # every item.
+  # a reached controller (each with why) and all that are reached with
+  # what imports them, the controllers' classes an index gained or lost
+  # ([index, words]), what else is looked for ([pattern, why]) and the
+  # files that reach every item.
   Reach = Struct.new(:components, :names, :words, :groups, :controllers, :changed, :named, :scripts, :exports, :extra, :shared,
                      keyword_init: true) do
     def size = [ components, names, words, controllers, named, scripts, shared ].sum(&:size)
@@ -565,7 +581,7 @@ module PoetryReach
     told << "#{helpers.uniq.size} helpers (#{short(helpers.uniq)})" if helpers.any?
     told << "the translations of #{short(groups.uniq.map { "poetry.#{_1}" })}" if groups.any?
     reach = Reach.new(components: components, names: names.uniq, words: helpers.to_set, groups: groups.uniq, controllers: controllers,
-                      changed: scripts, named: Set.new, scripts: Set.new, exports: exports, extra: extra.uniq, shared: shared)
+                      changed: scripts, named: {}, scripts: Set.new, exports: exports, extra: extra.uniq, shared: shared)
     spread(reach) if shared.empty?
     { components: reach.components, scripts: reach.scripts, names: reach.names, shared: reach.shared.uniq, told: told, checked: checked,
       quiet: quiet, installing: installing, unshipped: unshipped, unloaded: unloaded, direct: needles(reach).map(&:first) }
@@ -641,7 +657,7 @@ module PoetryReach
   # followed as a change to the file is (spread), the name reaches no
   # file that stands under every page and nothing an item holds.
   def unused?(name)
-    reach = Reach.new(components: Set.new, names: [ name ], words: Set.new, groups: [], controllers: Set.new, changed: [], named: Set.new,
+    reach = Reach.new(components: Set.new, names: [ name ], words: Set.new, groups: [], controllers: Set.new, changed: [], named: {},
                       scripts: Set.new, exports: [], extra: [], shared: [])
     spread(reach)
     found = needles(reach)
@@ -1213,13 +1229,31 @@ module PoetryReach
   end
 
   # The gems' scripts as what puts a controller on a page as it runs:
-  # each with its text and the identifiers written in it. An index's
-  # lines that load a controller are left out: they name it to register
-  # it, and attach nothing.
+  # each with its text, the identifiers written in it, those of a list
+  # among them (LISTED), and whether it makes one past those (COMPOSED).
+  # An outlet's attribute holds two (data-poetry--core--menu-poetry--core--tabs-outlet).
+  # An index's lines that load a controller are left out: they name it to
+  # register it, and attach nothing.
   def wired
     @wired ||= script_texts.to_h do |file, text|
       text = text.lines.reject { |line| REGISTERS.any? { line.strip.match?(_1) } }.join if File.basename(file) == "index.js"
-      [ file, [ text, text.scan(/(?<!\w)poetry--[a-z0-9]+(?:-{1,2}[a-z0-9]+)*/).uniq ] ]
+      whole = written_out(text)
+      tokens = whole.scan(/(?<!\w)poetry--[a-z0-9]+(?:-{1,2}[a-z0-9]+)*/).flat_map { _1.split(/-(?=poetry--)/) }
+      [ file, [ text, tokens.uniq, whole.match?(COMPOSED) ] ]
+    end
+  end
+
+  # A script's text with each attribute it makes from a list of plain
+  # words (LISTED) written out in the list's place. A list with // before
+  # it on its line may be a comment's, and the code around it takes the
+  # attributes from another: it stays as it is.
+  def written_out(text)
+    text.gsub(LISTED) do
+      list = Regexp.last_match
+      next list[0] if list.pre_match.rpartition("\n").last.include?("//")
+
+      attributes = list[:words].scan(/[a-z0-9-]+/).map { |word| %("#{list[:made].gsub("${#{list[:name]}}", word)}") }
+      "#{list[:before]} [#{attributes.join(", ")}]"
     end
   end
 
@@ -1370,12 +1404,15 @@ module PoetryReach
   # that names a reached controller (+named+), and every script that
   # imports one, through any chain. A tree's index loads every controller
   # and installs its helpers on every page: a change to it past the
-  # controllers it loads (registrations), a controller it names past
-  # those lines, or a helper it imports, reaches everything.
+  # controllers it loads (registrations), a controller it names or a name
+  # it makes past those lines, or a helper it imports, reaches everything.
+  # For that helper it says which script brought it here, and why
+  # (+named+), where that is not a change to the helper.
   def reach_scripts(changed, named)
     reached = Set.new
     shared = []
-    queue = changed + named.to_a
+    from = {}
+    queue = changed + named.keys
     until queue.empty?
       file = queue.shift
       next unless reached.add?(file)
@@ -1383,15 +1420,26 @@ module PoetryReach
       path = file.delete_prefix("#{Catalog::POETRY_ROOT}/")
       if File.basename(file) == "index.js"
         shared << path if changed.include?(file)
-        shared << "#{path} (names a controller that changed, past the lines that load it)" if named.include?(file)
+        shared << "#{path} (#{named[file]}, past the lines that load controllers)" if named.include?(file)
         next
       end
       importers(file).each do |importer|
-        shared << "#{path} (loaded on every page)" if File.basename(importer) == "index.js" && !file.end_with?("_controller.js")
+        shared << "#{path} (loaded on every page#{brought(file, from, changed, named)})" if File.basename(importer) == "index.js" && !file.end_with?("_controller.js")
+        from[importer] ||= from.fetch(file, file)
         queue << importer
       end
     end
     [ reached, shared.uniq ]
+  end
+
+  # Why a script that stands on every page is reached: the first script
+  # it was reached from, and what that one holds of the change.
+  def brought(file, from, changed, named)
+    return if changed.include?(file)
+
+    first = from.fetch(file, file)
+    why = changed.include?(first) ? "changed" : named[first]
+    first == file ? ", and #{why}" : ", and reached through #{File.basename(first)}, which #{why}"
   end
 
   # The helper and the class of each component of the host's Poetry, by
@@ -1507,13 +1555,18 @@ module PoetryReach
   # gained or lost; then everything those and the changed scripts reach.
   def wire(reach)
     ids = reach.controllers.to_a
-    wired.each do |file, (text, tokens)|
+    wired.each do |file, (text, tokens, makes)|
       next if reach.named.include?(file)
 
       own = identifier(file)
-      reach.named << file if tokens.any? { |token| ids.any? { _1 != own && (token == _1 || token.start_with?("#{_1}-")) } } ||
-                             (ids.any? && text.match?(COMPOSED)) || reach.extra.any? { |pattern, _| text.match?(pattern) } ||
-                             reach.exports.any? { |index, words| importers(index).include?(file) && text.match?(/\b(?:#{alt(words)})\b/) }
+      if tokens.any? { |token| ids.any? { _1 != own && (token == _1 || token.start_with?("#{_1}-")) } }
+        reach.named[file] = "names a controller the change reaches"
+      elsif ids.any? && makes
+        reach.named[file] = "makes a controller's name as it runs, which may be any controller's"
+      elsif reach.extra.any? { |pattern, _| text.match?(pattern) } ||
+            reach.exports.any? { |index, words| importers(index).include?(file) && text.match?(/\b(?:#{alt(words)})\b/) }
+        reach.named[file] = "names what changed"
+      end
     end
     reach.scripts, shared = reach_scripts(reach.changed, reach.named)
     reach.shared.concat(shared)
