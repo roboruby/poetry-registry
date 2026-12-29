@@ -129,9 +129,9 @@ turned = lambda do |label|
     })(#{calendar.call(0)}.querySelector('[aria-label="#{label}"] svg'))
   JS
 end
-sides = -> { ["Previous month", "Next month"].map { |label| js(%(#{calendar.call(0)}.querySelector('[aria-label="#{label}"]').getBoundingClientRect().left)) } }
+sides = -> { [ "Previous month", "Next month" ].map { |label| js(%(#{calendar.call(0)}.querySelector('[aria-label="#{label}"]').getBoundingClientRect().left)) } }
 js(%(document.documentElement.setAttribute("dir", "rtl")))
 expect("right to left the arrows swap sides and each chevron is turned round once") do
   sides.call.then { |previous_left, next_left| previous_left > next_left } &&
-    ["Previous month", "Next month"].all? { |label| turned.call(label) == [ "-1 1", "none", "none" ] }
+    [ "Previous month", "Next month" ].all? { |label| turned.call(label) == [ "-1 1", "none", "none" ] }
 end
